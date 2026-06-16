@@ -51,37 +51,47 @@ function ExtractPlayer({ extract, urls }: ExtractPlayerProps) {
   const [playingLine, setPlayingLine] = useState<number | null>(null);
 
   const lineCount = extract.lines.length;
+  const indexRef = useRef(0);
 
-  const startPlayback = useCallback(() => {
-    setPlayingLine(0);
-  }, []);
+  // Play one line. Called SYNCHRONOUSLY from the click handler so the browser
+  // keeps the user-gesture activation that audio.play() requires — calling
+  // play() from a useEffect instead gets rejected by Chrome's autoplay policy
+  // (NotAllowedError), which is why clicking previously did nothing. Subsequent
+  // lines are chained from onEnded, where the element is already activated.
+  const playLine = useCallback(
+    (index: number) => {
+      const audio = audioRef.current;
+      if (!audio) return;
+      const url = urls[`${extract.id}:${index}`];
+      if (!url) {
+        setPlayingLine(null);
+        return;
+      }
+      indexRef.current = index;
+      audio.src = url;
+      setPlayingLine(index);
+      void audio.play().catch(() => setPlayingLine(null));
+    },
+    [extract.id, urls],
+  );
+
+  const startPlayback = useCallback(() => playLine(0), [playLine]);
 
   const stopPlayback = useCallback(() => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.src = "";
+    const audio = audioRef.current;
+    if (audio) {
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
     }
     setPlayingLine(null);
   }, []);
 
-  useEffect(() => {
-    if (playingLine === null) return;
-    const url = urls[`${extract.id}:${playingLine}`];
-    if (!url || !audioRef.current) {
-      setPlayingLine(null);
-      return;
-    }
-    audioRef.current.src = url;
-    audioRef.current.play().catch(() => setPlayingLine(null));
-  }, [playingLine, extract.id, urls]);
-
-  const handleEnded = () => {
-    setPlayingLine((prev) => {
-      if (prev === null) return null;
-      const next = prev + 1;
-      return next < lineCount ? next : null;
-    });
-  };
+  const handleEnded = useCallback(() => {
+    const next = indexRef.current + 1;
+    if (next < lineCount) playLine(next);
+    else setPlayingLine(null);
+  }, [lineCount, playLine]);
 
   const isPlaying = playingLine !== null;
 
