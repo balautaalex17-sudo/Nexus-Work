@@ -29,6 +29,7 @@ const exerciseTypeByPart: Record<PartId, string> = {
   writing_part2: "writing_part2",
   listening_part1: "listening_part1",
   listening_part2: "listening_part2",
+  listening_part3: "listening_part3",
 };
 
 function calibration(exam: Exam) {
@@ -266,6 +267,16 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
         "Each answer is 1-3 words that appear VERBATIM somewhere in the monologue lines (a concrete noun, noun phrase, number, quantity, or name the candidate must catch). The answer words must NOT appear in that note's textBefore or textAfter.",
         "textBefore and textAfter are the words on either side of a single blank, paraphrasing the monologue (do not copy a whole sentence from the lines). Keep each note under 12 words excluding the answer. Either side may be empty if the gap is at the start or end.",
         "Vary what is tested across the 10 gaps: concrete nouns, numbers/quantities, names, and compound nouns. Avoid testing function words.",
+      ].join("\n");
+    case "listening_part3":
+      return [
+        "Listening Part 3: Multiple matching.",
+        "Choose ONE shared theme (e.g. 'people talking about a job they used to do', 'speakers describing a memorable journey').",
+        "options: exactly 8 short statements (A-H), each one possible answer to the theme (e.g. 'They found the work physically exhausting.'). Write them as plain statements with no leading 'A.' / 'B.' labels.",
+        "extracts: exactly 5 short monologues, each a DIFFERENT speaker giving their own take on the theme (about 20-35 seconds, ~55-80 words each).",
+        "For each extract provide: id ('extract1'..'extract5'); speaker (id 'S1' and a role describing the persona, e.g. 'a young teacher', 'an older man', 'a woman'); lines (ordered turns with speakerId and plain spoken text, no stage directions, no speaker labels in the text); correctOption (the single letter A-H of the option that best matches THIS speaker).",
+        "Exactly 5 of the 8 options are correct (one per speaker, each used once); the other 3 are plausible distractors that are never the best match for any speaker. No two speakers may share the same correctOption.",
+        "Each monologue must clearly support its matched option through what the speaker says, without quoting the option text verbatim.",
       ].join("\n");
   }
 }

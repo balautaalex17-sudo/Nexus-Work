@@ -35,6 +35,7 @@ const PART_OPTIONS: PartOption[] = [
   { id: "writing_part2", label: "Part 2", name: "Writing of your choice", group: "Writing" },
   { id: "listening_part1", label: "Part 1", name: "Short extracts (AI audio)", group: "Listening" },
   { id: "listening_part2", label: "Part 2", name: "Sentence completion (AI audio)", group: "Listening" },
+  { id: "listening_part3", label: "Part 3", name: "Multiple matching (AI audio)", group: "Listening" },
 ];
 
 const GROUPS: Array<PartOption["group"]> = ["Use of English", "Reading", "Writing", "Listening"];

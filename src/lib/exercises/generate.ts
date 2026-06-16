@@ -47,6 +47,7 @@ const exerciseTypeByPart: Record<PartId, Exercise["type"]> = {
   // Listening parts bypass this generic generator (own path in lib/listening),
   // but the Record<PartId> map must stay exhaustive.
   listening_part2: "listening_part2",
+  listening_part3: "listening_part3",
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {

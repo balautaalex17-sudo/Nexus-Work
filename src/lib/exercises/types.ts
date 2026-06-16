@@ -16,6 +16,7 @@ export const partSchema = z.enum([
   "writing_part2",
   "listening_part1",
   "listening_part2",
+  "listening_part3",
 ]);
 export type PartId = z.infer<typeof partSchema>;
 
@@ -251,6 +252,27 @@ export const listeningPart2Zod = z.object({
   sentences: z.array(listeningSentenceZod).length(10),
 });
 
+// ── Listening Part 3 — multiple matching ──
+// Five short monologues (distinct speakers/voices) each matched to one of eight
+// statement options (A-H). Three options are distractors.
+const matchOptionLetter = z.enum(["A", "B", "C", "D", "E", "F", "G", "H"]);
+
+const listeningMatchExtractZod = z.object({
+  id: z.string().min(1),
+  speaker: listeningSpeakerZod,
+  lines: z.array(listeningLineZod).min(1),
+  correctOption: matchOptionLetter,
+});
+
+export const listeningPart3Zod = z.object({
+  type: z.literal("listening_part3"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  options: z.array(z.string().min(1)).length(8),
+  extracts: z.array(listeningMatchExtractZod).length(5),
+});
+
 export const exerciseSchema = z.discriminatedUnion("type", [
   part1Zod,
   part2Zod,
@@ -263,6 +285,7 @@ export const exerciseSchema = z.discriminatedUnion("type", [
   writingPart2Zod,
   listeningPart1Zod,
   listeningPart2Zod,
+  listeningPart3Zod,
 ]);
 
 export type Exercise = z.infer<typeof exerciseSchema>;

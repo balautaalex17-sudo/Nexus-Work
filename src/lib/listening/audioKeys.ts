@@ -55,6 +55,12 @@ export function listeningSegments(exercise: Exercise): ListeningSegment[] {
           speakers: [exercise.speaker],
         },
       ];
+    case "listening_part3":
+      return exercise.extracts.map((extract) => ({
+        id: extract.id,
+        lines: extract.lines,
+        speakers: [extract.speaker],
+      }));
     default:
       return [];
   }
