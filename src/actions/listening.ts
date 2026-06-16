@@ -1,8 +1,9 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { listeningPart1Zod } from "@/lib/exercises/types";
-import { voiceForSpeaker } from "@/lib/listening/voices";
+import { exerciseSchema } from "@/lib/exercises/types";
+import { isListeningExercise } from "@/lib/listening/audioKeys";
+import { collectListeningAudioJobs } from "@/lib/listening/audioJobs";
 import { getOrCreateAudioUrl } from "@/lib/listening/audioCache";
 import { consumeAiQuota, quotaErrorMessage } from "@/lib/security/rateLimit";
 
@@ -40,9 +41,10 @@ async function runWithConcurrency<T, R>(
 export async function ensureListeningAudioAction(
   input: unknown,
 ): Promise<EnsureResult> {
-  // Validate — input is attacker-controlled from the client
-  const parsed = listeningPart1Zod.safeParse(input);
-  if (!parsed.success) {
+  // Validate — input is attacker-controlled from the client. Any listening part
+  // is accepted; the shared collector derives the work list from its shape.
+  const parsed = exerciseSchema.safeParse(input);
+  if (!parsed.success || !isListeningExercise(parsed.data)) {
     return { ok: false, reason: "invalid_input" };
   }
   const data = parsed.data;
@@ -64,9 +66,8 @@ export async function ensureListeningAudioAction(
     return Number.isFinite(raw) && raw > 0 ? raw : DEFAULT_MAX_CHARS;
   })();
 
-  const totalChars = data.extracts
-    .flatMap((e) => e.lines)
-    .reduce((sum, line) => sum + line.text.length, 0);
+  const jobs = collectListeningAudioJobs(data);
+  const totalChars = jobs.reduce((sum, job) => sum + job.text.length, 0);
 
   if (totalChars > maxChars) {
     return { ok: false, reason: "char_cap" };
@@ -74,41 +75,15 @@ export async function ensureListeningAudioAction(
 
   const modelId = process.env.ELEVENLABS_MODEL ?? "eleven_multilingual_v2";
 
-  // Flatten all (extractId, lineIndex, speaker, text) into a work list
-  interface LineJob {
-    lineKey: string;
-    text: string;
-    voiceId: string;
-  }
-
-  const jobs: LineJob[] = data.extracts.flatMap((extract) =>
-    extract.lines.map((line, lineIndex) => {
-      const speaker =
-        extract.speakers.find((s) => s.id === line.speakerId) ?? {
-          id: line.speakerId,
-          role: "narrator",
-        };
-      return {
-        lineKey: `${extract.id}:${lineIndex}`,
-        text: line.text,
-        // Use the voice baked in at generation time; fall back to the
-        // deterministic pool for exercises generated before voiceId existed.
-        voiceId:
-          ("voiceId" in speaker && speaker.voiceId) ||
-          voiceForSpeaker(speaker, extract.speakers),
-      };
-    }),
-  );
-
   try {
     const urlResults = await runWithConcurrency(jobs, CONCURRENCY, (job) =>
       getOrCreateAudioUrl({ text: job.text, voiceId: job.voiceId, modelId }),
     );
 
     const urls: Record<string, string> = {};
-    for (let i = 0; i < jobs.length; i++) {
-      urls[jobs[i].lineKey] = urlResults[i];
-    }
+    jobs.forEach((job, i) => {
+      urls[job.lineKey] = urlResults[i];
+    });
 
     return { ok: true, urls };
   } catch (error) {

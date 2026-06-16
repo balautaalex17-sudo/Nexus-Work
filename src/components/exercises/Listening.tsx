@@ -1,10 +1,15 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState } from "react";
 import type { ExerciseProps } from "@/components/exercises/shared";
 import { PART_INSTRUCTIONS, PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
 import { listeningPart1Zod } from "@/lib/exercises/types";
-import { ensureListeningAudioAction } from "@/actions/listening";
+import {
+  useListeningAudio,
+  segmentLineKeys,
+  segmentHasAudio,
+  SequencePlayer,
+} from "@/components/exercises/listeningAudio";
 import type { z } from "zod";
 
 type Listening = z.infer<typeof listeningPart1Zod>;
@@ -39,104 +44,6 @@ function Transcript({ extract }: { extract: Extract }) {
   );
 }
 
-// ─── Per-extract audio player ─────────────────────────────────────────────────
-
-interface ExtractPlayerProps {
-  extract: Extract;
-  urls: Record<string, string>;
-}
-
-function ExtractPlayer({ extract, urls }: ExtractPlayerProps) {
-  const audioRef = useRef<HTMLAudioElement>(null);
-  const [playingLine, setPlayingLine] = useState<number | null>(null);
-
-  const lineCount = extract.lines.length;
-  const indexRef = useRef(0);
-
-  // Play one line. Called SYNCHRONOUSLY from the click handler so the browser
-  // keeps the user-gesture activation that audio.play() requires — calling
-  // play() from a useEffect instead gets rejected by Chrome's autoplay policy
-  // (NotAllowedError), which is why clicking previously did nothing. Subsequent
-  // lines are chained from onEnded, where the element is already activated.
-  const playLine = useCallback(
-    (index: number) => {
-      const audio = audioRef.current;
-      if (!audio) return;
-      const url = urls[`${extract.id}:${index}`];
-      if (!url) {
-        setPlayingLine(null);
-        return;
-      }
-      indexRef.current = index;
-      audio.src = url;
-      setPlayingLine(index);
-      void audio.play().catch(() => setPlayingLine(null));
-    },
-    [extract.id, urls],
-  );
-
-  const startPlayback = useCallback(() => playLine(0), [playLine]);
-
-  const stopPlayback = useCallback(() => {
-    const audio = audioRef.current;
-    if (audio) {
-      audio.pause();
-      audio.removeAttribute("src");
-      audio.load();
-    }
-    setPlayingLine(null);
-  }, []);
-
-  const handleEnded = useCallback(() => {
-    const next = indexRef.current + 1;
-    if (next < lineCount) playLine(next);
-    else setPlayingLine(null);
-  }, [lineCount, playLine]);
-
-  const isPlaying = playingLine !== null;
-
-  return (
-    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, margin: "8px 0 4px" }}>
-      {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
-      <audio ref={audioRef} onEnded={handleEnded} style={{ display: "none" }} />
-      <button
-        type="button"
-        onClick={isPlaying ? stopPlayback : startPlayback}
-        style={{
-          display: "inline-flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 6,
-          minHeight: 40,
-          padding: "8px 16px",
-          borderRadius: 20,
-          border: "1px solid var(--ink-mid, #DED8CF)",
-          background: isPlaying ? "var(--ink-mid, #DED8CF)" : "var(--cream-soft, #FFFCF4)",
-          cursor: "pointer",
-          fontSize: "var(--text-sm, 13px)",
-          fontWeight: 500,
-          touchAction: "manipulation",
-        }}
-      >
-        {isPlaying ? (
-          <>
-            <span style={{ fontSize: 10 }}>■</span> Stop
-          </>
-        ) : (
-          <>
-            <span style={{ fontSize: 10 }}>▶</span> Play audio
-          </>
-        )}
-      </button>
-      {isPlaying && playingLine !== null && (
-        <span style={{ fontSize: "var(--text-xs, 12px)", color: "var(--ink-mid, #78786C)" }}>
-          Line {playingLine + 1} / {lineCount}
-        </span>
-      )}
-    </div>
-  );
-}
-
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export function Listening({
@@ -153,35 +60,11 @@ export function Listening({
   const [localResults, setLocalResults] = useState<Record<string, boolean>>(results ?? {});
   const [retryingKey, setRetryingKey] = useState<string | null>(null);
 
-  // Audio warm state
-  const [audioUrls, setAudioUrls] = useState<Record<string, string> | null>(null);
-  const [audioStatus, setAudioStatus] = useState<"warming" | "ready" | "failed">("warming");
+  const { urls: audioUrls, status: audioStatus } = useListeningAudio(exercise);
 
   const meta = PART_INSTRUCTIONS.listening_part1;
   const range = PART_QUESTION_RANGE.listening_part1;
   const isReview = mode === "review";
-
-  // Eager warm: fire once on mount, idempotent (cache-backed)
-  useEffect(() => {
-    let cancelled = false;
-    ensureListeningAudioAction(exercise)
-      .then((result) => {
-        if (cancelled) return;
-        if (result.ok) {
-          setAudioUrls(result.urls);
-          setAudioStatus("ready");
-        } else {
-          setAudioStatus("failed");
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setAudioStatus("failed");
-      });
-    return () => {
-      cancelled = true;
-    };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // warm once on mount; exercise is stable for the component's lifetime
 
   const handleSelect = async (key: string, value: string) => {
     setAnswers((prev) => ({ ...prev, [key]: value }));
@@ -236,17 +119,8 @@ export function Listening({
             const isRetrying = retryingKey === key;
             const interactive = !isReview || isRetrying;
 
-            // Per-extract url subset
-            const extractUrls: Record<string, string> = {};
-            if (audioUrls) {
-              for (let i = 0; i < extract.lines.length; i++) {
-                const lineKey = `${extract.id}:${i}`;
-                if (audioUrls[lineKey]) extractUrls[lineKey] = audioUrls[lineKey];
-              }
-            }
-            const extractHasAudio =
-              audioStatus === "ready" &&
-              extract.lines.every((_, i) => Boolean(extractUrls[`${extract.id}:${i}`]));
+            const lineKeys = segmentLineKeys(extract.id, extract.lines.length);
+            const extractHasAudio = segmentHasAudio(audioStatus, audioUrls, lineKeys);
 
             return (
               <section key={extract.id} className="reading-question-card">
@@ -255,8 +129,8 @@ export function Listening({
                   {extract.contextPrompt}
                 </p>
 
-                {extractHasAudio ? (
-                  <ExtractPlayer extract={extract} urls={extractUrls} />
+                {extractHasAudio && audioUrls ? (
+                  <SequencePlayer lineKeys={lineKeys} urls={audioUrls} />
                 ) : null}
 
                 <Transcript extract={extract} />
