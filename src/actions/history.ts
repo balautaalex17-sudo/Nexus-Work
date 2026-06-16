@@ -318,6 +318,35 @@ function mistakeRowsFromAttempt(row: HistoryDataRow): MistakeRow[] {
   return out;
 }
 
+/**
+ * Cheap count of unresolved mistakes for an attempt — used by the dashboard
+ * summary, which only needs the NUMBER, not the full describe-item rows.
+ * Avoids parsing the exercise JSONB and building MistakeRow objects:
+ *  - writing: count Cambridge criteria scored below band 5 (not dismissed)
+ *  - non-writing with a stored per_item map: count failed, non-dismissed items
+ *  - legacy rows without per_item: fall back to unresolved mistake_log entries
+ */
+function countUnresolvedMistakes(row: HistoryDataRow): number {
+  const hidden = dismissedKeys(row.dismissed_mistakes);
+
+  if (isWritingPart(row.part)) {
+    const feedback = safeFeedback(row.writing_feedback);
+    if (!feedback || !feedback.accepted) return 0;
+    return WRITING_CRITERIA.filter(
+      (criterion) => !hidden.has(criterion.itemKey) && feedback[criterion.field] < 5,
+    ).length;
+  }
+
+  const perItem = row.per_item as Record<string, boolean> | null;
+  if (perItem) {
+    return Object.entries(perItem).filter(([key, ok]) => !ok && !hidden.has(key)).length;
+  }
+
+  return normalizeMistakeLog(row.mistake_log).filter(
+    (entry) => !entry.resolvedAt && !hidden.has(entry.itemKey),
+  ).length;
+}
+
 function loggedMistakeRowsFromAttempt(row: HistoryDataRow): MistakeRow[] {
   const exercise = (() => {
     try {
@@ -644,7 +673,11 @@ export async function getDashboardSummary(): Promise<DashboardSummary> {
   const { data } = await supabase
     .from("history")
     .select(
-      "id, exam, part, title, topic, score, max_score, created_at, exercise, user_answers, per_item, ai_accepted, dismissed_mistakes, mistake_log, writing_feedback, genre",
+      // Dashboard only needs light fields + the mistake-count inputs. The heavy
+      // JSONB columns (exercise, user_answers, ai_accepted, genre) are NOT
+      // pulled — countUnresolvedMistakes() uses per_item / writing_feedback /
+      // mistake_log instead of parsing every exercise. Big transfer + CPU win.
+      "id, exam, part, title, topic, score, max_score, created_at, per_item, dismissed_mistakes, mistake_log, writing_feedback",
     )
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })
@@ -698,7 +731,7 @@ export async function getDashboardSummary(): Promise<DashboardSummary> {
         mistakes: 0,
       } satisfies DashboardPartStat);
 
-    const mistakes = mistakeRowsFromAttempt(row).length;
+    const mistakes = countUnresolvedMistakes(row);
     unresolvedMistakes += mistakes;
     existing.attempts += 1;
     existing.score += row.score;

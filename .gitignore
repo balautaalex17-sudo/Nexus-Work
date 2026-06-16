@@ -7,5 +7,8 @@ node_modules
 supabase/.temp/
 out
 *.log
+*.tsbuildinfo
 
 .vercel
+.claude/
+active/

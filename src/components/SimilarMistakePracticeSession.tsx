@@ -19,6 +19,8 @@ interface SimilarMistakePracticeSessionProps {
   mistakes: MistakeRow[];
   title: string;
   description?: string;
+  onOpenDrillSets?: () => void;
+  onOpenMistakes?: () => void;
 }
 
 function refKey(ref: { attemptId: string; itemKey: string }) {
@@ -206,6 +208,8 @@ export function SimilarMistakePracticeSession({
   mistakes,
   title,
   description,
+  onOpenDrillSets,
+  onOpenMistakes,
 }: SimilarMistakePracticeSessionProps) {
   const refs = useMemo(
     () =>
@@ -253,12 +257,22 @@ export function SimilarMistakePracticeSession({
   const drills = phase.kind === "loading" || phase.kind === "error" ? [] : phase.drills;
   const answeredCount = drills.filter((entry) => (answers[refKey(entry.ref)] ?? "").trim().length > 0).length;
   const progressPercent = drills.length > 0 ? Math.round((answeredCount / drills.length) * 100) : 0;
-  const allAnswered = drills.length > 0 && answeredCount === drills.length;
+  const gradeButtonLabel =
+    phase.kind === "grading"
+      ? "Checking..."
+      : drills.length > 0 && answeredCount > 0 && answeredCount < drills.length
+        ? `Grade ${answeredCount} answered`
+        : "Grade this drill";
 
   const grade = async () => {
     if (phase.kind !== "ready") return;
+    const answeredDrills = phase.drills.filter(
+      (entry) => (answers[refKey(entry.ref)] ?? "").trim().length > 0,
+    );
+    if (answeredDrills.length === 0) return;
+
     setPhase({ kind: "grading", drills: phase.drills });
-    const payload = phase.drills.map((entry) => ({
+    const payload = answeredDrills.map((entry) => ({
       attemptId: entry.ref.attemptId,
       itemKey: entry.ref.itemKey,
       drill: entry.drill,
@@ -287,9 +301,15 @@ export function SimilarMistakePracticeSession({
       <div className="mx-auto w-full max-w-4xl app-card text-center">
         <p className="eyebrow mb-3">Similar practice</p>
         <h2 className="font-display text-3xl text-[#2C2C24]">No mistakes available.</h2>
-        <Link href="/dashboard/mistakes">
-          <Button className="mt-6">Back to mistakes</Button>
-        </Link>
+        {onOpenMistakes ? (
+          <Button type="button" className="mt-6" onClick={onOpenMistakes}>
+            Back to mistakes
+          </Button>
+        ) : (
+          <Link href="/dashboard/mistakes">
+            <Button className="mt-6">Back to mistakes</Button>
+          </Link>
+        )}
       </div>
     );
   }
@@ -530,16 +550,28 @@ export function SimilarMistakePracticeSession({
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap gap-2">
-              <Link href="/dashboard/mistakes?mode=drill">
-                <Button type="button" variant="ghost" size="sm">
+              {onOpenDrillSets ? (
+                <Button type="button" variant="ghost" size="sm" onClick={onOpenDrillSets}>
                   &larr; Drill Sets
                 </Button>
-              </Link>
-              <Link href="/dashboard/mistakes">
-                <Button type="button" variant="ghost" size="sm">
+              ) : (
+                <Link href="/dashboard/mistakes?mode=drill">
+                  <Button type="button" variant="ghost" size="sm">
+                    &larr; Drill Sets
+                  </Button>
+                </Link>
+              )}
+              {onOpenMistakes ? (
+                <Button type="button" variant="ghost" size="sm" onClick={onOpenMistakes}>
                   &larr; Mistakes
                 </Button>
-              </Link>
+              ) : (
+                <Link href="/dashboard/mistakes">
+                  <Button type="button" variant="ghost" size="sm">
+                    &larr; Mistakes
+                  </Button>
+                </Link>
+              )}
             </div>
             <div className="flex flex-wrap justify-end gap-2">
               <Link href="/practice">
@@ -550,10 +582,10 @@ export function SimilarMistakePracticeSession({
               <button
                 type="button"
                 className="submit-btn"
-                disabled={phase.kind !== "ready" || !allAnswered}
+                disabled={phase.kind !== "ready" || answeredCount === 0}
                 onClick={grade}
               >
-                {phase.kind === "grading" ? "Checking..." : "Grade this drill"}
+                {gradeButtonLabel}
               </button>
             </div>
           </div>
@@ -577,11 +609,17 @@ export function SimilarMistakePracticeSession({
             </Button>
           </div>
           <div className="mt-4 text-center">
-            <Link href="/dashboard/mistakes?mode=drill">
-              <Button type="button" variant="ghost" size="sm">
+            {onOpenDrillSets ? (
+              <Button type="button" variant="ghost" size="sm" onClick={onOpenDrillSets}>
                 Back to drill sets
               </Button>
-            </Link>
+            ) : (
+              <Link href="/dashboard/mistakes?mode=drill">
+                <Button type="button" variant="ghost" size="sm">
+                  Back to drill sets
+                </Button>
+              </Link>
+            )}
           </div>
         </div>
       ) : null}

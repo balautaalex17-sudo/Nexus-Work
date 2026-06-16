@@ -45,7 +45,7 @@ export function PracticeSession({ exercise }: PracticeSessionProps) {
 
   return (
     <div className="px-4 sm:px-6 lg:px-8">
-      <div className="mx-auto mb-4 flex w-full max-w-3xl justify-end">
+      <div className="mx-auto mb-4 flex w-full max-w-[960px] justify-center">
         <Link href="/practice">
           <Button type="button" variant="ghost" size="sm">
             Practice something else

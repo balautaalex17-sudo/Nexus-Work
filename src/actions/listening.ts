@@ -85,7 +85,11 @@ export async function ensureListeningAudioAction(
       return {
         lineKey: `${extract.id}:${lineIndex}`,
         text: line.text,
-        voiceId: voiceForSpeaker(speaker, extract.speakers),
+        // Use the voice baked in at generation time; fall back to the
+        // deterministic pool for exercises generated before voiceId existed.
+        voiceId:
+          ("voiceId" in speaker && speaker.voiceId) ||
+          voiceForSpeaker(speaker, extract.speakers),
       };
     }),
   );
@@ -101,7 +105,11 @@ export async function ensureListeningAudioAction(
     }
 
     return { ok: true, urls };
-  } catch {
+  } catch (error) {
+    // Surface the real cause in server/Vercel runtime logs — the generic
+    // reason below is all the client sees, which makes config gaps (missing
+    // SUPABASE_SERVICE_ROLE_KEY / ELEVENLABS_API_KEY) hard to diagnose.
+    console.error("ensureListeningAudioAction failed:", error);
     return { ok: false, reason: "synthesis_error" };
   }
 }

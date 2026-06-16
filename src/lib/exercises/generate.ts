@@ -43,6 +43,7 @@ const exerciseTypeByPart: Record<PartId, Exercise["type"]> = {
   part7: "reading_part7",
   writing_part1: "writing_part1",
   writing_part2: "writing_part2",
+  listening_part1: "listening_part1",
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {

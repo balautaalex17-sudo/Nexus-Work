@@ -1,0 +1,144 @@
+import "server-only";
+
+import { z } from "zod";
+import { chatJson, OpenRouterError } from "@/lib/gemini/client";
+import { buildPrompt } from "@/lib/gemini/prompts";
+import { assignBritishVoices } from "@/lib/listening/voices";
+import {
+  exerciseSchema,
+  examSchema,
+  type Exam,
+  type Exercise,
+} from "@/lib/exercises/types";
+
+const rawSpeakerZod = z.object({
+  id: z.string().min(1),
+  role: z.string().min(1),
+});
+
+const rawLineZod = z.object({
+  speakerId: z.string().min(1),
+  text: z.string().min(1),
+});
+
+const rawExtractZod = z.object({
+  id: z.string().min(1),
+  contextPrompt: z.string().min(1),
+  speakers: z.array(rawSpeakerZod).min(1).max(4),
+  lines: z.array(rawLineZod).min(1),
+  question: z.string().min(1),
+  options: z.array(z.string().min(1)).length(3),
+  correctAnswer: z.string().min(1),
+});
+
+const rawListeningZod = z.object({
+  type: z.literal("listening_part1"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  extracts: z.array(rawExtractZod).length(8),
+});
+
+interface GenerateListeningParams {
+  exam: Exam;
+  excludeTitles: string[];
+  excludeTopics: string[];
+}
+
+function generationSignal() {
+  const timeoutMs = Number(process.env.AI_GENERATION_TIMEOUT_MS ?? "35000");
+  return AbortSignal.timeout(Number.isFinite(timeoutMs) ? timeoutMs : 35000);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function normalizeListeningPayload(payload: unknown, exam: Exam): unknown {
+  const root = isRecord(payload) && isRecord(payload.exercise) ? payload.exercise : payload;
+  if (!isRecord(root)) return root;
+
+  const extracts = Array.isArray(root.extracts) ? root.extracts : [];
+  const cleanedExtracts = extracts.map((extract, index) => {
+    if (!isRecord(extract)) return extract;
+    const speakers = Array.isArray(extract.speakers) ? extract.speakers : [];
+    const lines = Array.isArray(extract.lines) ? extract.lines : [];
+    const options = Array.isArray(extract.options) ? extract.options : [];
+    return {
+      ...extract,
+      id: typeof extract.id === "string" && extract.id.trim() ? extract.id : `extract${index + 1}`,
+      speakers: speakers.filter(isRecord).map((s, sIndex) => ({
+        id: typeof s.id === "string" && s.id.trim() ? s.id : `S${sIndex + 1}`,
+        role: typeof s.role === "string" && s.role.trim() ? s.role : "narrator",
+      })),
+      lines: lines.filter(isRecord).map((line) => ({
+        speakerId: typeof line.speakerId === "string" ? line.speakerId : "S1",
+        text: typeof line.text === "string" ? line.text : String(line.text ?? ""),
+      })),
+      options: options.map((option) => (typeof option === "string" ? option : String(option ?? ""))),
+    };
+  });
+
+  return {
+    ...root,
+    type: "listening_part1",
+    exam,
+    extracts: cleanedExtracts,
+  };
+}
+
+export async function generateListening({
+  exam,
+  excludeTitles,
+  excludeTopics,
+}: GenerateListeningParams): Promise<Exercise> {
+  let validated: z.infer<typeof rawListeningZod> | null = null;
+  let lastError = "Unknown listening generation error";
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const prompt =
+        buildPrompt(exam, "listening_part1", { excludeTitles, excludeTopics }) +
+        (attempt === 0
+          ? "\nFollow the JSON contract exactly. Do not omit required fields."
+          : "\nOutput strictly valid JSON with exact key names and exactly 8 extracts.");
+
+      const parsed = await chatJson<unknown>({
+        prompt,
+        temperature: 0.75,
+        topP: 0.9,
+        maxTokens: 12000,
+        signal: generationSignal(),
+      });
+
+      validated = rawListeningZod.parse(normalizeListeningPayload(parsed, exam));
+      break;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : "Unknown listening generation error";
+      if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
+        throw error;
+      }
+    }
+  }
+
+  if (!validated) {
+    throw new Error(`Failed to generate listening exercise: ${lastError}`);
+  }
+
+  const extractsWithIds = validated.extracts.map((extract, index) => ({
+    ...extract,
+    id: `extract${index + 1}`,
+  }));
+
+  // Assign a random distinct British voice to each speaker for per-exercise
+  // variety. Baked into the exercise so the audio cache stays stable on replay.
+  const extractsWithVoices = await assignBritishVoices(extractsWithIds);
+
+  return exerciseSchema.parse({
+    type: "listening_part1",
+    exam,
+    title: validated.title,
+    topic: validated.topic,
+    extracts: extractsWithVoices,
+  });
+}

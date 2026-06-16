@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { generateExercise } from "@/lib/exercises/generate";
+import { generateListening } from "@/lib/listening/generate";
 import {
   exerciseSchema,
   examSchema,
@@ -43,6 +44,7 @@ const partMap: Record<Exercise["type"], PartId> = {
   reading_part7: "part7",
   writing_part1: "writing_part1",
   writing_part2: "writing_part2",
+  listening_part1: "listening_part1",
 };
 
 function dismissedKeys(value: unknown): Set<string> {
@@ -92,10 +94,23 @@ export async function generateExerciseAction(
       .order("created_at", { ascending: false })
       .limit(50);
 
-    let excludeTitles = (recent ?? []).map((row) => row.title as string);
-    let excludeTopics = Array.from(
+    const excludeTitlesInitial = (recent ?? []).map((row) => row.title as string);
+    const excludeTopicsInitial = Array.from(
       new Set((recent ?? []).map((row) => row.topic_normalized as string)),
     );
+
+    if (part === "listening_part1") {
+      // TTS rendering is expensive; we do not retry on title/topic collisions for listening.
+      const generated = await generateListening({
+        exam,
+        excludeTitles: excludeTitlesInitial,
+        excludeTopics: excludeTopicsInitial,
+      });
+      return { exercise: exerciseSchema.parse(generated) };
+    }
+
+    let excludeTitles = excludeTitlesInitial;
+    let excludeTopics = excludeTopicsInitial;
     let generated: Exercise | null = null;
 
     for (let attempt = 1; attempt <= 2; attempt += 1) {

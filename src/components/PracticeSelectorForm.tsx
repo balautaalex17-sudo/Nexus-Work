@@ -20,7 +20,7 @@ interface PartOption {
   id: string;
   label: string;
   name: string;
-  group: "Use of English" | "Reading" | "Writing";
+  group: "Use of English" | "Reading" | "Writing" | "Listening";
 }
 
 const PART_OPTIONS: PartOption[] = [
@@ -33,9 +33,10 @@ const PART_OPTIONS: PartOption[] = [
   { id: "part7", label: "Part 7", name: "Multiple Matching", group: "Reading" },
   { id: "writing_part1", label: "Part 1", name: "Compulsory Writing Task", group: "Writing" },
   { id: "writing_part2", label: "Part 2", name: "Writing of your choice", group: "Writing" },
+  { id: "listening_part1", label: "Part 1", name: "Short extracts (AI audio)", group: "Listening" },
 ];
 
-const GROUPS: Array<PartOption["group"]> = ["Use of English", "Reading", "Writing"];
+const GROUPS: Array<PartOption["group"]> = ["Use of English", "Reading", "Writing", "Listening"];
 
 const EXAMS = [
   {

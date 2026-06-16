@@ -34,7 +34,7 @@ export async function synthesizeSpeech({
   const model = modelId ?? process.env.ELEVENLABS_MODEL ?? "eleven_multilingual_v2";
 
   const response = await fetch(
-    `${TTS_URL}/${voiceId}?output_format=${OUTPUT_FORMAT}`,
+    `${TTS_URL}/${encodeURIComponent(voiceId)}?output_format=${OUTPUT_FORMAT}`,
     {
       method: "POST",
       headers: {

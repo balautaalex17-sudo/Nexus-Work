@@ -2,6 +2,7 @@
 
 import { GappedText } from "@/components/exercises/GappedText";
 import { KeyWordTransformation } from "@/components/exercises/KeyWordTransformation";
+import { Listening } from "@/components/exercises/Listening";
 import { MultipleChoiceCloze } from "@/components/exercises/MultipleChoiceCloze";
 import { MultipleMatching } from "@/components/exercises/MultipleMatching";
 import { OpenCloze } from "@/components/exercises/OpenCloze";
@@ -29,6 +30,8 @@ export function ExerciseRenderer(props: ExerciseProps) {
     case "writing_part1":
     case "writing_part2":
       return <Writing {...props} />;
+    case "listening_part1":
+      return <Listening {...props} />;
     default:
       return <p>Unsupported exercise type.</p>;
   }

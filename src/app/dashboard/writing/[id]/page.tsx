@@ -33,7 +33,7 @@ export default async function WritingAttemptPage({ params }: WritingAttemptPageP
 
   return (
     <>
-      <Section maxWidth="2xl" spacing="sm" className="overflow-hidden">
+      <Section maxWidth="paper" spacing="sm" className="overflow-hidden">
         <BlobField
           blobs={[
             { shape: 0, color: "#5D7052", size: 320, top: "-100px", right: "10%", opacity: 0.12 },
@@ -53,19 +53,27 @@ export default async function WritingAttemptPage({ params }: WritingAttemptPageP
             </span>
             <span className="ml-2">{new Date(row.created_at).toLocaleString()}</span>
           </div>
-          <Link
-            href="/dashboard/mistakes?mode=papers"
-            className="border-b-0 font-bold text-[#5D7052] hover:border-b"
-          >
-            Back to completed papers
-          </Link>
+          <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+            <Link
+              href="/dashboard/mistakes?mode=papers"
+              className="border-b-0 font-bold text-[#5D7052] hover:border-b"
+            >
+              Back to completed papers
+            </Link>
+            <Link href={practiceHref}>
+              <Button variant="outline" size="sm">Practice another {spec.selectorLabel}</Button>
+            </Link>
+            <Link href="/practice">
+              <Button size="sm">Practice something else</Button>
+            </Link>
+          </div>
         </div>
 
         <h1 className="mt-6 font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
           {exercise.title}
         </h1>
 
-        <div className="mt-8 grid gap-6 md:grid-cols-[1fr_auto] md:items-center">
+        <div className="mt-8">
           <p className="lede">
             Total band:{" "}
             <span className="font-bold text-[#2C2C24]">
@@ -73,19 +81,11 @@ export default async function WritingAttemptPage({ params }: WritingAttemptPageP
             </span>{" "}
             - {wordCount} words written (target {writingWordTarget(exercise.exam, part)}).
           </p>
-          <div className="flex flex-wrap gap-2 md:justify-end">
-            <Link href={practiceHref}>
-              <Button variant="outline">Practice another {spec.selectorLabel}</Button>
-            </Link>
-            <Link href="/practice">
-              <Button>Practice something else</Button>
-            </Link>
-          </div>
         </div>
       </Section>
 
-      <Section maxWidth="2xl" spacing="sm">
-        <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
+      <Section maxWidth="paper" spacing="sm">
+        <div className="space-y-6">
           <Card shapeIndex={1} className="space-y-6">
             <div>
               <p className="eyebrow mb-2">Task brief</p>
@@ -110,7 +110,7 @@ export default async function WritingAttemptPage({ params }: WritingAttemptPageP
         </div>
       </Section>
 
-      <Section maxWidth="2xl" spacing="default">
+      <Section maxWidth="paper" spacing="default">
         <p className="eyebrow mb-4">Marker feedback</p>
         <WritingFeedbackPanel feedback={feedback} />
       </Section>

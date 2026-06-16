@@ -1,6 +1,6 @@
 import { examSchema, partSchema, type Exam } from "@/lib/exercises/types";
 
-export type MistakeSkillId = "use-of-english" | "reading";
+export type MistakeSkillId = "use-of-english" | "reading" | "listening";
 
 export interface MistakeLike {
   exam: Exam;
@@ -45,18 +45,22 @@ const examOrder: Record<string, number> = {
 export const skillLabels: Record<MistakeSkillId, string> = {
   "use-of-english": "Use of English",
   reading: "Reading",
+  listening: "Listening",
 };
 
 export const skillDescriptions: Record<MistakeSkillId, string> = {
   "use-of-english": "Grammar, vocabulary, word formation, and sentence transformation.",
   reading: "Text meaning, paragraph logic, inference, and matching.",
+  listening: "Gist, inference, attitude, and detail from spoken extracts.",
 };
 
 export function skillForPart(part: string): MistakeSkillId {
+  if (part.startsWith("listening_")) return "listening";
   return ["part1", "part2", "part3", "part4"].includes(part) ? "use-of-english" : "reading";
 }
 
 export function partLabel(part: string) {
+  if (part === "listening_part1") return "Listening Part 1";
   return part.replace("part", "Part ");
 }
 

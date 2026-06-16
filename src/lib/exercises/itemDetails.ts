@@ -10,6 +10,7 @@ export const PART_NAMES: Record<string, string> = {
   part7: "Multiple Matching",
   writing_part1: "Writing Part 1",
   writing_part2: "Writing Part 2",
+  listening_part1: "Listening Multiple Choice",
 };
 
 const PART_RANGE: Record<string, number> = {
@@ -22,11 +23,19 @@ const PART_RANGE: Record<string, number> = {
   part7: 44,
   writing_part1: 54,
   writing_part2: 55,
+  listening_part1: 56,
 };
 
 export function indexFromKey(key: string): number {
   const match = key.match(/\d+/);
   return match ? Number(match[0]) : 1;
+}
+
+export function formatPartLabel(part: string): string {
+  if (part === "listening_part1") return "Listening Part 1";
+  if (part === "writing_part1") return "Writing Part 1";
+  if (part === "writing_part2") return "Writing Part 2";
+  return part.replace("part", "Part ");
 }
 
 export function questionNumberForKey(part: string, key: string) {
@@ -73,6 +82,8 @@ export function itemKeysForExercise(exercise: Exercise) {
       return exercise.correctOrder.map((_, index) => `gap${index + 1}`);
     case "reading_part7":
       return exercise.prompts.map((_, index) => `prompt${index + 1}`);
+    case "listening_part1":
+      return exercise.extracts.map((_, index) => `extract${index + 1}`);
     case "writing_part1":
     case "writing_part2":
       return ["essay"];
@@ -148,6 +159,16 @@ export function describeExerciseItem(
         prompt: prompt.statement,
         choices: exercise.texts.map((entry) => `${entry.id}. ${entry.content}`),
         correctAnswer: prompt.correctTextId,
+      };
+    }
+    case "listening_part1": {
+      const extract = exercise.extracts[idx];
+      if (!extract) return null;
+      return {
+        prompt: `${extract.contextPrompt} ${extract.question}`,
+        context: extract.contextPrompt,
+        choices: extract.options,
+        correctAnswer: extract.correctAnswer,
       };
     }
     case "writing_part1":

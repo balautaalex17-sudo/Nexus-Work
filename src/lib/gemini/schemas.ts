@@ -254,6 +254,71 @@ function writingSchema(typeLiteral: "writing_part1" | "writing_part2") {
 export const writingPart1Schema = writingSchema("writing_part1");
 export const writingPart2Schema = writingSchema("writing_part2");
 
+export const listeningPart1Schema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["listening_part1"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    extracts: {
+      type: "ARRAY",
+      minItems: 8,
+      maxItems: 8,
+      items: {
+        type: "OBJECT",
+        properties: {
+          id: { type: "STRING" },
+          contextPrompt: { type: "STRING" },
+          speakers: {
+            type: "ARRAY",
+            minItems: 1,
+            maxItems: 4,
+            items: {
+              type: "OBJECT",
+              properties: {
+                id: { type: "STRING" },
+                role: { type: "STRING" },
+              },
+              required: ["id", "role"],
+            },
+          },
+          lines: {
+            type: "ARRAY",
+            minItems: 1,
+            items: {
+              type: "OBJECT",
+              properties: {
+                speakerId: { type: "STRING" },
+                text: { type: "STRING" },
+              },
+              required: ["speakerId", "text"],
+            },
+          },
+          question: { type: "STRING" },
+          options: {
+            type: "ARRAY",
+            minItems: 3,
+            maxItems: 3,
+            items: { type: "STRING" },
+          },
+          correctAnswer: { type: "STRING" },
+        },
+        required: [
+          "id",
+          "contextPrompt",
+          "speakers",
+          "lines",
+          "question",
+          "options",
+          "correctAnswer",
+        ],
+      },
+    },
+  },
+  required: ["type", "exam", "title", "topic", "extracts"],
+};
+
 export const schemaByPart = {
   part1: part1Schema,
   part2: part2Schema,
@@ -264,4 +329,5 @@ export const schemaByPart = {
   part7: part7Schema,
   writing_part1: writingPart1Schema,
   writing_part2: writingPart2Schema,
+  listening_part1: listeningPart1Schema,
 } as const;

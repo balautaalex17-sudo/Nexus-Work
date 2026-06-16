@@ -65,6 +65,13 @@ export function scoreExercise(
       });
       break;
     }
+    case "listening_part1": {
+      exercise.extracts.forEach((extract, index) => {
+        const key = `extract${index + 1}`;
+        perItem[key] = (userAnswers[key] as string) === extract.correctAnswer;
+      });
+      break;
+    }
     case "writing_part1":
     case "writing_part2": {
       // Writing is graded by aiWritingFeedback, not per-item booleans.

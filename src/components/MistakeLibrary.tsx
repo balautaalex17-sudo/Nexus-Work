@@ -70,6 +70,7 @@ function attemptHref(row: { attemptId: string; part: string }) {
 
 function partLabel(exam: Exam, part: string) {
   if (isWritingPart(part)) return writingExamSpec(exam, part).selectorLabel;
+  if (part === "listening_part1") return "Listening Part 1";
   return part.replace("part", "Part ");
 }
 

@@ -86,7 +86,7 @@ function ExtractPlayer({ extract, urls }: ExtractPlayerProps) {
   const isPlaying = playingLine !== null;
 
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "8px 0 4px" }}>
+    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, margin: "8px 0 4px" }}>
       {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
       <audio ref={audioRef} onEnded={handleEnded} style={{ display: "none" }} />
       <button
@@ -95,14 +95,17 @@ function ExtractPlayer({ extract, urls }: ExtractPlayerProps) {
         style={{
           display: "inline-flex",
           alignItems: "center",
+          justifyContent: "center",
           gap: 6,
-          padding: "6px 14px",
+          minHeight: 40,
+          padding: "8px 16px",
           borderRadius: 20,
           border: "1px solid var(--ink-mid, #DED8CF)",
           background: isPlaying ? "var(--ink-mid, #DED8CF)" : "var(--cream-soft, #FFFCF4)",
           cursor: "pointer",
           fontSize: "var(--text-sm, 13px)",
           fontWeight: 500,
+          touchAction: "manipulation",
         }}
       >
         {isPlaying ? (
@@ -202,6 +205,18 @@ export function Listening({
         </p>
       )}
 
+      {audioStatus === "failed" && (
+        <p
+          style={{
+            fontSize: "var(--text-xs, 12px)",
+            color: "var(--ink-mid, #78786C)",
+            margin: "0 0 8px",
+          }}
+        >
+          Audio unavailable — read the transcripts below.
+        </p>
+      )}
+
       <div className="paper-body reading-paper-body">
         <div className="grid gap-6">
           {data.extracts.map((extract, index) => {
@@ -235,18 +250,6 @@ export function Listening({
                 ) : null}
 
                 <Transcript extract={extract} />
-
-                {audioStatus === "failed" && (
-                  <p
-                    style={{
-                      fontSize: "var(--text-xs, 12px)",
-                      color: "var(--ink-mid, #78786C)",
-                      margin: "0 0 8px",
-                    }}
-                  >
-                    Audio unavailable — read the transcript above.
-                  </p>
-                )}
 
                 <p style={{ marginBottom: 12, fontWeight: 600 }}>{extract.question}</p>
 

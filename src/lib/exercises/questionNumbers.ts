@@ -10,6 +10,7 @@ export const PART_QUESTION_RANGE: Record<PartId, { start: number; end: number; m
   part7: { start: 44, end: 53, marks: "1 mark each" },
   writing_part1: { start: 54, end: 54, marks: "AI feedback" },
   writing_part2: { start: 55, end: 55, marks: "AI feedback" },
+  listening_part1: { start: 56, end: 63, marks: "1 mark each" },
 };
 
 export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: string }> = {
@@ -57,5 +58,10 @@ export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: s
     heading: "WRITING · PART 2",
     instruction:
       "Choose the genre you prepared for, then respond to the task below. Stay inside the word range. You will receive AI feedback on Content, Communicative Achievement, Organisation, and Language.",
+  },
+  listening_part1: {
+    heading: "LISTENING · PART 1",
+    instruction:
+      "You will hear eight short recordings. For questions 56-63, choose the answer (A, B or C) which fits best according to what you hear. AI-generated practice audio; not real exam audio.",
   },
 };

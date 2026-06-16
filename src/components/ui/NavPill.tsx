@@ -49,19 +49,19 @@ export function NavPill({
     <div className="sticky top-4 z-40 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
       <nav
         className={cn(
-          "flex items-center justify-between gap-4 rounded-full border border-[#DED8CF]/60 px-3 sm:px-5 py-3",
+          "flex items-center justify-between gap-4 rounded-full border border-[#DED8CF]/60 px-3 py-3 sm:px-5 md:grid md:grid-cols-[1fr_auto_1fr]",
           "bg-white/70 backdrop-blur-md shadow-soft",
         )}
       >
         <Link
           href={brandHref}
-          className="flex items-center gap-3 font-display text-lg font-bold text-[#2C2C24] hover:text-[#5D7052] transition-colors border-b-0"
+          className="flex items-center gap-3 justify-self-start font-display text-lg font-bold text-[#2C2C24] hover:text-[#5D7052] transition-colors border-b-0"
         >
           <LogoMark size={36} />
           <span className="hidden sm:inline">{brandLabel}</span>
         </Link>
 
-        <div className="hidden md:flex items-center gap-1">
+        <div className="hidden items-center gap-1 md:flex md:justify-self-center">
           {links.map((l) => {
             const active = activeHref === l.href;
             return (
@@ -85,7 +85,7 @@ export function NavPill({
           })}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 justify-self-end">
           {candidateEmail ? (
             <span className="hidden lg:inline text-xs text-[#78786C] font-semibold px-3">
               {candidateEmail}

@@ -14,6 +14,7 @@ export const partSchema = z.enum([
   "part7",
   "writing_part1",
   "writing_part2",
+  "listening_part1",
 ]);
 export type PartId = z.infer<typeof partSchema>;
 
@@ -199,6 +200,37 @@ export const writingPart2Zod = z.object({
   ...writingCommon,
 });
 
+const listeningSpeakerZod = z.object({
+  id: z.string().min(1),
+  role: z.string().min(1),
+  // Assigned at generation time (random British voice); optional for
+  // backward compatibility with exercises stored before this was added.
+  voiceId: z.string().min(1).optional(),
+});
+
+const listeningLineZod = z.object({
+  speakerId: z.string().min(1),
+  text: z.string().min(1),
+});
+
+export const listeningExtractZod = z.object({
+  id: z.string().min(1),
+  contextPrompt: z.string().min(1),
+  speakers: z.array(listeningSpeakerZod).min(1).max(4),
+  lines: z.array(listeningLineZod).min(1),
+  question: z.string().min(1),
+  options: z.array(z.string().min(1)).length(3),
+  correctAnswer: z.string().min(1),
+});
+
+export const listeningPart1Zod = z.object({
+  type: z.literal("listening_part1"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  extracts: z.array(listeningExtractZod).length(8),
+});
+
 export const exerciseSchema = z.discriminatedUnion("type", [
   part1Zod,
   part2Zod,
@@ -209,6 +241,7 @@ export const exerciseSchema = z.discriminatedUnion("type", [
   part7Zod,
   writingPart1Zod,
   writingPart2Zod,
+  listeningPart1Zod,
 ]);
 
 export type Exercise = z.infer<typeof exerciseSchema>;

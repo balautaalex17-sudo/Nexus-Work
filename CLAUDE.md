@@ -37,14 +37,20 @@ No test runner configured.
 
 Keep it short and practical.
 
-### After every change, also restart the dev server
+### After every change, push to Vercel and open it
 
-1. Kill any running `npm run dev` (or `next dev`) process.
-2. Start a fresh `npm run dev` in the background, redirecting output to `./active/dev-server.log` (and stderr to `./active/dev-server.err.log`). Never write log files to the project root.
-3. Wait until it logs `Ready` / `compiled successfully`.
-4. Open `http://localhost:3000` in Chrome (`start chrome http://localhost:3000` on Windows).
+The canonical post-change check is now the **Vercel preview deployment**, not localhost. Do this automatically, without being asked — this section is the standing authorization to commit + push after every change (it overrides the general "only commit/push when asked" default for this repo).
 
-Do this automatically without being asked. HMR is not enough — env vars, server actions, middleware, and config changes all need a full restart. Always confirm in the response which port the dev server bound to (3000 vs 3001 if 3000 was taken).
+1. **Local sanity check first (protects build minutes).** Run `npm run build` (or at least `npx tsc --noEmit`). If it fails, fix it before pushing — never burn a Vercel build on code that doesn't compile. For a quick visual check you may also restart `npm run dev` in the background (log to `./active/dev-server.log` + `./active/dev-server.err.log`, never the project root).
+2. **Commit + push the current working branch.** `git add -A && git commit -m "<short msg>" && git push`. Vercel's git integration auto-builds a **preview** deployment for that branch. (If the repo is ever not git-integrated, fall back to the Vercel MCP `deploy_to_vercel`.) End commit messages with the `Co-Authored-By: Claude` trailer.
+3. **Wait for the deploy to be READY**, then open it. Get the preview URL + status via the Vercel MCP (`list_deployments` → newest, or `get_deployment`); poll until `readyState: READY`; then `start chrome <preview-url>` (Windows). Confirm the URL in the response.
+
+**Guardrails:**
+- **Push the working branch only — this is a PREVIEW deploy. NEVER push straight to production** (`master` → examcraft-ai.vercel.app). Promote to production only when the user explicitly says "deploy to production" / "promote".
+- **Secrets never get committed.** `.env.local` stays gitignored. New env vars must be added by the user in the Vercel dashboard (Settings → Environment Variables) — Claude cannot set them (no CLI, no env-write MCP tool).
+- Each push triggers a ~1-3 min build and consumes build minutes — batch trivial edits where it makes sense instead of pushing every keystroke.
+
+Project: `nexus-work` (`prj_zRZzAK6Xtag2qHmrBx1zkE5gx90W`), team `team_0qoJuwzkg8jKIm17o3pRuwB0`, production domain `examcraft-ai.vercel.app`.
 
 ### Auto-update + self-improvement
 
@@ -120,11 +126,15 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Lessons learned
 
+- **"Slow navigation" in dev is `next dev`, NOT the code — don't mask it with `loading.tsx` (2026-06-16).** `next dev` compiles each route on first visit (seconds the first time) and disables `<Link>` prefetch; both are gone in `npm run build && npm start` / on Vercel, where nav was already instant. I wrongly added per-route `loading.tsx` skeletons to "fix" the dev lag — that introduced a skeleton flash on the dashboard that did NOT exist on Vercel (prefetch + fast queries meant the boundary never showed). User pushed back; **reverted all of them** (only the two pre-existing ones stay: `practice/[exam]/[part]` and `dashboard/writing` — both genuinely slow async ops). Takeaway: never add loading states to compensate for dev-mode slowness; verify perceived-perf against a prod build, not `next dev`. Real prod latency lever if ever needed (security tradeoff): auth is fetched twice per dashboard nav — `getUser()` in [middleware.ts](src/middleware.ts) + again in [dashboard/layout.tsx](src/app/dashboard/layout.tsx); `supabase.auth.getClaims()` verifies the JWT locally via JWKS (no network) but needs asymmetric signing keys enabled.
+- **"Audio unavailable" had TWO causes, the second was the real one (2026-06-16).** (1) `SUPABASE_SERVICE_ROLE_KEY` was empty. (2) More importantly, **migrations 0012 + 0013 were never applied to the live DB** — `list_migrations` showed it stopped at 0011, so the `listening-audio` bucket didn't exist (`createAdminClient().storage...upload()` → 404 "Bucket not found") and `history_part_check` lacked `listening_part1`. Local migration *files* existing ≠ applied. **Always verify with Supabase MCP `list_migrations` vs the `supabase/migrations/` folder before assuming a server-side resource exists.** Fastest end-to-end proof that bypasses the browser/auth: `curl -X POST $URL/storage/v1/object/<bucket>/_healthcheck.txt -H "Authorization: Bearer $SERVICE_KEY" -H "apikey: $SERVICE_KEY" --data ok` then public-read then DELETE — 200/200/200 means key+bucket+RLS all good. The new-format secret key (`sb_secret_...`) works fine with `@supabase/supabase-js` and maps to `service_role` (bypasses RLS).
 - **ElevenLabs audio added for listening (2026-06-16).** Supersedes the 2026-06-15 "audio is TBD" hold. Each line is synthesized once and stored in the `listening-audio` Supabase Storage bucket; CDN URLs are served to all users. Serving from a stable `https://` URL sidesteps the Chromium `blob:`/`data:` media URL safety failure that the removed OpenAI path would have needed.
 - **OpenRouter `/audio/speech` endpoint is broken** — doesn't support any model ID (all return 400 "model does not exist"). This is why audio was removed 2026-06-15; ElevenLabs via its own API is the replacement.
 - **Server actions can't stream binary.** They are JSON-serializable only, so binary payloads (audio) must be base64-encoded in the response. The ElevenLabs approach avoids this entirely: the action returns small JSON URL maps; bytes flow from the Storage CDN directly to the browser.
 - **Chromium rejects BOTH `blob:` and `data:` URLs on detached `<audio>` elements** with `MEDIA_ELEMENT_ERROR: Media load rejected by URL safety check` (`SRC_NOT_SUPPORTED`). Switching `URL.createObjectURL(blob)` → `data:${mime};base64,${b64}` does NOT fix it. The real fix is either `AudioContext.decodeAudioData(arrayBuffer)` (no URL) or serving from a real `https://` CDN URL (which is what the Storage bucket approach does).
 - **OpenRouter returns HTTP 200 with JSON on model-not-found** (sometimes). Always check `response.ok` first; for audio paths, also check Content-Type before calling `arrayBuffer()`. The same pattern is used in the ElevenLabs client.
+- **Blank page + `getaddrinfo ENOTFOUND <ref>.supabase.co` in `dev-server.err.log` = the Supabase project is paused, not a code bug.** Free-tier projects auto-pause after ~1 week idle; a paused project's hostname stops resolving in DNS, so every middleware auth fetch fails and Next renders a blank 500. Confirm general internet works (`ping google.com`), then check project status via the Supabase MCP `list_projects` (`status: INACTIVE`) and restore with `restore_project` (or the dashboard Resume button). Takes ~1-2 min: `INACTIVE` → `COMING_UP`, DNS resolves within ~15s, auth endpoint returns 401 to an unkeyed `GET /auth/v1/health` once up. Also hardened [middleware.ts](src/middleware.ts) to try/catch `updateSession` + `getUser` so a Supabase outage degrades to login-redirect instead of a silent blank page.
+- **Random British voices per listening exercise (2026-06-16).** Voices are now assigned at generation time, not synthesis time. [voiceLibrary.ts](src/lib/elevenlabs/voiceLibrary.ts) fetches `GET /v1/voices` (account voices, cached 1h), filters `labels.accent ~ british`, buckets by `labels.gender`; `assignBritishVoices()` in [voices.ts](src/lib/listening/voices.ts) shuffles fresh per exercise and bakes a distinct `voiceId` onto each speaker (stored in the exercise JSONB, so the content-hash audio cache stays stable on replay). Falls back to the env/default pools if the API is unavailable; old exercises without `voiceId` fall back to the deterministic `voiceForSpeaker`. NB: "all ElevenLabs voices" literally means the shared Voice Library (`/v1/shared-voices`, thousands) but using one requires adding it to the account (`POST /v1/voices/add/...`) which burns a custom-voice slot (free tier = 3) — impractical for per-exercise randomness, so this uses the British premade voices already in the account.
 
 ## Token-saving rules
 

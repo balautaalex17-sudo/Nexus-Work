@@ -6,6 +6,7 @@ import { Section } from "@/components/ui/Section";
 import { BlobField } from "@/components/ui/BlobField";
 import type { Exam } from "@/lib/exercises/types";
 import { isWritingPart, writingExamSpec } from "@/lib/exercises/writing";
+import { formatPartLabel } from "@/lib/exercises/itemDetails";
 
 function trendLabel(trend: number) {
   if (trend > 0) return `+${trend}% from previous set`;
@@ -21,8 +22,7 @@ function attemptHref(row: { id: string; part: string }) {
 
 function partLabel(row: { exam: Exam; part: string }) {
   if (isWritingPart(row.part)) return writingExamSpec(row.exam, row.part).selectorLabel;
-  const part = row.part;
-  return part.replace("part", "Part ");
+  return formatPartLabel(row.part);
 }
 
 function activityLabel(dateString: string) {
@@ -272,7 +272,7 @@ export default async function DashboardPage() {
                     {summary.partStats.map((part) => (
                       <tr key={part.part}>
                         <td className="pl-8">
-                          <span className="font-bold">{part.part.replace("part", "Part ")}</span>
+                          <span className="font-bold">{formatPartLabel(part.part)}</span>
                           <span className="block text-[#78786C]">{part.partName}</span>
                         </td>
                         <td>{part.attempts}</td>

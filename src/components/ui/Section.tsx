@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import type { HTMLAttributes } from "react";
 
-type MaxWidth = "md" | "lg" | "xl" | "2xl" | "3xl";
+type MaxWidth = "md" | "lg" | "xl" | "paper" | "2xl" | "3xl";
 type Tone = "default" | "stone" | "sand" | "moss" | "clay";
 
 interface SectionProps extends HTMLAttributes<HTMLElement> {
@@ -14,6 +14,7 @@ const widths: Record<MaxWidth, string> = {
   md: "max-w-2xl",
   lg: "max-w-4xl",
   xl: "max-w-6xl",
+  paper: "max-w-[960px]",
   "2xl": "max-w-7xl",
   "3xl": "max-w-screen-2xl",
 };

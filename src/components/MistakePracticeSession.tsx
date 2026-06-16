@@ -16,6 +16,8 @@ interface MistakePracticeSessionProps {
   drillTitle?: string;
   drillDescription?: string;
   itemLabel?: string;
+  onOpenDrillSets?: () => void;
+  onOpenMistakes?: () => void;
 }
 
 function choiceValue(choice: string) {
@@ -28,6 +30,8 @@ export function MistakePracticeSession({
   drillTitle,
   drillDescription,
   itemLabel = "mistake",
+  onOpenDrillSets,
+  onOpenMistakes,
 }: MistakePracticeSessionProps) {
   const router = useRouter();
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -132,7 +136,10 @@ export function MistakePracticeSession({
               <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="eyebrow mb-2">
-                    {mistake.part.replace("part", "Part ")} - Question {mistake.questionNumber}
+                    {mistake.part === "listening_part1"
+                      ? "Listening Part 1"
+                      : mistake.part.replace("part", "Part ")}{" "}
+                    - Question {mistake.questionNumber}
                   </p>
                   <h2 className="font-display text-2xl text-[#2C2C24]">{mistake.prompt}</h2>
                   <p className="mt-1 text-sm text-[#78786C]">
@@ -253,16 +260,28 @@ export function MistakePracticeSession({
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap gap-2">
-            <Link href="/dashboard/mistakes?mode=drill">
-              <Button type="button" variant="ghost" size="sm">
+            {onOpenDrillSets ? (
+              <Button type="button" variant="ghost" size="sm" onClick={onOpenDrillSets}>
                 &larr; Drill Sets
               </Button>
-            </Link>
-            <Link href="/dashboard/mistakes">
-              <Button type="button" variant="ghost" size="sm">
+            ) : (
+              <Link href="/dashboard/mistakes?mode=drill">
+                <Button type="button" variant="ghost" size="sm">
+                  &larr; Drill Sets
+                </Button>
+              </Link>
+            )}
+            {onOpenMistakes ? (
+              <Button type="button" variant="ghost" size="sm" onClick={onOpenMistakes}>
                 &larr; Mistakes
               </Button>
-            </Link>
+            ) : (
+              <Link href="/dashboard/mistakes">
+                <Button type="button" variant="ghost" size="sm">
+                  &larr; Mistakes
+                </Button>
+              </Link>
+            )}
           </div>
           <div className="flex flex-wrap justify-end gap-2">
             <Link href="/practice">

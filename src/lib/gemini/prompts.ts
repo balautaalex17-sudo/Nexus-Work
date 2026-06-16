@@ -27,6 +27,7 @@ const exerciseTypeByPart: Record<PartId, string> = {
   part7: "reading_part7",
   writing_part1: "writing_part1",
   writing_part2: "writing_part2",
+  listening_part1: "listening_part1",
 };
 
 function calibration(exam: Exam) {
@@ -238,6 +239,22 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
         writingAllowedGenres(exam, part)[0];
       return writingTaskInstruction(exam, part, resolvedGenre);
     }
+    case "listening_part1":
+      return [
+        "Listening Part 1: produce exactly 8 short independent recording extracts.",
+        "Each extract is an unrelated everyday scenario the candidate will hear once.",
+        "For each extract provide:",
+        "  - id: 'extract1' through 'extract8' in order.",
+        "  - contextPrompt: a single sentence introducing what the candidate is about to hear, written from the candidate's perspective. Use the exact Cambridge format: 'You hear ...'. Examples: 'You hear a woman talking about her new job.', 'You hear two friends discussing a film they have just seen.'",
+        "  - speakers: 1 to 2 speakers. Each speaker has id ('S1', 'S2', ...) and role ('woman', 'man', 'narrator', 'interviewer', 'customer', etc.). For dialogs use 2 speakers; for monologues use 1.",
+        "  - lines: an array of ordered dialog/monologue turns. Each line has speakerId (one of the speakers above) and text (the spoken words, 1-3 sentences). Together the lines must take roughly 25-40 seconds when spoken aloud (so total spoken length per extract is ~60-100 words).",
+        "  - question: a single Cambridge-style question testing inference, gist, attitude, opinion, function, feeling, agreement, purpose, detail, or specific information. Example: 'How does the woman feel about her new role?' or 'What are the speakers mainly discussing?'",
+        "  - options: exactly 3 plausible answer strings (A, B and C). Do not include leading 'A.', 'B.' or letter labels in the option text itself. All three must be grammatically and semantically plausible; only one is correct.",
+        "  - correctAnswer: exactly equal to the correct option string.",
+        "Do not write transcripts that contain stage directions like '(laughs)' or '[pause]'. Use plain spoken sentences only — they will be read aloud by a speech synthesizer.",
+        "Do not include speaker labels like 'Woman:' or 'S1:' inside the line text. The speakerId field carries that information.",
+        "Vary the scenarios across the 8 extracts: workplace, travel, shopping, education, hobbies, family, media, services. Mix monologues and short dialogs.",
+      ].join("\n");
   }
 }
 

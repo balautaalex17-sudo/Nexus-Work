@@ -60,13 +60,13 @@ export function Writing(props: ExerciseProps) {
       </div>
 
       <div className="paper-body">
-        <div className="grid gap-8 lg:grid-cols-[1fr_0.95fr]">
-          <div>
+        <div className="space-y-8">
+          <section>
             <p className="eyebrow mb-3">Brief</p>
             <WritingBrief exercise={exercise} />
-          </div>
+          </section>
 
-          <div className="flex flex-col gap-3">
+          <section className="flex flex-col gap-3 border-t border-dashed border-[#DED8CF] pt-8">
             {props.mode === "active" ? (
               <>
                 <div className="flex items-center justify-between">
@@ -96,9 +96,9 @@ export function Writing(props: ExerciseProps) {
                   }
                   disabled={submitting}
                   spellCheck
-                  className="min-h-[440px] w-full rounded-[1.5rem] border border-[#DED8CF] bg-white/70 px-5 py-4 font-display text-base leading-relaxed text-[#2C2C24] outline-none transition-all duration-200 focus-visible:border-[#5D7052] focus-visible:ring-2 focus-visible:ring-[#5D7052]/25 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FDFCF8] disabled:opacity-60"
+                  className="min-h-[380px] w-full rounded-[1.5rem] border border-[#DED8CF] bg-white/70 px-5 py-4 font-display text-base leading-relaxed text-[#2C2C24] outline-none transition-all duration-200 focus-visible:border-[#5D7052] focus-visible:ring-2 focus-visible:ring-[#5D7052]/25 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FDFCF8] disabled:opacity-60"
                 />
-                <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-center gap-4 text-center">
                   <p className="text-xs text-[#78786C]">
                     Press{" "}
                     <kbd className="rounded bg-[#E6DCCD] px-1.5 py-0.5 font-mono text-[10px] text-[#2C2C24]">
@@ -159,7 +159,7 @@ export function Writing(props: ExerciseProps) {
                 </p>
               </>
             )}
-          </div>
+          </section>
         </div>
       </div>
     </>

@@ -57,6 +57,7 @@ function specForWriting(exam: Exam, part: WritingPartId) {
 
 function partLabel(exam: Exam, part: string) {
   if (isWritingPart(part)) return specForWriting(exam, part).selectorLabel;
+  if (part === "listening_part1") return "Listening Part 1";
   return part.replace("part", "Part ");
 }
 
@@ -206,6 +207,16 @@ export function DashboardMistakesHub({
     );
   };
 
+  const navigateToDrillSets = () => {
+    navigate("drill", null);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const navigateToMistakesHome = () => {
+    navigate("mistakes", null);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const storedMistakes = useMemo(
     () => mistakeLog.filter((mistake) => !mistake.dismissed),
     [mistakeLog],
@@ -259,6 +270,8 @@ export function DashboardMistakesHub({
           description={`${selectedDrillItems.length} selected mistake${
             selectedDrillItems.length === 1 ? "" : "s"
           } - fresh exercises from the same weak spots`}
+          onOpenDrillSets={navigateToDrillSets}
+          onOpenMistakes={navigateToMistakesHome}
         />
       );
     }
@@ -281,6 +294,8 @@ export function DashboardMistakesHub({
               selectedDrillItems.length === 1 ? "" : "s"
             }`}
             itemLabel="question"
+            onOpenDrillSets={navigateToDrillSets}
+            onOpenMistakes={navigateToMistakesHome}
           />
         </>
       );
@@ -354,6 +369,8 @@ export function DashboardMistakesHub({
         description={`${groupDrillItems.length} mistake${
           groupDrillItems.length === 1 ? "" : "s"
         } from this group`}
+        onOpenDrillSets={navigateToDrillSets}
+        onOpenMistakes={navigateToMistakesHome}
       />
     );
   }
