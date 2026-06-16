@@ -130,6 +130,21 @@ export function collectVerifyItems(
       });
       break;
     }
+    case "listening_part2": {
+      exercise.sentences.forEach((sentence, index) => {
+        const key = `gap${index + 1}`;
+        if (exactPerItem[key]) return;
+        const user = String(userAnswers[key] ?? "").trim();
+        if (!user) return;
+        items.push({
+          key,
+          context: `Listening sentence completion. The candidate heard a recording and completed this note: "${sentence.textBefore} _____ ${sentence.textAfter}". The answer is the 1-3 words spoken in the recording. Accept examiner-equivalent answers (minor spelling, articles, or an equally valid phrase the recording supports).`,
+          expected: sentence.answer,
+          userAnswer: user,
+        });
+      });
+      break;
+    }
   }
 
   return items;

@@ -45,6 +45,7 @@ const partMap: Record<Exercise["type"], PartId> = {
   writing_part1: "writing_part1",
   writing_part2: "writing_part2",
   listening_part1: "listening_part1",
+  listening_part2: "listening_part2",
 };
 
 function dismissedKeys(value: unknown): Set<string> {
@@ -99,9 +100,9 @@ export async function generateExerciseAction(
       new Set((recent ?? []).map((row) => row.topic_normalized as string)),
     );
 
-    if (part === "listening_part1") {
+    if (part.startsWith("listening_part")) {
       // TTS rendering is expensive; we do not retry on title/topic collisions for listening.
-      const generated = await generateListening({
+      const generated = await generateListening(part, {
         exam,
         excludeTitles: excludeTitlesInitial,
         excludeTopics: excludeTopicsInitial,

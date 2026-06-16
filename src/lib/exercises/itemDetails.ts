@@ -11,6 +11,7 @@ export const PART_NAMES: Record<string, string> = {
   writing_part1: "Writing Part 1",
   writing_part2: "Writing Part 2",
   listening_part1: "Listening Multiple Choice",
+  listening_part2: "Listening Sentence Completion",
 };
 
 const PART_RANGE: Record<string, number> = {
@@ -24,6 +25,7 @@ const PART_RANGE: Record<string, number> = {
   writing_part1: 54,
   writing_part2: 55,
   listening_part1: 56,
+  listening_part2: 64,
 };
 
 export function indexFromKey(key: string): number {
@@ -33,6 +35,7 @@ export function indexFromKey(key: string): number {
 
 export function formatPartLabel(part: string): string {
   if (part === "listening_part1") return "Listening Part 1";
+  if (part === "listening_part2") return "Listening Part 2";
   if (part === "writing_part1") return "Writing Part 1";
   if (part === "writing_part2") return "Writing Part 2";
   return part.replace("part", "Part ");
@@ -74,6 +77,8 @@ export function itemKeysForExercise(exercise: Exercise) {
     case "use_of_english_part2":
     case "use_of_english_part3":
       return Array.from({ length: 8 }, (_, index) => `gap${index + 1}`);
+    case "listening_part2":
+      return Array.from({ length: 10 }, (_, index) => `gap${index + 1}`);
     case "use_of_english_part4":
       return exercise.items.map((_, index) => `item${index + 1}`);
     case "reading_part5":
@@ -169,6 +174,16 @@ export function describeExerciseItem(
         context: extract.contextPrompt,
         choices: extract.options,
         correctAnswer: extract.correctAnswer,
+      };
+    }
+    case "listening_part2": {
+      const sentence = exercise.sentences[idx];
+      if (!sentence) return null;
+      const note = `${sentence.textBefore} _____ ${sentence.textAfter}`.replace(/\s+/g, " ").trim();
+      return {
+        prompt: note,
+        context: `Listening sentence completion — ${exercise.title}`,
+        correctAnswer: sentence.answer,
       };
     }
     case "writing_part1":

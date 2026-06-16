@@ -28,6 +28,7 @@ const exerciseTypeByPart: Record<PartId, string> = {
   writing_part1: "writing_part1",
   writing_part2: "writing_part2",
   listening_part1: "listening_part1",
+  listening_part2: "listening_part2",
 };
 
 function calibration(exam: Exam) {
@@ -254,6 +255,17 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
         "Do not write transcripts that contain stage directions like '(laughs)' or '[pause]'. Use plain spoken sentences only — they will be read aloud by a speech synthesizer.",
         "Do not include speaker labels like 'Woman:' or 'S1:' inside the line text. The speakerId field carries that information.",
         "Vary the scenarios across the 8 extracts: workplace, travel, shopping, education, hobbies, family, media, services. Mix monologues and short dialogs.",
+      ].join("\n");
+    case "listening_part2":
+      return [
+        "Listening Part 2: Sentence completion.",
+        "Produce ONE continuous monologue: a single speaker talking for about three to four minutes (roughly 450-550 words in total).",
+        "speaker: one speaker with id 'S1' and a role naming the persona, e.g. 'a marine biologist', 'a museum curator', 'a woman describing her trip', 'a man'.",
+        "lines: the monologue split into ordered turns, each with speakerId 'S1' and text (plain spoken sentences). The combined lines must total roughly 450-550 words. No stage directions, no '(pause)' or '[laughs]', and no speaker labels inside the text — they are read aloud by a speech synthesizer.",
+        "sentences: exactly 10 sentence-completion notes summarising points from the monologue IN THE ORDER they are heard. Each note is an object with textBefore, textAfter and answer.",
+        "Each answer is 1-3 words that appear VERBATIM somewhere in the monologue lines (a concrete noun, noun phrase, number, quantity, or name the candidate must catch). The answer words must NOT appear in that note's textBefore or textAfter.",
+        "textBefore and textAfter are the words on either side of a single blank, paraphrasing the monologue (do not copy a whole sentence from the lines). Keep each note under 12 words excluding the answer. Either side may be empty if the gap is at the start or end.",
+        "Vary what is tested across the 10 gaps: concrete nouns, numbers/quantities, names, and compound nouns. Avoid testing function words.",
       ].join("\n");
   }
 }

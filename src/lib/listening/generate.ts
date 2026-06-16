@@ -9,6 +9,7 @@ import {
   examSchema,
   type Exam,
   type Exercise,
+  type PartId,
 } from "@/lib/exercises/types";
 
 const rawSpeakerZod = z.object({
@@ -19,24 +20,6 @@ const rawSpeakerZod = z.object({
 const rawLineZod = z.object({
   speakerId: z.string().min(1),
   text: z.string().min(1),
-});
-
-const rawExtractZod = z.object({
-  id: z.string().min(1),
-  contextPrompt: z.string().min(1),
-  speakers: z.array(rawSpeakerZod).min(1).max(4),
-  lines: z.array(rawLineZod).min(1),
-  question: z.string().min(1),
-  options: z.array(z.string().min(1)).length(3),
-  correctAnswer: z.string().min(1),
-});
-
-const rawListeningZod = z.object({
-  type: z.literal("listening_part1"),
-  exam: examSchema,
-  title: z.string().min(1),
-  topic: z.string().min(1),
-  extracts: z.array(rawExtractZod).length(8),
 });
 
 interface GenerateListeningParams {
@@ -54,7 +37,27 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function normalizeListeningPayload(payload: unknown, exam: Exam): unknown {
+// ── Part 1 — eight short multiple-choice extracts ──────────────────────────────
+
+const rawExtractZod = z.object({
+  id: z.string().min(1),
+  contextPrompt: z.string().min(1),
+  speakers: z.array(rawSpeakerZod).min(1).max(4),
+  lines: z.array(rawLineZod).min(1),
+  question: z.string().min(1),
+  options: z.array(z.string().min(1)).length(3),
+  correctAnswer: z.string().min(1),
+});
+
+const rawListeningPart1Zod = z.object({
+  type: z.literal("listening_part1"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  extracts: z.array(rawExtractZod).length(8),
+});
+
+function normalizeListeningPart1Payload(payload: unknown, exam: Exam): unknown {
   const root = isRecord(payload) && isRecord(payload.exercise) ? payload.exercise : payload;
   if (!isRecord(root)) return root;
 
@@ -87,12 +90,12 @@ function normalizeListeningPayload(payload: unknown, exam: Exam): unknown {
   };
 }
 
-export async function generateListening({
+async function generateListeningPart1({
   exam,
   excludeTitles,
   excludeTopics,
 }: GenerateListeningParams): Promise<Exercise> {
-  let validated: z.infer<typeof rawListeningZod> | null = null;
+  let validated: z.infer<typeof rawListeningPart1Zod> | null = null;
   let lastError = "Unknown listening generation error";
 
   for (let attempt = 0; attempt < 2; attempt += 1) {
@@ -111,7 +114,7 @@ export async function generateListening({
         signal: generationSignal(),
       });
 
-      validated = rawListeningZod.parse(normalizeListeningPayload(parsed, exam));
+      validated = rawListeningPart1Zod.parse(normalizeListeningPart1Payload(parsed, exam));
       break;
     } catch (error) {
       lastError = error instanceof Error ? error.message : "Unknown listening generation error";
@@ -141,4 +144,121 @@ export async function generateListening({
     topic: validated.topic,
     extracts: extractsWithVoices,
   });
+}
+
+// ── Part 2 — sentence completion (one monologue, 10 gaps) ──────────────────────
+
+const rawSentenceZod = z.object({
+  textBefore: z.string(),
+  textAfter: z.string(),
+  answer: z.string().min(1),
+});
+
+const rawListeningPart2Zod = z.object({
+  type: z.literal("listening_part2"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  speaker: rawSpeakerZod,
+  lines: z.array(rawLineZod).min(1),
+  sentences: z.array(rawSentenceZod).length(10),
+});
+
+function normalizeListeningPart2Payload(payload: unknown, exam: Exam): unknown {
+  const root = isRecord(payload) && isRecord(payload.exercise) ? payload.exercise : payload;
+  if (!isRecord(root)) return root;
+
+  const rawSpeaker = isRecord(root.speaker) ? root.speaker : {};
+  const speaker = {
+    id: typeof rawSpeaker.id === "string" && rawSpeaker.id.trim() ? rawSpeaker.id : "S1",
+    role:
+      typeof rawSpeaker.role === "string" && rawSpeaker.role.trim()
+        ? rawSpeaker.role
+        : "narrator",
+  };
+
+  const lines = (Array.isArray(root.lines) ? root.lines : []).filter(isRecord).map((line) => ({
+    speakerId:
+      typeof line.speakerId === "string" && line.speakerId.trim() ? line.speakerId : speaker.id,
+    text: typeof line.text === "string" ? line.text : String(line.text ?? ""),
+  }));
+
+  const sentences = (Array.isArray(root.sentences) ? root.sentences : [])
+    .filter(isRecord)
+    .map((s) => ({
+      textBefore: typeof s.textBefore === "string" ? s.textBefore : String(s.textBefore ?? ""),
+      textAfter: typeof s.textAfter === "string" ? s.textAfter : String(s.textAfter ?? ""),
+      answer: typeof s.answer === "string" ? s.answer : String(s.answer ?? ""),
+    }));
+
+  return { ...root, type: "listening_part2", exam, speaker, lines, sentences };
+}
+
+async function generateListeningPart2({
+  exam,
+  excludeTitles,
+  excludeTopics,
+}: GenerateListeningParams): Promise<Exercise> {
+  let validated: z.infer<typeof rawListeningPart2Zod> | null = null;
+  let lastError = "Unknown listening generation error";
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const prompt =
+        buildPrompt(exam, "listening_part2", { excludeTitles, excludeTopics }) +
+        (attempt === 0
+          ? "\nFollow the JSON contract exactly. Do not omit required fields."
+          : "\nOutput strictly valid JSON: a single-speaker monologue in lines and exactly 10 sentences, each answer appearing verbatim in the monologue.");
+
+      const parsed = await chatJson<unknown>({
+        prompt,
+        temperature: 0.7,
+        topP: 0.9,
+        maxTokens: 14000,
+        signal: generationSignal(),
+      });
+
+      validated = rawListeningPart2Zod.parse(normalizeListeningPart2Payload(parsed, exam));
+      break;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : "Unknown listening generation error";
+      if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
+        throw error;
+      }
+    }
+  }
+
+  if (!validated) {
+    throw new Error(`Failed to generate listening exercise: ${lastError}`);
+  }
+
+  // Bake one British voice onto the single monologue speaker.
+  const [withVoice] = await assignBritishVoices([{ speakers: [validated.speaker] }]);
+  const speaker = withVoice.speakers[0];
+
+  return exerciseSchema.parse({
+    type: "listening_part2",
+    exam,
+    title: validated.title,
+    topic: validated.topic,
+    speaker,
+    lines: validated.lines,
+    sentences: validated.sentences,
+  });
+}
+
+// ── Dispatcher ─────────────────────────────────────────────────────────────────
+
+export async function generateListening(
+  part: PartId,
+  params: GenerateListeningParams,
+): Promise<Exercise> {
+  switch (part) {
+    case "listening_part1":
+      return generateListeningPart1(params);
+    case "listening_part2":
+      return generateListeningPart2(params);
+    default:
+      throw new Error(`Unsupported listening part: ${part}`);
+  }
 }

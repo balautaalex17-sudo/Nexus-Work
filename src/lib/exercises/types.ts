@@ -15,6 +15,7 @@ export const partSchema = z.enum([
   "writing_part1",
   "writing_part2",
   "listening_part1",
+  "listening_part2",
 ]);
 export type PartId = z.infer<typeof partSchema>;
 
@@ -231,6 +232,25 @@ export const listeningPart1Zod = z.object({
   extracts: z.array(listeningExtractZod).length(8),
 });
 
+// ── Listening Part 2 — sentence completion ──
+// One monologue (speaker + lines) plus 10 on-screen sentence-completion notes,
+// each missing a word/short phrase spoken verbatim in the monologue.
+const listeningSentenceZod = z.object({
+  textBefore: z.string(),
+  textAfter: z.string(),
+  answer: z.string().min(1),
+});
+
+export const listeningPart2Zod = z.object({
+  type: z.literal("listening_part2"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  speaker: listeningSpeakerZod,
+  lines: z.array(listeningLineZod).min(1),
+  sentences: z.array(listeningSentenceZod).length(10),
+});
+
 export const exerciseSchema = z.discriminatedUnion("type", [
   part1Zod,
   part2Zod,
@@ -242,6 +262,7 @@ export const exerciseSchema = z.discriminatedUnion("type", [
   writingPart1Zod,
   writingPart2Zod,
   listeningPart1Zod,
+  listeningPart2Zod,
 ]);
 
 export type Exercise = z.infer<typeof exerciseSchema>;

@@ -3,6 +3,7 @@
 import { GappedText } from "@/components/exercises/GappedText";
 import { KeyWordTransformation } from "@/components/exercises/KeyWordTransformation";
 import { Listening } from "@/components/exercises/Listening";
+import { ListeningSentenceCompletion } from "@/components/exercises/ListeningSentenceCompletion";
 import { MultipleChoiceCloze } from "@/components/exercises/MultipleChoiceCloze";
 import { MultipleMatching } from "@/components/exercises/MultipleMatching";
 import { OpenCloze } from "@/components/exercises/OpenCloze";
@@ -32,6 +33,8 @@ export function ExerciseRenderer(props: ExerciseProps) {
       return <Writing {...props} />;
     case "listening_part1":
       return <Listening {...props} />;
+    case "listening_part2":
+      return <ListeningSentenceCompletion {...props} />;
     default:
       return <p>Unsupported exercise type.</p>;
   }
