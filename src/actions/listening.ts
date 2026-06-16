@@ -7,7 +7,13 @@ import { getOrCreateAudioUrl } from "@/lib/listening/audioCache";
 import { consumeAiQuota, quotaErrorMessage } from "@/lib/security/rateLimit";
 
 const DEFAULT_MAX_CHARS = 6000;
-const CONCURRENCY = 4;
+// ElevenLabs free tier allows only 2 concurrent requests; 4 triggers 429
+// "too many concurrent requests" on the cold synthesis of a full exercise.
+// Configurable via ELEVENLABS_CONCURRENCY for paid tiers (starter 3, etc.).
+const CONCURRENCY = (() => {
+  const raw = Number(process.env.ELEVENLABS_CONCURRENCY ?? 2);
+  return Number.isFinite(raw) && raw >= 1 ? Math.floor(raw) : 2;
+})();
 
 type EnsureResult =
   | { ok: true; urls: Record<string, string> }
