@@ -13,6 +13,7 @@ export const PART_QUESTION_RANGE: Record<PartId, { start: number; end: number; m
   listening_part1: { start: 56, end: 63, marks: "1 mark each" },
   listening_part2: { start: 64, end: 73, marks: "1 mark each" },
   listening_part3: { start: 74, end: 78, marks: "1 mark each" },
+  listening_part4: { start: 79, end: 85, marks: "1 mark each" },
 };
 
 export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: string }> = {
@@ -75,5 +76,10 @@ export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: s
     heading: "LISTENING · PART 3",
     instruction:
       "You will hear five different speakers on a related theme. For questions 74-78, choose from the list (A-H) what each speaker says. There are three extra options you do not need. AI-generated practice audio; not real exam audio.",
+  },
+  listening_part4: {
+    heading: "LISTENING · PART 4",
+    instruction:
+      "You will hear an interview. For questions 79-85, choose the answer (A, B or C) which fits best according to what you hear. AI-generated practice audio; not real exam audio.",
   },
 };

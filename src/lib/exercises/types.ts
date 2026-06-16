@@ -17,6 +17,7 @@ export const partSchema = z.enum([
   "listening_part1",
   "listening_part2",
   "listening_part3",
+  "listening_part4",
 ]);
 export type PartId = z.infer<typeof partSchema>;
 
@@ -273,6 +274,24 @@ export const listeningPart3Zod = z.object({
   extracts: z.array(listeningMatchExtractZod).length(5),
 });
 
+// ── Listening Part 4 — multiple choice over an interview ──
+// One interview/discussion (two speakers) with seven 3-option questions.
+const listeningQuestionZod = z.object({
+  question: z.string().min(1),
+  options: z.array(z.string().min(1)).length(3),
+  correctAnswer: z.string().min(1),
+});
+
+export const listeningPart4Zod = z.object({
+  type: z.literal("listening_part4"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  speakers: z.array(listeningSpeakerZod).length(2),
+  lines: z.array(listeningLineZod).min(1),
+  questions: z.array(listeningQuestionZod).length(7),
+});
+
 export const exerciseSchema = z.discriminatedUnion("type", [
   part1Zod,
   part2Zod,
@@ -286,6 +305,7 @@ export const exerciseSchema = z.discriminatedUnion("type", [
   listeningPart1Zod,
   listeningPart2Zod,
   listeningPart3Zod,
+  listeningPart4Zod,
 ]);
 
 export type Exercise = z.infer<typeof exerciseSchema>;

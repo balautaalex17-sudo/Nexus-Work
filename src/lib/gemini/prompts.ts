@@ -30,6 +30,7 @@ const exerciseTypeByPart: Record<PartId, string> = {
   listening_part1: "listening_part1",
   listening_part2: "listening_part2",
   listening_part3: "listening_part3",
+  listening_part4: "listening_part4",
 };
 
 function calibration(exam: Exam) {
@@ -277,6 +278,16 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
         "For each extract provide: id ('extract1'..'extract5'); speaker (id 'S1' and a role describing the persona, e.g. 'a young teacher', 'an older man', 'a woman'); lines (ordered turns with speakerId and plain spoken text, no stage directions, no speaker labels in the text); correctOption (the single letter A-H of the option that best matches THIS speaker).",
         "Exactly 5 of the 8 options are correct (one per speaker, each used once); the other 3 are plausible distractors that are never the best match for any speaker. No two speakers may share the same correctOption.",
         "Each monologue must clearly support its matched option through what the speaker says, without quoting the option text verbatim.",
+      ].join("\n");
+    case "listening_part4":
+      return [
+        "Listening Part 4: Multiple choice over an interview.",
+        "Produce ONE interview or discussion between exactly TWO speakers (an interviewer and a guest/expert), lasting about three to four minutes (roughly 450-550 words total).",
+        "speakers: exactly two, each with id ('S1' for the interviewer, 'S2' for the guest) and a role (e.g. 'interviewer', 'a wildlife photographer'). Use a named persona for the guest where natural.",
+        "lines: the conversation as ordered turns alternating between the two speakers, each with the matching speakerId and plain spoken text. No stage directions, no '(laughs)', and no speaker labels inside the text.",
+        "questions: exactly 7 questions IN THE ORDER the answers arise in the conversation. Each question tests opinion, attitude, feeling, gist, detail, or the speaker's main point.",
+        "Each question has: question (a Cambridge-style stem, e.g. 'What does Maria say about her first expedition?'); options (exactly 3 plausible answer strings with NO leading 'A.'/'B.'/'C.' labels); correctAnswer (exactly equal to the one correct option string).",
+        "All three options must be grammatically and semantically plausible; only one is supported by what is said. Distractors should reflect partially-correct or tempting misreadings of the conversation.",
       ].join("\n");
   }
 }

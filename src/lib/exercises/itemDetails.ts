@@ -13,6 +13,7 @@ export const PART_NAMES: Record<string, string> = {
   listening_part1: "Listening Multiple Choice",
   listening_part2: "Listening Sentence Completion",
   listening_part3: "Listening Multiple Matching",
+  listening_part4: "Listening Multiple Choice (Interview)",
 };
 
 const PART_RANGE: Record<string, number> = {
@@ -28,6 +29,7 @@ const PART_RANGE: Record<string, number> = {
   listening_part1: 56,
   listening_part2: 64,
   listening_part3: 74,
+  listening_part4: 79,
 };
 
 export function indexFromKey(key: string): number {
@@ -39,6 +41,7 @@ export function formatPartLabel(part: string): string {
   if (part === "listening_part1") return "Listening Part 1";
   if (part === "listening_part2") return "Listening Part 2";
   if (part === "listening_part3") return "Listening Part 3";
+  if (part === "listening_part4") return "Listening Part 4";
   if (part === "writing_part1") return "Writing Part 1";
   if (part === "writing_part2") return "Writing Part 2";
   return part.replace("part", "Part ");
@@ -84,6 +87,8 @@ export function itemKeysForExercise(exercise: Exercise) {
       return Array.from({ length: 10 }, (_, index) => `gap${index + 1}`);
     case "listening_part3":
       return exercise.extracts.map((_, index) => `prompt${index + 1}`);
+    case "listening_part4":
+      return exercise.questions.map((_, index) => `q${index + 1}`);
     case "use_of_english_part4":
       return exercise.items.map((_, index) => `item${index + 1}`);
     case "reading_part5":
@@ -200,6 +205,16 @@ export function describeExerciseItem(
         context: `Listening multiple matching — ${exercise.title}`,
         choices: exercise.options.map((opt, i) => `${letters[i]}. ${opt}`),
         correctAnswer: extract.correctOption,
+      };
+    }
+    case "listening_part4": {
+      const question = exercise.questions[idx];
+      if (!question) return null;
+      return {
+        prompt: question.question,
+        context: `Listening interview — ${exercise.title}`,
+        choices: question.options,
+        correctAnswer: question.correctAnswer,
       };
     }
     case "writing_part1":

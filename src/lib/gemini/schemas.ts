@@ -403,6 +403,53 @@ export const listeningPart3Schema = {
   required: ["type", "exam", "title", "topic", "options", "extracts"],
 };
 
+export const listeningPart4Schema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["listening_part4"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    speakers: {
+      type: "ARRAY",
+      minItems: 2,
+      maxItems: 2,
+      items: {
+        type: "OBJECT",
+        properties: { id: { type: "STRING" }, role: { type: "STRING" } },
+        required: ["id", "role"],
+      },
+    },
+    lines: {
+      type: "ARRAY",
+      minItems: 1,
+      items: {
+        type: "OBJECT",
+        properties: {
+          speakerId: { type: "STRING" },
+          text: { type: "STRING" },
+        },
+        required: ["speakerId", "text"],
+      },
+    },
+    questions: {
+      type: "ARRAY",
+      minItems: 7,
+      maxItems: 7,
+      items: {
+        type: "OBJECT",
+        properties: {
+          question: { type: "STRING" },
+          options: { type: "ARRAY", minItems: 3, maxItems: 3, items: { type: "STRING" } },
+          correctAnswer: { type: "STRING" },
+        },
+        required: ["question", "options", "correctAnswer"],
+      },
+    },
+  },
+  required: ["type", "exam", "title", "topic", "speakers", "lines", "questions"],
+};
+
 export const schemaByPart = {
   part1: part1Schema,
   part2: part2Schema,
@@ -416,4 +463,5 @@ export const schemaByPart = {
   listening_part1: listeningPart1Schema,
   listening_part2: listeningPart2Schema,
   listening_part3: listeningPart3Schema,
+  listening_part4: listeningPart4Schema,
 } as const;

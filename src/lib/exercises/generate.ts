@@ -48,6 +48,7 @@ const exerciseTypeByPart: Record<PartId, Exercise["type"]> = {
   // but the Record<PartId> map must stay exhaustive.
   listening_part2: "listening_part2",
   listening_part3: "listening_part3",
+  listening_part4: "listening_part4",
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {

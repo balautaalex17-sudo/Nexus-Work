@@ -61,6 +61,14 @@ export function listeningSegments(exercise: Exercise): ListeningSegment[] {
         lines: extract.lines,
         speakers: [extract.speaker],
       }));
+    case "listening_part4":
+      return [
+        {
+          id: "interview",
+          lines: exercise.lines,
+          speakers: exercise.speakers,
+        },
+      ];
     default:
       return [];
   }

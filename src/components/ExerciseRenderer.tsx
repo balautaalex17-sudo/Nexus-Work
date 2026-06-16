@@ -5,6 +5,7 @@ import { KeyWordTransformation } from "@/components/exercises/KeyWordTransformat
 import { Listening } from "@/components/exercises/Listening";
 import { ListeningSentenceCompletion } from "@/components/exercises/ListeningSentenceCompletion";
 import { ListeningMultipleMatching } from "@/components/exercises/ListeningMultipleMatching";
+import { ListeningInterview } from "@/components/exercises/ListeningInterview";
 import { MultipleChoiceCloze } from "@/components/exercises/MultipleChoiceCloze";
 import { MultipleMatching } from "@/components/exercises/MultipleMatching";
 import { OpenCloze } from "@/components/exercises/OpenCloze";
@@ -38,6 +39,8 @@ export function ExerciseRenderer(props: ExerciseProps) {
       return <ListeningSentenceCompletion {...props} />;
     case "listening_part3":
       return <ListeningMultipleMatching {...props} />;
+    case "listening_part4":
+      return <ListeningInterview {...props} />;
     default:
       return <p>Unsupported exercise type.</p>;
   }

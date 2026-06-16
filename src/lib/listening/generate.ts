@@ -381,6 +381,132 @@ async function generateListeningPart3({
   });
 }
 
+// ── Part 4 — multiple choice over an interview (2 speakers, 7 questions) ────────
+
+const rawQuestionZod = z.object({
+  question: z.string().min(1),
+  options: z.array(z.string().min(1)).length(3),
+  correctAnswer: z.string().min(1),
+});
+
+const rawListeningPart4Zod = z.object({
+  type: z.literal("listening_part4"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  speakers: z.array(rawSpeakerZod).length(2),
+  lines: z.array(rawLineZod).min(1),
+  questions: z.array(rawQuestionZod).length(7),
+});
+
+// Pin correctAnswer to one of the three option strings: accept an exact match,
+// a leading A/B/C letter, else leave as-is (a generation defect the retry guards).
+function resolveCorrectAnswer(raw: unknown, options: string[]): string {
+  const s = String(raw ?? "").trim();
+  const exact = options.find((o) => o.toLowerCase() === s.toLowerCase());
+  if (exact) return exact;
+  const m = /^([A-Ca-c])(?:[).:\s-]|$)/.exec(s);
+  if (m) {
+    const idx = m[1].toUpperCase().charCodeAt(0) - 65;
+    if (options[idx]) return options[idx];
+  }
+  return s;
+}
+
+function normalizeListeningPart4Payload(payload: unknown, exam: Exam): unknown {
+  const root = isRecord(payload) && isRecord(payload.exercise) ? payload.exercise : payload;
+  if (!isRecord(root)) return root;
+
+  const speakers = (Array.isArray(root.speakers) ? root.speakers : [])
+    .filter(isRecord)
+    .map((s, i) => ({
+      id: typeof s.id === "string" && s.id.trim() ? s.id : `S${i + 1}`,
+      role:
+        typeof s.role === "string" && s.role.trim()
+          ? s.role
+          : i === 0
+            ? "interviewer"
+            : "guest",
+    }));
+  const fallbackSpeaker = speakers[0]?.id ?? "S1";
+
+  const lines = (Array.isArray(root.lines) ? root.lines : []).filter(isRecord).map((line) => ({
+    speakerId:
+      typeof line.speakerId === "string" && line.speakerId.trim()
+        ? line.speakerId
+        : fallbackSpeaker,
+    text: typeof line.text === "string" ? line.text : String(line.text ?? ""),
+  }));
+
+  const questions = (Array.isArray(root.questions) ? root.questions : [])
+    .filter(isRecord)
+    .map((q) => {
+      const options = (Array.isArray(q.options) ? q.options : []).map((o) =>
+        typeof o === "string" ? o : String(o ?? ""),
+      );
+      return {
+        question: typeof q.question === "string" ? q.question : String(q.question ?? ""),
+        options,
+        correctAnswer: resolveCorrectAnswer(q.correctAnswer, options),
+      };
+    });
+
+  return { ...root, type: "listening_part4", exam, speakers, lines, questions };
+}
+
+async function generateListeningPart4({
+  exam,
+  excludeTitles,
+  excludeTopics,
+}: GenerateListeningParams): Promise<Exercise> {
+  let validated: z.infer<typeof rawListeningPart4Zod> | null = null;
+  let lastError = "Unknown listening generation error";
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const prompt =
+        buildPrompt(exam, "listening_part4", { excludeTitles, excludeTopics }) +
+        (attempt === 0
+          ? "\nFollow the JSON contract exactly. Do not omit required fields."
+          : "\nOutput strictly valid JSON: exactly two speakers, exactly 7 questions with 3 options each, correctAnswer exactly matching one of that question's options.");
+
+      const parsed = await chatJson<unknown>({
+        prompt,
+        temperature: 0.7,
+        topP: 0.9,
+        maxTokens: 14000,
+        signal: generationSignal(),
+      });
+
+      validated = rawListeningPart4Zod.parse(normalizeListeningPart4Payload(parsed, exam));
+      break;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : "Unknown listening generation error";
+      if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
+        throw error;
+      }
+    }
+  }
+
+  if (!validated) {
+    throw new Error(`Failed to generate listening exercise: ${lastError}`);
+  }
+
+  // Bake two distinct British voices (interviewer + guest).
+  const [withVoices] = await assignBritishVoices([{ speakers: validated.speakers }]);
+  const speakers = withVoices.speakers;
+
+  return exerciseSchema.parse({
+    type: "listening_part4",
+    exam,
+    title: validated.title,
+    topic: validated.topic,
+    speakers,
+    lines: validated.lines,
+    questions: validated.questions,
+  });
+}
+
 // ── Dispatcher ─────────────────────────────────────────────────────────────────
 
 export async function generateListening(
@@ -394,6 +520,8 @@ export async function generateListening(
       return generateListeningPart2(params);
     case "listening_part3":
       return generateListeningPart3(params);
+    case "listening_part4":
+      return generateListeningPart4(params);
     default:
       throw new Error(`Unsupported listening part: ${part}`);
   }

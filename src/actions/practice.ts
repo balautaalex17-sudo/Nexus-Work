@@ -47,6 +47,7 @@ const partMap: Record<Exercise["type"], PartId> = {
   listening_part1: "listening_part1",
   listening_part2: "listening_part2",
   listening_part3: "listening_part3",
+  listening_part4: "listening_part4",
 };
 
 function dismissedKeys(value: unknown): Set<string> {
