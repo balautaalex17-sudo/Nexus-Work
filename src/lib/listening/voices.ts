@@ -22,8 +22,23 @@ function parseVoiceList(env: string | undefined, defaults: string[]): string[] {
 
 function genderBucket(role: string): "male" | "female" | "narrator" {
   const lower = role.toLowerCase();
-  if (/man|male|boy|father|mr\b/.test(lower)) return "male";
-  if (/woman|female|girl|mother|ms\b|mrs\b/.test(lower)) return "female";
+  // Female FIRST and with word boundaries — otherwise "woman" matches the "man"
+  // substring and every woman is mis-bucketed as male. Word boundaries also stop
+  // neutral roles like "manager" (contains "man") from being read as male.
+  if (
+    /\b(woman|women|female|girl|lady|ladies|mother|mum|mom|wife|daughter|sister|aunt|grandmother|granny|mrs|ms|miss|she|her)\b/.test(
+      lower,
+    )
+  ) {
+    return "female";
+  }
+  if (
+    /\b(man|men|male|boy|guy|gentleman|father|dad|husband|son|brother|uncle|grandfather|grandad|mr|he|him|his)\b/.test(
+      lower,
+    )
+  ) {
+    return "male";
+  }
   return "narrator";
 }
 
