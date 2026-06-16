@@ -47,7 +47,7 @@ The user has multi-agent tooling well suited to closing both gaps: `multi-agent-
 
 ## Key Technical Decisions
 
-- KTD1. Subscription-only execution. All agents (Chrome researchers, the judge panel, and the candidate generators) run as Claude Code subscription spawns (the `claude -p` headless pattern the `multi-agent-chrome` skill already uses), never the paid `model_chat.py` (which requires `ANTHROPIC_API_KEY`) or the OpenRouter debate variant. This reconciles the "subscription only, Claude Pro Max" constraint and requires a subscription-mode adaptation of the model-chat panel (U4).
+- KTD1. Subscription-only execution. All agents (Chrome researchers, the judge panel, and the candidate generators) run as Claude Code subscription spawns (the `claude -p` headless pattern the `multi-agent-chrome` skill already uses), never the paid `model_chat.py` (which requires `ANTHROPIC_API_KEY`) or the OpenRouter debate variant. This reconciles the "subscription only, Claude Pro Max" constraint; the `model-chat` skill has since been updated to run on the subscription by default, so U4 only configures and verifies it.
 - KTD2. Candidate field is the Claude family. Because only the subscription is allowed, the bake-off compares Claude models (Opus 4.8, Sonnet 4.6, Haiku 4.5, Fable 5) and prompt strategies, not cross-vendor models. The decision is which Claude variant plus prompting yields the most authentic papers.
 - KTD3. Chrome agents research, model-chat judges. Clear role split: `multi-agent-chrome` gathers ground truth from the web into a shared `chat.md`; the subscription model-chat panel judges candidate generations against the dossier. This mirrors the proven 2026-06-15 multi-chrome research run.
 - KTD4. Recommendation-only deliverable. The workflow stops at a decision artifact (dossier plus recommendation under nexus-work `docs/research/`). Applying it to prompts or `OPENROUTER_MODEL` is deferred to a separate plan.
@@ -150,18 +150,18 @@ The `docs/research/` artifacts are the authoritative outputs. Workspace `active/
 - Verification: a reader can find, for any exam and part, the format and difficulty with a traceable source; conflicts are visible rather than silently resolved; the document maps cleanly onto nexus-work's parts in `src/lib/exercises/types.ts`.
 - Test expectation: none. Synthesis artifact, verified by the traceability and coverage checks above.
 
-### U4. Subscription-mode model-chat panel
+### U4. Configure and verify the subscription model-chat panel
 
-- Goal: Adapt the model-chat panel to run entirely on the Pro Max subscription, with genuine model diversity.
+- Goal: Confirm the now-subscription-native `model-chat` skill is ready to judge, configured as a mixed Claude-family panel.
 - Requirements: R4, R5, R8.
 - Dependencies: none (can be prepared in parallel with U1 to U3).
 - Files:
-  - Workspace `active/cambridge-research/` panel runner and logs (not committed)
-- Approach: Instead of `model_chat.py` (which needs `ANTHROPIC_API_KEY` and bills the paid API), run the panel as Claude Code subscription spawns, the same mechanism `multi-agent-chrome` uses (`claude --dangerously-skip-permissions -p "<prompt>"` per debater, with the blocking env vars cleared). Achieve model diversity via the `--model` flag across the Claude family (opus, sonnet, haiku, fable) plus the persona framings the model-chat skill already defines (systems thinker, pragmatist, edge-case finder, UX-focused, contrarian). Coordinate rounds through a shared `chat.md` as in the chrome pattern, then a synthesizer spawn merges the debate.
-- Execution note: verify the rig before mass spawning. Confirm a single subscription debater spawn responds headless and writes to `chat.md` before launching the full panel, and confirm no run reads a paid API key.
-- Patterns to follow: `multi-agent-chrome` programmatic-launch block (env clearing, `claude -p` spawn, `chat.md` coordination); `model-chat` skill personas and round-robin and synthesis structure; workspace lessons on clearing `CLAUDECODE` before nested spawns and forcing UTF-8 for any Python that prints model text.
-- Verification: the panel runs five debaters plus a synthesizer to completion on a trial topic, output saved to the workspace run dir, with no invocation of a paid API key.
-- Test expectation: none. Tooling-orchestration artifact, verified by the trial-run and no-paid-key checks above.
+  - Uses the global `model-chat` skill (runs on the Pro Max subscription by default); run logs land under workspace `active/model-chat/` (not committed)
+- Approach: The `model-chat` skill has been updated to run on the subscription by default (one `claude -p` spawn per turn, transcript fed via stdin, the nested-session env guards cleared, no `ANTHROPIC_API_KEY`). Configure the judging panel as a mixed Claude-family lineup via `--models opus,sonnet,haiku,fable,sonnet` with `--synth-model opus`. No bespoke runner to build.
+- Execution note: the single-spawn rig check already passed; just confirm a short multi-turn debate completes before the full judging run.
+- Patterns to follow: the updated `model-chat` skill (`--models` mixed panel, subscription `claude -p` backend); `multi-agent-chrome` for the env-clearing precedent.
+- Verification: a small debate (`--agents 3 --rounds 2 --models opus,sonnet,haiku`) completes on the subscription and writes a synthesis under `active/model-chat/`, with no paid API key used.
+- Test expectation: none. Tooling configuration, verified by the smoke-test debate above.
 
 ### U5. Authenticity rubric and bake-off harness
 
