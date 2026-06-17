@@ -1,5 +1,6 @@
 import type { Exam, PartId } from "@/lib/exercises/types";
 import { schemaByPart } from "@/lib/gemini/schemas";
+import { PART_INSTRUCTIONS, PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
 import {
   WRITING_GENRE_HINTS,
   WRITING_GENRE_LABEL,
@@ -292,6 +293,23 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
   }
 }
 
+// Feed the exact Cambridge surface conventions (heading, official rubric,
+// question-number range, marks) into the generation prompt so the content is
+// shaped to the authentic task framing. The app's renderer adds the actual
+// numbering/headings/rubrics, so the model must NOT bake them into the JSON.
+function surfaceConventions(part: PartId) {
+  const range = PART_QUESTION_RANGE[part];
+  const rubric = PART_INSTRUCTIONS[part];
+  return [
+    "Cambridge surface conventions for this part (shape the content to match the authentic paper):",
+    `- Part heading: ${rubric.heading}`,
+    `- Official rubric the candidate sees: "${rubric.instruction}"`,
+    `- In the real paper this part occupies questions ${range.start}-${range.end} (${range.marks}).`,
+    "Match this exact task framing, item count, option count, and rubric wording when writing the content.",
+    "Do NOT write question numbers, the part heading, the rubric text, option letters (A./B./C./D.), or a worked example (0) inside any JSON string field. The app renders all numbering, headings, rubrics, labels, and the example. Output only the content fields the JSON contract defines.",
+  ].join("\n");
+}
+
 export interface BuildPromptOptions {
   excludeTitles?: string[];
   excludeTopics?: string[];
@@ -311,7 +329,7 @@ ${calibration(exam)}
 
 Task:
 ${partInstructions(part, exam, genre)}
-
+${writing ? "" : `\n${surfaceConventions(part)}\n`}
 Required discriminator values:
 - type must be exactly "${requiredType}"
 - exam must be exactly "${exam}"${

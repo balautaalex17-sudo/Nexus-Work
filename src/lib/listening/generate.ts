@@ -37,6 +37,26 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function spokenWordCount(lines: { text: string }[]): number {
+  return lines.reduce(
+    (sum, line) => sum + line.text.trim().split(/\s+/).filter(Boolean).length,
+    0,
+  );
+}
+
+// Reorder MC options so the correct one is not pinned to a fixed position.
+// The renderer labels A/B/C by array index, but scoring keys off the option
+// STRING (see validators.ts), so reordering is safe and breaks degenerate
+// all-same-letter answer keys (a documented bake-off failure mode).
+function shuffle<T>(values: T[]): T[] {
+  const out = [...values];
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
 // ── Part 1 — eight short multiple-choice extracts ──────────────────────────────
 
 const rawExtractZod = z.object({
@@ -115,6 +135,11 @@ async function generateListeningPart1({
       });
 
       validated = rawListeningPart1Zod.parse(normalizeListeningPart1Payload(parsed, exam));
+      // First-attempt quality guard (retries once, then accepts what we have):
+      // each extract should be a short ~60-100 word turn, not a long narrative.
+      if (attempt === 0 && validated.extracts.some((e) => spokenWordCount(e.lines) > 160)) {
+        throw new Error("Listening Part 1 extract transcript runs too long.");
+      }
       break;
     } catch (error) {
       lastError = error instanceof Error ? error.message : "Unknown listening generation error";
@@ -131,6 +156,8 @@ async function generateListeningPart1({
   const extractsWithIds = validated.extracts.map((extract, index) => ({
     ...extract,
     id: `extract${index + 1}`,
+    // Vary the correct option's position across the 8 extracts.
+    options: shuffle(extract.options),
   }));
 
   // Assign a random distinct British voice to each speaker for per-exercise
@@ -219,6 +246,13 @@ async function generateListeningPart2({
       });
 
       validated = rawListeningPart2Zod.parse(normalizeListeningPart2Payload(parsed, exam));
+      // First-attempt word-band guard (target ~450-550 words; generous bounds).
+      if (attempt === 0) {
+        const words = spokenWordCount(validated.lines);
+        if (words < 300 || words > 700) {
+          throw new Error(`Listening Part 2 monologue is ${words} words, outside the target band.`);
+        }
+      }
       break;
     } catch (error) {
       lastError = error instanceof Error ? error.message : "Unknown listening generation error";
@@ -342,6 +376,17 @@ async function generateListeningPart3({
       });
 
       validated = rawListeningPart3Zod.parse(normalizeListeningPart3Payload(parsed, exam));
+      // First-attempt guards: each speaker must match a DIFFERENT option (one
+      // per speaker, each used once), and each monologue stays ~55-80 words.
+      if (attempt === 0) {
+        const letters = new Set(validated.extracts.map((e) => e.correctOption));
+        if (letters.size < validated.extracts.length) {
+          throw new Error("Listening Part 3 reuses the same option letter for more than one speaker.");
+        }
+        if (validated.extracts.some((e) => spokenWordCount(e.lines) > 130)) {
+          throw new Error("Listening Part 3 monologue runs too long.");
+        }
+      }
       break;
     } catch (error) {
       lastError = error instanceof Error ? error.message : "Unknown listening generation error";
@@ -479,6 +524,13 @@ async function generateListeningPart4({
       });
 
       validated = rawListeningPart4Zod.parse(normalizeListeningPart4Payload(parsed, exam));
+      // First-attempt word-band guard (target ~450-550 words; generous bounds).
+      if (attempt === 0) {
+        const words = spokenWordCount(validated.lines);
+        if (words < 300 || words > 700) {
+          throw new Error(`Listening Part 4 interview is ${words} words, outside the target band.`);
+        }
+      }
       break;
     } catch (error) {
       lastError = error instanceof Error ? error.message : "Unknown listening generation error";
@@ -503,7 +555,11 @@ async function generateListeningPart4({
     topic: validated.topic,
     speakers,
     lines: validated.lines,
-    questions: validated.questions,
+    // Vary the correct option's position across the 7 questions.
+    questions: validated.questions.map((question) => ({
+      ...question,
+      options: shuffle(question.options),
+    })),
   });
 }
 

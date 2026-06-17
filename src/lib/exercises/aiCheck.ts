@@ -150,6 +150,115 @@ export function collectVerifyItems(
   return items;
 }
 
+// ── Generated answer-key validation (creation-time) ──────────────────────────
+// Audits the answer key the model produced BEFORE it reaches a learner. Same
+// idea as verifyAlternativeAnswers, but it judges the marked key itself rather
+// than a user's answer. A wrong key marks correct students wrong, so for the
+// dangerous parts (MC cloze, reading MC, key word transformation) we confirm
+// the key is genuinely and unambiguously correct.
+
+export interface KeyCheckItem {
+  key: string;
+  question: string;
+  options?: string[];
+  markedAnswer: string;
+}
+
+const KEY_CHECK_SYSTEM = `You are a senior Cambridge English examiner auditing an exam item BEFORE it is shown to a learner. For each item you are given the question (and the options, if multiple choice) and the answer the author marked as correct. Decide whether that marked answer is genuinely, unambiguously correct.
+
+Mark VALID (true) only when:
+- The marked answer is correct for the item.
+- For multiple choice: exactly ONE option is defensible and it is the marked one. If a second option could also be accepted, the key is INVALID.
+- For Key Word Transformation: the completed sentence preserves the original meaning exactly, uses the key word unchanged, is grammatical, and respects the word limit (no double negatives or meaning shifts).
+
+Mark INVALID (false) when the marked answer is wrong, ambiguous, ungrammatical, breaks the task rules, or when another option is equally or more correct.
+
+Reply with strict JSON only:
+{ "verdicts": { "<key>": true|false, ... } }`;
+
+function keyCheckSignal() {
+  const timeoutMs = Number(process.env.AI_KEY_CHECK_TIMEOUT_MS ?? "8000");
+  return AbortSignal.timeout(Number.isFinite(timeoutMs) ? timeoutMs : 8000);
+}
+
+export function collectKeyCheckItems(exercise: Exercise): KeyCheckItem[] {
+  const items: KeyCheckItem[] = [];
+
+  switch (exercise.type) {
+    case "use_of_english_part1": {
+      for (let i = 1; i <= 8; i += 1) {
+        const key = `gap${i}`;
+        items.push({
+          key,
+          question: `Multiple-choice cloze. Decide which option correctly fills [${key}] in the passage:\n\n${exercise.text}`,
+          options: exercise.options[key as keyof typeof exercise.options],
+          markedAnswer: exercise.correctAnswers[key as keyof typeof exercise.correctAnswers],
+        });
+      }
+      break;
+    }
+    case "reading_part5": {
+      exercise.questions.forEach((q, index) => {
+        items.push({
+          key: `q${index + 1}`,
+          question: `Reading comprehension. Based ONLY on this text:\n\n${exercise.text}\n\nQuestion: ${q.prompt ?? ""}`,
+          options: q.options,
+          markedAnswer: q.correctAnswer,
+        });
+      });
+      break;
+    }
+    case "use_of_english_part4": {
+      exercise.items.forEach((item, index) => {
+        items.push({
+          key: `item${index + 1}`,
+          question: `Key word transformation. Original sentence: "${item.originalSentence}". The key word "${item.keyWord}" must be used unchanged. The completed second sentence reads: "${item.startFragment} ${item.correctAnswer} ${item.endFragment}". Gap word limit: ${item.wordLimit[0]}-${item.wordLimit[1]} words including the key word.`,
+          markedAnswer: item.correctAnswer,
+        });
+      });
+      break;
+    }
+  }
+
+  return items;
+}
+
+export async function verifyGeneratedKey(
+  items: KeyCheckItem[],
+): Promise<Record<string, boolean>> {
+  if (items.length === 0) return {};
+
+  const itemBlock = items
+    .map(
+      (it) =>
+        `- key: ${it.key}\n  question: ${JSON.stringify(it.question)}${
+          it.options ? `\n  options: ${JSON.stringify(it.options)}` : ""
+        }\n  markedAnswer: ${JSON.stringify(it.markedAnswer)}`,
+    )
+    .join("\n");
+
+  const prompt = `${KEY_CHECK_SYSTEM}\n\nItems:\n${itemBlock}\n\nReturn strict JSON only.`;
+
+  try {
+    const parsed = await chatJson<{ verdicts?: Record<string, unknown> }>({
+      prompt,
+      temperature: 0.1,
+      signal: keyCheckSignal(),
+    });
+    const verdicts = parsed.verdicts ?? {};
+    const out: Record<string, boolean> = {};
+    for (const item of items) {
+      // Default to VALID when the checker omits a verdict — only an explicit
+      // `false` rejects, so a vague checker never blocks an otherwise-good item.
+      out[item.key] = verdicts[item.key] !== false;
+    }
+    return out;
+  } catch {
+    // Best-effort: if the checker is down or times out, do not block generation.
+    return Object.fromEntries(items.map((i) => [i.key, true]));
+  }
+}
+
 export function applyAcceptedAnswers(
   perItem: Record<string, boolean>,
   accepted: Record<string, boolean>,

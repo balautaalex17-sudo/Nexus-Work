@@ -1,5 +1,6 @@
 import { chatJson, OpenRouterError } from "@/lib/gemini/client";
 import { buildPrompt } from "@/lib/gemini/prompts";
+import { collectKeyCheckItems, verifyGeneratedKey } from "@/lib/exercises/aiCheck";
 import { buildFallbackExercise } from "@/lib/exercises/fallbacks";
 import { exerciseSchema, type Exam, type Exercise, type PartId } from "@/lib/exercises/types";
 import {
@@ -329,9 +330,57 @@ function containsGapToken(value: string) {
   return /(\[gap\d+\]|\(gap\d+\)|\{gap\d+\}|<gap\d+>|\bgap\d+\b)/i.test(value);
 }
 
+function answerInOptions(answer: string, options: string[]): boolean {
+  const norm = (v: string) => v.trim().replace(/\s+/g, " ").toLowerCase();
+  return options.some((option) => norm(option) === norm(answer));
+}
+
 function validatePartShape(exercise: Exercise) {
   if (exercise.type === "reading_part5" && containsGapToken(exercise.text)) {
     throw new Error("Part 5 reading text must not contain gap placeholders.");
+  }
+
+  // Deterministic answer-key sanity checks (no AI cost). A key that is not even
+  // among its own options, or a transformation that breaks the word/key-word
+  // rule, is objectively wrong — reject it so the retry loop regenerates.
+  if (exercise.type === "use_of_english_part1") {
+    for (let i = 1; i <= 8; i += 1) {
+      const key = `gap${i}`;
+      const answer = exercise.correctAnswers[key as keyof typeof exercise.correctAnswers];
+      const options = exercise.options[key as keyof typeof exercise.options];
+      if (!answerInOptions(answer, options)) {
+        throw new Error(`Part 1 ${key}: the correct answer is not one of its options.`);
+      }
+    }
+  }
+
+  if (exercise.type === "reading_part5") {
+    exercise.questions.forEach((question, index) => {
+      if (!answerInOptions(question.correctAnswer, question.options)) {
+        throw new Error(`Part 5 question ${index + 1}: the correct answer is not one of its options.`);
+      }
+    });
+  }
+
+  if (exercise.type === "use_of_english_part4") {
+    exercise.items.forEach((item, index) => {
+      const words = item.correctAnswer.trim().split(/\s+/).filter(Boolean);
+      const [min, max] = item.wordLimit;
+      if (words.length < min || words.length > max) {
+        throw new Error(
+          `Part 4 item ${index + 1}: answer "${item.correctAnswer}" has ${words.length} words, outside the ${min}-${max} limit.`,
+        );
+      }
+      const keyWord = item.keyWord.trim().toLowerCase();
+      const usesKeyWord = words.some(
+        (word) => word.replace(/[^\p{L}'-]/gu, "").toLowerCase() === keyWord,
+      );
+      if (keyWord && !usesKeyWord) {
+        throw new Error(
+          `Part 4 item ${index + 1}: answer must use the key word "${item.keyWord}" unchanged.`,
+        );
+      }
+    });
   }
 
   if (
@@ -366,6 +415,21 @@ function validatePartShape(exercise: Exercise) {
   }
 }
 
+// Best-effort AI audit of the generated answer key. Throws when the examiner
+// model judges a marked key wrong, which the retry loop turns into a fresh
+// generation. Set DISABLE_AI_KEY_CHECK=1 to skip (saves one AI call per
+// part1/part4/part5 generation at the cost of letting mis-keyed items through).
+async function verifyGeneratedKeyOrThrow(exercise: Exercise): Promise<void> {
+  if (process.env.DISABLE_AI_KEY_CHECK === "1") return;
+  const items = collectKeyCheckItems(exercise);
+  if (items.length === 0) return;
+  const verdicts = await verifyGeneratedKey(items);
+  const bad = items.filter((item) => verdicts[item.key] === false).map((item) => item.key);
+  if (bad.length > 0) {
+    throw new Error(`Generated answer key failed validation for: ${bad.join(", ")}.`);
+  }
+}
+
 export async function generateExercise({
   exam,
   part,
@@ -396,6 +460,7 @@ export async function generateExercise({
         normalizeGeneratedPayload(parsed, exam, part, resolvedGenre),
       );
       validatePartShape(exercise);
+      await verifyGeneratedKeyOrThrow(exercise);
       return exercise;
     } catch (error) {
       lastError = error instanceof Error ? error.message : "Unknown generation error";
