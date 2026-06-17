@@ -24,6 +24,16 @@ const securityHeaders = [
 ];
 
 const nextConfig = {
+  // Keep already-visited pages in the client router cache so switching back to a
+  // tab reuses its rendered output instead of refetching from the server. Every
+  // mutation that changes dashboard data already calls revalidatePath(), which
+  // busts this cache, so there is no stale-data risk within the app.
+  experimental: {
+    staleTimes: {
+      dynamic: 30,
+      static: 180,
+    },
+  },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

@@ -649,11 +649,13 @@ export async function getCustomDrillSet(setId: string): Promise<CustomDrillSetDe
 
 export async function getDashboardSummary(): Promise<DashboardSummary> {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims() verifies the JWT locally (no network round-trip to Supabase),
+  // unlike getUser(). We only need the user id to scope the query, and RLS
+  // enforces row ownership regardless. Middleware already validated the session.
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const userId = claimsData?.claims.sub;
 
-  if (!user) {
+  if (!userId) {
     return {
       history: [],
       totalAttempts: 0,
@@ -679,7 +681,7 @@ export async function getDashboardSummary(): Promise<DashboardSummary> {
       // mistake_log instead of parsing every exercise. Big transfer + CPU win.
       "id, exam, part, title, topic, score, max_score, created_at, per_item, dismissed_mistakes, mistake_log, writing_feedback",
     )
-    .eq("user_id", user.id)
+    .eq("user_id", userId)
     .order("created_at", { ascending: false })
     .limit(200);
 
