@@ -133,7 +133,7 @@ export function Listening({
                   <SequencePlayer lineKeys={lineKeys} urls={audioUrls} />
                 ) : null}
 
-                <Transcript extract={extract} />
+                {audioStatus === "failed" ? <Transcript extract={extract} /> : null}
 
                 <p style={{ marginBottom: 12, fontWeight: 600 }}>{extract.question}</p>
 

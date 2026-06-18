@@ -148,7 +148,7 @@ async function generateListeningPart1({
         prompt,
         temperature: 0.75,
         topP: 0.9,
-        maxTokens: 12000,
+        maxTokens: 8000,
         signal: generationSignal(),
       });
 
@@ -260,7 +260,7 @@ async function generateListeningPart2({
         prompt,
         temperature: 0.7,
         topP: 0.9,
-        maxTokens: 14000,
+        maxTokens: 8000,
         signal: generationSignal(),
       });
 
@@ -391,7 +391,7 @@ async function generateListeningPart3({
         prompt,
         temperature: 0.7,
         topP: 0.9,
-        maxTokens: 12000,
+        maxTokens: 8000,
         signal: generationSignal(),
       });
 
@@ -540,7 +540,7 @@ async function generateListeningPart4({
         prompt,
         temperature: 0.7,
         topP: 0.9,
-        maxTokens: 14000,
+        maxTokens: 8000,
         signal: generationSignal(),
       });
 

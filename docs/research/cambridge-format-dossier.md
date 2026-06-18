@@ -80,7 +80,7 @@ All listening recordings are heard twice at every level. FCE/CAE/CPE split Readi
 | 1 | 3-option MC with pictures | 7 | Short independent recordings |
 | 2 | 3-option MC | 6 | Short dialogues; gist/attitude/opinion |
 | 3 | Note/sentence completion | 6 | Longer monologue (~2-3 min); 1-2 words per gap |
-| 4 | True/False | 6 | Interview/conversation (~2-3 min) |
+| 4 | 3-option multiple choice | 6 | Interview/conversation (~2-3 min); detailed meaning, attitude, opinion (3-option MC since the 2020 revision, not True/False) |
 
 ### Paper 4: Speaking (10-12 min/pair, 25%, 30 raw)
 
@@ -227,7 +227,7 @@ Reading reported subscore = Parts 1,5,6,7 (44 raw); Use of English = Parts 2,3,4
 
 - A2 Key: paper-based standard (adult) version withdrawn after June 2026; digital A2 Key and A2 Key for Schools continue. Format unchanged.
 - B2 First and C2 Proficiency: set-text Writing option removed January 2024.
-- C2 Proficiency (and digital listening generally): from November 2025, digital Listening Part 4 uses a drag-and-drop UI; content and difficulty unchanged.
+- Digital Listening, from November 2025: the multiple-matching task moved to a drag-and-drop UI in B2 First (Part 3), C1 Advanced (Part 4) and C2 Proficiency (Part 4). Digital interface only; task type, item counts, audio and difficulty unchanged. Paper-based format unaffected.
 - Cambridge English rebrand (2025-2026) is cosmetic; no content/CEFR change.
 - No other structural changes identified for 2025-2026.
 
@@ -236,7 +236,7 @@ Reading reported subscore = Parts 1,5,6,7 (44 raw); Use of English = Parts 2,3,4
 ## 9. Conflicts and uncertainties
 
 - A2 Key Reading+Writing duration is 60 minutes (current 7-part format); older sources citing 1h10 reflect the pre-2020 format.
-- B1 Preliminary Speaking raw total is 30 (not 25; the 25 is the scaled weighting). Listening Part 2 is 6 short dialogues, Part 4 is True/False (post-2020).
+- B1 Preliminary Speaking raw total is 30 (not 25; the 25 is the scaled weighting). Listening Part 2 is 6 short dialogues (gist). CORRECTION (dedicated listening research, B1 handbook V3/MAY24): Listening Part 4 is 3-option multiple choice and has been since the 2020 revision; True/False was the pre-2020 format. An earlier note here saying "True/False (post-2020)" was wrong. See section 12.
 - B2 First Speaking raw scaling: 5 criteria scored 0-5; sources differ on the exact multiplier to the 60 raw total. Treat as 5 criteria, raw max 60 after internal scaling.
 - C1 Advanced Part 1 subscore attribution: Cambridge's score reporting counts Part 1 toward the Reading subscore (Reading = 50 raw: Parts 1,5,6,7,8) even though it tests vocabulary; Use of English = Parts 2,3,4 (28 raw). Speaking Part 4 ~5 min (pairs).
 - Per-part text word counts (other than stated paper totals) are approximations from sample papers, not official Cambridge figures, across all levels.
@@ -260,3 +260,44 @@ These divergences are exactly what the bake-off rubric (U5) should score generat
 ## 11. Key sources
 
 Official Cambridge per-exam format pages and handbooks for teachers (A2 Key, B1 Preliminary, B2 First, C1 Advanced, C2 Proficiency) on cambridgeenglish.org, supplemented by reputable preparation publishers (KSE Academy, Teacher Phill, Breakout English, Lingolugo) for part-level detail. Full per-exam source lists with URLs are preserved in the U2 research run records. When sources conflicted, the current Cambridge handbook for teachers took precedence (section 9).
+
+---
+
+## 12. Listening: verified format and level-fit (2026)
+
+Dedicated multi-agent research pass (one handbook-cited agent per level) to confirm that generated listening items sit at the right CEFR level. Where this section conflicts with the per-exam tables in sections 2-6, this section wins: it is the later, handbook-verified pass.
+
+### 12.1 Per-level listening difficulty ladder
+
+| Level | Delivery / speech | Lexis | Accents | Dominant demand | Step up from the level below |
+|-------|-------------------|-------|---------|-----------------|------------------------------|
+| A2 Key | "reasonably slowly", scripted, clear pauses; minimal natural-speech features | A2 high-frequency only (official vocab list); everyday concrete | standard native (mostly British/American, occasional AU/IE/ZA); no strong regional | specific-information extraction; little true inference | entry level |
+| B1 Preliminary | natural conversational pace, contractions, informal markers; not slowed | B1 everyday range; no low-frequency/technical | range of standard native | gist (Parts 1-2), literal selective listening (Part 3); stated attitude/opinion only in Part 4 | longer texts + an interview; conditionals/reported speech in the audio; stated attitudes appear |
+| B2 First | normal educated native rate (no official wpm; ~130-160 is a reasonable estimate), connected speech with reductions | upper-intermediate; collocations, some phrasal verbs, occasional idiom; not idiom-dense | standard British + American, some regional | inference + attitude (esp. Part 4); distractors via contrast/negation | long unbroken monologue (Part 2, 3-4 min); abstract-ish topics; implied attitude; matching across 5 voices |
+| C1 Advanced | native speed, faster, spontaneous features, overlapping turns | low-frequency + idiomatic across registers; specialist topics | wide range of native accents | inference, implication, speaker purpose; dual-task Part 4 (C1+) | faster + more abstract; idiom; dual-task working-memory load; less signposting |
+| C2 Proficiency | native speed, dense spontaneous speech, false starts/hedges | idiomatic, figurative, low-frequency, register-mixing, unglossed specialist | wide range, incl. cultural allusion | irony, implicit stance, "colloquial asides and cultural allusions" (C2-only Can Do); abstract ideas | abstraction (ideas not situations); irony/understatement; dual cognitive load; lexical ceiling |
+
+No official words-per-minute figure is published by Cambridge at any level; the delivery descriptors are qualitative (handbook + CEFR). Every recording is heard twice at all five levels.
+
+### 12.2 Format corrections to sections 2-6
+
+- B1 Preliminary Part 4: 3-option multiple choice (6 items), not True/False (that was pre-2020). Source: B1 Preliminary Handbook V3/MAY24 pp.40, 46.
+- B1 Preliminary Part 2: tests gist only; attitude/opinion is Part 4's job.
+- B2 First Part 1: the 8 short extracts can be monologues OR two-speaker exchanges, not exclusively monologues.
+- B2 First Part 4: the standard is TWO speakers (interviewer + one guest), a "dialogue"; not a 3-speaker panel.
+- C1 Advanced Part 1: 3-option MC (some third-party sources wrongly say 4-option); Part 3 is the 4-option MC.
+- C2 Proficiency Part 2: 9 items (confirmed); Part 3 is "interacting speakers" (sample has 3); no fixed speaker maximum.
+
+### 12.3 FCE generation detail (the two listening bake-off cells)
+
+- Part 2 (sentence completion): a single specialist/enthusiast monologue, semi-formal, clearly signposted. The 10 printed sentences PARAPHRASE the speech; the answer word(s) are heard verbatim and in order; answers are concrete (noun, noun phrase, number, date or proper noun), 1-3 words; correct spelling expected (human-marked); upper-intermediate lexis, not idiom-dense.
+- Part 4 (multiple choice): a two-speaker interview with natural spoken features (hedging, reformulation). 7 three-option questions on opinion/attitude/implied meaning/gist/detail. Distractors are subtle: every option looks plausible from words heard, but only one matches the speaker's actual meaning; distractors work via contrast ("used to think X, but actually Y"), negation, attribution to other people, and hedging. A correct answer that merely echoes option wording is a red flag.
+
+### 12.4 Digital listening change (Nov 2025) and A2 withdrawal
+
+- From 1 Nov 2025 the multiple-matching task uses a drag-and-drop UI in the digital tests: B2 First Part 3, C1 Advanced Part 4, C2 Proficiency Part 4. Interface only; content, item counts, audio and difficulty unchanged. Paper-based unaffected.
+- A2 Key (adult) paper-based is withdrawn after June 2026 (final sittings 9 May and 13 June 2026); A2 Key Digital and A2 Key for Schools continue; listening content identical.
+
+### 12.5 Sources (handbook-cited, high confidence)
+
+B1 Preliminary Handbook V3/MAY24; C2 Proficiency Handbook V5/JUN25; B2 First "Overview of the Listening Paper" (Cambridge doc 167888) + official First format page; C1 Advanced handbook + official Advanced format page; A2 Key official format page + 2026 withdrawal notices; Cambridge Support Site "Change to ... Digital Listening tests, November 2025". Secondary corroboration: KSE Academy, Teacher Phill, Lingolugo, global-exam, Teaching Together. Per-agent source lists are retained in this run's records.

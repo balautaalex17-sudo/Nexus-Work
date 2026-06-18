@@ -95,9 +95,9 @@ export function ListeningSentenceCompletion({
 
       <div className="paper-body reading-paper-body">
         <section className="reading-question-card">
-          <p className="reading-question-title">{data.speaker.role}</p>
+          <p className="reading-question-title reading-question-title--plain">{data.speaker.role}</p>
           {hasAudio && audioUrls ? <SequencePlayer lineKeys={lineKeys} urls={audioUrls} /> : null}
-          <Transcript exercise={data} />
+          {audioStatus === "failed" ? <Transcript exercise={data} /> : null}
         </section>
 
         <div className="grid gap-4" style={{ marginTop: 16 }}>

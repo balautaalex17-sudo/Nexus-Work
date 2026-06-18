@@ -96,9 +96,9 @@ export function ListeningInterview({
 
       <div className="paper-body reading-paper-body">
         <section className="reading-question-card" style={{ marginBottom: 16 }}>
-          <p className="reading-question-title">{data.speakers.map((s) => s.role).join(" · ")}</p>
+          <p className="reading-question-title reading-question-title--plain">{data.speakers.map((s) => s.role).join(" · ")}</p>
           {hasAudio && audioUrls ? <SequencePlayer lineKeys={lineKeys} urls={audioUrls} /> : null}
-          <Transcript exercise={data} />
+          {audioStatus === "failed" ? <Transcript exercise={data} /> : null}
         </section>
 
         <div className="grid gap-6">

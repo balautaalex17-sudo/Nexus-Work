@@ -371,6 +371,12 @@ textarea {
   line-height: 1.45;
 }
 
+/* Standalone titles with no number badge: the 2-col grid above would drop the
+   text into the 34px number column and wrap it one word per line. */
+.reading-question-title--plain {
+  display: block;
+}
+
 .reading-question-number {
   color: var(--foreground);
   font-family: var(--font-body-family);

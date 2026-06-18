@@ -94,7 +94,7 @@ export function ListeningMultipleMatching({
       <div className="paper-body reading-paper-body">
         {/* Shared option list A-H */}
         <section className="reading-question-card" style={{ marginBottom: 16 }}>
-          <p className="reading-question-title">What each speaker says</p>
+          <p className="reading-question-title reading-question-title--plain">What each speaker says</p>
           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
             {data.options.map((option, i) => (
               <p key={i} style={{ margin: 0, lineHeight: 1.5 }}>
@@ -126,7 +126,7 @@ export function ListeningMultipleMatching({
                   <SequencePlayer lineKeys={lineKeys} urls={audioUrls} />
                 ) : null}
 
-                <Transcript extract={extract} />
+                {audioStatus === "failed" ? <Transcript extract={extract} /> : null}
 
                 <div className="reading-options">
                   {data.options.map((option, optionIndex) => {
