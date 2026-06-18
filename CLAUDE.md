@@ -6,7 +6,7 @@ InfoEducație 2026 jury evaluation project. English learning platform with AI-po
 
 ## Tech stack
 
-Next.js 15 App Router + React 19 + TypeScript + Tailwind. Supabase for auth and Postgres. Zod everywhere for runtime validation. All AI calls go to **Gemini via OpenRouter** (the `src/lib/gemini/*` namespace is named for the model, not the SDK — see [client.ts](src/lib/gemini/client.ts)).
+Next.js 15 App Router + React 19 + TypeScript + Tailwind. Supabase for auth and Postgres. Zod everywhere for runtime validation. All AI calls go through **OpenRouter** (default model `anthropic/claude-haiku-4.5`, override per-env with `OPENROUTER_MODEL`). The `src/lib/gemini/*` namespace is historical — named for the original model, not the SDK or current model — see [client.ts](src/lib/gemini/client.ts).
 
 ```bash
 npm run dev        # Next.js dev server

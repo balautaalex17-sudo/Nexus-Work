@@ -1,6 +1,8 @@
 import "server-only";
 
-export const MODEL_NAME = "google/gemini-3.5-flash";
+// Default generation model. OpenRouter slug; override per-env with OPENROUTER_MODEL.
+// (The `gemini/` namespace is historical — calls go to OpenRouter, not Gemini.)
+export const MODEL_NAME = "anthropic/claude-haiku-4.5";
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 
