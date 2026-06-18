@@ -28,9 +28,27 @@ interface GenerateListeningParams {
   excludeTopics: string[];
 }
 
+// Listening transcripts (a ~500-word monologue/interview + items) are far
+// larger than reading/use-of-english items and may run on a slower configured
+// model, so they need a more generous budget than the shared 35s
+// AI_GENERATION_TIMEOUT_MS — that global cap was aborting valid-but-slow
+// listening generations and surfacing "operation aborted due to timeout".
+const LISTENING_GENERATION_TIMEOUT_MS = (() => {
+  const raw = Number(process.env.LISTENING_GENERATION_TIMEOUT_MS ?? "90000");
+  return Number.isFinite(raw) && raw > 0 ? raw : 90000;
+})();
+
 function generationSignal() {
-  const timeoutMs = Number(process.env.AI_GENERATION_TIMEOUT_MS ?? "35000");
-  return AbortSignal.timeout(Number.isFinite(timeoutMs) ? timeoutMs : 35000);
+  return AbortSignal.timeout(LISTENING_GENERATION_TIMEOUT_MS);
+}
+
+// A timeout means the model call exceeded the (generous) budget — retrying with
+// the same budget just doubles the user's wait and rarely succeeds, so we stop
+// the retry loop instead of running a second full-length attempt.
+function isTimeoutAbort(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  if (error.name === "TimeoutError" || error.name === "AbortError") return true;
+  return /aborted|timed?\s*out/i.test(error.message);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -146,6 +164,7 @@ async function generateListeningPart1({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
+      if (isTimeoutAbort(error)) break;
     }
   }
 
@@ -259,6 +278,7 @@ async function generateListeningPart2({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
+      if (isTimeoutAbort(error)) break;
     }
   }
 
@@ -393,6 +413,7 @@ async function generateListeningPart3({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
+      if (isTimeoutAbort(error)) break;
     }
   }
 
@@ -537,6 +558,7 @@ async function generateListeningPart4({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
+      if (isTimeoutAbort(error)) break;
     }
   }
 

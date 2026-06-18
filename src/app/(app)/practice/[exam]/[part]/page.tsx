@@ -7,6 +7,11 @@ import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
 import { examSchema, partSchema, type Exam, type PartId } from "@/lib/exercises/types";
 
+// Listening generation can take up to ~90s (large transcript on a slower
+// configured model); keep the function alive past our own generation budget so
+// it returns a real result instead of a platform 504.
+export const maxDuration = 120;
+
 interface PracticePartPageProps {
   params: Promise<{ exam: string; part: string }>;
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
