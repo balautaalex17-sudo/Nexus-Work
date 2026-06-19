@@ -377,6 +377,22 @@ textarea {
   display: block;
 }
 
+/* Small spinner for the "Preparing audio…" status chip. */
+.audio-spinner {
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--ink-mid, #DED8CF);
+  border-top-color: var(--foreground, #2c2c24);
+  border-radius: 50%;
+  animation: audio-spin 0.7s linear infinite;
+}
+
+@keyframes audio-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .reading-question-number {
   color: var(--foreground);
   font-family: var(--font-body-family);

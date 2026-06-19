@@ -9,6 +9,7 @@ import {
   segmentLineKeys,
   segmentHasAudio,
   SequencePlayer,
+  AudioStatusNotice,
 } from "@/components/exercises/listeningAudio";
 import type { z } from "zod";
 
@@ -60,7 +61,7 @@ export function ListeningInterview({
   const range = PART_QUESTION_RANGE.listening_part4;
   const isReview = mode === "review";
 
-  const lineKeys = segmentLineKeys("interview", data.lines.length);
+  const lineKeys = segmentLineKeys("interview", data.lines);
   const hasAudio = segmentHasAudio(audioStatus, audioUrls, lineKeys);
 
   const handleSelect = async (key: string, value: string) => {
@@ -83,16 +84,7 @@ export function ListeningInterview({
         <strong>Instructions.</strong> {meta.instruction}
       </div>
 
-      {audioStatus === "warming" && (
-        <p style={{ fontSize: "var(--text-xs, 12px)", color: "var(--ink-mid, #78786C)", margin: "0 0 8px" }}>
-          Preparing audio…
-        </p>
-      )}
-      {audioStatus === "failed" && (
-        <p style={{ fontSize: "var(--text-xs, 12px)", color: "var(--ink-mid, #78786C)", margin: "0 0 8px" }}>
-          Audio unavailable — read the transcript below.
-        </p>
-      )}
+      <AudioStatusNotice status={audioStatus} />
 
       <div className="paper-body reading-paper-body">
         <section className="reading-question-card" style={{ marginBottom: 16 }}>

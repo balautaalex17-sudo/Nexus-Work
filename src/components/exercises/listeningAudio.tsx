@@ -2,14 +2,20 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import type { Exercise } from "@/lib/exercises/types";
-import { audioLineKey } from "@/lib/listening/audioKeys";
+import { segmentAudioBlocks } from "@/lib/listening/audioKeys";
 import { ensureListeningAudioAction } from "@/actions/listening";
 
 export type AudioStatus = "warming" | "ready" | "failed";
 
+// Safety net: if warming hasn't resolved by now, flip to "failed" so the
+// transcript fallback appears instead of an endless "Preparing audio…". Cold
+// synthesis is fast after merging same-speaker lines into one clip per block,
+// so this is well clear of a legitimate cold run.
+const WARMING_TIMEOUT_MS = 120000;
+
 /**
  * Warm the listening audio once on mount. Idempotent and cache-backed: the
- * server action returns CDN URLs keyed by line. Shared by every listening part.
+ * server action returns CDN URLs keyed by block. Shared by every listening part.
  */
 export function useListeningAudio(exercise: Exercise) {
   const [urls, setUrls] = useState<Record<string, string> | null>(null);
@@ -17,6 +23,10 @@ export function useListeningAudio(exercise: Exercise) {
 
   useEffect(() => {
     let cancelled = false;
+    const timeout = setTimeout(() => {
+      if (!cancelled) setStatus((prev) => (prev === "warming" ? "failed" : prev));
+    }, WARMING_TIMEOUT_MS);
+
     ensureListeningAudioAction(exercise)
       .then((result) => {
         if (cancelled) return;
@@ -29,9 +39,12 @@ export function useListeningAudio(exercise: Exercise) {
       })
       .catch(() => {
         if (!cancelled) setStatus("failed");
-      });
+      })
+      .finally(() => clearTimeout(timeout));
+
     return () => {
       cancelled = true;
+      clearTimeout(timeout);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // warm once on mount; exercise is stable for the component's lifetime
@@ -39,9 +52,43 @@ export function useListeningAudio(exercise: Exercise) {
   return { urls, status };
 }
 
-/** Ordered line keys for one segment (extract / monologue / interview). */
-export function segmentLineKeys(segmentId: string, lineCount: number): string[] {
-  return Array.from({ length: lineCount }, (_, i) => audioLineKey(segmentId, i));
+/** Ordered audio-block keys for one segment (extract / monologue / interview). */
+export function segmentLineKeys(
+  segmentId: string,
+  lines: { speakerId: string; text: string }[],
+): string[] {
+  return segmentAudioBlocks(segmentId, lines).map((block) => block.key);
+}
+
+/** Shared warming / failure status chip used by every listening part. */
+export function AudioStatusNotice({ status }: { status: AudioStatus }) {
+  if (status === "ready") return null;
+
+  const isWarming = status === "warming";
+  return (
+    <div
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 8,
+        margin: "0 0 14px",
+        padding: "6px 12px",
+        borderRadius: 999,
+        border: "1px solid var(--ink-mid, #DED8CF)",
+        background: "var(--cream-soft, #FFFCF4)",
+        fontSize: "var(--text-sm, 13px)",
+        color: "var(--ink-mid, #78786C)",
+      }}
+    >
+      {isWarming ? (
+        <>
+          <span className="audio-spinner" aria-hidden="true" /> Preparing audio…
+        </>
+      ) : (
+        "Audio unavailable — read the transcript below."
+      )}
+    </div>
+  );
 }
 
 /** True when every line of the segment has a ready URL. */
@@ -143,9 +190,9 @@ export function SequencePlayer({ lineKeys, urls }: SequencePlayerProps) {
           </>
         )}
       </button>
-      {isPlaying && playingLine !== null && (
+      {isPlaying && playingLine !== null && lineCount > 1 && (
         <span style={{ fontSize: "var(--text-xs, 12px)", color: "var(--ink-mid, #78786C)" }}>
-          Line {playingLine + 1} / {lineCount}
+          Part {playingLine + 1} / {lineCount}
         </span>
       )}
     </div>

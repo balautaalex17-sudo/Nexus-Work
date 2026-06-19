@@ -9,6 +9,7 @@ import {
   segmentLineKeys,
   segmentHasAudio,
   SequencePlayer,
+  AudioStatusNotice,
 } from "@/components/exercises/listeningAudio";
 import type { z } from "zod";
 
@@ -86,29 +87,7 @@ export function Listening({
         <strong>Instructions.</strong> {meta.instruction}
       </div>
 
-      {audioStatus === "warming" && (
-        <p
-          style={{
-            fontSize: "var(--text-xs, 12px)",
-            color: "var(--ink-mid, #78786C)",
-            margin: "0 0 8px",
-          }}
-        >
-          Preparing audio…
-        </p>
-      )}
-
-      {audioStatus === "failed" && (
-        <p
-          style={{
-            fontSize: "var(--text-xs, 12px)",
-            color: "var(--ink-mid, #78786C)",
-            margin: "0 0 8px",
-          }}
-        >
-          Audio unavailable — read the transcripts below.
-        </p>
-      )}
+      <AudioStatusNotice status={audioStatus} />
 
       <div className="paper-body reading-paper-body">
         <div className="grid gap-6">
@@ -119,7 +98,7 @@ export function Listening({
             const isRetrying = retryingKey === key;
             const interactive = !isReview || isRetrying;
 
-            const lineKeys = segmentLineKeys(extract.id, extract.lines.length);
+            const lineKeys = segmentLineKeys(extract.id, extract.lines);
             const extractHasAudio = segmentHasAudio(audioStatus, audioUrls, lineKeys);
 
             return (

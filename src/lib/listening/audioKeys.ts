@@ -26,6 +26,45 @@ export function audioLineKey(segmentId: string, lineIndex: number): string {
   return `${segmentId}:${lineIndex}`;
 }
 
+export interface AudioBlock {
+  key: string;
+  speakerId: string;
+  text: string;
+}
+
+/** Stable per-block audio cache key (one synthesized clip per block). */
+export function audioBlockKey(segmentId: string, blockIndex: number): string {
+  return `${segmentId}:b${blockIndex}`;
+}
+
+/**
+ * Group consecutive same-speaker lines of a segment into synthesis blocks.
+ * ElevenLabs is then called ONCE per block instead of once per line, which
+ * collapses a many-line monologue (Part 2/3) to a single cold synthesis call
+ * and slashes the "Preparing audio…" wait. Grouping is derived purely from the
+ * line order, so the keys round-trip identically on the server (job builder)
+ * and the client (player) — same contract as audioLineKey.
+ */
+export function segmentAudioBlocks(
+  segmentId: string,
+  lines: { speakerId: string; text: string }[],
+): AudioBlock[] {
+  const blocks: AudioBlock[] = [];
+  for (const line of lines) {
+    const last = blocks[blocks.length - 1];
+    if (last && last.speakerId === line.speakerId) {
+      last.text = `${last.text} ${line.text}`.trim();
+    } else {
+      blocks.push({
+        key: audioBlockKey(segmentId, blocks.length),
+        speakerId: line.speakerId,
+        text: line.text.trim(),
+      });
+    }
+  }
+  return blocks;
+}
+
 export function isListeningExercise(exercise: Exercise): boolean {
   return exercise.type.startsWith("listening_");
 }
