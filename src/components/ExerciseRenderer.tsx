@@ -12,6 +12,7 @@ import { OpenCloze } from "@/components/exercises/OpenCloze";
 import { ReadingMultipleChoice } from "@/components/exercises/ReadingMultipleChoice";
 import { WordFormation } from "@/components/exercises/WordFormation";
 import { Writing } from "@/components/exercises/Writing";
+import { Speaking } from "@/components/exercises/Speaking";
 import type { ExerciseProps } from "@/components/exercises/shared";
 
 export function ExerciseRenderer(props: ExerciseProps) {
@@ -41,6 +42,9 @@ export function ExerciseRenderer(props: ExerciseProps) {
       return <ListeningMultipleMatching {...props} />;
     case "listening_part4":
       return <ListeningInterview {...props} />;
+    case "speaking_part1":
+    case "speaking_part2":
+      return <Speaking {...props} />;
     default:
       return <p>Unsupported exercise type.</p>;
   }

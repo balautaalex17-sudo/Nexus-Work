@@ -161,6 +161,44 @@ export async function speakingTurnAction(input: unknown): Promise<SpeakingTurnRe
   }
 }
 
+// ── Opening turn ───────────────────────────────────────────────────────────────
+
+const openingSchema = z.object({ exercise: z.unknown() });
+
+/**
+ * The examiner's first spoken turn (no candidate answer precedes it): the Part 1
+ * opening question or the Part 2 long-turn instruction. Returns its text + cached
+ * audio URL so the component can play it when the candidate clicks Start.
+ */
+export async function speakingOpeningAction(
+  input: unknown,
+): Promise<{ ok: true; text: string; audioUrl: string } | { ok: false; reason: string }> {
+  const parsed = openingSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, reason: "invalid_input" };
+  if (!isSpeaking(parsed.data.exercise)) return { ok: false, reason: "not_speaking" };
+
+  const exercise = exerciseSchema.parse(parsed.data.exercise) as SpeakingExercise;
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, reason: "unauthorized" };
+
+  const text =
+    exercise.type === "speaking_part1" ? exercise.openingQuestion : exercise.longTurnInstruction;
+  let audioUrl = "";
+  try {
+    audioUrl = await getOrCreateExaminerAudioUrl({
+      text,
+      voiceId: examinerVoiceId(),
+      modelId: process.env.ELEVENLABS_MODEL ?? "eleven_multilingual_v2",
+    });
+  } catch (error) {
+    console.error("speakingOpeningAction TTS failed:", error);
+  }
+  return { ok: true, text, audioUrl };
+}
+
 // ── Grading ──────────────────────────────────────────────────────────────────
 
 const gradeSchema = z.object({
