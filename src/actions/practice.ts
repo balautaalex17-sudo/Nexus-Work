@@ -73,11 +73,14 @@ export async function generateExerciseAction(
 
   try {
     const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    // getClaims() verifies the JWT locally (no network round-trip to Supabase),
+    // unlike getUser(). Middleware already validated the session and RLS still
+    // scopes every query by user, so this only needs the id. Shaves an auth
+    // round-trip off every generation.
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const userId = claimsData?.claims.sub;
 
-    if (!user) {
+    if (!userId) {
       return { error: "Unauthorized" };
     }
 
@@ -91,7 +94,7 @@ export async function generateExerciseAction(
     const { data: recent } = await supabase
       .from("history")
       .select("title, topic_normalized")
-      .eq("user_id", user.id)
+      .eq("user_id", userId)
       .eq("exam", exam)
       .eq("part", part)
       .order("created_at", { ascending: false })
@@ -129,7 +132,7 @@ export async function generateExerciseAction(
       const { data: collision } = await supabase
         .from("history")
         .select("id")
-        .eq("user_id", user.id)
+        .eq("user_id", userId)
         .eq("exam", exam)
         .eq("part", part)
         .or(`title.eq.${generated.title},topic_normalized.eq.${normalizedTopic}`)

@@ -49,12 +49,12 @@ export async function ensureListeningAudioAction(
   }
   const data = parsed.data;
 
-  // Auth gate
+  // Auth gate. getClaims() verifies the JWT locally (no network round-trip),
+  // unlike getUser(); middleware already validated the session. The audio bucket
+  // is global, so only proof-of-auth is needed here.
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { ok: false, reason: "unauthorized" };
+  const { data: claimsData } = await supabase.auth.getClaims();
+  if (!claimsData?.claims?.sub) return { ok: false, reason: "unauthorized" };
 
   // Quota gate
   const quota = await consumeAiQuota();
