@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { generateExercise } from "@/lib/exercises/generate";
 import { generateListening } from "@/lib/listening/generate";
+import { generateSpeaking } from "@/lib/speaking/generate";
 import {
   exerciseSchema,
   examSchema,
@@ -110,6 +111,17 @@ export async function generateExerciseAction(
     if (part.startsWith("listening_part")) {
       // TTS rendering is expensive; we do not retry on title/topic collisions for listening.
       const generated = await generateListening(part, {
+        exam,
+        excludeTitles: excludeTitlesInitial,
+        excludeTopics: excludeTopicsInitial,
+      });
+      return { exercise: exerciseSchema.parse(generated) };
+    }
+
+    if (part.startsWith("speaking_part")) {
+      // Speaking generates a conversational seed (+ Part 2 image gen); like
+      // listening it bypasses the generic item generator and its collision retry.
+      const generated = await generateSpeaking(part, {
         exam,
         excludeTitles: excludeTitlesInitial,
         excludeTopics: excludeTopicsInitial,
