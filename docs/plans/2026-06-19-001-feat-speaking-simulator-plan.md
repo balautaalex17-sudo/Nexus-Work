@@ -262,7 +262,7 @@ Modified files are listed per unit. The per-unit **Files** sections are authorit
 
 **Requirements:** R5, R9.
 
-**Dependencies:** U1. **Spike:** confirm the KTD6 provider before building the cache path.
+**Dependencies:** U1. **Spike resolved (KTD6):** `google/gemini-2.5-flash-image` via OpenRouter returns a base64 PNG data URL; decode it and cache the bytes. Use `SPEAKING_IMAGE_MODEL` (not `OPENROUTER_MODEL`).
 
 **Files:**
 - `src/lib/speaking/imagegen.ts` (new — `generateExamPhotos(theme) → [{prompt,url},{prompt,url}]`)
@@ -273,7 +273,7 @@ Modified files are listed per unit. The per-unit **Files** sections are authorit
 - Generate via the KTD6 provider; cache bytes in `speaking-media` keyed by `sha256(provider|model|prompt)`; return public URLs.
 - On any failure, return the two prompts as text scene descriptions with a `degraded: true` flag (the component shows text instead of images). This honors the "always degrade gracefully" project rule (analogous to listening's transcript fallback).
 
-**Execution note:** Start with the provider spike — one real generation call — before wiring the cache, so the interface is validated against actual output.
+**Execution note:** Provider spike done (KTD6). The call returns the image as a `data:image/png;base64,...` URL in `choices[0].message.images[0].image_url.url` — strip the prefix, decode, and upload the bytes to `speaking-media` (image variant of `mediaCache.ts`).
 
 **Patterns to follow:** content-hash cache shape from [audioCache.ts](../../src/lib/listening/audioCache.ts); graceful-degradation posture from the Listening audio fallback ([CLAUDE.md](../../CLAUDE.md) Never-do: always degrade to text/fallback).
 
@@ -318,7 +318,7 @@ Modified files are listed per unit. The per-unit **Files** sections are authorit
 
 **Requirements:** R6, R7, R8, R9.
 
-**Dependencies:** U2, U6. **Spike:** confirm the KTD7 pronunciation model before building the audio path.
+**Dependencies:** U2, U6. **Spike resolved (KTD7):** a Gemini model via OpenRouter accepts an `input_audio` part and returns a pronunciation grade; use `SPEAKING_PRONUNCIATION_MODEL` (not `OPENROUTER_MODEL`). Calibrate bands against real learner audio during build.
 
 **Files:**
 - `src/lib/speaking/grade.ts` (new — band schema + `gradeSpeaking({transcript, audioRefs})`)
@@ -390,23 +390,23 @@ Modified files are listed per unit. The per-unit **Files** sections are authorit
 
 ## Risks & Dependencies
 
-- **(High) Pronunciation-from-audio model availability (KTD7).** The audio-grading path is the least-proven dependency. Mitigation: time-boxed spike in U7; documented fallback to three-criterion grading (R9) keeps v1 shippable.
-- **(Med) Per-turn latency (KTD2).** 3–9s gaps can feel slow. Mitigation: short examiner turns, fast default model, "thinking" indicator. Measure on preview; if intolerable, consider pre-warming TTS of likely next prompts.
-- **(Med) Image-gen cost & appropriateness (KTD6, U5).** Mitigation: constrained prompts, content bans, prompt-hash cache (regenerate rarely), text fallback.
+- **(Resolved) Pronunciation-from-audio availability (KTD7).** Verified 2026-06-19: Gemini via OpenRouter grades pronunciation from an `input_audio` part on the existing key. Residual: band calibration against real learner audio (not synthetic TTS) + the documented three-criterion fallback (R9).
+- **(Med) Per-turn latency (KTD2).** 3–9s gaps can feel slow; the spike measured ~6s for an audio call and ~7s for image gen. Image gen happens at seed time and pronunciation at grading time (not inside the live loop), so the loop's gap is STT+turn-LLM+TTS. Mitigation: short examiner turns, fast default model, "thinking" indicator; measure on preview.
+- **(Med) Image-gen cost & appropriateness (KTD6, U5).** Availability resolved; cost/appropriateness remain. Mitigation: constrained prompts, content bans, prompt-hash cache (regenerate rarely), text fallback.
 - **(Med) ElevenLabs concurrency cap.** Free tier = 2 concurrent ([CLAUDE.md](../../CLAUDE.md)). The loop is sequential per turn (one STT, then one TTS) so it rarely overlaps, but the existing backoff/retry in [client.ts](../../src/lib/elevenlabs/client.ts) covers bursts. The TTS key is scoped (subscription endpoint returned 401), so tier can't be read programmatically — assume the documented cap.
 - **(Med) Cost per session.** STT minutes + multiple LLM turns + TTS + image gen. Mitigation: `consumeAiQuota()` per turn and at grading; audio byte cap.
 - **(Med) Privacy of candidate voice (R10).** Mitigation: private `speaking-recordings` bucket, per-user RLS, deferred retention policy. For a jury project, note consent/storage in the UI.
 - **(Low) Browser `MediaRecorder` quirks** (Safari MIME differences). Mitigation: feature-detect and surface a clear unsupported-browser message; confirm Scribe accepts the produced MIME (Open Question).
 - **(Low) Migrations not applied to live DB.** Documented repo failure mode — verify via Supabase MCP `list_migrations` after U1.
 
-**External dependencies:** `ELEVENLABS_API_KEY` (TTS + Scribe STT), `OPENROUTER_API_KEY` (turns + transcript grading + possibly image gen), `SUPABASE_SERVICE_ROLE_KEY` (cache + recording uploads), plus whatever KTD6/KTD7 spikes select (image provider, pronunciation model) — any new key must be added by the user in Vercel (Claude cannot set env vars).
+**External dependencies (no new keys required):** `ELEVENLABS_API_KEY` (TTS + Scribe STT), `OPENROUTER_API_KEY` (examiner turns + transcript grading + **image gen** + **pronunciation-from-audio** — all verified on this key), `SUPABASE_SERVICE_ROLE_KEY` (cache + recording uploads). New **non-secret config** to add in Vercel: `SPEAKING_IMAGE_MODEL` (default `google/gemini-2.5-flash-image`) and `SPEAKING_PRONUNCIATION_MODEL` (default a Gemini flash slug, e.g. `google/gemini-3.5-flash`) — both default in code, so they only need setting to override. No new API key is needed; the `GEMINI_API_KEY`/`OPENAI_API_KEY` present in local `.env.local` are not used by this plan.
 
 ---
 
 ## Open Questions (deferred to implementation)
 
-- **OQ1 (U5/KTD6):** Which image provider/model — OpenRouter image model vs Replicate/fal? Settled by U5's one-call spike.
-- **OQ2 (U7/KTD7):** Pronunciation model — direct Gemini audio call vs Azure/Speechace? Settled by U7's spike; fallback documented.
+- ~~**OQ1 (U5/KTD6):** image provider/model.~~ **RESOLVED 2026-06-19** — `google/gemini-2.5-flash-image` via OpenRouter (`modalities:["image","text"]`) returns a base64 PNG. See KTD6.
+- ~~**OQ2 (U7/KTD7):** pronunciation model.~~ **RESOLVED 2026-06-19** — Gemini via OpenRouter accepts an `input_audio` part and grades pronunciation; no separate key. See KTD7.
 - **OQ3 (U4):** Does ElevenLabs Scribe accept the browser's `audio/webm;codecs=opus` directly, or is a transcode/container needed? Verify with one real blob.
 - **OQ4 (U6):** Turn-budget tuning — exact exchange counts per part for an authentic-feeling FCE timing.
 - **OQ5 (U8):** Whether to upload candidate audio inside the server action payload (base64/multipart size limits on server actions) or via a pre-signed direct-to-Storage upload then pass the path. Likely the latter for larger answers.
