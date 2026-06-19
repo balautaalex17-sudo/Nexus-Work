@@ -21,7 +21,7 @@ function sleep(ms: number): Promise<void> {
 }
 
 interface TranscribeParams {
-  audio: ArrayBuffer | Blob;
+  audio: ArrayBuffer | Blob | Uint8Array;
   // The recorded MIME from the browser (MediaRecorder default is webm/opus).
   mimeType?: string;
   signal?: AbortSignal;
@@ -42,7 +42,17 @@ export async function transcribeSpeech({
   }
   const model = process.env.ELEVENLABS_STT_MODEL ?? "scribe_v1";
 
-  const blob = audio instanceof Blob ? audio : new Blob([audio], { type: mimeType });
+  // Normalise to a Blob backed by a plain ArrayBuffer (satisfies BlobPart typing
+  // for Buffer/Uint8Array inputs that may be SharedArrayBuffer-backed).
+  let blob: Blob;
+  if (audio instanceof Blob) {
+    blob = audio;
+  } else {
+    const src = audio instanceof Uint8Array ? audio : new Uint8Array(audio);
+    const copy = new Uint8Array(src.byteLength);
+    copy.set(src);
+    blob = new Blob([copy], { type: mimeType });
+  }
   let lastError: SttError = new SttError("ElevenLabs transcription failed.");
 
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt += 1) {
