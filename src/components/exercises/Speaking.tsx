@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
   speakingOpeningAction,
@@ -10,11 +10,24 @@ import {
 } from "@/actions/speaking";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { VoiceTurnDetector } from "@/lib/speaking/voiceActivity";
 import type { ExerciseProps } from "@/components/exercises/shared";
 import type { SpeakingExercise } from "@/lib/exercises/types";
 
-type Phase = "intro" | "turn" | "recording" | "processing" | "grading" | "error";
+// One continuous conversation: the candidate hits Record once, then the mic
+// stays open for the whole session. A voice-activity detector segments turns by
+// trailing silence, so each answer is auto-sent, the examiner replies, and the
+// mic resumes listening — no per-turn clicking. Strict turn-taking (no
+// barge-in): mic analysis is idle while the examiner speaks so its voice can't
+// retrigger a turn.
+type Phase = "intro" | "connecting" | "examiner" | "listening" | "processing" | "grading" | "error";
 type Turn = { role: "examiner" | "candidate"; text: string };
+
+function newAttemptId(): string {
+  return typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
 
 function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -33,127 +46,176 @@ export function Speaking({ exercise }: ExerciseProps) {
   const [history, setHistory] = useState<Turn[]>([]);
   const [examinerText, setExaminerText] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
-  const [recSeconds, setRecSeconds] = useState(0);
+  const [isSpeaking, setIsSpeaking] = useState(false);
 
-  const attemptIdRef = useRef<string>(
-    typeof crypto !== "undefined" && "randomUUID" in crypto
-      ? crypto.randomUUID()
-      : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
-  );
+  const attemptIdRef = useRef<string>(newAttemptId());
   const audioPathsRef = useRef<string[]>([]);
+  const historyRef = useRef<Turn[]>([]);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
+  const detectorRef = useRef<VoiceTurnDetector | null>(null);
   const audioElRef = useRef<HTMLAudioElement | null>(null);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const endingRef = useRef(false);
+  const speakingRef = useRef(false);
 
-  function playExaminer(url: string) {
-    if (!url) return;
-    audioElRef.current?.pause();
-    const audio = new Audio(url);
-    audioElRef.current = audio;
-    // Best-effort autoplay; if the browser blocks it the text is still shown and
-    // the candidate can read it (and the Record button is always enabled).
-    void audio.play().catch(() => {});
+  // Tear everything down on unmount so the mic light turns off if the user
+  // navigates away mid-conversation.
+  useEffect(() => () => cleanup(), []);
+
+  function pushHistory(turns: Turn[]) {
+    historyRef.current = [...historyRef.current, ...turns];
+    setHistory(historyRef.current);
   }
 
-  async function handleStart() {
-    setError(null);
-    setPhase("processing");
-    try {
-      const res = await speakingOpeningAction({ exercise });
-      if (!res.ok) {
-        setError("Could not start the speaking session. Try again.");
-        setPhase("error");
-        return;
+  function handleLevel(_rms: number, speakingNow: boolean) {
+    if (speakingNow !== speakingRef.current) {
+      speakingRef.current = speakingNow;
+      setIsSpeaking(speakingNow);
+    }
+  }
+
+  function cleanup() {
+    if (audioElRef.current) {
+      audioElRef.current.pause();
+      audioElRef.current = null;
+    }
+    detectorRef.current?.close();
+    detectorRef.current = null;
+    const rec = recorderRef.current;
+    if (rec) {
+      rec.onstop = null; // prevent the stop handler from re-entering the loop
+      if (rec.state !== "inactive") {
+        try {
+          rec.stop();
+        } catch {
+          // already stopped
+        }
       }
-      setExaminerText(res.text);
-      setHistory([{ role: "examiner", text: res.text }]);
-      setPhase("turn");
-      playExaminer(res.audioUrl); // inside the Start click gesture → autoplay allowed
-    } catch {
-      setError("Could not start the speaking session. Try again.");
-      setPhase("error");
     }
-  }
-
-  async function startRecording() {
-    setError(null);
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      streamRef.current = stream;
-      chunksRef.current = [];
-      const recorder = new MediaRecorder(stream);
-      recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) chunksRef.current.push(e.data);
-      };
-      recorder.onstop = () => void finishRecording(recorder.mimeType || "audio/webm");
-      recorderRef.current = recorder;
-      recorder.start();
-      setRecSeconds(0);
-      timerRef.current = setInterval(() => setRecSeconds((s) => s + 1), 1000);
-      setPhase("recording");
-    } catch {
-      setError("Microphone access is required to answer. Allow it and try again.");
-    }
-  }
-
-  function stopTimerAndStream() {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
+    recorderRef.current = null;
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
   }
 
-  function stopRecording() {
-    recorderRef.current?.stop();
-    stopTimerAndStream();
-    setPhase("processing");
+  function fail(message: string) {
+    cleanup();
+    setError(message);
+    setPhase("error");
   }
 
-  async function finishRecording(mimeType: string) {
+  // Play the examiner clip and resolve when it finishes OR can't play (autoplay
+  // block / error) — so the conversation loop never stalls waiting on audio.
+  function playExaminerAudio(url: string): Promise<void> {
+    return new Promise((resolve) => {
+      if (!url) {
+        resolve();
+        return;
+      }
+      audioElRef.current?.pause();
+      const audio = new Audio(url);
+      audioElRef.current = audio;
+      let settled = false;
+      const finish = () => {
+        if (!settled) {
+          settled = true;
+          resolve();
+        }
+      };
+      audio.onended = finish;
+      audio.onerror = finish;
+      void audio.play().catch(finish);
+    });
+  }
+
+  async function speakThenAdvance(url: string, done: boolean) {
+    if (endingRef.current) return;
+    setPhase("examiner");
+    await playExaminerAudio(url);
+    if (endingRef.current) return;
+    if (done) {
+      await gradeAndGo(historyRef.current);
+      return;
+    }
+    beginListening();
+  }
+
+  function beginListening() {
+    if (endingRef.current) return;
+    const stream = streamRef.current;
+    const detector = detectorRef.current;
+    if (!stream || !detector) {
+      fail("Lost the microphone. Try again.");
+      return;
+    }
+    chunksRef.current = [];
+    const recorder = new MediaRecorder(stream);
+    recorderRef.current = recorder;
+    recorder.ondataavailable = (e) => {
+      if (e.data.size > 0) chunksRef.current.push(e.data);
+    };
+    recorder.onstop = () => {
+      const mimeType = recorder.mimeType || "audio/webm";
+      if (endingRef.current) {
+        finishSession();
+        return;
+      }
+      void handleTurnBlob(mimeType);
+    };
+    recorder.start();
+    setIsSpeaking(false);
+    speakingRef.current = false;
+    setPhase("listening");
+    // Detector only times the turn; the recorder above captures the audio.
+    detector.start(() => {
+      const rec = recorderRef.current;
+      if (rec && rec.state !== "inactive") rec.stop();
+    });
+  }
+
+  async function handleTurnBlob(mimeType: string) {
+    detectorRef.current?.stopWindow();
+    setPhase("processing");
     try {
       const blob = new Blob(chunksRef.current, { type: mimeType });
       const audioBase64 = await blobToBase64(blob);
       const res = await speakingTurnAction({
         exercise,
         attemptId: attemptIdRef.current,
-        history,
+        history: historyRef.current,
         audioBase64,
         mimeType,
       });
-      if (!res.ok) {
-        setError("That turn could not be processed. Try answering again.");
-        setPhase("turn");
+      if (endingRef.current) {
+        finishSession();
         return;
       }
+      if (!res.ok) {
+        // Don't abort the whole session on one bad turn — re-open the mic.
+        setError("That answer didn't come through. Say it again when you're ready.");
+        beginListening();
+        return;
+      }
+      setError(null);
       audioPathsRef.current.push(res.audioPath);
-      const nextHistory: Turn[] = [
-        ...history,
+      pushHistory([
         { role: "candidate", text: res.candidateTranscript },
         { role: "examiner", text: res.examinerText },
-      ];
-      setHistory(nextHistory);
+      ]);
       setExaminerText(res.examinerText);
-
-      if (res.done) {
-        setDone(true);
-        playExaminer(res.examinerAudioUrl);
-        await gradeAndGo(nextHistory);
+      await speakThenAdvance(res.examinerAudioUrl, res.done === true);
+    } catch {
+      if (endingRef.current) {
+        finishSession();
         return;
       }
-      setPhase("turn");
-      playExaminer(res.examinerAudioUrl);
-    } catch {
       setError("Something went wrong handling your answer. Try again.");
-      setPhase("turn");
+      beginListening();
     }
   }
 
   async function gradeAndGo(finalHistory: Turn[]) {
+    cleanup();
     setPhase("grading");
     try {
       const res = await gradeSpeakingAction({
@@ -173,6 +235,63 @@ export function Speaking({ exercise }: ExerciseProps) {
     }
   }
 
+  // Reached when the user ends early: grade what we have, or reset if they
+  // never actually answered anything.
+  function finishSession() {
+    const hist = historyRef.current;
+    if (hist.some((t) => t.role === "candidate")) {
+      void gradeAndGo(hist);
+    } else {
+      cleanup();
+      setPhase("intro");
+    }
+  }
+
+  async function startSession() {
+    setError(null);
+    endingRef.current = false;
+    historyRef.current = [];
+    setHistory([]);
+    audioPathsRef.current = [];
+    attemptIdRef.current = newAttemptId();
+    setPhase("connecting");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+      detectorRef.current = new VoiceTurnDetector(stream, { onLevel: handleLevel });
+      const res = await speakingOpeningAction({ exercise });
+      if (!res.ok) {
+        fail("Could not start the speaking session. Try again.");
+        return;
+      }
+      setExaminerText(res.text);
+      pushHistory([{ role: "examiner", text: res.text }]);
+      await speakThenAdvance(res.audioUrl, false); // gesture-activated → autoplay allowed
+    } catch {
+      fail("Microphone access is required. Allow it in your browser and try again.");
+    }
+  }
+
+  // Force the current turn to end without stopping the session — a fallback for
+  // when silence detection mistunes (noisy room, quiet speaker).
+  function endTurnNow() {
+    detectorRef.current?.stopWindow();
+    const rec = recorderRef.current;
+    if (rec && rec.state !== "inactive") rec.stop();
+  }
+
+  function endConversation() {
+    endingRef.current = true;
+    audioElRef.current?.pause();
+    detectorRef.current?.stopWindow();
+    const rec = recorderRef.current;
+    if (rec && rec.state !== "inactive") {
+      rec.stop(); // onstop → finishSession (endingRef is set)
+    } else {
+      finishSession();
+    }
+  }
+
   const isPart2 = speaking.type === "speaking_part2";
   const candidateTurns = history.filter((t) => t.role === "candidate").length;
 
@@ -182,7 +301,8 @@ export function Speaking({ exercise }: ExerciseProps) {
         <p className="eyebrow mb-2">{speaking.exam} · Speaking</p>
         <h1 className="font-display text-2xl font-bold text-[#2C2C24] mb-1">{speaking.title}</h1>
         <p className="text-sm text-[#78786C] mb-6">
-          AI examiner with a synthesized voice — not a real examiner. Speak your answers aloud.
+          AI examiner with a synthesized voice — not a real examiner. Hit record once, then just
+          talk; the examiner replies and listens again on its own.
         </p>
 
         {isPart2 ? (
@@ -226,26 +346,50 @@ export function Speaking({ exercise }: ExerciseProps) {
 
         {/* Controls */}
         {phase === "intro" ? (
-          <Button onClick={handleStart}>Start the {isPart2 ? "long turn" : "interview"}</Button>
+          <Button onClick={startSession}>🎙 Start the {isPart2 ? "long turn" : "interview"}</Button>
         ) : null}
 
-        {phase === "turn" && !done ? (
-          <div className="flex flex-col gap-2">
-            <Button onClick={startRecording}>🎙 Record your answer</Button>
+        {phase === "connecting" ? (
+          <p className="inline-flex items-center gap-2 text-sm text-[#5D7052]">
+            <span className="audio-spinner" /> Connecting the examiner…
+          </p>
+        ) : null}
+
+        {phase === "examiner" ? (
+          <p className="inline-flex items-center gap-2 text-sm text-[#5D7052]">
+            <span aria-hidden>🔊</span> Examiner is speaking…
+          </p>
+        ) : null}
+
+        {phase === "listening" ? (
+          <div className="flex flex-col gap-3">
+            <div className="inline-flex items-center gap-2 text-sm font-medium text-[#2C2C24]">
+              <span
+                aria-hidden
+                style={{
+                  width: 12,
+                  height: 12,
+                  borderRadius: "50%",
+                  background: isSpeaking ? "#5D7052" : "#C15C5C",
+                  boxShadow: isSpeaking ? "0 0 0 4px rgba(93,112,82,0.18)" : "none",
+                  transition: "background 120ms, box-shadow 120ms",
+                }}
+              />
+              {isSpeaking ? "Listening — keep going…" : "Listening — speak now, then pause when done."}
+            </div>
             {isPart2 && candidateTurns === 0 ? (
               <p className="text-xs text-[#78786C]">
                 Speak on your own for about a minute, comparing the two photographs.
               </p>
             ) : null}
-          </div>
-        ) : null}
-
-        {phase === "recording" ? (
-          <div className="flex flex-col gap-2">
-            <Button onClick={stopRecording} variant="outline">
-              ⏹ Stop ({recSeconds}s)
-            </Button>
-            <p className="text-xs text-[#78786C]">Recording… click stop when you have finished.</p>
+            <div className="flex flex-wrap gap-2">
+              <Button onClick={endTurnNow} variant="outline">
+                Done speaking →
+              </Button>
+              <Button onClick={endConversation} variant="outline">
+                End conversation
+              </Button>
+            </div>
           </div>
         ) : null}
 
@@ -261,7 +405,16 @@ export function Speaking({ exercise }: ExerciseProps) {
           </p>
         ) : null}
 
-        {phase === "error" ? <Button onClick={handleStart}>Try again</Button> : null}
+        {/* While the examiner speaks, still let the user bail out of the session. */}
+        {phase === "examiner" || phase === "processing" ? (
+          <div className="mt-3">
+            <Button onClick={endConversation} variant="outline">
+              End conversation
+            </Button>
+          </div>
+        ) : null}
+
+        {phase === "error" ? <Button onClick={startSession}>Try again</Button> : null}
       </Card>
     </div>
   );
