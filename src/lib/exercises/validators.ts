@@ -99,6 +99,12 @@ export function scoreExercise(
       // Return an empty per-item map so this path is a safe no-op.
       return { score: 0, maxScore: 0, perItem: {} };
     }
+    case "speaking_part1":
+    case "speaking_part2": {
+      // Speaking is graded by gradeSpeaking (4 Cambridge criteria), not
+      // per-item booleans. Safe no-op, same as writing.
+      return { score: 0, maxScore: 0, perItem: {} };
+    }
   }
 
   if (aiAccepted) {

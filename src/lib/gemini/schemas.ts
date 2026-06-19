@@ -450,6 +450,47 @@ export const listeningPart4Schema = {
   required: ["type", "exam", "title", "topic", "speakers", "lines", "questions"],
 };
 
+// Speaking seeds. The text model produces the conversational frame; for Part 2
+// it emits two image *prompts* (scene descriptions) — the actual photos are
+// generated separately (generateExamPhotos) and the URLs filled in by U3.
+export const speakingPart1Schema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["speaking_part1"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    examinerPersona: { type: "STRING" },
+    openingQuestion: { type: "STRING" },
+    questionThemes: { type: "ARRAY", minItems: 1, items: { type: "STRING" } },
+  },
+  required: ["type", "exam", "title", "topic", "examinerPersona", "openingQuestion", "questionThemes"],
+};
+
+export const speakingPart2Schema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["speaking_part2"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    theme: { type: "STRING" },
+    longTurnInstruction: { type: "STRING" },
+    followUpQuestion: { type: "STRING" },
+    imagePrompts: { type: "ARRAY", minItems: 2, maxItems: 2, items: { type: "STRING" } },
+  },
+  required: [
+    "type",
+    "exam",
+    "title",
+    "topic",
+    "theme",
+    "longTurnInstruction",
+    "followUpQuestion",
+    "imagePrompts",
+  ],
+};
+
 export const schemaByPart = {
   part1: part1Schema,
   part2: part2Schema,
@@ -464,4 +505,6 @@ export const schemaByPart = {
   listening_part2: listeningPart2Schema,
   listening_part3: listeningPart3Schema,
   listening_part4: listeningPart4Schema,
+  speaking_part1: speakingPart1Schema,
+  speaking_part2: speakingPart2Schema,
 } as const;

@@ -32,6 +32,8 @@ const exerciseTypeByPart: Record<PartId, string> = {
   listening_part2: "listening_part2",
   listening_part3: "listening_part3",
   listening_part4: "listening_part4",
+  speaking_part1: "speaking_part1",
+  speaking_part2: "speaking_part2",
 };
 
 function calibration(exam: Exam) {
@@ -290,6 +292,23 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
         "Each question has: question (a Cambridge-style stem, e.g. 'What does Maria say about her first expedition?'); options (exactly 3 plausible answer strings with NO leading 'A.'/'B.'/'C.' labels); correctAnswer (exactly equal to the one correct option string).",
         "All three options must be grammatically and semantically plausible; only one is supported by what is said. Distractors should reflect partially-correct or tempting misreadings of the conversation.",
       ].join("\n");
+    case "speaking_part1":
+      return [
+        "Speaking Part 1: Interview. Produce a SEED for a live spoken interview, not a transcript.",
+        "examinerPersona: a one-line description of the examiner voice/manner (e.g. 'a warm, encouraging Cambridge oral examiner').",
+        "openingQuestion: the first question the examiner asks, in the Cambridge Part 1 style (personal, everyday — name, where you live, work/study, free time). Plain spoken text, read aloud by a speech synthesizer.",
+        "questionThemes: 4-6 short theme tags the examiner may explore (e.g. 'daily routine', 'hometown', 'hobbies', 'future plans', 'travel'). Each a 1-3 word lowercase tag.",
+        "Do NOT script the whole conversation — the examiner's later turns are generated live in reaction to the candidate. No question numbers, no stage directions.",
+      ].join("\n");
+    case "speaking_part2":
+      return [
+        "Speaking Part 2: Long turn. Produce a SEED for a photo-based long turn.",
+        "theme: a single everyday theme that two contrasting photographs can illustrate (e.g. 'ways people travel to work', 'people learning new skills').",
+        "imagePrompts: exactly TWO scene descriptions for the photographs — each a simple, real-world, describable everyday situation that CONTRASTS with the other on the theme. Describe people doing ordinary activities. No text/words in the image, no logos, no famous or real people, nothing sensitive.",
+        "longTurnInstruction: the examiner's instruction read aloud, in the Cambridge Part 2 style — ask the candidate to compare the two photographs AND answer a 'why' question about them (e.g. 'Compare the photographs and say why the people might have chosen these ways of travelling.'). Plain spoken text.",
+        "followUpQuestion: one short question the examiner asks after the one-minute long turn (e.g. 'Which of these would you prefer?'). Plain spoken text.",
+        "No question numbers, no stage directions, no option letters.",
+      ].join("\n");
   }
 }
 
@@ -321,6 +340,11 @@ export function buildPrompt(exam: Exam, part: PartId, options: BuildPromptOption
   const requiredType = exerciseTypeByPart[part];
   const responseSchema = JSON.stringify(schemaByPart[part], null, 2);
   const writing = isWritingPart(part);
+  // Speaking seeds are conversational, not written items with question numbers —
+  // skip the written-paper surface conventions and the anti-detection passage
+  // rules (both meaningless for a spoken interview/long-turn frame).
+  const speaking = part === "speaking_part1" || part === "speaking_part2";
+  const skipPaperFraming = writing || speaking;
 
   return `${ROLE}
 
@@ -329,7 +353,7 @@ ${calibration(exam)}
 
 Task:
 ${partInstructions(part, exam, genre)}
-${writing ? "" : `\n${surfaceConventions(part)}\n`}
+${skipPaperFraming ? "" : `\n${surfaceConventions(part)}\n`}
 Required discriminator values:
 - type must be exactly "${requiredType}"
 - exam must be exactly "${exam}"${
@@ -348,7 +372,7 @@ ${writing ? writingConstraints : ""}
 
 ${exclusions(excludeTitles, excludeTopics)}
 
-${writing ? "" : antiDetectionHardening}
+${skipPaperFraming ? "" : antiDetectionHardening}
 
 Return strict JSON only.`;
 }

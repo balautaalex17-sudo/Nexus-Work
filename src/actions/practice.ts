@@ -48,6 +48,8 @@ const partMap: Record<Exercise["type"], PartId> = {
   listening_part2: "listening_part2",
   listening_part3: "listening_part3",
   listening_part4: "listening_part4",
+  speaking_part1: "speaking_part1",
+  speaking_part2: "speaking_part2",
 };
 
 function dismissedKeys(value: unknown): Set<string> {
@@ -184,6 +186,11 @@ export async function submitAttemptAction(input: {
     if (exercise.type === "writing_part1" || exercise.type === "writing_part2") {
       return {
         error: "Use submitWritingAction for writing submissions.",
+      };
+    }
+    if (exercise.type === "speaking_part1" || exercise.type === "speaking_part2") {
+      return {
+        error: "Use gradeSpeakingAction for speaking submissions.",
       };
     }
     const exact = scoreExercise(exercise, input.userAnswers);

@@ -18,6 +18,8 @@ export const partSchema = z.enum([
   "listening_part2",
   "listening_part3",
   "listening_part4",
+  "speaking_part1",
+  "speaking_part2",
 ]);
 export type PartId = z.infer<typeof partSchema>;
 
@@ -292,6 +294,45 @@ export const listeningPart4Zod = z.object({
   questions: z.array(listeningQuestionZod).length(7),
 });
 
+// ── Speaking Parts 1 & 2 — real-time conversational simulator (session seeds) ──
+// A speaking "exercise" is a SEED for the live loop, not a static item set. The
+// examiner turns are generated live (speakingTurnAction) and the attempt is
+// graded holistically (gradeSpeakingAction) — so there are no per-item keys.
+
+export const speakingPart1Zod = z.object({
+  type: z.literal("speaking_part1"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  // The examiner persona the TTS voice + turn generator should embody.
+  examinerPersona: z.string().min(1),
+  // The first thing the examiner says/asks to open the interview.
+  openingQuestion: z.string().min(1),
+  // Themes the examiner may steer the interview through (Part 1 = personal Qs).
+  questionThemes: z.array(z.string().min(1)).min(1),
+});
+
+const speakingImageZod = z.object({
+  // The scene description the image was generated from (also the text fallback).
+  prompt: z.string().min(1),
+  // Public speaking-media CDN URL; empty when synthesis failed (degraded mode).
+  url: z.string(),
+});
+
+export const speakingPart2Zod = z.object({
+  type: z.literal("speaking_part2"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  theme: z.string().min(1),
+  // The long-turn instruction the examiner reads (compare the two photos + ...).
+  longTurnInstruction: z.string().min(1),
+  // One follow-up the examiner asks after the ~1-minute long turn.
+  followUpQuestion: z.string().min(1),
+  // Two contrasting photos on the theme; url may be "" in degraded (text) mode.
+  images: z.array(speakingImageZod).length(2),
+});
+
 export const exerciseSchema = z.discriminatedUnion("type", [
   part1Zod,
   part2Zod,
@@ -306,7 +347,10 @@ export const exerciseSchema = z.discriminatedUnion("type", [
   listeningPart2Zod,
   listeningPart3Zod,
   listeningPart4Zod,
+  speakingPart1Zod,
+  speakingPart2Zod,
 ]);
 
 export type Exercise = z.infer<typeof exerciseSchema>;
 export type WritingExercise = z.infer<typeof writingPart1Zod> | z.infer<typeof writingPart2Zod>;
+export type SpeakingExercise = z.infer<typeof speakingPart1Zod> | z.infer<typeof speakingPart2Zod>;

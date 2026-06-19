@@ -14,6 +14,8 @@ export const PART_QUESTION_RANGE: Record<PartId, { start: number; end: number; m
   listening_part2: { start: 64, end: 73, marks: "1 mark each" },
   listening_part3: { start: 74, end: 78, marks: "1 mark each" },
   listening_part4: { start: 79, end: 85, marks: "1 mark each" },
+  speaking_part1: { start: 86, end: 86, marks: "AI feedback" },
+  speaking_part2: { start: 87, end: 87, marks: "AI feedback" },
 };
 
 export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: string }> = {
@@ -81,5 +83,15 @@ export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: s
     heading: "LISTENING · PART 4",
     instruction:
       "You will hear an interview. For questions 79-85, choose the answer (A, B or C) which fits best according to what you hear. AI-generated practice audio; not real exam audio.",
+  },
+  speaking_part1: {
+    heading: "SPEAKING · PART 1",
+    instruction:
+      "Interview. The examiner will ask you questions about yourself. Speak naturally; answer each question aloud. AI examiner with synthesized voice; not a real examiner.",
+  },
+  speaking_part2: {
+    heading: "SPEAKING · PART 2",
+    instruction:
+      "Long turn. Compare the two photographs and answer the question, speaking on your own for about one minute. Then answer one short follow-up. AI examiner with synthesized voice; not a real examiner.",
   },
 };
