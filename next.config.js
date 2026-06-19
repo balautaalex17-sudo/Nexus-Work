@@ -33,6 +33,11 @@ const nextConfig = {
       dynamic: 30,
       static: 180,
     },
+    // Speaking sends each recorded answer to a server action as base64. A ~1-min
+    // Part 2 long turn (opus) can exceed the default 1MB action body limit.
+    serverActions: {
+      bodySizeLimit: "12mb",
+    },
   },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
