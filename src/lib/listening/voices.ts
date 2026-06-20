@@ -176,24 +176,35 @@ export async function assignBritishVoices<
     narrator: 0,
   };
 
+  // Union of every pool voice, used as a cross-bucket fallback so two speakers in
+  // one extract can NEVER share a voice — even when they bucket to the same tiny
+  // pool. The common case this fixes: an interview whose two roles ("interviewer",
+  // a name) both bucket to "narrator", whose pool may hold a single voice.
+  const allVoices = [...new Set([...pools.male, ...pools.female, ...pools.narrator])];
+
   return extracts.map((extract) => {
     const usedInExtract = new Set<string>();
     const speakers = extract.speakers.map((speaker) => {
       const bucket = genderBucket(speaker.role);
       const pool = pools[bucket];
 
-      let voiceId = pool[cursor[bucket] % pool.length];
-      cursor[bucket] += 1;
-      // If this voice is already used in the extract, advance until we find a
-      // distinct one (bounded by pool size — collides only when the pool is tiny).
-      let guard = 0;
-      while (usedInExtract.has(voiceId) && guard < pool.length) {
-        voiceId = pool[cursor[bucket] % pool.length];
+      // Prefer an unused voice from the speaker's own gender pool.
+      let voiceId: string | undefined;
+      for (let k = 0; k < pool.length; k += 1) {
+        const candidate = pool[cursor[bucket] % pool.length];
         cursor[bucket] += 1;
-        guard += 1;
+        if (!usedInExtract.has(candidate)) {
+          voiceId = candidate;
+          break;
+        }
       }
-      usedInExtract.add(voiceId);
+      // Gender pool exhausted (more same-bucket speakers than it has voices) →
+      // borrow any still-unused voice from the full roster to stay distinct.
+      if (!voiceId) voiceId = allVoices.find((v) => !usedInExtract.has(v));
+      // Last resort: more speakers than total distinct voices available.
+      if (!voiceId) voiceId = pool[0] ?? allVoices[0] ?? DEFAULT_NARRATOR_VOICE;
 
+      usedInExtract.add(voiceId);
       return { ...speaker, voiceId };
     });
 
