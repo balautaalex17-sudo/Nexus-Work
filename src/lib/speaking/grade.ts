@@ -163,20 +163,29 @@ export async function gradeSpeaking(input: {
   transcript: Array<{ role: "examiner" | "candidate"; text: string }>;
   audioClips: AudioClip[];
 }): Promise<SpeakingFeedback> {
-  const t = await gradeTranscript(input.exam, input.exercise, input.transcript);
+  // Run both passes concurrently — they are independent, so grading takes
+  // max(transcript, pronunciation) instead of their sum. The transcript pass
+  // must succeed (its rejection fails grading); the audio pronunciation pass is
+  // best-effort (formats / model availability vary) and degrades to /15.
+  const pronunciationPass = gradePronunciation(input.exam, input.audioClips)
+    .then((p) => ({ available: true, pronunciation: p.pronunciation, notes: p.notes }))
+    .catch((error) => {
+      console.error("gradeSpeaking pronunciation pass failed (graded out of 15):", error);
+      return {
+        available: false,
+        pronunciation: 0,
+        notes: ["Pronunciation could not be assessed automatically for this attempt."],
+      };
+    });
 
-  let pronunciation = 0;
-  let pronunciationNotes: string[] = [];
-  let pronunciationAvailable = false;
-  try {
-    const p = await gradePronunciation(input.exam, input.audioClips);
-    pronunciation = p.pronunciation;
-    pronunciationNotes = p.notes;
-    pronunciationAvailable = true;
-  } catch (error) {
-    console.error("gradeSpeaking pronunciation pass failed (graded out of 15):", error);
-    pronunciationNotes = ["Pronunciation could not be assessed automatically for this attempt."];
-  }
+  const [t, p] = await Promise.all([
+    gradeTranscript(input.exam, input.exercise, input.transcript),
+    pronunciationPass,
+  ]);
+
+  const pronunciation = p.pronunciation;
+  const pronunciationNotes = p.notes;
+  const pronunciationAvailable = p.available;
 
   return {
     grammarVocabulary: t.grammarVocabulary,
