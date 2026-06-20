@@ -25,14 +25,35 @@ const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
 
 function examinerVoiceId(): string {
   const configured = (process.env.AZURE_VOICE_NARRATOR ?? "").split(",")[0]?.trim();
-  return configured || "en-GB-SoniaNeural"; // en-GB narrator default
+  // DragonHD: Azure's most natural en-GB voice — examiner sounds human, not robotic.
+  return configured || "en-GB-Sonia:DragonHDLatestNeural";
+}
+
+// A distinct en-GB voice for the simulated Part 3 peer so the candidate can tell
+// it apart from the examiner. Defaults in code (no required new env var).
+function peerVoiceId(): string {
+  const configured = (process.env.SPEAKING_PEER_VOICE ?? "").split(",")[0]?.trim();
+  return configured || "en-GB-RyanNeural";
+}
+
+// Conversation roles: examiner, the human candidate, and (Part 3 only) a
+// simulated peer candidate the human discusses with.
+type SpeakerRole = "examiner" | "candidate" | "peer";
+type Turn = { role: SpeakerRole; text: string };
+
+const CLOSE_TEXT = "Thank you. That brings us to the end of this part.";
+
+function speakerLabel(role: SpeakerRole): string {
+  if (role === "examiner") return "Examiner";
+  if (role === "peer") return "Other candidate";
+  return "Candidate";
 }
 
 const turnSchema = z.object({
   exercise: z.unknown(),
   attemptId: z.string().min(8).max(64),
   history: z
-    .array(z.object({ role: z.enum(["examiner", "candidate"]), text: z.string() }))
+    .array(z.object({ role: z.enum(["examiner", "candidate", "peer"]), text: z.string() }))
     .max(40),
   audioBase64: z.string().min(1),
   mimeType: z.string().default("audio/webm"),
@@ -41,6 +62,8 @@ const turnSchema = z.object({
 export interface SpeakingTurnResult {
   ok: true;
   candidateTranscript: string;
+  // Who speaks the returned turn (examiner, or the Part 3 peer candidate).
+  speaker: "examiner" | "peer";
   examinerText: string;
   examinerAudioUrl: string; // "" when TTS failed → client shows text
   audioPath: string;
@@ -50,39 +73,89 @@ type SpeakingTurnError = { ok: false; reason: string };
 
 function isSpeaking(ex: unknown): ex is SpeakingExercise {
   const parsed = exerciseSchema.safeParse(ex);
-  return (
-    parsed.success &&
-    (parsed.data.type === "speaking_part1" || parsed.data.type === "speaking_part2")
-  );
+  return parsed.success && parsed.data.type.startsWith("speaking_part");
 }
 
-function buildExaminerPrompt(
+function buildSpeakerPrompt(
+  role: "examiner" | "peer",
   exercise: SpeakingExercise,
-  history: Array<{ role: "examiner" | "candidate"; text: string }>,
+  history: Turn[],
   candidateTranscript: string,
 ): string {
   const frame = SPEAKING_FRAMES[exercise.type];
   const transcript = [...history, { role: "candidate" as const, text: candidateTranscript }]
-    .map((t) => `${t.role === "examiner" ? "Examiner" : "Candidate"}: ${t.text}`)
+    .map((t) => `${speakerLabel(t.role)}: ${t.text}`)
     .join("\n");
 
-  const seedContext =
-    exercise.type === "speaking_part1"
-      ? `Examiner persona: ${exercise.examinerPersona}\nInterview themes you may use: ${exercise.questionThemes.join(", ")}`
-      : `Long-turn instruction already given: ${exercise.longTurnInstruction}\nAfter the candidate's long turn, ask this follow-up (you may rephrase naturally): ${exercise.followUpQuestion}`;
+  let roleFrame = frame.examinerFrame;
+  let seedContext = "";
+  if (role === "peer" && exercise.type === "speaking_part3") {
+    roleFrame = frame.peerFrame ?? frame.examinerFrame;
+    seedContext =
+      `Your persona: ${exercise.peerPersona}\n` +
+      `Central question: ${exercise.centralQuestion}\n` +
+      `The five prompts you can discuss: ${exercise.prompts.join("; ")}`;
+  } else if (exercise.type === "speaking_part1") {
+    seedContext = `Examiner persona: ${exercise.examinerPersona}\nInterview themes you may use: ${exercise.questionThemes.join(", ")}`;
+  } else if (exercise.type === "speaking_part2") {
+    seedContext = `Long-turn instruction already given: ${exercise.longTurnInstruction}\nAfter the candidate's long turn, ask this follow-up (you may rephrase naturally): ${exercise.followUpQuestion}`;
+  } else if (exercise.type === "speaking_part4") {
+    seedContext = `Examiner persona: ${exercise.examinerPersona}\nDiscussion themes you may use: ${exercise.questionThemes.join(", ")}`;
+  }
 
+  const who = role === "peer" ? "the other candidate" : "the examiner";
   return [
-    frame.examinerFrame,
+    roleFrame,
     "",
     seedContext,
     "",
     "Conversation so far:",
     transcript,
     "",
-    "Produce ONLY the examiner's next spoken turn as plain text (one or two sentences). " +
+    `Produce ONLY ${who}'s next spoken turn as plain text (one or two sentences). ` +
       "Do not include a speaker label, stage directions, quotation marks, or any commentary — " +
-      "just what the examiner says aloud next.",
+      `just what ${who} says aloud next.`,
   ].join("\n");
+}
+
+// Decide who speaks the next turn and what they say. Part 3 alternates the
+// candidate with a peer during the collaborative phase, then the examiner asks
+// for the decision; all other parts are examiner-led.
+async function planTurn(
+  exercise: SpeakingExercise,
+  history: Turn[],
+  candidateTranscript: string,
+  candidateTurnsSoFar: number,
+  done: boolean,
+): Promise<{ speaker: "examiner" | "peer"; text: string }> {
+  if (exercise.type === "speaking_part3") {
+    if (done) return { speaker: "examiner", text: CLOSE_TEXT };
+    const collab = SPEAKING_FRAMES.speaking_part3.collaborativeTurns ?? 3;
+    // Once the collaborative budget is reached the examiner asks the (verbatim)
+    // decision question — no model call. Before that, the peer responds.
+    if (candidateTurnsSoFar >= collab) {
+      return { speaker: "examiner", text: exercise.decisionQuestion };
+    }
+    const text = (
+      await chatCompletion({
+        prompt: buildSpeakerPrompt("peer", exercise, history, candidateTranscript),
+        temperature: 0.8,
+        maxTokens: 200,
+      })
+    ).trim();
+    return { speaker: "peer", text };
+  }
+
+  // Part 1 / 2 / 4: examiner-led.
+  if (done) return { speaker: "examiner", text: CLOSE_TEXT };
+  const text = (
+    await chatCompletion({
+      prompt: buildSpeakerPrompt("examiner", exercise, history, candidateTranscript),
+      temperature: 0.7,
+      maxTokens: 200,
+    })
+  ).trim();
+  return { speaker: "examiner", text };
 }
 
 /**
@@ -136,31 +209,29 @@ export async function speakingTurnAction(input: unknown): Promise<SpeakingTurnRe
       console.error("speakingTurnAction STT failed (continuing without transcript):", sttError);
     }
 
-    // 3) Next examiner turn — deterministic closing when the part is over,
-    //    otherwise a short reacting turn from the model.
-    const examinerText = done
-      ? "Thank you. That brings us to the end of this part."
-      : (
-          await chatCompletion({
-            prompt: buildExaminerPrompt(exercise, history, candidateTranscript),
-            temperature: 0.7,
-            maxTokens: 200,
-          })
-        ).trim();
+    // 3) Next turn — examiner-led for Parts 1/2/4; for Part 3 the peer responds
+    //    during the collaborative phase, then the examiner asks for the decision.
+    const { speaker, text: examinerText } = await planTurn(
+      exercise,
+      history,
+      candidateTranscript,
+      candidateTurnsSoFar,
+      done,
+    );
 
-    // 4) Synthesize the examiner turn (degrade to text on TTS failure).
+    // 4) Synthesize the turn with the speaker's voice (degrade to text on failure).
     let examinerAudioUrl = "";
     try {
       examinerAudioUrl = await getOrCreateExaminerAudioUrl({
         text: examinerText,
-        voiceId: examinerVoiceId(),
+        voiceId: speaker === "peer" ? peerVoiceId() : examinerVoiceId(),
         modelId: "azure-neural",
       });
     } catch (ttsError) {
-      console.error("speakingTurnAction examiner TTS failed:", ttsError);
+      console.error("speakingTurnAction TTS failed:", ttsError);
     }
 
-    return { ok: true, candidateTranscript, examinerText, examinerAudioUrl, audioPath, done };
+    return { ok: true, candidateTranscript, speaker, examinerText, examinerAudioUrl, audioPath, done };
   } catch (error) {
     console.error("speakingTurnAction failed:", error);
     return { ok: false, reason: "turn_error" };
@@ -172,10 +243,23 @@ export async function speakingTurnAction(input: unknown): Promise<SpeakingTurnRe
 const openingSchema = z.object({ exercise: z.unknown() });
 
 /**
- * The examiner's first spoken turn (no candidate answer precedes it): the Part 1
- * opening question or the Part 2 long-turn instruction. Returns its text + cached
- * audio URL so the component can play it when the candidate clicks Start.
+ * The examiner's first spoken turn (no candidate answer precedes it): the Part 1/4
+ * opening question, the Part 2 long-turn instruction, or the Part 3 collaborative
+ * instruction. Returns its text + cached audio URL so the component can play it
+ * when the candidate clicks Start.
  */
+function openingText(exercise: SpeakingExercise): string {
+  switch (exercise.type) {
+    case "speaking_part1":
+    case "speaking_part4":
+      return exercise.openingQuestion;
+    case "speaking_part2":
+      return exercise.longTurnInstruction;
+    case "speaking_part3":
+      return exercise.collaborativeInstruction;
+  }
+}
+
 export async function speakingOpeningAction(
   input: unknown,
 ): Promise<{ ok: true; text: string; audioUrl: string } | { ok: false; reason: string }> {
@@ -190,8 +274,7 @@ export async function speakingOpeningAction(
   } = await supabase.auth.getUser();
   if (!user) return { ok: false, reason: "unauthorized" };
 
-  const text =
-    exercise.type === "speaking_part1" ? exercise.openingQuestion : exercise.longTurnInstruction;
+  const text = openingText(exercise);
   let audioUrl = "";
   try {
     audioUrl = await getOrCreateExaminerAudioUrl({
@@ -210,7 +293,7 @@ export async function speakingOpeningAction(
 const gradeSchema = z.object({
   exercise: z.unknown(),
   transcript: z
-    .array(z.object({ role: z.enum(["examiner", "candidate"]), text: z.string() }))
+    .array(z.object({ role: z.enum(["examiner", "candidate", "peer"]), text: z.string() }))
     .min(1)
     .max(40),
   audioPaths: z.array(z.string()).max(10),

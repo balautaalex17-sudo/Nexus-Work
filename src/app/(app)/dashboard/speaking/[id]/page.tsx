@@ -41,7 +41,7 @@ export default async function SpeakingAttemptPage({ params }: SpeakingAttemptPag
   if (error || !data) notFound();
 
   const part = String(data.part ?? "");
-  if (part !== "speaking_part1" && part !== "speaking_part2") notFound();
+  if (!part.startsWith("speaking_part")) notFound();
 
   const parsedExercise = exerciseSchema.safeParse(data.exercise);
   const parsedFeedback = speakingFeedbackSchema.safeParse(data.speaking_feedback);
@@ -77,7 +77,13 @@ export default async function SpeakingAttemptPage({ params }: SpeakingAttemptPag
             {exercise.exam}
           </span>
           <span className="rounded-full bg-[#5D7052]/10 px-3 py-1 text-xs font-bold text-[#5D7052]">
-            {part === "speaking_part1" ? "Speaking Part 1" : "Speaking Part 2"}
+            {part === "speaking_part1"
+              ? "Speaking Part 1"
+              : part === "speaking_part2"
+                ? "Speaking Part 2"
+                : part === "speaking_part3"
+                  ? "Speaking Part 3"
+                  : "Speaking Part 4"}
           </span>
           <span className="ml-2">{new Date(String(data.created_at)).toLocaleString()}</span>
         </div>

@@ -25,6 +25,17 @@ interface AzureVoice {
 let cache: { pools: BritishVoicePools; at: number } | null = null;
 
 /**
+ * Naturalness rank for an Azure voice ShortName (lower = more human-sounding):
+ * 0 = DragonHD (newest "Dragon" generation), 1 = Multilingual neural, 2 = standard
+ * neural. Used to prefer the least-robotic voices when building the pools.
+ */
+function naturalRank(shortName: string): number {
+  if (/dragonhd/i.test(shortName)) return 0;
+  if (/multilingual/i.test(shortName)) return 1;
+  return 2;
+}
+
+/**
  * en-GB Azure neural voices bucketed by gender, or null if the key/region is
  * missing, the request fails, or no en-GB voices are found — callers fall back
  * to the configured env/default pools in that case.
@@ -49,26 +60,38 @@ export async function fetchBritishVoicePools(): Promise<BritishVoicePools | null
     const data = (await res.json()) as AzureVoice[];
     const voices = Array.isArray(data) ? data : [];
 
-    const male: string[] = [];
-    const female: string[] = [];
+    const male: { name: string; rank: number }[] = [];
+    const female: { name: string; rank: number }[] = [];
 
     for (const v of voices) {
       if (!v.ShortName || v.Locale !== lang) continue;
       // Skip child voices — exam audio uses adult speakers.
       if (/maisie/i.test(v.ShortName)) continue;
+      const rank = naturalRank(v.ShortName);
       const gender = (v.Gender ?? "").toLowerCase();
-      if (gender === "male") male.push(v.ShortName);
-      else if (gender === "female") female.push(v.ShortName);
+      if (gender === "male") male.push({ name: v.ShortName, rank });
+      else if (gender === "female") female.push({ name: v.ShortName, rank });
     }
 
-    if (male.length === 0 && female.length === 0) return null;
+    // Prefer the most natural-sounding tier: if any DragonHD/Multilingual voices
+    // exist for a gender, use ONLY those (sounds least "AI"); otherwise fall back
+    // to that gender's standard neural voices so the roster is never empty.
+    const naturalOnly = (arr: { name: string; rank: number }[]): string[] => {
+      const sorted = [...arr].sort((a, b) => a.rank - b.rank);
+      const natural = sorted.filter((v) => v.rank <= 1);
+      return (natural.length ? natural : sorted).map((v) => v.name);
+    };
+    const maleNames = naturalOnly(male);
+    const femaleNames = naturalOnly(female);
+
+    if (maleNames.length === 0 && femaleNames.length === 0) return null;
 
     const pools: BritishVoicePools = {
-      male,
-      female,
+      male: maleNames,
+      female: femaleNames,
       // Azure has no gender-neutral en-GB voice; narrate with a British voice
       // (prefer female calm narration, else any available).
-      narrator: female.length ? female : male,
+      narrator: femaleNames.length ? femaleNames : maleNames,
     };
     cache = { pools, at: Date.now() };
     return pools;

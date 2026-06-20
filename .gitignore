@@ -10,5 +10,6 @@ out
 *.tsbuildinfo
 
 .vercel
-.claude/
+.claude/*
+!.claude/CLAUDE.md
 active/

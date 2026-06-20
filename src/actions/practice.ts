@@ -51,6 +51,8 @@ const partMap: Record<Exercise["type"], PartId> = {
   listening_part4: "listening_part4",
   speaking_part1: "speaking_part1",
   speaking_part2: "speaking_part2",
+  speaking_part3: "speaking_part3",
+  speaking_part4: "speaking_part4",
 };
 
 function dismissedKeys(value: unknown): Set<string> {
@@ -200,7 +202,7 @@ export async function submitAttemptAction(input: {
         error: "Use submitWritingAction for writing submissions.",
       };
     }
-    if (exercise.type === "speaking_part1" || exercise.type === "speaking_part2") {
+    if (exercise.type.startsWith("speaking_part")) {
       return {
         error: "Use gradeSpeakingAction for speaking submissions.",
       };

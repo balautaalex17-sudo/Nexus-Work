@@ -1,5 +1,6 @@
 import type { Exam, PartId } from "@/lib/exercises/types";
 import { schemaByPart } from "@/lib/gemini/schemas";
+import { speakingExemplarBlock } from "@/lib/speaking/exemplars";
 import { PART_INSTRUCTIONS, PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
 import {
   WRITING_GENRE_HINTS,
@@ -34,6 +35,8 @@ const exerciseTypeByPart: Record<PartId, string> = {
   listening_part4: "listening_part4",
   speaking_part1: "speaking_part1",
   speaking_part2: "speaking_part2",
+  speaking_part3: "speaking_part3",
+  speaking_part4: "speaking_part4",
 };
 
 function calibration(exam: Exam) {
@@ -309,6 +312,25 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
         "followUpQuestion: one short question the examiner asks after the one-minute long turn (e.g. 'Which of these would you prefer?'). Plain spoken text.",
         "No question numbers, no stage directions, no option letters.",
       ].join("\n");
+    case "speaking_part3":
+      return [
+        "Speaking Part 3: Collaborative task. Produce a SEED for a live collaborative discussion between the candidate and a simulated second candidate (a peer).",
+        "examinerPersona: a one-line description of the examiner voice/manner.",
+        "peerPersona: a one-line description of the SECOND candidate the user discusses with (a friendly, same-level peer — NOT an examiner; e.g. 'a relaxed fellow candidate named Sam who shares opinions and asks what you think').",
+        "centralQuestion: the single mind-map question the discussion revolves around (e.g. 'How can people reduce stress in everyday life?'). Plain spoken text.",
+        "collaborativeInstruction: the examiner's read-aloud instruction that opens the task, asking the pair to talk together about the ideas (e.g. 'Here are some things people do to reduce stress. Talk to each other about how effective each one is.'). Plain spoken text.",
+        "prompts: EXACTLY FIVE short prompt ideas (2-5 words each) related to the central question (e.g. 'exercise', 'talking to friends', 'time in nature', 'less screen time', 'getting more sleep'). No full sentences, no numbering.",
+        "decisionQuestion: the question the examiner asks after about two minutes, asking the pair to agree on one or two options (e.g. 'Now decide which two would be hardest to do.'). Plain spoken text.",
+        "Do NOT script the discussion — the peer's and examiner's later turns are generated live. No question numbers, no stage directions.",
+      ].join("\n");
+    case "speaking_part4":
+      return [
+        "Speaking Part 4: Discussion. Produce a SEED for a live examiner-led discussion of broader, more abstract questions related to the Part 3 topic.",
+        "examinerPersona: a one-line description of the examiner voice/manner.",
+        "openingQuestion: the first discussion question — an open, opinion-led question that is broader and more abstract than Part 1 (e.g. 'Do you think people today are busier than in the past? Why?'). Plain spoken text.",
+        "questionThemes: 4-6 short theme tags for deeper opinion questions the examiner may explore (e.g. 'work-life balance', 'technology and stress', 'society's expectations'). Each a 1-4 word lowercase tag.",
+        "Do NOT script the whole discussion — later turns are generated live in reaction to the candidate. No question numbers, no stage directions.",
+      ].join("\n");
   }
 }
 
@@ -343,8 +365,11 @@ export function buildPrompt(exam: Exam, part: PartId, options: BuildPromptOption
   // Speaking seeds are conversational, not written items with question numbers —
   // skip the written-paper surface conventions and the anti-detection passage
   // rules (both meaningless for a spoken interview/long-turn frame).
-  const speaking = part === "speaking_part1" || part === "speaking_part2";
+  const speaking = part.startsWith("speaking_part");
   const skipPaperFraming = writing || speaking;
+  // One real Cambridge example per speaking part, grounding the format (empty
+  // for non-speaking parts and any speaking part without an exemplar).
+  const exemplar = speaking ? speakingExemplarBlock(part) : "";
 
   return `${ROLE}
 
@@ -353,6 +378,7 @@ ${calibration(exam)}
 
 Task:
 ${partInstructions(part, exam, genre)}
+${exemplar}
 ${skipPaperFraming ? "" : `\n${surfaceConventions(part)}\n`}
 Required discriminator values:
 - type must be exactly "${requiredType}"

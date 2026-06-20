@@ -39,6 +39,8 @@ const PART_OPTIONS: PartOption[] = [
   { id: "listening_part4", label: "Part 4", name: "Interview multiple choice (AI audio)", group: "Listening" },
   { id: "speaking_part1", label: "Part 1", name: "Interview (AI examiner)", group: "Speaking" },
   { id: "speaking_part2", label: "Part 2", name: "Long turn over photos (AI examiner)", group: "Speaking" },
+  { id: "speaking_part3", label: "Part 3", name: "Collaborative task (AI partner)", group: "Speaking" },
+  { id: "speaking_part4", label: "Part 4", name: "Discussion (AI examiner)", group: "Speaking" },
 ];
 
 const GROUPS: Array<PartOption["group"]> = [

@@ -491,6 +491,51 @@ export const speakingPart2Schema = {
   ],
 };
 
+// Speaking Part 3 — collaborative task seed (central question + 5 prompts +
+// decision). No images. The peer is generated live, not part of the seed.
+export const speakingPart3Schema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["speaking_part3"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    examinerPersona: { type: "STRING" },
+    peerPersona: { type: "STRING" },
+    centralQuestion: { type: "STRING" },
+    collaborativeInstruction: { type: "STRING" },
+    prompts: { type: "ARRAY", minItems: 5, maxItems: 5, items: { type: "STRING" } },
+    decisionQuestion: { type: "STRING" },
+  },
+  required: [
+    "type",
+    "exam",
+    "title",
+    "topic",
+    "examinerPersona",
+    "peerPersona",
+    "centralQuestion",
+    "collaborativeInstruction",
+    "prompts",
+    "decisionQuestion",
+  ],
+};
+
+// Speaking Part 4 — discussion seed (same shape as Part 1; deeper content).
+export const speakingPart4Schema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["speaking_part4"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    examinerPersona: { type: "STRING" },
+    openingQuestion: { type: "STRING" },
+    questionThemes: { type: "ARRAY", minItems: 1, items: { type: "STRING" } },
+  },
+  required: ["type", "exam", "title", "topic", "examinerPersona", "openingQuestion", "questionThemes"],
+};
+
 export const schemaByPart = {
   part1: part1Schema,
   part2: part2Schema,
@@ -507,4 +552,6 @@ export const schemaByPart = {
   listening_part4: listeningPart4Schema,
   speaking_part1: speakingPart1Schema,
   speaking_part2: speakingPart2Schema,
+  speaking_part3: speakingPart3Schema,
+  speaking_part4: speakingPart4Schema,
 } as const;

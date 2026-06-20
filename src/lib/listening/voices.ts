@@ -1,34 +1,38 @@
 import { fetchBritishVoicePools } from "@/lib/azure/voiceCatalog";
 
 // Azure en-GB neural voice ShortNames. The catalog (fetchBritishVoicePools) pulls
-// the full live roster; these are the fallback pools used when the API is
-// unavailable, and are intentionally the FULL roster (not 2 per gender) so voice
-// variation holds offline. Each env var accepts comma-separated ShortNames.
+// the live roster and PREFERS the most natural-sounding tier (DragonHD → then
+// Multilingual), so newly generated audio sounds human, not robotic. These are
+// the fallback pools used when the API is unavailable — also the natural tier so
+// offline audio still sounds good. Each env var accepts comma-separated ShortNames.
 // Verify names against GET .../cognitiveservices/voices/list for your region.
 
-// Full-roster fallback pools — used for maximum random variation (Parts 1/2/3).
+// Natural-tier fallback pools (DragonHD = newest/most human, then Multilingual).
+// Used for voice variation across Parts 1/2/3. Fewer voices than the old full
+// roster, but every one sounds markedly less "AI" — naturalness over raw variety.
 const DEFAULT_MALE_VOICES = [
-  "en-GB-RyanNeural",
-  "en-GB-ThomasNeural",
-  "en-GB-AlfieNeural",
-  "en-GB-ElliotNeural",
-  "en-GB-EthanNeural",
-  "en-GB-NoahNeural",
+  "en-GB-Ryan:DragonHDLatestNeural",
+  "en-GB-Ollie:DragonHDLatestNeural",
+  "en-GB-OllieMultilingualNeural",
 ];
 const DEFAULT_FEMALE_VOICES = [
-  "en-GB-SoniaNeural",
-  "en-GB-LibbyNeural",
-  "en-GB-AbbiNeural",
-  "en-GB-BellaNeural",
-  "en-GB-HollieNeural",
-  "en-GB-OliviaNeural",
+  "en-GB-Sonia:DragonHDLatestNeural",
+  "en-GB-Ada:DragonHDLatestNeural",
+  "en-GB-AdaMultilingualNeural",
 ];
-const DEFAULT_NARRATOR_VOICE = "en-GB-SoniaNeural";
+const DEFAULT_NARRATOR_VOICE = "en-GB-Sonia:DragonHDLatestNeural";
 
 // Curated "best fitted" shortlist — used for the Part 4 interview, where two
 // polished conversational voices read better than fully-random roster picks.
-const DEFAULT_BEST_MALE_VOICES = ["en-GB-RyanNeural", "en-GB-ThomasNeural"];
-const DEFAULT_BEST_FEMALE_VOICES = ["en-GB-SoniaNeural", "en-GB-LibbyNeural"];
+// Both DragonHD: the most natural pair Azure offers in en-GB.
+const DEFAULT_BEST_MALE_VOICES = [
+  "en-GB-Ryan:DragonHDLatestNeural",
+  "en-GB-Ollie:DragonHDLatestNeural",
+];
+const DEFAULT_BEST_FEMALE_VOICES = [
+  "en-GB-Sonia:DragonHDLatestNeural",
+  "en-GB-Ada:DragonHDLatestNeural",
+];
 
 /** "full" = random across the whole roster; "best" = the curated best pair. */
 export type VoiceVariation = "full" | "best";

@@ -179,6 +179,149 @@ async function generateSpeakingPart2({
   });
 }
 
+// ── Part 3 — collaborative task seed (central question + 5 prompts + decision) ───
+
+const rawSpeakingPart3Zod = z.object({
+  type: z.literal("speaking_part3"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  examinerPersona: z.string().min(1),
+  peerPersona: z.string().min(1),
+  centralQuestion: z.string().min(1),
+  collaborativeInstruction: z.string().min(1),
+  prompts: z.array(z.string().min(1)).length(5),
+  decisionQuestion: z.string().min(1),
+});
+
+function normalizeSpeakingPart3(payload: unknown, exam: Exam): unknown {
+  const root = isRecord(payload) && isRecord(payload.exercise) ? payload.exercise : payload;
+  if (!isRecord(root)) return root;
+  // Keep prompts as-is (trimmed/filtered) — do NOT pad: a wrong count must fail
+  // so the retry regenerates a valid 5-prompt task.
+  const prompts = (Array.isArray(root.prompts) ? root.prompts : [])
+    .map((p) => str(p).trim())
+    .filter(Boolean);
+  return {
+    ...root,
+    type: "speaking_part3",
+    exam,
+    examinerPersona: str(root.examinerPersona, "a warm, encouraging Cambridge oral examiner"),
+    peerPersona: str(
+      root.peerPersona,
+      "a friendly fellow candidate who shares opinions and asks what you think",
+    ),
+    centralQuestion: str(root.centralQuestion),
+    collaborativeInstruction: str(root.collaborativeInstruction),
+    prompts,
+    decisionQuestion: str(root.decisionQuestion),
+  };
+}
+
+async function generateSpeakingPart3({
+  exam,
+  excludeTitles,
+  excludeTopics,
+}: GenerateSpeakingParams): Promise<Exercise> {
+  let validated: z.infer<typeof rawSpeakingPart3Zod> | null = null;
+  let lastError = "Unknown speaking generation error";
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const prompt =
+        buildPrompt(exam, "speaking_part3", { excludeTitles, excludeTopics }) +
+        (attempt === 0
+          ? "\nFollow the JSON contract exactly. Do not omit required fields."
+          : "\nOutput strictly valid JSON with EXACTLY five short prompt phrases in 'prompts'.");
+      const parsed = await chatJson<unknown>({
+        prompt,
+        temperature: 0.8,
+        topP: 0.9,
+        maxTokens: 1500,
+        signal: generationSignal(),
+      });
+      validated = rawSpeakingPart3Zod.parse(normalizeSpeakingPart3(parsed, exam));
+      break;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error);
+      if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
+        throw error;
+      }
+    }
+  }
+
+  if (!validated) {
+    throw new Error(`Failed to generate speaking exercise: ${lastError}`);
+  }
+  return exerciseSchema.parse(validated);
+}
+
+// ── Part 4 — discussion seed (Part-1 shape, deeper content) ─────────────────────
+
+const rawSpeakingPart4Zod = z.object({
+  type: z.literal("speaking_part4"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  examinerPersona: z.string().min(1),
+  openingQuestion: z.string().min(1),
+  questionThemes: z.array(z.string().min(1)).min(1),
+});
+
+function normalizeSpeakingPart4(payload: unknown, exam: Exam): unknown {
+  const root = isRecord(payload) && isRecord(payload.exercise) ? payload.exercise : payload;
+  if (!isRecord(root)) return root;
+  const themes = (Array.isArray(root.questionThemes) ? root.questionThemes : [])
+    .map((t) => str(t).trim())
+    .filter(Boolean);
+  return {
+    ...root,
+    type: "speaking_part4",
+    exam,
+    examinerPersona: str(root.examinerPersona, "a warm, encouraging Cambridge oral examiner"),
+    openingQuestion: str(root.openingQuestion),
+    questionThemes: themes.length
+      ? themes
+      : ["society and change", "technology", "work and life", "the future"],
+  };
+}
+
+async function generateSpeakingPart4({
+  exam,
+  excludeTitles,
+  excludeTopics,
+}: GenerateSpeakingParams): Promise<Exercise> {
+  let validated: z.infer<typeof rawSpeakingPart4Zod> | null = null;
+  let lastError = "Unknown speaking generation error";
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const prompt =
+        buildPrompt(exam, "speaking_part4", { excludeTitles, excludeTopics }) +
+        "\nFollow the JSON contract exactly. Do not omit required fields.";
+      const parsed = await chatJson<unknown>({
+        prompt,
+        temperature: 0.8,
+        topP: 0.9,
+        maxTokens: 1500,
+        signal: generationSignal(),
+      });
+      validated = rawSpeakingPart4Zod.parse(normalizeSpeakingPart4(parsed, exam));
+      break;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error);
+      if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
+        throw error;
+      }
+    }
+  }
+
+  if (!validated) {
+    throw new Error(`Failed to generate speaking exercise: ${lastError}`);
+  }
+  return exerciseSchema.parse(validated);
+}
+
 // ── Dispatcher ─────────────────────────────────────────────────────────────────
 
 export async function generateSpeaking(
@@ -190,6 +333,10 @@ export async function generateSpeaking(
       return generateSpeakingPart1(params);
     case "speaking_part2":
       return generateSpeakingPart2(params);
+    case "speaking_part3":
+      return generateSpeakingPart3(params);
+    case "speaking_part4":
+      return generateSpeakingPart4(params);
     default:
       throw new Error(`Unsupported speaking part: ${part}`);
   }

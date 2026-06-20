@@ -7,9 +7,15 @@ export type SpeakingPartId = SpeakingExercise["type"];
 export interface SpeakingFrame {
   // How many candidate answers complete this part (the live loop ends after).
   maxCandidateTurns: number;
-  // Frame the live examiner-turn generator (U6) operates inside. Describes the
+  // Frame the live examiner-turn generator operates inside. Describes the
   // examiner's job for this part so generated turns stay in the Cambridge frame.
   examinerFrame: string;
+  // Part 3 only — the simulated peer candidate's frame (the user discusses WITH
+  // them). Generated turns must stay in-character as a same-level peer.
+  peerFrame?: string;
+  // Part 3 only — how many candidate turns happen in the collaborative phase
+  // before the examiner asks the pair to agree a decision.
+  collaborativeTurns?: number;
 }
 
 // Per-part conversational frame. Real FCE Part 1 is a few minutes of personal
@@ -32,5 +38,30 @@ export const SPEAKING_FRAMES: Record<SpeakingPartId, SpeakingFrame> = {
       "has already heard the long-turn instruction and the two photographs. After " +
       "their one-minute turn, ask the single short follow-up question, then close. " +
       "Keep turns to one or two sentences and do not evaluate or correct.",
+  },
+  speaking_part3: {
+    // 3 collaborative candidate turns (with the peer), then 1 decision turn.
+    maxCandidateTurns: 4,
+    collaborativeTurns: 3,
+    examinerFrame:
+      "You are conducting Cambridge Speaking Part 3 (the collaborative task). Your " +
+      "only spoken turns are the opening instruction, the decision question, and the " +
+      "closing — the discussion itself happens between the candidate and the peer.",
+    peerFrame:
+      "You are the SECOND candidate (a friendly peer at the same English level) taking " +
+      "Cambridge Speaking Part 3 together with the candidate. Discuss the five prompts " +
+      "around the central question. React to what the candidate just said, add your own " +
+      "opinion on one of the prompts, and often invite their view (e.g. 'What do you " +
+      "think?'). Be natural and concise — one or two sentences. NEVER behave like an " +
+      "examiner: do not evaluate, correct, score, or give instructions.",
+  },
+  speaking_part4: {
+    maxCandidateTurns: 5,
+    examinerFrame:
+      "You are conducting Cambridge Speaking Part 4 (the discussion). Ask broader, more " +
+      "abstract opinion questions related to the topic, one at a time, briefly " +
+      "acknowledging the candidate's last answer before the next question. Keep each " +
+      "turn to one or two sentences. Do not evaluate or correct. Stay within the listed " +
+      "discussion themes.",
   },
 };

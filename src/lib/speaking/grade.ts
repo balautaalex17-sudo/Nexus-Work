@@ -67,23 +67,35 @@ const transcriptShape = z.object({
 });
 
 function partLabel(exercise: SpeakingExercise): string {
-  return exercise.type === "speaking_part1"
-    ? "Speaking Part 1 (interview)"
-    : "Speaking Part 2 (long turn over two photos)";
+  switch (exercise.type) {
+    case "speaking_part1":
+      return "Speaking Part 1 (interview)";
+    case "speaking_part2":
+      return "Speaking Part 2 (long turn over two photos)";
+    case "speaking_part3":
+      return "Speaking Part 3 (collaborative task with another candidate)";
+    case "speaking_part4":
+      return "Speaking Part 4 (discussion)";
+  }
+}
+
+function transcriptLabel(role: "examiner" | "candidate" | "peer"): string {
+  if (role === "examiner") return "Examiner";
+  if (role === "peer") return "Other candidate";
+  return "Candidate";
 }
 
 async function gradeTranscript(
   exam: Exam,
   exercise: SpeakingExercise,
-  transcript: Array<{ role: "examiner" | "candidate"; text: string }>,
+  transcript: Array<{ role: "examiner" | "candidate" | "peer"; text: string }>,
 ) {
-  const convo = transcript
-    .map((t) => `${t.role === "examiner" ? "Examiner" : "Candidate"}: ${t.text}`)
-    .join("\n");
+  const convo = transcript.map((t) => `${transcriptLabel(t.role)}: ${t.text}`).join("\n");
 
   const prompt = [
     `You are a certified Cambridge ${exam} Speaking examiner grading ${partLabel(exercise)}.`,
-    "Assess ONLY the candidate's spoken contributions in the transcript below, on the official analytical scales, each 0-5:",
+    "Assess ONLY the Candidate's spoken contributions in the transcript below. The Examiner and Other candidate lines are context only — never score them.",
+    "Use the official analytical scales, each 0-5:",
     "- grammarVocabulary: range and accuracy of grammar and vocabulary for the level.",
     "- discourseManagement: coherence, extent, and relevance of the candidate's contributions.",
     "- interactiveCommunication: initiating, responding, and keeping the interaction going.",
@@ -160,7 +172,7 @@ async function gradePronunciation(exam: Exam, clips: AudioClip[]): Promise<z.inf
 export async function gradeSpeaking(input: {
   exam: Exam;
   exercise: SpeakingExercise;
-  transcript: Array<{ role: "examiner" | "candidate"; text: string }>;
+  transcript: Array<{ role: "examiner" | "candidate" | "peer"; text: string }>;
   audioClips: AudioClip[];
 }): Promise<SpeakingFeedback> {
   // Run both passes concurrently — they are independent, so grading takes

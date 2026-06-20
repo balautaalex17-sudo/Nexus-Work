@@ -16,6 +16,8 @@ export const PART_NAMES: Record<string, string> = {
   listening_part4: "Listening Multiple Choice (Interview)",
   speaking_part1: "Speaking Interview",
   speaking_part2: "Speaking Long Turn",
+  speaking_part3: "Speaking Collaborative Task",
+  speaking_part4: "Speaking Discussion",
 };
 
 const PART_RANGE: Record<string, number> = {
@@ -34,6 +36,8 @@ const PART_RANGE: Record<string, number> = {
   listening_part4: 79,
   speaking_part1: 86,
   speaking_part2: 87,
+  speaking_part3: 88,
+  speaking_part4: 89,
 };
 
 export function indexFromKey(key: string): number {
@@ -50,6 +54,8 @@ export function formatPartLabel(part: string): string {
   if (part === "writing_part2") return "Writing Part 2";
   if (part === "speaking_part1") return "Speaking Part 1";
   if (part === "speaking_part2") return "Speaking Part 2";
+  if (part === "speaking_part3") return "Speaking Part 3";
+  if (part === "speaking_part4") return "Speaking Part 4";
   return part.replace("part", "Part ");
 }
 
@@ -110,6 +116,8 @@ export function itemKeysForExercise(exercise: Exercise) {
       return ["essay"];
     case "speaking_part1":
     case "speaking_part2":
+    case "speaking_part3":
+    case "speaking_part4":
       // Speaking is graded holistically (4 Cambridge criteria), not per-item —
       // it produces no drillable mistake items.
       return [];
@@ -238,6 +246,8 @@ export function describeExerciseItem(
     }
     case "speaking_part1":
     case "speaking_part2":
+    case "speaking_part3":
+    case "speaking_part4":
       // No per-item view — speaking is conversational + holistically graded.
       return null;
   }

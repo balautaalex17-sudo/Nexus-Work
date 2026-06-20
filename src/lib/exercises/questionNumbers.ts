@@ -16,6 +16,8 @@ export const PART_QUESTION_RANGE: Record<PartId, { start: number; end: number; m
   listening_part4: { start: 79, end: 85, marks: "1 mark each" },
   speaking_part1: { start: 86, end: 86, marks: "AI feedback" },
   speaking_part2: { start: 87, end: 87, marks: "AI feedback" },
+  speaking_part3: { start: 88, end: 88, marks: "AI feedback" },
+  speaking_part4: { start: 89, end: 89, marks: "AI feedback" },
 };
 
 export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: string }> = {
@@ -93,5 +95,15 @@ export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: s
     heading: "SPEAKING · PART 2",
     instruction:
       "Long turn. Compare the two photographs and answer the question, speaking on your own for about one minute. Then answer one short follow-up. AI examiner with synthesized voice; not a real examiner.",
+  },
+  speaking_part3: {
+    heading: "SPEAKING · PART 3",
+    instruction:
+      "Collaborative task. Discuss the five ideas with the other candidate, then agree on a decision together. AI examiner and AI partner with synthesized voices; not real people.",
+  },
+  speaking_part4: {
+    heading: "SPEAKING · PART 4",
+    instruction:
+      "Discussion. The examiner will ask broader questions related to the previous topic. Give your opinion and explain your reasons aloud. AI examiner with synthesized voice; not a real examiner.",
   },
 };

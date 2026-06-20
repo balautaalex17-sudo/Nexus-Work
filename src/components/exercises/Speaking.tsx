@@ -21,7 +21,7 @@ import type { SpeakingExercise } from "@/lib/exercises/types";
 // barge-in): mic analysis is idle while the examiner speaks so its voice can't
 // retrigger a turn.
 type Phase = "intro" | "connecting" | "examiner" | "listening" | "processing" | "grading" | "error";
-type Turn = { role: "examiner" | "candidate"; text: string };
+type Turn = { role: "examiner" | "candidate" | "peer"; text: string };
 
 function newAttemptId(): string {
   return typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -45,6 +45,8 @@ export function Speaking({ exercise }: ExerciseProps) {
   const [phase, setPhase] = useState<Phase>("intro");
   const [history, setHistory] = useState<Turn[]>([]);
   const [examinerText, setExaminerText] = useState("");
+  // Who said the currently shown turn (examiner, or the Part 3 peer candidate).
+  const [currentSpeaker, setCurrentSpeaker] = useState<"examiner" | "peer">("examiner");
   const [error, setError] = useState<string | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
 
@@ -200,8 +202,9 @@ export function Speaking({ exercise }: ExerciseProps) {
       audioPathsRef.current.push(res.audioPath);
       pushHistory([
         { role: "candidate", text: res.candidateTranscript },
-        { role: "examiner", text: res.examinerText },
+        { role: res.speaker, text: res.examinerText },
       ]);
+      setCurrentSpeaker(res.speaker);
       setExaminerText(res.examinerText);
       await speakThenAdvance(res.examinerAudioUrl, res.done === true);
     } catch {
@@ -252,6 +255,7 @@ export function Speaking({ exercise }: ExerciseProps) {
     endingRef.current = false;
     historyRef.current = [];
     setHistory([]);
+    setCurrentSpeaker("examiner");
     audioPathsRef.current = [];
     attemptIdRef.current = newAttemptId();
     setPhase("connecting");
@@ -293,7 +297,16 @@ export function Speaking({ exercise }: ExerciseProps) {
   }
 
   const isPart2 = speaking.type === "speaking_part2";
+  const isPart3 = speaking.type === "speaking_part3";
   const candidateTurns = history.filter((t) => t.role === "candidate").length;
+  const startLabel = isPart2
+    ? "long turn"
+    : isPart3
+      ? "discussion"
+      : speaking.type === "speaking_part4"
+        ? "discussion"
+        : "interview";
+  const speakerIsPeer = currentSpeaker === "peer";
 
   return (
     <div className="mx-auto w-full max-w-3xl">
@@ -330,10 +343,40 @@ export function Speaking({ exercise }: ExerciseProps) {
           </div>
         ) : null}
 
-        {/* Examiner turn */}
+        {/* Part 3 — the collaborative task: central question + five prompts, shown
+            for the whole task so the candidate can discuss them. */}
+        {isPart3 ? (
+          <div className="mb-6 rounded-2xl border border-[#DED8CF] bg-[#F5F1E8] px-5 py-4">
+            <p className="font-display text-lg font-bold text-[#2C2C24] mb-3">
+              {speaking.centralQuestion}
+            </p>
+            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {speaking.prompts.map((p, i) => (
+                <li
+                  key={i}
+                  className="rounded-lg border border-[#DED8CF] bg-white px-3 py-2 text-sm text-[#2C2C24]"
+                >
+                  {p}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        {/* Current turn (examiner, or the Part 3 peer candidate) */}
         {phase !== "intro" && examinerText ? (
-          <div className="mb-5 rounded-2xl bg-[#5D7052]/10 px-5 py-4">
-            <p className="text-xs font-bold uppercase tracking-wide text-[#5D7052] mb-1">Examiner</p>
+          <div
+            className={`mb-5 rounded-2xl px-5 py-4 ${
+              speakerIsPeer ? "bg-[#A8763E]/10" : "bg-[#5D7052]/10"
+            }`}
+          >
+            <p
+              className={`text-xs font-bold uppercase tracking-wide mb-1 ${
+                speakerIsPeer ? "text-[#A8763E]" : "text-[#5D7052]"
+              }`}
+            >
+              {speakerIsPeer ? "Other candidate" : "Examiner"}
+            </p>
             <p className="text-[#2C2C24]">{examinerText}</p>
           </div>
         ) : null}
@@ -346,7 +389,7 @@ export function Speaking({ exercise }: ExerciseProps) {
 
         {/* Controls */}
         {phase === "intro" ? (
-          <Button onClick={startSession}>🎙 Start the {isPart2 ? "long turn" : "interview"}</Button>
+          <Button onClick={startSession}>🎙 Start the {startLabel}</Button>
         ) : null}
 
         {phase === "connecting" ? (
@@ -380,6 +423,12 @@ export function Speaking({ exercise }: ExerciseProps) {
             {isPart2 && candidateTurns === 0 ? (
               <p className="text-xs text-[#78786C]">
                 Speak on your own for about a minute, comparing the two photographs.
+              </p>
+            ) : null}
+            {isPart3 && candidateTurns === 0 ? (
+              <p className="text-xs text-[#78786C]">
+                Discuss the ideas with the other candidate. Share your opinion, then ask what they
+                think.
               </p>
             ) : null}
             <div className="flex flex-wrap gap-2">

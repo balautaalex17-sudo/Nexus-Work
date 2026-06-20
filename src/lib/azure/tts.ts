@@ -10,7 +10,13 @@ import "server-only";
 // endpoint directly (no OAuth token exchange). Audio is returned as mp3 and the
 // caller uploads it to Supabase Storage, so the browser never talks to Azure.
 
-const DEFAULT_OUTPUT_FORMAT = "audio-24khz-48kbitrate-mono-mp3";
+// 48kHz/96kbps mono mp3: clearer, fuller speech than the old 24kHz/48kbps (less
+// compression "AI" fuzz). Azure neural/HD voices are free on F0, so quality is
+// the only trade vs ~2x file size — fine for short, CDN-cached clips. Override
+// with AZURE_SPEECH_TTS_FORMAT. NB: the audio cache key does NOT include format,
+// so a format change alone won't re-synth existing clips — only a voiceId change
+// (which this migration also makes) invalidates the cache.
+const DEFAULT_OUTPUT_FORMAT = "audio-48khz-96kbitrate-mono-mp3";
 // Azure F0 caps transactions per second; a cold listening exercise bursts many
 // blocks, so 429 (throttle) is expected — retry with backoff, honor Retry-After.
 // Also retries transient 5xx.

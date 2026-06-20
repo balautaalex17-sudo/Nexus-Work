@@ -20,6 +20,8 @@ export const partSchema = z.enum([
   "listening_part4",
   "speaking_part1",
   "speaking_part2",
+  "speaking_part3",
+  "speaking_part4",
 ]);
 export type PartId = z.infer<typeof partSchema>;
 
@@ -333,6 +335,39 @@ export const speakingPart2Zod = z.object({
   images: z.array(speakingImageZod).length(2),
 });
 
+// Speaking Part 3 — collaborative task. The examiner presents a central question
+// and five written prompts (the mind map); the candidate discusses them with a
+// simulated AI peer, then the examiner asks the pair to agree a decision.
+export const speakingPart3Zod = z.object({
+  type: z.literal("speaking_part3"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  examinerPersona: z.string().min(1),
+  // The simulated second candidate the user discusses the task WITH.
+  peerPersona: z.string().min(1),
+  // The mind-map central question the discussion revolves around.
+  centralQuestion: z.string().min(1),
+  // The examiner's read-aloud instruction that opens the collaborative phase.
+  collaborativeInstruction: z.string().min(1),
+  // Exactly five short prompt ideas around the central question.
+  prompts: z.array(z.string().min(1)).length(5),
+  // The decision the examiner asks the pair to reach after ~2 minutes.
+  decisionQuestion: z.string().min(1),
+});
+
+// Speaking Part 4 — discussion. Examiner-led broader/abstract questions related
+// to the Part 3 topic. Same shape as Part 1; the depth lives in the content.
+export const speakingPart4Zod = z.object({
+  type: z.literal("speaking_part4"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  examinerPersona: z.string().min(1),
+  openingQuestion: z.string().min(1),
+  questionThemes: z.array(z.string().min(1)).min(1),
+});
+
 export const exerciseSchema = z.discriminatedUnion("type", [
   part1Zod,
   part2Zod,
@@ -349,8 +384,14 @@ export const exerciseSchema = z.discriminatedUnion("type", [
   listeningPart4Zod,
   speakingPart1Zod,
   speakingPart2Zod,
+  speakingPart3Zod,
+  speakingPart4Zod,
 ]);
 
 export type Exercise = z.infer<typeof exerciseSchema>;
 export type WritingExercise = z.infer<typeof writingPart1Zod> | z.infer<typeof writingPart2Zod>;
-export type SpeakingExercise = z.infer<typeof speakingPart1Zod> | z.infer<typeof speakingPart2Zod>;
+export type SpeakingExercise =
+  | z.infer<typeof speakingPart1Zod>
+  | z.infer<typeof speakingPart2Zod>
+  | z.infer<typeof speakingPart3Zod>
+  | z.infer<typeof speakingPart4Zod>;
