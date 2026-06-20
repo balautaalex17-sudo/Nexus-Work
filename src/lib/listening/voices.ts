@@ -1,15 +1,37 @@
-import { fetchBritishVoicePools } from "@/lib/elevenlabs/voiceLibrary";
+import { fetchBritishVoicePools } from "@/lib/azure/voiceCatalog";
 
-// Default en-GB voice IDs — verify with ElevenLabs GET /v1/voices before deploying.
-// Each env var accepts comma-separated IDs (e.g. "id1,id2") to extend the pool.
-// Having 2+ IDs per gender allows two same-gender speakers to use distinct voices.
+// Azure en-GB neural voice ShortNames. The catalog (fetchBritishVoicePools) pulls
+// the full live roster; these are the fallback pools used when the API is
+// unavailable, and are intentionally the FULL roster (not 2 per gender) so voice
+// variation holds offline. Each env var accepts comma-separated ShortNames.
+// Verify names against GET .../cognitiveservices/voices/list for your region.
 
-// George (British male, conversational), Callum (British male)
-const DEFAULT_MALE_VOICES = ["JBFqnCBsd6RMkjVDRZzb", "N2lVS1w4EtoT3dr4eOWO"];
-// Charlotte (British female, expressive), Alice (British female)
-const DEFAULT_FEMALE_VOICES = ["XB0fDUnXU5powFXDhCwa", "Xb7hH8MSUJpSbSDYk0k2"];
-// Lily (British female, calm narrator)
-const DEFAULT_NARRATOR_VOICE = "pFZP5JQG7iQjIQuC4Bku";
+// Full-roster fallback pools — used for maximum random variation (Parts 1/2/3).
+const DEFAULT_MALE_VOICES = [
+  "en-GB-RyanNeural",
+  "en-GB-ThomasNeural",
+  "en-GB-AlfieNeural",
+  "en-GB-ElliotNeural",
+  "en-GB-EthanNeural",
+  "en-GB-NoahNeural",
+];
+const DEFAULT_FEMALE_VOICES = [
+  "en-GB-SoniaNeural",
+  "en-GB-LibbyNeural",
+  "en-GB-AbbiNeural",
+  "en-GB-BellaNeural",
+  "en-GB-HollieNeural",
+  "en-GB-OliviaNeural",
+];
+const DEFAULT_NARRATOR_VOICE = "en-GB-SoniaNeural";
+
+// Curated "best fitted" shortlist — used for the Part 4 interview, where two
+// polished conversational voices read better than fully-random roster picks.
+const DEFAULT_BEST_MALE_VOICES = ["en-GB-RyanNeural", "en-GB-ThomasNeural"];
+const DEFAULT_BEST_FEMALE_VOICES = ["en-GB-SoniaNeural", "en-GB-LibbyNeural"];
+
+/** "full" = random across the whole roster; "best" = the curated best pair. */
+export type VoiceVariation = "full" | "best";
 
 function parseVoiceList(env: string | undefined, defaults: string[]): string[] {
   if (!env) return defaults;
@@ -48,15 +70,15 @@ interface Speaker {
 }
 
 /**
- * Deterministically assign a distinct en-GB ElevenLabs voice to each speaker.
+ * Deterministically assign a distinct en-GB Azure voice to each speaker.
  * Two speakers in the same extract with the same gender get different voices
  * (round-robin within the gender pool, by their index among same-gender speakers).
+ * Legacy fallback for exercises generated before voice baking existed.
  */
 export function voiceForSpeaker(speaker: Speaker, extractSpeakers: Speaker[]): string {
-  const malePool = parseVoiceList(process.env.ELEVENLABS_VOICE_MALE, DEFAULT_MALE_VOICES);
-  const femalePool = parseVoiceList(process.env.ELEVENLABS_VOICE_FEMALE, DEFAULT_FEMALE_VOICES);
-  const narratorVoice =
-    process.env.ELEVENLABS_VOICE_NARRATOR ?? DEFAULT_NARRATOR_VOICE;
+  const malePool = parseVoiceList(process.env.AZURE_VOICE_MALE, DEFAULT_MALE_VOICES);
+  const femalePool = parseVoiceList(process.env.AZURE_VOICE_FEMALE, DEFAULT_FEMALE_VOICES);
+  const narratorVoice = process.env.AZURE_VOICE_NARRATOR ?? DEFAULT_NARRATOR_VOICE;
 
   const bucket = genderBucket(speaker.role);
   if (bucket === "narrator") return narratorVoice;
@@ -90,38 +112,63 @@ interface AssignableExtract<S extends AssignableSpeaker> {
 }
 
 /**
- * Bake a random distinct British voice onto every speaker in the exercise.
- *
- * Pulls all British voices from the ElevenLabs account (falling back to the
- * env/default pools when the API is unavailable), shuffles them fresh per
- * exercise for cross-exercise variety, then assigns with a global cursor per
- * gender so as many distinct voices as possible are used across the 8 extracts.
- * Two same-gender speakers within one extract always get different voices when
- * the pool is large enough. The chosen voiceId is stored on the exercise, so the
- * content-addressed audio cache stays stable on replay.
+ * Resolve the per-gender voice pools for an assignment pass.
+ * - "full" (default): the full live Azure roster (random max variation), falling
+ *   back to the full env/default roster when the API is unavailable.
+ * - "best": the curated 2-per-gender best shortlist (Part 4 interview), no API
+ *   call needed — the shortlist is fixed.
  */
-export async function assignBritishVoices<S extends AssignableSpeaker, E extends AssignableExtract<S>>(
-  extracts: E[],
-): Promise<(E & { speakers: (S & { voiceId: string })[] })[]> {
-  const fetched = await fetchBritishVoicePools();
+async function resolvePools(
+  variation: VoiceVariation,
+): Promise<Record<"male" | "female" | "narrator", string[]>> {
+  const narrator = shuffle([process.env.AZURE_VOICE_NARRATOR ?? DEFAULT_NARRATOR_VOICE]);
 
-  const pools: Record<"male" | "female" | "narrator", string[]> = {
+  if (variation === "best") {
+    return {
+      male: shuffle(parseVoiceList(process.env.AZURE_VOICE_BEST_MALE, DEFAULT_BEST_MALE_VOICES)),
+      female: shuffle(
+        parseVoiceList(process.env.AZURE_VOICE_BEST_FEMALE, DEFAULT_BEST_FEMALE_VOICES),
+      ),
+      narrator,
+    };
+  }
+
+  const fetched = await fetchBritishVoicePools();
+  return {
     male: shuffle(
       fetched?.male.length
         ? fetched.male
-        : parseVoiceList(process.env.ELEVENLABS_VOICE_MALE, DEFAULT_MALE_VOICES),
+        : parseVoiceList(process.env.AZURE_VOICE_MALE, DEFAULT_MALE_VOICES),
     ),
     female: shuffle(
       fetched?.female.length
         ? fetched.female
-        : parseVoiceList(process.env.ELEVENLABS_VOICE_FEMALE, DEFAULT_FEMALE_VOICES),
+        : parseVoiceList(process.env.AZURE_VOICE_FEMALE, DEFAULT_FEMALE_VOICES),
     ),
-    narrator: shuffle(
-      fetched?.narrator.length
-        ? fetched.narrator
-        : [process.env.ELEVENLABS_VOICE_NARRATOR ?? DEFAULT_NARRATOR_VOICE],
-    ),
+    narrator: fetched?.narrator.length ? shuffle(fetched.narrator) : narrator,
   };
+}
+
+/**
+ * Bake a distinct British voice onto every speaker in the exercise.
+ *
+ * `variation: "full"` (default) shuffles the full en-GB roster fresh per exercise
+ * and assigns with a global per-gender cursor, so as many distinct voices as
+ * possible are used across the extracts — this is what gives listening its random
+ * voice variety. `variation: "best"` draws from the curated best-fitted shortlist
+ * instead, for the Part 4 interview. Either way, two same-gender speakers in one
+ * extract always get different voices when the pool is large enough. The chosen
+ * voiceId is stored on the exercise, so the content-addressed audio cache stays
+ * stable on replay.
+ */
+export async function assignBritishVoices<
+  S extends AssignableSpeaker,
+  E extends AssignableExtract<S>,
+>(
+  extracts: E[],
+  opts?: { variation?: VoiceVariation },
+): Promise<(E & { speakers: (S & { voiceId: string })[] })[]> {
+  const pools = await resolvePools(opts?.variation ?? "full");
 
   const cursor: Record<"male" | "female" | "narrator", number> = {
     male: 0,

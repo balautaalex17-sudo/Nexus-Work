@@ -1,7 +1,7 @@
 import "server-only";
 
 import crypto from "crypto";
-import { synthesizeSpeech } from "@/lib/elevenlabs/client";
+import { synthesizeSpeech } from "@/lib/azure/tts";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const BUCKET = "listening-audio";

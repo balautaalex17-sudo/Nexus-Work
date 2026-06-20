@@ -1,0 +1,125 @@
+import "server-only";
+
+// Text-to-speech via Azure AI Speech (free F0 tier). Drop-in replacement for the
+// former ElevenLabs client: same SynthesizeParams shape and ArrayBuffer return,
+// so the listening + speaking-media caches call it unchanged. `voiceId` carries
+// an Azure voice ShortName (e.g. "en-GB-SoniaNeural"); `modelId` is accepted for
+// signature/cache-key compatibility but Azure picks the model from the voice.
+//
+// Key-based REST: the F0 subscription key authenticates the cognitiveservices/v1
+// endpoint directly (no OAuth token exchange). Audio is returned as mp3 and the
+// caller uploads it to Supabase Storage, so the browser never talks to Azure.
+
+const DEFAULT_OUTPUT_FORMAT = "audio-24khz-48kbitrate-mono-mp3";
+// Azure F0 caps transactions per second; a cold listening exercise bursts many
+// blocks, so 429 (throttle) is expected — retry with backoff, honor Retry-After.
+// Also retries transient 5xx.
+const MAX_RETRIES = 3;
+
+export class AzureSpeechError extends Error {
+  constructor(
+    message: string,
+    public readonly status?: number,
+  ) {
+    super(message);
+    this.name = "AzureSpeechError";
+  }
+}
+
+interface SynthesizeParams {
+  text: string;
+  voiceId: string;
+  modelId?: string;
+  signal?: AbortSignal;
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** Escape the five XML special characters so arbitrary text is SSML-safe. */
+function escapeXml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function buildSsml(text: string, voiceName: string, lang: string): string {
+  return (
+    `<speak version='1.0' xml:lang='${lang}'>` +
+    `<voice xml:lang='${lang}' name='${voiceName}'>${escapeXml(text)}</voice>` +
+    `</speak>`
+  );
+}
+
+export async function synthesizeSpeech({
+  text,
+  voiceId,
+  signal,
+}: SynthesizeParams): Promise<ArrayBuffer> {
+  const apiKey = process.env.AZURE_SPEECH_KEY;
+  const region = process.env.AZURE_SPEECH_REGION;
+  if (!apiKey || !region) {
+    throw new AzureSpeechError(
+      "AZURE_SPEECH_KEY and AZURE_SPEECH_REGION must be configured.",
+    );
+  }
+
+  const outputFormat = process.env.AZURE_SPEECH_TTS_FORMAT ?? DEFAULT_OUTPUT_FORMAT;
+  const lang = process.env.AZURE_VOICE_LANG ?? "en-GB";
+  const url = `https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`;
+  const ssml = buildSsml(text, voiceId, lang);
+
+  let lastError: AzureSpeechError = new AzureSpeechError("Azure synthesis failed.");
+
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt += 1) {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Ocp-Apim-Subscription-Key": apiKey,
+        "Content-Type": "application/ssml+xml",
+        "X-Microsoft-OutputFormat": outputFormat,
+        // Azure's TTS REST endpoint requires a User-Agent header.
+        "User-Agent": "nexus-work",
+      },
+      body: ssml,
+      // Fresh 30s timeout per attempt unless the caller supplied a signal.
+      signal: signal ?? AbortSignal.timeout(30000),
+    });
+
+    if (response.ok) {
+      const contentType = response.headers.get("content-type") ?? "";
+      if (!contentType.includes("audio")) {
+        const body = await response.text();
+        throw new AzureSpeechError(
+          `Azure returned non-audio response (${contentType}): ${body.slice(0, 200)}`,
+        );
+      }
+      return response.arrayBuffer();
+    }
+
+    const errorBody = await response.text();
+    lastError = new AzureSpeechError(
+      `Azure TTS ${response.status}: ${errorBody.slice(0, 500)}`,
+      response.status,
+    );
+
+    // Retry only on throttle (429) and transient server errors.
+    const retryable = response.status === 429 || response.status >= 500;
+    if (!retryable || attempt === MAX_RETRIES) {
+      throw lastError;
+    }
+
+    // Honor Retry-After when present, else exponential backoff with jitter.
+    const retryAfter = Number(response.headers.get("retry-after"));
+    const backoff = Number.isFinite(retryAfter) && retryAfter > 0
+      ? retryAfter * 1000
+      : 600 * 2 ** attempt + Math.floor(Math.random() * 300);
+    await sleep(backoff);
+  }
+
+  throw lastError;
+}

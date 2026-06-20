@@ -566,8 +566,11 @@ async function generateListeningPart4({
     throw new Error(`Failed to generate listening exercise: ${lastError}`);
   }
 
-  // Bake two distinct British voices (interviewer + guest).
-  const [withVoices] = await assignBritishVoices([{ speakers: validated.speakers }]);
+  // Bake two distinct, best-fitted British voices (interviewer + guest). The
+  // interview uses the curated best pair rather than the full random roster.
+  const [withVoices] = await assignBritishVoices([{ speakers: validated.speakers }], {
+    variation: "best",
+  });
   const speakers = withVoices.speakers;
 
   return exerciseSchema.parse({

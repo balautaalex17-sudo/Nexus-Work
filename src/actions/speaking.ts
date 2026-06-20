@@ -7,7 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { chatCompletion } from "@/lib/gemini/client";
 import { exerciseSchema, type SpeakingExercise } from "@/lib/exercises/types";
 import { SPEAKING_FRAMES } from "@/lib/speaking/persona";
-import { transcribeSpeech } from "@/lib/speaking/stt";
+import { transcribeSpeech } from "@/lib/azure/stt";
 import { getOrCreateExaminerAudioUrl } from "@/lib/speaking/mediaCache";
 import {
   gradeSpeaking,
@@ -24,8 +24,8 @@ const RECORDINGS_BUCKET = "speaking-recordings";
 const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
 
 function examinerVoiceId(): string {
-  const configured = (process.env.ELEVENLABS_VOICE_NARRATOR ?? "").split(",")[0]?.trim();
-  return configured || "pFZP5JQG7iQjIQuC4Bku"; // Lily (en-GB) default
+  const configured = (process.env.AZURE_VOICE_NARRATOR ?? "").split(",")[0]?.trim();
+  return configured || "en-GB-SoniaNeural"; // en-GB narrator default
 }
 
 const turnSchema = z.object({
@@ -127,8 +127,14 @@ export async function speakingTurnAction(input: unknown): Promise<SpeakingTurnRe
       return { ok: false, reason: "upload_error" };
     }
 
-    // 2) Transcribe.
-    const candidateTranscript = await transcribeSpeech({ audio, mimeType });
+    // 2) Transcribe. STT failure (including an unsupported audio format — KTD4)
+    //    degrades to an empty transcript so the examiner loop still advances.
+    let candidateTranscript = "";
+    try {
+      candidateTranscript = await transcribeSpeech({ audio, mimeType });
+    } catch (sttError) {
+      console.error("speakingTurnAction STT failed (continuing without transcript):", sttError);
+    }
 
     // 3) Next examiner turn — deterministic closing when the part is over,
     //    otherwise a short reacting turn from the model.
@@ -148,7 +154,7 @@ export async function speakingTurnAction(input: unknown): Promise<SpeakingTurnRe
       examinerAudioUrl = await getOrCreateExaminerAudioUrl({
         text: examinerText,
         voiceId: examinerVoiceId(),
-        modelId: process.env.ELEVENLABS_MODEL ?? "eleven_multilingual_v2",
+        modelId: "azure-neural",
       });
     } catch (ttsError) {
       console.error("speakingTurnAction examiner TTS failed:", ttsError);
@@ -191,7 +197,7 @@ export async function speakingOpeningAction(
     audioUrl = await getOrCreateExaminerAudioUrl({
       text,
       voiceId: examinerVoiceId(),
-      modelId: process.env.ELEVENLABS_MODEL ?? "eleven_multilingual_v2",
+      modelId: "azure-neural",
     });
   } catch (error) {
     console.error("speakingOpeningAction TTS failed:", error);

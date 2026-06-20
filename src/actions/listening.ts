@@ -8,11 +8,11 @@ import { getOrCreateAudioUrl } from "@/lib/listening/audioCache";
 import { consumeAiQuota, quotaErrorMessage } from "@/lib/security/rateLimit";
 
 const DEFAULT_MAX_CHARS = 6000;
-// ElevenLabs free tier allows only 2 concurrent requests; 4 triggers 429
-// "too many concurrent requests" on the cold synthesis of a full exercise.
-// Configurable via ELEVENLABS_CONCURRENCY for paid tiers (starter 3, etc.).
+// Azure F0 (free) caps transactions per second; bursting the cold synthesis of a
+// full exercise triggers 429 "throttle". Keep concurrency low (2); the TTS client
+// retries 429 with backoff. Configurable via AZURE_SPEECH_CONCURRENCY for paid tiers.
 const CONCURRENCY = (() => {
-  const raw = Number(process.env.ELEVENLABS_CONCURRENCY ?? 2);
+  const raw = Number(process.env.AZURE_SPEECH_CONCURRENCY ?? 2);
   return Number.isFinite(raw) && raw >= 1 ? Math.floor(raw) : 2;
 })();
 
@@ -62,7 +62,7 @@ export async function ensureListeningAudioAction(
 
   // Character cap — guard against cost-abuse via large payloads
   const maxChars = (() => {
-    const raw = Number(process.env.ELEVENLABS_TTS_MAX_CHARS ?? DEFAULT_MAX_CHARS);
+    const raw = Number(process.env.SPEECH_TTS_MAX_CHARS ?? DEFAULT_MAX_CHARS);
     return Number.isFinite(raw) && raw > 0 ? raw : DEFAULT_MAX_CHARS;
   })();
 
@@ -73,7 +73,7 @@ export async function ensureListeningAudioAction(
     return { ok: false, reason: "char_cap" };
   }
 
-  const modelId = process.env.ELEVENLABS_MODEL ?? "eleven_multilingual_v2";
+  const modelId = "azure-neural";
 
   try {
     const urlResults = await runWithConcurrency(jobs, CONCURRENCY, (job) =>
@@ -89,7 +89,7 @@ export async function ensureListeningAudioAction(
   } catch (error) {
     // Surface the real cause in server/Vercel runtime logs — the generic
     // reason below is all the client sees, which makes config gaps (missing
-    // SUPABASE_SERVICE_ROLE_KEY / ELEVENLABS_API_KEY) hard to diagnose.
+    // SUPABASE_SERVICE_ROLE_KEY / AZURE_SPEECH_KEY) hard to diagnose.
     console.error("ensureListeningAudioAction failed:", error);
     return { ok: false, reason: "synthesis_error" };
   }
