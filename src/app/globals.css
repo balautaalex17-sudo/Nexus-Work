@@ -373,16 +373,20 @@ textarea {
 
 /* Speaker byline / section caption for listening parts (e.g. the Part 4
    interview speakers). The 2-col grid above would drop the text into the 34px
-   number column and wrap it one word per line; this renders it as a small muted
-   subtitle instead of the big serif question title, so long names like
-   "interviewer · restoration architect, Elena Rossi" read as a caption. */
+   number column and wrap it one word per line; this renders it as a standalone
+   block. It's a prominent serif byline (capitalized first letters via
+   text-transform, so source roles stay lowercase in the data) so long names like
+   "interviewer · restoration architect, Dr Helena Marsh" read as a real heading. */
 .reading-question-title--plain {
   display: block;
-  font-size: var(--text-sm, 13px);
-  font-weight: 500;
-  line-height: 1.4;
-  color: var(--ink-mid, #78786C);
-  margin: 0 0 10px;
+  font-family: var(--font-display-family);
+  font-size: clamp(1.1rem, 0.6vw + 1rem, 1.4rem);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+  text-transform: capitalize;
+  margin: 0 0 14px;
 }
 
 /* Small spinner for the "Preparing audio…" status chip. */
