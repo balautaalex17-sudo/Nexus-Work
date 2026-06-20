@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import type { Exercise } from "@/lib/exercises/types";
 import { segmentAudioBlocks } from "@/lib/listening/audioKeys";
 import { ensureListeningAudioAction } from "@/actions/listening";
@@ -105,96 +105,215 @@ interface SequencePlayerProps {
   urls: Record<string, string>;
 }
 
+function formatTime(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return `${m}:${s.toString().padStart(2, "0")}`;
+}
+
 /**
- * Plays an ordered list of cached clips back-to-back.
+ * Full audio player over an ordered list of cached clips, presented as ONE
+ * continuous timeline so the listener can scrub back and forth across the whole
+ * extract/monologue/interview even though it is stored as separate per-block
+ * clips. Provides play/pause, a seekable progress bar, elapsed/total time, and
+ * volume.
  *
- * `audio.play()` is called SYNCHRONOUSLY inside the click handler so the
- * browser keeps the user-gesture activation it requires — deferring play() to a
- * useEffect gets rejected by Chrome's autoplay policy (NotAllowedError), which
- * is why clicking previously did nothing. Subsequent lines chain from onEnded,
- * where the element is already activated.
+ * Implementation notes:
+ * - Clip durations are preloaded once (metadata only) so the combined timeline
+ *   length is known up front; the global position maps to (clip index, offset).
+ * - `audio.play()` runs SYNCHRONOUSLY inside the click/seek handler so the
+ *   browser keeps the user-gesture activation it requires (deferring to an
+ *   effect is rejected by Chrome's autoplay policy). Later clips chain from
+ *   onEnded, where the element is already activated.
  */
 export function SequencePlayer({ lineKeys, urls }: SequencePlayerProps) {
   const audioRef = useRef<HTMLAudioElement>(null);
-  const [playingLine, setPlayingLine] = useState<number | null>(null);
-  const indexRef = useRef(0);
-  const lineCount = lineKeys.length;
-
-  const playLine = useCallback(
-    (index: number) => {
-      const audio = audioRef.current;
-      if (!audio) return;
-      const url = urls[lineKeys[index]];
-      if (!url) {
-        setPlayingLine(null);
-        return;
-      }
-      indexRef.current = index;
-      audio.src = url;
-      setPlayingLine(index);
-      void audio.play().catch(() => setPlayingLine(null));
-    },
+  const urlList = useMemo(
+    () => lineKeys.map((key) => urls[key]).filter((u): u is string => Boolean(u)),
     [lineKeys, urls],
   );
 
-  const startPlayback = useCallback(() => playLine(0), [playLine]);
+  const [durations, setDurations] = useState<number[] | null>(null);
+  const [time, setTime] = useState(0); // position across the whole timeline
+  const [playing, setPlaying] = useState(false);
+  const [volume, setVolume] = useState(1);
+  const indexRef = useRef(0);
+  const playingRef = useRef(false);
 
-  const stopPlayback = useCallback(() => {
+  const total = useMemo(
+    () => (durations ? durations.reduce((sum, d) => sum + d, 0) : 0),
+    [durations],
+  );
+  const offsetOf = useCallback(
+    (i: number) => (durations ? durations.slice(0, i).reduce((sum, d) => sum + d, 0) : 0),
+    [durations],
+  );
+
+  // Preload each clip's duration (metadata only) so the scrubber knows the
+  // full length before playback starts.
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all(
+      urlList.map(
+        (url) =>
+          new Promise<number>((resolve) => {
+            const probe = new Audio();
+            probe.preload = "metadata";
+            probe.src = url;
+            probe.onloadedmetadata = () =>
+              resolve(Number.isFinite(probe.duration) ? probe.duration : 0);
+            probe.onerror = () => resolve(0);
+          }),
+      ),
+    ).then((found) => {
+      if (!cancelled) setDurations(found);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [urlList]);
+
+  // Keep the element volume in sync (persists across src swaps).
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = volume;
+  }, [volume]);
+
+  const loadClip = useCallback(
+    (i: number, localTime: number, autoplay: boolean) => {
+      const audio = audioRef.current;
+      if (!audio || !urlList[i]) return;
+      indexRef.current = i;
+      if (audio.src !== urlList[i]) audio.src = urlList[i];
+
+      const applyTime = () => {
+        try {
+          audio.currentTime = localTime;
+        } catch {
+          /* seeking before metadata is ready — ignored, retried below */
+        }
+      };
+      if (audio.readyState >= 1) applyTime();
+      else audio.addEventListener("loadedmetadata", applyTime, { once: true });
+
+      if (autoplay) {
+        playingRef.current = true;
+        setPlaying(true);
+        void audio.play().catch(() => {
+          playingRef.current = false;
+          setPlaying(false);
+        });
+      }
+    },
+    [urlList],
+  );
+
+  const togglePlay = useCallback(() => {
     const audio = audioRef.current;
-    if (audio) {
+    if (!audio) return;
+    if (playingRef.current) {
       audio.pause();
-      audio.removeAttribute("src");
-      audio.load();
+      playingRef.current = false;
+      setPlaying(false);
+      return;
     }
-    setPlayingLine(null);
-  }, []);
+    // Restart from the top if we're parked at the end.
+    if (total > 0 && time >= total - 0.25) {
+      setTime(0);
+      loadClip(0, 0, true);
+      return;
+    }
+    if (!audio.src) {
+      loadClip(indexRef.current, 0, true);
+      return;
+    }
+    playingRef.current = true;
+    setPlaying(true);
+    void audio.play().catch(() => {
+      playingRef.current = false;
+      setPlaying(false);
+    });
+  }, [loadClip, time, total]);
+
+  const seek = useCallback(
+    (target: number) => {
+      if (!durations) return;
+      let i = 0;
+      let acc = 0;
+      while (i < durations.length - 1 && acc + durations[i] <= target) {
+        acc += durations[i];
+        i += 1;
+      }
+      setTime(target);
+      loadClip(i, target - acc, playingRef.current);
+    },
+    [durations, loadClip],
+  );
 
   const handleEnded = useCallback(() => {
     const next = indexRef.current + 1;
-    if (next < lineCount) playLine(next);
-    else setPlayingLine(null);
-  }, [lineCount, playLine]);
+    if (next < urlList.length) {
+      loadClip(next, 0, true);
+    } else {
+      playingRef.current = false;
+      setPlaying(false);
+      setTime(total);
+    }
+  }, [loadClip, total, urlList.length]);
 
-  const isPlaying = playingLine !== null;
+  const handleTimeUpdate = useCallback(() => {
+    const audio = audioRef.current;
+    if (audio) setTime(offsetOf(indexRef.current) + audio.currentTime);
+  }, [offsetOf]);
+
+  if (urlList.length === 0) return null;
 
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, margin: "8px 0 4px" }}>
+    <div className="audio-player">
       {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
-      <audio ref={audioRef} onEnded={handleEnded} style={{ display: "none" }} />
+      <audio
+        ref={audioRef}
+        onEnded={handleEnded}
+        onTimeUpdate={handleTimeUpdate}
+        preload="metadata"
+        style={{ display: "none" }}
+      />
       <button
         type="button"
-        onClick={isPlaying ? stopPlayback : startPlayback}
-        style={{
-          display: "inline-flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 6,
-          minHeight: 40,
-          padding: "8px 16px",
-          borderRadius: 20,
-          border: "1px solid var(--ink-mid, #DED8CF)",
-          background: isPlaying ? "var(--ink-mid, #DED8CF)" : "var(--cream-soft, #FFFCF4)",
-          cursor: "pointer",
-          fontSize: "var(--text-sm, 13px)",
-          fontWeight: 500,
-          touchAction: "manipulation",
-        }}
+        className="audio-player__btn"
+        onClick={togglePlay}
+        aria-label={playing ? "Pause" : "Play"}
       >
-        {isPlaying ? (
-          <>
-            <span style={{ fontSize: 10 }}>■</span> Stop
-          </>
-        ) : (
-          <>
-            <span style={{ fontSize: 10 }}>▶</span> Play audio
-          </>
-        )}
+        {playing ? "❚❚" : "▶"}
       </button>
-      {isPlaying && playingLine !== null && lineCount > 1 && (
-        <span style={{ fontSize: "var(--text-xs, 12px)", color: "var(--ink-mid, #78786C)" }}>
-          Part {playingLine + 1} / {lineCount}
+      <span className="audio-player__time">{formatTime(time)}</span>
+      <input
+        type="range"
+        className="audio-player__bar"
+        min={0}
+        max={total || 0}
+        step={0.1}
+        value={Math.min(time, total)}
+        onChange={(e) => seek(Number(e.target.value))}
+        disabled={!durations || total === 0}
+        aria-label="Seek"
+      />
+      <span className="audio-player__time">{formatTime(total)}</span>
+      <span className="audio-player__vol-wrap">
+        <span aria-hidden="true" style={{ fontSize: 13, color: "var(--ink-mid, #78786C)" }}>
+          🔊
         </span>
-      )}
+        <input
+          type="range"
+          className="audio-player__vol"
+          min={0}
+          max={1}
+          step={0.05}
+          value={volume}
+          onChange={(e) => setVolume(Number(e.target.value))}
+          aria-label="Volume"
+        />
+      </span>
     </div>
   );
 }

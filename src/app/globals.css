@@ -371,10 +371,18 @@ textarea {
   line-height: 1.45;
 }
 
-/* Standalone titles with no number badge: the 2-col grid above would drop the
-   text into the 34px number column and wrap it one word per line. */
+/* Speaker byline / section caption for listening parts (e.g. the Part 4
+   interview speakers). The 2-col grid above would drop the text into the 34px
+   number column and wrap it one word per line; this renders it as a small muted
+   subtitle instead of the big serif question title, so long names like
+   "interviewer · restoration architect, Elena Rossi" read as a caption. */
 .reading-question-title--plain {
   display: block;
+  font-size: var(--text-sm, 13px);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink-mid, #78786C);
+  margin: 0 0 10px;
 }
 
 /* Small spinner for the "Preparing audio…" status chip. */
@@ -391,6 +399,77 @@ textarea {
   to {
     transform: rotate(360deg);
   }
+}
+
+/* Listening audio player: play/pause, seekable timeline, volume. The clips are
+   stored per-block but presented as one continuous, scrubbable timeline. */
+.audio-player {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 10px 0 4px;
+  padding: 8px 12px;
+  border: 1px solid var(--ink-mid, #DED8CF);
+  border-radius: 14px;
+  background: var(--cream-soft, #FFFCF4);
+}
+
+.audio-player__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--ink-mid, #DED8CF);
+  background: var(--background, #fff);
+  color: var(--foreground, #2c2c24);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.15s ease;
+}
+
+.audio-player__btn:hover {
+  background: var(--cream, #f7f2e7);
+}
+
+.audio-player__time {
+  flex: none;
+  font-size: var(--text-xs, 12px);
+  color: var(--ink-mid, #78786C);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.audio-player__bar {
+  flex: 1 1 120px;
+  min-width: 90px;
+  height: 4px;
+  accent-color: var(--foreground, #2c2c24);
+  cursor: pointer;
+}
+
+.audio-player__bar:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.audio-player__vol-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.audio-player__vol {
+  width: 72px;
+  height: 4px;
+  accent-color: var(--ink-mid, #78786C);
+  cursor: pointer;
 }
 
 .reading-question-number {
