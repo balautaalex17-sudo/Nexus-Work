@@ -33,7 +33,9 @@ function examinerVoiceId(): string {
 // it apart from the examiner. Defaults in code (no required new env var).
 function peerVoiceId(): string {
   const configured = (process.env.SPEAKING_PEER_VOICE ?? "").split(",")[0]?.trim();
-  return configured || "en-GB-RyanNeural";
+  // DragonHD male — natural like the examiner, but a distinct voice/gender from
+  // the (female DragonHD) examiner so the candidate can tell the peer apart.
+  return configured || "en-GB-Ryan:DragonHDLatestNeural";
 }
 
 // Conversation roles: examiner, the human candidate, and (Part 3 only) a

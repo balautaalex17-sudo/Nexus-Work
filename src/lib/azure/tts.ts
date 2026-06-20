@@ -3,7 +3,7 @@ import "server-only";
 // Text-to-speech via Azure AI Speech (free F0 tier). Drop-in replacement for the
 // former ElevenLabs client: same SynthesizeParams shape and ArrayBuffer return,
 // so the listening + speaking-media caches call it unchanged. `voiceId` carries
-// an Azure voice ShortName (e.g. "en-GB-SoniaNeural"); `modelId` is accepted for
+// an Azure voice ShortName (e.g. "en-GB-Sonia:DragonHDLatestNeural"); `modelId` is accepted for
 // signature/cache-key compatibility but Azure picks the model from the voice.
 //
 // Key-based REST: the F0 subscription key authenticates the cognitiveservices/v1
