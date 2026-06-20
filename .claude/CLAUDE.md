@@ -44,6 +44,7 @@ The canonical post-change check is now the **Vercel preview deployment**, not lo
 1. **Local sanity check first (protects build minutes).** Run `npm run build` (or at least `npx tsc --noEmit`). If it fails, fix it before pushing — never burn a Vercel build on code that doesn't compile. For a quick visual check you may also restart `npm run dev` in the background (log to `./active/dev-server.log` + `./active/dev-server.err.log`, never the project root).
 2. **Commit + push the current working branch.** `git add -A && git commit -m "<short msg>" && git push`. Vercel's git integration auto-builds a **preview** deployment for that branch. (If the repo is ever not git-integrated, fall back to the Vercel MCP `deploy_to_vercel`.) End commit messages with the `Co-Authored-By: Claude` trailer.
 3. **Wait for the deploy to be READY**, then open it. Get the preview URL + status via the Vercel MCP (`list_deployments` → newest, or `get_deployment`); poll until `readyState: READY`; then `start chrome <preview-url>` (Windows). Confirm the URL in the response.
+4. **Always give the test login credentials alongside the preview link** so the user can sign straight in: `test@nexuswork.app` / `NexusDemo2026!`. Any time you output a preview URL, include these credentials next to it.
 
 **Guardrails:**
 - **Push the working branch only — this is a PREVIEW deploy. NEVER push straight to production** (`master` → examcraft-ai.vercel.app). Promote to production only when the user explicitly says "deploy to production" / "promote".
