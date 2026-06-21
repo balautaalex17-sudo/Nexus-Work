@@ -41,6 +41,28 @@ import type {
 // so the practice screen can reuse it; see `partIdByType` in types.ts.
 const partMap = partIdByType;
 
+type ServerSupabase = Awaited<ReturnType<typeof createClient>>;
+
+// The learner's native-language code IF they asked for explanations in their L1
+// (Phase 0b profile preference); otherwise undefined (explanations stay English).
+async function explanationLanguageFor(
+  supabase: ServerSupabase,
+  userId: string,
+): Promise<string | undefined> {
+  const { data } = await supabase
+    .from("profiles")
+    .select("native_language, preferences")
+    .eq("id", userId)
+    .maybeSingle();
+  if (!data) return undefined;
+  const prefs = (data.preferences ?? {}) as {
+    language?: { explanationsInNativeLanguage?: boolean };
+  };
+  const wants = prefs.language?.explanationsInNativeLanguage === true;
+  const lang = typeof data.native_language === "string" ? data.native_language : "";
+  return wants && lang && lang !== "en" ? lang : undefined;
+}
+
 function dismissedKeys(value: unknown): Set<string> {
   if (!Array.isArray(value)) return new Set();
   return new Set(value.filter((item): item is string => typeof item === "string"));
@@ -211,10 +233,14 @@ export async function submitAttemptAction(input: {
     });
 
     // Per-item explanations, generated once at submit (best-effort; an empty
-    // map on failure never blocks the attempt).
+    // map on failure never blocks the attempt). Translated to the learner's L1
+    // when they've opted in.
+    const explanationLanguage = await explanationLanguageFor(supabase, user.id);
     const explanations = await generateExplanations(
       exercise,
       input.userAnswers as Record<string, string>,
+      undefined,
+      explanationLanguage,
     );
 
     const { data, error } = await supabase
@@ -319,10 +345,12 @@ export async function retryItemAction(input: {
 
     // Refresh only the retried item's explanation; keep the rest.
     const storedExplanations = (row.explanations as Record<string, string> | null) ?? {};
+    const explanationLanguage = await explanationLanguageFor(supabase, user.id);
     const freshExplanation = await generateExplanations(
       exercise,
       userAnswers,
       new Set([input.itemKey]),
+      explanationLanguage,
     );
     const explanations = { ...storedExplanations, ...freshExplanation };
 

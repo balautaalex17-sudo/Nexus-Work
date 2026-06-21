@@ -7,6 +7,7 @@ import {
   questionNumberForKey,
 } from "@/lib/exercises/itemDetails";
 import { listeningSegments } from "@/lib/listening/audioKeys";
+import { LANGUAGES } from "@/lib/profile/types";
 
 // Per-item explanation: why the correct answer is correct and, when the learner
 // was wrong, why their choice was a trap. Generated against the KNOWN correct
@@ -211,14 +212,58 @@ function buildExplainPrompt(
     .join("\n");
 }
 
+// Translate the explanation map into the learner's native language. Quoted
+// English examples that are being TAUGHT stay in English; only the surrounding
+// explanation is translated. Degrades to the English text per key on failure.
+async function translateExplanations(
+  map: Record<string, string>,
+  languageLabel: string,
+): Promise<Record<string, string>> {
+  const entries = Object.entries(map).filter(([, v]) => v.trim().length > 0);
+  if (entries.length === 0) return map;
+
+  const block = entries
+    .map(([k, v]) => `- key: ${k}\n  text: ${JSON.stringify(v)}`)
+    .join("\n");
+  const prompt = [
+    `Translate each explanation into ${languageLabel}, keeping it natural and equally short.`,
+    "Keep any English words or phrases shown in quotes in English — they are the language being taught. Translate only the surrounding explanation.",
+    "Preserve the meaning exactly; do not add or remove information.",
+    `Items:\n${block}`,
+    '\nReply with strict JSON only: { "translations": { "<key>": "<translated>", ... } }',
+    "Do not wrap in markdown fences.",
+  ].join("\n");
+
+  try {
+    const parsed = await chatJson<{ translations?: Record<string, unknown> }>({
+      prompt,
+      temperature: 0.2,
+      maxTokens: 1800,
+      signal: explainSignal(),
+    });
+    const t = parsed.translations ?? {};
+    const out: Record<string, string> = {};
+    for (const [k, v] of entries) {
+      const tr = t[k];
+      out[k] = typeof tr === "string" && tr.trim().length > 0 ? tr.trim() : v;
+    }
+    return out;
+  } catch {
+    return map;
+  }
+}
+
 /**
  * Generate per-item explanations for a graded exercise. Best-effort: returns an
- * empty map on any failure so a submit never breaks. Keyed by item key.
+ * empty map on any failure so a submit never breaks. Keyed by item key. When
+ * `targetLanguage` (an ISO code) is a non-English language, the explanations are
+ * translated into it, degrading to English on failure.
  */
 export async function generateExplanations(
   exercise: Exercise,
   userAnswers: Record<string, string>,
   only?: ReadonlySet<string>,
+  targetLanguage?: string,
 ): Promise<Record<string, string>> {
   if (process.env.DISABLE_AI_EXPLAIN === "1") return {};
 
@@ -248,6 +293,11 @@ export async function generateExplanations(
       if (typeof text === "string" && text.trim().length > 0) {
         out[it.key] = text.trim();
       }
+    }
+
+    if (targetLanguage && targetLanguage !== "en" && Object.keys(out).length > 0) {
+      const label = LANGUAGES.find((l) => l.code === targetLanguage)?.label ?? targetLanguage;
+      return translateExplanations(out, label);
     }
     return out;
   } catch {
