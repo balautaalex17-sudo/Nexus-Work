@@ -38,7 +38,14 @@ function blobToBase64(blob: Blob): Promise<string> {
   });
 }
 
-export function Speaking({ exercise }: ExerciseProps) {
+type SpeakingExtraProps = {
+  // When provided, the session reports its graded result here instead of
+  // redirecting to the review page — used by the end-to-end interview to chain
+  // Parts 1-4 without leaving the page.
+  onSpeakingComplete?: (res: { id: string; total: number; max: number }) => void;
+};
+
+export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & SpeakingExtraProps) {
   const speaking = exercise as SpeakingExercise;
   const router = useRouter();
 
@@ -229,6 +236,10 @@ export function Speaking({ exercise }: ExerciseProps) {
       if ("error" in res) {
         setError(res.error);
         setPhase("error");
+        return;
+      }
+      if (onSpeakingComplete) {
+        onSpeakingComplete(res);
         return;
       }
       router.push(`/dashboard/speaking/${res.id}`);

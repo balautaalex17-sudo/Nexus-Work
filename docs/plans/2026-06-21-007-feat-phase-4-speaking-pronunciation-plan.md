@@ -1,7 +1,7 @@
 ---
 title: "feat: Phase 4 — Speaking & pronunciation depth"
 type: feat
-status: active
+status: completed
 date: 2026-06-21
 origin: docs/roadmap.md (Phase 4)
 ---

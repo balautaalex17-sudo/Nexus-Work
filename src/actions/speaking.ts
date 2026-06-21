@@ -9,6 +9,7 @@ import { exerciseSchema, type SpeakingExercise } from "@/lib/exercises/types";
 import { SPEAKING_FRAMES } from "@/lib/speaking/persona";
 import { transcribeSpeech } from "@/lib/azure/stt";
 import { getOrCreateExaminerAudioUrl } from "@/lib/speaking/mediaCache";
+import { assessPronunciation } from "@/lib/azure/pronunciation";
 import {
   gradeSpeaking,
   speakingMaxBand,
@@ -385,13 +386,11 @@ export async function gradeSpeakingAction(
 // Phase 4: synthesize a single word/short phrase so the pronunciation heatmap
 // can "tap a word to hear the model". Reuses the examiner voice + content-hash
 // TTS cache, so repeated taps of the same word are free.
-const speakWordSchema = z.object({ word: z.string().trim().min(1).max(60) });
+const speakTextSchema = z.object({ text: z.string().trim().min(1).max(600) });
 
-export async function speakWordAction(
-  input: unknown,
-): Promise<{ url: string } | { error: string }> {
-  const parsed = speakWordSchema.safeParse(input);
-  if (!parsed.success) return { error: "Invalid word." };
+async function synthesizeText(input: unknown): Promise<{ url: string } | { error: string }> {
+  const parsed = speakTextSchema.safeParse(input);
+  if (!parsed.success) return { error: "Invalid text." };
   try {
     const supabase = await createClient();
     const {
@@ -400,7 +399,7 @@ export async function speakWordAction(
     if (!user) return { error: "Unauthorized" };
 
     const url = await getOrCreateExaminerAudioUrl({
-      text: parsed.data.word,
+      text: parsed.data.text,
       voiceId: examinerVoiceId(),
       modelId: "azure-neural",
     });
@@ -408,4 +407,58 @@ export async function speakWordAction(
   } catch (error) {
     return { error: safeActionError(error, "Could not synthesize audio. Try again.") };
   }
+}
+
+/** Synthesize a single word/short phrase for the pronunciation heatmap. */
+export async function speakWordAction(input: { word: string }): Promise<{ url: string } | { error: string }> {
+  return synthesizeText({ text: input?.word });
+}
+
+/** Synthesize a model answer for the shadowing loop. */
+export async function speakModelAction(input: { text: string }): Promise<{ url: string } | { error: string }> {
+  return synthesizeText({ text: input?.text });
+}
+
+// Phase 4 (U5/U6): assess one recorded utterance against a reference (a stress
+// word or a shadowing model answer). Returns 0-100 scores, or unavailable when
+// Azure assessment fails (the webm/opus risk) so the UI degrades cleanly.
+const assessSchema = z.object({
+  referenceText: z.string().trim().min(1).max(600),
+  audioBase64: z.string().min(1),
+  mimeType: z.string().default("audio/webm"),
+});
+
+export type AssessUtteranceResult =
+  | { ok: true; accuracy: number; pron: number; fluency: number; completeness: number }
+  | { ok: false; reason: "unavailable" | "unauthorized" | "invalid" };
+
+export async function assessUtteranceAction(input: unknown): Promise<AssessUtteranceResult> {
+  const parsed = assessSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, reason: "invalid" };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, reason: "unauthorized" };
+
+  const audio = Buffer.from(parsed.data.audioBase64, "base64");
+  if (audio.byteLength === 0 || audio.byteLength > MAX_AUDIO_BYTES) {
+    return { ok: false, reason: "invalid" };
+  }
+
+  const result = await assessPronunciation({
+    audio,
+    mimeType: parsed.data.mimeType,
+    referenceText: parsed.data.referenceText,
+  });
+  if (!result) return { ok: false, reason: "unavailable" };
+
+  return {
+    ok: true,
+    accuracy: Math.round(result.accuracy),
+    pron: Math.round(result.pron),
+    fluency: Math.round(result.fluency),
+    completeness: Math.round(result.completeness),
+  };
 }
