@@ -222,7 +222,22 @@ export async function submitAttemptAction(input: {
       input.userAnswers as Record<string, string>,
       exact.perItem,
     );
-    const aiAccepted = await verifyAlternativeAnswers(verifyItems);
+    // Run alt-answer verification and explanation generation concurrently — they
+    // are independent (explanations derive from the correct answers, not the
+    // accepted overrides), so submit waits max(verify, explain), not their sum.
+    // Explanations are best-effort and translated to the learner's L1 when
+    // they've opted in; an empty map on failure never blocks the attempt.
+    const [aiAccepted, explanations] = await Promise.all([
+      verifyAlternativeAnswers(verifyItems),
+      explanationLanguageFor(supabase, user.id).then((lang) =>
+        generateExplanations(
+          exercise,
+          input.userAnswers as Record<string, string>,
+          undefined,
+          lang,
+        ),
+      ),
+    ]);
     const perItem = applyAcceptedAnswers(exact.perItem, aiAccepted);
     const { score, maxScore } = totalsFromPerItem(perItem);
     const mistakeLog = updateMistakeLog({
@@ -231,17 +246,6 @@ export async function submitAttemptAction(input: {
       userAnswers: input.userAnswers,
       perItem,
     });
-
-    // Per-item explanations, generated once at submit (best-effort; an empty
-    // map on failure never blocks the attempt). Translated to the learner's L1
-    // when they've opted in.
-    const explanationLanguage = await explanationLanguageFor(supabase, user.id);
-    const explanations = await generateExplanations(
-      exercise,
-      input.userAnswers as Record<string, string>,
-      undefined,
-      explanationLanguage,
-    );
 
     const { data, error } = await supabase
       .from("history")

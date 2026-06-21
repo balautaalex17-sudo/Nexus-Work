@@ -1,7 +1,7 @@
 ---
 title: "feat: Phase 1 — Smarter feedback (the it-teaches-now layer)"
 type: feat
-status: active
+status: completed
 date: 2026-06-21
 ---
 
