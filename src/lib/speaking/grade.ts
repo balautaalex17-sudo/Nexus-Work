@@ -228,7 +228,12 @@ export async function gradeSpeaking(input: {
   // additive — null on the documented webm/opus rejection, in which case the
   // heatmap/fluency simply don't render and the Gemini band above stands.
   const azurePass = (async () => {
-    const clip = input.audioClips[input.audioClips.length - 1];
+    // Assess the LONGEST clip (most speech) rather than positionally the last,
+    // so the heatmap/fluency reflect a substantive answer, not a short closer.
+    const clip = input.audioClips.reduce<(typeof input.audioClips)[number] | null>(
+      (best, c) => (!best || c.base64.length > best.base64.length ? c : best),
+      null,
+    );
     if (!clip) return null;
     const mimeType = clip.format === "mp3" ? "audio/mpeg" : "audio/webm";
     return assessPronunciation({ audio: Buffer.from(clip.base64, "base64"), mimeType });

@@ -20,7 +20,3 @@ export const STRESS_WORDS: StressWord[] = [
   { word: "available", syllables: ["a", "VAI", "la", "ble"], stressIndex: 1 },
   { word: "comparable", syllables: ["COM", "pa", "ra", "ble"], stressIndex: 0 },
 ];
-
-export function isStressWord(word: string): boolean {
-  return STRESS_WORDS.some((w) => w.word === word);
-}

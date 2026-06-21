@@ -1,4 +1,4 @@
-import { pacingRead, type FluencyMetrics } from "@/lib/speaking/fluency";
+import { fluencyIsMeaningful, pacingRead, type FluencyMetrics } from "@/lib/speaking/fluency";
 
 // Fluency & pacing readout (WPM, pause ratio, filler rate). Server component.
 
@@ -13,6 +13,17 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
 }
 
 export function FluencyPanel({ fluency }: { fluency: FluencyMetrics }) {
+  // A too-short clip yields a valid-but-absurd WPM; show a calm message instead.
+  if (!fluencyIsMeaningful(fluency)) {
+    return (
+      <div className="rounded-2xl border border-[#DED8CF] bg-[#FFFCF4] p-6">
+        <p className="eyebrow mb-1">Fluency &amp; pacing</p>
+        <h3 className="font-display text-xl text-[#2C2C24]">How you sounded</h3>
+        <p className="mt-3 text-sm text-[#78786C]">{pacingRead(fluency)}</p>
+      </div>
+    );
+  }
+
   return (
     <div className="rounded-2xl border border-[#DED8CF] bg-[#FFFCF4] p-6">
       <p className="eyebrow mb-1">Fluency &amp; pacing</p>

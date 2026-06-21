@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { assessUtteranceAction } from "@/actions/speaking";
 import { speakWordAction } from "@/actions/speaking";
 import { STRESS_WORDS } from "@/lib/speaking/stressBank";
@@ -41,9 +41,22 @@ export function StressDrill() {
 
   const { recording, error, start, stop } = useSingleRecording(onResult);
 
-  const hear = async () => {
-    const res = await speakWordAction({ word: item.word });
-    if ("url" in res) void new Audio(res.url).play().catch(() => {});
+  // Prefetch the model audio for the current word so "Hear it" can play()
+  // synchronously inside the click gesture (Chrome autoplay rule).
+  const [wordUrl, setWordUrl] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    setWordUrl(null);
+    void speakWordAction({ word: item.word }).then((res) => {
+      if (!cancelled && "url" in res) setWordUrl(res.url);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [item.word]);
+
+  const hear = () => {
+    if (wordUrl) void new Audio(wordUrl).play().catch(() => {});
   };
 
   const next = () => {

@@ -398,6 +398,9 @@ async function synthesizeText(input: unknown): Promise<{ url: string } | { error
     } = await supabase.auth.getUser();
     if (!user) return { error: "Unauthorized" };
 
+    const quota = await consumeAiQuota();
+    if (!quota.allowed) return { error: quotaErrorMessage(quota) };
+
     const url = await getOrCreateExaminerAudioUrl({
       text: parsed.data.text,
       voiceId: examinerVoiceId(),
@@ -425,7 +428,11 @@ export async function speakModelAction(input: { text: string }): Promise<{ url: 
 const assessSchema = z.object({
   referenceText: z.string().trim().min(1).max(600),
   audioBase64: z.string().min(1),
-  mimeType: z.string().default("audio/webm"),
+  // Allowlist the media type — it flows into the outbound Content-Type header.
+  mimeType: z
+    .string()
+    .regex(/^audio\/[a-z0-9.+-]+$/i)
+    .default("audio/webm"),
 });
 
 export type AssessUtteranceResult =
@@ -436,29 +443,38 @@ export async function assessUtteranceAction(input: unknown): Promise<AssessUtter
   const parsed = assessSchema.safeParse(input);
   if (!parsed.success) return { ok: false, reason: "invalid" };
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { ok: false, reason: "unauthorized" };
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return { ok: false, reason: "unauthorized" };
 
-  const audio = Buffer.from(parsed.data.audioBase64, "base64");
-  if (audio.byteLength === 0 || audio.byteLength > MAX_AUDIO_BYTES) {
-    return { ok: false, reason: "invalid" };
+    const quota = await consumeAiQuota();
+    if (!quota.allowed) return { ok: false, reason: "unavailable" };
+
+    const audio = Buffer.from(parsed.data.audioBase64, "base64");
+    if (audio.byteLength === 0 || audio.byteLength > MAX_AUDIO_BYTES) {
+      return { ok: false, reason: "invalid" };
+    }
+
+    const result = await assessPronunciation({
+      audio,
+      mimeType: parsed.data.mimeType,
+      referenceText: parsed.data.referenceText,
+    });
+    if (!result) return { ok: false, reason: "unavailable" };
+
+    return {
+      ok: true,
+      accuracy: Math.round(result.accuracy),
+      pron: Math.round(result.pron),
+      fluency: Math.round(result.fluency),
+      completeness: Math.round(result.completeness),
+    };
+  } catch {
+    // Never throw to the client — a Supabase/network error degrades to
+    // "unavailable" so the drill UI recovers instead of hanging on "Scoring…".
+    return { ok: false, reason: "unavailable" };
   }
-
-  const result = await assessPronunciation({
-    audio,
-    mimeType: parsed.data.mimeType,
-    referenceText: parsed.data.referenceText,
-  });
-  if (!result) return { ok: false, reason: "unavailable" };
-
-  return {
-    ok: true,
-    accuracy: Math.round(result.accuracy),
-    pron: Math.round(result.pron),
-    fluency: Math.round(result.fluency),
-    completeness: Math.round(result.completeness),
-  };
 }

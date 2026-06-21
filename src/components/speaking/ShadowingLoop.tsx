@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { assessUtteranceAction, speakModelAction, type AssessUtteranceResult } from "@/actions/speaking";
 import { SHADOW_ITEMS } from "@/lib/speaking/shadowBank";
 import { Button } from "@/components/ui/Button";
@@ -55,9 +55,22 @@ export function ShadowingLoop() {
 
   const { recording, error, start, stop } = useSingleRecording(onResult);
 
-  const hearModel = async () => {
-    const res = await speakModelAction({ text: item.text });
-    if ("url" in res) void new Audio(res.url).play().catch(() => {});
+  // Prefetch the model audio so "Hear the model" can play() synchronously in the
+  // click gesture (Chrome autoplay rule).
+  const [modelUrl, setModelUrl] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    setModelUrl(null);
+    void speakModelAction({ text: item.text }).then((res) => {
+      if (!cancelled && "url" in res) setModelUrl(res.url);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [item.text]);
+
+  const hearModel = () => {
+    if (modelUrl) void new Audio(modelUrl).play().catch(() => {});
   };
 
   const reset = (nextIndex?: number) => {

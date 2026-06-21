@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { Speaking } from "@/components/exercises/Speaking";
 import { Button } from "@/components/ui/Button";
@@ -24,10 +24,14 @@ export function InterviewSession({ parts }: { parts: SpeakingExercise[] }) {
   const [current, setCurrent] = useState(0);
   const [results, setResults] = useState<PartResult[]>([]);
   const [done, setDone] = useState(false);
+  // Guard against a part reporting completion twice (e.g. a failed grade then a
+  // successful retry) double-counting it in the summary.
+  const completedRef = useRef<Set<number>>(new Set());
 
   const handleComplete = (res: PartResult) => {
-    const next = [...results, res];
-    setResults(next);
+    if (completedRef.current.has(current)) return;
+    completedRef.current.add(current);
+    setResults((prev) => [...prev, res]);
     if (current + 1 < parts.length) {
       setCurrent(current + 1);
     } else {

@@ -55,9 +55,18 @@ export function computeFluency(words: TimedWord[]): FluencyMetrics {
   return { wpm, pauseRatio, fillerRate, fillerCount, wordCount };
 }
 
+/**
+ * True only when there is enough speech for the pacing numbers to be meaningful.
+ * A sub-second clip with a couple of recognised words produces a mathematically
+ * valid but absurd WPM (e.g. 3000), so the UI gates on this before showing it.
+ */
+export function fluencyIsMeaningful(m: FluencyMetrics): boolean {
+  return m.wordCount >= 3 && m.wpm > 0 && m.wpm <= 320;
+}
+
 /** Short plain-English read of the pacing, for the UI. */
 export function pacingRead(m: FluencyMetrics): string {
-  if (m.wordCount === 0) return "Not enough speech to measure pacing.";
+  if (!fluencyIsMeaningful(m)) return "Not enough clear speech to measure pacing.";
   const speed =
     m.wpm < 90 ? "a measured pace" : m.wpm > 170 ? "quite fast" : "a natural pace";
   const pauses =
