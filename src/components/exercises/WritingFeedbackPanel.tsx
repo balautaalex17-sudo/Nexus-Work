@@ -146,6 +146,58 @@ export function WritingFeedbackPanel({ feedback }: WritingFeedbackPanelProps) {
           );
         })}
       </div>
+
+      {feedback.rewrites && feedback.rewrites.length > 0 ? (
+        <div className="space-y-3">
+          <div>
+            <p className="eyebrow mb-2">Sentence rewrites</p>
+            <p className="text-sm text-[#78786C]">
+              Your weakest sentences, rewritten stronger — study the change.
+            </p>
+          </div>
+          <div className="grid gap-3">
+            {feedback.rewrites.map((rewrite, index) => (
+              <article
+                key={index}
+                className="rounded-2xl border border-[#DED8CF]/70 bg-[#FDFCF8] p-4 text-sm leading-relaxed"
+              >
+                <p className="text-[#A85448] line-through decoration-[#A85448]/40">
+                  {rewrite.original}
+                </p>
+                <p className="mt-2 font-semibold text-[#2C2C24]">{rewrite.improved}</p>
+                <p className="mt-2 text-xs text-[#78786C]">{rewrite.why}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {feedback.modelParagraphs &&
+      (feedback.modelParagraphs.opening || feedback.modelParagraphs.closing) ? (
+        <div className="space-y-4 rounded-[2rem] border border-[#DED8CF]/60 bg-[#FDFCF8] p-6 shadow-soft">
+          <p className="eyebrow">Model paragraphs</p>
+          {feedback.modelParagraphs.opening ? (
+            <div>
+              <p className="mb-1 text-xs font-bold uppercase tracking-widest text-[#78786C]">
+                Opening
+              </p>
+              <p className="text-sm leading-relaxed text-[#4A4A40]">
+                {feedback.modelParagraphs.opening}
+              </p>
+            </div>
+          ) : null}
+          {feedback.modelParagraphs.closing ? (
+            <div>
+              <p className="mb-1 text-xs font-bold uppercase tracking-widest text-[#78786C]">
+                Closing
+              </p>
+              <p className="text-sm leading-relaxed text-[#4A4A40]">
+                {feedback.modelParagraphs.closing}
+              </p>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

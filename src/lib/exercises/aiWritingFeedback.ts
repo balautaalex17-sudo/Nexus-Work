@@ -21,6 +21,12 @@ const notesShape = z.object({
   language: z.array(z.string()).default([]),
 });
 
+const rewriteShape = z.object({
+  original: z.string(),
+  improved: z.string(),
+  why: z.string(),
+});
+
 export const writingFeedbackSchema = z.object({
   content: bandScore,
   communicativeAchievement: bandScore,
@@ -28,6 +34,12 @@ export const writingFeedbackSchema = z.object({
   language: bandScore,
   overall: z.string(),
   notes: notesShape,
+  // 2-3 weak sentences from the response rewritten stronger, with the reason.
+  rewrites: z.array(rewriteShape).default([]),
+  // A model opening + closing paragraph the learner can study.
+  modelParagraphs: z
+    .object({ opening: z.string().default(""), closing: z.string().default("") })
+    .default({ opening: "", closing: "" }),
   accepted: z.boolean().default(true),
 });
 
@@ -48,6 +60,8 @@ function placeholderFeedback(message: string): WritingFeedback {
     language: 0,
     overall: message,
     notes: { content: [], communicativeAchievement: [], organisation: [], language: [] },
+    rewrites: [],
+    modelParagraphs: { opening: "", closing: "" },
     accepted: false,
   };
 }
@@ -135,6 +149,8 @@ Then write:
     - organisation: paragraph division, topic sentences, cohesive devices used or missing, signposting between paragraphs — quote a linker or transition that worked, and one that didn't.
     - language: grammar errors (quote the exact phrase + give correct form), collocation/word-choice issues (quote + alternative), range-of-structures notes (e.g. all simple past — could vary with present perfect for "...").
   No generic praise; every bullet must be tied to the actual response. Avoid lists of single words — write full sentences with the quote embedded.
+- "rewrites": pick the 2-3 WEAKEST sentences the candidate actually wrote. For each, give "original" (their exact sentence, quoted verbatim), "improved" (a stronger version at the target level that keeps their meaning), and "why" (one sentence naming what the rewrite fixes — grammar, register, cohesion, or precision). If the response is too short to have weak sentences, return an empty array.
+- "modelParagraphs": write a short model "opening" and "closing" paragraph for THIS task at the target band, in the correct genre and register, as exemplars the learner can study (do not reuse the candidate's wording).
 
 Reply with strict JSON only:
 {
@@ -148,7 +164,9 @@ Reply with strict JSON only:
     "communicativeAchievement": ["...", "..."],
     "organisation": ["...", "..."],
     "language": ["...", "..."]
-  }
+  },
+  "rewrites": [{ "original": "...", "improved": "...", "why": "..." }],
+  "modelParagraphs": { "opening": "...", "closing": "..." }
 }`;
 }
 

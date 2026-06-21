@@ -1015,6 +1015,8 @@ export async function getWritingAttemptById(id: string): Promise<WritingAttemptD
       language: 0,
       overall: "Feedback was not stored. Submit the paper again to re-grade.",
       notes: { content: [], communicativeAchievement: [], organisation: [], language: [] },
+      rewrites: [],
+      modelParagraphs: { opening: "", closing: "" },
       accepted: false,
     } satisfies WritingFeedback);
 

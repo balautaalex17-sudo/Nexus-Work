@@ -9,6 +9,12 @@ import type { Exam, SpeakingExercise } from "@/lib/exercises/types";
 // band is 0-5 (Cambridge uses 0-5 analytical bands).
 const band = z.number().int().min(0).max(5);
 
+// One short annotation per candidate turn (grammar/vocabulary or fluency point).
+const turnFeedbackShape = z.object({
+  candidateText: z.string(),
+  note: z.string(),
+});
+
 export const speakingFeedbackSchema = z.object({
   grammarVocabulary: band,
   discourseManagement: band,
@@ -21,6 +27,8 @@ export const speakingFeedbackSchema = z.object({
     pronunciation: z.array(z.string()).default([]),
     interactiveCommunication: z.array(z.string()).default([]),
   }),
+  // Per-candidate-turn annotations for the transcript view.
+  turnFeedback: z.array(turnFeedbackShape).default([]),
   // False when the audio-based pronunciation pass was unavailable; the band is
   // then excluded from the total (graded out of 15 instead of 20).
   pronunciationAvailable: z.boolean().default(true),
@@ -64,6 +72,7 @@ const transcriptShape = z.object({
     discourseManagement: z.array(z.string()).default([]),
     interactiveCommunication: z.array(z.string()).default([]),
   }),
+  turnFeedback: z.array(turnFeedbackShape).default([]),
 });
 
 function partLabel(exercise: SpeakingExercise): string {
@@ -100,11 +109,12 @@ async function gradeTranscript(
     "- discourseManagement: coherence, extent, and relevance of the candidate's contributions.",
     "- interactiveCommunication: initiating, responding, and keeping the interaction going.",
     "Give 1-3 short, specific notes per scale (cite candidate wording). Be fair to the level; do not over-penalise transcription artefacts.",
+    "Also provide turnFeedback: for EACH of the Candidate's turns, in order, one short annotation (max 25 words) naming the main grammar/vocabulary or fluency point (a strength or a fix). Put a few quoted words of that turn in candidateText. Skip examiner and other-candidate turns.",
     "",
     "Transcript:",
     convo,
     "",
-    'Return ONLY JSON: {"grammarVocabulary":0-5,"discourseManagement":0-5,"interactiveCommunication":0-5,"overall":"one-paragraph summary","notes":{"grammarVocabulary":[],"discourseManagement":[],"interactiveCommunication":[]}}',
+    'Return ONLY JSON: {"grammarVocabulary":0-5,"discourseManagement":0-5,"interactiveCommunication":0-5,"overall":"one-paragraph summary","notes":{"grammarVocabulary":[],"discourseManagement":[],"interactiveCommunication":[]},"turnFeedback":[{"candidateText":"...","note":"..."}]}',
   ].join("\n");
 
   const raw = await chatJson<unknown>({ prompt, temperature: 0.2, maxTokens: 1200, signal: gradeSignal() });
@@ -211,6 +221,7 @@ export async function gradeSpeaking(input: {
       pronunciation: pronunciationNotes,
       interactiveCommunication: t.notes.interactiveCommunication,
     },
+    turnFeedback: t.turnFeedback,
     pronunciationAvailable,
     accepted: true,
   };

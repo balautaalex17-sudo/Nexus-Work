@@ -2,9 +2,11 @@ import { chatJson } from "@/lib/gemini/client";
 import { partIdByType, type Exam, type Exercise } from "@/lib/exercises/types";
 import {
   describeExerciseItem,
+  indexFromKey,
   itemKeysForExercise,
   questionNumberForKey,
 } from "@/lib/exercises/itemDetails";
+import { listeningSegments } from "@/lib/listening/audioKeys";
 
 // Per-item explanation: why the correct answer is correct and, when the learner
 // was wrong, why their choice was a trap. Generated against the KNOWN correct
@@ -23,8 +25,7 @@ export interface ExplainItem {
   wasCorrect: boolean;
 }
 
-// Parts whose content is fully self-contained in the exercise (no audio).
-// Listening is added by the transcript-aware path in collectListeningExplainItems.
+// Parts whose content is fully self-contained in the exercise text (no audio).
 const TEXT_EXPLAINABLE: ReadonlySet<Exercise["type"]> = new Set([
   "use_of_english_part1",
   "use_of_english_part2",
@@ -33,6 +34,16 @@ const TEXT_EXPLAINABLE: ReadonlySet<Exercise["type"]> = new Set([
   "reading_part5",
   "reading_part6",
   "reading_part7",
+]);
+
+// Listening parts get the same treatment but with the audio transcript as the
+// passage, so the explanation can point to where in the recording the answer was
+// said and why a distractor (an echoed/near-miss word) was tempting.
+const LISTENING_EXPLAINABLE: ReadonlySet<Exercise["type"]> = new Set([
+  "listening_part1",
+  "listening_part2",
+  "listening_part3",
+  "listening_part4",
 ]);
 
 interface LevelConfig {
@@ -86,6 +97,59 @@ export function collectExplainItems(
   return items;
 }
 
+// Full audio transcript with speaker roles, extracts labelled when there are
+// several. Used as the shared passage for listening explanations.
+function fullTranscript(exercise: Exercise): string {
+  const segments = listeningSegments(exercise);
+  const multi = segments.length > 1;
+  return segments
+    .map((seg, i) => {
+      const roleOf = (id: string) => seg.speakers.find((s) => s.id === id)?.role ?? id;
+      const body = seg.lines.map((line) => `${roleOf(line.speakerId)}: ${line.text}`).join("\n");
+      return multi ? `[Extract ${i + 1}]\n${body}` : body;
+    })
+    .join("\n\n");
+}
+
+function listeningSegmentLabelForKey(exercise: Exercise, key: string): string | undefined {
+  // Part 1 (extractN) and Part 3 (promptN) map item N to extract N; Parts 2/4
+  // are a single recording, so no per-item pointer is needed.
+  if (exercise.type === "listening_part1" || exercise.type === "listening_part3") {
+    return `Extract ${indexFromKey(key)}`;
+  }
+  return undefined;
+}
+
+export function collectListeningExplainItems(
+  exercise: Exercise,
+  userAnswers: Record<string, string>,
+  only?: ReadonlySet<string>,
+): ExplainItem[] {
+  if (!LISTENING_EXPLAINABLE.has(exercise.type)) return [];
+
+  const part = partIdByType[exercise.type];
+  const items: ExplainItem[] = [];
+  for (const key of itemKeysForExercise(exercise)) {
+    if (only && !only.has(key)) continue;
+    const details = describeExerciseItem(exercise, key);
+    if (!details || !details.correctAnswer) continue;
+    const userAnswer = String(userAnswers[key] ?? "").trim();
+    items.push({
+      key,
+      questionNumber: questionNumberForKey(part, key),
+      prompt: details.prompt,
+      context: listeningSegmentLabelForKey(exercise, key),
+      choices: details.choices,
+      correctAnswer: details.correctAnswer,
+      userAnswer,
+      wasCorrect:
+        userAnswer.length > 0 &&
+        userAnswer.toLowerCase() === details.correctAnswer.toLowerCase(),
+    });
+  }
+  return items;
+}
+
 function explainSignal() {
   const ms = Number(process.env.AI_EXPLAIN_TIMEOUT_MS ?? "9000");
   return AbortSignal.timeout(Number.isFinite(ms) ? ms : 9000);
@@ -95,6 +159,7 @@ function buildExplainPrompt(
   items: ExplainItem[],
   sharedPassage: string | undefined,
   config: LevelConfig,
+  isListening: boolean,
 ): string {
   const itemBlocks = items
     .map((it) => {
@@ -105,7 +170,9 @@ function buildExplainPrompt(
       if (it.choices && it.choices.length > 0) {
         lines.push(`  options: ${JSON.stringify(it.choices)}`);
       }
-      if (!sharedPassage && it.context) {
+      // Include per-item context only when it adds something beyond the shared
+      // passage (e.g. a key-word frame, or an "Extract N" pointer for listening).
+      if (it.context && it.context !== sharedPassage) {
         lines.push(`  context: ${JSON.stringify(it.context)}`);
       }
       lines.push(`  correctAnswer: ${JSON.stringify(it.correctAnswer)}`);
@@ -124,13 +191,18 @@ function buildExplainPrompt(
     "- states why the correctAnswer is correct (anchor to the given correctAnswer — it is definitely right; never contradict it),",
     "- if the learner was incorrect and gave a real answer, says in one clause why their answer is wrong or why that distractor is tempting,",
     "- when the learner was correct, briefly confirms the key reason it works.",
+    isListening
+      ? "This was a LISTENING task; the passage below is the audio transcript. Point to where in the transcript the answer is stated, and when a distractor is wrong note the trap (e.g. the speaker says a word that matches a wrong option, or corrects an earlier statement)."
+      : "",
     `Hard limits: at most ${config.maxWords} words per explanation.${
       config.simple
         ? " Use very simple, common vocabulary suitable for a beginner; short sentences."
         : ""
     }`,
     "State only what is certainly true from the material. Do not invent rules or facts. If you are unsure, give a minimal factual note rather than guessing.",
-    sharedPassage ? `\nShared passage (applies to every item):\n"""\n${sharedPassage}\n"""` : "",
+    sharedPassage
+      ? `\n${isListening ? "Audio transcript" : "Shared passage"} (applies to every item):\n"""\n${sharedPassage}\n"""`
+      : "",
     `\nItems:\n${itemBlocks}`,
     '\nReply with strict JSON only: { "explanations": { "<key>": "<text>", ... } }',
     "Do not wrap in markdown fences.",
@@ -150,12 +222,17 @@ export async function generateExplanations(
 ): Promise<Record<string, string>> {
   if (process.env.DISABLE_AI_EXPLAIN === "1") return {};
 
-  const items = collectExplainItems(exercise, userAnswers, only);
+  const isListening = LISTENING_EXPLAINABLE.has(exercise.type);
+  const items = isListening
+    ? collectListeningExplainItems(exercise, userAnswers, only)
+    : collectExplainItems(exercise, userAnswers, only);
   if (items.length === 0) return {};
 
   const config = levelConfig(exercise.exam);
-  const sharedPassage = (exercise as { text?: string }).text;
-  const prompt = buildExplainPrompt(items, sharedPassage, config);
+  const sharedPassage = isListening
+    ? fullTranscript(exercise)
+    : (exercise as { text?: string }).text;
+  const prompt = buildExplainPrompt(items, sharedPassage, config, isListening);
 
   try {
     const parsed = await chatJson<{ explanations?: Record<string, unknown> }>({

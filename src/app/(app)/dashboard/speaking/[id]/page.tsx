@@ -131,15 +131,39 @@ export default async function SpeakingAttemptPage({ params }: SpeakingAttemptPag
 
       <Card shapeIndex={3} className="px-6 py-6">
         <p className="eyebrow mb-3">Transcript</p>
+        {feedback.turnFeedback.length > 0 ? (
+          <p className="mb-3 text-sm text-[#78786C]">
+            Each of your turns is annotated with its main language or fluency point.
+          </p>
+        ) : null}
         <div className="space-y-3">
-          {transcript.map((t, i) => (
-            <div key={i}>
-              <p className="text-xs font-bold uppercase tracking-wide text-[#5D7052]">
-                {t.role === "examiner" ? "Examiner" : "You"}
-              </p>
-              <p className="text-[#2C2C24]">{t.text}</p>
-            </div>
-          ))}
+          {(() => {
+            let candidateIndex = -1;
+            return transcript.map((t, i) => {
+              const isCandidate = t.role === "candidate";
+              if (isCandidate) candidateIndex += 1;
+              const annotation = isCandidate
+                ? feedback.turnFeedback[candidateIndex]
+                : undefined;
+              return (
+                <div key={i}>
+                  <p className="text-xs font-bold uppercase tracking-wide text-[#5D7052]">
+                    {t.role === "examiner"
+                      ? "Examiner"
+                      : t.role === "peer"
+                        ? "Other candidate"
+                        : "You"}
+                  </p>
+                  <p className="text-[#2C2C24]">{t.text}</p>
+                  {annotation?.note ? (
+                    <p className="mt-1 rounded-xl border-l-2 border-[#C18C5D] bg-[#C18C5D]/[0.08] px-3 py-1.5 text-sm text-[#9A6730]">
+                      {annotation.note}
+                    </p>
+                  ) : null}
+                </div>
+              );
+            });
+          })()}
         </div>
       </Card>
 
