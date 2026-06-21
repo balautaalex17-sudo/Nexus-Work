@@ -105,6 +105,9 @@ interface SequencePlayerProps {
   urls: Record<string, string>;
 }
 
+const PLAYBACK_RATES = [0.75, 1, 1.25, 1.5] as const;
+const REPLAY_SECONDS = 5;
+
 function formatTime(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
   const m = Math.floor(seconds / 60);
@@ -138,6 +141,7 @@ export function SequencePlayer({ lineKeys, urls }: SequencePlayerProps) {
   const [time, setTime] = useState(0); // position across the whole timeline
   const [playing, setPlaying] = useState(false);
   const [volume, setVolume] = useState(1);
+  const [rate, setRate] = useState(1);
   const indexRef = useRef(0);
   const playingRef = useRef(false);
 
@@ -178,6 +182,17 @@ export function SequencePlayer({ lineKeys, urls }: SequencePlayerProps) {
   useEffect(() => {
     if (audioRef.current) audioRef.current.volume = volume;
   }, [volume]);
+
+  // Keep playback speed in sync. Setting `defaultPlaybackRate` too is what makes
+  // the rate persist across clip-block changes: the media load algorithm resets
+  // `playbackRate` to `defaultPlaybackRate` whenever `loadClip` swaps `src`.
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (audio) {
+      audio.defaultPlaybackRate = rate;
+      audio.playbackRate = rate;
+    }
+  }, [rate]);
 
   const loadClip = useCallback(
     (i: number, localTime: number, autoplay: boolean) => {
@@ -250,6 +265,15 @@ export function SequencePlayer({ lineKeys, urls }: SequencePlayerProps) {
     [durations, loadClip],
   );
 
+  // Jump back a few seconds on the combined timeline and resume playing,
+  // regardless of whether playback was paused (replay implies "hear it again").
+  const replay = useCallback(() => {
+    if (!durations) return;
+    playingRef.current = true;
+    setPlaying(true);
+    seek(Math.max(0, time - REPLAY_SECONDS));
+  }, [durations, seek, time]);
+
   const handleEnded = useCallback(() => {
     const next = indexRef.current + 1;
     if (next < urlList.length) {
@@ -286,6 +310,17 @@ export function SequencePlayer({ lineKeys, urls }: SequencePlayerProps) {
       >
         {playing ? "❚❚" : "▶"}
       </button>
+      <button
+        type="button"
+        className="audio-player__btn"
+        onClick={replay}
+        disabled={!durations || total === 0}
+        aria-label={`Replay last ${REPLAY_SECONDS} seconds`}
+        title={`Replay last ${REPLAY_SECONDS}s`}
+        style={{ fontSize: 13 }}
+      >
+        ↺{REPLAY_SECONDS}
+      </button>
       <span className="audio-player__time">{formatTime(time)}</span>
       <input
         type="range"
@@ -313,6 +348,30 @@ export function SequencePlayer({ lineKeys, urls }: SequencePlayerProps) {
           onChange={(e) => setVolume(Number(e.target.value))}
           aria-label="Volume"
         />
+      </span>
+      <span
+        role="group"
+        aria-label="Playback speed"
+        style={{ display: "inline-flex", alignItems: "center", gap: 2 }}
+      >
+        {PLAYBACK_RATES.map((r) => (
+          <button
+            key={r}
+            type="button"
+            className="audio-player__btn"
+            onClick={() => setRate(r)}
+            aria-pressed={rate === r}
+            aria-label={`Playback speed ${r} times`}
+            style={{
+              fontSize: 12,
+              padding: "2px 6px",
+              fontWeight: rate === r ? 700 : 400,
+              opacity: rate === r ? 1 : 0.55,
+            }}
+          >
+            {r}×
+          </button>
+        ))}
       </span>
     </div>
   );

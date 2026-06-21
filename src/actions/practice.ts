@@ -10,6 +10,7 @@ import {
   exerciseSchema,
   examSchema,
   partSchema,
+  partIdByType,
   type Exam,
   type Exercise,
   type PartId,
@@ -35,25 +36,9 @@ import type {
   SimilarDrillSetResult,
 } from "@/actions/practice-types";
 
-const partMap: Record<Exercise["type"], PartId> = {
-  use_of_english_part1: "part1",
-  use_of_english_part2: "part2",
-  use_of_english_part3: "part3",
-  use_of_english_part4: "part4",
-  reading_part5: "part5",
-  reading_part6: "part6",
-  reading_part7: "part7",
-  writing_part1: "writing_part1",
-  writing_part2: "writing_part2",
-  listening_part1: "listening_part1",
-  listening_part2: "listening_part2",
-  listening_part3: "listening_part3",
-  listening_part4: "listening_part4",
-  speaking_part1: "speaking_part1",
-  speaking_part2: "speaking_part2",
-  speaking_part3: "speaking_part3",
-  speaking_part4: "speaking_part4",
-};
+// Shared `Exercise["type"] -> PartId` map lives in the client-safe schema module
+// so the practice screen can reuse it; see `partIdByType` in types.ts.
+const partMap = partIdByType;
 
 function dismissedKeys(value: unknown): Set<string> {
   if (!Array.isArray(value)) return new Set();

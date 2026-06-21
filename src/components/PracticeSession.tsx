@@ -7,7 +7,7 @@ import { submitAttemptAction } from "@/actions/practice";
 import { submitWritingAction } from "@/actions/writing";
 import { ExerciseRenderer } from "@/components/ExerciseRenderer";
 import { Button } from "@/components/ui/Button";
-import type { Exercise } from "@/lib/exercises/types";
+import { partIdByType, type Exercise } from "@/lib/exercises/types";
 
 interface PracticeSessionProps {
   exercise: Exercise;
@@ -20,6 +20,15 @@ export function PracticeSession({ exercise }: PracticeSessionProps) {
 
   const isWriting =
     exercise.type === "writing_part1" || exercise.type === "writing_part2";
+
+  // "Another like this" regenerates a fresh exercise of the same exam + part.
+  // The route already excludes the user's recent titles/topics, so it varies
+  // the content rather than repeating it. Writing keeps its genre.
+  const partId = partIdByType[exercise.type];
+  const anotherHref =
+    "genre" in exercise && exercise.genre
+      ? `/practice/${exercise.exam}/${partId}?genre=${encodeURIComponent(exercise.genre)}`
+      : `/practice/${exercise.exam}/${partId}`;
 
   const handleSubmit = (answers: Record<string, string>) => {
     setError(null);
@@ -45,7 +54,12 @@ export function PracticeSession({ exercise }: PracticeSessionProps) {
 
   return (
     <div className="px-4 sm:px-6 lg:px-8">
-      <div className="mx-auto mb-4 flex w-full max-w-[960px] justify-center">
+      <div className="mx-auto mb-4 flex w-full max-w-[960px] flex-wrap items-center justify-center gap-3">
+        <Link href={anotherHref}>
+          <Button type="button" variant="outline" size="sm">
+            Another like this
+          </Button>
+        </Link>
         <Link href="/practice">
           <Button type="button" variant="ghost" size="sm">
             Practice something else

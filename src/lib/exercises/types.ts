@@ -389,6 +389,34 @@ export const exerciseSchema = z.discriminatedUnion("type", [
 ]);
 
 export type Exercise = z.infer<typeof exerciseSchema>;
+
+/**
+ * Maps a discriminated `Exercise["type"]` to the `PartId` slug used in routes
+ * and the `history.part` column. Most types equal their slug; only the
+ * use-of-english/reading types are remapped. Client-safe (this module has no
+ * server-only imports), so both server actions and client components can reuse
+ * it instead of re-deriving the slug.
+ */
+export const partIdByType: Record<Exercise["type"], PartId> = {
+  use_of_english_part1: "part1",
+  use_of_english_part2: "part2",
+  use_of_english_part3: "part3",
+  use_of_english_part4: "part4",
+  reading_part5: "part5",
+  reading_part6: "part6",
+  reading_part7: "part7",
+  writing_part1: "writing_part1",
+  writing_part2: "writing_part2",
+  listening_part1: "listening_part1",
+  listening_part2: "listening_part2",
+  listening_part3: "listening_part3",
+  listening_part4: "listening_part4",
+  speaking_part1: "speaking_part1",
+  speaking_part2: "speaking_part2",
+  speaking_part3: "speaking_part3",
+  speaking_part4: "speaking_part4",
+};
+
 export type WritingExercise = z.infer<typeof writingPart1Zod> | z.infer<typeof writingPart2Zod>;
 export type SpeakingExercise =
   | z.infer<typeof speakingPart1Zod>
