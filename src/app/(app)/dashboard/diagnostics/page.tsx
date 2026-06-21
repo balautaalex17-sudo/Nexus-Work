@@ -20,7 +20,7 @@ export default async function DiagnosticsPage() {
     return (
       <Section maxWidth="lg" spacing="default">
         <Card shapeIndex={3} className="py-12 text-center">
-          <p className="eyebrow mb-3">Diagnostics</p>
+          <p className="eyebrow mb-3">Progress</p>
           <h1 className="mb-3 font-display text-3xl text-[#2C2C24]">Know where you stand.</h1>
           <p className="mx-auto mb-6 max-w-xl text-[#78786C]">
             Once you have completed a few papers, this page maps your accuracy by skill, estimates

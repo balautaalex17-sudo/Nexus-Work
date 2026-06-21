@@ -141,11 +141,11 @@ export default async function DashboardPage() {
           <ActionTile
             icon="diagnostics"
             shapeIndex={4}
-            eyebrow="Diagnostics"
+            eyebrow="Progress"
             title="See where you stand"
             blurb="Skill breakdown, exam readiness, a CEFR score report, and your progress over time."
             href="/dashboard/diagnostics"
-            cta="Open diagnostics"
+            cta="Open progress"
           />
           <ActionTile
             icon="mistakes"
