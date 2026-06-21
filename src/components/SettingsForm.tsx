@@ -3,9 +3,8 @@
 import { useState, useTransition } from "react";
 import { updateProfileAction } from "@/actions/profile";
 import {
-  NATIVE_LANGUAGES,
+  LANGUAGES,
   CEFR_LEVELS,
-  UI_LANGUAGES,
   type CefrLevel,
   type Profile,
   type ProfileUpdateInput,
@@ -18,8 +17,6 @@ import { Card } from "@/components/ui/Card";
 const labelClass = "mb-2 ml-5 block text-xs font-bold uppercase tracking-wider text-[#78786C]";
 const selectClass =
   "h-12 w-full rounded-full border border-[#DED8CF] bg-white/60 px-5 text-sm text-[#2C2C24] outline-none transition-all duration-200 focus-visible:border-[#5D7052] focus-visible:ring-2 focus-visible:ring-[#5D7052]/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FDFCF8]";
-
-const PLAYBACK_SPEEDS = [0.75, 1, 1.25, 1.5];
 
 function SectionBlock({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -40,7 +37,6 @@ export function SettingsForm({ profile }: { profile: Profile }) {
   const [targetExam, setTargetExam] = useState(profile.targetExam ?? "");
   const [examDate, setExamDate] = useState(profile.examDate ?? "");
   const [uiLanguage, setUiLanguage] = useState(profile.uiLanguage ?? "en");
-  const [speed, setSpeed] = useState(profile.preferences.audio?.defaultPlaybackRate ?? 1);
   const [explainNative, setExplainNative] = useState(
     profile.preferences.language?.explanationsInNativeLanguage ?? false,
   );
@@ -52,12 +48,11 @@ export function SettingsForm({ profile }: { profile: Profile }) {
     const input: ProfileUpdateInput = {
       displayName: displayName.trim() || null,
       nativeLanguage: nativeLanguage || null,
-      uiLanguage: "en",
+      uiLanguage,
       targetExam: (targetExam || null) as Exam | null,
       examDate: examDate || null,
       cefrLevel: (cefrLevel || null) as CefrLevel | null,
       preferences: {
-        audio: { defaultPlaybackRate: speed },
         language: { explanationsInNativeLanguage: explainNative },
       },
     };
@@ -94,7 +89,7 @@ export function SettingsForm({ profile }: { profile: Profile }) {
             onChange={(e) => setNativeLanguage(e.target.value)}
           >
             <option value="">Not set</option>
-            {NATIVE_LANGUAGES.map((lang) => (
+            {LANGUAGES.map((lang) => (
               <option key={lang.code} value={lang.code}>
                 {lang.label}
               </option>
@@ -153,26 +148,6 @@ export function SettingsForm({ profile }: { profile: Profile }) {
         </div>
       </SectionBlock>
 
-      <SectionBlock title="Audio" hint="Default playback speed for listening exercises.">
-        <div>
-          <label htmlFor="speed" className={labelClass}>
-            Default playback speed
-          </label>
-          <select
-            id="speed"
-            className={selectClass}
-            value={speed}
-            onChange={(e) => setSpeed(Number(e.target.value))}
-          >
-            {PLAYBACK_SPEEDS.map((s) => (
-              <option key={s} value={s}>
-                {s}×
-              </option>
-            ))}
-          </select>
-        </div>
-      </SectionBlock>
-
       <SectionBlock title="Language" hint="Interface language and where explanations appear.">
         <div>
           <label htmlFor="uiLanguage" className={labelClass}>
@@ -184,7 +159,7 @@ export function SettingsForm({ profile }: { profile: Profile }) {
             value={uiLanguage}
             onChange={(e) => setUiLanguage(e.target.value)}
           >
-            {UI_LANGUAGES.map((lang) => (
+            {LANGUAGES.map((lang) => (
               <option key={lang.code} value={lang.code}>
                 {lang.label}
               </option>
