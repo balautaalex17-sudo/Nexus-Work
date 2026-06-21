@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 // (passed as leftSlot below), not among the feature tabs.
 const NAV_LINKS = [
   { href: "/dashboard", label: "Dashboard" },
+  { href: "/dashboard/today", label: "Today" },
   { href: "/dashboard/diagnostics", label: "Diagnostics" },
   { href: "/practice", label: "Practice" },
   { href: "/dashboard/mistakes", label: "Mistakes" },

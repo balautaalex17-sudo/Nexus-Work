@@ -17,7 +17,11 @@ import {
   PART_NAMES,
   questionNumberForKey,
 } from "@/lib/exercises/itemDetails";
-import { normalizeMistakeLog, type SimilarPracticeStats } from "@/lib/exercises/mistakeLog";
+import {
+  normalizeMistakeLog,
+  type MistakePattern,
+  type SimilarPracticeStats,
+} from "@/lib/exercises/mistakeLog";
 import {
   writingFeedbackSchema,
   type WritingFeedback,
@@ -75,6 +79,7 @@ export interface MistakeRow {
   drillable?: boolean;
   kind?: "question" | "writing_feedback";
   similarPractice?: SimilarPracticeStats;
+  pattern?: MistakePattern;
 }
 
 export interface DrillSetItem {
@@ -373,6 +378,7 @@ function loggedMistakeRowsFromAttempt(row: HistoryDataRow): MistakeRow[] {
         lastMissedAt: entry.lastMissedAt,
         timesMissed: entry.timesMissed,
         similarPractice: entry.similarPractice,
+        pattern: entry.pattern,
       }),
     )
     .filter((item): item is MistakeRow => Boolean(item));

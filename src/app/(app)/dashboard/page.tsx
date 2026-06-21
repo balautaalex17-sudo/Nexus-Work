@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getDashboardSummary } from "@/actions/history";
+import { getStudyFocus } from "@/actions/study";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
@@ -7,35 +7,10 @@ import { BlobField } from "@/components/ui/BlobField";
 
 // The dashboard is a pure launchpad: a greeting, the single best next action,
 // and navigation tiles into Practice / Diagnostics / Mistakes. It shows no
-// metrics, tables, or activity feed — all measurement lives on Diagnostics. It
-// reads the summary only to CHOOSE the next action, never to display a number.
+// metrics, tables, or activity feed — all measurement lives on Diagnostics. The
+// next action comes from getStudyFocus() — the ONE next-action authority shared
+// with the daily triage, so they never disagree.
 // (A first-run onboarding tour will plug in here in its own phase.)
-
-function nextAction(summary: Awaited<ReturnType<typeof getDashboardSummary>>) {
-  if (summary.unresolvedMistakes > 0) {
-    return {
-      title: "Clear your active mistakes",
-      blurb:
-        "Turn the questions you got wrong into automatic wins before starting another full paper.",
-      href: "/dashboard/mistakes?mode=drill",
-      cta: "Start a focused drill",
-    };
-  }
-  if (summary.totalAttempts === 0) {
-    return {
-      title: "Build your baseline",
-      blurb: "Take one paper, or the two-minute placement test, so the app can map your level.",
-      href: "/practice",
-      cta: "Start your first paper",
-    };
-  }
-  return {
-    title: "Keep your momentum",
-    blurb: "You are in a clean state. Take a fresh paper to keep your streak and confidence up.",
-    href: "/practice",
-    cta: "Start a new paper",
-  };
-}
 
 const TILE_ICON = {
   practice: (
@@ -110,9 +85,8 @@ function ActionTile({
 }
 
 export default async function DashboardPage() {
-  const summary = await getDashboardSummary();
-  const action = nextAction(summary);
-  const isNewUser = summary.totalAttempts === 0;
+  const focus = await getStudyFocus();
+  const action = focus.top;
 
   return (
     <>
@@ -145,11 +119,9 @@ export default async function DashboardPage() {
             <Link href={action.href}>
               <Button>{action.cta}</Button>
             </Link>
-            {isNewUser ? (
-              <Link href="/placement">
-                <Button variant="outline">Take placement test</Button>
-              </Link>
-            ) : null}
+            <Link href="/dashboard/today">
+              <Button variant="outline">Plan my day</Button>
+            </Link>
           </div>
         </Card>
       </Section>

@@ -11,6 +11,7 @@ import { ProgressChart } from "@/components/diagnostics/ProgressChart";
 import { StatCards } from "@/components/diagnostics/StatCards";
 import { RecommendedFocus } from "@/components/diagnostics/RecommendedFocus";
 import { CompletedPapersTable } from "@/components/diagnostics/CompletedPapersTable";
+import { PatternSummary } from "@/components/study/PatternSummary";
 
 export default async function DiagnosticsPage() {
   const [diag, summary] = await Promise.all([getDiagnostics(), getDashboardSummary()]);
@@ -109,6 +110,10 @@ export default async function DiagnosticsPage() {
           <h2 className="font-display text-3xl text-[#2C2C24]">Where your marks come from.</h2>
         </div>
         <SkillBreakdown skills={diag.skills} />
+      </Section>
+
+      <Section maxWidth="2xl" spacing="sm">
+        <PatternSummary />
       </Section>
 
       <Section maxWidth="2xl" tone="stone" spacing="default">
