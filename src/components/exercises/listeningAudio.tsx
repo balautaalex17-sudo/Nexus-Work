@@ -317,9 +317,23 @@ export function SequencePlayer({ lineKeys, urls }: SequencePlayerProps) {
         disabled={!durations || total === 0}
         aria-label={`Replay last ${REPLAY_SECONDS} seconds`}
         title={`Replay last ${REPLAY_SECONDS}s`}
-        style={{ fontSize: 13 }}
+        style={{ gap: 1, fontSize: 11, fontWeight: 700 }}
       >
-        ↺{REPLAY_SECONDS}
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <polyline points="1 4 1 10 7 10" />
+          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+        </svg>
+        {REPLAY_SECONDS}
       </button>
       <span className="audio-player__time">{formatTime(time)}</span>
       <input
