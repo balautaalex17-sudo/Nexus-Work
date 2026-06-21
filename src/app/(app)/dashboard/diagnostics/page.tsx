@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getDiagnostics } from "@/actions/diagnostics";
+import { getDashboardSummary } from "@/actions/history";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
@@ -7,9 +8,12 @@ import { ReadinessPanel } from "@/components/diagnostics/ReadinessPanel";
 import { ScoreReport, type ScoreReportSkill } from "@/components/diagnostics/ScoreReport";
 import { SkillBreakdown } from "@/components/diagnostics/SkillBreakdown";
 import { ProgressChart } from "@/components/diagnostics/ProgressChart";
+import { StatCards } from "@/components/diagnostics/StatCards";
+import { RecommendedFocus } from "@/components/diagnostics/RecommendedFocus";
+import { CompletedPapersTable } from "@/components/diagnostics/CompletedPapersTable";
 
 export default async function DiagnosticsPage() {
-  const diag = await getDiagnostics();
+  const [diag, summary] = await Promise.all([getDiagnostics(), getDashboardSummary()]);
 
   if (!diag.hasData) {
     return (
@@ -74,6 +78,10 @@ export default async function DiagnosticsPage() {
       </Section>
 
       <Section maxWidth="2xl" spacing="sm">
+        <StatCards summary={summary} />
+      </Section>
+
+      <Section maxWidth="2xl" spacing="sm">
         <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
           <Card shapeIndex={2} className="px-6 py-6">
             <ReadinessPanel
@@ -104,13 +112,35 @@ export default async function DiagnosticsPage() {
       </Section>
 
       <Section maxWidth="2xl" tone="stone" spacing="default">
-        <div className="mb-5">
-          <p className="eyebrow mb-2">Progress over time</p>
-          <h2 className="font-display text-3xl text-[#2C2C24]">Accuracy by week.</h2>
+        <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
+          <RecommendedFocus summary={summary} />
+          <div>
+            <div className="mb-5">
+              <p className="eyebrow mb-2">Progress over time</p>
+              <h2 className="font-display text-3xl text-[#2C2C24]">Accuracy by week.</h2>
+            </div>
+            <Card shapeIndex={0} className="px-4 py-6 md:px-6">
+              <ProgressChart points={diag.progress} />
+            </Card>
+          </div>
         </div>
-        <Card shapeIndex={0} className="px-4 py-6 md:px-6">
-          <ProgressChart points={diag.progress} />
-        </Card>
+      </Section>
+
+      <Section maxWidth="2xl" spacing="default">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="eyebrow mb-2">Completed papers</p>
+            <h2 className="font-display text-3xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
+              Review what changed.
+            </h2>
+          </div>
+          <Link href="/practice">
+            <Button variant="ghost" size="sm">
+              Choose another paper
+            </Button>
+          </Link>
+        </div>
+        <CompletedPapersTable history={summary.history} />
       </Section>
     </>
   );
