@@ -334,6 +334,19 @@ export function SequencePlayer({ lineKeys, urls }: SequencePlayerProps) {
         aria-label="Seek"
       />
       <span className="audio-player__time">{formatTime(total)}</span>
+      <button
+        type="button"
+        className="audio-player__btn"
+        onClick={() => {
+          const i = (PLAYBACK_RATES as readonly number[]).indexOf(rate);
+          setRate(PLAYBACK_RATES[(i + 1) % PLAYBACK_RATES.length] ?? 1);
+        }}
+        aria-label={`Playback speed ${rate} times — tap to change`}
+        title="Playback speed"
+        style={{ width: "auto", minWidth: 46, padding: "0 10px", fontSize: 12, fontWeight: 700 }}
+      >
+        {rate}×
+      </button>
       <span className="audio-player__vol-wrap">
         <span aria-hidden="true" style={{ fontSize: 13, color: "var(--ink-mid, #78786C)" }}>
           🔊
@@ -348,30 +361,6 @@ export function SequencePlayer({ lineKeys, urls }: SequencePlayerProps) {
           onChange={(e) => setVolume(Number(e.target.value))}
           aria-label="Volume"
         />
-      </span>
-      <span
-        role="group"
-        aria-label="Playback speed"
-        style={{ display: "inline-flex", alignItems: "center", gap: 2 }}
-      >
-        {PLAYBACK_RATES.map((r) => (
-          <button
-            key={r}
-            type="button"
-            className="audio-player__btn"
-            onClick={() => setRate(r)}
-            aria-pressed={rate === r}
-            aria-label={`Playback speed ${r} times`}
-            style={{
-              fontSize: 12,
-              padding: "2px 6px",
-              fontWeight: rate === r ? 700 : 400,
-              opacity: rate === r ? 1 : 0.55,
-            }}
-          >
-            {r}×
-          </button>
-        ))}
       </span>
     </div>
   );
