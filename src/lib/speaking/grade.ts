@@ -3,6 +3,8 @@ import "server-only";
 import { z } from "zod";
 import { chatJson } from "@/lib/gemini/client";
 import type { Exam, SpeakingExercise } from "@/lib/exercises/types";
+import { assessPronunciation } from "@/lib/azure/pronunciation";
+import { computeFluency } from "@/lib/speaking/fluency";
 
 // Cambridge Speaking is assessed on four analytical scales. We grade three from
 // the transcript and Pronunciation from the candidate's recorded audio. Each
@@ -13,6 +15,23 @@ const band = z.number().int().min(0).max(5);
 const turnFeedbackShape = z.object({
   candidateText: z.string(),
   note: z.string(),
+});
+
+// Per-word pronunciation accuracy from Azure assessment (the heatmap). Defaulted
+// so old feedback rows (pre-Phase-4) still parse.
+const pronWordShape = z.object({
+  word: z.string(),
+  accuracy: z.number(), // 0-100
+  errorType: z.string().default("None"),
+});
+
+// Fluency & pacing metrics from the same assessment timestamps.
+const fluencyShape = z.object({
+  wpm: z.number(),
+  pauseRatio: z.number(),
+  fillerRate: z.number(),
+  fillerCount: z.number().default(0),
+  wordCount: z.number().default(0),
 });
 
 export const speakingFeedbackSchema = z.object({
@@ -29,6 +48,11 @@ export const speakingFeedbackSchema = z.object({
   }),
   // Per-candidate-turn annotations for the transcript view.
   turnFeedback: z.array(turnFeedbackShape).default([]),
+  // Per-word pronunciation heatmap + fluency, from Azure assessment (Phase 4).
+  // Empty/null when assessment was unavailable (degraded) — additive, so the
+  // band-based grading is unchanged.
+  pronunciationDetail: z.array(pronWordShape).default([]),
+  fluency: fluencyShape.nullable().default(null),
   // False when the audio-based pronunciation pass was unavailable; the band is
   // then excluded from the total (graded out of 15 instead of 20).
   pronunciationAvailable: z.boolean().default(true),
@@ -200,14 +224,40 @@ export async function gradeSpeaking(input: {
       };
     });
 
-  const [t, p] = await Promise.all([
+  // Phase 4: Azure per-word assessment on the longest clip. Best-effort and
+  // additive — null on the documented webm/opus rejection, in which case the
+  // heatmap/fluency simply don't render and the Gemini band above stands.
+  const azurePass = (async () => {
+    const clip = input.audioClips[input.audioClips.length - 1];
+    if (!clip) return null;
+    const mimeType = clip.format === "mp3" ? "audio/mpeg" : "audio/webm";
+    return assessPronunciation({ audio: Buffer.from(clip.base64, "base64"), mimeType });
+  })().catch(() => null);
+
+  const [t, p, azure] = await Promise.all([
     gradeTranscript(input.exam, input.exercise, input.transcript),
     pronunciationPass,
+    azurePass,
   ]);
 
-  const pronunciation = p.pronunciation;
-  const pronunciationNotes = p.notes;
-  const pronunciationAvailable = p.available;
+  let pronunciation = p.pronunciation;
+  let pronunciationNotes = p.notes;
+  let pronunciationAvailable = p.available;
+
+  const pronunciationDetail = azure
+    ? azure.words
+        .filter((w) => w.word)
+        .map((w) => ({ word: w.word, accuracy: Math.round(w.accuracy), errorType: w.errorType }))
+    : [];
+  const fluency = azure ? computeFluency(azure.words) : null;
+
+  // If the Gemini band failed but Azure succeeded, fill the band from PronScore
+  // (0-100 → 0-5) so the attempt is still graded out of 20.
+  if (!pronunciationAvailable && azure) {
+    pronunciation = Math.max(0, Math.min(5, Math.round(azure.pron / 20)));
+    pronunciationAvailable = true;
+    pronunciationNotes = ["Pronunciation scored from per-word assessment."];
+  }
 
   return {
     grammarVocabulary: t.grammarVocabulary,
@@ -222,6 +272,8 @@ export async function gradeSpeaking(input: {
       interactiveCommunication: t.notes.interactiveCommunication,
     },
     turnFeedback: t.turnFeedback,
+    pronunciationDetail,
+    fluency,
     pronunciationAvailable,
     accepted: true,
   };

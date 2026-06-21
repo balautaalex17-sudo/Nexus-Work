@@ -11,6 +11,8 @@ import {
   speakingMaxBand,
   speakingTotalBand,
 } from "@/lib/speaking/grade";
+import { PronunciationHeatmap } from "@/components/speaking/PronunciationHeatmap";
+import { FluencyPanel } from "@/components/speaking/FluencyPanel";
 
 interface SpeakingAttemptPageProps {
   params: Promise<{ id: string }>;
@@ -128,6 +130,15 @@ export default async function SpeakingAttemptPage({ params }: SpeakingAttemptPag
           );
         })}
       </div>
+
+      {feedback.pronunciationDetail.length > 0 || feedback.fluency ? (
+        <div className="mb-5 grid grid-cols-1 gap-3 lg:grid-cols-2">
+          {feedback.pronunciationDetail.length > 0 ? (
+            <PronunciationHeatmap words={feedback.pronunciationDetail} />
+          ) : null}
+          {feedback.fluency ? <FluencyPanel fluency={feedback.fluency} /> : null}
+        </div>
+      ) : null}
 
       <Card shapeIndex={3} className="px-6 py-6">
         <p className="eyebrow mb-3">Transcript</p>

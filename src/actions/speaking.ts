@@ -381,3 +381,31 @@ export async function gradeSpeakingAction(
     return { error: safeActionError(error, "Speaking grading failed. Try again.") };
   }
 }
+
+// Phase 4: synthesize a single word/short phrase so the pronunciation heatmap
+// can "tap a word to hear the model". Reuses the examiner voice + content-hash
+// TTS cache, so repeated taps of the same word are free.
+const speakWordSchema = z.object({ word: z.string().trim().min(1).max(60) });
+
+export async function speakWordAction(
+  input: unknown,
+): Promise<{ url: string } | { error: string }> {
+  const parsed = speakWordSchema.safeParse(input);
+  if (!parsed.success) return { error: "Invalid word." };
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return { error: "Unauthorized" };
+
+    const url = await getOrCreateExaminerAudioUrl({
+      text: parsed.data.word,
+      voiceId: examinerVoiceId(),
+      modelId: "azure-neural",
+    });
+    return { url };
+  } catch (error) {
+    return { error: safeActionError(error, "Could not synthesize audio. Try again.") };
+  }
+}
