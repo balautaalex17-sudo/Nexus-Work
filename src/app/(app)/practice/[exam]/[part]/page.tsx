@@ -56,5 +56,9 @@ export default async function PracticePartPage({ params, searchParams }: Practic
     );
   }
 
-  return <PracticeSession exercise={generated.exercise} />;
+  // `r` is the "Another like this" cache-buster. Key on it so a regenerated
+  // exercise remounts PracticeSession cleanly rather than reusing stale answer
+  // state from the previous questions.
+  const variant = firstParam(search.r) ?? "base";
+  return <PracticeSession key={variant} exercise={generated.exercise} />;
 }

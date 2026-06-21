@@ -24,11 +24,20 @@ export function PracticeSession({ exercise }: PracticeSessionProps) {
   // "Another like this" regenerates a fresh exercise of the same exam + part.
   // The route already excludes the user's recent titles/topics, so it varies
   // the content rather than repeating it. Writing keeps its genre.
+  //
+  // We're already ON this exact URL, so a plain <Link> to it is a no-op (the
+  // App Router won't re-run the server component). Push with a changing `r`
+  // cache-buster instead — a new URL forces a real navigation, re-runs
+  // generateExerciseAction, and shows the route's loading state.
   const partId = partIdByType[exercise.type];
-  const anotherHref =
+  const anotherBase =
     "genre" in exercise && exercise.genre
       ? `/practice/${exercise.exam}/${partId}?genre=${encodeURIComponent(exercise.genre)}`
       : `/practice/${exercise.exam}/${partId}`;
+  const goAnother = () => {
+    const sep = anotherBase.includes("?") ? "&" : "?";
+    router.push(`${anotherBase}${sep}r=${Date.now().toString(36)}`);
+  };
 
   const handleSubmit = (answers: Record<string, string>) => {
     setError(null);
@@ -55,11 +64,9 @@ export function PracticeSession({ exercise }: PracticeSessionProps) {
   return (
     <div className="px-4 sm:px-6 lg:px-8">
       <div className="mx-auto mb-4 flex w-full max-w-[960px] flex-wrap items-center justify-center gap-3">
-        <Link href={anotherHref}>
-          <Button type="button" variant="outline" size="sm">
-            Another like this
-          </Button>
-        </Link>
+        <Button type="button" variant="outline" size="sm" onClick={goAnother}>
+          Another like this
+        </Button>
         <Link href="/practice">
           <Button type="button" variant="ghost" size="sm">
             Practice something else
