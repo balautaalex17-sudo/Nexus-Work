@@ -53,6 +53,7 @@ export default async function HistoryReviewPage({ params }: HistoryPageProps) {
         exercise={attempt.exercise}
         initialAnswers={attempt.userAnswers}
         initialResults={attempt.perItem}
+        explanations={attempt.explanations}
       />
     </div>
   );

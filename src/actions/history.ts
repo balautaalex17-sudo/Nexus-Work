@@ -494,6 +494,7 @@ export async function getAttemptById(id: string): Promise<{
   userAnswers: Record<string, string>;
   perItem: Record<string, boolean>;
   aiAccepted: Record<string, boolean>;
+  explanations: Record<string, string>;
 } | null> {
   const supabase = await createClient();
   const {
@@ -515,6 +516,7 @@ export async function getAttemptById(id: string): Promise<{
   const aiAccepted = (data.ai_accepted ?? {}) as Record<string, boolean>;
   const storedPerItem = data.per_item as Record<string, boolean> | null;
   const perItem = storedPerItem ?? scoreExercise(exercise, userAnswers, aiAccepted).perItem;
+  const explanations = (data.explanations ?? {}) as Record<string, string>;
 
   return {
     row: data as HistoryRow,
@@ -522,6 +524,7 @@ export async function getAttemptById(id: string): Promise<{
     userAnswers,
     perItem,
     aiAccepted,
+    explanations,
   };
 }
 

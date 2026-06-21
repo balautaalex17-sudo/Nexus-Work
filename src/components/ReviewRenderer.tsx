@@ -1,5 +1,6 @@
 import { ExerciseRenderer } from "@/components/ExerciseRenderer";
 import { ScoreSummary } from "@/components/ScoreSummary";
+import { AnswerExplanations } from "@/components/AnswerExplanations";
 import type { Exercise } from "@/lib/exercises/types";
 
 interface ReviewRendererProps {
@@ -7,6 +8,7 @@ interface ReviewRendererProps {
   exercise: Exercise;
   initialAnswers: Record<string, string>;
   initialResults: Record<string, boolean>;
+  explanations?: Record<string, string>;
 }
 
 export function ReviewRenderer({
@@ -14,6 +16,7 @@ export function ReviewRenderer({
   exercise,
   initialAnswers,
   initialResults,
+  explanations,
 }: ReviewRendererProps) {
   const totalCorrect = Object.values(initialResults).filter(Boolean).length;
   const total = Object.keys(initialResults).length;
@@ -28,6 +31,14 @@ export function ReviewRenderer({
         results={initialResults}
         attemptId={attemptId}
       />
+      {explanations ? (
+        <AnswerExplanations
+          exercise={exercise}
+          explanations={explanations}
+          results={initialResults}
+          userAnswers={initialAnswers}
+        />
+      ) : null}
     </div>
   );
 }

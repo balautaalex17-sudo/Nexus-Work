@@ -23,6 +23,7 @@ import {
   collectVerifyItems,
   verifyAlternativeAnswers,
 } from "@/lib/exercises/aiCheck";
+import { generateExplanations } from "@/lib/exercises/aiExplain";
 import {
   WRITING_GENRES,
   isWritingPart,
@@ -209,6 +210,13 @@ export async function submitAttemptAction(input: {
       perItem,
     });
 
+    // Per-item explanations, generated once at submit (best-effort; an empty
+    // map on failure never blocks the attempt).
+    const explanations = await generateExplanations(
+      exercise,
+      input.userAnswers as Record<string, string>,
+    );
+
     const { data, error } = await supabase
       .from("history")
       .insert({
@@ -222,6 +230,7 @@ export async function submitAttemptAction(input: {
         per_item: perItem,
         ai_accepted: aiAccepted,
         mistake_log: mistakeLog,
+        explanations,
         score,
         max_score: maxScore,
       })
@@ -308,6 +317,15 @@ export async function retryItemAction(input: {
       perItem,
     });
 
+    // Refresh only the retried item's explanation; keep the rest.
+    const storedExplanations = (row.explanations as Record<string, string> | null) ?? {};
+    const freshExplanation = await generateExplanations(
+      exercise,
+      userAnswers,
+      new Set([input.itemKey]),
+    );
+    const explanations = { ...storedExplanations, ...freshExplanation };
+
     const { error: updateError } = await supabase
       .from("history")
       .update({
@@ -315,6 +333,7 @@ export async function retryItemAction(input: {
         ai_accepted: updatedAccepted,
         per_item: perItem,
         mistake_log: mistakeLog,
+        explanations,
         score,
         max_score: maxScore,
       })
