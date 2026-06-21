@@ -22,7 +22,7 @@ export default async function StudyPlanPage() {
               <Button>Set exam date</Button>
             </Link>
             <Link href="/dashboard/today">
-              <Button variant="outline">What to do today</Button>
+              <Button variant="outline">Today&apos;s focus</Button>
             </Link>
           </div>
         </Card>
@@ -67,7 +67,7 @@ export default async function StudyPlanPage() {
           </p>
         </div>
         <Link href="/dashboard/today">
-          <Button variant="outline" size="sm">Do this today</Button>
+          <Button variant="outline" size="sm">Today&apos;s focus</Button>
         </Link>
       </div>
 

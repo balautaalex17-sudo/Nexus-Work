@@ -120,7 +120,7 @@ export default async function DashboardPage() {
               <Button>{action.cta}</Button>
             </Link>
             <Link href="/dashboard/today">
-              <Button variant="outline">Plan my day</Button>
+              <Button variant="outline">Today&apos;s focus</Button>
             </Link>
           </div>
         </Card>

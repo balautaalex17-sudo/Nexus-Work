@@ -30,12 +30,12 @@ export default async function TodayPage() {
             { shape: 0, color: "#183F73", size: 320, top: "-110px", right: "6%", opacity: 0.1 },
           ]}
         />
-        <p className="eyebrow mb-3">Today</p>
+        <p className="eyebrow mb-3">Focus</p>
         <h1 className="font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
-          Do this today.
+          Your focus today.
         </h1>
         <p className="lede mt-2 max-w-xl">
-          Your plan for today, in priority order — work top to bottom.
+          What to do today, in priority order — work top to bottom.
         </p>
 
         {triage.hasData ? (
