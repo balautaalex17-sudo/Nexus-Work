@@ -1,0 +1,56 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import { profileUpdateSchema, type ProfileUpdateInput } from "@/lib/profile/types";
+import { safeActionError } from "@/lib/errors";
+
+/**
+ * Save the current user's profile + preferences. Validates with Zod, then
+ * upserts the profiles row (the signup trigger normally provides it; upsert is
+ * a defensive fallback). RLS scopes the write to the authenticated user.
+ */
+export async function updateProfileAction(
+  input: ProfileUpdateInput,
+): Promise<{ ok: true } | { error: string }> {
+  const parsed = profileUpdateSchema.safeParse(input);
+  if (!parsed.success) {
+    return { error: "Some settings were invalid. Check the form and try again." };
+  }
+
+  try {
+    const supabase = await createClient();
+    // Local JWT verify (no network round-trip); middleware already validated the
+    // session and RLS scopes the write by user.
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const userId = claimsData?.claims.sub;
+    const email = claimsData?.claims.email;
+    if (!userId) return { error: "Unauthorized" };
+
+    const v = parsed.data;
+    const row: Record<string, unknown> = {
+      id: userId,
+      updated_at: new Date().toISOString(),
+    };
+    // email is NOT NULL with no default — include it so the upsert insert path
+    // (edge case where no row exists yet) does not fail.
+    if (email) row.email = email;
+    if (v.displayName !== undefined) row.display_name = v.displayName || null;
+    if (v.nativeLanguage !== undefined) row.native_language = v.nativeLanguage || null;
+    if (v.uiLanguage !== undefined) row.ui_language = v.uiLanguage;
+    if (v.targetExam !== undefined) row.target_exam = v.targetExam;
+    if (v.examDate !== undefined) row.exam_date = v.examDate;
+    if (v.cefrLevel !== undefined) row.cefr_level = v.cefrLevel;
+    if (v.preferences !== undefined) row.preferences = v.preferences;
+
+    const { error } = await supabase.from("profiles").upsert(row, { onConflict: "id" });
+    if (error) {
+      return { error: safeActionError(error, "Could not save your settings. Try again.") };
+    }
+
+    revalidatePath("/settings");
+    return { ok: true };
+  } catch (error) {
+    return { error: safeActionError(error, "Could not save your settings. Try again.") };
+  }
+}

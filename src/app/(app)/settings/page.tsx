@@ -1,0 +1,56 @@
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { SettingsForm } from "@/components/SettingsForm";
+import { AccountSecurity } from "@/components/AccountSecurity";
+import { AccountDataControls } from "@/components/AccountDataControls";
+import { Section } from "@/components/ui/Section";
+import { type Profile, type ProfilePreferences } from "@/lib/profile/types";
+
+export default async function SettingsPage() {
+  const supabase = await createClient();
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const userId = claimsData?.claims.sub;
+  if (!userId) redirect("/login");
+  const sessionEmail = (claimsData?.claims.email as string) ?? "";
+
+  const { data: row } = await supabase
+    .from("profiles")
+    .select(
+      "id, email, display_name, native_language, ui_language, target_exam, exam_date, cefr_level, preferences",
+    )
+    .eq("id", userId)
+    .maybeSingle();
+
+  const storedPrefs = (row?.preferences ?? {}) as ProfilePreferences;
+  const profile: Profile = {
+    id: userId,
+    email: (row?.email as string) ?? sessionEmail,
+    displayName: (row?.display_name as string | null) ?? null,
+    nativeLanguage: (row?.native_language as string | null) ?? null,
+    uiLanguage: (row?.ui_language as string) ?? "en",
+    targetExam: (row?.target_exam as string | null) ?? null,
+    examDate: (row?.exam_date as string | null) ?? null,
+    cefrLevel: (row?.cefr_level as string | null) ?? null,
+    preferences: {
+      audio: { defaultPlaybackRate: storedPrefs.audio?.defaultPlaybackRate ?? 1 },
+      language: {
+        explanationsInNativeLanguage: storedPrefs.language?.explanationsInNativeLanguage ?? false,
+      },
+    },
+  };
+
+  return (
+    <Section maxWidth="lg" spacing="sm">
+      <header className="mb-6">
+        <p className="eyebrow mb-2 text-[#5D7052]">Account</p>
+        <h1 className="font-display text-4xl text-[#2C2C24]">Settings</h1>
+        <p className="mt-2 text-[#78786C]">Manage your profile, preferences, and account.</p>
+      </header>
+      <div className="flex flex-col gap-6">
+        <SettingsForm profile={profile} />
+        <AccountSecurity />
+        <AccountDataControls email={profile.email} />
+      </div>
+    </Section>
+  );
+}

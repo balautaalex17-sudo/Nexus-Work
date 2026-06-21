@@ -8,6 +8,7 @@ const NAV_LINKS = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/practice", label: "Practice" },
   { href: "/dashboard/mistakes", label: "Mistakes" },
+  { href: "/settings", label: "Settings" },
 ];
 
 // Shared shell for the whole signed-in app (dashboard + practice). Keeping a
