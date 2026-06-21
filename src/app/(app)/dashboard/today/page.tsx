@@ -6,6 +6,16 @@ import { Section } from "@/components/ui/Section";
 import { BlobField } from "@/components/ui/BlobField";
 import { DailyTriage } from "@/components/study/DailyTriage";
 
+function StatChip({ label, value, sub }: { label: string; value: string; sub?: string }) {
+  return (
+    <div className="rounded-xl border border-[#DED8CF] bg-white/70 px-4 py-2.5">
+      <p className="text-[10px] font-bold uppercase tracking-widest text-[#78786C]">{label}</p>
+      <p className="font-display text-xl font-bold leading-tight text-[#183F73]">{value}</p>
+      {sub ? <p className="text-[11px] text-[#78786C]">{sub}</p> : null}
+    </div>
+  );
+}
+
 // The single "what to do today" surface. Composes the review queue, the
 // weakest-area drill, and a paper, with the readiness header. This is where the
 // Dashboard's "Do this next" card sends you.
@@ -21,30 +31,25 @@ export default async function TodayPage() {
           ]}
         />
         <p className="eyebrow mb-3">Today</p>
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="mb-2 font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
-              Do this today.
-            </h1>
-            <p className="lede max-w-xl">
-              {triage.hasData
-                ? `Readiness ${triage.readiness}% (${triage.readinessBand})${
-                    triage.daysUntilExam != null ? ` · ${triage.daysUntilExam} days to exam` : ""
-                  }.`
-                : "Take a paper or the placement test to start tracking your progress."}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            {triage.cefrLevel ? (
-              <span className="inline-flex items-center rounded-full bg-[#E6DCCD] px-4 py-2 text-sm font-bold text-[#4A4A40]">
-                Level: {triage.cefrLevel}
-              </span>
+        <h1 className="font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
+          Do this today.
+        </h1>
+        <p className="lede mt-2 max-w-xl">
+          Your plan for today, in priority order — work top to bottom.
+        </p>
+
+        {triage.hasData ? (
+          <div className="mt-6 flex flex-wrap items-stretch gap-3">
+            <StatChip label="Readiness" value={`${triage.readiness}%`} sub={triage.readinessBand} />
+            {triage.cefrLevel ? <StatChip label="Level" value={triage.cefrLevel} /> : null}
+            {triage.daysUntilExam != null ? (
+              <StatChip label="To exam" value={`${triage.daysUntilExam} days`} />
             ) : null}
-            <Link href="/dashboard/plan">
+            <Link href="/dashboard/plan" className="ml-auto self-center">
               <Button variant="outline" size="sm">View full plan</Button>
             </Link>
           </div>
-        </div>
+        ) : null}
       </Section>
 
       <Section maxWidth="2xl" spacing="default">
