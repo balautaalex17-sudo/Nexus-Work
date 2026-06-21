@@ -1,37 +1,44 @@
 import { fetchBritishVoicePools } from "@/lib/azure/voiceCatalog";
 
 // Azure en-GB neural voice ShortNames. The catalog (fetchBritishVoicePools) pulls
-// the live roster and PREFERS the most natural-sounding tier (DragonHD → then
-// Multilingual), so newly generated audio sounds human, not robotic. These are
-// the fallback pools used when the API is unavailable — also the natural tier so
-// offline audio still sounds good. Each env var accepts comma-separated ShortNames.
-// Verify names against GET .../cognitiveservices/voices/list for your region.
+// the live roster and PREFERS the most natural-sounding FAST tier (Multilingual →
+// then standard neural), so newly generated audio sounds human without the latency
+// penalty. These are the fallback pools used when the API is unavailable. Each env
+// var accepts comma-separated ShortNames. Verify names against
+// GET .../cognitiveservices/voices/list for your region.
+//
+// NB: the DragonHD ("NeuralHD") tier is deliberately NOT used. It sounds the best
+// but synthesizes ~6x slower on the F0 free tier (60s+ per block — past the synth
+// timeout) and is not in the free quota, so it fails in production (audio degrades
+// to transcript-only). Multilingual is the most natural tier that stays fast. The
+// TTS layer also remaps any stray DragonHD voiceId to a fast equivalent as a guard.
 
-// Natural-tier fallback pools (DragonHD = newest/most human, then Multilingual).
-// Used for voice variation across Parts 1/2/3. Fewer voices than the old full
-// roster, but every one sounds markedly less "AI" — naturalness over raw variety.
+// Fast natural-tier fallback pools (Multilingual first, then standard neural for
+// variety). Used for voice variation across Parts 1/2/3.
 const DEFAULT_MALE_VOICES = [
-  "en-GB-Ryan:DragonHDLatestNeural",
-  "en-GB-Ollie:DragonHDLatestNeural",
   "en-GB-OllieMultilingualNeural",
+  "en-GB-RyanNeural",
+  "en-GB-AlfieNeural",
+  "en-GB-ThomasNeural",
 ];
 const DEFAULT_FEMALE_VOICES = [
-  "en-GB-Sonia:DragonHDLatestNeural",
-  "en-GB-Ada:DragonHDLatestNeural",
   "en-GB-AdaMultilingualNeural",
+  "en-GB-SoniaNeural",
+  "en-GB-LibbyNeural",
+  "en-GB-HollieNeural",
 ];
-const DEFAULT_NARRATOR_VOICE = "en-GB-Sonia:DragonHDLatestNeural";
+const DEFAULT_NARRATOR_VOICE = "en-GB-SoniaNeural";
 
 // Curated "best fitted" shortlist — used for the Part 4 interview, where two
 // polished conversational voices read better than fully-random roster picks.
-// Both DragonHD: the most natural pair Azure offers in en-GB.
+// Multilingual + a clear standard neural per gender: natural and fast.
 const DEFAULT_BEST_MALE_VOICES = [
-  "en-GB-Ryan:DragonHDLatestNeural",
-  "en-GB-Ollie:DragonHDLatestNeural",
+  "en-GB-OllieMultilingualNeural",
+  "en-GB-RyanNeural",
 ];
 const DEFAULT_BEST_FEMALE_VOICES = [
-  "en-GB-Sonia:DragonHDLatestNeural",
-  "en-GB-Ada:DragonHDLatestNeural",
+  "en-GB-AdaMultilingualNeural",
+  "en-GB-SoniaNeural",
 ];
 
 /** "full" = random across the whole roster; "best" = the curated best pair. */

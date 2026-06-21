@@ -26,13 +26,15 @@ let cache: { pools: BritishVoicePools; at: number } | null = null;
 
 /**
  * Naturalness rank for an Azure voice ShortName (lower = more human-sounding):
- * 0 = DragonHD (newest "Dragon" generation), 1 = Multilingual neural, 2 = standard
- * neural. Used to prefer the least-robotic voices when building the pools.
+ * 0 = Multilingual neural, 1 = standard neural. DragonHD voices are EXCLUDED from
+ * the pools entirely (see the loop) because, although they sound the best, they
+ * synthesize ~6x slower on the F0 free tier (past the synth timeout) and aren't in
+ * the free quota — they fail in production. Multilingual is the most natural tier
+ * that still synthesizes at normal speed.
  */
 function naturalRank(shortName: string): number {
-  if (/dragonhd/i.test(shortName)) return 0;
-  if (/multilingual/i.test(shortName)) return 1;
-  return 2;
+  if (/multilingual/i.test(shortName)) return 0;
+  return 1;
 }
 
 /**
@@ -67,22 +69,23 @@ export async function fetchBritishVoicePools(): Promise<BritishVoicePools | null
       if (!v.ShortName || v.Locale !== lang) continue;
       // Skip child voices — exam audio uses adult speakers.
       if (/maisie/i.test(v.ShortName)) continue;
+      // Exclude the DragonHD/NeuralHD tier: too slow on F0 (past the synth timeout)
+      // and not covered by the free quota, so it fails in production.
+      if (/dragonhd/i.test(v.ShortName)) continue;
       const rank = naturalRank(v.ShortName);
       const gender = (v.Gender ?? "").toLowerCase();
       if (gender === "male") male.push({ name: v.ShortName, rank });
       else if (gender === "female") female.push({ name: v.ShortName, rank });
     }
 
-    // Prefer the most natural-sounding tier: if any DragonHD/Multilingual voices
-    // exist for a gender, use ONLY those (sounds least "AI"); otherwise fall back
-    // to that gender's standard neural voices so the roster is never empty.
-    const naturalOnly = (arr: { name: string; rank: number }[]): string[] => {
-      const sorted = [...arr].sort((a, b) => a.rank - b.rank);
-      const natural = sorted.filter((v) => v.rank <= 1);
-      return (natural.length ? natural : sorted).map((v) => v.name);
-    };
-    const maleNames = naturalOnly(male);
-    const femaleNames = naturalOnly(female);
+    // Return the full fast roster (DragonHD already excluded above) with the most
+    // natural tier first: Multilingual (rank 0) before standard neural (rank 1).
+    // Keeping the standard voices in the pool preserves listening's voice variety
+    // (Multilingual alone is only ~1 voice per gender).
+    const byNaturalness = (arr: { name: string; rank: number }[]): string[] =>
+      [...arr].sort((a, b) => a.rank - b.rank).map((v) => v.name);
+    const maleNames = byNaturalness(male);
+    const femaleNames = byNaturalness(female);
 
     if (maleNames.length === 0 && femaleNames.length === 0) return null;
 

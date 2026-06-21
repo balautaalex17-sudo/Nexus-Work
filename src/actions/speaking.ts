@@ -25,17 +25,20 @@ const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
 
 function examinerVoiceId(): string {
   const configured = (process.env.AZURE_VOICE_NARRATOR ?? "").split(",")[0]?.trim();
-  // DragonHD: Azure's most natural en-GB voice — examiner sounds human, not robotic.
-  return configured || "en-GB-Sonia:DragonHDLatestNeural";
+  // Multilingual neural (female): natural-sounding AND fast on F0. DragonHD is the
+  // most natural tier but ~6x slower (past the synth timeout) and not in the free
+  // quota, so the examiner audio would fail and degrade to text.
+  return configured || "en-GB-AdaMultilingualNeural";
 }
 
 // A distinct en-GB voice for the simulated Part 3 peer so the candidate can tell
 // it apart from the examiner. Defaults in code (no required new env var).
 function peerVoiceId(): string {
   const configured = (process.env.SPEAKING_PEER_VOICE ?? "").split(",")[0]?.trim();
-  // DragonHD male — natural like the examiner, but a distinct voice/gender from
-  // the (female DragonHD) examiner so the candidate can tell the peer apart.
-  return configured || "en-GB-Ryan:DragonHDLatestNeural";
+  // Multilingual neural male — natural like the examiner, but a distinct voice and
+  // gender from the (female) examiner so the candidate can tell the peer apart. Fast
+  // tier for the same F0 reason as the examiner voice.
+  return configured || "en-GB-OllieMultilingualNeural";
 }
 
 // Conversation roles: examiner, the human candidate, and (Part 3 only) a

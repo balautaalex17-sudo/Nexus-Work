@@ -21,6 +21,32 @@ const DEFAULT_OUTPUT_FORMAT = "audio-48khz-96kbitrate-mono-mp3";
 // blocks, so 429 (throttle) is expected — retry with backoff, honor Retry-After.
 // Also retries transient 5xx.
 const MAX_RETRIES = 3;
+// Per-attempt synthesis timeout. Multilingual/standard neural voices synthesize a
+// full block in ~7-15s on F0; 45s leaves headroom for F0 latency spikes without
+// the route's maxDuration (120-200s) ever 504-ing first.
+const SYNTH_TIMEOUT_MS = 45000;
+
+// DragonHD ("NeuralHD") voices sound the most natural BUT synthesize ~6x slower on
+// the F0 free tier (60s+ for a normal block — past SYNTH_TIMEOUT_MS) and are not
+// covered by the free neural quota, so they fail in production with the audio
+// silently degrading to transcript-only. Remap any DragonHD voice to its fast
+// neural equivalent, preserving speaker identity where a plain-neural version
+// exists (Sonia/Ryan) and using the natural Multilingual tier otherwise (Ada/Ollie).
+// This also rescues OLDER exercises that baked a DragonHD voiceId into their stored
+// JSONB at generation time — they can't be re-baked, but synthesis remaps them here.
+const DRAGON_HD_FALLBACK: Record<string, string> = {
+  "en-GB-Sonia:DragonHDLatestNeural": "en-GB-SoniaNeural",
+  "en-GB-Ryan:DragonHDLatestNeural": "en-GB-RyanNeural",
+  "en-GB-Ada:DragonHDLatestNeural": "en-GB-AdaMultilingualNeural",
+  "en-GB-Ollie:DragonHDLatestNeural": "en-GB-OllieMultilingualNeural",
+};
+
+function resolveFastVoice(voiceId: string): string {
+  if (DRAGON_HD_FALLBACK[voiceId]) return DRAGON_HD_FALLBACK[voiceId];
+  // Any other DragonHD/NeuralHD voice → a safe, fast en-GB default.
+  if (/dragonhd/i.test(voiceId)) return "en-GB-SoniaNeural";
+  return voiceId;
+}
 
 export class AzureSpeechError extends Error {
   constructor(
@@ -77,7 +103,7 @@ export async function synthesizeSpeech({
   const outputFormat = process.env.AZURE_SPEECH_TTS_FORMAT ?? DEFAULT_OUTPUT_FORMAT;
   const lang = process.env.AZURE_VOICE_LANG ?? "en-GB";
   const url = `https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`;
-  const ssml = buildSsml(text, voiceId, lang);
+  const ssml = buildSsml(text, resolveFastVoice(voiceId), lang);
 
   let lastError: AzureSpeechError = new AzureSpeechError("Azure synthesis failed.");
 
@@ -92,8 +118,8 @@ export async function synthesizeSpeech({
         "User-Agent": "nexus-work",
       },
       body: ssml,
-      // Fresh 30s timeout per attempt unless the caller supplied a signal.
-      signal: signal ?? AbortSignal.timeout(30000),
+      // Fresh timeout per attempt unless the caller supplied a signal.
+      signal: signal ?? AbortSignal.timeout(SYNTH_TIMEOUT_MS),
     });
 
     if (response.ok) {
