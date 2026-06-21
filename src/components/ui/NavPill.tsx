@@ -15,6 +15,7 @@ interface NavPillProps {
   links?: NavLink[];
   brandHref?: string;
   brandLabel?: string;
+  leftSlot?: ReactNode;
   rightSlot?: ReactNode;
   candidateEmail?: string;
 }
@@ -23,6 +24,7 @@ export function NavPill({
   links = [],
   brandHref = "/",
   brandLabel = "Nexus Work",
+  leftSlot,
   rightSlot,
   candidateEmail,
 }: NavPillProps) {
@@ -53,13 +55,16 @@ export function NavPill({
           "bg-white/70 backdrop-blur-md shadow-soft",
         )}
       >
-        <Link
-          href={brandHref}
-          className="flex items-center gap-3 justify-self-start font-display text-lg font-bold text-[#2C2C24] hover:text-[#5D7052] transition-colors border-b-0"
-        >
-          <LogoMark size={36} />
-          <span className="hidden sm:inline">{brandLabel}</span>
-        </Link>
+        <div className="flex items-center gap-2 justify-self-start">
+          <Link
+            href={brandHref}
+            className="flex items-center gap-3 font-display text-lg font-bold text-[#2C2C24] hover:text-[#5D7052] transition-colors border-b-0"
+          >
+            <LogoMark size={36} />
+            <span className="hidden sm:inline">{brandLabel}</span>
+          </Link>
+          {leftSlot}
+        </div>
 
         <div className="hidden items-center gap-1 md:flex md:justify-self-center">
           {links.map((l) => {

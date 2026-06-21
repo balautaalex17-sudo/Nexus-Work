@@ -3,15 +3,16 @@ import { NavPill, type NavLink } from "@/components/ui/NavPill";
 
 interface PaperShellProps {
   links: NavLink[];
+  leftSlot?: ReactNode;
   rightSlot?: ReactNode;
   candidateEmail?: string;
   children: ReactNode;
 }
 
-export function PaperShell({ links, rightSlot, candidateEmail, children }: PaperShellProps) {
+export function PaperShell({ links, leftSlot, rightSlot, candidateEmail, children }: PaperShellProps) {
   return (
     <div className="min-h-screen flex flex-col">
-      <NavPill links={links} rightSlot={rightSlot} candidateEmail={candidateEmail} />
+      <NavPill links={links} leftSlot={leftSlot} rightSlot={rightSlot} candidateEmail={candidateEmail} />
       <main className="flex-1 w-full pt-8">{children}</main>
       <footer className="mt-10 px-4 sm:px-6 lg:px-8">
         <div className="mx-auto w-full max-w-7xl border-t border-dashed border-[#DED8CF] py-6 flex flex-wrap items-center justify-between gap-4 text-xs text-[#78786C]">

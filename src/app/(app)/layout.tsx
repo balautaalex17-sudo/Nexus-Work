@@ -2,14 +2,16 @@ import { redirect } from "next/navigation";
 import { logoutAction } from "@/app/(auth)/actions";
 import { PaperShell } from "@/components/PaperShell";
 import { Button } from "@/components/ui/Button";
+import { SettingsNavButton } from "@/components/ui/SettingsNavButton";
 import { createClient } from "@/lib/supabase/server";
 
+// Settings is account-level, so it sits as a gear button beside the brand
+// (passed as leftSlot below), not among the feature tabs.
 const NAV_LINKS = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/dashboard/diagnostics", label: "Diagnostics" },
   { href: "/practice", label: "Practice" },
   { href: "/dashboard/mistakes", label: "Mistakes" },
-  { href: "/settings", label: "Settings" },
 ];
 
 // Shared shell for the whole signed-in app (dashboard + practice). Keeping a
@@ -31,6 +33,7 @@ export default async function AppLayout({
     <PaperShell
       links={NAV_LINKS}
       candidateEmail={data.claims.email ?? ""}
+      leftSlot={<SettingsNavButton />}
       rightSlot={
         <form action={logoutAction}>
           <Button type="submit" variant="ghost" size="sm">
