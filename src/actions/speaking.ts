@@ -17,6 +17,7 @@ import {
   speakingTotalBand,
   type AudioClip,
 } from "@/lib/speaking/grade";
+import { speakingRubricSpec } from "@/lib/exercises/speakingRubric";
 import { consumeAiQuota, quotaErrorMessage } from "@/lib/security/rateLimit";
 import { safeActionError } from "@/lib/errors";
 
@@ -350,8 +351,9 @@ export async function gradeSpeakingAction(
       transcript,
       audioClips,
     });
-    const total = speakingTotalBand(feedback);
-    const max = speakingMaxBand(feedback);
+    const spec = speakingRubricSpec(exercise.exam);
+    const total = speakingTotalBand(feedback, spec);
+    const max = speakingMaxBand(feedback, spec);
 
     const { data: row, error } = await supabase
       .from("history")

@@ -3,13 +3,21 @@ import "server-only";
 import { z } from "zod";
 import { chatJson } from "@/lib/gemini/client";
 import type { Exam, SpeakingExercise } from "@/lib/exercises/types";
+import {
+  speakingRubricSpec,
+  speakingTranscriptCriteria,
+  speakingAudioCriterion,
+  clampSpeakingBand,
+  type SpeakingRubricSpec,
+} from "@/lib/exercises/speakingRubric";
 import { assessPronunciation } from "@/lib/azure/pronunciation";
 import { computeFluency } from "@/lib/speaking/fluency";
 
-// Cambridge Speaking is assessed on four analytical scales. We grade three from
-// the transcript and Pronunciation from the candidate's recorded audio. Each
-// band is 0-5 (Cambridge uses 0-5 analytical bands).
-const band = z.number().int().min(0).max(5);
+// Speaking is assessed on four analytical scales (rubric per exam): three graded
+// from the transcript and Pronunciation from the candidate's recorded audio.
+// Bands are stored in a generic `bands` map keyed by the rubric criterion id, so
+// Cambridge (0-5) and IELTS (0-9) share one representation. Old rows that stored
+// the four Cambridge bands as top-level fields are lifted into `bands` on read.
 
 // One short annotation per candidate turn (grammar/vocabulary or fluency point).
 const turnFeedbackShape = z.object({
@@ -34,30 +42,48 @@ const fluencyShape = z.object({
   wordCount: z.number().default(0),
 });
 
-export const speakingFeedbackSchema = z.object({
-  grammarVocabulary: band,
-  discourseManagement: band,
-  pronunciation: band,
-  interactiveCommunication: band,
-  overall: z.string(),
-  notes: z.object({
-    grammarVocabulary: z.array(z.string()).default([]),
-    discourseManagement: z.array(z.string()).default([]),
-    pronunciation: z.array(z.string()).default([]),
-    interactiveCommunication: z.array(z.string()).default([]),
+// Back-compat: pre-rubric rows stored the four Cambridge bands as top-level
+// number fields (grammarVocabulary / discourseManagement / pronunciation /
+// interactiveCommunication). Lift them into the generic `bands` map keyed by the
+// same ids so a stored Cambridge attempt parses and renders identically.
+const LEGACY_BAND_KEYS = [
+  "grammarVocabulary",
+  "discourseManagement",
+  "pronunciation",
+  "interactiveCommunication",
+] as const;
+
+function liftLegacySpeakingFeedback(value: unknown): unknown {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+  const v = value as Record<string, unknown>;
+  if (v.bands && typeof v.bands === "object") return value; // already the new shape
+  const bands: Record<string, number> = {};
+  for (const key of LEGACY_BAND_KEYS) {
+    if (typeof v[key] === "number") bands[key] = v[key] as number;
+  }
+  if (Object.keys(bands).length === 0) return value;
+  return { ...v, bands };
+}
+
+export const speakingFeedbackSchema = z.preprocess(
+  liftLegacySpeakingFeedback,
+  z.object({
+    // criterion id -> band (Cambridge ids 0-5; IELTS ids 0-9).
+    bands: z.record(z.string(), z.number()).default({}),
+    // criterion id -> short notes.
+    notes: z.record(z.string(), z.array(z.string())).default({}),
+    overall: z.string().default(""),
+    // Per-candidate-turn annotations for the transcript view.
+    turnFeedback: z.array(turnFeedbackShape).default([]),
+    // Per-word pronunciation heatmap + fluency, from Azure assessment (Phase 4).
+    pronunciationDetail: z.array(pronWordShape).default([]),
+    fluency: fluencyShape.nullable().default(null),
+    // False when the audio-based pronunciation pass was unavailable; the
+    // Pronunciation criterion is then excluded from the total.
+    pronunciationAvailable: z.boolean().default(true),
+    accepted: z.boolean().default(true),
   }),
-  // Per-candidate-turn annotations for the transcript view.
-  turnFeedback: z.array(turnFeedbackShape).default([]),
-  // Per-word pronunciation heatmap + fluency, from Azure assessment (Phase 4).
-  // Empty/null when assessment was unavailable (degraded) — additive, so the
-  // band-based grading is unchanged.
-  pronunciationDetail: z.array(pronWordShape).default([]),
-  fluency: fluencyShape.nullable().default(null),
-  // False when the audio-based pronunciation pass was unavailable; the band is
-  // then excluded from the total (graded out of 15 instead of 20).
-  pronunciationAvailable: z.boolean().default(true),
-  accepted: z.boolean().default(true),
-});
+);
 
 export type SpeakingFeedback = z.infer<typeof speakingFeedbackSchema>;
 
@@ -70,14 +96,24 @@ function gradeSignal() {
   return AbortSignal.timeout(ms);
 }
 
-export function speakingMaxBand(feedback: { pronunciationAvailable: boolean }): number {
-  return feedback.pronunciationAvailable ? 20 : 15;
+// Which criteria count toward the total: the Pronunciation criterion drops out
+// when the audio pass was unavailable.
+function countedCriteria(spec: SpeakingRubricSpec, pronunciationAvailable: boolean) {
+  return spec.criteria.filter((c) => !(c.audio && !pronunciationAvailable));
 }
 
-export function speakingTotalBand(feedback: SpeakingFeedback): number {
-  const base =
-    feedback.grammarVocabulary + feedback.discourseManagement + feedback.interactiveCommunication;
-  return feedback.pronunciationAvailable ? base + feedback.pronunciation : base;
+export function speakingMaxBand(feedback: SpeakingFeedback, spec: SpeakingRubricSpec): number {
+  const counted = countedCriteria(spec, feedback.pronunciationAvailable);
+  return spec.overall === "sum" ? spec.scaleMax * counted.length : spec.scaleMax;
+}
+
+export function speakingTotalBand(feedback: SpeakingFeedback, spec: SpeakingRubricSpec): number {
+  const counted = countedCriteria(spec, feedback.pronunciationAvailable);
+  const values = counted.map((c) => feedback.bands[c.id] ?? 0);
+  const sum = values.reduce((a, b) => a + b, 0);
+  if (spec.overall === "sum") return sum;
+  const avg = values.length ? sum / values.length : 0;
+  return Math.round(avg * 2) / 2; // nearest half band
 }
 
 export interface AudioClip {
@@ -86,16 +122,12 @@ export interface AudioClip {
   format: string;
 }
 
+// Loose transcript parse: the model returns criterion-keyed bands + notes; we
+// clamp per the spec's scale afterwards.
 const transcriptShape = z.object({
-  grammarVocabulary: band,
-  discourseManagement: band,
-  interactiveCommunication: band,
-  overall: z.string(),
-  notes: z.object({
-    grammarVocabulary: z.array(z.string()).default([]),
-    discourseManagement: z.array(z.string()).default([]),
-    interactiveCommunication: z.array(z.string()).default([]),
-  }),
+  bands: z.record(z.string(), z.number()).default({}),
+  overall: z.string().default(""),
+  notes: z.record(z.string(), z.array(z.string())).default({}),
   turnFeedback: z.array(turnFeedbackShape).default([]),
 });
 
@@ -119,30 +151,40 @@ function transcriptLabel(role: "examiner" | "candidate" | "peer"): string {
 }
 
 async function gradeTranscript(
+  spec: SpeakingRubricSpec,
   exam: Exam,
   exercise: SpeakingExercise,
   transcript: Array<{ role: "examiner" | "candidate" | "peer"; text: string }>,
 ) {
   const convo = transcript.map((t) => `${transcriptLabel(t.role)}: ${t.text}`).join("\n");
+  const criteria = speakingTranscriptCriteria(spec);
+  const criteriaLines = criteria.map((c) => `- ${c.id}: ${c.description}`).join("\n");
+  const bandsShape = criteria.map((c) => `"${c.id}":0-${spec.scaleMax}`).join(",");
+  const notesShape = criteria.map((c) => `"${c.id}":[]`).join(",");
 
   const prompt = [
-    `You are a certified Cambridge ${exam} Speaking examiner grading ${partLabel(exercise)}.`,
+    `You are a certified ${spec.examinerLabel} grading ${partLabel(exercise)} for the ${exam} exam.`,
     "Assess ONLY the Candidate's spoken contributions in the transcript below. The Examiner and Other candidate lines are context only — never score them.",
-    "Use the official analytical scales, each 0-5:",
-    "- grammarVocabulary: range and accuracy of grammar and vocabulary for the level.",
-    "- discourseManagement: coherence, extent, and relevance of the candidate's contributions.",
-    "- interactiveCommunication: initiating, responding, and keeping the interaction going.",
+    `Use the official analytical scales, each 0-${spec.scaleMax}:`,
+    criteriaLines,
     "Give 1-3 short, specific notes per scale (cite candidate wording). Be fair to the level; do not over-penalise transcription artefacts.",
     "Also provide turnFeedback: for EACH of the Candidate's turns, in order, one short annotation (max 25 words) naming the main grammar/vocabulary or fluency point (a strength or a fix). Put a few quoted words of that turn in candidateText. Skip examiner and other-candidate turns.",
     "",
     "Transcript:",
     convo,
     "",
-    'Return ONLY JSON: {"grammarVocabulary":0-5,"discourseManagement":0-5,"interactiveCommunication":0-5,"overall":"one-paragraph summary","notes":{"grammarVocabulary":[],"discourseManagement":[],"interactiveCommunication":[]},"turnFeedback":[{"candidateText":"...","note":"..."}]}',
+    `Return ONLY JSON: {"bands":{${bandsShape}},"overall":"one-paragraph summary","notes":{${notesShape}},"turnFeedback":[{"candidateText":"...","note":"..."}]}`,
   ].join("\n");
 
   const raw = await chatJson<unknown>({ prompt, temperature: 0.2, maxTokens: 1200, signal: gradeSignal() });
-  return transcriptShape.parse(raw);
+  const parsed = transcriptShape.parse(raw);
+  const bands: Record<string, number> = {};
+  const notes: Record<string, string[]> = {};
+  for (const c of criteria) {
+    bands[c.id] = clampSpeakingBand(spec, parsed.bands[c.id]);
+    notes[c.id] = parsed.notes[c.id] ?? [];
+  }
+  return { bands, notes, overall: parsed.overall, turnFeedback: parsed.turnFeedback };
 }
 
 function stripFence(text: string): string {
@@ -151,11 +193,15 @@ function stripFence(text: string): string {
 }
 
 const pronunciationShape = z.object({
-  pronunciation: band,
+  pronunciation: z.number(),
   notes: z.array(z.string()).default([]),
 });
 
-async function gradePronunciation(exam: Exam, clips: AudioClip[]): Promise<z.infer<typeof pronunciationShape>> {
+async function gradePronunciation(
+  spec: SpeakingRubricSpec,
+  exam: Exam,
+  clips: AudioClip[],
+): Promise<{ pronunciation: number; notes: string[] }> {
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) throw new Error("OPENROUTER_API_KEY is not configured.");
   if (clips.length === 0) throw new Error("No audio clips to assess.");
@@ -164,9 +210,9 @@ async function gradePronunciation(exam: Exam, clips: AudioClip[]): Promise<z.inf
     {
       type: "text",
       text: [
-        `You are a Cambridge ${exam} Speaking examiner. Listen to the candidate audio and rate ONLY Pronunciation on the 0-5 Cambridge scale (individual sounds, word + sentence stress, intonation, intelligibility).`,
+        `You are a ${spec.examinerLabel} for the ${exam} exam. Listen to the candidate audio and rate ONLY Pronunciation on the 0-${spec.scaleMax} scale (individual sounds, word + sentence stress, intonation, intelligibility).`,
         "Be fair to the level. Give 1-3 short specific notes.",
-        'Return ONLY JSON: {"pronunciation":0-5,"notes":["..."]}',
+        `Return ONLY JSON: {"pronunciation":0-${spec.scaleMax},"notes":["..."]}`,
       ].join("\n"),
     },
     ...clips.map((clip) => ({
@@ -195,7 +241,8 @@ async function gradePronunciation(exam: Exam, clips: AudioClip[]): Promise<z.inf
   }
   const data = (await response.json()) as { choices?: Array<{ message?: { content?: string } }> };
   const text = data.choices?.[0]?.message?.content ?? "";
-  return pronunciationShape.parse(JSON.parse(stripFence(text)));
+  const parsed = pronunciationShape.parse(JSON.parse(stripFence(text)));
+  return { pronunciation: clampSpeakingBand(spec, parsed.pronunciation), notes: parsed.notes };
 }
 
 /**
@@ -209,14 +256,16 @@ export async function gradeSpeaking(input: {
   transcript: Array<{ role: "examiner" | "candidate" | "peer"; text: string }>;
   audioClips: AudioClip[];
 }): Promise<SpeakingFeedback> {
+  const spec = speakingRubricSpec(input.exam);
+  const audioCrit = speakingAudioCriterion(spec);
+
   // Run both passes concurrently — they are independent, so grading takes
-  // max(transcript, pronunciation) instead of their sum. The transcript pass
-  // must succeed (its rejection fails grading); the audio pronunciation pass is
-  // best-effort (formats / model availability vary) and degrades to /15.
-  const pronunciationPass = gradePronunciation(input.exam, input.audioClips)
+  // max(transcript, pronunciation). The transcript pass must succeed; the audio
+  // pronunciation pass is best-effort and degrades (excluded from the total).
+  const pronunciationPass = gradePronunciation(spec, input.exam, input.audioClips)
     .then((p) => ({ available: true, pronunciation: p.pronunciation, notes: p.notes }))
     .catch((error) => {
-      console.error("gradeSpeaking pronunciation pass failed (graded out of 15):", error);
+      console.error("gradeSpeaking pronunciation pass failed (excluded from total):", error);
       return {
         available: false,
         pronunciation: 0,
@@ -228,8 +277,6 @@ export async function gradeSpeaking(input: {
   // additive — null on the documented webm/opus rejection, in which case the
   // heatmap/fluency simply don't render and the Gemini band above stands.
   const azurePass = (async () => {
-    // Assess the LONGEST clip (most speech) rather than positionally the last,
-    // so the heatmap/fluency reflect a substantive answer, not a short closer.
     const clip = input.audioClips.reduce<(typeof input.audioClips)[number] | null>(
       (best, c) => (!best || c.base64.length > best.base64.length ? c : best),
       null,
@@ -240,7 +287,7 @@ export async function gradeSpeaking(input: {
   })().catch(() => null);
 
   const [t, p, azure] = await Promise.all([
-    gradeTranscript(input.exam, input.exercise, input.transcript),
+    gradeTranscript(spec, input.exam, input.exercise, input.transcript),
     pronunciationPass,
     azurePass,
   ]);
@@ -257,25 +304,17 @@ export async function gradeSpeaking(input: {
   const fluency = azure ? computeFluency(azure.words) : null;
 
   // If the Gemini band failed but Azure succeeded, fill the band from PronScore
-  // (0-100 → 0-5) so the attempt is still graded out of 20.
+  // (0-100 → 0-scaleMax) so the attempt is still graded with all criteria.
   if (!pronunciationAvailable && azure) {
-    pronunciation = Math.max(0, Math.min(5, Math.round(azure.pron / 20)));
+    pronunciation = clampSpeakingBand(spec, (azure.pron / 100) * spec.scaleMax);
     pronunciationAvailable = true;
     pronunciationNotes = ["Pronunciation scored from per-word assessment."];
   }
 
   return {
-    grammarVocabulary: t.grammarVocabulary,
-    discourseManagement: t.discourseManagement,
-    pronunciation,
-    interactiveCommunication: t.interactiveCommunication,
+    bands: { ...t.bands, [audioCrit.id]: clampSpeakingBand(spec, pronunciation) },
+    notes: { ...t.notes, [audioCrit.id]: pronunciationNotes },
     overall: t.overall,
-    notes: {
-      grammarVocabulary: t.notes.grammarVocabulary,
-      discourseManagement: t.notes.discourseManagement,
-      pronunciation: pronunciationNotes,
-      interactiveCommunication: t.notes.interactiveCommunication,
-    },
     turnFeedback: t.turnFeedback,
     pronunciationDetail,
     fluency,

@@ -12,6 +12,7 @@ import {
   speakingMaxBand,
   speakingTotalBand,
 } from "@/lib/speaking/grade";
+import { speakingRubricSpec } from "@/lib/exercises/speakingRubric";
 import { PronunciationHeatmap } from "@/components/speaking/PronunciationHeatmap";
 import { FluencyPanel } from "@/components/speaking/FluencyPanel";
 
@@ -19,12 +20,10 @@ interface SpeakingAttemptPageProps {
   params: Promise<{ id: string }>;
 }
 
-const CRITERIA = [
-  { key: "grammarVocabulary", labelKey: "criterionGrammarVocabulary" },
-  { key: "discourseManagement", labelKey: "criterionDiscourseManagement" },
-  { key: "pronunciation", labelKey: "criterionPronunciation" },
-  { key: "interactiveCommunication", labelKey: "criterionInteractiveCommunication" },
-] as const;
+// dashboard.speaking i18n label key for a rubric criterion id (criterion + PascalCase).
+function criterionLabelKey(id: string): string {
+  return `criterion${id.charAt(0).toUpperCase()}${id.slice(1)}`;
+}
 
 export default async function SpeakingAttemptPage({ params }: SpeakingAttemptPageProps) {
   const { id } = await params;
@@ -52,8 +51,9 @@ export default async function SpeakingAttemptPage({ params }: SpeakingAttemptPag
 
   const exercise = parsedExercise.data as SpeakingExercise;
   const feedback = parsedFeedback.data;
-  const total = speakingTotalBand(feedback);
-  const max = speakingMaxBand(feedback);
+  const spec = speakingRubricSpec(exercise.exam);
+  const total = speakingTotalBand(feedback, spec);
+  const max = speakingMaxBand(feedback, spec);
 
   const transcript = (() => {
     const ua = (data.user_answers ?? {}) as Record<string, unknown>;
@@ -108,15 +108,15 @@ export default async function SpeakingAttemptPage({ params }: SpeakingAttemptPag
       </Card>
 
       <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {CRITERIA.map((c) => {
-          const unavailable = c.key === "pronunciation" && !feedback.pronunciationAvailable;
-          const notes = feedback.notes[c.key] ?? [];
+        {spec.criteria.map((c) => {
+          const unavailable = c.audio && !feedback.pronunciationAvailable;
+          const notes = feedback.notes[c.id] ?? [];
           return (
-            <Card key={c.key} shapeIndex={2} className="px-5 py-4">
+            <Card key={c.id} shapeIndex={2} className="px-5 py-4">
               <div className="flex items-baseline justify-between">
-                <p className="text-sm font-bold text-[#2C2C24]">{t(c.labelKey)}</p>
+                <p className="text-sm font-bold text-[#2C2C24]">{t(criterionLabelKey(c.id))}</p>
                 <p className="font-display text-xl font-bold text-[#5D7052]">
-                  {unavailable ? "—" : `${feedback[c.key]} / 5`}
+                  {unavailable ? "—" : `${feedback.bands[c.id] ?? 0} / ${spec.scaleMax}`}
                 </p>
               </div>
               {notes.length > 0 ? (
