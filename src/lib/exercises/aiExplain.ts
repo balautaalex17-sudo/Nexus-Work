@@ -8,6 +8,7 @@ import {
 } from "@/lib/exercises/itemDetails";
 import { listeningSegments } from "@/lib/listening/audioKeys";
 import { LANGUAGES } from "@/lib/profile/types";
+import { examLanguageName } from "@/lib/exams/registry";
 
 // Per-item explanation: why the correct answer is correct and, when the learner
 // was wrong, why their choice was a trap. Generated against the KNOWN correct
@@ -172,7 +173,9 @@ function buildExplainPrompt(
   sharedPassage: string | undefined,
   config: LevelConfig,
   isListening: boolean,
+  taughtLanguage: string,
 ): string {
+  const isSpanish = taughtLanguage === "Spanish";
   const itemBlocks = items
     .map((it) => {
       const lines = [
@@ -198,7 +201,9 @@ function buildExplainPrompt(
     .join("\n");
 
   return [
-    `You are a Cambridge English examiner writing brief review feedback for a learner at ${config.cefr} level.`,
+    isSpanish
+      ? `You are a DELE Spanish examiner writing brief review feedback for a learner at ${config.cefr} level. The exercise content and any quoted examples are in Spanish — keep all quoted Spanish text in Spanish; write your explanation prose in English (it may be translated to the learner's own language afterwards).`
+      : `You are a Cambridge English examiner writing brief review feedback for a learner at ${config.cefr} level.`,
     "For each item, write ONE explanation that:",
     "- states why the correctAnswer is correct (anchor to the given correctAnswer — it is definitely right; never contradict it),",
     "- if the learner was incorrect and gave a real answer, says in one clause why their answer is wrong or why that distractor is tempting,",
@@ -229,6 +234,7 @@ function buildExplainPrompt(
 async function translateExplanations(
   map: Record<string, string>,
   languageLabel: string,
+  taughtLanguage: string,
 ): Promise<Record<string, string>> {
   const entries = Object.entries(map).filter(([, v]) => v.trim().length > 0);
   if (entries.length === 0) return map;
@@ -238,7 +244,7 @@ async function translateExplanations(
     .join("\n");
   const prompt = [
     `Translate each explanation into ${languageLabel}, keeping it natural and equally short.`,
-    "Keep any English words or phrases shown in quotes in English — they are the language being taught. Translate only the surrounding explanation.",
+    `Keep any ${taughtLanguage} words or phrases shown in quotes in ${taughtLanguage} — they are the language being taught. Translate only the surrounding explanation.`,
     "Preserve the meaning exactly; do not add or remove information.",
     `Items:\n${block}`,
     '\nReply with strict JSON only: { "translations": { "<key>": "<translated>", ... } }',
@@ -285,10 +291,11 @@ export async function generateExplanations(
   if (items.length === 0) return {};
 
   const config = levelConfig(exercise.exam);
+  const taughtLanguage = examLanguageName(exercise.exam);
   const sharedPassage = isListening
     ? fullTranscript(exercise)
     : (exercise as { text?: string }).text;
-  const prompt = buildExplainPrompt(items, sharedPassage, config, isListening);
+  const prompt = buildExplainPrompt(items, sharedPassage, config, isListening, taughtLanguage);
 
   try {
     const parsed = await chatJson<{ explanations?: Record<string, unknown> }>({
@@ -308,7 +315,7 @@ export async function generateExplanations(
 
     if (targetLanguage && targetLanguage !== "en" && Object.keys(out).length > 0) {
       const label = LANGUAGES.find((l) => l.code === targetLanguage)?.label ?? targetLanguage;
-      return translateExplanations(out, label);
+      return translateExplanations(out, label, taughtLanguage);
     }
     return out;
   } catch {

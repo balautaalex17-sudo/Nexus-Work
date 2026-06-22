@@ -15,6 +15,12 @@ import { EXAM_CODES, type Exam, type PartId } from "@/lib/exercises/types";
 // readiness relative to a CEFR level; IELTS uses the 0-9 band scale.
 export type ScoringScale = "cefr" | "ielts_9band";
 
+// The language an exam's CONTENT is generated and graded in (not the UI/L1
+// language). English exams (Cambridge, IELTS) generate English; DELE generates
+// Spanish. Drives the generation prompt, the examiner identity in the graders,
+// the explanation "language being taught", and the audio voice locale.
+export type ExamLanguage = "en" | "es";
+
 export interface ExamRegistryEntry {
   // Drives readiness band labels and (via the rubric spec) the writing grader.
   scale: ScoringScale;
@@ -24,6 +30,15 @@ export interface ExamRegistryEntry {
   // Part slugs this exam offers in the practice selector. Cambridge exams offer
   // the full roster; narrower exams declare a subset.
   supportedParts: PartId[];
+  // Content language. Optional: absent ⇒ "en" (every existing English exam), so
+  // adding the axis is behaviour-preserving and only DELE declares "es".
+  language?: ExamLanguage;
+  // Azure voice locale for this exam's listening/speaking audio. Optional: absent
+  // ⇒ "en-GB" (the historical default). DELE declares "es-ES".
+  voiceLocale?: string;
+  // Selector family grouping. Optional: absent ⇒ grouped by the UI's default
+  // (language). Lets DELE sit in its own family rather than the Cambridge tab.
+  family?: string;
   // Practice-selector display metadata. `title`/`subtitle` are product proper
   // nouns (kept untranslated); `blurbKey` indexes practice.exams.<key>.blurb.
   display: { title: string; subtitle: string; blurbKey: string };
@@ -142,4 +157,24 @@ export function examTargetDescriptor(exam: Exam): string {
 
 export function examSupportsPart(exam: Exam, part: PartId): boolean {
   return EXAM_REGISTRY[exam].supportedParts.includes(part);
+}
+
+/** Content language an exam generates/grades in (defaults to English). */
+export function examLanguage(exam: Exam): ExamLanguage {
+  return EXAM_REGISTRY[exam].language ?? "en";
+}
+
+/** Azure voice locale for an exam's listening/speaking audio (defaults en-GB). */
+export function examVoiceLocale(exam: Exam): string {
+  return EXAM_REGISTRY[exam].voiceLocale ?? "en-GB";
+}
+
+/** Selector family grouping key (defaults to the content language). */
+export function examFamily(exam: Exam): string {
+  return EXAM_REGISTRY[exam].family ?? examLanguage(exam);
+}
+
+/** Full English name of an exam's content language, for prompt copy. */
+export function examLanguageName(exam: Exam): string {
+  return examLanguage(exam) === "es" ? "Spanish" : "English";
 }

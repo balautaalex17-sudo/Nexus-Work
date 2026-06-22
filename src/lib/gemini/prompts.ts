@@ -6,6 +6,7 @@ import { ieltsReadingExemplarBlock } from "@/lib/reading/ieltsReadingExemplars";
 import { ieltsListeningExemplarBlock } from "@/lib/listening/ieltsListeningExemplars";
 import { ieltsWritingExemplarBlock } from "@/lib/writing/ieltsExemplars";
 import { isSpeakingSlug } from "@/lib/exams/slugs";
+import { examLanguage } from "@/lib/exams/registry";
 import { PART_INSTRUCTIONS, PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
 import {
   WRITING_GENRE_HINTS,
@@ -19,6 +20,9 @@ import {
 } from "@/lib/exercises/writing";
 
 function roleFor(exam: Exam): string {
+  if (examLanguage(exam) === "es") {
+    return "Eres un examinador experto del DELE (Diplomas de Español como Lengua Extranjera, Instituto Cervantes) con más de 20 años de experiencia creando materiales de examen de español de alta validez.";
+  }
   if (exam === "IELTS_A" || exam === "IELTS_GT") {
     return "You are an expert IELTS exam writer with 20+ years of experience creating high-validity IELTS Academic and General Training materials.";
   }
@@ -539,7 +543,14 @@ export function buildPrompt(exam: Exam, part: PartId, options: BuildPromptOption
       ? ieltsWritingExemplarBlock(exam, part)
       : "";
 
-  return `${roleFor(exam)}
+  // Content-language directive (empty for English exams ⇒ identical prompt; only
+  // a non-English exam like DELE injects the "write everything in Spanish" rule).
+  const languageDirective =
+    examLanguage(exam) === "es"
+      ? "\n\nIMPORTANT — CONTENT LANGUAGE: Write ALL exercise content — passages, questions, options, transcripts, model answers, and any instruction text the JSON contract asks you to produce — in SPANISH (en español). The learner is studying Spanish; do not write English in any content field. Only the JSON field NAMES stay exactly as the contract defines."
+      : "";
+
+  return `${roleFor(exam)}${languageDirective}
 
 Exam level:
 ${calibration(exam)}
