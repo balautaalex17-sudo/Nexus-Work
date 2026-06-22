@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { getAttemptById } from "@/actions/history";
 import { ReviewRenderer } from "@/components/ReviewRenderer";
 import { Button } from "@/components/ui/Button";
@@ -21,6 +22,7 @@ export default async function HistoryReviewPage({ params }: HistoryPageProps) {
       ? "Listening Part 1"
       : attempt.row.part.replace("part", "Part ");
   const practiceHref = `/practice/${attempt.row.exam}/${attempt.row.part}`;
+  const t = await getTranslations("dashboard.history");
 
   return (
     <div className="px-4 sm:px-6 lg:px-8">
@@ -38,16 +40,16 @@ export default async function HistoryReviewPage({ params }: HistoryPageProps) {
             href="/dashboard/mistakes?mode=papers"
             className="font-bold text-[#5D7052] border-b-0 hover:border-b"
           >
-            Back to completed papers
+            {t("backToCompleted")}
           </Link>
           <Link href={practiceHref}>
-            <Button size="sm">Practice another {partLabel}</Button>
+            <Button size="sm">{t("practiceAnother", { label: partLabel })}</Button>
           </Link>
           <Link href="/practice">
-            <Button variant="outline" size="sm">Practice something else</Button>
+            <Button variant="outline" size="sm">{t("practiceSomethingElse")}</Button>
           </Link>
           <Link href={`/print/attempt/${id}`}>
-            <Button variant="ghost" size="sm">Print / PDF</Button>
+            <Button variant="ghost" size="sm">{t("printPdf")}</Button>
           </Link>
         </div>
       </div>

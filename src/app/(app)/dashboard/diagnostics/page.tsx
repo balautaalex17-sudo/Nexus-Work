@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { getDiagnostics, getPacing } from "@/actions/diagnostics";
 import { getDashboardSummary } from "@/actions/history";
 import { PacingPanel } from "@/components/diagnostics/PacingPanel";
@@ -20,24 +21,22 @@ export default async function DiagnosticsPage() {
     getDashboardSummary(),
     getPacing(),
   ]);
+  const t = await getTranslations("dashboard.diagnostics");
+  const tScore = await getTranslations("dashboard.scoreReport");
 
   if (!diag.hasData) {
     return (
       <Section maxWidth="lg" spacing="default">
         <Card shapeIndex={3} className="py-12 text-center">
-          <p className="eyebrow mb-3">Progress</p>
-          <h1 className="mb-3 font-display text-3xl text-[#2C2C24]">Know where you stand.</h1>
-          <p className="mx-auto mb-6 max-w-xl text-[#78786C]">
-            Once you have completed a few papers, this page maps your accuracy by skill, estimates
-            your exam readiness, and tracks your progress over time. New here? Take the quick
-            placement test to set your starting level.
-          </p>
+          <p className="eyebrow mb-3">{t("emptyEyebrow")}</p>
+          <h1 className="mb-3 font-display text-3xl text-[#2C2C24]">{t("emptyTitle")}</h1>
+          <p className="mx-auto mb-6 max-w-xl text-[#78786C]">{t("emptyBody")}</p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link href="/placement">
-              <Button>Take the placement test</Button>
+              <Button>{t("takePlacement")}</Button>
             </Link>
             <Link href="/practice">
-              <Button variant="outline">Start a paper</Button>
+              <Button variant="outline">{t("startPaper")}</Button>
             </Link>
           </div>
         </Card>
@@ -55,29 +54,28 @@ export default async function DiagnosticsPage() {
   return (
     <>
       <Section maxWidth="2xl" spacing="sm">
-        <p className="eyebrow mb-3">Diagnostics</p>
+        <p className="eyebrow mb-3">{t("eyebrow")}</p>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="mb-2 font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
-              Am I ready?
+              {t("title")}
             </h1>
             <p className="lede max-w-2xl">
-              Your readiness for {diag.targetExam}, mapped from {diag.totalAttempts} attempt
-              {diag.totalAttempts === 1 ? "" : "s"}. Read-only — nothing here costs you a paper.
+              {t("lede", { exam: diag.targetExam, count: diag.totalAttempts })}
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
             {diag.cefrLevel ? (
               <span className="inline-flex items-center rounded-full bg-[#E6DCCD] px-4 py-2 text-sm font-bold text-[#4A4A40]">
-                Level: {diag.cefrLevel}
+                {t("level", { level: diag.cefrLevel })}
               </span>
             ) : (
               <Link href="/placement">
-                <Button variant="outline" size="sm">Take placement test</Button>
+                <Button variant="outline" size="sm">{t("takePlacementShort")}</Button>
               </Link>
             )}
             <Link href="/practice">
-              <Button variant="ghost" size="sm">New paper</Button>
+              <Button variant="ghost" size="sm">{t("newPaper")}</Button>
             </Link>
           </div>
         </div>
@@ -102,17 +100,15 @@ export default async function DiagnosticsPage() {
             skills={reportSkills}
             overallBand={diag.overallBand}
             overallReadiness={diag.overallReadiness}
-            caption={`Based on your ${diag.totalAttempts} most recent attempt${
-              diag.totalAttempts === 1 ? "" : "s"
-            }.`}
+            caption={tScore("caption", { count: diag.totalAttempts })}
           />
         </div>
       </Section>
 
       <Section maxWidth="2xl" spacing="sm">
         <div className="mb-5">
-          <p className="eyebrow mb-2">Skill breakdown</p>
-          <h2 className="font-display text-3xl text-[#2C2C24]">Where your marks come from.</h2>
+          <p className="eyebrow mb-2">{t("skillBreakdownEyebrow")}</p>
+          <h2 className="font-display text-3xl text-[#2C2C24]">{t("skillBreakdownTitle")}</h2>
         </div>
         <SkillBreakdown skills={diag.skills} />
       </Section>
@@ -120,8 +116,8 @@ export default async function DiagnosticsPage() {
       {pacing.length > 0 ? (
         <Section maxWidth="2xl" spacing="sm">
           <div className="mb-5">
-            <p className="eyebrow mb-2">Pacing</p>
-            <h2 className="font-display text-3xl text-[#2C2C24]">Are you fast enough?</h2>
+            <p className="eyebrow mb-2">{t("pacingEyebrow")}</p>
+            <h2 className="font-display text-3xl text-[#2C2C24]">{t("pacingTitle")}</h2>
           </div>
           <PacingPanel rows={pacing} />
         </Section>
@@ -136,8 +132,8 @@ export default async function DiagnosticsPage() {
           <RecommendedFocus summary={summary} />
           <div>
             <div className="mb-5">
-              <p className="eyebrow mb-2">Progress over time</p>
-              <h2 className="font-display text-3xl text-[#2C2C24]">Accuracy by week.</h2>
+              <p className="eyebrow mb-2">{t("progressEyebrow")}</p>
+              <h2 className="font-display text-3xl text-[#2C2C24]">{t("progressTitle")}</h2>
             </div>
             <Card shapeIndex={0} className="px-4 py-6 md:px-6">
               <ProgressChart points={diag.progress} />
@@ -149,14 +145,14 @@ export default async function DiagnosticsPage() {
       <Section maxWidth="2xl" spacing="default">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="eyebrow mb-2">Completed papers</p>
+            <p className="eyebrow mb-2">{t("completedEyebrow")}</p>
             <h2 className="font-display text-3xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
-              Review what changed.
+              {t("completedTitle")}
             </h2>
           </div>
           <Link href="/practice">
             <Button variant="ghost" size="sm">
-              Choose another paper
+              {t("chooseAnotherPaper")}
             </Button>
           </Link>
         </div>

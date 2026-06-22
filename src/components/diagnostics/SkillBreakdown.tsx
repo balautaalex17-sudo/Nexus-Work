@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import type { SkillResult } from "@/actions/diagnostics";
 import { formatPartLabel } from "@/lib/exercises/itemDetails";
 
@@ -15,7 +16,8 @@ function accuracyTone(pct: number): string {
   return "status-fail";
 }
 
-export function SkillBreakdown({ skills }: SkillBreakdownProps) {
+export async function SkillBreakdown({ skills }: SkillBreakdownProps) {
+  const t = await getTranslations("dashboard.skillBreakdown");
   return (
     <div className="grid gap-4 md:grid-cols-2">
       {skills.map((skill) => (
@@ -27,7 +29,7 @@ export function SkillBreakdown({ skills }: SkillBreakdownProps) {
             <div>
               <p className="font-display text-lg font-bold text-[#2C2C24]">{skill.label}</p>
               <p className="text-xs text-[#78786C]">
-                {skill.hasData ? `${skill.attempts} attempt${skill.attempts === 1 ? "" : "s"}` : "Not attempted yet"}
+                {skill.hasData ? t("attempts", { count: skill.attempts }) : t("notAttempted")}
               </p>
             </div>
             {skill.hasData ? (
@@ -53,7 +55,7 @@ export function SkillBreakdown({ skills }: SkillBreakdownProps) {
                         {sub.accuracyPct}%
                       </span>
                       <span className="block text-xs text-[#78786C]">
-                        {sub.attempts} attempt{sub.attempts === 1 ? "" : "s"}
+                        {t("attempts", { count: sub.attempts })}
                       </span>
                     </td>
                   </tr>
@@ -62,7 +64,7 @@ export function SkillBreakdown({ skills }: SkillBreakdownProps) {
             </table>
           ) : (
             <div className="px-5 py-6 text-sm text-[#78786C]">
-              Take a {skill.label} paper to map this skill.
+              {t("takePaper", { skill: skill.label })}
             </div>
           )}
         </div>

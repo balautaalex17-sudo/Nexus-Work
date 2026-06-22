@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import type { SkillResult } from "@/actions/diagnostics";
 
 // Overall + per-skill readiness with a visible "How this is calculated"
@@ -18,20 +19,21 @@ function tone(pct: number): string {
   return "#A85448";
 }
 
-export function ReadinessPanel({
+export async function ReadinessPanel({
   overallReadiness,
   overallBand,
   formula,
   skills,
 }: ReadinessPanelProps) {
   const tested = skills.filter((s) => s.hasData);
+  const t = await getTranslations("dashboard.readiness");
 
   return (
     <div>
       <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
         <div>
           <p className="text-xs font-bold uppercase tracking-widest text-[#78786C]">
-            Exam readiness
+            {t("examReadiness")}
           </p>
           <p className="font-display text-5xl font-bold" style={{ color: tone(overallReadiness) }}>
             {overallReadiness}%
@@ -56,12 +58,9 @@ export function ReadinessPanel({
 
       <details className="mt-5 rounded-md border border-[#DED8CF] bg-[#FFFCF4] p-4">
         <summary className="cursor-pointer text-sm font-bold text-[#183F73]">
-          How this is calculated
+          {t("howCalculated")}
         </summary>
-        <p className="mt-3 text-sm text-[#4A4A40]">
-          Readiness is the average of your per-skill accuracy, weighted equally per skill (untested
-          skills are left out and the rest re-weighted):
-        </p>
+        <p className="mt-3 text-sm text-[#4A4A40]">{t("explanation")}</p>
         <p className="mt-2 break-words font-mono text-xs text-[#4A4A40]">{formula}</p>
       </details>
     </div>

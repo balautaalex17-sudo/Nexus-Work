@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { getDailyTriage } from "@/actions/study";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -21,6 +22,7 @@ function StatChip({ label, value, sub }: { label: string; value: string; sub?: s
 // Dashboard's "Do this next" card sends you.
 export default async function TodayPage() {
   const triage = await getDailyTriage();
+  const t = await getTranslations("dashboard.today");
 
   return (
     <>
@@ -30,23 +32,21 @@ export default async function TodayPage() {
             { shape: 0, color: "#183F73", size: 320, top: "-110px", right: "6%", opacity: 0.1 },
           ]}
         />
-        <p className="eyebrow mb-3">Focus</p>
+        <p className="eyebrow mb-3">{t("eyebrow")}</p>
         <h1 className="font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
-          Your focus today.
+          {t("title")}
         </h1>
-        <p className="lede mt-2 max-w-xl">
-          What to do today, in priority order — work top to bottom.
-        </p>
+        <p className="lede mt-2 max-w-xl">{t("lede")}</p>
 
         {triage.hasData ? (
           <div className="mt-6 flex flex-wrap items-stretch gap-3">
-            <StatChip label="Readiness" value={`${triage.readiness}%`} sub={triage.readinessBand} />
-            {triage.cefrLevel ? <StatChip label="Level" value={triage.cefrLevel} /> : null}
+            <StatChip label={t("readiness")} value={`${triage.readiness}%`} sub={triage.readinessBand} />
+            {triage.cefrLevel ? <StatChip label={t("level")} value={triage.cefrLevel} /> : null}
             {triage.daysUntilExam != null ? (
-              <StatChip label="To exam" value={`${triage.daysUntilExam} days`} />
+              <StatChip label={t("toExam")} value={t("daysValue", { count: triage.daysUntilExam })} />
             ) : null}
             <Link href="/dashboard/plan" className="ml-auto self-center">
-              <Button variant="outline" size="sm">View full plan</Button>
+              <Button variant="outline" size="sm">{t("viewFullPlan")}</Button>
             </Link>
           </div>
         ) : null}
@@ -57,16 +57,14 @@ export default async function TodayPage() {
           <DailyTriage data={triage} />
         ) : (
           <Card shapeIndex={3} className="py-12 text-center">
-            <h2 className="mb-3 font-display text-2xl text-[#2C2C24]">No history yet.</h2>
-            <p className="mx-auto mb-6 max-w-xl text-[#78786C]">
-              Take the placement test to set your level, or jump straight into a paper.
-            </p>
+            <h2 className="mb-3 font-display text-2xl text-[#2C2C24]">{t("emptyTitle")}</h2>
+            <p className="mx-auto mb-6 max-w-xl text-[#78786C]">{t("emptyBody")}</p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link href="/placement">
-                <Button>Take placement test</Button>
+                <Button>{t("takePlacement")}</Button>
               </Link>
               <Link href="/practice">
-                <Button variant="outline">Start a paper</Button>
+                <Button variant="outline">{t("startPaper")}</Button>
               </Link>
             </div>
           </Card>

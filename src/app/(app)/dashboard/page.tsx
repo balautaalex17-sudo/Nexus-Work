@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { getStudyFocus } from "@/actions/study";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -87,6 +88,7 @@ function ActionTile({
 export default async function DashboardPage() {
   const focus = await getStudyFocus();
   const action = focus.top;
+  const t = await getTranslations("dashboard.home");
 
   return (
     <>
@@ -97,14 +99,11 @@ export default async function DashboardPage() {
             { shape: 3, color: "#C18C5D", size: 280, bottom: "-110px", left: "-80px", opacity: 0.2 },
           ]}
         />
-        <p className="eyebrow mb-3">Your workspace</p>
+        <p className="eyebrow mb-3">{t("eyebrow")}</p>
         <h1 className="mb-3 font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
-          Welcome back. Let&apos;s practise.
+          {t("title")}
         </h1>
-        <p className="lede max-w-xl">
-          Jump straight into a paper, or pick up where you left off. Everything you have done so far
-          is tracked over in Diagnostics.
-        </p>
+        <p className="lede max-w-xl">{t("lede")}</p>
       </Section>
 
       <Section maxWidth="2xl" spacing="sm">
@@ -112,7 +111,7 @@ export default async function DashboardPage() {
           <BlobField
             blobs={[{ shape: 4, color: "#5D7052", size: 220, top: "-80px", right: "-80px", opacity: 0.1 }]}
           />
-          <p className="eyebrow mb-2">Do this next</p>
+          <p className="eyebrow mb-2">{t("doThisNext")}</p>
           <h2 className="font-display text-3xl text-[#2C2C24]">{action.title}</h2>
           <p className="mt-3 max-w-2xl text-[#78786C]">{action.blurb}</p>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -120,7 +119,7 @@ export default async function DashboardPage() {
               <Button>{action.cta}</Button>
             </Link>
             <Link href="/dashboard/today">
-              <Button variant="outline">Today&apos;s focus</Button>
+              <Button variant="outline">{t("todaysFocus")}</Button>
             </Link>
           </div>
         </Card>
@@ -131,30 +130,30 @@ export default async function DashboardPage() {
           <ActionTile
             icon="practice"
             shapeIndex={1}
-            eyebrow="Practice"
-            title="Start a paper"
-            blurb="Generate a fresh, exam-authentic paper in any part and level."
+            eyebrow={t("tilePracticeEyebrow")}
+            title={t("tilePracticeTitle")}
+            blurb={t("tilePracticeBlurb")}
             href="/practice"
-            cta="Choose a paper"
+            cta={t("tilePracticeCta")}
             variant="primary"
           />
           <ActionTile
             icon="diagnostics"
             shapeIndex={4}
-            eyebrow="Progress"
-            title="See where you stand"
-            blurb="Skill breakdown, exam readiness, a CEFR score report, and your progress over time."
+            eyebrow={t("tileProgressEyebrow")}
+            title={t("tileProgressTitle")}
+            blurb={t("tileProgressBlurb")}
             href="/dashboard/diagnostics"
-            cta="Open progress"
+            cta={t("tileProgressCta")}
           />
           <ActionTile
             icon="mistakes"
             shapeIndex={5}
-            eyebrow="Mistakes"
-            title="Fix your weak spots"
-            blurb="Review and drill the questions you got wrong — collected here automatically."
+            eyebrow={t("tileMistakesEyebrow")}
+            title={t("tileMistakesTitle")}
+            blurb={t("tileMistakesBlurb")}
             href="/dashboard/mistakes?mode=drill"
-            cta="Drill mistakes"
+            cta={t("tileMistakesCta")}
           />
         </div>
       </Section>

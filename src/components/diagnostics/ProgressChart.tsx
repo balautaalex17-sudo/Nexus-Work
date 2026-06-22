@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import type { WeekPoint } from "@/actions/diagnostics";
 
 // Accuracy-by-week trend, hand-rolled inline SVG (no chart library). Server
@@ -20,11 +21,12 @@ function fmtWeek(iso: string): string {
   return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
-export function ProgressChart({ points }: ProgressChartProps) {
+export async function ProgressChart({ points }: ProgressChartProps) {
+  const t = await getTranslations("dashboard.progressChart");
   if (points.length === 0) {
     return (
       <div className="rounded-xl border border-dashed border-[#DED8CF] bg-[#FFFCF4] px-6 py-10 text-center text-[#78786C]">
-        No history yet. Finish a few papers and your weekly accuracy trend appears here.
+        {t("empty")}
       </div>
     );
   }
@@ -53,7 +55,7 @@ export function ProgressChart({ points }: ProgressChartProps) {
       viewBox={`0 0 ${W} ${H}`}
       width="100%"
       role="img"
-      aria-label="Weekly accuracy trend"
+      aria-label={t("ariaLabel")}
       style={{ display: "block" }}
     >
       {/* horizontal gridlines + y labels */}

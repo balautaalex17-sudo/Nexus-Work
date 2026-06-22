@@ -1,0 +1,210 @@
+{
+  "home": {
+    "eyebrow": "Votre espace de travail",
+    "title": "Bon retour. Passons à la pratique.",
+    "lede": "Lancez-vous directement dans une épreuve ou reprenez là où vous vous êtes arrêté. Tout ce que vous avez fait jusqu'ici est suivi dans Diagnostic.",
+    "doThisNext": "À faire ensuite",
+    "todaysFocus": "Objectif du jour",
+    "tilePracticeEyebrow": "Entraînement",
+    "tilePracticeTitle": "Commencer une épreuve",
+    "tilePracticeBlurb": "Générez une épreuve inédite et fidèle à l'examen, pour n'importe quelle partie et n'importe quel niveau.",
+    "tilePracticeCta": "Choisir une épreuve",
+    "tileProgressEyebrow": "Progression",
+    "tileProgressTitle": "Voir où vous en êtes",
+    "tileProgressBlurb": "Détail par compétence, préparation à l'examen, un bilan de score CEFR et votre progression au fil du temps.",
+    "tileProgressCta": "Ouvrir la progression",
+    "tileMistakesEyebrow": "Erreurs",
+    "tileMistakesTitle": "Corrigez vos points faibles",
+    "tileMistakesBlurb": "Revoyez et travaillez les questions que vous avez ratées — rassemblées ici automatiquement.",
+    "tileMistakesCta": "Travailler les erreurs"
+  },
+  "today": {
+    "eyebrow": "Objectif",
+    "title": "Votre objectif du jour.",
+    "lede": "Ce qu'il faut faire aujourd'hui, par ordre de priorité — de haut en bas.",
+    "readiness": "Préparation",
+    "level": "Niveau",
+    "toExam": "Avant l'examen",
+    "daysValue": "{count, plural, one {# jour} other {# jours}}",
+    "viewFullPlan": "Voir le plan complet",
+    "emptyTitle": "Pas encore d'historique.",
+    "emptyBody": "Passez le test de positionnement pour définir votre niveau, ou lancez-vous directement dans une épreuve.",
+    "takePlacement": "Passer le test de positionnement",
+    "startPaper": "Commencer une épreuve",
+    "done": "Terminé"
+  },
+  "plan": {
+    "eyebrow": "Plan d'étude",
+    "noDateTitle": "Indiquez la date de votre examen.",
+    "noDateBody": "Ajoutez la date de votre examen dans les Paramètres et nous bâtirons un plan semaine par semaine qui place en priorité vos compétences les plus faibles et laisse du temps pour une révision mixte complète.",
+    "setExamDate": "Définir la date de l'examen",
+    "todaysFocus": "Objectif du jour",
+    "passedTitle": "La date de votre examen est passée.",
+    "passedBody": "Mettez à jour la date de votre examen dans les Paramètres pour préparer la prochaine session, ou continuez à vous entraîner pour maintenir votre niveau.",
+    "updateExamDate": "Mettre à jour la date de l'examen",
+    "keepPractising": "Continuer à s'entraîner",
+    "daysToExam": "{count, plural, one {# jour avant {exam}.} other {# jours avant {exam}.}}",
+    "leadIn": "Un plan semaine par semaine qui cible d'abord vos compétences les plus faibles et se termine par une révision complète chronométrée. Préparation actuelle : {readiness}% ({band})."
+  },
+  "review": {
+    "eyebrow": "Révision du jour",
+    "caughtUpTitle": "Vous êtes à jour.",
+    "caughtUpBody": "Rien à réviser pour le moment. Les nouvelles erreurs sont rassemblées automatiquement au fur et à mesure de votre entraînement — revenez demain ou faites une nouvelle épreuve.",
+    "startPaper": "Commencer une épreuve",
+    "browseAll": "Voir toutes les erreurs",
+    "title": "{count, plural, one {# question à réviser.} other {# questions à réviser.}}",
+    "lede": "Vos erreurs non résolues les plus anciennes, reposées à neuf. Répondez correctement ici et elles sortent de la file du jour.",
+    "sessionTitle": "Révision du jour",
+    "sessionDescription": "{count, plural, one {# erreur à corriger} other {# erreurs à corriger}}"
+  },
+  "diagnostics": {
+    "emptyEyebrow": "Progression",
+    "emptyTitle": "Découvrez où vous en êtes.",
+    "emptyBody": "Une fois que vous aurez terminé quelques épreuves, cette page cartographie votre précision par compétence, estime votre préparation à l'examen et suit votre progression au fil du temps. Vous débutez ici ? Passez le test de positionnement rapide pour définir votre niveau de départ.",
+    "takePlacement": "Passer le test de positionnement",
+    "startPaper": "Commencer une épreuve",
+    "eyebrow": "Diagnostic",
+    "title": "Suis-je prêt ?",
+    "lede": "Votre préparation pour {exam}, calculée à partir de {count, plural, one {# tentative} other {# tentatives}}. En lecture seule — rien ici ne vous coûte une épreuve.",
+    "level": "Niveau : {level}",
+    "takePlacementShort": "Passer le test de positionnement",
+    "newPaper": "Nouvelle épreuve",
+    "skillBreakdownEyebrow": "Détail par compétence",
+    "skillBreakdownTitle": "D'où viennent vos points.",
+    "pacingEyebrow": "Rythme",
+    "pacingTitle": "Êtes-vous assez rapide ?",
+    "progressEyebrow": "Progression au fil du temps",
+    "progressTitle": "Précision par semaine.",
+    "completedEyebrow": "Épreuves terminées",
+    "completedTitle": "Revoyez ce qui a changé.",
+    "chooseAnotherPaper": "Choisir une autre épreuve"
+  },
+  "statCards": {
+    "overallAccuracy": "Précision globale",
+    "marksBanked": "{score} points sur {max} obtenus.",
+    "recentTrend": "Tendance récente",
+    "unresolvedMistakes": "Erreurs non résolues",
+    "unresolvedHint": "Corrigez-les en révision ou travaillez-les sous forme de test.",
+    "completedPapers": "Épreuves terminées",
+    "nextFocus": "Objectif suivant : {part}.",
+    "startWithOne": "Commencez par une épreuve courte."
+  },
+  "trend": {
+    "up": "+{value}% par rapport à la série précédente",
+    "down": "{value}% par rapport à la série précédente",
+    "steady": "stable sur les séries récentes"
+  },
+  "activity": {
+    "today": "Aujourd'hui",
+    "yesterday": "Hier",
+    "daysAgo": "{count, plural, one {il y a # jour} other {il y a # jours}}",
+    "on": "{date}"
+  },
+  "recommendedFocus": {
+    "eyebrow": "Objectif recommandé",
+    "baseline": "Établissez votre référence",
+    "weakDetail": "{accuracy}% de précision avec {count, plural, one {# erreur active} other {# erreurs actives}}.",
+    "baselineHint": "Terminez une épreuve et l'application vous dira où concentrer votre énergie.",
+    "strongestPart": "Partie la plus forte",
+    "noDataYet": "Pas encore de données",
+    "startDrill": "Commencer l'entraînement",
+    "manageMistakes": "Gérer les erreurs"
+  },
+  "completedPapers": {
+    "emptyTitle": "Pas encore d'épreuves terminées.",
+    "emptyBody": "Terminez votre première épreuve et cet espace devient votre chronologie de révision, avec scores, erreurs et liens directs vers le feedback.",
+    "startPaper": "Commencer une épreuve",
+    "openMistakesHub": "Ouvrir le centre des erreurs",
+    "colDate": "Date",
+    "colExam": "Examen",
+    "colPart": "Partie",
+    "colTitle": "Titre",
+    "colScore": "Score",
+    "colReview": "Révision",
+    "open": "Ouvrir"
+  },
+  "readiness": {
+    "examReadiness": "Préparation à l'examen",
+    "howCalculated": "Comment c'est calculé",
+    "explanation": "La préparation est la moyenne de votre précision par compétence, pondérée à parts égales (les compétences non testées sont écartées et les autres repondérées) :"
+  },
+  "scoreReport": {
+    "statement": "Bilan de résultats",
+    "estimatedProfile": "{exam} — profil estimé",
+    "overall": "Global",
+    "noDataYet": "Pas encore de données",
+    "caption": "{count, plural, one {D'après votre # tentative la plus récente.} other {D'après vos # tentatives les plus récentes.}}",
+    "disclaimer": "Une estimation interne basée sur vos points, pondérée par compétence. Ce n'est pas un score officiel de l'échelle Cambridge."
+  },
+  "skillBreakdown": {
+    "attempts": "{count, plural, one {# tentative} other {# tentatives}}",
+    "notAttempted": "Pas encore tenté",
+    "takePaper": "Faites une épreuve de {skill} pour cartographier cette compétence."
+  },
+  "progressChart": {
+    "ariaLabel": "Tendance de précision hebdomadaire",
+    "empty": "Pas encore d'historique. Terminez quelques épreuves et votre tendance de précision hebdomadaire apparaîtra ici."
+  },
+  "pacing": {
+    "intro": "Temps moyen par partie face au budget suggéré. Visez à terminer chaque partie dans le budget ou en dessous, pour avoir le temps de vérifier vos réponses.",
+    "over": "dépassé",
+    "onPace": "dans les temps",
+    "footnote": "Les budgets sont une répartition suggérée du temps de l'épreuve, pas des limites officielles par partie."
+  },
+  "dailyTriage": {
+    "done": "Terminé"
+  },
+  "patterns": {
+    "eyebrow": "Vos schémas",
+    "title": "Schémas d'erreurs récurrents",
+    "description": "Regroupez vos erreurs en schémas nommés (comme le choix des prépositions ou les préfixes négatifs) pour mieux les cibler. À titre indicatif — un point de départ, pas un verdict.",
+    "analysing": "Analyse en cours…",
+    "reAnalyse": "Réanalyser",
+    "findPatterns": "Trouver mes schémas",
+    "error": "Impossible d'analyser vos erreurs pour le moment. Réessayez.",
+    "noPattern": "Pas encore de schéma récurrent net. Continuez à vous entraîner et revenez après quelques épreuves de plus.",
+    "examples": "p. ex. : {examples}",
+    "drillThis": "Travailler ceci →"
+  },
+  "history": {
+    "backToCompleted": "Retour aux épreuves terminées",
+    "practiceAnother": "Refaire une {label}",
+    "practiceSomethingElse": "S'entraîner sur autre chose",
+    "printPdf": "Imprimer / PDF"
+  },
+  "writing": {
+    "loadingEyebrow": "Feedback d'expression écrite",
+    "loadingTitle": "Chargement...",
+    "loadingBody": "Ouverture de votre feedback d'expression écrite corrigé.",
+    "backToCompleted": "Retour aux épreuves terminées",
+    "practiceAnother": "Refaire une {label}",
+    "practiceSomethingElse": "S'entraîner sur autre chose",
+    "totalBand": "Score total :",
+    "wordsWritten": "{count} mots écrits (objectif {target}).",
+    "taskBrief": "Consigne de la tâche",
+    "yourResponse": "Votre réponse",
+    "wordsLabel": "{count} mots",
+    "noResponse": "(Aucune réponse n'a été enregistrée.)",
+    "markerFeedback": "Feedback du correcteur"
+  },
+  "speaking": {
+    "practiceAgain": "S'entraîner à nouveau",
+    "practiceSomethingElse": "S'entraîner sur autre chose",
+    "result": "Résultat",
+    "pronunciationUnavailable": "La prononciation n'a pas pu être évaluée automatiquement — notée sur les trois autres critères.",
+    "criterionGrammarVocabulary": "Grammaire et vocabulaire",
+    "criterionDiscourseManagement": "Gestion du discours",
+    "criterionPronunciation": "Prononciation",
+    "criterionInteractiveCommunication": "Communication interactive",
+    "transcript": "Transcription",
+    "turnsAnnotated": "Chacune de vos interventions est annotée avec son principal point de langue ou de fluidité.",
+    "roleExaminer": "Examinateur",
+    "rolePeer": "Autre candidat",
+    "roleYou": "Vous"
+  },
+  "placement": {
+    "eyebrow": "Test de positionnement",
+    "title": "Découvrez votre niveau de départ.",
+    "lede": "Un court mélange de questions de grammaire et de vocabulaire, sur plusieurs niveaux. Répondez à toutes et nous estimerons votre niveau CEFR pour l'enregistrer dans votre profil. Cela prend environ deux minutes."
+  }
+}

@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import type { PartId } from "@/lib/exercises/types";
 import { partBudgetSec } from "@/lib/mock/timing";
 import { formatPartLabel } from "@/lib/exercises/itemDetails";
@@ -58,16 +59,14 @@ function buildGroups(rows: PacingRow[]): Group[] {
     .sort((a, b) => a.key.localeCompare(b.key));
 }
 
-export function PacingPanel({ rows }: { rows: PacingRow[] }) {
+export async function PacingPanel({ rows }: { rows: PacingRow[] }) {
   const groups = buildGroups(rows);
   if (groups.length === 0) return null;
+  const t = await getTranslations("dashboard.pacing");
 
   return (
     <div className="rounded-2xl border border-[#DED8CF] bg-[#FFFCF4] p-6 md:p-8">
-      <p className="text-sm text-[#78786C]">
-        Average time per part vs the suggested budget. Aim to finish each part at or under budget so
-        you have time to check your answers.
-      </p>
+      <p className="text-sm text-[#78786C]">{t("intro")}</p>
       <div className="mt-5 space-y-4">
         {groups.map((g) => {
           const ratio = g.budgetSec > 0 ? g.avgSec / g.budgetSec : 0;
@@ -86,15 +85,13 @@ export function PacingPanel({ rows }: { rows: PacingRow[] }) {
               </span>
               <span className="whitespace-nowrap text-right text-sm font-bold" style={{ color }}>
                 {fmt(g.avgSec)} / {fmt(g.budgetSec)}
-                <span className="ml-1 font-normal text-[#78786C]">{over ? "over" : "on pace"}</span>
+                <span className="ml-1 font-normal text-[#78786C]">{over ? t("over") : t("onPace")}</span>
               </span>
             </div>
           );
         })}
       </div>
-      <p className="mt-5 text-xs text-[#78786C]">
-        Budgets are a suggested split of the paper time, not official per-part limits.
-      </p>
+      <p className="mt-5 text-xs text-[#78786C]">{t("footnote")}</p>
     </div>
   );
 }

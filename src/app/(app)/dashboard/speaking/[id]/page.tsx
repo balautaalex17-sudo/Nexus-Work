@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { BlobField } from "@/components/ui/BlobField";
 import { Button } from "@/components/ui/Button";
@@ -19,10 +20,10 @@ interface SpeakingAttemptPageProps {
 }
 
 const CRITERIA = [
-  { key: "grammarVocabulary", label: "Grammar & Vocabulary" },
-  { key: "discourseManagement", label: "Discourse Management" },
-  { key: "pronunciation", label: "Pronunciation" },
-  { key: "interactiveCommunication", label: "Interactive Communication" },
+  { key: "grammarVocabulary", labelKey: "criterionGrammarVocabulary" },
+  { key: "discourseManagement", labelKey: "criterionDiscourseManagement" },
+  { key: "pronunciation", labelKey: "criterionPronunciation" },
+  { key: "interactiveCommunication", labelKey: "criterionInteractiveCommunication" },
 ] as const;
 
 export default async function SpeakingAttemptPage({ params }: SpeakingAttemptPageProps) {
@@ -64,6 +65,7 @@ export default async function SpeakingAttemptPage({ params }: SpeakingAttemptPag
   })();
 
   const practiceHref = `/practice/${exercise.exam}/${part}`;
+  const t = await getTranslations("dashboard.speaking");
 
   return (
     <Section maxWidth="paper" spacing="sm" className="overflow-hidden">
@@ -90,19 +92,17 @@ export default async function SpeakingAttemptPage({ params }: SpeakingAttemptPag
           <span className="ml-2">{new Date(String(data.created_at)).toLocaleString()}</span>
         </div>
         <Link href={practiceHref} className="font-bold text-[#5D7052]">
-          Practice again
+          {t("practiceAgain")}
         </Link>
       </div>
 
       <Card shapeIndex={1} className="mb-5 px-6 py-6">
-        <p className="eyebrow mb-1">Result</p>
+        <p className="eyebrow mb-1">{t("result")}</p>
         <h1 className="font-display text-3xl font-bold text-[#2C2C24]">
           {total} / {max}
         </h1>
         {!feedback.pronunciationAvailable ? (
-          <p className="mt-1 text-xs text-[#A85448]">
-            Pronunciation could not be assessed automatically — graded on the other three criteria.
-          </p>
+          <p className="mt-1 text-xs text-[#A85448]">{t("pronunciationUnavailable")}</p>
         ) : null}
         <p className="mt-3 text-[#4A4A40]">{feedback.overall}</p>
       </Card>
@@ -114,7 +114,7 @@ export default async function SpeakingAttemptPage({ params }: SpeakingAttemptPag
           return (
             <Card key={c.key} shapeIndex={2} className="px-5 py-4">
               <div className="flex items-baseline justify-between">
-                <p className="text-sm font-bold text-[#2C2C24]">{c.label}</p>
+                <p className="text-sm font-bold text-[#2C2C24]">{t(c.labelKey)}</p>
                 <p className="font-display text-xl font-bold text-[#5D7052]">
                   {unavailable ? "—" : `${feedback[c.key]} / 5`}
                 </p>
@@ -141,17 +141,15 @@ export default async function SpeakingAttemptPage({ params }: SpeakingAttemptPag
       ) : null}
 
       <Card shapeIndex={3} className="px-6 py-6">
-        <p className="eyebrow mb-3">Transcript</p>
+        <p className="eyebrow mb-3">{t("transcript")}</p>
         {feedback.turnFeedback.length > 0 ? (
-          <p className="mb-3 text-sm text-[#78786C]">
-            Each of your turns is annotated with its main language or fluency point.
-          </p>
+          <p className="mb-3 text-sm text-[#78786C]">{t("turnsAnnotated")}</p>
         ) : null}
         <div className="space-y-3">
           {(() => {
             let candidateIndex = -1;
-            return transcript.map((t, i) => {
-              const isCandidate = t.role === "candidate";
+            return transcript.map((turn, i) => {
+              const isCandidate = turn.role === "candidate";
               if (isCandidate) candidateIndex += 1;
               const annotation = isCandidate
                 ? feedback.turnFeedback[candidateIndex]
@@ -159,13 +157,13 @@ export default async function SpeakingAttemptPage({ params }: SpeakingAttemptPag
               return (
                 <div key={i}>
                   <p className="text-xs font-bold uppercase tracking-wide text-[#5D7052]">
-                    {t.role === "examiner"
-                      ? "Examiner"
-                      : t.role === "peer"
-                        ? "Other candidate"
-                        : "You"}
+                    {turn.role === "examiner"
+                      ? t("roleExaminer")
+                      : turn.role === "peer"
+                        ? t("rolePeer")
+                        : t("roleYou")}
                   </p>
-                  <p className="text-[#2C2C24]">{t.text}</p>
+                  <p className="text-[#2C2C24]">{turn.text}</p>
                   {annotation?.note ? (
                     <p className="mt-1 rounded-xl border-l-2 border-[#C18C5D] bg-[#C18C5D]/[0.08] px-3 py-1.5 text-sm text-[#9A6730]">
                       {annotation.note}
@@ -180,7 +178,7 @@ export default async function SpeakingAttemptPage({ params }: SpeakingAttemptPag
 
       <div className="mt-6 flex justify-center">
         <Link href="/practice">
-          <Button variant="outline">Practice something else</Button>
+          <Button variant="outline">{t("practiceSomethingElse")}</Button>
         </Link>
       </div>
     </Section>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { getWritingAttemptById } from "@/actions/history";
 import { WritingBrief } from "@/components/exercises/WritingBrief";
 import { WritingFeedbackPanel } from "@/components/exercises/WritingFeedbackPanel";
@@ -30,6 +31,7 @@ export default async function WritingAttemptPage({ params }: WritingAttemptPageP
   const total = writingTotalBand(feedback);
   const wordCount = essayText.trim().length > 0 ? essayText.trim().split(/\s+/).length : 0;
   const practiceHref = `/practice/${exercise.exam}/${part}?genre=${encodeURIComponent(exercise.genre)}`;
+  const t = await getTranslations("dashboard.writing");
 
   return (
     <>
@@ -58,13 +60,13 @@ export default async function WritingAttemptPage({ params }: WritingAttemptPageP
               href="/dashboard/mistakes?mode=papers"
               className="border-b-0 font-bold text-[#5D7052] hover:border-b"
             >
-              Back to completed papers
+              {t("backToCompleted")}
             </Link>
             <Link href={practiceHref}>
-              <Button variant="outline" size="sm">Practice another {spec.selectorLabel}</Button>
+              <Button variant="outline" size="sm">{t("practiceAnother", { label: spec.selectorLabel })}</Button>
             </Link>
             <Link href="/practice">
-              <Button size="sm">Practice something else</Button>
+              <Button size="sm">{t("practiceSomethingElse")}</Button>
             </Link>
           </div>
         </div>
@@ -75,11 +77,11 @@ export default async function WritingAttemptPage({ params }: WritingAttemptPageP
 
         <div className="mt-8">
           <p className="lede">
-            Total band:{" "}
+            {t("totalBand")}{" "}
             <span className="font-bold text-[#2C2C24]">
               {total} / {WRITING_MAX_BAND}
             </span>{" "}
-            - {wordCount} words written (target {writingWordTarget(exercise.exam, part)}).
+            - {t("wordsWritten", { count: wordCount, target: writingWordTarget(exercise.exam, part) })}
           </p>
         </div>
       </Section>
@@ -88,30 +90,30 @@ export default async function WritingAttemptPage({ params }: WritingAttemptPageP
         <div className="space-y-6">
           <Card shapeIndex={1} className="space-y-6">
             <div>
-              <p className="eyebrow mb-2">Task brief</p>
+              <p className="eyebrow mb-2">{t("taskBrief")}</p>
               <WritingBrief exercise={exercise} />
             </div>
           </Card>
 
           <Card shapeIndex={4} className="space-y-4">
             <div className="flex items-baseline justify-between">
-              <p className="eyebrow">Your response</p>
+              <p className="eyebrow">{t("yourResponse")}</p>
               <span className="text-xs font-bold uppercase tracking-widest text-[#78786C]">
-                {wordCount} words
+                {t("wordsLabel", { count: wordCount })}
               </span>
             </div>
             <article
               className="passage-text rounded-[1.5rem] border border-[#DED8CF]/60 bg-[#FDFCF8] p-5"
               style={{ fontSize: "1.02rem", lineHeight: 1.85, whiteSpace: "pre-wrap" }}
             >
-              {essayText.trim().length > 0 ? essayText : "(No response was recorded.)"}
+              {essayText.trim().length > 0 ? essayText : t("noResponse")}
             </article>
           </Card>
         </div>
       </Section>
 
       <Section maxWidth="paper" spacing="default">
-        <p className="eyebrow mb-4">Marker feedback</p>
+        <p className="eyebrow mb-4">{t("markerFeedback")}</p>
         <WritingFeedbackPanel feedback={feedback} />
       </Section>
     </>
