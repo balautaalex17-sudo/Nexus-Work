@@ -12,7 +12,15 @@ import {
   writingWordTarget,
 } from "@/lib/exercises/writing";
 
-const bandScore = z.number().int().min(0).max(5);
+// Tolerant band parser: models occasionally emit half-bands (4.5), string
+// numbers ("4"), or out-of-range values. Coerce/round/clamp to a valid 0-5
+// integer instead of discarding the whole verdict (which shows the
+// marker-unavailable banner). Genuinely non-numeric values still fail.
+const bandScore = z.preprocess((value) => {
+  const n = typeof value === "string" ? Number(value.trim()) : value;
+  if (typeof n !== "number" || !Number.isFinite(n)) return value;
+  return Math.max(0, Math.min(5, Math.round(n)));
+}, z.number().int().min(0).max(5));
 
 const notesShape = z.object({
   content: z.array(z.string()).default([]),
@@ -204,11 +212,16 @@ export async function gradeWriting(input: {
 
     const parsed = writingFeedbackSchema.safeParse(raw);
     if (!parsed.success) {
+      console.error("[gradeWriting] schema parse failed", {
+        issues: parsed.error.issues.slice(0, 8),
+        snippet: JSON.stringify(raw).slice(0, 600),
+      });
       return placeholderFeedback("Marker returned an unreadable verdict. Re-submit to try again.");
     }
     return parsed.data;
   } catch (error) {
     const message = error instanceof Error ? error.message : "Marker unavailable.";
+    console.error("[gradeWriting] grading failed", { message });
     return placeholderFeedback(`AI marker temporarily unavailable: ${message}`);
   }
 }
