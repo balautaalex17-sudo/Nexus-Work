@@ -325,6 +325,11 @@ export function normalizeGeneratedPayload(
     } else {
       delete normalized.sourceTexts;
     }
+
+    // Chart data belongs only to IELTS Academic Task 1 (chart_description).
+    if (writingPart !== "writing_part1" || normalized.genre !== "chart_description") {
+      delete normalized.chartSpec;
+    }
   }
 
   return normalized;
@@ -416,6 +421,24 @@ export function validatePartShape(exercise: Exercise) {
     (!exercise.picturePrompts || exercise.picturePrompts.length < 3)
   ) {
     throw new Error("A2 Key Writing Part 7 must include three picture prompt descriptions.");
+  }
+
+  // IELTS Academic Task 1: the chart must be present and internally consistent
+  // (every series aligns 1:1 with the categories) so it renders and the grader
+  // has known ground truth to mark the description against.
+  if (exercise.type === "writing_part1" && exercise.genre === "chart_description") {
+    const chart = exercise.chartSpec;
+    if (!chart) {
+      throw new Error("IELTS Academic Task 1 must include chartSpec data.");
+    }
+    if (chart.series.length === 0 || chart.series.every((s) => s.values.length === 0)) {
+      throw new Error("chartSpec must contain at least one data series with values.");
+    }
+    for (const series of chart.series) {
+      if (series.values.length !== chart.categories.length) {
+        throw new Error("chartSpec series values must align 1:1 with categories.");
+      }
+    }
   }
 }
 

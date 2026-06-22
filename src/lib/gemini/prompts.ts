@@ -236,6 +236,24 @@ function writingTaskInstruction(exam: Exam, part: WritingPartId, genre: WritingG
     ].join("\n");
   }
 
+  if (exam === "IELTS_A" && part === "writing_part1") {
+    return [
+      `Generate an IELTS Academic Writing Task 1 task brief (${wordTarget}).`,
+      "The candidate is shown a chart, graph, table, or process and must describe it objectively.",
+      "Populate the chartSpec field with REAL, INTERNALLY CONSISTENT data the description can be graded against:",
+      "- chartType: one of bar, line, pie, or table.",
+      "- title: a specific, realistic chart title (e.g. 'Average monthly rainfall in three cities, 2022').",
+      "- categories: the x-axis or row labels (e.g. months, countries, years) — at least 3.",
+      "- series: one or more data series; each has a name and a values array with EXACTLY ONE number per category (same length as categories).",
+      "- For a pie chart use a single series whose values are parts of a whole (sum to ~100 when unit is '%').",
+      "- xLabel, yLabel, and unit where they apply (e.g. unit '%', 'millions', '°C').",
+      "Choose data with at least one clear feature worth describing (a rise, a fall, a peak, a largest/smallest, a crossover).",
+      "The prompt field is the exam instruction the candidate reads, e.g. 'The chart below shows ... Summarise the information by selecting and reporting the main features, and make comparisons where relevant.'",
+      "Do NOT describe the chart yourself and do NOT state opinions — provide only the task instruction and the data.",
+      hint,
+    ].join("\n");
+  }
+
   if (exam === "IELTS_A" || exam === "IELTS_GT") {
     const variant = exam === "IELTS_A" ? "Academic" : "General Training";
     return [

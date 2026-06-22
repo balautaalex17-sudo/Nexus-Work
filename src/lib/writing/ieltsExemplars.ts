@@ -10,6 +10,18 @@ import type { Exam, PartId } from "@/lib/exercises/types";
 // alongside the chart task in Phase C (U8).
 
 const IELTS_WRITING_EXEMPLARS: Record<string, string> = {
+  IELTS_A_writing_part1: [
+    "Task type: Academic Writing Task 1 — describe visual data (at least 150 words).",
+    "Example task instruction:",
+    '"The chart below shows the percentage of households in owned and rented accommodation in one country between 1961 and 2011. Summarise the information by selecting and reporting the main features, and make comparisons where relevant."',
+    "Example chartSpec (a chart with a clear, describable trend):",
+    "- chartType: line",
+    "- title: 'Households in owned vs rented accommodation, 1961-2011'",
+    "- categories: ['1961','1971','1981','1991','2001','2011']",
+    "- series: [{ name: 'Owned', values: [42,49,58,66,69,64] }, { name: 'Rented', values: [58,51,42,34,31,36] }]",
+    "- unit: '%'",
+    "Note: a one-sentence instruction plus a chart whose data is internally consistent (each series has one value per year) and has describable features (one rises then dips, one mirrors it, they cross).",
+  ].join("\n"),
   IELTS_GT_writing_part1: [
     "Task type: General Training Writing Task 1 — a letter (at least 150 words).",
     "Example task brief:",
