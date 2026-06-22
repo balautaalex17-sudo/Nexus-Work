@@ -44,6 +44,7 @@ const exerciseTypeByPart: Record<PartId, Exercise["type"]> = {
   part7: "reading_part7",
   ielts_reading_tfng: "ielts_reading_tfng",
   ielts_reading_headings: "ielts_reading_headings",
+  ielts_reading_completion: "ielts_reading_completion",
   writing_part1: "writing_part1",
   writing_part2: "writing_part2",
   listening_part1: "listening_part1",
@@ -371,6 +372,30 @@ export function normalizeGeneratedPayload(
     }
   }
 
+  if (part === "ielts_reading_completion") {
+    if (normalized.wordLimit !== undefined) {
+      const n = Number(normalized.wordLimit);
+      normalized.wordLimit = Number.isFinite(n) ? Math.min(3, Math.max(1, Math.round(n))) : 2;
+    } else {
+      normalized.wordLimit = 2;
+    }
+    const completionItems = toArray(
+      findCollection(normalized, ["items", "item", "notes", "questions", "gaps"]) ?? normalized.items,
+    );
+    if (Array.isArray(completionItems)) {
+      normalized.items = completionItems.map((entry, index) => {
+        if (!isRecord(entry)) return entry;
+        const answer = getField(entry, ["answer", "correctAnswer", "correct"]) ?? entry.answer;
+        return {
+          id: String(getField(entry, ["id"]) ?? `g${index + 1}`),
+          textBefore: String(getField(entry, ["textBefore", "before"]) ?? entry.textBefore ?? ""),
+          textAfter: String(getField(entry, ["textAfter", "after"]) ?? entry.textAfter ?? ""),
+          answer: typeof answer === "string" ? answer : String(answer ?? ""),
+        };
+      });
+    }
+  }
+
   if (isWritingPart(part)) {
     const writingPart = part as WritingPartId;
     normalized.genre = authoritativeGenre(exam, writingPart, genre);
@@ -458,6 +483,26 @@ export function validatePartShape(exercise: Exercise) {
     if (used.size >= exercise.headings.length) {
       throw new Error("Matching Headings must leave at least one heading unused as a distractor.");
     }
+  }
+
+  if (exercise.type === "ielts_reading_completion") {
+    if (containsGapToken(exercise.passage)) {
+      throw new Error("IELTS Reading completion passage must not contain gap placeholders.");
+    }
+    const haystack = exercise.passage.toLowerCase();
+    exercise.items.forEach((item, index) => {
+      const words = item.answer.trim().split(/\s+/).filter(Boolean);
+      if (words.length > exercise.wordLimit) {
+        throw new Error(
+          `Completion item ${index + 1}: answer "${item.answer}" exceeds the ${exercise.wordLimit}-word limit.`,
+        );
+      }
+      if (!haystack.includes(item.answer.trim().toLowerCase())) {
+        throw new Error(
+          `Completion item ${index + 1}: answer "${item.answer}" does not appear verbatim in the passage.`,
+        );
+      }
+    });
   }
 
   // Deterministic answer-key sanity checks (no AI cost). A key that is not even

@@ -274,6 +274,36 @@ export const ieltsReadingHeadingsSchema = {
   required: ["type", "exam", "title", "topic", "paragraphs", "headings"],
 };
 
+// IELTS Reading — Completion. Passage + 8 gapped notes, each answered with a
+// verbatim word/phrase from the passage within wordLimit words.
+export const ieltsReadingCompletionSchema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["ielts_reading_completion"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    passage: { type: "STRING" },
+    wordLimit: { type: "NUMBER" },
+    items: {
+      type: "ARRAY",
+      minItems: 8,
+      maxItems: 8,
+      items: {
+        type: "OBJECT",
+        properties: {
+          id: { type: "STRING" },
+          textBefore: { type: "STRING" },
+          textAfter: { type: "STRING" },
+          answer: { type: "STRING" },
+        },
+        required: ["id", "textBefore", "textAfter", "answer"],
+      },
+    },
+  },
+  required: ["type", "exam", "title", "topic", "passage", "wordLimit", "items"],
+};
+
 function writingSchema(typeLiteral: "writing_part1" | "writing_part2") {
   return {
     type: "OBJECT",
@@ -636,6 +666,7 @@ export const schemaByPart = {
   part7: part7Schema,
   ielts_reading_tfng: ieltsReadingTfngSchema,
   ielts_reading_headings: ieltsReadingHeadingsSchema,
+  ielts_reading_completion: ieltsReadingCompletionSchema,
   writing_part1: writingPart1Schema,
   writing_part2: writingPart2Schema,
   listening_part1: listeningPart1Schema,

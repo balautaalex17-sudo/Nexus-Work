@@ -34,6 +34,7 @@ const exerciseTypeByPart: Record<PartId, string> = {
   part7: "reading_part7",
   ielts_reading_tfng: "ielts_reading_tfng",
   ielts_reading_headings: "ielts_reading_headings",
+  ielts_reading_completion: "ielts_reading_completion",
   writing_part1: "writing_part1",
   writing_part2: "writing_part2",
   listening_part1: "listening_part1",
@@ -324,6 +325,16 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
         "Single-answer check: each paragraph's correctHeading must be the ONE heading that captures its central idea (a summary of the whole paragraph, not a minor detail). No two paragraphs may share the same correctHeading.",
         "Distractors: because there are more headings than paragraphs, at least two headings must be plausible but NOT the best match for any paragraph (they describe a detail, overgeneralise, or mix two paragraphs).",
         "Every paragraph's correctHeading must exactly equal one heading id. Do not put heading numbers or letters inside the paragraph content.",
+      ].join("\n");
+    case "ielts_reading_completion":
+      return [
+        "IELTS Reading — Completion (note / summary / sentence completion).",
+        `Write ONE reading passage of about ${readingWordTarget(exam)} words on an academic or factual topic. No gaps or missing-word markers in the passage itself.`,
+        "wordLimit: a single number, 1 or 2 (the maximum words allowed per answer — most answers should be a single distinctive noun or short noun phrase).",
+        "items: EXACTLY 8 completion notes summarising points from the passage IN THE ORDER they appear. Each item has id ('g1'..'g8'), textBefore, textAfter, and answer.",
+        "Each answer MUST appear VERBATIM in the passage (the exact word or phrase, same spelling) and MUST be within wordLimit words. Choose concrete, distinctive content words (names, terms, numbers, materials) — never function words.",
+        "textBefore and textAfter are the words on either side of a single blank, paraphrasing the passage (do not copy a whole sentence verbatim). The answer words must NOT appear in this item's textBefore or textAfter. Either side may be empty if the gap is at the start or end.",
+        "Keep each note short (under 12 words excluding the answer).",
       ].join("\n");
     case "writing_part1":
     case "writing_part2": {

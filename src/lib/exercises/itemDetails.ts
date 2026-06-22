@@ -10,6 +10,7 @@ export const PART_NAMES: Record<string, string> = {
   part7: "Multiple Matching",
   ielts_reading_tfng: "IELTS Reading: True / False / Not Given",
   ielts_reading_headings: "IELTS Reading: Matching Headings",
+  ielts_reading_completion: "IELTS Reading: Completion",
   writing_part1: "Writing Part 1",
   writing_part2: "Writing Part 2",
   listening_part1: "Listening Multiple Choice",
@@ -32,6 +33,7 @@ const PART_RANGE: Record<string, number> = {
   part7: 44,
   ielts_reading_tfng: 1,
   ielts_reading_headings: 1,
+  ielts_reading_completion: 1,
   writing_part1: 54,
   writing_part2: 55,
   listening_part1: 56,
@@ -52,6 +54,7 @@ export function indexFromKey(key: string): number {
 export function formatPartLabel(part: string): string {
   if (part === "ielts_reading_tfng") return "IELTS Reading — True/False/Not Given";
   if (part === "ielts_reading_headings") return "IELTS Reading — Matching Headings";
+  if (part === "ielts_reading_completion") return "IELTS Reading — Completion";
   if (part === "listening_part1") return "Listening Part 1";
   if (part === "listening_part2") return "Listening Part 2";
   if (part === "listening_part3") return "Listening Part 3";
@@ -119,6 +122,8 @@ export function itemKeysForExercise(exercise: Exercise) {
       return exercise.statements.map((_, index) => `q${index + 1}`);
     case "ielts_reading_headings":
       return exercise.paragraphs.map((_, index) => `q${index + 1}`);
+    case "ielts_reading_completion":
+      return exercise.items.map((_, index) => `gap${index + 1}`);
     case "listening_part1":
       return exercise.extracts.map((_, index) => `extract${index + 1}`);
     case "writing_part1":
@@ -206,6 +211,16 @@ export function describeExerciseItem(
         context: paragraph.content,
         choices: exercise.headings.map((heading) => `${heading.id}. ${heading.text}`),
         correctAnswer: paragraph.correctHeading,
+      };
+    }
+    case "ielts_reading_completion": {
+      const item = exercise.items[idx];
+      if (!item) return null;
+      const note = `${item.textBefore} _____ ${item.textAfter}`.replace(/\s+/g, " ").trim();
+      return {
+        prompt: note,
+        context: exercise.passage,
+        correctAnswer: item.answer,
       };
     }
     case "reading_part6": {

@@ -10,6 +10,7 @@ export const PART_QUESTION_RANGE: Record<PartId, { start: number; end: number; m
   part7: { start: 44, end: 53, marks: "1 mark each" },
   ielts_reading_tfng: { start: 1, end: 7, marks: "1 mark each" },
   ielts_reading_headings: { start: 1, end: 6, marks: "1 mark each" },
+  ielts_reading_completion: { start: 1, end: 8, marks: "1 mark each" },
   writing_part1: { start: 54, end: 54, marks: "AI feedback" },
   writing_part2: { start: 55, end: 55, marks: "AI feedback" },
   listening_part1: { start: 56, end: 63, marks: "1 mark each" },
@@ -67,6 +68,11 @@ export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: s
     heading: "READING · MATCHING HEADINGS",
     instruction:
       "The passage has six paragraphs. Choose the correct heading for each paragraph from the list of headings. For questions 1-6, there are more headings than paragraphs, so you will not use them all.",
+  },
+  ielts_reading_completion: {
+    heading: "READING · COMPLETION",
+    instruction:
+      "Complete the notes below using words from the passage. For questions 1-8, write the words you choose for each gap. Use the number of words shown for each answer.",
   },
   writing_part1: {
     heading: "WRITING · PART 1",

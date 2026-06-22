@@ -41,6 +41,10 @@
     "heading": "CITIRE · ASOCIEREA TITLURILOR",
     "instruction": "Textul are șase paragrafe. Alege titlul potrivit pentru fiecare paragraf din lista de titluri. La întrebările 1-6, sunt mai multe titluri decât paragrafe, deci nu le vei folosi pe toate."
   },
+  "ielts_reading_completion": {
+    "heading": "CITIRE · COMPLETARE",
+    "instruction": "Completează notițele de mai jos folosind cuvinte din text. La întrebările 1-8, scrie cuvintele pe care le alegi pentru fiecare spațiu. Folosește numărul de cuvinte indicat pentru fiecare răspuns."
+  },
   "writing_part1": {
     "heading": "REDACTARE · PARTEA 1",
     "instruction": "Scrie un răspuns la sarcina de mai jos. Respectă limita de cuvinte. Vei primi feedback AI pentru Conținut, Realizare comunicativă, Organizare și Limbaj."

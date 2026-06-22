@@ -41,6 +41,10 @@
     "heading": "LECTURA · EMPAREJAR TÍTULOS",
     "instruction": "El texto tiene seis párrafos. Elige el título correcto para cada párrafo de la lista de títulos. En las preguntas 1-6, hay más títulos que párrafos, así que no los usarás todos."
   },
+  "ielts_reading_completion": {
+    "heading": "LECTURA · COMPLETAR",
+    "instruction": "Completa las notas siguientes con palabras del texto. En las preguntas 1-8, escribe las palabras que elijas para cada hueco. Usa el número de palabras indicado para cada respuesta."
+  },
   "writing_part1": {
     "heading": "EXPRESIÓN ESCRITA · PARTE 1",
     "instruction": "Escribe una respuesta a la tarea siguiente. Respeta el límite de palabras. Recibirás comentarios de IA sobre Contenido, Logro comunicativo, Organización y Lenguaje."

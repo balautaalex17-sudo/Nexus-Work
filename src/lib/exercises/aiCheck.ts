@@ -145,6 +145,21 @@ export function collectVerifyItems(
       });
       break;
     }
+    case "ielts_reading_completion": {
+      exercise.items.forEach((item, index) => {
+        const key = `gap${index + 1}`;
+        if (exactPerItem[key]) return;
+        const user = String(userAnswers[key] ?? "").trim();
+        if (!user) return;
+        items.push({
+          key,
+          context: `IELTS reading completion (note/sentence/summary). Using ONLY this passage:\n\n${exercise.passage}\n\nThe candidate completed the note "${item.textBefore} _____ ${item.textAfter}" with no more than ${exercise.wordLimit} word(s). The answer must come from the passage. Accept an examiner-equivalent answer (minor spelling/article differences, or a form of the same word the passage supports) within the word limit.`,
+          expected: item.answer,
+          userAnswer: user,
+        });
+      });
+      break;
+    }
   }
 
   return items;

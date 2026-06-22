@@ -41,6 +41,10 @@
     "heading": "COMPRÉHENSION ÉCRITE · ASSOCIER LES TITRES",
     "instruction": "Le texte comporte six paragraphes. Choisissez le titre correct pour chaque paragraphe dans la liste des titres. Pour les questions 1 à 6, il y a plus de titres que de paragraphes, vous ne les utiliserez donc pas tous."
   },
+  "ielts_reading_completion": {
+    "heading": "COMPRÉHENSION ÉCRITE · COMPLÉTER",
+    "instruction": "Complétez les notes ci-dessous à l'aide de mots du texte. Pour les questions 1 à 8, écrivez les mots que vous choisissez pour chaque espace. Respectez le nombre de mots indiqué pour chaque réponse."
+  },
   "writing_part1": {
     "heading": "EXPRESSION ÉCRITE · PARTIE 1",
     "instruction": "Rédigez une réponse à la tâche ci-dessous. Respectez le nombre de mots indiqué. Vous recevrez un retour IA sur le Contenu, la Réussite communicative, l'Organisation et la Langue."

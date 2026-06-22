@@ -27,6 +27,7 @@ export const partSchema = z.enum([
   // per unit so `tsc` stays the completeness checklist for that unit.
   "ielts_reading_tfng",
   "ielts_reading_headings",
+  "ielts_reading_completion",
 ]);
 export type PartId = z.infer<typeof partSchema>;
 
@@ -211,6 +212,28 @@ export const ieltsReadingHeadingsZod = z.object({
   topic: z.string().min(1),
   paragraphs: z.array(ieltsHeadingParagraphZod).length(6),
   headings: z.array(ieltsHeadingOptionZod).min(8).max(10),
+});
+
+// ── IELTS Reading Part — Completion (note / sentence / summary) ──
+// A passage + 8 gapped notes, each answered with a word/short phrase taken
+// VERBATIM from the passage, within a stated word limit. Fuzzy-scored (norm +
+// verifyAlternativeAnswers), keyed gap1..gap8, mirroring use_of_english_part2.
+const ieltsCompletionItemZod = z.object({
+  id: z.string(),
+  textBefore: z.string(),
+  textAfter: z.string(),
+  answer: z.string().min(1),
+});
+
+export const ieltsReadingCompletionZod = z.object({
+  type: z.literal("ielts_reading_completion"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  passage: z.string().min(1),
+  // Max words per answer (e.g. 2 = "no more than two words").
+  wordLimit: z.number().int().min(1).max(3),
+  items: z.array(ieltsCompletionItemZod).length(8),
 });
 
 const writingGenreEnum = z.enum([
@@ -450,6 +473,7 @@ export const exerciseSchema = z.discriminatedUnion("type", [
   part7Zod,
   ieltsReadingTfngZod,
   ieltsReadingHeadingsZod,
+  ieltsReadingCompletionZod,
   writingPart1Zod,
   writingPart2Zod,
   listeningPart1Zod,
@@ -481,6 +505,7 @@ export const partIdByType: Record<Exercise["type"], PartId> = {
   reading_part7: "part7",
   ielts_reading_tfng: "ielts_reading_tfng",
   ielts_reading_headings: "ielts_reading_headings",
+  ielts_reading_completion: "ielts_reading_completion",
   writing_part1: "writing_part1",
   writing_part2: "writing_part2",
   listening_part1: "listening_part1",

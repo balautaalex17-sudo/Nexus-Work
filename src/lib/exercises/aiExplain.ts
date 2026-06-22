@@ -37,6 +37,7 @@ const TEXT_EXPLAINABLE: ReadonlySet<Exercise["type"]> = new Set([
   "reading_part7",
   "ielts_reading_tfng",
   "ielts_reading_headings",
+  "ielts_reading_completion",
 ]);
 
 // Listening parts get the same treatment but with the audio transcript as the

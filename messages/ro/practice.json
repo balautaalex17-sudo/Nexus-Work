@@ -164,7 +164,8 @@
     "answerNumber": "Răspunsul {n}",
     "headingsBank": "Lista titlurilor",
     "chooseHeading": "Alege un titlu…",
-    "yourAnswer": "Răspunsul tău"
+    "yourAnswer": "Răspunsul tău",
+    "completionLimit": "Scrie cel mult {count, plural, one {# cuvânt} few {# cuvinte} other {# de cuvinte}} pentru fiecare răspuns."
   },
   "listeningStatus": {
     "preparing": "Se pregătește audio…",

@@ -67,6 +67,15 @@ export function scoreExercise(
       });
       break;
     }
+    case "ielts_reading_completion": {
+      // Fuzzy text match on the verbatim-from-passage answer, keyed gap1..gapN
+      // (verifyAlternativeAnswers accepts valid form variants on top).
+      exercise.items.forEach((item, index) => {
+        const key = `gap${index + 1}`;
+        perItem[key] = norm(String(userAnswers[key] ?? "")) === norm(item.answer);
+      });
+      break;
+    }
     case "reading_part6": {
       exercise.correctOrder.forEach((paragraphId, index) => {
         const key = `gap${index + 1}`;

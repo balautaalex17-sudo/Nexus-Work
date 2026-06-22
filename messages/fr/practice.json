@@ -164,7 +164,8 @@
     "answerNumber": "Réponse {n}",
     "headingsBank": "Liste des titres",
     "chooseHeading": "Choisissez un titre…",
-    "yourAnswer": "Votre réponse"
+    "yourAnswer": "Votre réponse",
+    "completionLimit": "Écrivez au maximum {count, plural, one {# mot} other {# mots}} pour chaque réponse."
   },
   "listeningStatus": {
     "preparing": "Préparation de l'audio…",

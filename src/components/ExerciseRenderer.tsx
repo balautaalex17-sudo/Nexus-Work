@@ -12,6 +12,7 @@ import { OpenCloze } from "@/components/exercises/OpenCloze";
 import { ReadingMultipleChoice } from "@/components/exercises/ReadingMultipleChoice";
 import { IeltsReadingTrueFalse } from "@/components/exercises/IeltsReadingTrueFalse";
 import { IeltsReadingHeadings } from "@/components/exercises/IeltsReadingHeadings";
+import { IeltsReadingCompletion } from "@/components/exercises/IeltsReadingCompletion";
 import { WordFormation } from "@/components/exercises/WordFormation";
 import { Writing } from "@/components/exercises/Writing";
 import { Speaking } from "@/components/exercises/Speaking";
@@ -37,6 +38,8 @@ export function ExerciseRenderer(props: ExerciseProps) {
       return <IeltsReadingTrueFalse {...props} />;
     case "ielts_reading_headings":
       return <IeltsReadingHeadings {...props} />;
+    case "ielts_reading_completion":
+      return <IeltsReadingCompletion {...props} />;
     case "writing_part1":
     case "writing_part2":
       return <Writing {...props} />;
