@@ -17,6 +17,7 @@
     "changeExam": "Cambiar examen",
     "familyCambridge": "Cambridge English",
     "familyIelts": "IELTS",
+    "familyDele": "DELE (español)",
     "paperReadingUoe": "Reading and Use of English"
   },
   "groups": {
@@ -74,6 +75,9 @@
     },
     "ieltsGeneral": {
       "blurb": "Writing General Training para trabajo y migración: escribe cartas y ensayos de opinión sobre temas cotidianos."
+    },
+    "dele": {
+      "blurb": "Práctica del examen de español (DELE, Instituto Cervantes), generada y evaluada en español según la escala MCER."
     }
   },
   "sections": {

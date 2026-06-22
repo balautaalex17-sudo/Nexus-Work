@@ -17,6 +17,7 @@
     "changeExam": "Schimbă examenul",
     "familyCambridge": "Cambridge English",
     "familyIelts": "IELTS",
+    "familyDele": "DELE (spaniolă)",
     "paperReadingUoe": "Reading and Use of English"
   },
   "groups": {
@@ -74,6 +75,9 @@
     },
     "ieltsGeneral": {
       "blurb": "Writing General Training pentru muncă și emigrare: scrii scrisori și eseuri de opinie pe teme cotidiene."
+    },
+    "dele": {
+      "blurb": "Practică pentru examenul de spaniolă (DELE, Institutul Cervantes), generată și evaluată în spaniolă pe scala CEFR."
     }
   },
   "sections": {

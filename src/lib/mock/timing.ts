@@ -21,6 +21,10 @@ const PAPER_TIME_MIN: Record<Exam, Record<PaperTimeKey, number>> = {
   // Writing-only here and is excluded from the timed mock templates.
   IELTS_A: { reading_uoe: 60, writing: 60, listening: 30, speaking: 14 },
   IELTS_GT: { reading_uoe: 60, writing: 60, listening: 30, speaking: 14 },
+  // DELE writing time (Tarea 1 + Tarea 2): B1 ≈ 60 min, B2 ≈ 80 min. Other papers
+  // are placeholders — DELE is Writing-only here and is excluded from timed mocks.
+  DELE_B1: { reading_uoe: 70, writing: 60, listening: 40, speaking: 15 },
+  DELE_B2: { reading_uoe: 70, writing: 80, listening: 40, speaking: 15 },
 };
 
 export function paperTimeSec(exam: Exam, key: PaperTimeKey): number {

@@ -17,6 +17,7 @@
     "changeExam": "Changer d'examen",
     "familyCambridge": "Cambridge English",
     "familyIelts": "IELTS",
+    "familyDele": "DELE (espagnol)",
     "paperReadingUoe": "Reading and Use of English"
   },
   "groups": {
@@ -74,6 +75,9 @@
     },
     "ieltsGeneral": {
       "blurb": "Writing General Training pour le travail et l'immigration : rédigez des lettres et des essais d'opinion sur des sujets du quotidien."
+    },
+    "dele": {
+      "blurb": "Entraînement à l'examen d'espagnol (DELE, Institut Cervantes), généré et corrigé en espagnol sur l'échelle CECR."
     }
   },
   "sections": {

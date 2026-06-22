@@ -77,6 +77,10 @@ function levelConfig(exam: Exam): LevelConfig {
       return { cefr: "C1", maxWords: 52, simple: false };
     case "IELTS_GT":
       return { cefr: "B2", maxWords: 42, simple: false };
+    case "DELE_B1":
+      return { cefr: "B1", maxWords: 32, simple: true };
+    case "DELE_B2":
+      return { cefr: "B2", maxWords: 42, simple: false };
   }
 }
 

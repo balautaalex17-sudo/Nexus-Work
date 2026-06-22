@@ -17,6 +17,7 @@
     "changeExam": "Change exam",
     "familyCambridge": "Cambridge English",
     "familyIelts": "IELTS",
+    "familyDele": "DELE (Spanish)",
     "paperReadingUoe": "Reading and Use of English"
   },
   "groups": {
@@ -74,6 +75,9 @@
     },
     "ieltsGeneral": {
       "blurb": "General Training Writing for work and migration: write letters and opinion essays on everyday topics."
+    },
+    "dele": {
+      "blurb": "Spanish exam practice (Instituto Cervantes DELE), generated and graded in Spanish on the CEFR scale."
     }
   },
   "sections": {

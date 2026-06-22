@@ -137,6 +137,29 @@ export const EXAM_REGISTRY: Record<Exam, ExamRegistryEntry> = {
     ],
     display: { title: "IELTS General", subtitle: "Work & migration", blurbKey: "ieltsGeneral" },
   },
+  // DELE (Diplomas de Español, Instituto Cervantes) — the first non-English exam.
+  // CEFR-native, so it reuses the whole readiness/scale path; content generates in
+  // Spanish (language:"es") with es-ES audio. v1 ships Writing (the genuinely
+  // exam-agnostic path, reused with Spanish specs); the real DELE reading/listening/
+  // speaking task slugs are added in a later slice and join supportedParts then.
+  DELE_B1: {
+    scale: "cefr",
+    targetDescriptor: "B1",
+    language: "es",
+    voiceLocale: "es-ES",
+    family: "dele",
+    supportedParts: ["writing_part1", "writing_part2"],
+    display: { title: "DELE B1", subtitle: "Español B1", blurbKey: "dele" },
+  },
+  DELE_B2: {
+    scale: "cefr",
+    targetDescriptor: "B2",
+    language: "es",
+    voiceLocale: "es-ES",
+    family: "dele",
+    supportedParts: ["writing_part1", "writing_part2"],
+    display: { title: "DELE B2", subtitle: "Español B2", blurbKey: "dele" },
+  },
 };
 
 // Selector / settings exam order. Derived from EXAM_CODES so a new exam appears

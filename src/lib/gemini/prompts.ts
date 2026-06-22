@@ -106,6 +106,18 @@ function calibration(exam: Exam) {
         "Use everyday work, study, and social topics: letters and opinion essays.",
         "Register ranges from informal to formal depending on the task.",
       ].join("\n");
+    case "DELE_B1":
+      return [
+        "Nivel objetivo: DELE B1 (CEFR B1). Escribe todo el contenido en español.",
+        "Usa temas cotidianos y familiares: la vida diaria, los estudios, el trabajo, los viajes, las aficiones y la comunidad.",
+        "Vocabulario y gramática de nivel B1, con frases de complejidad moderada; evita modismos poco frecuentes y estructuras muy complejas.",
+      ].join("\n");
+    case "DELE_B2":
+      return [
+        "Nivel objetivo: DELE B2 (CEFR B2). Escribe todo el contenido en español.",
+        "Usa temas generales y algo abstractos: la sociedad, la tecnología, el medioambiente, la cultura y la actualidad.",
+        "Vocabulario y gramática de nivel B2, con cierta presión léxica (colocaciones) y registro adecuado (formal o informal según la tarea); conectores y cohesión claros.",
+      ].join("\n");
   }
 }
 

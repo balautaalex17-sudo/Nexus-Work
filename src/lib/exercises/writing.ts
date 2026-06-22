@@ -39,6 +39,9 @@ export const WRITING_PART1_GENRE_BY_LEVEL: Record<Exam, WritingGenre> = {
   CPE: "discursive_essay",
   IELTS_A: "chart_description",
   IELTS_GT: "letter",
+  // DELE Tarea 1 is a letter/email (carta) responding to an input.
+  DELE_B1: "letter",
+  DELE_B2: "letter",
 };
 
 // User-pickable genres per level for Part 2.
@@ -51,6 +54,9 @@ export const WRITING_PART2_GENRES_BY_LEVEL: Record<Exam, WritingGenre[]> = {
   // IELTS Task 2 is always an essay (no genre choice).
   IELTS_A: ["essay"],
   IELTS_GT: ["essay"],
+  // DELE Tarea 2 is an opinion/argument text (ensayo).
+  DELE_B1: ["essay"],
+  DELE_B2: ["essay"],
 };
 
 // Min / max word count per (level, part).
@@ -63,6 +69,9 @@ export const WRITING_WORD_RANGE: Record<Exam, Record<WritingPartId, [number, num
   // IELTS: Task 1 "at least 150", Task 2 "at least 250" (generous upper bound).
   IELTS_A: { writing_part1: [150, 240], writing_part2: [250, 380] },
   IELTS_GT: { writing_part1: [150, 240], writing_part2: [250, 380] },
+  // DELE: B1 Tarea 1 ~100, Tarea 2 ~130; B2 Tarea 1 ~150, Tarea 2 ~180.
+  DELE_B1: { writing_part1: [100, 130], writing_part2: [130, 160] },
+  DELE_B2: { writing_part1: [150, 180], writing_part2: [180, 220] },
 };
 
 export const WRITING_GENRE_LABEL: Record<WritingGenre, string> = {
@@ -272,6 +281,62 @@ export const WRITING_EXAM_SPECS: Record<Exam, Record<WritingPartId, WritingPartS
         "Write an essay responding to the question, giving reasons and examples from your own knowledge or experience, in at least 250 words.",
     },
   },
+  // DELE — Prueba de Expresión e Interacción Escritas. Tarea 1 = a carta/email
+  // responding to an input; Tarea 2 = an opinion/argument text (ensayo). The brief
+  // + content are generated in Spanish (the language axis); these specs frame the
+  // task and feed the grader. promptInstruction is in Spanish (shown to the candidate).
+  DELE_B1: {
+    writing_part1: {
+      selectorLabel: "Tarea 1",
+      selectorName: "Carta o correo",
+      examHeading: "EXPRESIÓN ESCRITA - TAREA 1",
+      taskTypes: "carta o correo electrónico",
+      wordTarget: "100-130 palabras",
+      minimumWords: 100,
+      allowedGenres: ["letter"],
+      fixedGenre: "letter",
+      promptInstruction:
+        "Escribe una carta o un correo respondiendo a la situación. Trata todos los puntos indicados con un registro adecuado al destinatario (100-130 palabras).",
+    },
+    writing_part2: {
+      selectorLabel: "Tarea 2",
+      selectorName: "Texto de opinión",
+      examHeading: "EXPRESIÓN ESCRITA - TAREA 2",
+      taskTypes: "texto de opinión o argumentación",
+      wordTarget: "130-160 palabras",
+      minimumWords: 130,
+      allowedGenres: ["essay"],
+      fixedGenre: "essay",
+      promptInstruction:
+        "Escribe un texto expresando y justificando tu opinión sobre el tema, con ejemplos de tu experiencia (130-160 palabras).",
+    },
+  },
+  DELE_B2: {
+    writing_part1: {
+      selectorLabel: "Tarea 1",
+      selectorName: "Carta formal",
+      examHeading: "EXPRESIÓN ESCRITA - TAREA 1",
+      taskTypes: "carta formal a partir de un texto de entrada (audio o texto)",
+      wordTarget: "150-180 palabras",
+      minimumWords: 150,
+      allowedGenres: ["letter"],
+      fixedGenre: "letter",
+      promptInstruction:
+        "Escribe una carta formal a partir de la información dada. Cumple el propósito de la tarea con un registro formal y bien organizado (150-180 palabras).",
+    },
+    writing_part2: {
+      selectorLabel: "Tarea 2",
+      selectorName: "Ensayo",
+      examHeading: "EXPRESIÓN ESCRITA - TAREA 2",
+      taskTypes: "ensayo argumentativo a partir de un enunciado",
+      wordTarget: "180-220 palabras",
+      minimumWords: 180,
+      allowedGenres: ["essay"],
+      fixedGenre: "essay",
+      promptInstruction:
+        "Escribe un ensayo argumentando tu postura sobre el tema. Presenta ventajas e inconvenientes y una conclusión, de forma cohesionada (180-220 palabras).",
+    },
+  },
 };
 
 export function writingExamSpec(exam: Exam, part: WritingPartId): WritingPartSpec {
@@ -333,6 +398,12 @@ export const WRITING_LEVEL_RUBRIC: Record<Exam, string> = {
     "IELTS Academic Writing rubric. Anchor bands: 5 = good operational command (≈ Band 7); 3 = modest with frequent errors (≈ Band 5); 0 = off-task or below Band 4.",
   IELTS_GT:
     "IELTS General Training Writing rubric. Anchor bands: 5 = good operational command (≈ Band 7); 3 = modest with frequent errors (≈ Band 5); 0 = off-task or below Band 4.",
+  // DELE (CEFR-anchored Spanish writing). The candidate writes in Spanish; mark the
+  // Spanish for adequacy, coherence, range, and accuracy at the level.
+  DELE_B1:
+    "DELE B1 (Expresión Escrita) rubric, marking Spanish at CEFR B1. Anchor bands: 5 = task fully achieved with adequate B1 range and control in Spanish; 3 = task mostly achieved with errors that occasionally impede meaning; 0 = off-task or below B1.",
+  DELE_B2:
+    "DELE B2 (Expresión Escrita) rubric, marking Spanish at CEFR B2. Anchor bands: 5 = fully achieved with controlled B2 range, cohesion, and appropriate register in Spanish; 3 = on task with some errors and limited cohesion; 0 = off-task or below B2.",
 };
 
 export function writingPartLabel(part: WritingPartId): string {
