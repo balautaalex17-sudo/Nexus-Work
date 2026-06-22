@@ -219,3 +219,39 @@ export async function getDiagnostics(): Promise<Diagnostics> {
     totalAttempts: rows.length,
   };
 }
+
+export interface PacingRow {
+  part: string;
+  exam: Exam;
+  elapsedSec: number;
+  createdAt: string;
+}
+
+/**
+ * Recent attempts that captured a per-part elapsed time (pacing trainer). Only
+ * auto-marked reading/UoE parts record elapsed_sec; writing/speaking and
+ * pre-migration rows are null and excluded.
+ */
+export async function getPacing(): Promise<PacingRow[]> {
+  const supabase = await createClient();
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const userId = claimsData?.claims.sub;
+  if (!userId) return [];
+
+  const { data } = await supabase
+    .from("history")
+    .select("part, exam, elapsed_sec, created_at")
+    .eq("user_id", userId)
+    .not("elapsed_sec", "is", null)
+    .order("created_at", { ascending: false })
+    .limit(60);
+
+  return (data ?? [])
+    .filter((r) => typeof r.elapsed_sec === "number")
+    .map((r) => ({
+      part: r.part as string,
+      exam: r.exam as Exam,
+      elapsedSec: r.elapsed_sec as number,
+      createdAt: r.created_at as string,
+    }));
+}

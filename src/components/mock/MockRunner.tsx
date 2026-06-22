@@ -28,6 +28,8 @@ export function MockRunner({ session }: { session: MockSessionView }) {
 
   const [partIndex, setPartIndex] = useState(0);
   const answersRef = useRef<Record<string, Record<string, string>>>({});
+  const elapsedRef = useRef<Record<string, number>>({});
+  const partStartRef = useRef(Date.now());
   const speakingIdsRef = useRef<string[]>([]);
   const submittedRef = useRef(false);
   const [pending, startTransition] = useTransition();
@@ -41,6 +43,7 @@ export function MockRunner({ session }: { session: MockSessionView }) {
       const res = await submitMockPaperAction({
         sessionId: session.id,
         answersByPart: answersRef.current,
+        elapsedByPart: elapsedRef.current,
       });
       if ("error" in res) {
         setError(res.error);
@@ -89,6 +92,8 @@ export function MockRunner({ session }: { session: MockSessionView }) {
 
   const handlePartSubmit = (answers: Record<string, string>) => {
     answersRef.current[currentPart.part] = answers;
+    elapsedRef.current[currentPart.part] = Math.round((Date.now() - partStartRef.current) / 1000);
+    partStartRef.current = Date.now();
     if (partIndex + 1 < totalParts) setPartIndex(partIndex + 1);
     else finishPaper();
   };

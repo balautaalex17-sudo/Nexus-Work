@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { submitAttemptAction } from "@/actions/practice";
 import { submitWritingAction } from "@/actions/writing";
@@ -17,6 +17,8 @@ export function PracticeSession({ exercise }: PracticeSessionProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  // Wall-clock from when this exercise mounted to submit, for the pacing trainer.
+  const startedAt = useRef(Date.now());
 
   const isWriting =
     exercise.type === "writing_part1" || exercise.type === "writing_part2";
@@ -52,7 +54,8 @@ export function PracticeSession({ exercise }: PracticeSessionProps) {
         router.push(`/dashboard/writing/${result.id}`);
         return;
       }
-      const result = await submitAttemptAction({ exercise, userAnswers: answers });
+      const elapsedSec = Math.round((Date.now() - startedAt.current) / 1000);
+      const result = await submitAttemptAction({ exercise, userAnswers: answers, elapsedSec });
       if ("error" in result) {
         setError(result.error);
         return;

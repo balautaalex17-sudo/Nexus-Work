@@ -261,13 +261,18 @@ async function advanceSession(
   return { done };
 }
 
+const elapsedByPartSchema = z.record(z.string(), z.number()).optional();
+
 export async function submitMockPaperAction(input: {
   sessionId: string;
   answersByPart: Record<string, Record<string, string>>;
+  elapsedByPart?: Record<string, number>;
 }): Promise<{ done: boolean; sessionId: string } | { error: string }> {
   const id = String(input.sessionId ?? "").trim();
   const parsedAnswers = answersByPartSchema.safeParse(input.answersByPart ?? {});
+  const parsedElapsed = elapsedByPartSchema.safeParse(input.elapsedByPart);
   if (!id || !parsedAnswers.success) return { error: "Invalid submission." };
+  const elapsedByPart = parsedElapsed.success ? parsedElapsed.data ?? {} : {};
 
   try {
     const supabase = await createClient();
@@ -311,7 +316,13 @@ export async function submitMockPaperAction(input: {
         const res = await submitWritingAction({ exercise, essayText: essay });
         if (!("error" in res)) attemptIds.push(res.id);
       } else {
-        const res = await persistAttempt({ supabase, userId, exercise, userAnswers: answers });
+        const res = await persistAttempt({
+          supabase,
+          userId,
+          exercise,
+          userAnswers: answers,
+          elapsedSec: elapsedByPart[part.part],
+        });
         if (!("error" in res)) attemptIds.push(res.id);
       }
     }

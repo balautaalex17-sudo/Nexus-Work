@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { getDiagnostics } from "@/actions/diagnostics";
+import { getDiagnostics, getPacing } from "@/actions/diagnostics";
 import { getDashboardSummary } from "@/actions/history";
+import { PacingPanel } from "@/components/diagnostics/PacingPanel";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
@@ -14,7 +15,11 @@ import { CompletedPapersTable } from "@/components/diagnostics/CompletedPapersTa
 import { PatternSummary } from "@/components/study/PatternSummary";
 
 export default async function DiagnosticsPage() {
-  const [diag, summary] = await Promise.all([getDiagnostics(), getDashboardSummary()]);
+  const [diag, summary, pacing] = await Promise.all([
+    getDiagnostics(),
+    getDashboardSummary(),
+    getPacing(),
+  ]);
 
   if (!diag.hasData) {
     return (
@@ -111,6 +116,16 @@ export default async function DiagnosticsPage() {
         </div>
         <SkillBreakdown skills={diag.skills} />
       </Section>
+
+      {pacing.length > 0 ? (
+        <Section maxWidth="2xl" spacing="sm">
+          <div className="mb-5">
+            <p className="eyebrow mb-2">Pacing</p>
+            <h2 className="font-display text-3xl text-[#2C2C24]">Are you fast enough?</h2>
+          </div>
+          <PacingPanel rows={pacing} />
+        </Section>
+      ) : null}
 
       <Section maxWidth="2xl" spacing="sm">
         <PatternSummary />
