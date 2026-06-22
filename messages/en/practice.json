@@ -161,7 +161,10 @@
     "whatEachSpeakerSays": "What each speaker says",
     "readingText": "Reading text",
     "questions": "Questions",
-    "answerNumber": "Answer {n}"
+    "answerNumber": "Answer {n}",
+    "headingsBank": "List of headings",
+    "chooseHeading": "Choose a heading…",
+    "yourAnswer": "Your answer"
   },
   "listeningStatus": {
     "preparing": "Preparing audio…",

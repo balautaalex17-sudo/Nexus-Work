@@ -59,6 +59,14 @@ export function scoreExercise(
       });
       break;
     }
+    case "ielts_reading_headings": {
+      // Exact-match on the chosen heading id per paragraph, keyed q1..qN.
+      exercise.paragraphs.forEach((paragraph, index) => {
+        const key = `q${index + 1}`;
+        perItem[key] = (userAnswers[key] as string) === paragraph.correctHeading;
+      });
+      break;
+    }
     case "reading_part6": {
       exercise.correctOrder.forEach((paragraphId, index) => {
         const key = `gap${index + 1}`;

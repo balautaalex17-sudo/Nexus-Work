@@ -33,6 +33,7 @@ const exerciseTypeByPart: Record<PartId, string> = {
   part6: "reading_part6",
   part7: "reading_part7",
   ielts_reading_tfng: "ielts_reading_tfng",
+  ielts_reading_headings: "ielts_reading_headings",
   writing_part1: "writing_part1",
   writing_part2: "writing_part2",
   listening_part1: "listening_part1",
@@ -313,6 +314,16 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
         "Balance the key across the 7 statements: include at least two True, at least two False, and at least two Not Given.",
         "Each statement is a single plain sentence with no number or letter label.",
         "id: 's1' through 's7' in order.",
+      ].join("\n");
+    case "ielts_reading_headings":
+      return [
+        "IELTS Reading — Matching Headings.",
+        `Write ONE reading passage of about ${readingWordTarget(exam)} words on an academic or factual topic, divided into EXACTLY 6 distinct paragraphs. No gaps or missing-word markers.`,
+        "paragraphs: exactly 6 objects, each with id ('p1'..'p6'), content (the full paragraph text), and correctHeading (the id of the heading that best summarises THIS paragraph's main idea).",
+        "headings: 8 to 10 heading options, each with id (a roman numeral 'i', 'ii', 'iii', ... in order) and text (a short heading naming a main idea, 3-8 words).",
+        "Single-answer check: each paragraph's correctHeading must be the ONE heading that captures its central idea (a summary of the whole paragraph, not a minor detail). No two paragraphs may share the same correctHeading.",
+        "Distractors: because there are more headings than paragraphs, at least two headings must be plausible but NOT the best match for any paragraph (they describe a detail, overgeneralise, or mix two paragraphs).",
+        "Every paragraph's correctHeading must exactly equal one heading id. Do not put heading numbers or letters inside the paragraph content.",
       ].join("\n");
     case "writing_part1":
     case "writing_part2": {

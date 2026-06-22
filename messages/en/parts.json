@@ -37,6 +37,10 @@
     "heading": "READING · TRUE / FALSE / NOT GIVEN",
     "instruction": "Do the following statements agree with the information in the passage? For questions 1-7, choose TRUE if the statement agrees with the information, FALSE if it contradicts the information, or NOT GIVEN if there is no information on this."
   },
+  "ielts_reading_headings": {
+    "heading": "READING · MATCHING HEADINGS",
+    "instruction": "The passage has six paragraphs. Choose the correct heading for each paragraph from the list of headings. For questions 1-6, there are more headings than paragraphs, so you will not use them all."
+  },
   "writing_part1": {
     "heading": "WRITING · PART 1",
     "instruction": "Write a response to the task below. Stay inside the word range. You will receive AI feedback on Content, Communicative Achievement, Organisation, and Language."

@@ -43,6 +43,7 @@ const exerciseTypeByPart: Record<PartId, Exercise["type"]> = {
   part6: "reading_part6",
   part7: "reading_part7",
   ielts_reading_tfng: "ielts_reading_tfng",
+  ielts_reading_headings: "ielts_reading_headings",
   writing_part1: "writing_part1",
   writing_part2: "writing_part2",
   listening_part1: "listening_part1",
@@ -59,6 +60,11 @@ const exerciseTypeByPart: Record<PartId, Exercise["type"]> = {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+const ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x"];
+function romanNumeral(n: number): string {
+  return ROMAN[n - 1] ?? String(n);
 }
 
 function orderKey(key: string) {
@@ -330,6 +336,41 @@ export function normalizeGeneratedPayload(
     }
   }
 
+  if (part === "ielts_reading_headings") {
+    const paragraphs = toArray(
+      findCollection(normalized, ["paragraphs", "paragraph", "sections"]) ?? normalized.paragraphs,
+    );
+    if (Array.isArray(paragraphs)) {
+      normalized.paragraphs = paragraphs.map((entry, index) => {
+        if (!isRecord(entry)) return entry;
+        const content = getField(entry, ["content", "text", "paragraph"]) ?? entry.content;
+        const correctHeading =
+          getField(entry, ["correctHeading", "heading", "answer", "correct"]) ?? entry.correctHeading;
+        return {
+          id: String(getField(entry, ["id"]) ?? `p${index + 1}`),
+          content: typeof content === "string" ? content : String(content ?? ""),
+          correctHeading: String(correctHeading ?? ""),
+        };
+      });
+    }
+    const headings = toArray(
+      findCollection(normalized, ["headings", "heading", "options"]) ?? normalized.headings,
+    );
+    if (Array.isArray(headings)) {
+      normalized.headings = headings.map((entry, index) => {
+        if (typeof entry === "string") {
+          return { id: romanNumeral(index + 1), text: entry };
+        }
+        if (!isRecord(entry)) return entry;
+        const text = getField(entry, ["text", "heading", "label", "content"]) ?? entry.text;
+        return {
+          id: String(getField(entry, ["id", "label", "letter"]) ?? romanNumeral(index + 1)),
+          text: typeof text === "string" ? text : String(text ?? ""),
+        };
+      });
+    }
+  }
+
   if (isWritingPart(part)) {
     const writingPart = part as WritingPartId;
     normalized.genre = authoritativeGenre(exam, writingPart, genre);
@@ -396,6 +437,26 @@ export function validatePartShape(exercise: Exercise) {
     const verdicts = new Set(exercise.statements.map((s) => s.correctAnswer));
     if (verdicts.size < 2) {
       throw new Error("IELTS True/False/Not Given key must use at least two different verdicts.");
+    }
+  }
+
+  if (exercise.type === "ielts_reading_headings") {
+    const headingIds = new Set(exercise.headings.map((h) => h.id));
+    if (exercise.headings.length <= exercise.paragraphs.length) {
+      throw new Error("Matching Headings must offer more headings than paragraphs (distractors).");
+    }
+    const used = new Set<string>();
+    for (const paragraph of exercise.paragraphs) {
+      if (!headingIds.has(paragraph.correctHeading)) {
+        throw new Error(`Matching Headings: paragraph ${paragraph.id} maps to a non-existent heading.`);
+      }
+      if (used.has(paragraph.correctHeading)) {
+        throw new Error("Matching Headings: each heading may be the correct answer for only one paragraph.");
+      }
+      used.add(paragraph.correctHeading);
+    }
+    if (used.size >= exercise.headings.length) {
+      throw new Error("Matching Headings must leave at least one heading unused as a distractor.");
     }
   }
 

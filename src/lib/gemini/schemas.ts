@@ -237,6 +237,43 @@ export const ieltsReadingTfngSchema = {
   required: ["type", "exam", "title", "topic", "passage", "statements"],
 };
 
+// IELTS Reading — Matching Headings. 6 paragraphs (each with its correct heading
+// id) + a heading bank of 8-10 options.
+export const ieltsReadingHeadingsSchema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["ielts_reading_headings"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    paragraphs: {
+      type: "ARRAY",
+      minItems: 6,
+      maxItems: 6,
+      items: {
+        type: "OBJECT",
+        properties: {
+          id: { type: "STRING" },
+          content: { type: "STRING" },
+          correctHeading: { type: "STRING" },
+        },
+        required: ["id", "content", "correctHeading"],
+      },
+    },
+    headings: {
+      type: "ARRAY",
+      minItems: 8,
+      maxItems: 10,
+      items: {
+        type: "OBJECT",
+        properties: { id: { type: "STRING" }, text: { type: "STRING" } },
+        required: ["id", "text"],
+      },
+    },
+  },
+  required: ["type", "exam", "title", "topic", "paragraphs", "headings"],
+};
+
 function writingSchema(typeLiteral: "writing_part1" | "writing_part2") {
   return {
     type: "OBJECT",
@@ -598,6 +635,7 @@ export const schemaByPart = {
   part6: part6Schema,
   part7: part7Schema,
   ielts_reading_tfng: ieltsReadingTfngSchema,
+  ielts_reading_headings: ieltsReadingHeadingsSchema,
   writing_part1: writingPart1Schema,
   writing_part2: writingPart2Schema,
   listening_part1: listeningPart1Schema,

@@ -37,6 +37,10 @@
     "heading": "CITIRE · TRUE / FALSE / NOT GIVEN",
     "instruction": "Afirmațiile de mai jos sunt în acord cu informațiile din text? La întrebările 1-7, alege TRUE dacă afirmația este în acord cu informațiile, FALSE dacă le contrazice sau NOT GIVEN dacă nu există informații despre aceasta."
   },
+  "ielts_reading_headings": {
+    "heading": "CITIRE · ASOCIEREA TITLURILOR",
+    "instruction": "Textul are șase paragrafe. Alege titlul potrivit pentru fiecare paragraf din lista de titluri. La întrebările 1-6, sunt mai multe titluri decât paragrafe, deci nu le vei folosi pe toate."
+  },
   "writing_part1": {
     "heading": "REDACTARE · PARTEA 1",
     "instruction": "Scrie un răspuns la sarcina de mai jos. Respectă limita de cuvinte. Vei primi feedback AI pentru Conținut, Realizare comunicativă, Organizare și Limbaj."

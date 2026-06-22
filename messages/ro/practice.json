@@ -161,7 +161,10 @@
     "whatEachSpeakerSays": "Ce spune fiecare vorbitor",
     "readingText": "Text de citit",
     "questions": "Întrebări",
-    "answerNumber": "Răspunsul {n}"
+    "answerNumber": "Răspunsul {n}",
+    "headingsBank": "Lista titlurilor",
+    "chooseHeading": "Alege un titlu…",
+    "yourAnswer": "Răspunsul tău"
   },
   "listeningStatus": {
     "preparing": "Se pregătește audio…",

@@ -26,6 +26,7 @@ export const partSchema = z.enum([
   // a passage, mirroring the Cambridge reading_part5-7 precedent. Added one slug
   // per unit so `tsc` stays the completeness checklist for that unit.
   "ielts_reading_tfng",
+  "ielts_reading_headings",
 ]);
 export type PartId = z.infer<typeof partSchema>;
 
@@ -186,6 +187,30 @@ export const ieltsReadingTfngZod = z.object({
   topic: z.string().min(1),
   passage: z.string().min(1),
   statements: z.array(ieltsReadingStatementZod).length(7),
+});
+
+// ── IELTS Reading Part — Matching Headings ──
+// A passage split into 6 paragraphs + a heading bank (8-10 options, more than
+// paragraphs so distractors exist). Each paragraph carries the id of its correct
+// heading. Letter/label-match scored (keyed q1..q6), mirroring reading_part7.
+const ieltsHeadingOptionZod = z.object({
+  id: z.string().min(1),
+  text: z.string().min(1),
+});
+
+const ieltsHeadingParagraphZod = z.object({
+  id: z.string().min(1),
+  content: z.string().min(1),
+  correctHeading: z.string().min(1),
+});
+
+export const ieltsReadingHeadingsZod = z.object({
+  type: z.literal("ielts_reading_headings"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  paragraphs: z.array(ieltsHeadingParagraphZod).length(6),
+  headings: z.array(ieltsHeadingOptionZod).min(8).max(10),
 });
 
 const writingGenreEnum = z.enum([
@@ -424,6 +449,7 @@ export const exerciseSchema = z.discriminatedUnion("type", [
   part6Zod,
   part7Zod,
   ieltsReadingTfngZod,
+  ieltsReadingHeadingsZod,
   writingPart1Zod,
   writingPart2Zod,
   listeningPart1Zod,
@@ -454,6 +480,7 @@ export const partIdByType: Record<Exercise["type"], PartId> = {
   reading_part6: "part6",
   reading_part7: "part7",
   ielts_reading_tfng: "ielts_reading_tfng",
+  ielts_reading_headings: "ielts_reading_headings",
   writing_part1: "writing_part1",
   writing_part2: "writing_part2",
   listening_part1: "listening_part1",

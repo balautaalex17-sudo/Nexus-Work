@@ -11,6 +11,7 @@ import { MultipleMatching } from "@/components/exercises/MultipleMatching";
 import { OpenCloze } from "@/components/exercises/OpenCloze";
 import { ReadingMultipleChoice } from "@/components/exercises/ReadingMultipleChoice";
 import { IeltsReadingTrueFalse } from "@/components/exercises/IeltsReadingTrueFalse";
+import { IeltsReadingHeadings } from "@/components/exercises/IeltsReadingHeadings";
 import { WordFormation } from "@/components/exercises/WordFormation";
 import { Writing } from "@/components/exercises/Writing";
 import { Speaking } from "@/components/exercises/Speaking";
@@ -34,6 +35,8 @@ export function ExerciseRenderer(props: ExerciseProps) {
       return <MultipleMatching {...props} />;
     case "ielts_reading_tfng":
       return <IeltsReadingTrueFalse {...props} />;
+    case "ielts_reading_headings":
+      return <IeltsReadingHeadings {...props} />;
     case "writing_part1":
     case "writing_part2":
       return <Writing {...props} />;
