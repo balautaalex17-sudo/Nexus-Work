@@ -1,7 +1,7 @@
 ---
 title: "feat: IELTS Reading, Listening & Speaking (Phase 6.3 + 6.4)"
 type: feat
-status: active
+status: completed
 date: 2026-06-22
 origin: docs/phase-6.md
 ---
