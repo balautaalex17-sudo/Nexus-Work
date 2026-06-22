@@ -9,6 +9,7 @@ import {
   type WritingPartId,
 } from "@/lib/exercises/writing";
 import { cleanWritingText, writingBriefView } from "@/lib/exercises/writingBrief";
+import { Chart } from "@/components/exercises/Chart";
 
 interface WritingBriefProps {
   exercise: WritingExercise;
@@ -65,6 +66,10 @@ export function WritingBrief({ exercise }: WritingBriefProps) {
             </p>
           ))}
         </div>
+      ) : null}
+
+      {exercise.type === "writing_part1" && exercise.chartSpec ? (
+        <Chart spec={exercise.chartSpec} />
       ) : null}
 
       {exercise.sourceTexts && exercise.sourceTexts.length > 0 ? (

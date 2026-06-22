@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { chatJson } from "@/lib/gemini/client";
-import type { WritingExercise } from "@/lib/exercises/types";
+import type { ChartSpec, WritingExercise } from "@/lib/exercises/types";
 import {
   WRITING_GENRE_HINTS,
   WRITING_GENRE_LABEL,
@@ -81,6 +81,19 @@ function placeholderFeedback(message: string): WritingFeedback {
   };
 }
 
+// A compact textual rendering of the chart's true data, so the examiner can
+// mark whether the candidate's Task 1 description is factually accurate.
+function describeChart(chart: ChartSpec): string {
+  const head = `${chart.title} (${chart.chartType}${chart.unit ? `, ${chart.unit}` : ""}). Categories: ${chart.categories.join(", ")}.`;
+  const series = chart.series
+    .map(
+      (s) =>
+        `${s.name}: ${chart.categories.map((c, i) => `${c}=${s.values[i] ?? "?"}`).join(", ")}`,
+    )
+    .join(" | ");
+  return `${head} ${series}`;
+}
+
 function buildFeedbackPrompt(input: {
   exercise: WritingExercise;
   spec: WritingRubricSpec;
@@ -115,6 +128,11 @@ function buildFeedbackPrompt(input: {
     .filter(Boolean)
     .join("\n");
 
+  const chartData =
+    exercise.type === "writing_part1" && exercise.chartSpec
+      ? `\n\nThe candidate is describing a chart. Mark Task Achievement on whether the description ACCURATELY reports these figures and the key features (overview, highest/lowest, trends, comparisons); penalise invented or misstated numbers.\nTRUE DATA — ${describeChart(exercise.chartSpec)}`
+      : "";
+
   const criteriaList = spec.criteria
     .map((c) => `- ${c.label} (key "${c.id}"): ${c.description}`)
     .join("\n");
@@ -130,7 +148,7 @@ Task brief shown to the candidate:
 """
 ${exercise.prompt}
 ${structuredBrief ? `\n\n${structuredBrief}` : ""}
-"""${sources}
+"""${sources}${chartData}
 
 Official word requirement: ${writingWordTarget(exercise.exam, part)}.
 Internal word-count bounds: ${exercise.wordRange[0]}-${exercise.wordRange[1]} words.
