@@ -2,6 +2,8 @@ import type { Exam, PartId } from "@/lib/exercises/types";
 import { schemaByPart } from "@/lib/gemini/schemas";
 import { speakingExemplarBlock } from "@/lib/speaking/exemplars";
 import { ieltsSpeakingExemplarBlock } from "@/lib/speaking/ieltsSpeakingExemplars";
+import { ieltsReadingExemplarBlock } from "@/lib/reading/ieltsReadingExemplars";
+import { ieltsListeningExemplarBlock } from "@/lib/listening/ieltsListeningExemplars";
 import { ieltsWritingExemplarBlock } from "@/lib/writing/ieltsExemplars";
 import { isSpeakingSlug } from "@/lib/exams/slugs";
 import { PART_INSTRUCTIONS, PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
@@ -518,14 +520,18 @@ export function buildPrompt(exam: Exam, part: PartId, options: BuildPromptOption
   const speaking = isSpeakingSlug(part);
   const ieltsSpeaking = part.startsWith("ielts_speaking_");
   const skipPaperFraming = writing || speaking;
-  // One real example per speaking part, grounding the format — IELTS speaking uses
-  // its own 3-part exemplars, Cambridge speaking uses the FCE ones (empty for
-  // non-speaking parts and any speaking part without an exemplar).
+  // One real example per part, grounding the format. IELTS speaking/reading/
+  // listening use their own task-type exemplars; Cambridge speaking uses the FCE
+  // ones (empty for any part without an exemplar).
   const exemplar = ieltsSpeaking
     ? ieltsSpeakingExemplarBlock(part)
     : speaking
       ? speakingExemplarBlock(part)
-      : "";
+      : part.startsWith("ielts_reading_")
+        ? ieltsReadingExemplarBlock(part)
+        : part.startsWith("ielts_listening_")
+          ? ieltsListeningExemplarBlock(part)
+          : "";
   // One real IELTS task per writing type, grounding the IELTS format (empty for
   // non-IELTS exams and IELTS parts without an exemplar, e.g. Academic Task 1).
   const writingExemplar =

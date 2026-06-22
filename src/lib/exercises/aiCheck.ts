@@ -194,12 +194,14 @@ export interface KeyCheckItem {
   markedAnswer: string;
 }
 
-const KEY_CHECK_SYSTEM = `You are a senior Cambridge English examiner auditing an exam item BEFORE it is shown to a learner. For each item you are given the question (and the options, if multiple choice) and the answer the author marked as correct. Decide whether that marked answer is genuinely, unambiguously correct.
+const KEY_CHECK_SYSTEM = `You are a senior English-exam examiner (Cambridge and IELTS) auditing an exam item BEFORE it is shown to a learner. For each item you are given the question (and the options, if multiple choice) and the answer the author marked as correct. Decide whether that marked answer is genuinely, unambiguously correct.
 
 Mark VALID (true) only when:
 - The marked answer is correct for the item.
 - For multiple choice: exactly ONE option is defensible and it is the marked one. If a second option could also be accepted, the key is INVALID.
 - For Key Word Transformation: the completed sentence preserves the original meaning exactly, uses the key word unchanged, is grammatical, and respects the word limit (no double negatives or meaning shifts).
+- For True/False/Not Given: the marked verdict follows STRICTLY from the passage — True only if the passage supports the statement, False only if the passage contradicts it, Not Given only if the passage gives no information to decide. A statement that is merely absent must be Not Given, NOT False; a statement the passage settles must be True or False, NOT Not Given.
+- For Matching Headings: the marked heading summarises the paragraph's MAIN idea and no other heading fits its main idea as well or better.
 
 Mark INVALID (false) when the marked answer is wrong, ambiguous, ungrammatical, breaks the task rules, or when another option is equally or more correct.
 
@@ -244,6 +246,33 @@ export function collectKeyCheckItems(exercise: Exercise): KeyCheckItem[] {
           key: `item${index + 1}`,
           question: `Key word transformation. Original sentence: "${item.originalSentence}". The key word "${item.keyWord}" must be used unchanged. The completed second sentence reads: "${item.startFragment} ${item.correctAnswer} ${item.endFragment}". Gap word limit: ${item.wordLimit[0]}-${item.wordLimit[1]} words including the key word.`,
           markedAnswer: item.correctAnswer,
+        });
+      });
+      break;
+    }
+    case "ielts_reading_tfng": {
+      // The IELTS authenticity risk #1 is a mis-keyed verdict (False vs Not Given).
+      exercise.statements.forEach((statement, index) => {
+        items.push({
+          key: `q${index + 1}`,
+          question: `IELTS True/False/Not Given. Based ONLY on this passage:\n\n${exercise.passage}\n\nStatement: "${statement.text}". Decide whether the marked verdict is correct: True (passage supports it), False (passage contradicts it), or Not Given (passage gives no information to decide). A statement merely absent from the passage must be Not Given, not False.`,
+          options: ["True", "False", "Not Given"],
+          markedAnswer: statement.correctAnswer,
+        });
+      });
+      break;
+    }
+    case "ielts_reading_headings": {
+      // Validate each paragraph's keyed heading by its TEXT (semantic fit), with
+      // the whole heading bank as options so the checker can spot a better match.
+      const headingText = (id: string) =>
+        exercise.headings.find((h) => h.id === id)?.text ?? id;
+      exercise.paragraphs.forEach((paragraph, index) => {
+        items.push({
+          key: `q${index + 1}`,
+          question: `IELTS Matching Headings. Read this paragraph:\n\n${paragraph.content}\n\nWhich heading best summarises its MAIN idea? Exactly one heading should fit; a heading that names only a minor detail, or that fits another paragraph better, is wrong.`,
+          options: exercise.headings.map((h) => h.text),
+          markedAnswer: headingText(paragraph.correctHeading),
         });
       });
       break;

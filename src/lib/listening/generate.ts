@@ -660,11 +660,22 @@ async function generateIeltsListeningCompletion({
       validated = rawIeltsListeningCompletionZod.parse(
         normalizeIeltsListeningCompletionPayload(parsed, exam),
       );
-      // First-attempt word-band guard (a recording of roughly 250-500 words).
+      // First-attempt guards (a clean gen retries; a stubborn one still ships so
+      // audio never hard-fails). (1) recording length; (2) every answer must be
+      // spoken VERBATIM in the recording — the core IELTS-completion validity rule.
       if (attempt === 0) {
         const words = spokenWordCount(validated.lines);
         if (words < 180 || words > 650) {
           throw new Error(`IELTS listening recording is ${words} words, outside the target band.`);
+        }
+        const spoken = validated.lines.map((l) => l.text).join(" ").toLowerCase();
+        const missing = validated.items.filter(
+          (it) => !spoken.includes(it.answer.trim().toLowerCase()),
+        );
+        if (missing.length > 0) {
+          throw new Error(
+            `IELTS listening completion: ${missing.length} answer(s) not spoken verbatim in the recording.`,
+          );
         }
       }
       break;
