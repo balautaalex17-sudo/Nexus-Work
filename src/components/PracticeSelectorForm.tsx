@@ -6,7 +6,8 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
-import type { Exam } from "@/lib/exercises/types";
+import type { Exam, PartId } from "@/lib/exercises/types";
+import { EXAM_ORDER, EXAM_REGISTRY, examSupportsPart } from "@/lib/exams/registry";
 import {
   WRITING_GENRE_LABEL,
   isWritingPart,
@@ -51,15 +52,11 @@ const PART_OPTIONS: PartOption[] = [
 
 const GROUPS: GroupKey[] = ["useOfEnglish", "reading", "writing", "listening", "speaking"];
 
-// `subtitle` (e.g. "A2 Key") is a Cambridge product name (proper noun) and stays
-// untranslated; only the descriptive blurb is localized via practice.exams.*.
-const EXAMS = [
-  { id: "KET", title: "KET", subtitle: "A2 Key", blurbKey: "ket" },
-  { id: "PET", title: "PET", subtitle: "B1 Preliminary", blurbKey: "pet" },
-  { id: "FCE", title: "FCE", subtitle: "B2 First", blurbKey: "fce" },
-  { id: "CAE", title: "CAE", subtitle: "C1 Advanced", blurbKey: "cae" },
-  { id: "CPE", title: "CPE", subtitle: "C2 Proficiency", blurbKey: "cpe" },
-] as const satisfies ReadonlyArray<{ id: Exam; title: string; subtitle: string; blurbKey: string }>;
+// Exam cards come from the registry. `title`/`subtitle` are product proper
+// nouns (kept untranslated); only the descriptive blurb is localized
+// (practice.exams.<blurbKey>.blurb).
+const EXAMS: ReadonlyArray<{ id: Exam; title: string; subtitle: string; blurbKey: string }> =
+  EXAM_ORDER.map((id) => ({ id, ...EXAM_REGISTRY[id].display }));
 
 export function PracticeSelectorForm() {
   const router = useRouter();
@@ -70,7 +67,7 @@ export function PracticeSelectorForm() {
 
   const partOptions = useMemo(
     () =>
-      PART_OPTIONS.map((option) => {
+      PART_OPTIONS.filter((option) => examSupportsPart(exam, option.id as PartId)).map((option) => {
         const name = t(`partNames.${option.nameKey}`);
         if (!isWritingPart(option.id)) return { ...option, name };
         // Writing part NAMES are CEFR-specific and come from the exam spec
@@ -89,6 +86,16 @@ export function PracticeSelectorForm() {
   const fixedGenre = writingPart ? writingExamSpec(exam, writingPart).fixedGenre : undefined;
   const defaultGenre = fixedGenre ?? writingGenres[0] ?? null;
   const wordTarget = writingPart ? writingWordTarget(exam, writingPart) : null;
+
+  // If the chosen exam doesn't offer the selected part, fall back to its first
+  // supported part (keeps a writing-only exam like IELTS from showing a stale
+  // reading selection). No-op for Cambridge — every part is supported.
+  useEffect(() => {
+    if (!examSupportsPart(exam, part as PartId)) {
+      const first = EXAM_REGISTRY[exam].supportedParts[0];
+      if (first) setPart(first);
+    }
+  }, [exam, part]);
 
   // Keep genre valid when the user switches level or part.
   useEffect(() => {
@@ -182,7 +189,7 @@ export function PracticeSelectorForm() {
 
       <div className="mb-12">
         <p className="eyebrow mb-4">{t("selector.partLabel")}</p>
-        {GROUPS.map((group) => (
+        {GROUPS.filter((group) => partOptions.some((option) => option.group === group)).map((group) => (
           <div key={group} className="mb-8 last:mb-0">
             <p className="font-display text-xl text-[#4A4A40] mb-4">{t(`groups.${group}`)}</p>
             <div className="grid gap-4 md:grid-cols-2">

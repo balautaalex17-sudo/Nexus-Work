@@ -11,7 +11,8 @@ import {
   type ProfileUpdateInput,
 } from "@/lib/profile/types";
 import { SUPPORTED_LOCALES, LOCALE_NATIVE_NAMES } from "@/i18n/config";
-import { EXAM_CODES, type Exam } from "@/lib/exercises/types";
+import { type Exam } from "@/lib/exercises/types";
+import { EXAM_ORDER, EXAM_REGISTRY } from "@/lib/exams/registry";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
@@ -131,9 +132,9 @@ export function SettingsForm({ profile }: { profile: Profile }) {
             onChange={(e) => setTargetExam(e.target.value)}
           >
             <option value="">{t("notSet")}</option>
-            {EXAM_CODES.map((code) => (
+            {EXAM_ORDER.map((code) => (
               <option key={code} value={code}>
-                {code}
+                {EXAM_REGISTRY[code].display.title}
               </option>
             ))}
           </select>
