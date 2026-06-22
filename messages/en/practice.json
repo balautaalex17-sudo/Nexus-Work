@@ -364,5 +364,83 @@
     "eyebrow": "Pronunciation drill",
     "heading": "Word stress.",
     "lede": "Commonly mis-stressed exam words. Say each one stressing the right syllable, and get a pronunciation score. Tap \"Hear it\" to copy the model."
+  },
+  "genres": {
+    "note": "Email / note",
+    "story": "Short story",
+    "email": "Email",
+    "letter": "Letter",
+    "article": "Article",
+    "essay": "Essay",
+    "discursive_essay": "Discursive summary essay",
+    "proposal": "Proposal",
+    "report": "Report",
+    "review": "Review"
+  },
+  "lab": {
+    "scoring": "Scoring…",
+    "stop": "Stop",
+    "recordingHint": "● Recording… tap Stop when done.",
+    "couldNotScore": "Could not score that attempt.",
+    "stress": {
+      "wordOfTotal": "Word {index} of {total}",
+      "sayWord": "Say the word, stressing one syllable.",
+      "stressSyllable": "Stress syllable {n}.",
+      "record": "Record",
+      "hearIt": "Hear it",
+      "nextWord": "Next word",
+      "scoreClear": "Clear pronunciation.",
+      "scoreClose": "Close — match the stressed syllable.",
+      "scoreTry": "Listen and try again.",
+      "unavailable": "Scoring is unavailable right now — here is the correct stress to copy."
+    },
+    "shadow": {
+      "ofTotal": "{index} of {total}",
+      "hearModel": "Hear the model",
+      "recordYourself": "Record yourself",
+      "tryAgain": "Try again",
+      "next": "Next",
+      "vsModel": "Your attempt vs the model (100% = matched the model):",
+      "pronunciation": "Pronunciation",
+      "accuracy": "Accuracy",
+      "fluency": "Fluency",
+      "completeness": "Completeness",
+      "unavailable": "Scoring is unavailable right now — you can still listen and shadow."
+    },
+    "heatmap": {
+      "eyebrow": "Pronunciation",
+      "title": "Word-by-word accuracy",
+      "hint": "Tap any word to hear the model pronunciation. Greener is clearer; red needs work.",
+      "legendClear": "Clear (80+)",
+      "legendWobbly": "Wobbly (60-79)",
+      "legendOff": "Off (under 60)"
+    },
+    "fluency": {
+      "eyebrow": "Fluency & pacing",
+      "title": "How you sounded",
+      "speed": "Speed",
+      "wordsPerMin": "words / min",
+      "pauses": "Pauses",
+      "ofTheTime": "of the time",
+      "fillers": "Fillers",
+      "ofWords": "{pct}% of words"
+    },
+    "interview": {
+      "part1": "Part 1 · Interview",
+      "part2": "Part 2 · Long turn",
+      "part3": "Part 3 · Collaborative",
+      "part4": "Part 4 · Discussion",
+      "partN": "Part {n}",
+      "complete": "Interview complete",
+      "acrossAll": "{score} / {max} across all four parts.",
+      "backToFocus": "Back to focus",
+      "newInterview": "New interview"
+    }
+  },
+  "meta": {
+    "timedMock": "Timed mock",
+    "fromText": "Practise on your own text",
+    "builder": "Custom test builder",
+    "wordList": "Drill your own words"
   }
 }

@@ -2,6 +2,8 @@
 // today and front-loads their weakest skills, tapering to mixed review in the
 // final week. Pure and stateless — recomputed each load, no stored plan.
 
+import type { Translate } from "@/lib/study/nextUp";
+
 export interface PlanWeakArea {
   label: string;
   accuracyPct: number;
@@ -27,15 +29,19 @@ function startOfDay(d: Date): Date {
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
 }
 
-function fmt(d: Date): string {
-  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+function fmt(d: Date, locale?: string): string {
+  return d.toLocaleDateString(locale, { month: "short", day: "numeric" });
 }
 
-export function buildStudyPlan(input: {
-  examDate: string | null;
-  today?: Date;
-  weakAreas: PlanWeakArea[];
-}): StudyPlan {
+export function buildStudyPlan(
+  input: {
+    examDate: string | null;
+    today?: Date;
+    weakAreas: PlanWeakArea[];
+  },
+  t: Translate,
+  locale?: string,
+): StudyPlan {
   const today = startOfDay(input.today ?? new Date());
 
   if (!input.examDate) {
@@ -61,15 +67,17 @@ export function buildStudyPlan(input: {
     const isFinal = i === weeksUntil - 1;
 
     const focus = isFinal
-      ? ["Full timed mixed review", "Practise pacing on every part"]
+      ? [t("plan.finalFocus1"), t("plan.finalFocus2")]
       : [
-          `Focus: ${rotation[i % rotation.length]}`,
-          rotation.length > 1 ? `Then: ${rotation[(i + 1) % rotation.length]}` : "Clear due mistakes",
+          t("plan.focusOn", { skill: rotation[i % rotation.length] }),
+          rotation.length > 1
+            ? t("plan.thenOn", { skill: rotation[(i + 1) % rotation.length] })
+            : t("plan.clearMistakes"),
         ];
 
     blocks.push({
-      weekLabel: weeksUntil <= 1 ? "This week" : `Week ${i + 1}`,
-      dateRange: `${fmt(weekStart)} – ${fmt(weekEnd)}`,
+      weekLabel: weeksUntil <= 1 ? t("plan.thisWeek") : t("plan.week", { n: i + 1 }),
+      dateRange: `${fmt(weekStart, locale)} – ${fmt(weekEnd, locale)}`,
       focus,
     });
   }

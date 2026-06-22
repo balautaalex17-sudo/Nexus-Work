@@ -34,17 +34,13 @@
     "done": "Done"
   },
   "plan": {
-    "eyebrow": "Study plan",
-    "noDateTitle": "Set your exam date.",
-    "noDateBody": "Add your exam date in Settings and we'll build a week-by-week plan that front-loads your weakest skills and leaves time for a full mixed review.",
-    "setExamDate": "Set exam date",
-    "todaysFocus": "Today's focus",
-    "passedTitle": "Your exam date has passed.",
-    "passedBody": "Update your exam date in Settings to plan for the next sitting, or keep practising to hold your level.",
-    "updateExamDate": "Update exam date",
-    "keepPractising": "Keep practising",
-    "daysToExam": "{count, plural, one {# day to {exam}.} other {# days to {exam}.}}",
-    "leadIn": "A week-by-week plan that targets your weakest skills first and ends with a full timed review. Readiness now: {readiness}% ({band})."
+    "thisWeek": "This week",
+    "week": "Week {n}",
+    "finalFocus1": "Full timed mixed review",
+    "finalFocus2": "Practise pacing on every part",
+    "focusOn": "Focus: {skill}",
+    "thenOn": "Then: {skill}",
+    "clearMistakes": "Clear due mistakes"
   },
   "review": {
     "eyebrow": "Today's review",
@@ -206,5 +202,48 @@
     "eyebrow": "Placement test",
     "title": "Find your starting level.",
     "lede": "A short mix of grammar and vocabulary questions across levels. Answer all of them and we will estimate your CEFR level and save it to your profile. It takes about two minutes."
+  },
+  "studyActions": {
+    "review": {
+      "title": "Review your due mistakes",
+      "blurb": "{count, plural, one {You have # mistake to review today.} other {You have # mistakes to review today.}} Clearing them is the fastest way to improve.",
+      "cta": "Start today's review"
+    },
+    "weakArea": {
+      "title": "Practise {partName}",
+      "blurb": "Your weakest area is {partName} ({pct}%). Get a fresh paper targeting it.",
+      "cta": "Practise this part"
+    },
+    "placement": {
+      "title": "Build your baseline",
+      "blurb": "Take the two-minute placement test, or your first paper, so the app can map your level.",
+      "ctaPlacement": "Take the placement test",
+      "ctaFirstPaper": "Start your first paper"
+    },
+    "momentum": {
+      "title": "Keep your momentum",
+      "blurb": "Take a fresh paper to keep your streak and confidence up.",
+      "cta": "Start a new paper"
+    }
+  },
+  "triage": {
+    "review": {
+      "title": "Review due mistakes",
+      "detailDue": "{count, plural, one {# mistake to review} other {# mistakes to review}}",
+      "detailClear": "All caught up — nothing due",
+      "ctaStart": "Start review",
+      "ctaBrowse": "Browse mistakes"
+    },
+    "weakArea": {
+      "title": "Practise {partName}",
+      "detail": "Your weakest area at {pct}%",
+      "cta": "Practise it"
+    },
+    "paper": {
+      "title": "Complete a paper today",
+      "detailDone": "{count, plural, one {# paper done today} other {# papers done today}}",
+      "detailKeep": "Keep your streak going",
+      "cta": "Start a paper"
+    }
   }
 }

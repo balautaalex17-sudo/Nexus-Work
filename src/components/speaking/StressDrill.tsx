@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { assessUtteranceAction } from "@/actions/speaking";
 import { speakWordAction } from "@/actions/speaking";
 import { STRESS_WORDS } from "@/lib/speaking/stressBank";
@@ -10,6 +11,7 @@ import { useSingleRecording } from "@/components/speaking/useSingleRecording";
 type Phase = "idle" | "scoring" | "done";
 
 export function StressDrill() {
+  const t = useTranslations("practice.lab");
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>("idle");
   const [score, setScore] = useState<number | null>(null);
@@ -28,15 +30,11 @@ export function StressDrill() {
         setScore(res.accuracy);
       } else {
         setScore(null);
-        setMessage(
-          res.reason === "unavailable"
-            ? "Scoring is unavailable right now — here is the correct stress to copy."
-            : "Could not score that attempt.",
-        );
+        setMessage(res.reason === "unavailable" ? t("stress.unavailable") : t("couldNotScore"));
       }
       setPhase("done");
     },
-    [item.word],
+    [item.word, t],
   );
 
   const { recording, error, start, stop } = useSingleRecording(onResult);
@@ -70,7 +68,7 @@ export function StressDrill() {
   return (
     <div className="rounded-2xl border border-[#DED8CF] bg-[#FFFCF4] p-6 md:p-8">
       <p className="text-sm text-[#78786C]">
-        Word {index + 1} of {STRESS_WORDS.length}
+        {t("stress.wordOfTotal", { index: index + 1, total: STRESS_WORDS.length })}
       </p>
 
       <div className="mt-3 flex flex-wrap items-baseline gap-2">
@@ -89,31 +87,31 @@ export function StressDrill() {
         ))}
       </div>
       <p className="mt-1 text-sm text-[#78786C]">
-        {revealed ? `Stress the ${ordinal(item.stressIndex + 1)} syllable.` : "Say the word, stressing one syllable."}
+        {revealed ? t("stress.stressSyllable", { n: item.stressIndex + 1 }) : t("stress.sayWord")}
       </p>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
         {!recording ? (
           <Button type="button" onClick={start} disabled={phase === "scoring"}>
-            {phase === "scoring" ? "Scoring…" : "Record"}
+            {phase === "scoring" ? t("scoring") : t("stress.record")}
           </Button>
         ) : (
           <Button type="button" variant="outline" onClick={stop}>
-            Stop
+            {t("stop")}
           </Button>
         )}
         <Button type="button" variant="ghost" size="sm" onClick={hear}>
-          Hear it
+          {t("stress.hearIt")}
         </Button>
         {phase === "done" ? (
           <Button type="button" variant="ghost" size="sm" onClick={next}>
-            Next word
+            {t("stress.nextWord")}
           </Button>
         ) : null}
       </div>
 
       {recording ? (
-        <p className="mt-3 text-sm font-bold text-[#A85448]">● Recording… tap Stop when done.</p>
+        <p className="mt-3 text-sm font-bold text-[#A85448]">{t("recordingHint")}</p>
       ) : null}
       {error ? <p className="mt-3 text-sm font-bold text-[#A85448]">{error}</p> : null}
 
@@ -121,7 +119,7 @@ export function StressDrill() {
         <div className="mt-5 rounded-xl border border-[#DED8CF] bg-white/70 p-4">
           <p className="font-display text-2xl font-bold text-[#183F73]">{score}%</p>
           <p className="text-sm text-[#78786C]">
-            {score >= 80 ? "Clear pronunciation." : score >= 60 ? "Close — match the stressed syllable." : "Listen and try again."}
+            {score >= 80 ? t("stress.scoreClear") : score >= 60 ? t("stress.scoreClose") : t("stress.scoreTry")}
           </p>
         </div>
       ) : null}
@@ -132,9 +130,4 @@ export function StressDrill() {
       ) : null}
     </div>
   );
-}
-
-function ordinal(n: number): string {
-  const names = ["first", "second", "third", "fourth", "fifth"];
-  return names[n - 1] ?? `${n}th`;
 }

@@ -34,17 +34,13 @@
     "done": "Gata"
   },
   "plan": {
-    "eyebrow": "Plan de studiu",
-    "noDateTitle": "Setează data examenului.",
-    "noDateBody": "Adaugă data examenului în Setări și îți construim un plan săptămână cu săptămână care pune accent pe competențele tale cele mai slabe la început și lasă timp pentru o recapitulare mixtă completă.",
-    "setExamDate": "Setează data examenului",
-    "todaysFocus": "Focusul de azi",
-    "passedTitle": "Data examenului a trecut.",
-    "passedBody": "Actualizează data examenului în Setări ca să planifici următoarea sesiune sau exersează în continuare ca să-ți menții nivelul.",
-    "updateExamDate": "Actualizează data examenului",
-    "keepPractising": "Exersează în continuare",
-    "daysToExam": "{count, plural, one {# zi până la {exam}.} few {# zile până la {exam}.} other {# de zile până la {exam}.}}",
-    "leadIn": "Un plan săptămână cu săptămână care țintește mai întâi competențele tale cele mai slabe și se încheie cu o recapitulare completă, cronometrată. Pregătire acum: {readiness}% ({band})."
+    "thisWeek": "Săptămâna aceasta",
+    "week": "Săptămâna {n}",
+    "finalFocus1": "Recapitulare mixtă completă, cronometrată",
+    "finalFocus2": "Exersează ritmul la fiecare parte",
+    "focusOn": "Focus: {skill}",
+    "thenOn": "Apoi: {skill}",
+    "clearMistakes": "Rezolvă greșelile scadente"
   },
   "review": {
     "eyebrow": "Recapitularea de azi",
@@ -206,5 +202,48 @@
     "eyebrow": "Test de plasare",
     "title": "Află-ți nivelul de pornire.",
     "lede": "Un amestec scurt de întrebări de gramatică și vocabular, pe mai multe niveluri. Răspunde la toate și îți estimăm nivelul CEFR și îl salvăm în profil. Durează cam două minute."
+  },
+  "studyActions": {
+    "review": {
+      "title": "Recapitulează greșelile scadente",
+      "blurb": "{count, plural, one {Ai # greșeală de recapitulat astăzi.} few {Ai # greșeli de recapitulat astăzi.} other {Ai # de greșeli de recapitulat astăzi.}} Rezolvarea lor este cea mai rapidă cale de a progresa.",
+      "cta": "Începe recapitularea de azi"
+    },
+    "weakArea": {
+      "title": "Exersează {partName}",
+      "blurb": "Punctul tău cel mai slab este {partName} ({pct}%). Primește un test nou axat pe el.",
+      "cta": "Exersează această parte"
+    },
+    "placement": {
+      "title": "Stabilește-ți nivelul de bază",
+      "blurb": "Dă testul de plasare de două minute sau primul tău test, ca aplicația să îți poată estima nivelul.",
+      "ctaPlacement": "Dă testul de plasare",
+      "ctaFirstPaper": "Începe primul test"
+    },
+    "momentum": {
+      "title": "Menține-ți ritmul",
+      "blurb": "Dă un test nou ca să îți menții seria și încrederea.",
+      "cta": "Începe un test nou"
+    }
+  },
+  "triage": {
+    "review": {
+      "title": "Recapitulează greșelile scadente",
+      "detailDue": "{count, plural, one {# greșeală de recapitulat} few {# greșeli de recapitulat} other {# de greșeli de recapitulat}}",
+      "detailClear": "Totul la zi — nimic de recapitulat",
+      "ctaStart": "Începe recapitularea",
+      "ctaBrowse": "Vezi greșelile"
+    },
+    "weakArea": {
+      "title": "Exersează {partName}",
+      "detail": "Punctul tău cel mai slab, la {pct}%",
+      "cta": "Exersează"
+    },
+    "paper": {
+      "title": "Termină un test astăzi",
+      "detailDone": "{count, plural, one {# test făcut azi} few {# teste făcute azi} other {# de teste făcute azi}}",
+      "detailKeep": "Menține-ți seria",
+      "cta": "Începe un test"
+    }
   }
 }

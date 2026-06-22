@@ -34,17 +34,13 @@
     "done": "Terminé"
   },
   "plan": {
-    "eyebrow": "Plan d'étude",
-    "noDateTitle": "Indiquez la date de votre examen.",
-    "noDateBody": "Ajoutez la date de votre examen dans les Paramètres et nous bâtirons un plan semaine par semaine qui place en priorité vos compétences les plus faibles et laisse du temps pour une révision mixte complète.",
-    "setExamDate": "Définir la date de l'examen",
-    "todaysFocus": "Objectif du jour",
-    "passedTitle": "La date de votre examen est passée.",
-    "passedBody": "Mettez à jour la date de votre examen dans les Paramètres pour préparer la prochaine session, ou continuez à vous entraîner pour maintenir votre niveau.",
-    "updateExamDate": "Mettre à jour la date de l'examen",
-    "keepPractising": "Continuer à s'entraîner",
-    "daysToExam": "{count, plural, one {# jour avant {exam}.} other {# jours avant {exam}.}}",
-    "leadIn": "Un plan semaine par semaine qui cible d'abord vos compétences les plus faibles et se termine par une révision complète chronométrée. Préparation actuelle : {readiness}% ({band})."
+    "thisWeek": "Cette semaine",
+    "week": "Semaine {n}",
+    "finalFocus1": "Révision mixte chronométrée complète",
+    "finalFocus2": "Travaille le rythme sur chaque partie",
+    "focusOn": "Objectif : {skill}",
+    "thenOn": "Ensuite : {skill}",
+    "clearMistakes": "Corrige les erreurs à revoir"
   },
   "review": {
     "eyebrow": "Révision du jour",
@@ -206,5 +202,48 @@
     "eyebrow": "Test de positionnement",
     "title": "Découvrez votre niveau de départ.",
     "lede": "Un court mélange de questions de grammaire et de vocabulaire, sur plusieurs niveaux. Répondez à toutes et nous estimerons votre niveau CEFR pour l'enregistrer dans votre profil. Cela prend environ deux minutes."
+  },
+  "studyActions": {
+    "review": {
+      "title": "Revois tes erreurs à revoir",
+      "blurb": "{count, plural, one {Tu as # erreur à revoir aujourd'hui.} other {Tu as # erreurs à revoir aujourd'hui.}} Les corriger est le moyen le plus rapide de progresser.",
+      "cta": "Commencer la révision du jour"
+    },
+    "weakArea": {
+      "title": "Travaille {partName}",
+      "blurb": "Ton point faible est {partName} ({pct} %). Obtiens une nouvelle épreuve ciblée dessus.",
+      "cta": "Travailler cette partie"
+    },
+    "placement": {
+      "title": "Établis ton niveau de départ",
+      "blurb": "Passe le test de positionnement de deux minutes, ou ta première épreuve, pour que l'application évalue ton niveau.",
+      "ctaPlacement": "Passer le test de positionnement",
+      "ctaFirstPaper": "Commencer ta première épreuve"
+    },
+    "momentum": {
+      "title": "Garde ton élan",
+      "blurb": "Passe une nouvelle épreuve pour entretenir ta série et ta confiance.",
+      "cta": "Commencer une nouvelle épreuve"
+    }
+  },
+  "triage": {
+    "review": {
+      "title": "Revois les erreurs à revoir",
+      "detailDue": "{count, plural, one {# erreur à revoir} other {# erreurs à revoir}}",
+      "detailClear": "Tout est à jour — rien à revoir",
+      "ctaStart": "Commencer la révision",
+      "ctaBrowse": "Voir les erreurs"
+    },
+    "weakArea": {
+      "title": "Travaille {partName}",
+      "detail": "Ton point faible, à {pct} %",
+      "cta": "Travailler"
+    },
+    "paper": {
+      "title": "Termine une épreuve aujourd'hui",
+      "detailDone": "{count, plural, one {# épreuve faite aujourd'hui} other {# épreuves faites aujourd'hui}}",
+      "detailKeep": "Entretiens ta série",
+      "cta": "Commencer une épreuve"
+    }
   }
 }

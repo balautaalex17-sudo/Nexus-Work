@@ -32,6 +32,7 @@ export default async function WritingAttemptPage({ params }: WritingAttemptPageP
   const wordCount = essayText.trim().length > 0 ? essayText.trim().split(/\s+/).length : 0;
   const practiceHref = `/practice/${exercise.exam}/${part}?genre=${encodeURIComponent(exercise.genre)}`;
   const t = await getTranslations("dashboard.writing");
+  const tg = await getTranslations("practice.genres");
 
   return (
     <>
@@ -51,7 +52,7 @@ export default async function WritingAttemptPage({ params }: WritingAttemptPageP
               {spec.selectorLabel}
             </span>
             <span className="rounded-full bg-[#C18C5D]/15 px-3 py-1 text-xs font-bold text-[#9A6730]">
-              {WRITING_GENRE_LABEL[exercise.genre]}
+              {tg(exercise.genre)}
             </span>
             <span className="ml-2">{new Date(row.created_at).toLocaleString()}</span>
           </div>

@@ -364,5 +364,83 @@
     "eyebrow": "Exercice de prononciation",
     "heading": "Accentuation des mots.",
     "lede": "Mots d'examen souvent mal accentués. Prononcez chacun en accentuant la bonne syllabe et obtenez un score de prononciation. Touchez « Écouter » pour copier le modèle."
+  },
+  "genres": {
+    "note": "E-mail / note",
+    "story": "Histoire courte",
+    "email": "E-mail",
+    "letter": "Lettre",
+    "article": "Article",
+    "essay": "Essai",
+    "discursive_essay": "Essai de synthèse argumentée",
+    "proposal": "Proposition",
+    "report": "Rapport",
+    "review": "Critique"
+  },
+  "lab": {
+    "scoring": "Évaluation…",
+    "stop": "Arrêter",
+    "recordingHint": "● Enregistrement… appuie sur Arrêter quand tu as fini.",
+    "couldNotScore": "Impossible d'évaluer cette tentative.",
+    "stress": {
+      "wordOfTotal": "Mot {index} sur {total}",
+      "sayWord": "Dis le mot en accentuant une syllabe.",
+      "stressSyllable": "Accentue la syllabe {n}.",
+      "record": "Enregistrer",
+      "hearIt": "Écouter",
+      "nextWord": "Mot suivant",
+      "scoreClear": "Prononciation claire.",
+      "scoreClose": "Presque — vise la syllabe accentuée.",
+      "scoreTry": "Écoute et réessaie.",
+      "unavailable": "L'évaluation est indisponible pour le moment — voici l'accentuation correcte à copier."
+    },
+    "shadow": {
+      "ofTotal": "{index} sur {total}",
+      "hearModel": "Écouter le modèle",
+      "recordYourself": "Enregistre-toi",
+      "tryAgain": "Réessayer",
+      "next": "Suivant",
+      "vsModel": "Ta tentative par rapport au modèle (100 % = identique au modèle) :",
+      "pronunciation": "Prononciation",
+      "accuracy": "Précision",
+      "fluency": "Fluidité",
+      "completeness": "Complétude",
+      "unavailable": "L'évaluation est indisponible pour le moment — tu peux quand même écouter et répéter."
+    },
+    "heatmap": {
+      "eyebrow": "Prononciation",
+      "title": "Précision mot par mot",
+      "hint": "Touche un mot pour entendre la prononciation modèle. Plus c'est vert, plus c'est clair ; le rouge est à travailler.",
+      "legendClear": "Clair (80+)",
+      "legendWobbly": "Hésitant (60-79)",
+      "legendOff": "Incorrect (moins de 60)"
+    },
+    "fluency": {
+      "eyebrow": "Fluidité et rythme",
+      "title": "Comment tu as sonné",
+      "speed": "Débit",
+      "wordsPerMin": "mots / min",
+      "pauses": "Pauses",
+      "ofTheTime": "du temps",
+      "fillers": "Hésitations",
+      "ofWords": "{pct} % des mots"
+    },
+    "interview": {
+      "part1": "Partie 1 · Entretien",
+      "part2": "Partie 2 · Monologue",
+      "part3": "Partie 3 · Collaborative",
+      "part4": "Partie 4 · Discussion",
+      "partN": "Partie {n}",
+      "complete": "Entretien terminé",
+      "acrossAll": "{score} / {max} sur les quatre parties.",
+      "backToFocus": "Retour à Focus",
+      "newInterview": "Nouvel entretien"
+    }
+  },
+  "meta": {
+    "timedMock": "Test chronométré",
+    "fromText": "Entraîne-toi sur ton propre texte",
+    "builder": "Créateur de tests personnalisés",
+    "wordList": "Révise tes propres mots"
   }
 }

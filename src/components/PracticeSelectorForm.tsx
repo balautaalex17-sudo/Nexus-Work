@@ -233,7 +233,7 @@ export function PracticeSelectorForm() {
                   : t("selector.fixedTaskType")}
               </span>
               <span className="font-display text-2xl text-[#2C2C24]">
-                {genre ? WRITING_GENRE_LABEL[genre] : t("selector.writingFallback")}
+                {genre ? t(`genres.${genre}`) : t("selector.writingFallback")}
               </span>
               {wordTarget ? (
                 <span className="ml-auto text-sm text-[#78786C]">{wordTarget}</span>
@@ -256,7 +256,7 @@ export function PracticeSelectorForm() {
                           : "border-[#DED8CF]/70 bg-white/60 text-[#4A4A40] hover:border-[#5D7052]/50 hover:-translate-y-0.5"
                       }`}
                     >
-                      {WRITING_GENRE_LABEL[g]}
+                      {t(`genres.${g}`)}
                     </button>
                   );
                 })}
@@ -283,7 +283,7 @@ export function PracticeSelectorForm() {
             {writingPart && genre ? (
               <>
                 {" - "}
-                <span className="font-bold text-[#5D7052]">{WRITING_GENRE_LABEL[genre]}</span>
+                <span className="font-bold text-[#5D7052]">{t(`genres.${genre}`)}</span>
               </>
             ) : null}
           </p>

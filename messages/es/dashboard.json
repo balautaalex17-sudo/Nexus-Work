@@ -34,17 +34,13 @@
     "done": "Hecho"
   },
   "plan": {
-    "eyebrow": "Plan de estudio",
-    "noDateTitle": "Establece la fecha de tu examen.",
-    "noDateBody": "Añade la fecha de tu examen en Ajustes y crearemos un plan semana a semana que priorice tus destrezas más débiles al principio y deje tiempo para un repaso mixto completo.",
-    "setExamDate": "Establecer fecha del examen",
-    "todaysFocus": "El enfoque de hoy",
-    "passedTitle": "La fecha de tu examen ya ha pasado.",
-    "passedBody": "Actualiza la fecha de tu examen en Ajustes para planificar la próxima convocatoria, o sigue practicando para mantener tu nivel.",
-    "updateExamDate": "Actualizar fecha del examen",
-    "keepPractising": "Seguir practicando",
-    "daysToExam": "{count, plural, one {# día para {exam}.} other {# días para {exam}.}}",
-    "leadIn": "Un plan semana a semana que se centra primero en tus destrezas más débiles y termina con un repaso completo cronometrado. Preparación ahora: {readiness}% ({band})."
+    "thisWeek": "Esta semana",
+    "week": "Semana {n}",
+    "finalFocus1": "Repaso mixto cronometrado completo",
+    "finalFocus2": "Practica el ritmo en todas las partes",
+    "focusOn": "Enfoque: {skill}",
+    "thenOn": "Luego: {skill}",
+    "clearMistakes": "Resuelve los errores pendientes"
   },
   "review": {
     "eyebrow": "El repaso de hoy",
@@ -206,5 +202,48 @@
     "eyebrow": "Prueba de nivel",
     "title": "Descubre tu nivel de partida.",
     "lede": "Una breve mezcla de preguntas de gramática y vocabulario de varios niveles. Respóndelas todas y estimaremos tu nivel CEFR y lo guardaremos en tu perfil. Tarda unos dos minutos."
+  },
+  "studyActions": {
+    "review": {
+      "title": "Repasa tus errores pendientes",
+      "blurb": "{count, plural, one {Tienes # error que repasar hoy.} other {Tienes # errores que repasar hoy.}} Resolverlos es la forma más rápida de mejorar.",
+      "cta": "Empezar el repaso de hoy"
+    },
+    "weakArea": {
+      "title": "Practica {partName}",
+      "blurb": "Tu punto más débil es {partName} ({pct}%). Consigue una prueba nueva centrada en él.",
+      "cta": "Practicar esta parte"
+    },
+    "placement": {
+      "title": "Establece tu nivel inicial",
+      "blurb": "Haz la prueba de nivel de dos minutos, o tu primera prueba, para que la app determine tu nivel.",
+      "ctaPlacement": "Hacer la prueba de nivel",
+      "ctaFirstPaper": "Empezar tu primera prueba"
+    },
+    "momentum": {
+      "title": "Mantén el ritmo",
+      "blurb": "Haz una prueba nueva para mantener tu racha y tu confianza.",
+      "cta": "Empezar una prueba nueva"
+    }
+  },
+  "triage": {
+    "review": {
+      "title": "Repasa los errores pendientes",
+      "detailDue": "{count, plural, one {# error que repasar} other {# errores que repasar}}",
+      "detailClear": "Todo al día — nada pendiente",
+      "ctaStart": "Empezar el repaso",
+      "ctaBrowse": "Ver errores"
+    },
+    "weakArea": {
+      "title": "Practica {partName}",
+      "detail": "Tu punto más débil, al {pct}%",
+      "cta": "Practicar"
+    },
+    "paper": {
+      "title": "Completa una prueba hoy",
+      "detailDone": "{count, plural, one {# prueba hecha hoy} other {# pruebas hechas hoy}}",
+      "detailKeep": "Mantén tu racha",
+      "cta": "Empezar una prueba"
+    }
   }
 }

@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { fluencyIsMeaningful, pacingRead, type FluencyMetrics } from "@/lib/speaking/fluency";
 
 // Fluency & pacing readout (WPM, pause ratio, filler rate). Server component.
@@ -12,13 +13,15 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
   );
 }
 
-export function FluencyPanel({ fluency }: { fluency: FluencyMetrics }) {
+export async function FluencyPanel({ fluency }: { fluency: FluencyMetrics }) {
+  const t = await getTranslations("practice.lab");
   // A too-short clip yields a valid-but-absurd WPM; show a calm message instead.
+  // pacingRead() is lib-generated English coaching text (left untranslated).
   if (!fluencyIsMeaningful(fluency)) {
     return (
       <div className="rounded-2xl border border-[#DED8CF] bg-[#FFFCF4] p-6">
-        <p className="eyebrow mb-1">Fluency &amp; pacing</p>
-        <h3 className="font-display text-xl text-[#2C2C24]">How you sounded</h3>
+        <p className="eyebrow mb-1">{t("fluency.eyebrow")}</p>
+        <h3 className="font-display text-xl text-[#2C2C24]">{t("fluency.title")}</h3>
         <p className="mt-3 text-sm text-[#78786C]">{pacingRead(fluency)}</p>
       </div>
     );
@@ -26,15 +29,19 @@ export function FluencyPanel({ fluency }: { fluency: FluencyMetrics }) {
 
   return (
     <div className="rounded-2xl border border-[#DED8CF] bg-[#FFFCF4] p-6">
-      <p className="eyebrow mb-1">Fluency &amp; pacing</p>
-      <h3 className="font-display text-xl text-[#2C2C24]">How you sounded</h3>
+      <p className="eyebrow mb-1">{t("fluency.eyebrow")}</p>
+      <h3 className="font-display text-xl text-[#2C2C24]">{t("fluency.title")}</h3>
       <div className="mt-4 grid grid-cols-3 gap-3">
-        <Stat label="Speed" value={`${fluency.wpm}`} sub="words / min" />
-        <Stat label="Pauses" value={`${Math.round(fluency.pauseRatio * 100)}%`} sub="of the time" />
+        <Stat label={t("fluency.speed")} value={`${fluency.wpm}`} sub={t("fluency.wordsPerMin")} />
         <Stat
-          label="Fillers"
+          label={t("fluency.pauses")}
+          value={`${Math.round(fluency.pauseRatio * 100)}%`}
+          sub={t("fluency.ofTheTime")}
+        />
+        <Stat
+          label={t("fluency.fillers")}
           value={`${fluency.fillerCount}`}
-          sub={`${Math.round(fluency.fillerRate * 100)}% of words`}
+          sub={t("fluency.ofWords", { pct: Math.round(fluency.fillerRate * 100) })}
         />
       </div>
       <p className="mt-4 text-sm text-[#4A4A40]">{pacingRead(fluency)}</p>

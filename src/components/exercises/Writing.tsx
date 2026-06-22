@@ -27,6 +27,8 @@ function parseWriting(props: ExerciseProps): WritingExercise | null {
 
 export function Writing(props: ExerciseProps) {
   const t = useTranslations("practice.writing");
+  const tg = useTranslations("practice.genres");
+  const tp = useTranslations("parts");
   const exercise = parseWriting(props);
   const initial = (props.initialAnswers?.essay ?? "") as string;
   const [essay, setEssay] = useState<string>(initial);
@@ -37,7 +39,7 @@ export function Writing(props: ExerciseProps) {
 
   const partKey: WritingPartId = exercise.type;
   const spec = writingExamSpec(exercise.exam, partKey);
-  const genreLabel = WRITING_GENRE_LABEL[exercise.genre];
+  const genreLabel = tg(exercise.genre);
   const minimumWords = writingMinimumWords(exercise.exam, partKey);
   const submitting = Boolean(props.submitting);
   const tooShort = wordState.words < minimumWords;
@@ -51,7 +53,7 @@ export function Writing(props: ExerciseProps) {
   return (
     <>
       <div className="part-header">
-        <span className="part-header__label">{spec.examHeading}</span>
+        <span className="part-header__label">{tp(`${partKey}.heading`)}</span>
         <span className="part-header__title">{exercise.title}</span>
         <span className="part-header__marks">
           {genreLabel} - {targetLabel}

@@ -16,6 +16,7 @@ interface WritingBriefProps {
 
 export function WritingBrief({ exercise }: WritingBriefProps) {
   const t = useTranslations("practice.writing");
+  const tg = useTranslations("practice.genres");
   const part = exercise.type as WritingPartId;
   const spec = writingExamSpec(exercise.exam, part);
   const brief = writingBriefView(exercise);
@@ -34,7 +35,7 @@ export function WritingBrief({ exercise }: WritingBriefProps) {
         </span>
         {showGenre ? (
           <span className="rounded-full bg-[#C18C5D]/15 px-3 py-1 text-xs font-bold text-[#9A6730]">
-            {WRITING_GENRE_LABEL[exercise.genre]}
+            {tg(exercise.genre)}
           </span>
         ) : null}
       </div>

@@ -364,5 +364,83 @@
     "eyebrow": "Ejercicio de pronunciación",
     "heading": "Acentuación de palabras.",
     "lede": "Palabras de examen que suelen acentuarse mal. Di cada una acentuando la sílaba correcta y obtén una puntuación de pronunciación. Toca «Escuchar» para copiar el modelo."
+  },
+  "genres": {
+    "note": "Correo / nota",
+    "story": "Relato corto",
+    "email": "Correo electrónico",
+    "letter": "Carta",
+    "article": "Artículo",
+    "essay": "Redacción",
+    "discursive_essay": "Redacción de síntesis argumentativa",
+    "proposal": "Propuesta",
+    "report": "Informe",
+    "review": "Reseña"
+  },
+  "lab": {
+    "scoring": "Puntuando…",
+    "stop": "Detener",
+    "recordingHint": "● Grabando… toca Detener cuando termines.",
+    "couldNotScore": "No se pudo puntuar el intento.",
+    "stress": {
+      "wordOfTotal": "Palabra {index} de {total}",
+      "sayWord": "Di la palabra, acentuando una sílaba.",
+      "stressSyllable": "Acentúa la sílaba {n}.",
+      "record": "Grabar",
+      "hearIt": "Escuchar",
+      "nextWord": "Siguiente palabra",
+      "scoreClear": "Pronunciación clara.",
+      "scoreClose": "Casi — acierta la sílaba tónica.",
+      "scoreTry": "Escucha e inténtalo de nuevo.",
+      "unavailable": "La puntuación no está disponible ahora — esta es la acentuación correcta para copiar."
+    },
+    "shadow": {
+      "ofTotal": "{index} de {total}",
+      "hearModel": "Escuchar el modelo",
+      "recordYourself": "Grábate",
+      "tryAgain": "Intentar de nuevo",
+      "next": "Siguiente",
+      "vsModel": "Tu intento frente al modelo (100% = igual que el modelo):",
+      "pronunciation": "Pronunciación",
+      "accuracy": "Precisión",
+      "fluency": "Fluidez",
+      "completeness": "Completitud",
+      "unavailable": "La puntuación no está disponible ahora — puedes escuchar e imitar igualmente."
+    },
+    "heatmap": {
+      "eyebrow": "Pronunciación",
+      "title": "Precisión palabra por palabra",
+      "hint": "Toca cualquier palabra para oír la pronunciación modelo. Más verde es más claro; el rojo necesita trabajo.",
+      "legendClear": "Claro (80+)",
+      "legendWobbly": "Inseguro (60-79)",
+      "legendOff": "Mal (menos de 60)"
+    },
+    "fluency": {
+      "eyebrow": "Fluidez y ritmo",
+      "title": "Cómo sonaste",
+      "speed": "Velocidad",
+      "wordsPerMin": "palabras / min",
+      "pauses": "Pausas",
+      "ofTheTime": "del tiempo",
+      "fillers": "Muletillas",
+      "ofWords": "{pct}% de las palabras"
+    },
+    "interview": {
+      "part1": "Parte 1 · Entrevista",
+      "part2": "Parte 2 · Monólogo",
+      "part3": "Parte 3 · Colaborativa",
+      "part4": "Parte 4 · Conversación",
+      "partN": "Parte {n}",
+      "complete": "Entrevista completada",
+      "acrossAll": "{score} / {max} en las cuatro partes.",
+      "backToFocus": "Volver a Enfoque",
+      "newInterview": "Nueva entrevista"
+    }
+  },
+  "meta": {
+    "timedMock": "Simulacro cronometrado",
+    "fromText": "Practica con tu propio texto",
+    "builder": "Creador de pruebas personalizadas",
+    "wordList": "Practica tus propias palabras"
   }
 }

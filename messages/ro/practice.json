@@ -364,5 +364,83 @@
     "eyebrow": "Exercițiu de pronunție",
     "heading": "Accentul cuvintelor.",
     "lede": "Cuvinte de examen accentuate frecvent greșit. Rostește fiecare cuvânt accentuând silaba corectă și primește un scor de pronunție. Atinge „Ascultă-l” pentru a copia modelul."
+  },
+  "genres": {
+    "note": "E-mail / notă",
+    "story": "Povestire scurtă",
+    "email": "E-mail",
+    "letter": "Scrisoare",
+    "article": "Articol",
+    "essay": "Eseu",
+    "discursive_essay": "Eseu de sinteză argumentativ",
+    "proposal": "Propunere",
+    "report": "Raport",
+    "review": "Recenzie"
+  },
+  "lab": {
+    "scoring": "Se evaluează…",
+    "stop": "Oprește",
+    "recordingHint": "● Se înregistrează… apasă Oprește când termini.",
+    "couldNotScore": "Nu am putut evalua încercarea.",
+    "stress": {
+      "wordOfTotal": "Cuvântul {index} din {total}",
+      "sayWord": "Spune cuvântul, accentuând o silabă.",
+      "stressSyllable": "Accentuează silaba {n}.",
+      "record": "Înregistrează",
+      "hearIt": "Ascultă",
+      "nextWord": "Cuvântul următor",
+      "scoreClear": "Pronunție clară.",
+      "scoreClose": "Aproape — potrivește silaba accentuată.",
+      "scoreTry": "Ascultă și încearcă din nou.",
+      "unavailable": "Evaluarea nu este disponibilă acum — iată accentul corect de copiat."
+    },
+    "shadow": {
+      "ofTotal": "{index} din {total}",
+      "hearModel": "Ascultă modelul",
+      "recordYourself": "Înregistrează-te",
+      "tryAgain": "Încearcă din nou",
+      "next": "Următorul",
+      "vsModel": "Încercarea ta față de model (100% = identic cu modelul):",
+      "pronunciation": "Pronunție",
+      "accuracy": "Acuratețe",
+      "fluency": "Fluență",
+      "completeness": "Completitudine",
+      "unavailable": "Evaluarea nu este disponibilă acum — poți totuși să asculți și să imiți."
+    },
+    "heatmap": {
+      "eyebrow": "Pronunție",
+      "title": "Acuratețe cuvânt cu cuvânt",
+      "hint": "Atinge orice cuvânt pentru a auzi pronunția model. Mai verde = mai clar; roșu = de lucru.",
+      "legendClear": "Clar (80+)",
+      "legendWobbly": "Nesigur (60-79)",
+      "legendOff": "Greșit (sub 60)"
+    },
+    "fluency": {
+      "eyebrow": "Fluență și ritm",
+      "title": "Cum ai sunat",
+      "speed": "Viteză",
+      "wordsPerMin": "cuvinte / min",
+      "pauses": "Pauze",
+      "ofTheTime": "din timp",
+      "fillers": "Ezitări",
+      "ofWords": "{pct}% din cuvinte"
+    },
+    "interview": {
+      "part1": "Partea 1 · Interviu",
+      "part2": "Partea 2 · Monolog",
+      "part3": "Partea 3 · Colaborativ",
+      "part4": "Partea 4 · Discuție",
+      "partN": "Partea {n}",
+      "complete": "Interviu finalizat",
+      "acrossAll": "{score} / {max} la toate cele patru părți.",
+      "backToFocus": "Înapoi la Focus",
+      "newInterview": "Interviu nou"
+    }
+  },
+  "meta": {
+    "timedMock": "Test cronometrat",
+    "fromText": "Exersează pe textul tău",
+    "builder": "Generator de teste personalizate",
+    "wordList": "Exersează cuvintele tale"
   }
 }

@@ -1,7 +1,11 @@
+import { getTranslations } from "next-intl/server";
 import { CustomTestBuilder } from "@/components/mock/CustomTestBuilder";
 import { listCustomTestsAction, type SavedCustomTest } from "@/actions/customTests";
 
-export const metadata = { title: "Custom test builder" };
+export async function generateMetadata() {
+  const t = await getTranslations("practice.meta");
+  return { title: t("builder") };
+}
 
 export default async function CustomTestBuilderPage() {
   const result = await listCustomTestsAction();

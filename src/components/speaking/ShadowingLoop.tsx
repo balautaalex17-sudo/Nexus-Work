@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { assessUtteranceAction, speakModelAction, type AssessUtteranceResult } from "@/actions/speaking";
 import { SHADOW_ITEMS } from "@/lib/speaking/shadowBank";
 import { Button } from "@/components/ui/Button";
@@ -26,6 +27,7 @@ function ScoreBar({ label, value }: { label: string; value: number }) {
 }
 
 export function ShadowingLoop() {
+  const t = useTranslations("practice.lab");
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>("idle");
   const [result, setResult] = useState<Extract<AssessUtteranceResult, { ok: true }> | null>(null);
@@ -42,15 +44,11 @@ export function ShadowingLoop() {
         setResult(res);
       } else {
         setResult(null);
-        setMessage(
-          res.reason === "unavailable"
-            ? "Scoring is unavailable right now — you can still listen and shadow."
-            : "Could not score that attempt.",
-        );
+        setMessage(res.reason === "unavailable" ? t("shadow.unavailable") : t("couldNotScore"));
       }
       setPhase("done");
     },
-    [item.text],
+    [item.text, t],
   );
 
   const { recording, error, start, stop } = useSingleRecording(onResult);
@@ -85,7 +83,7 @@ export function ShadowingLoop() {
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="eyebrow">{item.topic}</p>
         <span className="text-sm text-[#78786C]">
-          {index + 1} of {SHADOW_ITEMS.length}
+          {t("shadow.ofTotal", { index: index + 1, total: SHADOW_ITEMS.length })}
         </span>
       </div>
 
@@ -93,21 +91,21 @@ export function ShadowingLoop() {
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <Button type="button" variant="outline" onClick={hearModel}>
-          Hear the model
+          {t("shadow.hearModel")}
         </Button>
         {!recording ? (
           <Button type="button" onClick={start} disabled={phase === "scoring"}>
-            {phase === "scoring" ? "Scoring…" : "Record yourself"}
+            {phase === "scoring" ? t("scoring") : t("shadow.recordYourself")}
           </Button>
         ) : (
           <Button type="button" variant="outline" onClick={stop}>
-            Stop
+            {t("stop")}
           </Button>
         )}
         {phase === "done" ? (
           <>
             <Button type="button" variant="ghost" size="sm" onClick={() => reset()}>
-              Try again
+              {t("shadow.tryAgain")}
             </Button>
             <Button
               type="button"
@@ -115,24 +113,24 @@ export function ShadowingLoop() {
               size="sm"
               onClick={() => reset((index + 1) % SHADOW_ITEMS.length)}
             >
-              Next
+              {t("shadow.next")}
             </Button>
           </>
         ) : null}
       </div>
 
       {recording ? (
-        <p className="mt-3 text-sm font-bold text-[#A85448]">● Recording… tap Stop when done.</p>
+        <p className="mt-3 text-sm font-bold text-[#A85448]">{t("recordingHint")}</p>
       ) : null}
       {error ? <p className="mt-3 text-sm font-bold text-[#A85448]">{error}</p> : null}
 
       {phase === "done" && result ? (
         <div className="mt-6 space-y-3 rounded-xl border border-[#DED8CF] bg-white/70 p-4">
-          <p className="text-sm text-[#78786C]">Your attempt vs the model (100% = matched the model):</p>
-          <ScoreBar label="Pronunciation" value={result.pron} />
-          <ScoreBar label="Accuracy" value={result.accuracy} />
-          <ScoreBar label="Fluency" value={result.fluency} />
-          <ScoreBar label="Completeness" value={result.completeness} />
+          <p className="text-sm text-[#78786C]">{t("shadow.vsModel")}</p>
+          <ScoreBar label={t("shadow.pronunciation")} value={result.pron} />
+          <ScoreBar label={t("shadow.accuracy")} value={result.accuracy} />
+          <ScoreBar label={t("shadow.fluency")} value={result.fluency} />
+          <ScoreBar label={t("shadow.completeness")} value={result.completeness} />
         </div>
       ) : null}
       {message ? (

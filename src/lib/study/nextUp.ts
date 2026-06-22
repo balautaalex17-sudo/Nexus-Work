@@ -6,6 +6,10 @@ import type { Exam } from "@/lib/exercises/types";
 
 export type StudyActionKind = "placement" | "review" | "weak-area" | "momentum";
 
+// Minimal translator shape (compatible with next-intl's t) so this pure module
+// stays framework-agnostic. The server action passes a `dashboard`-scoped t.
+export type Translate = (key: string, values?: Record<string, string | number>) => string;
+
 export interface StudyAction {
   kind: StudyActionKind;
   title: string;
@@ -27,53 +31,56 @@ export interface StudyFocusInput {
  * which generates a FRESH exercise (the route already excludes recent topics),
  * satisfying the roadmap's "weakness-targeted drill (not a repeat)".
  */
-export function rankStudyActions(input: StudyFocusInput): StudyAction[] {
+export function rankStudyActions(input: StudyFocusInput, t: Translate): StudyAction[] {
   const actions: StudyAction[] = [];
 
   if (input.dueReviewCount > 0) {
     actions.push({
       kind: "review",
-      title: "Review your due mistakes",
-      blurb: `You have ${input.dueReviewCount} mistake${
-        input.dueReviewCount === 1 ? "" : "s"
-      } to review today. Clearing them is the fastest way to improve.`,
+      title: t("studyActions.review.title"),
+      blurb: t("studyActions.review.blurb", { count: input.dueReviewCount }),
       href: "/dashboard/review",
-      cta: "Start today's review",
+      cta: t("studyActions.review.cta"),
     });
   }
 
   if (input.weakest) {
     actions.push({
       kind: "weak-area",
-      title: `Practise ${input.weakest.partName}`,
-      blurb: `Your weakest area is ${input.weakest.partName} (${input.weakest.accuracyPct}%). Get a fresh paper targeting it.`,
+      title: t("studyActions.weakArea.title", { partName: input.weakest.partName }),
+      blurb: t("studyActions.weakArea.blurb", {
+        partName: input.weakest.partName,
+        pct: input.weakest.accuracyPct,
+      }),
       href: `/practice/${input.weakest.exam}/${input.weakest.part}`,
-      cta: "Practise this part",
+      cta: t("studyActions.weakArea.cta"),
     });
   }
 
   if (input.totalAttempts === 0) {
     actions.push({
       kind: "placement",
-      title: "Build your baseline",
-      blurb: "Take the two-minute placement test, or your first paper, so the app can map your level.",
+      title: t("studyActions.placement.title"),
+      blurb: t("studyActions.placement.blurb"),
       href: input.hasCefrLevel ? "/practice" : "/placement",
-      cta: input.hasCefrLevel ? "Start your first paper" : "Take the placement test",
+      cta: input.hasCefrLevel
+        ? t("studyActions.placement.ctaFirstPaper")
+        : t("studyActions.placement.ctaPlacement"),
     });
   }
 
   actions.push({
     kind: "momentum",
-    title: "Keep your momentum",
-    blurb: "Take a fresh paper to keep your streak and confidence up.",
+    title: t("studyActions.momentum.title"),
+    blurb: t("studyActions.momentum.blurb"),
     href: "/practice",
-    cta: "Start a new paper",
+    cta: t("studyActions.momentum.cta"),
   });
 
   return actions;
 }
 
 /** The single best next action. */
-export function topStudyAction(input: StudyFocusInput): StudyAction {
-  return rankStudyActions(input)[0];
+export function topStudyAction(input: StudyFocusInput, t: Translate): StudyAction {
+  return rankStudyActions(input, t)[0];
 }

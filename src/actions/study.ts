@@ -1,5 +1,6 @@
 "use server";
 
+import { getTranslations, getLocale } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { getDiagnostics, type Diagnostics } from "@/actions/diagnostics";
 import { getMistakeLog, type MistakeRow } from "@/actions/history";
@@ -51,7 +52,8 @@ export async function getStudyFocus(): Promise<StudyFocusResult> {
     hasCefrLevel: Boolean(diag.cefrLevel),
     weakest: weakestPart(diag),
   };
-  const actions = rankStudyActions(input);
+  const t = await getTranslations("dashboard");
+  const actions = rankStudyActions(input, t);
   return { actions, top: actions[0], dueReviewCount };
 }
 
@@ -76,11 +78,16 @@ async function readExamDate(): Promise<string | null> {
 
 /** Backward-scheduled study plan to the exam date, weighted by weak skills. */
 export async function getStudyPlan(): Promise<{ plan: StudyPlan; diag: Diagnostics }> {
-  const [diag, examDate] = await Promise.all([getDiagnostics(), readExamDate()]);
+  const [diag, examDate, t, locale] = await Promise.all([
+    getDiagnostics(),
+    readExamDate(),
+    getTranslations("dashboard"),
+    getLocale(),
+  ]);
   const weakAreas = diag.skills
     .filter((s) => s.hasData)
     .map((s) => ({ label: s.label, accuracyPct: s.accuracyPct }));
-  const plan = buildStudyPlan({ examDate, weakAreas });
+  const plan = buildStudyPlan({ examDate, weakAreas }, t, locale);
   return { plan, diag };
 }
 
@@ -118,51 +125,55 @@ async function countAttemptsToday(): Promise<number> {
 
 /** Composes today's review + weakest-area drill + a paper, with readiness. */
 export async function getDailyTriage(): Promise<DailyTriage> {
-  const [diag, mistakes, examDate, attemptsToday] = await Promise.all([
+  const [diag, mistakes, examDate, attemptsToday, t] = await Promise.all([
     getDiagnostics(),
     getMistakeLog(),
     readExamDate(),
     countAttemptsToday(),
+    getTranslations("dashboard"),
   ]);
 
   const dueReviewCount = countDueForReview(mistakes);
   const weak = weakestPart(diag);
-  const plan = buildStudyPlan({
-    examDate,
-    weakAreas: diag.skills.filter((s) => s.hasData).map((s) => ({ label: s.label, accuracyPct: s.accuracyPct })),
-  });
+  const plan = buildStudyPlan(
+    {
+      examDate,
+      weakAreas: diag.skills.filter((s) => s.hasData).map((s) => ({ label: s.label, accuracyPct: s.accuracyPct })),
+    },
+    t,
+  );
 
   const items: TriageItem[] = [];
 
   items.push({
     kind: "review",
-    title: "Review due mistakes",
+    title: t("triage.review.title"),
     detail:
       dueReviewCount > 0
-        ? `${dueReviewCount} mistake${dueReviewCount === 1 ? "" : "s"} to review`
-        : "All caught up — nothing due",
+        ? t("triage.review.detailDue", { count: dueReviewCount })
+        : t("triage.review.detailClear"),
     href: "/dashboard/review",
-    cta: dueReviewCount > 0 ? "Start review" : "Browse mistakes",
+    cta: dueReviewCount > 0 ? t("triage.review.ctaStart") : t("triage.review.ctaBrowse"),
     done: dueReviewCount === 0,
   });
 
   if (weak) {
     items.push({
       kind: "weak-area",
-      title: `Practise ${weak.partName}`,
-      detail: `Your weakest area at ${weak.accuracyPct}%`,
+      title: t("triage.weakArea.title", { partName: weak.partName }),
+      detail: t("triage.weakArea.detail", { pct: weak.accuracyPct }),
       href: `/practice/${weak.exam}/${weak.part}`,
-      cta: "Practise it",
+      cta: t("triage.weakArea.cta"),
       done: false,
     });
   }
 
   items.push({
     kind: "paper",
-    title: "Complete a paper today",
-    detail: attemptsToday > 0 ? `${attemptsToday} done today` : "Keep your streak going",
+    title: t("triage.paper.title"),
+    detail: attemptsToday > 0 ? t("triage.paper.detailDone", { count: attemptsToday }) : t("triage.paper.detailKeep"),
     href: "/practice",
-    cta: "Start a paper",
+    cta: t("triage.paper.cta"),
     done: attemptsToday > 0,
   });
 
