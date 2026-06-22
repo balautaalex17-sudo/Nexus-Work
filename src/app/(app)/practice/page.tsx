@@ -28,10 +28,51 @@ const SPEAKING_LAB = [
   },
 ];
 
+const EXAM_REALISM = [
+  {
+    href: "/mock",
+    eyebrow: "Timed mock",
+    title: "Sit a timed mock",
+    blurb: "A whole paper under official time pressure, single submit, ending in a score report. Refresh-safe.",
+    cta: "Choose a mock",
+  },
+  {
+    href: "/practice/builder",
+    eyebrow: "Custom test",
+    title: "Build your own test",
+    blurb: "Pick a level and the parts you want, save it, and run it as one timed sitting.",
+    cta: "Open the builder",
+  },
+];
+
 export default function PracticeSelectorPage() {
   return (
     <>
       <PracticeSelectorForm />
+      <Section maxWidth="2xl" spacing="default">
+        <div className="mb-6">
+          <p className="eyebrow mb-2">Exam realism</p>
+          <h2 className="font-display text-3xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
+            Practise under real conditions.
+          </h2>
+        </div>
+        <div className="grid gap-5 md:grid-cols-2">
+          {EXAM_REALISM.map((item, i) => (
+            <Card key={item.href} shapeIndex={i + 1} className="flex h-full flex-col p-6">
+              <p className="eyebrow mb-1">{item.eyebrow}</p>
+              <h3 className="font-display text-2xl text-[#2C2C24]">{item.title}</h3>
+              <p className="mt-2 flex-1 text-sm text-[#78786C]">{item.blurb}</p>
+              <div className="mt-5">
+                <Link href={item.href}>
+                  <Button variant="outline" size="sm">
+                    {item.cta}
+                  </Button>
+                </Link>
+              </div>
+            </Card>
+          ))}
+        </div>
+      </Section>
       <Section maxWidth="2xl" tone="stone" spacing="default">
         <div className="mb-6">
           <p className="eyebrow mb-2">Speaking lab</p>
