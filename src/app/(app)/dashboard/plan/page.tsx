@@ -55,7 +55,7 @@ export default async function StudyPlanPage() {
         <div>
           <p className="eyebrow mb-3">{t("eyebrow")}</p>
           <h1 className="mb-2 font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
-            {t("daysToExam", { count: plan.daysUntil, exam: diag.targetExam })}
+            {t("daysToExam", { count: plan.daysUntil ?? 0, exam: diag.targetExam })}
           </h1>
           <p className="lede max-w-2xl">
             {t("leadIn", { readiness: diag.overallReadiness, band: diag.overallBand })}
