@@ -37,6 +37,10 @@ const PART_OPTIONS: PartOption[] = [
   { id: "part5", label: "Part 5", nameKey: "part5", group: "reading" },
   { id: "part6", label: "Part 6", nameKey: "part6", group: "reading" },
   { id: "part7", label: "Part 7", nameKey: "part7", group: "reading" },
+  // IELTS Reading task types (each a standalone practice item under the Reading paper).
+  { id: "ielts_reading_tfng", label: "Part 1", nameKey: "ielts_reading_tfng", group: "reading" },
+  { id: "ielts_reading_headings", label: "Part 2", nameKey: "ielts_reading_headings", group: "reading" },
+  { id: "ielts_reading_completion", label: "Part 3", nameKey: "ielts_reading_completion", group: "reading" },
   { id: "writing_part1", label: "Part 1", nameKey: "writing_part1", group: "writing" },
   { id: "writing_part2", label: "Part 2", nameKey: "writing_part2", group: "writing" },
   { id: "listening_part1", label: "Part 1", nameKey: "listening_part1", group: "listening" },

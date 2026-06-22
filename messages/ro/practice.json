@@ -43,7 +43,10 @@
     "speaking_part1": "Interviu (examinator AI)",
     "speaking_part2": "Monolog pe baza fotografiilor (examinator AI)",
     "speaking_part3": "Sarcină de colaborare (partener AI)",
-    "speaking_part4": "Discuție (examinator AI)"
+    "speaking_part4": "Discuție (examinator AI)",
+    "ielts_reading_tfng": "Adevărat / Fals / Nespecificat",
+    "ielts_reading_headings": "Asocierea titlurilor",
+    "ielts_reading_completion": "Completare de note"
   },
   "exams": {
     "ket": {

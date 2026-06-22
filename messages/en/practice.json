@@ -43,7 +43,10 @@
     "speaking_part1": "Interview (AI examiner)",
     "speaking_part2": "Long turn over photos (AI examiner)",
     "speaking_part3": "Collaborative task (AI partner)",
-    "speaking_part4": "Discussion (AI examiner)"
+    "speaking_part4": "Discussion (AI examiner)",
+    "ielts_reading_tfng": "True / False / Not Given",
+    "ielts_reading_headings": "Matching Headings",
+    "ielts_reading_completion": "Note & Summary Completion"
   },
   "exams": {
     "ket": {

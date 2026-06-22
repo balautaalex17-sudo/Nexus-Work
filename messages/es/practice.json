@@ -43,7 +43,10 @@
     "speaking_part1": "Entrevista (examinador con IA)",
     "speaking_part2": "Monólogo sobre fotos (examinador con IA)",
     "speaking_part3": "Tarea colaborativa (compañero con IA)",
-    "speaking_part4": "Conversación (examinador con IA)"
+    "speaking_part4": "Conversación (examinador con IA)",
+    "ielts_reading_tfng": "Verdadero / Falso / No se dice",
+    "ielts_reading_headings": "Emparejar títulos",
+    "ielts_reading_completion": "Completar notas"
   },
   "exams": {
     "ket": {

@@ -85,16 +85,31 @@ export const EXAM_REGISTRY: Record<Exam, ExamRegistryEntry> = {
   // IELTS — Writing only for now (9-band scale). Academic Task 1 (charts) is
   // writing_part1 and is enabled in Phase C; until then IELTS_A offers Task 2
   // (essay) only. General Training offers Task 1 (letter) + Task 2 (essay).
+  // IELTS Reading (Phase 6.3a) + Writing. Reading task types are shared across
+  // both variants; the Reading passage GENRE differs by variant via a prompt-frame
+  // switch (Academic = academic passages; GT = workplace/everyday), not new slugs.
   IELTS_A: {
     scale: "ielts_9band",
     targetDescriptor: "Band 7",
-    supportedParts: ["writing_part1", "writing_part2"],
+    supportedParts: [
+      "ielts_reading_tfng",
+      "ielts_reading_headings",
+      "ielts_reading_completion",
+      "writing_part1",
+      "writing_part2",
+    ],
     display: { title: "IELTS Academic", subtitle: "University & study", blurbKey: "ieltsAcademic" },
   },
   IELTS_GT: {
     scale: "ielts_9band",
     targetDescriptor: "Band 7",
-    supportedParts: ["writing_part1", "writing_part2"],
+    supportedParts: [
+      "ielts_reading_tfng",
+      "ielts_reading_headings",
+      "ielts_reading_completion",
+      "writing_part1",
+      "writing_part2",
+    ],
     display: { title: "IELTS General", subtitle: "Work & migration", blurbKey: "ieltsGeneral" },
   },
 };
