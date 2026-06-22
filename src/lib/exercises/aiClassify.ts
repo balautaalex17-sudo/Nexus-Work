@@ -97,6 +97,7 @@ export async function summarizeWeek(groups: PatternGroupForSummary[]): Promise<s
     "Write ONE short paragraph (max 60 words) summarising this learner's recurring mistake patterns this week.",
     "You MUST: name the top 1-2 pattern labels exactly as given, refer to one concrete example, and end with one specific, actionable study step.",
     "Do NOT give generic encouragement ('keep up the good work', 'focus on your weak areas'). Be concrete and specific.",
+    "Write plain text only — NO markdown, asterisks, bold, or underscores. The paragraph is shown verbatim in the UI.",
     `\nPatterns:\n${block}`,
     '\nReply with strict JSON only: { "summary": "<paragraph>" }. Do not wrap in markdown fences.',
   ].join("\n");
@@ -108,8 +109,18 @@ export async function summarizeWeek(groups: PatternGroupForSummary[]): Promise<s
       maxTokens: 240,
       signal: classifySignal(),
     });
-    return typeof parsed.summary === "string" ? parsed.summary.trim() : "";
+    return typeof parsed.summary === "string" ? stripInlineMarkdown(parsed.summary) : "";
   } catch {
     return "";
   }
+}
+
+// The summary renders as plain text, so strip any inline markdown the model emits
+// (it likes to **bold** the pattern labels) — otherwise raw asterisks show in the UI.
+function stripInlineMarkdown(text: string): string {
+  return text
+    .replace(/\*\*(.+?)\*\*/g, "$1") // **bold**
+    .replace(/__(.+?)__/g, "$1") // __bold__
+    .replace(/[*_`]/g, "") // any stray emphasis/code markers
+    .trim();
 }
