@@ -12,6 +12,7 @@ import {
 } from "@/lib/exercises/speakingRubric";
 import { assessPronunciation } from "@/lib/azure/pronunciation";
 import { computeFluency } from "@/lib/speaking/fluency";
+import { examLanguage } from "@/lib/exams/registry";
 
 // Speaking is assessed on four analytical scales (rubric per exam): three graded
 // from the transcript and Pronunciation from the candidate's recorded audio.
@@ -168,8 +169,15 @@ async function gradeTranscript(
   const bandsShape = criteria.map((c) => `"${c.id}":0-${spec.scaleMax}`).join(",");
   const notesShape = criteria.map((c) => `"${c.id}":[]`).join(",");
 
+  const isSpanish = examLanguage(exam) === "es";
+  const examinerLabel = isSpanish ? "DELE Spanish speaking examiner" : spec.examinerLabel;
   const prompt = [
-    `You are a certified ${spec.examinerLabel} grading ${partLabel(exercise)} for the ${exam} exam.`,
+    `You are a certified ${examinerLabel} grading ${partLabel(exercise)} for the ${exam} exam.`,
+    ...(isSpanish
+      ? [
+          "This is a SPANISH (DELE) speaking test: the candidate speaks Spanish. Assess their Spanish; quote their Spanish wording in your notes. Write the feedback prose itself in English.",
+        ]
+      : []),
     "Assess ONLY the Candidate's spoken contributions in the transcript below. The Examiner and Other candidate lines are context only — never score them.",
     `Use the official analytical scales, each 0-${spec.scaleMax}:`,
     criteriaLines,
