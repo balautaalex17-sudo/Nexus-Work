@@ -1,0 +1,16 @@
+{
+  "nav": {
+    "home": "Accueil",
+    "focus": "Focus",
+    "progress": "Progression",
+    "practice": "S'entraîner",
+    "mistakes": "Erreurs"
+  },
+  "common": {
+    "logOut": "Déconnexion",
+    "language": "Langue"
+  },
+  "settings": {
+    "interfaceLanguage": "Langue de l'interface"
+  }
+}

@@ -1,19 +1,11 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { logoutAction } from "@/app/(auth)/actions";
 import { PaperShell } from "@/components/PaperShell";
 import { Button } from "@/components/ui/Button";
+import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 import { SettingsNavButton } from "@/components/ui/SettingsNavButton";
 import { createClient } from "@/lib/supabase/server";
-
-// Settings is account-level, so it sits as a gear button beside the brand
-// (passed as leftSlot below), not among the feature tabs.
-const NAV_LINKS = [
-  { href: "/dashboard", label: "Home" },
-  { href: "/dashboard/today", label: "Focus" },
-  { href: "/dashboard/diagnostics", label: "Progress" },
-  { href: "/practice", label: "Practice" },
-  { href: "/dashboard/mistakes", label: "Mistakes" },
-];
 
 // Shared shell for the whole signed-in app (dashboard + practice). Keeping a
 // single layout means the nav shell stays mounted while navigating between
@@ -30,17 +22,33 @@ export default async function AppLayout({
   const { data, error } = await supabase.auth.getClaims();
   if (error || !data?.claims) redirect("/login");
 
+  // Settings is account-level, so it sits as a gear button beside the brand
+  // (leftSlot), not among the feature tabs. Nav labels come from the active
+  // locale's catalog.
+  const t = await getTranslations("nav");
+  const tc = await getTranslations("common");
+  const navLinks = [
+    { href: "/dashboard", label: t("home") },
+    { href: "/dashboard/today", label: t("focus") },
+    { href: "/dashboard/diagnostics", label: t("progress") },
+    { href: "/practice", label: t("practice") },
+    { href: "/dashboard/mistakes", label: t("mistakes") },
+  ];
+
   return (
     <PaperShell
-      links={NAV_LINKS}
+      links={navLinks}
       candidateEmail={data.claims.email ?? ""}
       leftSlot={<SettingsNavButton />}
       rightSlot={
-        <form action={logoutAction}>
-          <Button type="submit" variant="ghost" size="sm">
-            Log out
-          </Button>
-        </form>
+        <>
+          <LanguageSwitcher />
+          <form action={logoutAction}>
+            <Button type="submit" variant="ghost" size="sm">
+              {tc("logOut")}
+            </Button>
+          </form>
+        </>
       }
     >
       {children}

@@ -9,6 +9,7 @@ import {
   type Profile,
   type ProfileUpdateInput,
 } from "@/lib/profile/types";
+import { SUPPORTED_LOCALES, LOCALE_NATIVE_NAMES } from "@/i18n/config";
 import { EXAM_CODES, type Exam } from "@/lib/exercises/types";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -159,9 +160,9 @@ export function SettingsForm({ profile }: { profile: Profile }) {
             value={uiLanguage}
             onChange={(e) => setUiLanguage(e.target.value)}
           >
-            {LANGUAGES.map((lang) => (
-              <option key={lang.code} value={lang.code}>
-                {lang.label}
+            {SUPPORTED_LOCALES.map((code) => (
+              <option key={code} value={code}>
+                {LOCALE_NATIVE_NAMES[code]}
               </option>
             ))}
           </select>

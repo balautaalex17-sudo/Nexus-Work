@@ -1,0 +1,16 @@
+{
+  "nav": {
+    "home": "Home",
+    "focus": "Focus",
+    "progress": "Progress",
+    "practice": "Practice",
+    "mistakes": "Mistakes"
+  },
+  "common": {
+    "logOut": "Log out",
+    "language": "Language"
+  },
+  "settings": {
+    "interfaceLanguage": "Interface language"
+  }
+}

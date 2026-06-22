@@ -1,0 +1,16 @@
+{
+  "nav": {
+    "home": "Acasă",
+    "focus": "Focus",
+    "progress": "Progres",
+    "practice": "Exersează",
+    "mistakes": "Greșeli"
+  },
+  "common": {
+    "logOut": "Deconectare",
+    "language": "Limbă"
+  },
+  "settings": {
+    "interfaceLanguage": "Limba interfeței"
+  }
+}

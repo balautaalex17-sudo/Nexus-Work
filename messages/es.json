@@ -1,0 +1,16 @@
+{
+  "nav": {
+    "home": "Inicio",
+    "focus": "Enfoque",
+    "progress": "Progreso",
+    "practice": "Practicar",
+    "mistakes": "Errores"
+  },
+  "common": {
+    "logOut": "Cerrar sesión",
+    "language": "Idioma"
+  },
+  "settings": {
+    "interfaceLanguage": "Idioma de la interfaz"
+  }
+}

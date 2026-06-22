@@ -1,0 +1,22 @@
+// Supported UI locales for interface translation. Client-safe (no server
+// imports) so both the language switcher and settings form can import it.
+// English is the source-of-truth catalog; the rest derive from it.
+export const SUPPORTED_LOCALES = ["en", "ro", "es", "fr"] as const;
+export type Locale = (typeof SUPPORTED_LOCALES)[number];
+
+export const DEFAULT_LOCALE: Locale = "en";
+
+// Native names shown in the language switcher (each in its own language).
+export const LOCALE_NATIVE_NAMES: Record<Locale, string> = {
+  en: "English",
+  ro: "Română",
+  es: "Español",
+  fr: "Français",
+};
+
+export function isSupportedLocale(value: string | undefined | null): value is Locale {
+  return typeof value === "string" && (SUPPORTED_LOCALES as readonly string[]).includes(value);
+}
+
+// Cookie name next-intl + the resolver use as the SSR source of truth.
+export const LOCALE_COOKIE = "NEXT_LOCALE";

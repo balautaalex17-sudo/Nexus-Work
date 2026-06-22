@@ -1,8 +1,10 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { profileUpdateSchema, type ProfileUpdateInput } from "@/lib/profile/types";
+import { LOCALE_COOKIE, isSupportedLocale } from "@/i18n/config";
 import { safeActionError } from "@/lib/errors";
 
 /**
@@ -46,6 +48,18 @@ export async function updateProfileAction(
     const { error } = await supabase.from("profiles").upsert(row, { onConflict: "id" });
     if (error) {
       return { error: safeActionError(error, "Could not save your settings. Try again.") };
+    }
+
+    // Keep the active UI locale in sync when a supported interface language is
+    // saved, so the chrome flips on the next render (the cookie is the SSR
+    // source of truth). Unsupported codes are stored but don't change the cookie.
+    if (v.uiLanguage !== undefined && isSupportedLocale(v.uiLanguage)) {
+      (await cookies()).set(LOCALE_COOKIE, v.uiLanguage, {
+        path: "/",
+        maxAge: 60 * 60 * 24 * 365,
+        sameSite: "lax",
+      });
+      revalidatePath("/", "layout");
     }
 
     revalidatePath("/settings");
