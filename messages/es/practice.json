@@ -11,7 +11,13 @@
     "fixedTaskType": "Tipo de tarea fijo",
     "writingFallback": "Writing",
     "targetWordRange": "Rango de palabras objetivo:",
-    "beginPaper": "Empezar la prueba"
+    "beginPaper": "Empezar la prueba",
+    "chooseExam": "Elige tu examen",
+    "choosePart": "Elige una parte",
+    "changeExam": "Cambiar examen",
+    "familyCambridge": "Cambridge English",
+    "familyIelts": "IELTS",
+    "paperReadingUoe": "Reading and Use of English"
   },
   "groups": {
     "useOfEnglish": "Use of English",

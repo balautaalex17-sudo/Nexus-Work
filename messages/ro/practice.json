@@ -11,7 +11,13 @@
     "fixedTaskType": "Tip de sarcină fix",
     "writingFallback": "Writing",
     "targetWordRange": "Intervalul de cuvinte vizat:",
-    "beginPaper": "Începe proba"
+    "beginPaper": "Începe proba",
+    "chooseExam": "Alege examenul",
+    "choosePart": "Alege o parte",
+    "changeExam": "Schimbă examenul",
+    "familyCambridge": "Cambridge English",
+    "familyIelts": "IELTS",
+    "paperReadingUoe": "Reading and Use of English"
   },
   "groups": {
     "useOfEnglish": "Use of English",

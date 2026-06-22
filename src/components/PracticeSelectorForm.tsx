@@ -7,9 +7,8 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
 import type { Exam, PartId } from "@/lib/exercises/types";
-import { EXAM_ORDER, EXAM_REGISTRY, examSupportsPart } from "@/lib/exams/registry";
+import { EXAM_ORDER, EXAM_REGISTRY, examScale, examSupportsPart } from "@/lib/exams/registry";
 import {
-  WRITING_GENRE_LABEL,
   isWritingPart,
   writingAllowedGenres,
   writingExamSpec,
@@ -50,17 +49,34 @@ const PART_OPTIONS: PartOption[] = [
   { id: "speaking_part4", label: "Part 4", nameKey: "speaking_part4", group: "speaking" },
 ];
 
-const GROUPS: GroupKey[] = ["useOfEnglish", "reading", "writing", "listening", "speaking"];
+// Cambridge-style papers: Reading and Use of English share one paper, then
+// Writing, Listening, and Speaking. Each paper renders only its supported parts,
+// so a Writing-only exam (IELTS) shows just the Writing paper.
+const PAPERS: { labelKey: string; groups: GroupKey[] }[] = [
+  { labelKey: "selector.paperReadingUoe", groups: ["useOfEnglish", "reading"] },
+  { labelKey: "groups.writing", groups: ["writing"] },
+  { labelKey: "groups.listening", groups: ["listening"] },
+  { labelKey: "groups.speaking", groups: ["speaking"] },
+];
 
-// Exam cards come from the registry. `title`/`subtitle` are product proper
-// nouns (kept untranslated); only the descriptive blurb is localized
-// (practice.exams.<blurbKey>.blurb).
-const EXAMS: ReadonlyArray<{ id: Exam; title: string; subtitle: string; blurbKey: string }> =
-  EXAM_ORDER.map((id) => ({ id, ...EXAM_REGISTRY[id].display }));
+// Exam families, grouped by scoring scale (CEFR = Cambridge, 9-band = IELTS).
+const EXAM_FAMILIES: { labelKey: string; exams: Exam[] }[] = [
+  { labelKey: "selector.familyCambridge", exams: EXAM_ORDER.filter((e) => examScale(e) === "cefr") },
+  { labelKey: "selector.familyIelts", exams: EXAM_ORDER.filter((e) => examScale(e) === "ielts_9band") },
+].filter((family) => family.exams.length > 0);
+
+function ChevronRight() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="9 18 15 12 9 6" />
+    </svg>
+  );
+}
 
 export function PracticeSelectorForm() {
   const router = useRouter();
   const t = useTranslations("practice");
+  const [step, setStep] = useState<"exam" | "parts">("exam");
   const [exam, setExam] = useState<Exam>("FCE");
   const [part, setPart] = useState<string>("part1");
   const [genre, setGenre] = useState<WritingGenre | null>(null);
@@ -87,22 +103,19 @@ export function PracticeSelectorForm() {
   const defaultGenre = fixedGenre ?? writingGenres[0] ?? null;
   const wordTarget = writingPart ? writingWordTarget(exam, writingPart) : null;
 
-  // If the chosen exam doesn't offer the selected part, fall back to its first
-  // supported part (keeps a writing-only exam like IELTS from showing a stale
-  // reading selection). No-op for Cambridge — every part is supported.
-  useEffect(() => {
-    if (!examSupportsPart(exam, part as PartId)) {
-      const first = EXAM_REGISTRY[exam].supportedParts[0];
-      if (first) setPart(first);
-    }
-  }, [exam, part]);
+  // Picking an exam advances to the parts step and selects that exam's first
+  // supported part, so the parts view never opens on a stale selection.
+  const chooseExam = (id: Exam) => {
+    setExam(id);
+    const first = EXAM_REGISTRY[id].supportedParts[0];
+    if (first) setPart(first);
+    setStep("parts");
+  };
 
   // Keep genre valid when the user switches level or part.
   useEffect(() => {
     if (writingPart) {
-      setGenre((current) =>
-        current && writingGenres.includes(current) ? current : defaultGenre,
-      );
+      setGenre((current) => (current && writingGenres.includes(current) ? current : defaultGenre));
     } else {
       setGenre(null);
     }
@@ -119,6 +132,12 @@ export function PracticeSelectorForm() {
     router.push(`/practice/${exam}/${part}`);
   };
 
+  const examMeta = EXAM_REGISTRY[exam].display;
+  const visiblePapers = PAPERS.map((paper) => ({
+    ...paper,
+    options: partOptions.filter((option) => paper.groups.includes(option.group)),
+  })).filter((paper) => paper.options.length > 0);
+
   return (
     <Section maxWidth="2xl" spacing="default">
       <p className="eyebrow mb-3">{t("selector.eyebrow")}</p>
@@ -127,191 +146,199 @@ export function PracticeSelectorForm() {
       </h1>
       <p className="lede mb-12">{t("selector.lede")}</p>
 
-      <div className="mb-12">
-        <p className="eyebrow mb-4">{t("selector.levelLabel")}</p>
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-5">
-          {EXAMS.map((option, index) => {
-            const selected = exam === option.id;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                onClick={() => setExam(option.id)}
-                className={`text-left transition-all duration-300 ease-organic ${
-                  selected ? "scale-[1.01]" : "hover:-translate-y-1"
-                }`}
-              >
-                <Card
-                  shapeIndex={index + 1}
-                  className={`relative h-full ${
-                    selected
-                      ? "border-[#5D7052] bg-[#5D7052]/5 shadow-lift"
-                      : "border-[#DED8CF]/60"
-                  }`}
-                >
-                  <div className="flex h-full flex-col justify-between gap-4">
-                    <div>
-                      <p className="font-display text-3xl font-bold text-[#2C2C24]">
-                        {option.title}
-                      </p>
-                      <p className="mt-1 text-sm font-semibold text-[#C18C5D]">
-                        {option.subtitle}
-                      </p>
-                      <p className="mt-3 text-sm text-[#78786C]">{t(`exams.${option.blurbKey}.blurb`)}</p>
-                    </div>
-                    <span
-                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
-                        selected ? "border-[#5D7052] bg-[#5D7052]" : "border-[#DED8CF]"
-                      }`}
-                    >
-                      {selected ? (
-                        <svg
-                          width="14"
-                          height="14"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="#F3F4F1"
-                          strokeWidth="3"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <polyline points="20 6 9 17 4 12" />
-                        </svg>
-                      ) : null}
-                    </span>
-                  </div>
-                </Card>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="mb-12">
-        <p className="eyebrow mb-4">{t("selector.partLabel")}</p>
-        {GROUPS.filter((group) => partOptions.some((option) => option.group === group)).map((group) => (
-          <div key={group} className="mb-8 last:mb-0">
-            <p className="font-display text-xl text-[#4A4A40] mb-4">{t(`groups.${group}`)}</p>
-            <div className="grid gap-4 md:grid-cols-2">
-              {partOptions.filter((option) => option.group === group).map((option) => {
-                const selected = part === option.id;
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    onClick={() => setPart(option.id)}
-                    className={`flex items-center gap-4 rounded-full border px-5 py-4 text-left transition-all duration-300 ease-organic ${
-                      selected
-                        ? "border-[#5D7052] bg-[#5D7052]/5 shadow-soft scale-[1.01]"
-                        : "border-[#DED8CF]/60 bg-white/60 hover:border-[#5D7052]/50 hover:-translate-y-0.5"
-                    }`}
-                  >
-                    <span
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-colors ${
-                        selected ? "bg-[#5D7052] text-[#F3F4F1]" : "bg-[#E6DCCD] text-[#4A4A40]"
-                      }`}
-                    >
-                      {option.label.replace("Part ", "")}
-                    </span>
-                    <span className="flex-1">
-                      <span className="block text-xs uppercase tracking-widest font-bold text-[#C18C5D]">
-                        {option.label}
-                      </span>
-                      <span className="block font-display text-lg text-[#2C2C24]">
-                        {option.name}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {writingPart ? (
-        <div className="mb-12">
-          <p className="eyebrow mb-4">{t("selector.genreLabel")}</p>
-          {writingGenres.length <= 1 ? (
-            <Card shapeIndex={2} className="flex flex-wrap items-baseline gap-3">
-              <span className="px-4 py-2 rounded-full bg-[#5D7052] text-[#F3F4F1] text-xs font-bold uppercase tracking-widest">
-                {writingPart === "writing_part1"
-                  ? t("selector.compulsory")
-                  : t("selector.fixedTaskType")}
-              </span>
-              <span className="font-display text-2xl text-[#2C2C24]">
-                {genre ? t(`genres.${genre}`) : t("selector.writingFallback")}
-              </span>
-              {wordTarget ? (
-                <span className="ml-auto text-sm text-[#78786C]">{wordTarget}</span>
-              ) : null}
-            </Card>
-          ) : (
-            <>
-              <p className="text-sm text-[#78786C] mb-4">{t("selector.genrePick")}</p>
-              <div className="flex flex-wrap gap-3">
-                {writingGenres.map((g) => {
-                  const selected = genre === g;
+      {step === "exam" ? (
+        <div className="space-y-12">
+          {EXAM_FAMILIES.map((family) => (
+            <div key={family.labelKey}>
+              <p className="eyebrow mb-4">{t(family.labelKey)}</p>
+              <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+                {family.exams.map((id, index) => {
+                  const meta = EXAM_REGISTRY[id].display;
                   return (
                     <button
-                      key={g}
+                      key={id}
                       type="button"
-                      onClick={() => setGenre(g)}
-                      className={`rounded-full border px-5 py-3 text-sm font-bold transition-all duration-200 ease-organic ${
-                        selected
-                          ? "border-[#5D7052] bg-[#5D7052] text-[#F3F4F1] shadow-soft scale-[1.02]"
-                          : "border-[#DED8CF]/70 bg-white/60 text-[#4A4A40] hover:border-[#5D7052]/50 hover:-translate-y-0.5"
-                      }`}
+                      onClick={() => chooseExam(id)}
+                      className="text-left transition-all duration-300 ease-organic hover:-translate-y-1"
                     >
-                      {t(`genres.${g}`)}
+                      <Card
+                        shapeIndex={index + 1}
+                        className="relative h-full border-[#DED8CF]/60 hover:border-[#5D7052]/60 hover:shadow-lift"
+                      >
+                        <div className="flex h-full flex-col justify-between gap-4">
+                          <div>
+                            <p className="font-display text-3xl font-bold text-[#2C2C24]">
+                              {meta.title}
+                            </p>
+                            <p className="mt-1 text-sm font-semibold text-[#C18C5D]">
+                              {meta.subtitle}
+                            </p>
+                            <p className="mt-3 text-sm text-[#78786C]">
+                              {t(`exams.${meta.blurbKey}.blurb`)}
+                            </p>
+                          </div>
+                          <span className="flex items-center gap-2 text-sm font-bold text-[#5D7052]">
+                            {t("selector.choosePart")}
+                            <ChevronRight />
+                          </span>
+                        </div>
+                      </Card>
                     </button>
                   );
                 })}
               </div>
-              {wordTarget ? (
-                <p className="mt-4 text-xs text-[#78786C]">
-                  {t("selector.targetWordRange")}{" "}
-                  <span className="font-bold text-[#2C2C24]">{wordTarget}</span>
-                </p>
-              ) : null}
-            </>
-          )}
+            </div>
+          ))}
         </div>
-      ) : null}
-
-      <div className="sticky bottom-4 z-30">
-        <Card
-          shapeIndex={0}
-          className="flex flex-wrap items-center justify-between gap-4 bg-white/85 backdrop-blur-md px-6 py-5"
-        >
-          <p className="text-sm text-[#78786C]">
-            <span className="font-bold text-[#2C2C24]">{exam}</span> - {selectedPart?.label} -{" "}
-            <span className="font-display italic">{selectedPart?.name}</span>
-            {writingPart && genre ? (
-              <>
-                {" - "}
-                <span className="font-bold text-[#5D7052]">{t(`genres.${genre}`)}</span>
-              </>
-            ) : null}
-          </p>
-          <Button onClick={begin} size="lg" disabled={!canBegin}>
-            {t("selector.beginPaper")}
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+      ) : (
+        <div className="space-y-10">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-[1.5rem] border border-[#DED8CF]/60 bg-white/70 px-6 py-4 shadow-soft">
+            <div className="flex items-baseline gap-3">
+              <span className="font-display text-3xl font-bold text-[#2C2C24]">{examMeta.title}</span>
+              <span className="text-sm font-semibold text-[#C18C5D]">{examMeta.subtitle}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setStep("exam")}
+              className="flex items-center gap-2 rounded-full border border-[#DED8CF] px-4 py-2 text-sm font-bold text-[#4A4A40] transition-colors hover:border-[#5D7052]/60 hover:text-[#5D7052]"
             >
-              <line x1="5" y1="12" x2="19" y2="12" />
-              <polyline points="12 5 19 12 12 19" />
-            </svg>
-          </Button>
-        </Card>
-      </div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+              {t("selector.changeExam")}
+            </button>
+          </div>
+
+          <div>
+            <p className="eyebrow mb-6">{t("selector.choosePart")}</p>
+            <div className="space-y-8">
+              {visiblePapers.map((paper) => (
+                <div key={paper.labelKey}>
+                  <p className="font-display text-xl text-[#4A4A40] mb-4">{t(paper.labelKey)}</p>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    {paper.options.map((option) => {
+                      const selected = part === option.id;
+                      return (
+                        <button
+                          key={option.id}
+                          type="button"
+                          onClick={() => setPart(option.id)}
+                          className={`flex items-center gap-4 rounded-full border px-5 py-4 text-left transition-all duration-300 ease-organic ${
+                            selected
+                              ? "border-[#5D7052] bg-[#5D7052]/5 shadow-soft scale-[1.01]"
+                              : "border-[#DED8CF]/60 bg-white/60 hover:border-[#5D7052]/50 hover:-translate-y-0.5"
+                          }`}
+                        >
+                          <span
+                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-colors ${
+                              selected ? "bg-[#5D7052] text-[#F3F4F1]" : "bg-[#E6DCCD] text-[#4A4A40]"
+                            }`}
+                          >
+                            {option.label.replace("Part ", "")}
+                          </span>
+                          <span className="flex-1">
+                            <span className="block text-xs uppercase tracking-widest font-bold text-[#C18C5D]">
+                              {option.label}
+                            </span>
+                            <span className="block font-display text-lg text-[#2C2C24]">
+                              {option.name}
+                            </span>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {writingPart ? (
+            <div>
+              <p className="eyebrow mb-4">{t("selector.genreLabel")}</p>
+              {writingGenres.length <= 1 ? (
+                <Card shapeIndex={2} className="flex flex-wrap items-baseline gap-3">
+                  <span className="px-4 py-2 rounded-full bg-[#5D7052] text-[#F3F4F1] text-xs font-bold uppercase tracking-widest">
+                    {writingPart === "writing_part1"
+                      ? t("selector.compulsory")
+                      : t("selector.fixedTaskType")}
+                  </span>
+                  <span className="font-display text-2xl text-[#2C2C24]">
+                    {genre ? t(`genres.${genre}`) : t("selector.writingFallback")}
+                  </span>
+                  {wordTarget ? (
+                    <span className="ml-auto text-sm text-[#78786C]">{wordTarget}</span>
+                  ) : null}
+                </Card>
+              ) : (
+                <>
+                  <p className="text-sm text-[#78786C] mb-4">{t("selector.genrePick")}</p>
+                  <div className="flex flex-wrap gap-3">
+                    {writingGenres.map((g) => {
+                      const selected = genre === g;
+                      return (
+                        <button
+                          key={g}
+                          type="button"
+                          onClick={() => setGenre(g)}
+                          className={`rounded-full border px-5 py-3 text-sm font-bold transition-all duration-200 ease-organic ${
+                            selected
+                              ? "border-[#5D7052] bg-[#5D7052] text-[#F3F4F1] shadow-soft scale-[1.02]"
+                              : "border-[#DED8CF]/70 bg-white/60 text-[#4A4A40] hover:border-[#5D7052]/50 hover:-translate-y-0.5"
+                          }`}
+                        >
+                          {t(`genres.${g}`)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {wordTarget ? (
+                    <p className="mt-4 text-xs text-[#78786C]">
+                      {t("selector.targetWordRange")}{" "}
+                      <span className="font-bold text-[#2C2C24]">{wordTarget}</span>
+                    </p>
+                  ) : null}
+                </>
+              )}
+            </div>
+          ) : null}
+
+          <div className="sticky bottom-4 z-30">
+            <Card
+              shapeIndex={0}
+              className="flex flex-wrap items-center justify-between gap-4 bg-white/85 backdrop-blur-md px-6 py-5"
+            >
+              <p className="text-sm text-[#78786C]">
+                <span className="font-bold text-[#2C2C24]">{examMeta.title}</span> -{" "}
+                {selectedPart?.label} -{" "}
+                <span className="font-display italic">{selectedPart?.name}</span>
+                {writingPart && genre ? (
+                  <>
+                    {" - "}
+                    <span className="font-bold text-[#5D7052]">{t(`genres.${genre}`)}</span>
+                  </>
+                ) : null}
+              </p>
+              <Button onClick={begin} size="lg" disabled={!canBegin}>
+                {t("selector.beginPaper")}
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </Button>
+            </Card>
+          </div>
+        </div>
+      )}
     </Section>
   );
 }
