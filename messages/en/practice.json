@@ -46,7 +46,9 @@
     "speaking_part4": "Discussion (AI examiner)",
     "ielts_reading_tfng": "True / False / Not Given",
     "ielts_reading_headings": "Matching Headings",
-    "ielts_reading_completion": "Note & Summary Completion"
+    "ielts_reading_completion": "Note & Summary Completion",
+    "ielts_listening_completion": "Note & Form Completion (AI audio)",
+    "ielts_listening_mcq": "Multiple Choice (AI audio)"
   },
   "exams": {
     "ket": {

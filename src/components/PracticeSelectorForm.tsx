@@ -43,6 +43,9 @@ const PART_OPTIONS: PartOption[] = [
   { id: "ielts_reading_completion", label: "Part 3", nameKey: "ielts_reading_completion", group: "reading" },
   { id: "writing_part1", label: "Part 1", nameKey: "writing_part1", group: "writing" },
   { id: "writing_part2", label: "Part 2", nameKey: "writing_part2", group: "writing" },
+  // IELTS Listening task types (each a standalone practice item under the Listening paper).
+  { id: "ielts_listening_completion", label: "Part 1", nameKey: "ielts_listening_completion", group: "listening" },
+  { id: "ielts_listening_mcq", label: "Part 2", nameKey: "ielts_listening_mcq", group: "listening" },
   { id: "listening_part1", label: "Part 1", nameKey: "listening_part1", group: "listening" },
   { id: "listening_part2", label: "Part 2", nameKey: "listening_part2", group: "listening" },
   { id: "listening_part3", label: "Part 3", nameKey: "listening_part3", group: "listening" },

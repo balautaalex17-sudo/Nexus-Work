@@ -46,7 +46,9 @@
     "speaking_part4": "Discuție (examinator AI)",
     "ielts_reading_tfng": "Adevărat / Fals / Nespecificat",
     "ielts_reading_headings": "Asocierea titlurilor",
-    "ielts_reading_completion": "Completare de note"
+    "ielts_reading_completion": "Completare de note",
+    "ielts_listening_completion": "Completare de note (audio AI)",
+    "ielts_listening_mcq": "Alegere multiplă (audio AI)"
   },
   "exams": {
     "ket": {

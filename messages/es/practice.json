@@ -46,7 +46,9 @@
     "speaking_part4": "Conversación (examinador con IA)",
     "ielts_reading_tfng": "Verdadero / Falso / No se dice",
     "ielts_reading_headings": "Emparejar títulos",
-    "ielts_reading_completion": "Completar notas"
+    "ielts_reading_completion": "Completar notas",
+    "ielts_listening_completion": "Completar notas (audio IA)",
+    "ielts_listening_mcq": "Opción múltiple (audio IA)"
   },
   "exams": {
     "ket": {
