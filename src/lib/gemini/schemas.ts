@@ -13,6 +13,7 @@ const writingGenres = [
   "proposal",
   "report",
   "review",
+  "chart_description",
 ];
 
 function gapStringProperties() {
@@ -245,6 +246,30 @@ function writingSchema(typeLiteral: "writing_part1" | "writing_part2") {
           },
           required: ["id", "content"],
         },
+      },
+      // IELTS Academic Task 1 only: structured chart data (see chartSpecZod).
+      chartSpec: {
+        type: "OBJECT",
+        properties: {
+          chartType: { type: "STRING", enum: ["bar", "line", "pie", "table"] },
+          title: { type: "STRING" },
+          categories: { type: "ARRAY", items: { type: "STRING" } },
+          series: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                name: { type: "STRING" },
+                values: { type: "ARRAY", items: { type: "NUMBER" } },
+              },
+              required: ["name", "values"],
+            },
+          },
+          xLabel: { type: "STRING" },
+          yLabel: { type: "STRING" },
+          unit: { type: "STRING" },
+        },
+        required: ["chartType", "title", "categories", "series"],
       },
     },
     required: ["type", "exam", "title", "topic", "genre", "prompt", "wordRange"],

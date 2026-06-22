@@ -88,7 +88,7 @@ export const EXAM_REGISTRY: Record<Exam, ExamRegistryEntry> = {
   IELTS_A: {
     scale: "ielts_9band",
     targetDescriptor: "Band 7",
-    supportedParts: ["writing_part2"],
+    supportedParts: ["writing_part1", "writing_part2"],
     display: { title: "IELTS Academic", subtitle: "University & study", blurbKey: "ieltsAcademic" },
   },
   IELTS_GT: {

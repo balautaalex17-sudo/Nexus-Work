@@ -12,6 +12,7 @@ export const WRITING_GENRES = [
   "proposal",
   "report",
   "review",
+  "chart_description",
 ] as const;
 export const writingGenreSchema = z.enum(WRITING_GENRES);
 export type WritingGenre = z.infer<typeof writingGenreSchema>;
@@ -36,9 +37,7 @@ export const WRITING_PART1_GENRE_BY_LEVEL: Record<Exam, WritingGenre> = {
   FCE: "essay",
   CAE: "essay",
   CPE: "discursive_essay",
-  // IELTS_A Task 1 = chart description (chart_description genre lands in Phase C;
-  // placeholder until then — IELTS_A writing_part1 is not offered yet).
-  IELTS_A: "essay",
+  IELTS_A: "chart_description",
   IELTS_GT: "letter",
 };
 
@@ -77,6 +76,7 @@ export const WRITING_GENRE_LABEL: Record<WritingGenre, string> = {
   proposal: "Proposal",
   report: "Report",
   review: "Review",
+  chart_description: "Chart description",
 };
 
 export interface WritingPartSpec {
@@ -218,8 +218,7 @@ export const WRITING_EXAM_SPECS: Record<Exam, Record<WritingPartId, WritingPartS
         "Write the selected text type in response to the given context and target reader.",
     },
   },
-  // IELTS Academic. Task 1 = describe visual data (chart genre enabled in
-  // Phase C; the spec is present now but writing_part1 is not yet offered).
+  // IELTS Academic. Task 1 = describe visual data (chart_description genre).
   IELTS_A: {
     writing_part1: {
       selectorLabel: "Task 1",
@@ -228,8 +227,8 @@ export const WRITING_EXAM_SPECS: Record<Exam, Record<WritingPartId, WritingPartS
       taskTypes: "chart, graph, table, or process description",
       wordTarget: "at least 150 words",
       minimumWords: 150,
-      allowedGenres: ["essay"],
-      fixedGenre: "essay",
+      allowedGenres: ["chart_description"],
+      fixedGenre: "chart_description",
       promptInstruction:
         "Summarise the information in the visual by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words.",
     },
@@ -313,6 +312,8 @@ export const WRITING_GENRE_HINTS: Record<WritingGenre, string> = {
     "Objective, factual register with informative headings. Findings before recommendations. Neutral, impersonal tone.",
   review:
     "Personal recommendation about a book, film, restaurant, place etc. Mix of description and evaluation; ends with a clear recommendation.",
+  chart_description:
+    "Objective description of visual data (chart, graph, table, or process). An overview sentence stating the main trend(s), then the key features and comparisons with specific figures. No opinions, no reasons — report only what the data shows.",
 };
 
 export const WRITING_LEVEL_RUBRIC: Record<Exam, string> = {

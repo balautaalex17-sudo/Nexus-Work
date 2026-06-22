@@ -389,7 +389,8 @@
     "discursive_essay": "Discursive summary essay",
     "proposal": "Proposal",
     "report": "Report",
-    "review": "Review"
+    "review": "Review",
+    "chart_description": "Chart description"
   },
   "lab": {
     "scoring": "Scoring…",

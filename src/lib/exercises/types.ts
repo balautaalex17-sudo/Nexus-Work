@@ -175,7 +175,28 @@ const writingGenreEnum = z.enum([
   "proposal",
   "report",
   "review",
+  "chart_description",
 ]);
+
+// IELTS Academic Writing Task 1: structured chart data the app renders as a
+// deterministic SVG. Generated as DATA (not a drawn image) so the values are
+// known ground truth the grader can check the candidate's description against.
+const chartSeriesZod = z.object({
+  name: z.string(),
+  values: z.array(z.number()),
+});
+
+export const chartSpecZod = z.object({
+  chartType: z.enum(["bar", "line", "pie", "table"]),
+  title: z.string().min(1),
+  // x-axis / row labels (categories). Each series.values aligns to these.
+  categories: z.array(z.string().min(1)).min(1),
+  series: z.array(chartSeriesZod).min(1),
+  xLabel: z.string().optional(),
+  yLabel: z.string().optional(),
+  unit: z.string().optional(),
+});
+export type ChartSpec = z.infer<typeof chartSpecZod>;
 
 const writingSourceTextZod = z.object({
   id: z.string(),
@@ -200,6 +221,8 @@ const writingCommon = {
 export const writingPart1Zod = z.object({
   type: z.literal("writing_part1"),
   ...writingCommon,
+  // Present only for IELTS Academic Task 1 (chart_description genre).
+  chartSpec: chartSpecZod.optional(),
 });
 
 export const writingPart2Zod = z.object({

@@ -389,7 +389,8 @@
     "discursive_essay": "Eseu de sinteză argumentativ",
     "proposal": "Propunere",
     "report": "Raport",
-    "review": "Recenzie"
+    "review": "Recenzie",
+    "chart_description": "Descrierea graficului"
   },
   "lab": {
     "scoring": "Se evaluează…",

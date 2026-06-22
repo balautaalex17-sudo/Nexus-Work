@@ -389,7 +389,8 @@
     "discursive_essay": "Redacción de síntesis argumentativa",
     "proposal": "Propuesta",
     "report": "Informe",
-    "review": "Reseña"
+    "review": "Reseña",
+    "chart_description": "Descripción del gráfico"
   },
   "lab": {
     "scoring": "Puntuando…",

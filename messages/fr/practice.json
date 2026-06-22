@@ -389,7 +389,8 @@
     "discursive_essay": "Essai de synthèse argumentée",
     "proposal": "Proposition",
     "report": "Rapport",
-    "review": "Critique"
+    "review": "Critique",
+    "chart_description": "Description du graphique"
   },
   "lab": {
     "scoring": "Évaluation…",
