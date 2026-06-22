@@ -22,7 +22,7 @@ interface GenerateParams {
   genre?: WritingGenre;
 }
 
-function generationSignal() {
+export function generationSignal() {
   const timeoutMs = Number(process.env.AI_GENERATION_TIMEOUT_MS ?? "35000");
   return AbortSignal.timeout(Number.isFinite(timeoutMs) ? timeoutMs : 35000);
 }
@@ -228,7 +228,7 @@ function normalizeStringList(value: unknown) {
   return cleaned.length > 0 ? cleaned : undefined;
 }
 
-function normalizeGeneratedPayload(
+export function normalizeGeneratedPayload(
   payload: unknown,
   exam: Exam,
   part: PartId,
@@ -339,7 +339,7 @@ function answerInOptions(answer: string, options: string[]): boolean {
   return options.some((option) => norm(option) === norm(answer));
 }
 
-function validatePartShape(exercise: Exercise) {
+export function validatePartShape(exercise: Exercise) {
   if (exercise.type === "reading_part5" && containsGapToken(exercise.text)) {
     throw new Error("Part 5 reading text must not contain gap placeholders.");
   }
