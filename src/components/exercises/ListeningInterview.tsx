@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
 import { PART_INSTRUCTIONS, PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
 import { listeningPart4Zod } from "@/lib/exercises/types";
@@ -18,6 +19,7 @@ type Part4 = z.infer<typeof listeningPart4Zod>;
 const alpha = ["A", "B", "C"];
 
 function Transcript({ exercise }: { exercise: Part4 }) {
+  const t = useTranslations("practice.exercise");
   const roleById = new Map(exercise.speakers.map((s) => [s.id, s.role]));
   return (
     <div
@@ -34,7 +36,8 @@ function Transcript({ exercise }: { exercise: Part4 }) {
     >
       {exercise.lines.map((line, i) => (
         <p key={i} style={{ margin: 0, lineHeight: 1.5 }}>
-          <strong>{roleById.get(line.speakerId) ?? "Speaker"}:</strong> {line.text}
+          {/* role + line.text are content (R6); only the fallback label is chrome. */}
+          <strong>{roleById.get(line.speakerId) ?? t("speakerFallback")}:</strong> {line.text}
         </p>
       ))}
     </div>
@@ -50,6 +53,7 @@ export function ListeningInterview({
   onRetry,
   submitting,
 }: ExerciseProps) {
+  const t = useTranslations("practice.exercise");
   const data = exercise as Part4;
   const [answers, setAnswers] = useState<Record<string, string>>(initialAnswers ?? {});
   const [localResults, setLocalResults] = useState<Record<string, boolean>>(results ?? {});
@@ -81,7 +85,7 @@ export function ListeningInterview({
         <span className="part-header__marks">{range.marks}</span>
       </div>
       <div className="instructions-box reading-instructions-box">
-        <strong>Instructions.</strong> {meta.instruction}
+        <strong>{t("instructions")}</strong> {meta.instruction}
       </div>
 
       <AudioStatusNotice status={audioStatus} />
@@ -152,7 +156,7 @@ export function ListeningInterview({
 
                 {isReview && ok === false && !isRetrying && onRetry ? (
                   <button type="button" className="paper-link-btn" onClick={() => setRetryingKey(key)}>
-                    Try again
+                    {t("tryAgain")}
                   </button>
                 ) : null}
               </section>
@@ -166,7 +170,7 @@ export function ListeningInterview({
               disabled={submitting}
               onClick={() => onSubmit?.(answers)}
             >
-              {submitting ? "Marking..." : "Submit paper"}
+              {submitting ? t("marking") : t("submitPaper")}
             </button>
           ) : null}
         </div>

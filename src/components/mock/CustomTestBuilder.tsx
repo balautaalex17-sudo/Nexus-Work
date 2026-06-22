@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
@@ -12,38 +13,42 @@ import { startCustomTestAction } from "@/actions/mock";
 // Custom tests cover reading / Use of English / listening / writing parts.
 // Speaking is exercised via the dedicated Speaking lab (it runs a live flow,
 // not a discrete submit), so it is intentionally not offered here.
-const CATALOG: { group: string; parts: { id: PartId; label: string; name: string }[] }[] = [
+// groupKey -> practice.groups.*, part NAMES -> practice.builder.partNames.*.
+const CATALOG: {
+  groupKey: "useOfEnglish" | "reading" | "writing" | "listening";
+  parts: { id: PartId; label: string }[];
+}[] = [
   {
-    group: "Use of English",
+    groupKey: "useOfEnglish",
     parts: [
-      { id: "part1", label: "Part 1", name: "Multiple Choice Cloze" },
-      { id: "part2", label: "Part 2", name: "Open Cloze" },
-      { id: "part3", label: "Part 3", name: "Word Formation" },
-      { id: "part4", label: "Part 4", name: "Key Word Transformation" },
+      { id: "part1", label: "Part 1" },
+      { id: "part2", label: "Part 2" },
+      { id: "part3", label: "Part 3" },
+      { id: "part4", label: "Part 4" },
     ],
   },
   {
-    group: "Reading",
+    groupKey: "reading",
     parts: [
-      { id: "part5", label: "Part 5", name: "Reading Multiple Choice" },
-      { id: "part6", label: "Part 6", name: "Gapped Text" },
-      { id: "part7", label: "Part 7", name: "Multiple Matching" },
+      { id: "part5", label: "Part 5" },
+      { id: "part6", label: "Part 6" },
+      { id: "part7", label: "Part 7" },
     ],
   },
   {
-    group: "Writing",
+    groupKey: "writing",
     parts: [
-      { id: "writing_part1", label: "Part 1", name: "Compulsory task" },
-      { id: "writing_part2", label: "Part 2", name: "Task of choice" },
+      { id: "writing_part1", label: "Part 1" },
+      { id: "writing_part2", label: "Part 2" },
     ],
   },
   {
-    group: "Listening",
+    groupKey: "listening",
     parts: [
-      { id: "listening_part1", label: "Part 1", name: "Short extracts (AI audio)" },
-      { id: "listening_part2", label: "Part 2", name: "Sentence completion (AI audio)" },
-      { id: "listening_part3", label: "Part 3", name: "Multiple matching (AI audio)" },
-      { id: "listening_part4", label: "Part 4", name: "Interview MC (AI audio)" },
+      { id: "listening_part1", label: "Part 1" },
+      { id: "listening_part2", label: "Part 2" },
+      { id: "listening_part3", label: "Part 3" },
+      { id: "listening_part4", label: "Part 4" },
     ],
   },
 ];
@@ -58,12 +63,14 @@ const EXAMS: { id: Exam; title: string; subtitle: string }[] = [
   { id: "CPE", title: "CPE", subtitle: "C2 Proficiency" },
 ];
 
-const PART_LABEL: Record<string, string> = Object.fromEntries(
-  CATALOG.flatMap((g) => g.parts.map((p) => [p.id, `${g.group} · ${p.label}`])),
+// groupKey + the part label letter (e.g. "Part 1") for the saved-test summary.
+const PART_GROUP_KEY: Record<string, { groupKey: string; label: string }> = Object.fromEntries(
+  CATALOG.flatMap((g) => g.parts.map((p) => [p.id, { groupKey: g.groupKey, label: p.label }])),
 );
 
 export function CustomTestBuilder({ savedTests }: { savedTests: SavedCustomTest[] }) {
   const router = useRouter();
+  const t = useTranslations("practice");
   const [exam, setExam] = useState<Exam>("FCE");
   const [selected, setSelected] = useState<Set<PartId>>(new Set(["part1", "part2", "part5"]));
   const [name, setName] = useState("");
@@ -128,17 +135,14 @@ export function CustomTestBuilder({ savedTests }: { savedTests: SavedCustomTest[
 
   return (
     <Section maxWidth="2xl" spacing="default">
-      <p className="eyebrow mb-3">Custom test builder</p>
+      <p className="eyebrow mb-3">{t("builder.eyebrow")}</p>
       <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight text-[#2C2C24] mb-3">
-        Build your own test.
+        {t("builder.heading")}
       </h1>
-      <p className="lede mb-10">
-        Pick a level and the parts you want, then save it. Launching generates a fresh test from
-        your selection and runs it as one timed sitting.
-      </p>
+      <p className="lede mb-10">{t("builder.lede")}</p>
 
       <div className="mb-10">
-        <p className="eyebrow mb-4">Level</p>
+        <p className="eyebrow mb-4">{t("builder.levelLabel")}</p>
         <div className="flex flex-wrap gap-3">
           {EXAMS.map((option) => {
             const isSel = exam === option.id;
@@ -162,10 +166,10 @@ export function CustomTestBuilder({ savedTests }: { savedTests: SavedCustomTest[
       </div>
 
       <div className="mb-10">
-        <p className="eyebrow mb-4">Parts ({orderedSelected.length} selected)</p>
+        <p className="eyebrow mb-4">{t("builder.partsSelected", { count: orderedSelected.length })}</p>
         {CATALOG.map((group) => (
-          <div key={group.group} className="mb-6 last:mb-0">
-            <p className="font-display text-lg text-[#4A4A40] mb-3">{group.group}</p>
+          <div key={group.groupKey} className="mb-6 last:mb-0">
+            <p className="font-display text-lg text-[#4A4A40] mb-3">{t(`groups.${group.groupKey}`)}</p>
             <div className="grid gap-3 md:grid-cols-2">
               {group.parts.map((p) => {
                 const isSel = selected.has(p.id);
@@ -195,7 +199,7 @@ export function CustomTestBuilder({ savedTests }: { savedTests: SavedCustomTest[
                       <span className="block text-xs uppercase tracking-widest font-bold text-[#C18C5D]">
                         {p.label}
                       </span>
-                      <span className="block text-[#2C2C24]">{p.name}</span>
+                      <span className="block text-[#2C2C24]">{t(`builder.partNames.${p.id}`)}</span>
                     </span>
                   </button>
                 );
@@ -211,11 +215,11 @@ export function CustomTestBuilder({ savedTests }: { savedTests: SavedCustomTest[
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={80}
-          placeholder="Name this test (e.g. UoE warm-up)"
+          placeholder={t("builder.namePlaceholder")}
           className="flex-1 min-w-[220px] rounded-full border border-[#DED8CF] bg-white/80 px-5 py-3 text-[#2C2C24] outline-none focus:border-[#5D7052]"
         />
         <Button onClick={save} disabled={!canSave}>
-          {pending ? "Saving..." : "Save test"}
+          {pending ? t("builder.saving") : t("builder.saveTest")}
         </Button>
       </div>
 
@@ -226,9 +230,9 @@ export function CustomTestBuilder({ savedTests }: { savedTests: SavedCustomTest[
       ) : null}
 
       <div>
-        <p className="eyebrow mb-4">Saved tests</p>
+        <p className="eyebrow mb-4">{t("builder.savedTests")}</p>
         {savedTests.length === 0 ? (
-          <p className="text-sm text-[#78786C]">No saved tests yet. Build one above.</p>
+          <p className="text-sm text-[#78786C]">{t("builder.noSavedTests")}</p>
         ) : (
           <div className="space-y-3">
             {savedTests.map((test) => (
@@ -237,15 +241,20 @@ export function CustomTestBuilder({ savedTests }: { savedTests: SavedCustomTest[
                   <p className="font-display text-xl text-[#2C2C24]">{test.name}</p>
                   <p className="mt-1 text-sm text-[#78786C]">
                     {test.definition.exam} ·{" "}
-                    {test.definition.parts.map((p) => PART_LABEL[p.part] ?? p.part).join(", ")}
+                    {test.definition.parts
+                      .map((p) => {
+                        const g = PART_GROUP_KEY[p.part];
+                        return g ? `${t(`groups.${g.groupKey}`)} · ${g.label}` : p.part;
+                      })
+                      .join(", ")}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Button size="sm" onClick={() => launch(test.id)} disabled={pending}>
-                    Launch
+                    {t("builder.launch")}
                   </Button>
                   <Button size="sm" variant="ghost" onClick={() => remove(test.id)} disabled={pending}>
-                    Delete
+                    {t("builder.delete")}
                   </Button>
                 </div>
               </Card>

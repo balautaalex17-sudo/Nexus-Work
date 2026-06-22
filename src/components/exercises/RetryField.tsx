@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 
 interface RetryFieldProps {
   itemKey: string;
@@ -21,6 +22,7 @@ export function RetryField({
   placeholder,
   width = 140,
 }: RetryFieldProps) {
+  const t = useTranslations("practice.exercise");
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState(initialValue);
   const [status, setStatus] = useState<"idle" | "checking" | "rejected">("idle");
@@ -43,7 +45,7 @@ export function RetryField({
             setOpen(true);
           }}
         >
-          Try again
+          {t("tryAgain")}
         </button>
       </span>
     );
@@ -89,7 +91,7 @@ export function RetryField({
         style={{ fontSize: "var(--text-xs)" }}
         disabled={status === "checking"}
       >
-        {status === "checking" ? "Checking…" : "Check"}
+        {status === "checking" ? t("checking") : t("check")}
       </button>
       <button
         type="button"
@@ -100,10 +102,10 @@ export function RetryField({
         }}
         style={{ fontSize: "var(--text-xs)", color: "var(--ink-light)" }}
       >
-        Cancel
+        {t("cancel")}
       </button>
       {status === "rejected" ? (
-        <span style={{ fontSize: "var(--text-xs)", color: "var(--incorrect)" }}>Not accepted.</span>
+        <span style={{ fontSize: "var(--text-xs)", color: "var(--incorrect)" }}>{t("notAccepted")}</span>
       ) : null}
     </span>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
 import { RetryField } from "@/components/exercises/RetryField";
 import { PART_INSTRUCTIONS, PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
@@ -23,6 +24,7 @@ export function KeyWordTransformation({
   onRetry,
   submitting,
 }: ExerciseProps) {
+  const t = useTranslations("practice.exercise");
   const data = exercise as Part4;
   const [answers, setAnswers] = useState<Record<string, string>>(initialAnswers ?? {});
   const [localResults, setLocalResults] = useState<Record<string, boolean>>(results ?? {});
@@ -41,7 +43,7 @@ export function KeyWordTransformation({
         <span className="part-header__marks">{range.marks}</span>
       </div>
       <div className="instructions-box">
-        <strong>Instructions.</strong> {meta.instruction}
+        <strong>{t("instructions")}</strong> {meta.instruction}
       </div>
 
       <div className="paper-body">
@@ -128,11 +130,9 @@ export function KeyWordTransformation({
                   fontFamily: "var(--font-ui)",
                 }}
               >
-                <span>
-                  Limit: {minWords}–{maxWords} words (including the key word)
-                </span>
+                <span>{t("limitWords", { min: minWords, max: maxWords })}</span>
                 <span style={{ color: !value ? "var(--ink-light)" : inRange ? "var(--correct)" : "var(--incorrect)" }}>
-                  {words} {words === 1 ? "word" : "words"}
+                  {t("wordCount", { count: words })}
                 </span>
               </div>
 
@@ -148,7 +148,7 @@ export function KeyWordTransformation({
                   }}
                 >
                   <span style={{ fontSize: "var(--text-sm)", color: "var(--ink-light)" }}>
-                    Sample answer:
+                    {t("sampleAnswer")}
                   </span>
                   <RetryField
                     itemKey={key}
@@ -171,7 +171,7 @@ export function KeyWordTransformation({
             disabled={submitting}
             onClick={() => onSubmit?.(answers)}
           >
-            {submitting ? "Marking..." : "Submit paper"}
+            {submitting ? t("marking") : t("submitPaper")}
           </button>
         ) : null}
       </div>

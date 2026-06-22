@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useRef, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   speakingOpeningAction,
   speakingTurnAction,
@@ -48,6 +49,7 @@ type SpeakingExtraProps = {
 export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & SpeakingExtraProps) {
   const speaking = exercise as SpeakingExercise;
   const router = useRouter();
+  const t = useTranslations("practice.speaking");
 
   const [phase, setPhase] = useState<Phase>("intro");
   const [history, setHistory] = useState<Turn[]>([]);
@@ -154,7 +156,7 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
     const stream = streamRef.current;
     const detector = detectorRef.current;
     if (!stream || !detector) {
-      fail("Lost the microphone. Try again.");
+      fail(t("errorLostMic"));
       return;
     }
     chunksRef.current = [];
@@ -201,7 +203,7 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
       }
       if (!res.ok) {
         // Don't abort the whole session on one bad turn — re-open the mic.
-        setError("That answer didn't come through. Say it again when you're ready.");
+        setError(t("errorTurnFailed"));
         beginListening();
         return;
       }
@@ -219,7 +221,7 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
         finishSession();
         return;
       }
-      setError("Something went wrong handling your answer. Try again.");
+      setError(t("errorTurnGeneric"));
       beginListening();
     }
   }
@@ -244,7 +246,7 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
       }
       router.push(`/dashboard/speaking/${res.id}`);
     } catch {
-      setError("Grading failed. Try again.");
+      setError(t("errorGradingFailed"));
       setPhase("error");
     }
   }
@@ -276,14 +278,14 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
       detectorRef.current = new VoiceTurnDetector(stream, { onLevel: handleLevel });
       const res = await speakingOpeningAction({ exercise });
       if (!res.ok) {
-        fail("Could not start the speaking session. Try again.");
+        fail(t("errorStartFailed"));
         return;
       }
       setExaminerText(res.text);
       pushHistory([{ role: "examiner", text: res.text }]);
       await speakThenAdvance(res.audioUrl, false); // gesture-activated → autoplay allowed
     } catch {
-      fail("Microphone access is required. Allow it in your browser and try again.");
+      fail(t("errorMicRequired"));
     }
   }
 
@@ -309,25 +311,20 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
 
   const isPart2 = speaking.type === "speaking_part2";
   const isPart3 = speaking.type === "speaking_part3";
-  const candidateTurns = history.filter((t) => t.role === "candidate").length;
-  const startLabel = isPart2
-    ? "long turn"
-    : isPart3
-      ? "discussion"
-      : speaking.type === "speaking_part4"
-        ? "discussion"
-        : "interview";
+  const candidateTurns = history.filter((turn) => turn.role === "candidate").length;
+  const startKey = isPart2
+    ? "startLongTurn"
+    : isPart3 || speaking.type === "speaking_part4"
+      ? "startDiscussion"
+      : "startInterview";
   const speakerIsPeer = currentSpeaker === "peer";
 
   return (
     <div className="mx-auto w-full max-w-3xl">
       <Card shapeIndex={1} className="px-6 py-8">
-        <p className="eyebrow mb-2">{speaking.exam} · Speaking</p>
+        <p className="eyebrow mb-2">{speaking.exam} · {t("labelSuffix")}</p>
         <h1 className="font-display text-2xl font-bold text-[#2C2C24] mb-1">{speaking.title}</h1>
-        <p className="text-sm text-[#78786C] mb-6">
-          AI examiner with a synthesized voice — not a real examiner. Hit record once, then just
-          talk; the examiner replies and listens again on its own.
-        </p>
+        <p className="text-sm text-[#78786C] mb-6">{t("intro")}</p>
 
         {isPart2 ? (
           <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -336,7 +333,7 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
                 <Image
                   key={i}
                   src={img.url}
-                  alt={`Photograph ${i + 1}`}
+                  alt={t("photographAlt", { n: i + 1 })}
                   width={512}
                   height={384}
                   unoptimized
@@ -347,7 +344,8 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
                   key={i}
                   className="flex h-48 w-full items-center justify-center rounded-xl border border-[#DED8CF] bg-[#F5F1E8] p-4 text-center text-sm text-[#78786C]"
                 >
-                  Photograph {i + 1}: {img.prompt}
+                  {/* "Photograph N:" is chrome; img.prompt is content (R6). */}
+                  {t("photographLabel", { n: i + 1 })} {img.prompt}
                 </div>
               ),
             )}
@@ -386,8 +384,9 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
                 speakerIsPeer ? "text-[#A8763E]" : "text-[#5D7052]"
               }`}
             >
-              {speakerIsPeer ? "Other candidate" : "Examiner"}
+              {speakerIsPeer ? t("otherCandidate") : t("examiner")}
             </p>
+            {/* examinerText is AI-generated turn content — rendered verbatim (R6). */}
             <p className="text-[#2C2C24]">{examinerText}</p>
           </div>
         ) : null}
@@ -400,18 +399,18 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
 
         {/* Controls */}
         {phase === "intro" ? (
-          <Button onClick={startSession}>🎙 Start the {startLabel}</Button>
+          <Button onClick={startSession}>{t(startKey)}</Button>
         ) : null}
 
         {phase === "connecting" ? (
           <p className="inline-flex items-center gap-2 text-sm text-[#5D7052]">
-            <span className="audio-spinner" /> Connecting the examiner…
+            <span className="audio-spinner" /> {t("connecting")}
           </p>
         ) : null}
 
         {phase === "examiner" ? (
           <p className="inline-flex items-center gap-2 text-sm text-[#5D7052]">
-            <span aria-hidden>🔊</span> Examiner is speaking…
+            <span aria-hidden>🔊</span> {t("examinerSpeaking")}
           </p>
         ) : null}
 
@@ -429,25 +428,20 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
                   transition: "background 120ms, box-shadow 120ms",
                 }}
               />
-              {isSpeaking ? "Listening — keep going…" : "Listening — speak now, then pause when done."}
+              {isSpeaking ? t("keepGoing") : t("speakNow")}
             </div>
             {isPart2 && candidateTurns === 0 ? (
-              <p className="text-xs text-[#78786C]">
-                Speak on your own for about a minute, comparing the two photographs.
-              </p>
+              <p className="text-xs text-[#78786C]">{t("longTurnHint")}</p>
             ) : null}
             {isPart3 && candidateTurns === 0 ? (
-              <p className="text-xs text-[#78786C]">
-                Discuss the ideas with the other candidate. Share your opinion, then ask what they
-                think.
-              </p>
+              <p className="text-xs text-[#78786C]">{t("discussionHint")}</p>
             ) : null}
             <div className="flex flex-wrap gap-2">
               <Button onClick={endTurnNow} variant="outline">
-                Done speaking →
+                {t("doneSpeaking")}
               </Button>
               <Button onClick={endConversation} variant="outline">
-                End conversation
+                {t("endConversation")}
               </Button>
             </div>
           </div>
@@ -455,13 +449,13 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
 
         {phase === "processing" ? (
           <p className="inline-flex items-center gap-2 text-sm text-[#5D7052]">
-            <span className="audio-spinner" /> Examiner is listening…
+            <span className="audio-spinner" /> {t("examinerListening")}
           </p>
         ) : null}
 
         {phase === "grading" ? (
           <p className="inline-flex items-center gap-2 text-sm text-[#5D7052]">
-            <span className="audio-spinner" /> Grading your speaking…
+            <span className="audio-spinner" /> {t("grading")}
           </p>
         ) : null}
 
@@ -469,12 +463,12 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
         {phase === "examiner" || phase === "processing" ? (
           <div className="mt-3">
             <Button onClick={endConversation} variant="outline">
-              End conversation
+              {t("endConversation")}
             </Button>
           </div>
         ) : null}
 
-        {phase === "error" ? <Button onClick={startSession}>Try again</Button> : null}
+        {phase === "error" ? <Button onClick={startSession}>{t("tryAgain")}</Button> : null}
       </Card>
     </div>
   );

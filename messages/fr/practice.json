@@ -1,0 +1,368 @@
+{
+  "selector": {
+    "eyebrow": "Sélecteur d'entraînement",
+    "heading": "Préparez votre épreuve.",
+    "lede": "Choisissez un niveau, puis une partie. Les épreuves de Reading et de Use of English sont corrigées automatiquement ; celles de Writing reçoivent un retour structuré de style Cambridge du correcteur IA.",
+    "levelLabel": "Niveau",
+    "partLabel": "Partie",
+    "genreLabel": "Genre",
+    "genrePick": "Choisissez le genre que vous souhaitez travailler parmi les types de tâches standard de l'examen.",
+    "compulsory": "Obligatoire",
+    "fixedTaskType": "Type de tâche imposé",
+    "writingFallback": "Writing",
+    "targetWordRange": "Nombre de mots visé :",
+    "beginPaper": "Commencer l'épreuve"
+  },
+  "groups": {
+    "useOfEnglish": "Use of English",
+    "reading": "Reading",
+    "writing": "Writing",
+    "listening": "Listening",
+    "speaking": "Speaking"
+  },
+  "partNames": {
+    "part1": "Cloze à choix multiples",
+    "part2": "Cloze libre",
+    "part3": "Formation de mots",
+    "part4": "Transformation avec mot-clé",
+    "part5": "Reading à choix multiples",
+    "part6": "Texte à paragraphes manquants",
+    "part7": "Appariement multiple",
+    "writing_part1": "Tâche de Writing obligatoire",
+    "writing_part2": "Writing au choix",
+    "listening_part1": "Courts extraits (audio IA)",
+    "listening_part2": "Complétion de phrases (audio IA)",
+    "listening_part3": "Appariement multiple (audio IA)",
+    "listening_part4": "Entretien à choix multiples (audio IA)",
+    "speaking_part1": "Entretien (examinateur IA)",
+    "speaking_part2": "Monologue sur des photos (examinateur IA)",
+    "speaking_part3": "Tâche collaborative (partenaire IA)",
+    "speaking_part4": "Discussion (examinateur IA)"
+  },
+  "exams": {
+    "ket": {
+      "blurb": "Entraînement accessible aux débutants, avec un vocabulaire courant et des textes courts et clairs."
+    },
+    "pet": {
+      "blurb": "Entraînement de niveau intermédiaire inférieur, avec des thèmes familiers : études, travail, voyages et loisirs."
+    },
+    "fce": {
+      "blurb": "Entraînement de niveau intermédiaire supérieur, avec une grammaire B2, des collocations et une lecture plus exigeante."
+    },
+    "cae": {
+      "blurb": "Entraînement de niveau avancé, avec des distracteurs C1 et une prose académique plus riche."
+    },
+    "cpe": {
+      "blurb": "Entraînement de niveau maîtrise, avec un vocabulaire C2, une syntaxe complexe et un registre formel."
+    }
+  },
+  "sections": {
+    "examRealismEyebrow": "Conditions d'examen",
+    "examRealismHeading": "Entraînez-vous en conditions réelles.",
+    "yourContentEyebrow": "Votre contenu",
+    "yourContentHeading": "Apportez votre propre matériel.",
+    "speakingLabEyebrow": "Labo de Speaking",
+    "speakingLabHeading": "Approfondissez le Speaking."
+  },
+  "cards": {
+    "timedMock": {
+      "eyebrow": "Simulation chronométrée",
+      "title": "Passez une simulation chronométrée",
+      "blurb": "Une épreuve complète sous le minutage officiel, un seul envoi, conclue par un rapport de score. Résistante au rechargement.",
+      "cta": "Choisir une simulation"
+    },
+    "customTest": {
+      "eyebrow": "Test personnalisé",
+      "title": "Créez votre propre test",
+      "blurb": "Choisissez un niveau et les parties voulues, enregistrez-le et passez-le en une seule session chronométrée.",
+      "cta": "Ouvrir le créateur"
+    },
+    "pasteText": {
+      "eyebrow": "Coller un texte",
+      "title": "Entraînez-vous sur votre propre texte",
+      "blurb": "Collez n'importe quel passage et obtenez des questions de reading ou un cloze libre générés à partir de lui.",
+      "cta": "Coller un texte"
+    },
+    "wordList": {
+      "eyebrow": "Liste de mots",
+      "title": "Travaillez vos propres mots",
+      "blurb": "Saisissez les mots que vous oubliez sans cesse et travaillez-les en contexte, notés et enregistrés.",
+      "cta": "Saisir des mots"
+    },
+    "speakingInterview": {
+      "eyebrow": "Test complet",
+      "title": "Entretien de Speaking",
+      "blurb": "Les quatre parties de Speaking du FCE dans l'ordre, avec un score combiné à la fin.",
+      "cta": "Démarrer l'entretien"
+    },
+    "speakingShadow": {
+      "eyebrow": "Shadowing",
+      "title": "Imitez un modèle",
+      "blurb": "Écoutez une réponse modèle naturelle, enregistrez-vous et comparez votre prononciation.",
+      "cta": "Démarrer le shadowing"
+    },
+    "speakingStress": {
+      "eyebrow": "Prononciation",
+      "title": "Accentuation des mots",
+      "blurb": "Travaillez des mots d'examen souvent mal accentués et obtenez un score pour chacun.",
+      "cta": "Démarrer l'exercice"
+    }
+  },
+  "session": {
+    "anotherLikeThis": "Un autre du même type",
+    "practiceSomethingElse": "S'entraîner sur autre chose",
+    "markingAnswers": "Correction de vos réponses...",
+    "markingWriting": "Correction de votre rédaction..."
+  },
+  "generationFailed": {
+    "eyebrow": "Impossible de préparer l'épreuve",
+    "heading": "Échec de la génération",
+    "hint": "Réessayez dans un instant ou choisissez une autre partie.",
+    "backToSelector": "Retour au sélecteur",
+    "tryAgain": "Réessayer"
+  },
+  "exercise": {
+    "instructions": "Consignes.",
+    "task": "Tâche.",
+    "submitPaper": "Envoyer l'épreuve",
+    "marking": "Correction...",
+    "tryAgain": "Réessayer",
+    "check": "Vérifier",
+    "checking": "Vérification…",
+    "checkAnswer": "Vérifier la réponse",
+    "cancel": "Annuler",
+    "notAccepted": "Non acceptée.",
+    "accepted": "acceptée",
+    "expected": "Attendu :",
+    "sampleAnswer": "Réponse modèle :",
+    "correctAnswer": "Réponse correcte :",
+    "speakerFallback": "Intervenant",
+    "speakerNumber": "Intervenant {n}",
+    "wordFormationText": "Texte",
+    "wordFormationForm": "Forme",
+    "limitWords": "Limite : {min} à {max} mots (mot-clé compris)",
+    "wordCount": "{count, plural, one {# mot} other {# mots}}",
+    "candidateParagraphs": "Paragraphes proposés",
+    "placedAt": "Placé en {n}",
+    "sections": "Sections",
+    "statements": "Affirmations",
+    "whatEachSpeakerSays": "Ce que dit chaque intervenant",
+    "readingText": "Texte de lecture",
+    "questions": "Questions",
+    "answerNumber": "Réponse {n}"
+  },
+  "listeningStatus": {
+    "preparing": "Préparation de l'audio…",
+    "unavailable": "Audio indisponible — lisez la transcription ci-dessous."
+  },
+  "player": {
+    "play": "Lecture",
+    "pause": "Pause",
+    "replayLast": "Réécouter les {n} dernières secondes",
+    "replayShort": "Réécouter les {n} dern. s",
+    "playbackSpeed": "Vitesse de lecture {rate}× — touchez pour changer",
+    "playbackSpeedTitle": "Vitesse de lecture",
+    "seek": "Avancer",
+    "volume": "Volume"
+  },
+  "writing": {
+    "task": "Tâche.",
+    "marking": "Correction...",
+    "brief": "Consigne",
+    "yourResponse": "Votre réponse",
+    "yourResponseReadOnly": "Votre réponse (lecture seule)",
+    "noResponse": "(Aucune réponse n'a été enregistrée.)",
+    "reviewHint": "Ouvrez cette épreuve terminée depuis Épreuves terminées ou Erreurs pour revoir le retour du correcteur.",
+    "placeholderPart1": "Commencez votre réponse. Traitez chaque point de contenu.",
+    "placeholderPart2": "Rédigez dans le genre choisi. Couvrez tous les points de la consigne.",
+    "pressToSubmit": "Appuyez sur",
+    "ctrlEnter": "Ctrl/Cmd Entrée",
+    "toSubmit": "pour envoyer.",
+    "submitForFeedback": "Envoyer pour retour",
+    "writeAtLeast": "Écrivez au moins {min} mots",
+    "unsupported": "Exercice de Writing non pris en charge.",
+    "taskTitle": "Titre de la tâche",
+    "sourceTexts": "Textes sources",
+    "text": "Texte {id}",
+    "picturePrompts": "Images d'appui",
+    "picture": "Image {n}",
+    "youMustInclude": "Vous devez inclure"
+  },
+  "writingFeedback": {
+    "markerUnavailable": "Le correcteur IA n'a pas produit de verdict. Renvoyez l'épreuve pour réessayer.",
+    "criteria": {
+      "content": "Contenu",
+      "contentDescription": "La réponse a-t-elle traité la tâche ?",
+      "communicativeAchievement": "Réussite communicative",
+      "communicativeAchievementDescription": "Registre, conventions, effet sur le lecteur.",
+      "organisation": "Organisation",
+      "organisationDescription": "Cohésion, paragraphes, articulation.",
+      "language": "Langue",
+      "languageDescription": "Étendue et précision de la grammaire et du vocabulaire."
+    },
+    "outOfFive": "/5",
+    "overall": "Bilan",
+    "focusNext": "Sur quoi travailler ensuite",
+    "detailedNotes": "Notes détaillées",
+    "detailedNotesHint": "Ouvrez chaque critère pour des éléments tirés de votre réponse, l'impact sur la note et une correction concrète pour la prochaine tentative.",
+    "noteCount": "{count, plural, one {# note} other {# notes}}",
+    "noNotes": "Aucune note précise du correcteur.",
+    "examinerNote": "Note de l'examinateur",
+    "sentenceRewrites": "Réécriture de phrases",
+    "sentenceRewritesHint": "Vos phrases les plus faibles, réécrites en mieux — étudiez le changement.",
+    "modelParagraphs": "Paragraphes modèles",
+    "opening": "Introduction",
+    "closing": "Conclusion"
+  },
+  "speaking": {
+    "labelSuffix": "Speaking",
+    "intro": "Examinateur IA à voix synthétisée — ce n'est pas un vrai examinateur. Appuyez une fois sur Enregistrer, puis parlez simplement ; l'examinateur répond et réécoute de lui-même.",
+    "photographAlt": "Photographie {n}",
+    "photographLabel": "Photographie {n} :",
+    "otherCandidate": "Autre candidat",
+    "examiner": "Examinateur",
+    "startInterview": "🎙 Démarrer l'entretien",
+    "startLongTurn": "🎙 Démarrer le monologue",
+    "startDiscussion": "🎙 Démarrer la discussion",
+    "connecting": "Connexion de l'examinateur…",
+    "examinerSpeaking": "L'examinateur parle…",
+    "keepGoing": "Écoute en cours — continuez…",
+    "speakNow": "Écoute en cours — parlez maintenant, puis faites une pause une fois terminé.",
+    "longTurnHint": "Parlez seul pendant une minute environ, en comparant les deux photographies.",
+    "discussionHint": "Discutez des idées avec l'autre candidat. Donnez votre avis, puis demandez le sien.",
+    "doneSpeaking": "Terminé →",
+    "endConversation": "Terminer la conversation",
+    "examinerListening": "L'examinateur écoute…",
+    "grading": "Évaluation de votre expression orale…",
+    "tryAgain": "Réessayer",
+    "errorLostMic": "Micro perdu. Réessayez.",
+    "errorTurnFailed": "Cette réponse n'est pas bien passée. Répétez-la quand vous êtes prêt.",
+    "errorTurnGeneric": "Une erreur s'est produite lors du traitement de votre réponse. Réessayez.",
+    "errorGradingFailed": "L'évaluation a échoué. Réessayez.",
+    "errorStartFailed": "Impossible de démarrer la session de Speaking. Réessayez.",
+    "errorMicRequired": "L'accès au micro est nécessaire. Autorisez-le dans votre navigateur et réessayez."
+  },
+  "fromText": {
+    "eyebrow": "Votre contenu",
+    "heading": "Entraînez-vous sur votre propre texte.",
+    "lede": "Collez n'importe quel passage — un article, une page de manuel, votre propre rédaction — et obtenez un entraînement au format examen généré à partir de lui, corrigé comme n'importe quelle autre épreuve.",
+    "levelLabel": "Niveau",
+    "exerciseType": "Type d'exercice",
+    "yourText": "Votre texte",
+    "textPlaceholder": "Collez un passage ici (au moins un court paragraphe)...",
+    "charCount": "{count} / 4000 caractères",
+    "minChars": "Collez au moins un court paragraphe ({min} caractères minimum).",
+    "generate": "Générer l'exercice",
+    "generating": "Génération...",
+    "startOver": "Recommencer avec un nouveau texte",
+    "typeReading": "Questions de reading",
+    "typeReadingBlurb": "6 questions à choix multiples sur votre texte.",
+    "typeCloze": "Cloze libre",
+    "typeClozeBlurb": "8 mots retirés de votre texte que vous devez compléter."
+  },
+  "wordList": {
+    "eyebrow": "Votre contenu",
+    "heading": "Travaillez vos propres mots.",
+    "lede": "Saisissez les mots que vous oubliez sans cesse et travaillez-les en contexte sous forme de cloze à choix multiples. Votre exercice est corrigé et enregistré comme n'importe quelle épreuve, donc les mots ratés apparaissent dans vos erreurs.",
+    "levelLabel": "Niveau",
+    "yourWords": "Vos mots",
+    "wordsPlaceholder": "Un mot par ligne, ou séparés par des virgules.\nLes 8 premiers mots distincts sont travaillés.",
+    "distinctCount": "{count, plural, one {# mot distinct} other {# mots distincts}}",
+    "drillingFirstEight": " — les 8 premiers sont travaillés.",
+    "needMore": " — il en faut {required}.",
+    "enterAtLeast": "Saisissez au moins {required} mots distincts.",
+    "vocabularyCloze": "cloze de vocabulaire",
+    "drillWords": "Travailler ces mots",
+    "building": "Création de l'exercice...",
+    "drillDifferent": "Travailler une autre liste",
+    "markingAnswers": "Correction de vos réponses..."
+  },
+  "mock": {
+    "eyebrow": "Simulation chronométrée",
+    "heading": "Passez une simulation en conditions d'examen.",
+    "lede": "Une épreuve au minutage officiel, un seul envoi, puis un rapport de score complet. Votre session est enregistrée côté serveur, donc un rechargement ou un onglet fermé ne la perd jamais.",
+    "levelLabel": "Niveau",
+    "generating": "Génération de votre simulation — cela peut prendre quelques secondes...",
+    "startMock": "Démarrer la simulation {exam}",
+    "templates": {
+      "readingUoe": "Reading & Use of English",
+      "readingUoeBlurb": "Parties 1 à 7 dans une seule épreuve chronométrée, corrigées à la fin en un seul envoi.",
+      "readingUoeMeta": "~60–90 min",
+      "listening": "Listening",
+      "listeningBlurb": "Les quatre parties de listening avec audio IA, corrigées à la fin.",
+      "listeningMeta": "~30–40 min",
+      "full": "Simulation d'examen complète",
+      "fullBlurb": "Toutes les épreuves dans l'ordre officiel. Le Speaking est inclus pour le FCE.",
+      "fullMeta": "La session la plus longue"
+    }
+  },
+  "builder": {
+    "eyebrow": "Créateur de tests personnalisés",
+    "heading": "Créez votre propre test.",
+    "lede": "Choisissez un niveau et les parties voulues, puis enregistrez-le. Le lancement génère un test inédit à partir de votre sélection et le déroule en une seule session chronométrée.",
+    "levelLabel": "Niveau",
+    "partsSelected": "Parties ({count} sélectionnées)",
+    "namePlaceholder": "Nommez ce test (p. ex. échauffement UoE)",
+    "saveTest": "Enregistrer le test",
+    "saving": "Enregistrement...",
+    "savedTests": "Tests enregistrés",
+    "noSavedTests": "Aucun test enregistré pour l'instant. Créez-en un ci-dessus.",
+    "launch": "Lancer",
+    "delete": "Supprimer",
+    "partNames": {
+      "part1": "Cloze à choix multiples",
+      "part2": "Cloze libre",
+      "part3": "Formation de mots",
+      "part4": "Transformation avec mot-clé",
+      "part5": "Reading à choix multiples",
+      "part6": "Texte à paragraphes manquants",
+      "part7": "Appariement multiple",
+      "writing_part1": "Tâche obligatoire",
+      "writing_part2": "Tâche au choix",
+      "listening_part1": "Courts extraits (audio IA)",
+      "listening_part2": "Complétion de phrases (audio IA)",
+      "listening_part3": "Appariement multiple (audio IA)",
+      "listening_part4": "Entretien à choix multiples (audio IA)"
+    }
+  },
+  "runner": {
+    "partOf": "Partie {current} sur {total}",
+    "endSitting": "Terminer la session",
+    "timedBanner": "Simulation chronométrée — envoyer une partie vous fait passer à la suivante. Vous n'obtiendrez vos résultats complets qu'à la fin de l'épreuve.",
+    "savingSpeaking": "Enregistrement de vos résultats de Speaking...",
+    "markingNext": "Correction et préparation de l'étape suivante...",
+    "submitPaperNow": "Envoyer l'épreuve maintenant",
+    "unexpectedState": "Cette session est dans un état inattendu.",
+    "backToPractice": "Retour à l'entraînement",
+    "partMissing": "Cette partie est manquante.",
+    "timeRemaining": "Temps restant"
+  },
+  "mockResults": {
+    "eyebrow": "Simulation terminée",
+    "heading": "Vos résultats de simulation",
+    "caption": "D'après cette session de simulation.",
+    "papers": "Épreuves",
+    "noPapers": "Aucune épreuve corrigée n'a été enregistrée pour cette session.",
+    "printTest": "Imprimer ce test + le corrigé",
+    "newMock": "Nouvelle simulation"
+  },
+  "interview": {
+    "errorEyebrow": "Impossible de démarrer l'entretien",
+    "errorHeading": "Problème de génération",
+    "errorBody": "L'une des quatre parties de Speaking ne s'est pas générée. Réessayez dans un instant.",
+    "tryAgain": "Réessayer",
+    "eyebrow": "Entretien complet",
+    "heading": "Le test de Speaking complet.",
+    "lede": "Les quatre parties de Speaking du FCE dans l'ordre, comme à l'examen réel. Chaque partie est évaluée au fur et à mesure ; à la fin, vous obtenez un score combiné et un retour par partie."
+  },
+  "shadow": {
+    "eyebrow": "Shadowing",
+    "heading": "Imitez une réponse modèle.",
+    "lede": "Écoutez une réponse modèle naturelle, puis enregistrez-vous en la disant. Comparez votre prononciation, votre fluidité et votre précision au modèle et réessayez jusqu'à ce que ce soit au point."
+  },
+  "stress": {
+    "eyebrow": "Exercice de prononciation",
+    "heading": "Accentuation des mots.",
+    "lede": "Mots d'examen souvent mal accentués. Prononcez chacun en accentuant la bonne syllabe et obtenez un score de prononciation. Touchez « Écouter » pour copier le modèle."
+  }
+}

@@ -1,0 +1,368 @@
+{
+  "selector": {
+    "eyebrow": "Selector de exerciții",
+    "heading": "Pregătește-ți proba.",
+    "lede": "Alege un nivel, apoi o parte. Probele de Reading și Use of English se corectează automat; probele de Writing primesc feedback structurat în stil Cambridge de la corectorul AI.",
+    "levelLabel": "Nivel",
+    "partLabel": "Parte",
+    "genreLabel": "Gen",
+    "genrePick": "Alege genul pe care vrei să-l exersezi dintre tipurile de sarcini standard din examen.",
+    "compulsory": "Obligatoriu",
+    "fixedTaskType": "Tip de sarcină fix",
+    "writingFallback": "Writing",
+    "targetWordRange": "Intervalul de cuvinte vizat:",
+    "beginPaper": "Începe proba"
+  },
+  "groups": {
+    "useOfEnglish": "Use of English",
+    "reading": "Reading",
+    "writing": "Writing",
+    "listening": "Listening",
+    "speaking": "Speaking"
+  },
+  "partNames": {
+    "part1": "Cloze cu alegere multiplă",
+    "part2": "Cloze deschis",
+    "part3": "Formarea cuvintelor",
+    "part4": "Transformare cu cuvânt-cheie",
+    "part5": "Reading cu alegere multiplă",
+    "part6": "Text cu paragrafe lipsă",
+    "part7": "Potrivire multiplă",
+    "writing_part1": "Sarcină de Writing obligatorie",
+    "writing_part2": "Writing la alegere",
+    "listening_part1": "Extrase scurte (audio AI)",
+    "listening_part2": "Completare de propoziții (audio AI)",
+    "listening_part3": "Potrivire multiplă (audio AI)",
+    "listening_part4": "Interviu cu alegere multiplă (audio AI)",
+    "speaking_part1": "Interviu (examinator AI)",
+    "speaking_part2": "Monolog pe baza fotografiilor (examinator AI)",
+    "speaking_part3": "Sarcină de colaborare (partener AI)",
+    "speaking_part4": "Discuție (examinator AI)"
+  },
+  "exams": {
+    "ket": {
+      "blurb": "Exerciții accesibile pentru începători, cu vocabular cotidian și texte scurte și clare."
+    },
+    "pet": {
+      "blurb": "Exerciții de nivel intermediar-inferior, cu teme familiare despre școală, muncă, călătorii și hobby-uri."
+    },
+    "fce": {
+      "blurb": "Exerciții de nivel intermediar-superior, cu gramatică B2, colocații și ritm de citire mai alert."
+    },
+    "cae": {
+      "blurb": "Exerciții de nivel avansat, cu distractori C1 și o proză academică mai bogată."
+    },
+    "cpe": {
+      "blurb": "Exerciții de nivel de măiestrie, cu vocabular C2, sintaxă complexă și registru formal."
+    }
+  },
+  "sections": {
+    "examRealismEyebrow": "Realism de examen",
+    "examRealismHeading": "Exersează în condiții reale.",
+    "yourContentEyebrow": "Conținutul tău",
+    "yourContentHeading": "Adu-ți propriul material.",
+    "speakingLabEyebrow": "Laborator de Speaking",
+    "speakingLabHeading": "Aprofundează partea de Speaking."
+  },
+  "cards": {
+    "timedMock": {
+      "eyebrow": "Simulare cronometrată",
+      "title": "Dă o simulare cronometrată",
+      "blurb": "O probă întreagă sub presiunea timpului oficial, un singur submit, încheiată cu un raport de scor. Rezistentă la reîncărcare.",
+      "cta": "Alege o simulare"
+    },
+    "customTest": {
+      "eyebrow": "Test personalizat",
+      "title": "Construiește-ți propriul test",
+      "blurb": "Alege un nivel și părțile dorite, salvează-l și parcurge-l ca o singură sesiune cronometrată.",
+      "cta": "Deschide constructorul"
+    },
+    "pasteText": {
+      "eyebrow": "Lipește un text",
+      "title": "Exersează pe propriul tău text",
+      "blurb": "Lipește orice pasaj și obține întrebări de reading sau un cloze deschis generate din el.",
+      "cta": "Lipește un text"
+    },
+    "wordList": {
+      "eyebrow": "Listă de cuvinte",
+      "title": "Exersează propriile cuvinte",
+      "blurb": "Introdu cuvintele pe care le uiți mereu și exersează-le în context, cu scor și salvate.",
+      "cta": "Introdu cuvinte"
+    },
+    "speakingInterview": {
+      "eyebrow": "Test complet",
+      "title": "Interviu de Speaking",
+      "blurb": "Toate cele patru părți de Speaking FCE pe rând, cu un scor combinat la final.",
+      "cta": "Începe interviul"
+    },
+    "speakingShadow": {
+      "eyebrow": "Shadowing",
+      "title": "Imită un model",
+      "blurb": "Ascultă un răspuns model natural, înregistrează-te și compară-ți pronunția.",
+      "cta": "Începe shadowing-ul"
+    },
+    "speakingStress": {
+      "eyebrow": "Pronunție",
+      "title": "Accentul cuvintelor",
+      "blurb": "Exersează cuvinte de examen accentuate frecvent greșit și primește un scor pentru fiecare.",
+      "cta": "Începe exercițiul"
+    }
+  },
+  "session": {
+    "anotherLikeThis": "Încă unul la fel",
+    "practiceSomethingElse": "Exersează altceva",
+    "markingAnswers": "Se corectează răspunsurile...",
+    "markingWriting": "Se corectează compunerea..."
+  },
+  "generationFailed": {
+    "eyebrow": "Proba nu a putut fi pregătită",
+    "heading": "Generarea a eșuat",
+    "hint": "Încearcă din nou peste o clipă sau alege o altă parte.",
+    "backToSelector": "Înapoi la selector",
+    "tryAgain": "Încearcă din nou"
+  },
+  "exercise": {
+    "instructions": "Instrucțiuni.",
+    "task": "Sarcină.",
+    "submitPaper": "Trimite proba",
+    "marking": "Se corectează...",
+    "tryAgain": "Încearcă din nou",
+    "check": "Verifică",
+    "checking": "Se verifică…",
+    "checkAnswer": "Verifică răspunsul",
+    "cancel": "Anulează",
+    "notAccepted": "Neacceptat.",
+    "accepted": "acceptat",
+    "expected": "Așteptat:",
+    "sampleAnswer": "Răspuns model:",
+    "correctAnswer": "Răspuns corect:",
+    "speakerFallback": "Vorbitor",
+    "speakerNumber": "Vorbitorul {n}",
+    "wordFormationText": "Text",
+    "wordFormationForm": "Formă",
+    "limitWords": "Limită: {min}–{max} cuvinte (inclusiv cuvântul-cheie)",
+    "wordCount": "{count, plural, one {# cuvânt} few {# cuvinte} other {# de cuvinte}}",
+    "candidateParagraphs": "Paragrafe candidate",
+    "placedAt": "Plasat la {n}",
+    "sections": "Secțiuni",
+    "statements": "Afirmații",
+    "whatEachSpeakerSays": "Ce spune fiecare vorbitor",
+    "readingText": "Text de citit",
+    "questions": "Întrebări",
+    "answerNumber": "Răspunsul {n}"
+  },
+  "listeningStatus": {
+    "preparing": "Se pregătește audio…",
+    "unavailable": "Audio indisponibil — citește transcrierea de mai jos."
+  },
+  "player": {
+    "play": "Redă",
+    "pause": "Pauză",
+    "replayLast": "Reascultă ultimele {n} secunde",
+    "replayShort": "Reascultă ultimele {n}s",
+    "playbackSpeed": "Viteză de redare {rate}× — atinge pentru a schimba",
+    "playbackSpeedTitle": "Viteză de redare",
+    "seek": "Derulează",
+    "volume": "Volum"
+  },
+  "writing": {
+    "task": "Sarcină.",
+    "marking": "Se corectează...",
+    "brief": "Cerință",
+    "yourResponse": "Răspunsul tău",
+    "yourResponseReadOnly": "Răspunsul tău (doar citire)",
+    "noResponse": "(Nu a fost înregistrat niciun răspuns.)",
+    "reviewHint": "Deschide această probă finalizată din Probe finalizate sau Greșeli pentru a revedea feedbackul corectorului.",
+    "placeholderPart1": "Începe-ți răspunsul. Tratează fiecare punct de conținut.",
+    "placeholderPart2": "Scrie în genul ales. Acoperă toate punctele din cerință.",
+    "pressToSubmit": "Apasă",
+    "ctrlEnter": "Ctrl/Cmd Enter",
+    "toSubmit": "pentru a trimite.",
+    "submitForFeedback": "Trimite pentru feedback",
+    "writeAtLeast": "Scrie cel puțin {min} de cuvinte",
+    "unsupported": "Exercițiu de Writing neacceptat.",
+    "taskTitle": "Titlul sarcinii",
+    "sourceTexts": "Texte sursă",
+    "text": "Textul {id}",
+    "picturePrompts": "Imagini de pornire",
+    "picture": "Imaginea {n}",
+    "youMustInclude": "Trebuie să incluzi"
+  },
+  "writingFeedback": {
+    "markerUnavailable": "Corectorul AI nu a produs un verdict. Retrimite proba pentru a încerca din nou.",
+    "criteria": {
+      "content": "Conținut",
+      "contentDescription": "A răspuns lucrarea la sarcină?",
+      "communicativeAchievement": "Realizare comunicativă",
+      "communicativeAchievementDescription": "Registru, convenții, impact asupra cititorului.",
+      "organisation": "Organizare",
+      "organisationDescription": "Coeziune, împărțire pe paragrafe, marcaje de tranziție.",
+      "language": "Limbaj",
+      "languageDescription": "Varietate și acuratețe gramaticală și lexicală."
+    },
+    "outOfFive": "/5",
+    "overall": "În ansamblu",
+    "focusNext": "Pe ce să te concentrezi în continuare",
+    "detailedNotes": "Note detaliate",
+    "detailedNotesHint": "Deschide fiecare criteriu pentru dovezi din răspunsul tău, motivul pentru care afectează banda și o corectură concretă pentru încercarea următoare.",
+    "noteCount": "{count, plural, one {# notă} few {# note} other {# de note}}",
+    "noNotes": "Nicio notă specifică din partea corectorului.",
+    "examinerNote": "Notă de examinator",
+    "sentenceRewrites": "Rescrieri de propoziții",
+    "sentenceRewritesHint": "Cele mai slabe propoziții ale tale, rescrise mai bine — studiază schimbarea.",
+    "modelParagraphs": "Paragrafe model",
+    "opening": "Introducere",
+    "closing": "Încheiere"
+  },
+  "speaking": {
+    "labelSuffix": "Speaking",
+    "intro": "Examinator AI cu voce sintetizată — nu un examinator real. Apasă o dată pe înregistrare, apoi pur și simplu vorbește; examinatorul răspunde și ascultă din nou de unul singur.",
+    "photographAlt": "Fotografia {n}",
+    "photographLabel": "Fotografia {n}:",
+    "otherCandidate": "Celălalt candidat",
+    "examiner": "Examinator",
+    "startInterview": "🎙 Începe interviul",
+    "startLongTurn": "🎙 Începe monologul",
+    "startDiscussion": "🎙 Începe discuția",
+    "connecting": "Se conectează examinatorul…",
+    "examinerSpeaking": "Examinatorul vorbește…",
+    "keepGoing": "Se ascultă — continuă…",
+    "speakNow": "Se ascultă — vorbește acum, apoi fă o pauză când ai terminat.",
+    "longTurnHint": "Vorbește singur timp de aproximativ un minut, comparând cele două fotografii.",
+    "discussionHint": "Discută ideile cu celălalt candidat. Spune-ți părerea, apoi întreabă-l ce crede.",
+    "doneSpeaking": "Am terminat →",
+    "endConversation": "Încheie conversația",
+    "examinerListening": "Examinatorul ascultă…",
+    "grading": "Se evaluează exprimarea ta…",
+    "tryAgain": "Încearcă din nou",
+    "errorLostMic": "S-a pierdut microfonul. Încearcă din nou.",
+    "errorTurnFailed": "Răspunsul nu a fost recepționat. Spune-l din nou când ești pregătit.",
+    "errorTurnGeneric": "Ceva a mers prost la procesarea răspunsului. Încearcă din nou.",
+    "errorGradingFailed": "Evaluarea a eșuat. Încearcă din nou.",
+    "errorStartFailed": "Sesiunea de Speaking nu a putut porni. Încearcă din nou.",
+    "errorMicRequired": "Este necesar accesul la microfon. Permite-l în browser și încearcă din nou."
+  },
+  "fromText": {
+    "eyebrow": "Conținutul tău",
+    "heading": "Exersează pe propriul tău text.",
+    "lede": "Lipește orice pasaj — un articol, o pagină de manual, propria ta scriere — și obține exerciții în format de examen generate din el, corectate la fel ca orice altă probă.",
+    "levelLabel": "Nivel",
+    "exerciseType": "Tipul exercițiului",
+    "yourText": "Textul tău",
+    "textPlaceholder": "Lipește un pasaj aici (cel puțin un paragraf scurt)...",
+    "charCount": "{count} / 4000 de caractere",
+    "minChars": "Lipește cel puțin un paragraf scurt (minimum {min} de caractere).",
+    "generate": "Generează exercițiul",
+    "generating": "Se generează...",
+    "startOver": "Reia cu un text nou",
+    "typeReading": "Întrebări de reading",
+    "typeReadingBlurb": "6 întrebări cu alegere multiplă despre textul tău.",
+    "typeCloze": "Cloze deschis",
+    "typeClozeBlurb": "8 cuvinte eliminate din textul tău, pe care trebuie să le completezi."
+  },
+  "wordList": {
+    "eyebrow": "Conținutul tău",
+    "heading": "Exersează propriile cuvinte.",
+    "lede": "Introdu cuvintele pe care le uiți mereu și exersează-le în context sub forma unui cloze cu alegere multiplă. Exercițiul este corectat și salvat ca orice probă, așa că cuvintele ratate apar în greșelile tale.",
+    "levelLabel": "Nivel",
+    "yourWords": "Cuvintele tale",
+    "wordsPlaceholder": "Câte un cuvânt pe rând sau separate prin virgulă.\nSunt exersate primele 8 cuvinte distincte.",
+    "distinctCount": "{count, plural, one {# cuvânt distinct} few {# cuvinte distincte} other {# de cuvinte distincte}}",
+    "drillingFirstEight": " — se exersează primele 8.",
+    "needMore": " — mai sunt necesare {required}.",
+    "enterAtLeast": "Introdu cel puțin {required} cuvinte distincte.",
+    "vocabularyCloze": "cloze de vocabular",
+    "drillWords": "Exersează aceste cuvinte",
+    "building": "Se construiește exercițiul...",
+    "drillDifferent": "Exersează o altă listă",
+    "markingAnswers": "Se corectează răspunsurile..."
+  },
+  "mock": {
+    "eyebrow": "Simulare cronometrată",
+    "heading": "Dă o simulare în condiții de examen.",
+    "lede": "O probă la timpul oficial, un singur submit, apoi un raport complet de scor. Sesiunea ta este salvată pe server, așa că o reîncărcare sau o filă închisă nu o pierde niciodată.",
+    "levelLabel": "Nivel",
+    "generating": "Se generează simularea — poate dura câteva secunde...",
+    "startMock": "Începe simularea {exam}",
+    "templates": {
+      "readingUoe": "Reading & Use of English",
+      "readingUoeBlurb": "Părțile 1–7 într-o singură probă cronometrată, corectate la final cu un singur submit.",
+      "readingUoeMeta": "~60–90 min",
+      "listening": "Listening",
+      "listeningBlurb": "Toate cele patru părți de listening cu audio AI, corectate la final.",
+      "listeningMeta": "~30–40 min",
+      "full": "Simulare completă de examen",
+      "fullBlurb": "Toate probele în ordinea oficială. Speaking este inclus pentru FCE.",
+      "fullMeta": "Cea mai lungă sesiune"
+    }
+  },
+  "builder": {
+    "eyebrow": "Constructor de teste personalizate",
+    "heading": "Construiește-ți propriul test.",
+    "lede": "Alege un nivel și părțile dorite, apoi salvează-l. Lansarea generează un test nou pe baza selecției tale și îl parcurge ca o singură sesiune cronometrată.",
+    "levelLabel": "Nivel",
+    "partsSelected": "Părți ({count} selectate)",
+    "namePlaceholder": "Denumește acest test (de ex. încălzire UoE)",
+    "saveTest": "Salvează testul",
+    "saving": "Se salvează...",
+    "savedTests": "Teste salvate",
+    "noSavedTests": "Niciun test salvat încă. Construiește unul mai sus.",
+    "launch": "Lansează",
+    "delete": "Șterge",
+    "partNames": {
+      "part1": "Cloze cu alegere multiplă",
+      "part2": "Cloze deschis",
+      "part3": "Formarea cuvintelor",
+      "part4": "Transformare cu cuvânt-cheie",
+      "part5": "Reading cu alegere multiplă",
+      "part6": "Text cu paragrafe lipsă",
+      "part7": "Potrivire multiplă",
+      "writing_part1": "Sarcină obligatorie",
+      "writing_part2": "Sarcină la alegere",
+      "listening_part1": "Extrase scurte (audio AI)",
+      "listening_part2": "Completare de propoziții (audio AI)",
+      "listening_part3": "Potrivire multiplă (audio AI)",
+      "listening_part4": "Interviu cu alegere multiplă (audio AI)"
+    }
+  },
+  "runner": {
+    "partOf": "Partea {current} din {total}",
+    "endSitting": "Încheie sesiunea",
+    "timedBanner": "Simulare cronometrată — trimiterea unei părți te duce la următoarea. Vei primi rezultatele complete abia la finalul probei.",
+    "savingSpeaking": "Se salvează rezultatele de Speaking...",
+    "markingNext": "Se corectează și se pregătește pasul următor...",
+    "submitPaperNow": "Trimite proba acum",
+    "unexpectedState": "Această sesiune se află într-o stare neașteptată.",
+    "backToPractice": "Înapoi la exerciții",
+    "partMissing": "Această parte lipsește.",
+    "timeRemaining": "Timp rămas"
+  },
+  "mockResults": {
+    "eyebrow": "Simulare finalizată",
+    "heading": "Rezultatele simulării tale",
+    "caption": "Pe baza acestei sesiuni de simulare.",
+    "papers": "Probe",
+    "noPapers": "Nu au fost înregistrate probe corectate pentru această sesiune.",
+    "printTest": "Tipărește acest test + cheia",
+    "newMock": "Simulare nouă"
+  },
+  "interview": {
+    "errorEyebrow": "Interviul nu a putut porni",
+    "errorHeading": "Problemă la generare",
+    "errorBody": "Una dintre cele patru părți de Speaking nu s-a generat. Încearcă din nou peste o clipă.",
+    "tryAgain": "Încearcă din nou",
+    "eyebrow": "Interviu complet",
+    "heading": "Testul complet de Speaking.",
+    "lede": "Toate cele patru părți de Speaking FCE pe rând, exact ca la examenul real. Fiecare parte este evaluată pe parcurs; la final vei primi un scor combinat și feedback per parte."
+  },
+  "shadow": {
+    "eyebrow": "Shadowing",
+    "heading": "Imită un răspuns model.",
+    "lede": "Ascultă un răspuns model natural, apoi înregistrează-te rostindu-l. Compară-ți pronunția, fluența și acuratețea cu modelul și încearcă din nou până îți iese."
+  },
+  "stress": {
+    "eyebrow": "Exercițiu de pronunție",
+    "heading": "Accentul cuvintelor.",
+    "lede": "Cuvinte de examen accentuate frecvent greșit. Rostește fiecare cuvânt accentuând silaba corectă și primește un scor de pronunție. Atinge „Ascultă-l” pentru a copia modelul."
+  }
+}

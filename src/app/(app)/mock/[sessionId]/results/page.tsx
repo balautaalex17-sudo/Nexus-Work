@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { getMockSessionAction } from "@/actions/mock";
 import { ScoreReport } from "@/components/diagnostics/ScoreReport";
@@ -43,12 +44,13 @@ export default async function MockResultsPage({ params }: MockResultsPageProps) 
     max: r.max_score ?? 0,
   }));
   const report = buildMockReport(exam, attempts);
+  const t = await getTranslations("practice.mockResults");
 
   return (
     <Section maxWidth="2xl" spacing="default">
-      <p className="eyebrow mb-2">Mock complete</p>
+      <p className="eyebrow mb-2">{t("eyebrow")}</p>
       <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight text-[#2C2C24] mb-8">
-        Your mock results
+        {t("heading")}
       </h1>
 
       <ScoreReport
@@ -56,12 +58,12 @@ export default async function MockResultsPage({ params }: MockResultsPageProps) 
         skills={report.skills}
         overallReadiness={report.overallReadiness}
         overallBand={report.overallBand}
-        caption="Based on this mock sitting."
+        caption={t("caption")}
       />
 
       {rows.length > 0 ? (
         <div className="mt-8">
-          <p className="eyebrow mb-3">Papers</p>
+          <p className="eyebrow mb-3">{t("papers")}</p>
           <div className="space-y-2">
             {rows.map((r) => (
               <Link
@@ -81,17 +83,15 @@ export default async function MockResultsPage({ params }: MockResultsPageProps) 
           </div>
         </div>
       ) : (
-        <p className="mt-8 text-sm text-[#78786C]">
-          No marked papers were recorded for this sitting.
-        </p>
+        <p className="mt-8 text-sm text-[#78786C]">{t("noPapers")}</p>
       )}
 
       <div className="mt-8 flex flex-wrap gap-3">
         <Link href={`/print/test/${sessionId}`}>
-          <Button variant="outline">Print this test + key</Button>
+          <Button variant="outline">{t("printTest")}</Button>
         </Link>
         <Link href="/mock">
-          <Button variant="ghost">New mock</Button>
+          <Button variant="ghost">{t("newMock")}</Button>
         </Link>
       </div>
     </Section>

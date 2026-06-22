@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
@@ -16,76 +17,53 @@ import {
   type WritingPartId,
 } from "@/lib/exercises/writing";
 
+type GroupKey = "useOfEnglish" | "reading" | "writing" | "listening" | "speaking";
+
 interface PartOption {
   id: string;
   label: string;
-  name: string;
-  group: "Use of English" | "Reading" | "Writing" | "Listening" | "Speaking";
+  // `name`/`nameKey`: nameKey indexes practice.partNames; writing parts override
+  // `name` at render time from the exam spec (CEFR-specific), so it stays nullable.
+  name?: string;
+  nameKey: string;
+  group: GroupKey;
 }
 
 const PART_OPTIONS: PartOption[] = [
-  { id: "part1", label: "Part 1", name: "Multiple Choice Cloze", group: "Use of English" },
-  { id: "part2", label: "Part 2", name: "Open Cloze", group: "Use of English" },
-  { id: "part3", label: "Part 3", name: "Word Formation", group: "Use of English" },
-  { id: "part4", label: "Part 4", name: "Key Word Transformation", group: "Use of English" },
-  { id: "part5", label: "Part 5", name: "Reading Multiple Choice", group: "Reading" },
-  { id: "part6", label: "Part 6", name: "Gapped Text", group: "Reading" },
-  { id: "part7", label: "Part 7", name: "Multiple Matching", group: "Reading" },
-  { id: "writing_part1", label: "Part 1", name: "Compulsory Writing Task", group: "Writing" },
-  { id: "writing_part2", label: "Part 2", name: "Writing of your choice", group: "Writing" },
-  { id: "listening_part1", label: "Part 1", name: "Short extracts (AI audio)", group: "Listening" },
-  { id: "listening_part2", label: "Part 2", name: "Sentence completion (AI audio)", group: "Listening" },
-  { id: "listening_part3", label: "Part 3", name: "Multiple matching (AI audio)", group: "Listening" },
-  { id: "listening_part4", label: "Part 4", name: "Interview multiple choice (AI audio)", group: "Listening" },
-  { id: "speaking_part1", label: "Part 1", name: "Interview (AI examiner)", group: "Speaking" },
-  { id: "speaking_part2", label: "Part 2", name: "Long turn over photos (AI examiner)", group: "Speaking" },
-  { id: "speaking_part3", label: "Part 3", name: "Collaborative task (AI partner)", group: "Speaking" },
-  { id: "speaking_part4", label: "Part 4", name: "Discussion (AI examiner)", group: "Speaking" },
+  { id: "part1", label: "Part 1", nameKey: "part1", group: "useOfEnglish" },
+  { id: "part2", label: "Part 2", nameKey: "part2", group: "useOfEnglish" },
+  { id: "part3", label: "Part 3", nameKey: "part3", group: "useOfEnglish" },
+  { id: "part4", label: "Part 4", nameKey: "part4", group: "useOfEnglish" },
+  { id: "part5", label: "Part 5", nameKey: "part5", group: "reading" },
+  { id: "part6", label: "Part 6", nameKey: "part6", group: "reading" },
+  { id: "part7", label: "Part 7", nameKey: "part7", group: "reading" },
+  { id: "writing_part1", label: "Part 1", nameKey: "writing_part1", group: "writing" },
+  { id: "writing_part2", label: "Part 2", nameKey: "writing_part2", group: "writing" },
+  { id: "listening_part1", label: "Part 1", nameKey: "listening_part1", group: "listening" },
+  { id: "listening_part2", label: "Part 2", nameKey: "listening_part2", group: "listening" },
+  { id: "listening_part3", label: "Part 3", nameKey: "listening_part3", group: "listening" },
+  { id: "listening_part4", label: "Part 4", nameKey: "listening_part4", group: "listening" },
+  { id: "speaking_part1", label: "Part 1", nameKey: "speaking_part1", group: "speaking" },
+  { id: "speaking_part2", label: "Part 2", nameKey: "speaking_part2", group: "speaking" },
+  { id: "speaking_part3", label: "Part 3", nameKey: "speaking_part3", group: "speaking" },
+  { id: "speaking_part4", label: "Part 4", nameKey: "speaking_part4", group: "speaking" },
 ];
 
-const GROUPS: Array<PartOption["group"]> = [
-  "Use of English",
-  "Reading",
-  "Writing",
-  "Listening",
-  "Speaking",
-];
+const GROUPS: GroupKey[] = ["useOfEnglish", "reading", "writing", "listening", "speaking"];
 
+// `subtitle` (e.g. "A2 Key") is a Cambridge product name (proper noun) and stays
+// untranslated; only the descriptive blurb is localized via practice.exams.*.
 const EXAMS = [
-  {
-    id: "KET",
-    title: "KET",
-    subtitle: "A2 Key",
-    blurb: "Beginner-friendly practice with everyday vocabulary and short, clear texts.",
-  },
-  {
-    id: "PET",
-    title: "PET",
-    subtitle: "B1 Preliminary",
-    blurb: "Lower-intermediate practice with familiar school, work, travel, and hobby topics.",
-  },
-  {
-    id: "FCE",
-    title: "FCE",
-    subtitle: "B2 First",
-    blurb: "Upper-intermediate practice with B2 grammar, collocation, and reading pressure.",
-  },
-  {
-    id: "CAE",
-    title: "CAE",
-    subtitle: "C1 Advanced",
-    blurb: "Advanced practice with C1 distractors and richer academic prose.",
-  },
-  {
-    id: "CPE",
-    title: "CPE",
-    subtitle: "C2 Proficiency",
-    blurb: "Mastery-level practice with C2 vocabulary, complex syntax, and formal register.",
-  },
-] as const satisfies ReadonlyArray<{ id: Exam; title: string; subtitle: string; blurb: string }>;
+  { id: "KET", title: "KET", subtitle: "A2 Key", blurbKey: "ket" },
+  { id: "PET", title: "PET", subtitle: "B1 Preliminary", blurbKey: "pet" },
+  { id: "FCE", title: "FCE", subtitle: "B2 First", blurbKey: "fce" },
+  { id: "CAE", title: "CAE", subtitle: "C1 Advanced", blurbKey: "cae" },
+  { id: "CPE", title: "CPE", subtitle: "C2 Proficiency", blurbKey: "cpe" },
+] as const satisfies ReadonlyArray<{ id: Exam; title: string; subtitle: string; blurbKey: string }>;
 
 export function PracticeSelectorForm() {
   const router = useRouter();
+  const t = useTranslations("practice");
   const [exam, setExam] = useState<Exam>("FCE");
   const [part, setPart] = useState<string>("part1");
   const [genre, setGenre] = useState<WritingGenre | null>(null);
@@ -93,11 +71,14 @@ export function PracticeSelectorForm() {
   const partOptions = useMemo(
     () =>
       PART_OPTIONS.map((option) => {
-        if (!isWritingPart(option.id)) return option;
+        const name = t(`partNames.${option.nameKey}`);
+        if (!isWritingPart(option.id)) return { ...option, name };
+        // Writing part NAMES are CEFR-specific and come from the exam spec
+        // (English exam terminology) — kept as-is per R6. Generic chrome stays t().
         const spec = writingExamSpec(exam, option.id);
         return { ...option, label: spec.selectorLabel, name: spec.selectorName };
       }),
-    [exam],
+    [exam, t],
   );
   const selectedPart = partOptions.find((option) => option.id === part);
   const writingPart = isWritingPart(part) ? (part as WritingPartId) : null;
@@ -133,17 +114,14 @@ export function PracticeSelectorForm() {
 
   return (
     <Section maxWidth="2xl" spacing="default">
-      <p className="eyebrow mb-3">Practice selector</p>
+      <p className="eyebrow mb-3">{t("selector.eyebrow")}</p>
       <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight text-[#2C2C24] mb-3">
-        Set up your paper.
+        {t("selector.heading")}
       </h1>
-      <p className="lede mb-12">
-        Pick a level, then a part. Reading and Use of English papers are auto-marked; Writing
-        papers get structured Cambridge-style feedback from the AI marker.
-      </p>
+      <p className="lede mb-12">{t("selector.lede")}</p>
 
       <div className="mb-12">
-        <p className="eyebrow mb-4">Level</p>
+        <p className="eyebrow mb-4">{t("selector.levelLabel")}</p>
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-5">
           {EXAMS.map((option, index) => {
             const selected = exam === option.id;
@@ -172,7 +150,7 @@ export function PracticeSelectorForm() {
                       <p className="mt-1 text-sm font-semibold text-[#C18C5D]">
                         {option.subtitle}
                       </p>
-                      <p className="mt-3 text-sm text-[#78786C]">{option.blurb}</p>
+                      <p className="mt-3 text-sm text-[#78786C]">{t(`exams.${option.blurbKey}.blurb`)}</p>
                     </div>
                     <span
                       className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
@@ -203,10 +181,10 @@ export function PracticeSelectorForm() {
       </div>
 
       <div className="mb-12">
-        <p className="eyebrow mb-4">Part</p>
+        <p className="eyebrow mb-4">{t("selector.partLabel")}</p>
         {GROUPS.map((group) => (
           <div key={group} className="mb-8 last:mb-0">
-            <p className="font-display text-xl text-[#4A4A40] mb-4">{group}</p>
+            <p className="font-display text-xl text-[#4A4A40] mb-4">{t(`groups.${group}`)}</p>
             <div className="grid gap-4 md:grid-cols-2">
               {partOptions.filter((option) => option.group === group).map((option) => {
                 const selected = part === option.id;
@@ -246,14 +224,16 @@ export function PracticeSelectorForm() {
 
       {writingPart ? (
         <div className="mb-12">
-          <p className="eyebrow mb-4">Genre</p>
+          <p className="eyebrow mb-4">{t("selector.genreLabel")}</p>
           {writingGenres.length <= 1 ? (
             <Card shapeIndex={2} className="flex flex-wrap items-baseline gap-3">
               <span className="px-4 py-2 rounded-full bg-[#5D7052] text-[#F3F4F1] text-xs font-bold uppercase tracking-widest">
-                {writingPart === "writing_part1" ? "Compulsory" : "Fixed task type"}
+                {writingPart === "writing_part1"
+                  ? t("selector.compulsory")
+                  : t("selector.fixedTaskType")}
               </span>
               <span className="font-display text-2xl text-[#2C2C24]">
-                {genre ? WRITING_GENRE_LABEL[genre] : "Writing"}
+                {genre ? WRITING_GENRE_LABEL[genre] : t("selector.writingFallback")}
               </span>
               {wordTarget ? (
                 <span className="ml-auto text-sm text-[#78786C]">{wordTarget}</span>
@@ -261,9 +241,7 @@ export function PracticeSelectorForm() {
             </Card>
           ) : (
             <>
-              <p className="text-sm text-[#78786C] mb-4">
-                Pick the genre you want to practise from the standard exam task types.
-              </p>
+              <p className="text-sm text-[#78786C] mb-4">{t("selector.genrePick")}</p>
               <div className="flex flex-wrap gap-3">
                 {writingGenres.map((g) => {
                   const selected = genre === g;
@@ -285,7 +263,8 @@ export function PracticeSelectorForm() {
               </div>
               {wordTarget ? (
                 <p className="mt-4 text-xs text-[#78786C]">
-                  Target word range: <span className="font-bold text-[#2C2C24]">{wordTarget}</span>
+                  {t("selector.targetWordRange")}{" "}
+                  <span className="font-bold text-[#2C2C24]">{wordTarget}</span>
                 </p>
               ) : null}
             </>
@@ -309,7 +288,7 @@ export function PracticeSelectorForm() {
             ) : null}
           </p>
           <Button onClick={begin} size="lg" disabled={!canBegin}>
-            Begin paper
+            {t("selector.beginPaper")}
             <svg
               width="18"
               height="18"

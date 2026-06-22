@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
 import { WritingBrief } from "@/components/exercises/WritingBrief";
 import { useWordCount, wordCountClasses } from "@/components/exercises/useWordCount";
@@ -25,13 +26,14 @@ function parseWriting(props: ExerciseProps): WritingExercise | null {
 }
 
 export function Writing(props: ExerciseProps) {
+  const t = useTranslations("practice.writing");
   const exercise = parseWriting(props);
   const initial = (props.initialAnswers?.essay ?? "") as string;
   const [essay, setEssay] = useState<string>(initial);
   const fallbackRange: [number, number] = [1, 1];
   const wordState = useWordCount(essay, exercise?.wordRange ?? fallbackRange);
 
-  if (!exercise) return <p className="text-[#A85448]">Unsupported writing exercise.</p>;
+  if (!exercise) return <p className="text-[#A85448]">{t("unsupported")}</p>;
 
   const partKey: WritingPartId = exercise.type;
   const spec = writingExamSpec(exercise.exam, partKey);
@@ -56,13 +58,14 @@ export function Writing(props: ExerciseProps) {
         </span>
       </div>
       <div className="instructions-box">
-        <strong>Task.</strong> {spec.promptInstruction}
+        {/* spec.promptInstruction is exam-spec English copy from the writing lib. */}
+        <strong>{t("task")}</strong> {spec.promptInstruction}
       </div>
 
       <div className="paper-body">
         <div className="space-y-8">
           <section>
-            <p className="eyebrow mb-3">Brief</p>
+            <p className="eyebrow mb-3">{t("brief")}</p>
             <WritingBrief exercise={exercise} />
           </section>
 
@@ -70,7 +73,7 @@ export function Writing(props: ExerciseProps) {
             {props.mode === "active" ? (
               <>
                 <div className="flex items-center justify-between">
-                  <p className="eyebrow">Your response</p>
+                  <p className="eyebrow">{t("yourResponse")}</p>
                   <span
                     className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold ${wordCountClasses(
                       wordState.tone,
@@ -91,8 +94,8 @@ export function Writing(props: ExerciseProps) {
                   }}
                   placeholder={
                     partKey === "writing_part1"
-                      ? "Begin your response. Address every content point."
-                      : "Write in the chosen genre. Cover all the points in the brief."
+                      ? t("placeholderPart1")
+                      : t("placeholderPart2")
                   }
                   disabled={submitting}
                   spellCheck
@@ -100,11 +103,11 @@ export function Writing(props: ExerciseProps) {
                 />
                 <div className="flex flex-wrap items-center justify-center gap-4 text-center">
                   <p className="text-xs text-[#78786C]">
-                    Press{" "}
+                    {t("pressToSubmit")}{" "}
                     <kbd className="rounded bg-[#E6DCCD] px-1.5 py-0.5 font-mono text-[10px] text-[#2C2C24]">
-                      Ctrl/Cmd Enter
+                      {t("ctrlEnter")}
                     </kbd>{" "}
-                    to submit.
+                    {t("toSubmit")}
                   </p>
                   <button
                     type="button"
@@ -113,10 +116,10 @@ export function Writing(props: ExerciseProps) {
                     disabled={submitting || tooShort}
                   >
                     {submitting
-                      ? "Marking..."
+                      ? t("marking")
                       : tooShort
-                        ? `Write at least ${minimumWords} words`
-                        : "Submit for feedback"}
+                        ? t("writeAtLeast", { min: minimumWords })
+                        : t("submitForFeedback")}
                     {!submitting && !tooShort ? (
                       <svg
                         width="18"
@@ -138,7 +141,7 @@ export function Writing(props: ExerciseProps) {
             ) : (
               <>
                 <div className="flex items-center justify-between">
-                  <p className="eyebrow">Your response (read only)</p>
+                  <p className="eyebrow">{t("yourResponseReadOnly")}</p>
                   <span
                     className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold ${wordCountClasses(
                       wordState.tone,
@@ -151,12 +154,10 @@ export function Writing(props: ExerciseProps) {
                   className="passage-text rounded-[1.5rem] border border-[#DED8CF]/60 bg-[#FDFCF8] p-5"
                   style={{ fontSize: "1.02rem", lineHeight: 1.85, whiteSpace: "pre-wrap" }}
                 >
-                  {initial.trim().length > 0 ? initial : "(No response was recorded.)"}
+                  {/* initial is the learner's own essay text — rendered verbatim (R6). */}
+                  {initial.trim().length > 0 ? initial : t("noResponse")}
                 </article>
-                <p className="text-xs text-[#78786C]">
-                  Open this completed paper from Completed Papers or Mistakes to review the marker
-                  feedback.
-                </p>
+                <p className="text-xs text-[#78786C]">{t("reviewHint")}</p>
               </>
             )}
           </section>

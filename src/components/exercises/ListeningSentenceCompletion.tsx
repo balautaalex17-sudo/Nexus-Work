@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
 import { PART_INSTRUCTIONS, PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
 import { listeningPart2Zod } from "@/lib/exercises/types";
@@ -47,6 +48,7 @@ export function ListeningSentenceCompletion({
   onRetry,
   submitting,
 }: ExerciseProps) {
+  const t = useTranslations("practice.exercise");
   const data = exercise as Part2;
   const [answers, setAnswers] = useState<Record<string, string>>(initialAnswers ?? {});
   const [localResults, setLocalResults] = useState<Record<string, boolean>>(results ?? {});
@@ -80,7 +82,7 @@ export function ListeningSentenceCompletion({
         <span className="part-header__marks">{range.marks}</span>
       </div>
       <div className="instructions-box reading-instructions-box">
-        <strong>Instructions.</strong> {meta.instruction}
+        <strong>{t("instructions")}</strong> {meta.instruction}
       </div>
 
       <AudioStatusNotice status={audioStatus} />
@@ -113,7 +115,7 @@ export function ListeningSentenceCompletion({
                     value={value}
                     disabled={!editable}
                     onChange={(event) => handleChange(key, event.target.value)}
-                    aria-label={`Answer ${qNo}`}
+                    aria-label={t("answerNumber", { n: qNo })}
                     style={{
                       minWidth: 120,
                       padding: "4px 10px",
@@ -133,19 +135,19 @@ export function ListeningSentenceCompletion({
 
                 {isReview && !isRetrying && ok === false ? (
                   <p style={{ margin: "8px 0 0", fontSize: "var(--text-xs, 12px)", color: "var(--ink-mid, #78786C)" }}>
-                    Correct answer: <strong>{sentence.answer}</strong>
+                    {t("correctAnswer")} <strong>{sentence.answer}</strong>
                   </p>
                 ) : null}
 
                 {isReview && ok === false && !isRetrying && onRetry ? (
                   <button type="button" className="paper-link-btn" onClick={() => setRetryingKey(key)}>
-                    Try again
+                    {t("tryAgain")}
                   </button>
                 ) : null}
 
                 {isRetrying ? (
                   <button type="button" className="paper-link-btn" onClick={() => void handleRetry(key)}>
-                    Check answer
+                    {t("checkAnswer")}
                   </button>
                 ) : null}
               </section>
@@ -159,7 +161,7 @@ export function ListeningSentenceCompletion({
               disabled={submitting}
               onClick={() => onSubmit?.(answers)}
             >
-              {submitting ? "Marking..." : "Submit paper"}
+              {submitting ? t("marking") : t("submitPaper")}
             </button>
           ) : null}
         </div>
