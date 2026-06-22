@@ -46,6 +46,9 @@ export default async function HistoryReviewPage({ params }: HistoryPageProps) {
           <Link href="/practice">
             <Button variant="outline" size="sm">Practice something else</Button>
           </Link>
+          <Link href={`/print/attempt/${id}`}>
+            <Button variant="ghost" size="sm">Print / PDF</Button>
+          </Link>
         </div>
       </div>
       <ReviewRenderer
