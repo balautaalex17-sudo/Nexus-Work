@@ -1,3 +1,29 @@
 {
-  "interfaceLanguage": "Interface language"
+  "eyebrow": "Account",
+  "title": "Settings",
+  "subtitle": "Manage your profile, preferences, and account.",
+  "interfaceLanguage": "Interface language",
+  "notSet": "Not set",
+  "profile": {
+    "title": "Profile",
+    "hint": "How we address you and tailor explanations.",
+    "displayName": "Display name",
+    "displayNamePlaceholder": "Your name",
+    "nativeLanguage": "Native language",
+    "cefrLevel": "Current level (CEFR)"
+  },
+  "study": {
+    "title": "Study",
+    "hint": "Your target exam and date (used by upcoming study planning).",
+    "targetExam": "Target exam",
+    "examDate": "Exam date"
+  },
+  "language": {
+    "title": "Language",
+    "hint": "Interface language and where explanations appear.",
+    "explanationsInNative": "Show explanations in my native language"
+  },
+  "save": "Save settings",
+  "saving": "Saving...",
+  "saved": "Settings saved."
 }

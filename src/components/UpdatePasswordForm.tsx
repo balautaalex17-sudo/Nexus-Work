@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { useTranslations } from "next-intl";
 import { updatePasswordAction, type AuthState } from "@/app/(auth)/actions";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -9,6 +10,7 @@ import { Input } from "@/components/ui/Input";
 const initialState: AuthState = {};
 
 export function UpdatePasswordForm() {
+  const t = useTranslations("auth");
   const [state, formAction, pending] = useActionState(updatePasswordAction, initialState);
   const errorClass =
     "rounded-3xl border border-[#A85448]/20 bg-[#A85448]/10 px-5 py-4 text-sm font-semibold leading-relaxed text-[#A85448]";
@@ -22,7 +24,7 @@ export function UpdatePasswordForm() {
           htmlFor="password"
           className="mb-2 ml-5 block text-xs font-bold uppercase tracking-wider text-[#78786C]"
         >
-          New password
+          {t("update.newPassword")}
         </label>
         <Input
           id="password"
@@ -38,7 +40,7 @@ export function UpdatePasswordForm() {
           htmlFor="confirmPassword"
           className="mb-2 ml-5 block text-xs font-bold uppercase tracking-wider text-[#78786C]"
         >
-          Confirm password
+          {t("update.confirmPassword")}
         </label>
         <Input
           id="confirmPassword"
@@ -54,12 +56,12 @@ export function UpdatePasswordForm() {
         <p className={successClass}>
           {state.message}{" "}
           <Link href="/login" className="font-bold text-[#5D7052]">
-            Go to login
+            {t("update.goToLogin")}
           </Link>
         </p>
       ) : null}
       <Button type="submit" disabled={pending} size="lg" className="mt-2 w-full">
-        {pending ? "Updating..." : "Update password"}
+        {pending ? t("update.updating") : t("update.submit")}
       </Button>
     </form>
   );

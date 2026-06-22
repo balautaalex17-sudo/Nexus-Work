@@ -1,11 +1,13 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { AuthForm } from "@/components/AuthForm";
 import { signupAction } from "@/app/(auth)/actions";
 import { BlobField } from "@/components/ui/BlobField";
 import { Card } from "@/components/ui/Card";
 import { LogoMark } from "@/components/ui/Logo";
 
-export default function SignupPage() {
+export default async function SignupPage() {
+  const t = await getTranslations("auth");
   return (
     <main className="app-page min-h-screen relative overflow-hidden flex flex-col">
       <BlobField
@@ -18,22 +20,22 @@ export default function SignupPage() {
         <div className="mx-auto w-full max-w-7xl">
           <Link href="/" className="inline-flex items-center gap-3 border-b-0">
             <LogoMark size={36} />
-            <span className="font-display italic font-semibold text-xl text-[#2C2C24]">Nexus Work</span>
+            <span className="font-display italic font-semibold text-xl text-[#2C2C24]">{t("brand")}</span>
           </Link>
         </div>
       </header>
       <div className="flex-1 flex items-center justify-center px-4 py-12">
         <Card shapeIndex={2} className="w-full max-w-md px-8 md:px-12 py-12">
           <AuthForm
-            title="Create an account"
-            submitLabel="Sign up"
+            title={t("signup.title")}
+            submitLabel={t("signup.submit")}
             action={signupAction}
             passwordAutoComplete="new-password"
           />
           <p className="mt-8 pt-6 border-t border-dashed border-[#DED8CF] text-sm text-[#78786C]">
-            Already registered?{" "}
+            {t("signup.haveAccount")}{" "}
             <Link href="/login" className="font-bold text-[#5D7052]">
-              Log in
+              {t("signup.logIn")}
             </Link>
             .
           </p>

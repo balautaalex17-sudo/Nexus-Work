@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { updateProfileAction } from "@/actions/profile";
 import {
   LANGUAGES,
@@ -32,6 +33,7 @@ function SectionBlock({ title, hint, children }: { title: string; hint?: string;
 }
 
 export function SettingsForm({ profile }: { profile: Profile }) {
+  const t = useTranslations("settings");
   const [displayName, setDisplayName] = useState(profile.displayName ?? "");
   const [nativeLanguage, setNativeLanguage] = useState(profile.nativeLanguage ?? "");
   const [cefrLevel, setCefrLevel] = useState(profile.cefrLevel ?? "");
@@ -60,28 +62,28 @@ export function SettingsForm({ profile }: { profile: Profile }) {
     startTransition(async () => {
       const result = await updateProfileAction(input);
       if ("error" in result) setFeedback({ ok: false, text: result.error });
-      else setFeedback({ ok: true, text: "Settings saved." });
+      else setFeedback({ ok: true, text: t("saved") });
     });
   };
 
   return (
     <Card shapeIndex={1} className="flex flex-col gap-8">
-      <SectionBlock title="Profile" hint="How we address you and tailor explanations.">
+      <SectionBlock title={t("profile.title")} hint={t("profile.hint")}>
         <div className="sm:col-span-2">
           <label htmlFor="displayName" className={labelClass}>
-            Display name
+            {t("profile.displayName")}
           </label>
           <Input
             id="displayName"
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
             maxLength={80}
-            placeholder="Your name"
+            placeholder={t("profile.displayNamePlaceholder")}
           />
         </div>
         <div>
           <label htmlFor="nativeLanguage" className={labelClass}>
-            Native language
+            {t("profile.nativeLanguage")}
           </label>
           <select
             id="nativeLanguage"
@@ -89,7 +91,7 @@ export function SettingsForm({ profile }: { profile: Profile }) {
             value={nativeLanguage}
             onChange={(e) => setNativeLanguage(e.target.value)}
           >
-            <option value="">Not set</option>
+            <option value="">{t("notSet")}</option>
             {LANGUAGES.map((lang) => (
               <option key={lang.code} value={lang.code}>
                 {lang.label}
@@ -99,7 +101,7 @@ export function SettingsForm({ profile }: { profile: Profile }) {
         </div>
         <div>
           <label htmlFor="cefrLevel" className={labelClass}>
-            Current level (CEFR)
+            {t("profile.cefrLevel")}
           </label>
           <select
             id="cefrLevel"
@@ -107,7 +109,7 @@ export function SettingsForm({ profile }: { profile: Profile }) {
             value={cefrLevel}
             onChange={(e) => setCefrLevel(e.target.value)}
           >
-            <option value="">Not set</option>
+            <option value="">{t("notSet")}</option>
             {CEFR_LEVELS.map((level) => (
               <option key={level} value={level}>
                 {level}
@@ -117,10 +119,10 @@ export function SettingsForm({ profile }: { profile: Profile }) {
         </div>
       </SectionBlock>
 
-      <SectionBlock title="Study" hint="Your target exam and date (used by upcoming study planning).">
+      <SectionBlock title={t("study.title")} hint={t("study.hint")}>
         <div>
           <label htmlFor="targetExam" className={labelClass}>
-            Target exam
+            {t("study.targetExam")}
           </label>
           <select
             id="targetExam"
@@ -128,7 +130,7 @@ export function SettingsForm({ profile }: { profile: Profile }) {
             value={targetExam}
             onChange={(e) => setTargetExam(e.target.value)}
           >
-            <option value="">Not set</option>
+            <option value="">{t("notSet")}</option>
             {EXAM_CODES.map((code) => (
               <option key={code} value={code}>
                 {code}
@@ -138,7 +140,7 @@ export function SettingsForm({ profile }: { profile: Profile }) {
         </div>
         <div>
           <label htmlFor="examDate" className={labelClass}>
-            Exam date
+            {t("study.examDate")}
           </label>
           <Input
             id="examDate"
@@ -149,10 +151,10 @@ export function SettingsForm({ profile }: { profile: Profile }) {
         </div>
       </SectionBlock>
 
-      <SectionBlock title="Language" hint="Interface language and where explanations appear.">
+      <SectionBlock title={t("language.title")} hint={t("language.hint")}>
         <div>
           <label htmlFor="uiLanguage" className={labelClass}>
-            Interface language
+            {t("interfaceLanguage")}
           </label>
           <select
             id="uiLanguage"
@@ -174,13 +176,13 @@ export function SettingsForm({ profile }: { profile: Profile }) {
             checked={explainNative}
             onChange={(e) => setExplainNative(e.target.checked)}
           />
-          <span className="text-sm text-[#2C2C24]">Show explanations in my native language</span>
+          <span className="text-sm text-[#2C2C24]">{t("language.explanationsInNative")}</span>
         </label>
       </SectionBlock>
 
       <div className="flex items-center gap-4">
         <Button type="button" onClick={save} disabled={pending}>
-          {pending ? "Saving..." : "Save settings"}
+          {pending ? t("saving") : t("save")}
         </Button>
         {feedback ? (
           <span

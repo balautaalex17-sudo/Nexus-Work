@@ -1,3 +1,29 @@
 {
-  "interfaceLanguage": "Idioma de la interfaz"
+  "eyebrow": "Cuenta",
+  "title": "Ajustes",
+  "subtitle": "Gestiona tu perfil, tus preferencias y tu cuenta.",
+  "interfaceLanguage": "Idioma de la interfaz",
+  "notSet": "Sin definir",
+  "profile": {
+    "title": "Perfil",
+    "hint": "Cómo nos dirigimos a ti y cómo adaptamos las explicaciones.",
+    "displayName": "Nombre visible",
+    "displayNamePlaceholder": "Tu nombre",
+    "nativeLanguage": "Lengua materna",
+    "cefrLevel": "Nivel actual (MCER)"
+  },
+  "study": {
+    "title": "Estudio",
+    "hint": "Tu examen objetivo y su fecha (se usan para planificar el estudio).",
+    "targetExam": "Examen objetivo",
+    "examDate": "Fecha del examen"
+  },
+  "language": {
+    "title": "Idioma",
+    "hint": "El idioma de la interfaz y dónde aparecen las explicaciones.",
+    "explanationsInNative": "Mostrar las explicaciones en mi lengua materna"
+  },
+  "save": "Guardar ajustes",
+  "saving": "Guardando...",
+  "saved": "Ajustes guardados."
 }

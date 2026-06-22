@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { SettingsForm } from "@/components/SettingsForm";
 import { AccountSecurity } from "@/components/AccountSecurity";
@@ -7,6 +8,7 @@ import { Section } from "@/components/ui/Section";
 import { type Profile, type ProfilePreferences } from "@/lib/profile/types";
 
 export default async function SettingsPage() {
+  const t = await getTranslations("settings");
   const supabase = await createClient();
   const { data: claimsData } = await supabase.auth.getClaims();
   const userId = claimsData?.claims.sub;
@@ -42,9 +44,9 @@ export default async function SettingsPage() {
   return (
     <Section maxWidth="lg" spacing="sm">
       <header className="mb-6">
-        <p className="eyebrow mb-2 text-[#5D7052]">Account</p>
-        <h1 className="font-display text-4xl text-[#2C2C24]">Settings</h1>
-        <p className="mt-2 text-[#78786C]">Manage your profile, preferences, and account.</p>
+        <p className="eyebrow mb-2 text-[#5D7052]">{t("eyebrow")}</p>
+        <h1 className="font-display text-4xl text-[#2C2C24]">{t("title")}</h1>
+        <p className="mt-2 text-[#78786C]">{t("subtitle")}</p>
       </header>
       <div className="flex flex-col gap-6">
         <SettingsForm profile={profile} />

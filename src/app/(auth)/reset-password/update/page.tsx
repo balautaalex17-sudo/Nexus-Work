@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { BlobField } from "@/components/ui/BlobField";
 import { Card } from "@/components/ui/Card";
 import { LogoMark } from "@/components/ui/Logo";
 import { UpdatePasswordForm } from "@/components/UpdatePasswordForm";
 
-export default function UpdatePasswordPage() {
+export default async function UpdatePasswordPage() {
+  const t = await getTranslations("auth");
   return (
     <main className="app-page relative flex min-h-screen flex-col overflow-hidden">
       <BlobField
@@ -18,7 +20,7 @@ export default function UpdatePasswordPage() {
           <Link href="/" className="inline-flex items-center gap-3 border-b-0">
             <LogoMark size={36} />
             <span className="font-display text-xl font-semibold italic text-[#2C2C24]">
-              Nexus Work
+              {t("brand")}
             </span>
           </Link>
         </div>
@@ -26,11 +28,10 @@ export default function UpdatePasswordPage() {
       <div className="flex flex-1 items-center justify-center px-4 py-12">
         <Card shapeIndex={2} className="w-full max-w-md px-8 py-12 md:px-12">
           <h1 className="mb-3 font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
-            Choose a new password
+            {t("update.title")}
           </h1>
           <p className="mb-8 text-[#78786C]">
-            Use at least 8 characters. After the update, you can log in again with the new
-            password.
+            {t("update.intro")}
           </p>
           <UpdatePasswordForm />
         </Card>
