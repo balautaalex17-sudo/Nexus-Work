@@ -13,6 +13,7 @@ import { runWithConcurrency } from "@/lib/concurrency";
 import { consumeAiQuota, quotaErrorMessage } from "@/lib/security/rateLimit";
 import { safeActionError } from "@/lib/errors";
 import { mockPapers, customTestPaper } from "@/lib/mock/papers";
+import { examScale } from "@/lib/exams/registry";
 import {
   customTestDefinitionSchema,
   mockSessionDefinitionSchema,
@@ -126,6 +127,12 @@ export async function startMockAction(input: {
   const validTemplate = mockTemplateSchema.safeParse(input.template);
   if (!validExam.success || !validTemplate.success || validTemplate.data === "custom") {
     return { error: "Invalid mock selection." };
+  }
+  // Timed mocks assemble the Cambridge paper roster. Non-CEFR exams (IELTS) have
+  // no mock paper shape yet (Writing-only), so gate them out defensively — the
+  // mock UI already only offers Cambridge exams.
+  if (examScale(validExam.data) !== "cefr") {
+    return { error: "Timed mocks aren't available for this exam yet." };
   }
   try {
     const supabase = await createClient();

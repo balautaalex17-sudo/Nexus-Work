@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
 import { examSchema, partSchema, type Exam, type PartId } from "@/lib/exercises/types";
+import { examSupportsPart } from "@/lib/exams/registry";
 
 // Listening generation has a 90s per-attempt budget and may run a second
 // attempt on a soft quality-guard miss (~180s worst case). Keep the function
@@ -26,6 +27,11 @@ export default async function PracticePartPage({ params, searchParams }: Practic
   const { exam, part } = await params;
   const search = (await searchParams) ?? {};
   if (!examSchema.safeParse(exam).success || !partSchema.safeParse(part).success) {
+    notFound();
+  }
+  // Reject parts the exam doesn't offer (e.g. a direct URL to an IELTS reading
+  // part). The selector already only links supported parts.
+  if (!examSupportsPart(exam as Exam, part as PartId)) {
     notFound();
   }
 

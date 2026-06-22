@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { examSchema, partSchema, type Exercise } from "@/lib/exercises/types";
+import { examSupportsPart } from "@/lib/exams/registry";
 import { generateExercise } from "@/lib/exercises/generate";
 import { generateListening } from "@/lib/listening/generate";
 import { PrintableTest } from "@/components/print/PrintableTest";
@@ -19,6 +20,7 @@ export default async function PrintWorksheetPage({ params }: PrintWorksheetPageP
   const ve = examSchema.safeParse(exam);
   const vp = partSchema.safeParse(part);
   if (!ve.success || !vp.success) notFound();
+  if (!examSupportsPart(ve.data, vp.data)) notFound();
   // Worksheets are answerable-on-paper parts with an answer key. Writing and
   // speaking have no key, so they are not offered as worksheets.
   if (vp.data.startsWith("writing_") || vp.data.startsWith("speaking_")) notFound();

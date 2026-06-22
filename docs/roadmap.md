@@ -185,7 +185,7 @@ Goal: portability, onboarding and reach. Independent, do as time allows.
 
 ---
 
-## Track B — Teaching Mode (a separate acquisition track)
+## Track B — Teaching Mode (a separate acquisition track) (FOCUS MODE)
 
 Everything above (Phases 0-8) is **Track A: exam prep** ("help you PASS"). Teaching Mode is **Track B: actually learning the language** ("help you LEARN", A2 → B1 → B2). Same app, engine, and data; separate route and flow. **Full plan: [teaching-mode-roadmap.md](teaching-mode-roadmap.md).**
 

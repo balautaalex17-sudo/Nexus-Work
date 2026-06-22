@@ -73,6 +73,18 @@ function calibration(exam: Exam) {
         "Complex syntax expected, including inversion and embedding.",
         "Register is formal essay, literary non-fiction, or broadsheet journalism.",
       ].join("\n");
+    case "IELTS_A":
+      return [
+        "Target level is IELTS Academic (write for a Band 7 candidate; CEFR B2-C1).",
+        "Use academic topics and a formal register: data description and argument essays.",
+        "Vocabulary at the B2-C1 boundary — precise and topic-appropriate, no slang.",
+      ].join("\n");
+    case "IELTS_GT":
+      return [
+        "Target level is IELTS General Training (write for a Band 7 candidate; CEFR B1-B2).",
+        "Use everyday work, study, and social topics: letters and opinion essays.",
+        "Register ranges from informal to formal depending on the task.",
+      ].join("\n");
   }
 }
 
@@ -87,6 +99,10 @@ function keyWordLimit(exam: Exam) {
       return "3-6";
     case "CPE":
       return "3-8";
+    // IELTS has no Key Word Transformation part; value unused (writing-only).
+    case "IELTS_A":
+    case "IELTS_GT":
+      return "2-5";
   }
 }
 
@@ -102,6 +118,10 @@ function readingWordTarget(exam: Exam) {
       return "700";
     case "CPE":
       return "800";
+    // IELTS has no Cambridge-style reading part; value unused (writing-only).
+    case "IELTS_A":
+    case "IELTS_GT":
+      return "700";
   }
 }
 

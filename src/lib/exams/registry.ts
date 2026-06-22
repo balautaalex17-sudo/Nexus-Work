@@ -82,6 +82,21 @@ export const EXAM_REGISTRY: Record<Exam, ExamRegistryEntry> = {
     supportedParts: CAMBRIDGE_PARTS,
     display: { title: "CPE", subtitle: "C2 Proficiency", blurbKey: "cpe" },
   },
+  // IELTS — Writing only for now (9-band scale). Academic Task 1 (charts) is
+  // writing_part1 and is enabled in Phase C; until then IELTS_A offers Task 2
+  // (essay) only. General Training offers Task 1 (letter) + Task 2 (essay).
+  IELTS_A: {
+    scale: "ielts_9band",
+    targetDescriptor: "Band 7",
+    supportedParts: ["writing_part2"],
+    display: { title: "IELTS Academic", subtitle: "University & study", blurbKey: "ieltsAcademic" },
+  },
+  IELTS_GT: {
+    scale: "ielts_9band",
+    targetDescriptor: "Band 7",
+    supportedParts: ["writing_part1", "writing_part2"],
+    display: { title: "IELTS General", subtitle: "Work & migration", blurbKey: "ieltsGeneral" },
+  },
 };
 
 // Selector / settings exam order. Derived from EXAM_CODES so a new exam appears

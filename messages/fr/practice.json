@@ -54,6 +54,12 @@
     },
     "cpe": {
       "blurb": "Entraînement de niveau maîtrise, avec un vocabulaire C2, une syntaxe complexe et un registre formel."
+    },
+    "ieltsAcademic": {
+      "blurb": "Writing académique pour l'entrée à l'université : décrivez des graphiques et des données, puis défendez une opinion dans un essai formel."
+    },
+    "ieltsGeneral": {
+      "blurb": "Writing General Training pour le travail et l'immigration : rédigez des lettres et des essais d'opinion sur des sujets du quotidien."
     }
   },
   "sections": {

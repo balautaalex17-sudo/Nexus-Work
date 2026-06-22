@@ -17,6 +17,10 @@ const PAPER_TIME_MIN: Record<Exam, Record<PaperTimeKey, number>> = {
   FCE: { reading_uoe: 75, writing: 80, listening: 40, speaking: 14 },
   CAE: { reading_uoe: 90, writing: 90, listening: 40, speaking: 15 },
   CPE: { reading_uoe: 90, writing: 90, listening: 40, speaking: 16 },
+  // IELTS Writing is 60 min. Other papers are placeholders — IELTS is
+  // Writing-only here and is excluded from the timed mock templates.
+  IELTS_A: { reading_uoe: 60, writing: 60, listening: 30, speaking: 14 },
+  IELTS_GT: { reading_uoe: 60, writing: 60, listening: 30, speaking: 14 },
 };
 
 export function paperTimeSec(exam: Exam, key: PaperTimeKey): number {

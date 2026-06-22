@@ -65,6 +65,12 @@ function levelConfig(exam: Exam): LevelConfig {
       return { cefr: "C1", maxWords: 52, simple: false };
     case "CPE":
       return { cefr: "C2", maxWords: 55, simple: false };
+    // IELTS is band-scored, not CEFR; map to a difficulty band for the
+    // explainer's length/vocab gating (writing has no per-item explanations).
+    case "IELTS_A":
+      return { cefr: "C1", maxWords: 52, simple: false };
+    case "IELTS_GT":
+      return { cefr: "B2", maxWords: 42, simple: false };
   }
 }
 

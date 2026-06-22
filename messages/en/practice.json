@@ -54,6 +54,12 @@
     },
     "cpe": {
       "blurb": "Mastery-level practice with C2 vocabulary, complex syntax, and formal register."
+    },
+    "ieltsAcademic": {
+      "blurb": "Academic Writing for university entry: describe charts and data, then argue a position in a formal essay."
+    },
+    "ieltsGeneral": {
+      "blurb": "General Training Writing for work and migration: write letters and opinion essays on everyday topics."
     }
   },
   "sections": {

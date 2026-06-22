@@ -36,6 +36,10 @@ export const WRITING_PART1_GENRE_BY_LEVEL: Record<Exam, WritingGenre> = {
   FCE: "essay",
   CAE: "essay",
   CPE: "discursive_essay",
+  // IELTS_A Task 1 = chart description (chart_description genre lands in Phase C;
+  // placeholder until then — IELTS_A writing_part1 is not offered yet).
+  IELTS_A: "essay",
+  IELTS_GT: "letter",
 };
 
 // User-pickable genres per level for Part 2.
@@ -45,6 +49,9 @@ export const WRITING_PART2_GENRES_BY_LEVEL: Record<Exam, WritingGenre[]> = {
   FCE: ["email", "letter", "article", "report", "review"],
   CAE: ["email", "letter", "proposal", "report", "review"],
   CPE: ["article", "letter", "report", "review"],
+  // IELTS Task 2 is always an essay (no genre choice).
+  IELTS_A: ["essay"],
+  IELTS_GT: ["essay"],
 };
 
 // Min / max word count per (level, part).
@@ -54,6 +61,9 @@ export const WRITING_WORD_RANGE: Record<Exam, Record<WritingPartId, [number, num
   FCE: { writing_part1: [140, 190], writing_part2: [140, 190] },
   CAE: { writing_part1: [220, 260], writing_part2: [220, 260] },
   CPE: { writing_part1: [240, 280], writing_part2: [280, 320] },
+  // IELTS: Task 1 "at least 150", Task 2 "at least 250" (generous upper bound).
+  IELTS_A: { writing_part1: [150, 240], writing_part2: [250, 380] },
+  IELTS_GT: { writing_part1: [150, 240], writing_part2: [250, 380] },
 };
 
 export const WRITING_GENRE_LABEL: Record<WritingGenre, string> = {
@@ -208,6 +218,61 @@ export const WRITING_EXAM_SPECS: Record<Exam, Record<WritingPartId, WritingPartS
         "Write the selected text type in response to the given context and target reader.",
     },
   },
+  // IELTS Academic. Task 1 = describe visual data (chart genre enabled in
+  // Phase C; the spec is present now but writing_part1 is not yet offered).
+  IELTS_A: {
+    writing_part1: {
+      selectorLabel: "Task 1",
+      selectorName: "Chart description",
+      examHeading: "WRITING - TASK 1",
+      taskTypes: "chart, graph, table, or process description",
+      wordTarget: "at least 150 words",
+      minimumWords: 150,
+      allowedGenres: ["essay"],
+      fixedGenre: "essay",
+      promptInstruction:
+        "Summarise the information in the visual by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words.",
+    },
+    writing_part2: {
+      selectorLabel: "Task 2",
+      selectorName: "Essay",
+      examHeading: "WRITING - TASK 2",
+      taskTypes: "academic essay",
+      wordTarget: "at least 250 words",
+      minimumWords: 250,
+      allowedGenres: ["essay"],
+      fixedGenre: "essay",
+      promptInstruction:
+        "Write an academic essay responding to the question. Give reasons and relevant examples, in a formal register, in at least 250 words.",
+    },
+  },
+  // IELTS General Training. Task 1 = a letter; Task 2 = an essay.
+  IELTS_GT: {
+    writing_part1: {
+      selectorLabel: "Task 1",
+      selectorName: "Letter",
+      examHeading: "WRITING - TASK 1",
+      taskTypes: "formal, semi-formal, or informal letter",
+      wordTarget: "at least 150 words",
+      minimumWords: 150,
+      allowedGenres: ["letter"],
+      fixedGenre: "letter",
+      promptInstruction:
+        "Write a letter responding to the situation. Cover all three bullet points in a tone appropriate to the reader, in at least 150 words.",
+    },
+    writing_part2: {
+      selectorLabel: "Task 2",
+      selectorName: "Essay",
+      examHeading: "WRITING - TASK 2",
+      taskTypes: "essay",
+      wordTarget: "at least 250 words",
+      minimumWords: 250,
+      allowedGenres: ["essay"],
+      fixedGenre: "essay",
+      promptInstruction:
+        "Write an essay responding to the question, giving reasons and examples from your own knowledge or experience, in at least 250 words.",
+    },
+  },
 };
 
 export function writingExamSpec(exam: Exam, part: WritingPartId): WritingPartSpec {
@@ -261,6 +326,12 @@ export const WRITING_LEVEL_RUBRIC: Record<Exam, string> = {
     "C1 Advanced Writing rubric. Anchor bands: 5 = fully achieved with confident C1 range and natural cohesion; 3 = on task with noticeable awkwardness; 0 = off-task.",
   CPE:
     "C2 Proficiency Writing rubric. Anchor bands: 5 = fully achieved with sophisticated C2 control and seamless cohesion; 3 = on task but limited C2 flair; 0 = off-task.",
+  // Interim string for the 0-5 grader; replaced by the IELTS 9-band rubric spec
+  // when the grader is generalised (U4).
+  IELTS_A:
+    "IELTS Academic Writing rubric. Anchor bands: 5 = good operational command (≈ Band 7); 3 = modest with frequent errors (≈ Band 5); 0 = off-task or below Band 4.",
+  IELTS_GT:
+    "IELTS General Training Writing rubric. Anchor bands: 5 = good operational command (≈ Band 7); 3 = modest with frequent errors (≈ Band 5); 0 = off-task or below Band 4.",
 };
 
 export function writingPartLabel(part: WritingPartId): string {

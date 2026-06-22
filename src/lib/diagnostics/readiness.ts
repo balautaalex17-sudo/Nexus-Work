@@ -31,6 +31,8 @@ export const SKILL_WEIGHTS: Record<Exam, Record<DiagnosticSkillId, number>> = {
   FCE: EQUAL_WEIGHTS,
   CAE: EQUAL_WEIGHTS,
   CPE: EQUAL_WEIGHTS,
+  IELTS_A: EQUAL_WEIGHTS,
+  IELTS_GT: EQUAL_WEIGHTS,
 };
 
 /** Skill accuracy as a 0–100 integer, normalised to that skill's own max. */

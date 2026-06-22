@@ -54,6 +54,12 @@
     },
     "cpe": {
       "blurb": "Exerciții de nivel de măiestrie, cu vocabular C2, sintaxă complexă și registru formal."
+    },
+    "ieltsAcademic": {
+      "blurb": "Writing academic pentru admiterea la facultate: descrii grafice și date, apoi susții o opinie într-un eseu formal."
+    },
+    "ieltsGeneral": {
+      "blurb": "Writing General Training pentru muncă și emigrare: scrii scrisori și eseuri de opinie pe teme cotidiene."
     }
   },
   "sections": {

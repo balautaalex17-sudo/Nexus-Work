@@ -54,6 +54,12 @@
     },
     "cpe": {
       "blurb": "Práctica de nivel de dominio, con vocabulario C2, sintaxis compleja y registro formal."
+    },
+    "ieltsAcademic": {
+      "blurb": "Writing académico para el acceso a la universidad: describe gráficos y datos y defiende una postura en un ensayo formal."
+    },
+    "ieltsGeneral": {
+      "blurb": "Writing General Training para trabajo y migración: escribe cartas y ensayos de opinión sobre temas cotidianos."
     }
   },
   "sections": {
