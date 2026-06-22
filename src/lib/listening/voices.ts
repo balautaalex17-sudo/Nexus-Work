@@ -1,4 +1,4 @@
-import { fetchBritishVoicePools } from "@/lib/azure/voiceCatalog";
+import { fetchVoicePools } from "@/lib/azure/voiceCatalog";
 
 // Azure en-GB neural voice ShortNames. The catalog (fetchBritishVoicePools) pulls
 // the live roster and PREFERS the most natural-sounding FAST tier (Multilingual →
@@ -40,6 +40,54 @@ const DEFAULT_BEST_FEMALE_VOICES = [
   "en-GB-AdaMultilingualNeural",
   "en-GB-SoniaNeural",
 ];
+
+// Spanish (es-ES) fallback pools for DELE listening/speaking — fast natural tier
+// (Multilingual first, then standard neural). Used when the live Azure es-ES fetch
+// is unavailable; the live roster overrides these. Peninsular Spanish for v1.
+const ES_MALE_VOICES = [
+  "es-ES-AlvaroNeural",
+  "es-ES-ArnauNeural",
+  "es-ES-DarioNeural",
+  "es-ES-TeoNeural",
+];
+const ES_FEMALE_VOICES = [
+  "es-ES-XimenaMultilingualNeural",
+  "es-ES-ElviraNeural",
+  "es-ES-AbrilNeural",
+  "es-ES-EstrellaNeural",
+];
+const ES_NARRATOR_VOICE = "es-ES-ElviraNeural";
+const ES_BEST_MALE_VOICES = ["es-ES-AlvaroNeural", "es-ES-ArnauNeural"];
+const ES_BEST_FEMALE_VOICES = ["es-ES-XimenaMultilingualNeural", "es-ES-ElviraNeural"];
+
+interface LocaleVoicePools {
+  male: string[];
+  female: string[];
+  narrator: string;
+  bestMale: string[];
+  bestFemale: string[];
+}
+
+const POOLS_BY_LOCALE: Record<string, LocaleVoicePools> = {
+  "en-GB": {
+    male: DEFAULT_MALE_VOICES,
+    female: DEFAULT_FEMALE_VOICES,
+    narrator: DEFAULT_NARRATOR_VOICE,
+    bestMale: DEFAULT_BEST_MALE_VOICES,
+    bestFemale: DEFAULT_BEST_FEMALE_VOICES,
+  },
+  "es-ES": {
+    male: ES_MALE_VOICES,
+    female: ES_FEMALE_VOICES,
+    narrator: ES_NARRATOR_VOICE,
+    bestMale: ES_BEST_MALE_VOICES,
+    bestFemale: ES_BEST_FEMALE_VOICES,
+  },
+};
+
+function localePools(locale: string): LocaleVoicePools {
+  return POOLS_BY_LOCALE[locale] ?? POOLS_BY_LOCALE["en-GB"];
+}
 
 /** "full" = random across the whole roster; "best" = the curated best pair. */
 export type VoiceVariation = "full" | "best";
@@ -131,30 +179,48 @@ interface AssignableExtract<S extends AssignableSpeaker> {
  */
 async function resolvePools(
   variation: VoiceVariation,
+  locale: string,
 ): Promise<Record<"male" | "female" | "narrator", string[]>> {
-  const narrator = shuffle([process.env.AZURE_VOICE_NARRATOR ?? DEFAULT_NARRATOR_VOICE]);
+  const lp = localePools(locale);
+  // The AZURE_VOICE_* env overrides are historically en-GB-scoped — apply them
+  // ONLY for the default locale so an en-GB override can't leak into es-ES voices.
+  const isDefaultLocale = locale === "en-GB";
+  const narratorId = isDefaultLocale
+    ? (process.env.AZURE_VOICE_NARRATOR ?? lp.narrator)
+    : lp.narrator;
+  const narrator = shuffle([narratorId]);
 
   if (variation === "best") {
     return {
-      male: shuffle(parseVoiceList(process.env.AZURE_VOICE_BEST_MALE, DEFAULT_BEST_MALE_VOICES)),
+      male: shuffle(
+        isDefaultLocale
+          ? parseVoiceList(process.env.AZURE_VOICE_BEST_MALE, lp.bestMale)
+          : lp.bestMale,
+      ),
       female: shuffle(
-        parseVoiceList(process.env.AZURE_VOICE_BEST_FEMALE, DEFAULT_BEST_FEMALE_VOICES),
+        isDefaultLocale
+          ? parseVoiceList(process.env.AZURE_VOICE_BEST_FEMALE, lp.bestFemale)
+          : lp.bestFemale,
       ),
       narrator,
     };
   }
 
-  const fetched = await fetchBritishVoicePools();
+  const fetched = await fetchVoicePools(locale);
   return {
     male: shuffle(
       fetched?.male.length
         ? fetched.male
-        : parseVoiceList(process.env.AZURE_VOICE_MALE, DEFAULT_MALE_VOICES),
+        : isDefaultLocale
+          ? parseVoiceList(process.env.AZURE_VOICE_MALE, lp.male)
+          : lp.male,
     ),
     female: shuffle(
       fetched?.female.length
         ? fetched.female
-        : parseVoiceList(process.env.AZURE_VOICE_FEMALE, DEFAULT_FEMALE_VOICES),
+        : isDefaultLocale
+          ? parseVoiceList(process.env.AZURE_VOICE_FEMALE, lp.female)
+          : lp.female,
     ),
     narrator: fetched?.narrator.length ? shuffle(fetched.narrator) : narrator,
   };
@@ -177,9 +243,9 @@ export async function assignBritishVoices<
   E extends AssignableExtract<S>,
 >(
   extracts: E[],
-  opts?: { variation?: VoiceVariation },
+  opts?: { variation?: VoiceVariation; locale?: string },
 ): Promise<(E & { speakers: (S & { voiceId: string })[] })[]> {
-  const pools = await resolvePools(opts?.variation ?? "full");
+  const pools = await resolvePools(opts?.variation ?? "full", opts?.locale ?? "en-GB");
 
   const cursor: Record<"male" | "female" | "narrator", number> = {
     male: 0,

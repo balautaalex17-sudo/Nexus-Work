@@ -22,7 +22,8 @@ interface AzureVoice {
   Locale?: string;
 }
 
-let cache: { pools: BritishVoicePools; at: number } | null = null;
+// Cached per locale (en-GB, es-ES, …) so a mixed-exam app keeps each roster.
+const cache = new Map<string, { pools: BritishVoicePools; at: number }>();
 
 /**
  * Naturalness rank for an Azure voice ShortName (lower = more human-sounding):
@@ -38,18 +39,22 @@ function naturalRank(shortName: string): number {
 }
 
 /**
- * en-GB Azure neural voices bucketed by gender, or null if the key/region is
- * missing, the request fails, or no en-GB voices are found — callers fall back
- * to the configured env/default pools in that case.
+ * Azure neural voices for `locale` bucketed by gender, or null if the key/region
+ * is missing, the request fails, or no voices for that locale are found — callers
+ * fall back to the configured env/default pools in that case. `locale` defaults to
+ * en-GB (the historical behaviour); DELE passes "es-ES".
  */
-export async function fetchBritishVoicePools(): Promise<BritishVoicePools | null> {
+export async function fetchVoicePools(
+  locale: string = process.env.AZURE_VOICE_LANG ?? "en-GB",
+): Promise<BritishVoicePools | null> {
   const apiKey = process.env.AZURE_SPEECH_KEY;
   const region = process.env.AZURE_SPEECH_REGION;
   if (!apiKey || !region) return null;
 
-  if (cache && Date.now() - cache.at < CACHE_TTL_MS) return cache.pools;
+  const cached = cache.get(locale);
+  if (cached && Date.now() - cached.at < CACHE_TTL_MS) return cached.pools;
 
-  const lang = process.env.AZURE_VOICE_LANG ?? "en-GB";
+  const lang = locale;
   const url = `https://${region}.tts.speech.microsoft.com/cognitiveservices/voices/list`;
 
   try {
@@ -96,9 +101,14 @@ export async function fetchBritishVoicePools(): Promise<BritishVoicePools | null
       // (prefer female calm narration, else any available).
       narrator: femaleNames.length ? femaleNames : maleNames,
     };
-    cache = { pools, at: Date.now() };
+    cache.set(locale, { pools, at: Date.now() });
     return pools;
   } catch {
     return null;
   }
+}
+
+/** Back-compat alias — the historical en-GB-only fetch. Prefer fetchVoicePools(locale). */
+export function fetchBritishVoicePools(): Promise<BritishVoicePools | null> {
+  return fetchVoicePools();
 }

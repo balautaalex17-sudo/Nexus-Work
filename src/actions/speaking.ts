@@ -18,6 +18,7 @@ import {
   type AudioClip,
 } from "@/lib/speaking/grade";
 import { speakingRubricSpec } from "@/lib/exercises/speakingRubric";
+import { examVoiceLocale } from "@/lib/exams/registry";
 import { consumeAiQuota, quotaErrorMessage } from "@/lib/security/rateLimit";
 import { safeActionError } from "@/lib/errors";
 
@@ -26,7 +27,10 @@ const RECORDINGS_BUCKET = "speaking-recordings";
 // next.config.js). A ~1-min opus answer is well under this.
 const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
 
-function examinerVoiceId(): string {
+function examinerVoiceId(locale = "en-GB"): string {
+  if (locale === "es-ES") {
+    return (process.env.SPEAKING_VOICE_ES_EXAMINER ?? "").trim() || "es-ES-XimenaMultilingualNeural";
+  }
   const configured = (process.env.AZURE_VOICE_NARRATOR ?? "").split(",")[0]?.trim();
   // Multilingual neural (female): natural-sounding AND fast on F0. DragonHD is the
   // most natural tier but ~6x slower (past the synth timeout) and not in the free
@@ -34,9 +38,13 @@ function examinerVoiceId(): string {
   return configured || "en-GB-AdaMultilingualNeural";
 }
 
-// A distinct en-GB voice for the simulated Part 3 peer so the candidate can tell
-// it apart from the examiner. Defaults in code (no required new env var).
-function peerVoiceId(): string {
+// A distinct voice for the simulated Part 3 peer so the candidate can tell it apart
+// from the examiner. Locale-aware (es-ES for DELE); defaults in code (no required
+// new env var).
+function peerVoiceId(locale = "en-GB"): string {
+  if (locale === "es-ES") {
+    return (process.env.SPEAKING_VOICE_ES_PEER ?? "").trim() || "es-ES-AlvaroNeural";
+  }
   const configured = (process.env.SPEAKING_PEER_VOICE ?? "").split(",")[0]?.trim();
   // Multilingual neural male — natural like the examiner, but a distinct voice and
   // gender from the (female) examiner so the candidate can tell the peer apart. Fast
@@ -242,11 +250,12 @@ export async function speakingTurnAction(input: unknown): Promise<SpeakingTurnRe
     );
 
     // 4) Synthesize the turn with the speaker's voice (degrade to text on failure).
+    const voiceLocale = examVoiceLocale(exercise.exam);
     let examinerAudioUrl = "";
     try {
       examinerAudioUrl = await getOrCreateExaminerAudioUrl({
         text: examinerText,
-        voiceId: speaker === "peer" ? peerVoiceId() : examinerVoiceId(),
+        voiceId: speaker === "peer" ? peerVoiceId(voiceLocale) : examinerVoiceId(voiceLocale),
         modelId: "azure-neural",
       });
     } catch (ttsError) {
@@ -309,7 +318,7 @@ export async function speakingOpeningAction(
   try {
     audioUrl = await getOrCreateExaminerAudioUrl({
       text,
-      voiceId: examinerVoiceId(),
+      voiceId: examinerVoiceId(examVoiceLocale(exercise.exam)),
       modelId: "azure-neural",
     });
   } catch (error) {
