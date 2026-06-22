@@ -1,0 +1,210 @@
+{
+  "home": {
+    "eyebrow": "Tu espacio de trabajo",
+    "title": "Bienvenido de nuevo. Vamos a practicar.",
+    "lede": "Empieza directamente con una prueba o continúa donde lo dejaste. Todo lo que has hecho hasta ahora se registra en Diagnóstico.",
+    "doThisNext": "Haz esto a continuación",
+    "todaysFocus": "El enfoque de hoy",
+    "tilePracticeEyebrow": "Práctica",
+    "tilePracticeTitle": "Empieza una prueba",
+    "tilePracticeBlurb": "Genera una prueba nueva y fiel al examen, en cualquier parte y nivel.",
+    "tilePracticeCta": "Elige una prueba",
+    "tileProgressEyebrow": "Progreso",
+    "tileProgressTitle": "Mira en qué punto estás",
+    "tileProgressBlurb": "Desglose por destrezas, preparación para el examen, un informe de puntuación CEFR y tu progreso a lo largo del tiempo.",
+    "tileProgressCta": "Abrir progreso",
+    "tileMistakesEyebrow": "Errores",
+    "tileMistakesTitle": "Corrige tus puntos débiles",
+    "tileMistakesBlurb": "Repasa y practica las preguntas que fallaste — se recopilan aquí automáticamente.",
+    "tileMistakesCta": "Practicar errores"
+  },
+  "today": {
+    "eyebrow": "Enfoque",
+    "title": "Tu enfoque de hoy.",
+    "lede": "Qué hacer hoy, por orden de prioridad — trabaja de arriba abajo.",
+    "readiness": "Preparación",
+    "level": "Nivel",
+    "toExam": "Hasta el examen",
+    "daysValue": "{count, plural, one {# día} other {# días}}",
+    "viewFullPlan": "Ver el plan completo",
+    "emptyTitle": "Aún no hay historial.",
+    "emptyBody": "Haz la prueba de nivel para establecer tu nivel, o empieza directamente con una prueba.",
+    "takePlacement": "Hacer la prueba de nivel",
+    "startPaper": "Empezar una prueba",
+    "done": "Hecho"
+  },
+  "plan": {
+    "eyebrow": "Plan de estudio",
+    "noDateTitle": "Establece la fecha de tu examen.",
+    "noDateBody": "Añade la fecha de tu examen en Ajustes y crearemos un plan semana a semana que priorice tus destrezas más débiles al principio y deje tiempo para un repaso mixto completo.",
+    "setExamDate": "Establecer fecha del examen",
+    "todaysFocus": "El enfoque de hoy",
+    "passedTitle": "La fecha de tu examen ya ha pasado.",
+    "passedBody": "Actualiza la fecha de tu examen en Ajustes para planificar la próxima convocatoria, o sigue practicando para mantener tu nivel.",
+    "updateExamDate": "Actualizar fecha del examen",
+    "keepPractising": "Seguir practicando",
+    "daysToExam": "{count, plural, one {# día para {exam}.} other {# días para {exam}.}}",
+    "leadIn": "Un plan semana a semana que se centra primero en tus destrezas más débiles y termina con un repaso completo cronometrado. Preparación ahora: {readiness}% ({band})."
+  },
+  "review": {
+    "eyebrow": "El repaso de hoy",
+    "caughtUpTitle": "Estás al día.",
+    "caughtUpBody": "Ahora mismo no hay nada pendiente de repaso. Los errores nuevos se recopilan automáticamente mientras practicas — vuelve mañana o haz una prueba nueva.",
+    "startPaper": "Empezar una prueba",
+    "browseAll": "Ver todos los errores",
+    "title": "{count, plural, one {# pregunta para repasar.} other {# preguntas para repasar.}}",
+    "lede": "Tus errores sin resolver más antiguos, vueltos a plantear. Acierta aquí y se eliminan de la cola de hoy.",
+    "sessionTitle": "El repaso de hoy",
+    "sessionDescription": "{count, plural, one {# error por resolver} other {# errores por resolver}}"
+  },
+  "diagnostics": {
+    "emptyEyebrow": "Progreso",
+    "emptyTitle": "Descubre en qué punto estás.",
+    "emptyBody": "Cuando hayas completado algunas pruebas, esta página mapea tu precisión por destreza, estima tu preparación para el examen y registra tu progreso a lo largo del tiempo. ¿Eres nuevo aquí? Haz la prueba de nivel rápida para establecer tu nivel de partida.",
+    "takePlacement": "Hacer la prueba de nivel",
+    "startPaper": "Empezar una prueba",
+    "eyebrow": "Diagnóstico",
+    "title": "¿Estoy preparado?",
+    "lede": "Tu preparación para {exam}, calculada a partir de {count, plural, one {# intento} other {# intentos}}. Solo lectura — nada de aquí te cuesta una prueba.",
+    "level": "Nivel: {level}",
+    "takePlacementShort": "Hacer la prueba de nivel",
+    "newPaper": "Prueba nueva",
+    "skillBreakdownEyebrow": "Desglose por destrezas",
+    "skillBreakdownTitle": "De dónde vienen tus puntos.",
+    "pacingEyebrow": "Ritmo",
+    "pacingTitle": "¿Vas lo bastante rápido?",
+    "progressEyebrow": "Progreso a lo largo del tiempo",
+    "progressTitle": "Precisión por semana.",
+    "completedEyebrow": "Pruebas completadas",
+    "completedTitle": "Revisa qué ha cambiado.",
+    "chooseAnotherPaper": "Elegir otra prueba"
+  },
+  "statCards": {
+    "overallAccuracy": "Precisión general",
+    "marksBanked": "{score} de {max} puntos conseguidos.",
+    "recentTrend": "Tendencia reciente",
+    "unresolvedMistakes": "Errores sin resolver",
+    "unresolvedHint": "Corrígelos en el repaso o practícalos como un test.",
+    "completedPapers": "Pruebas completadas",
+    "nextFocus": "Siguiente enfoque: {part}.",
+    "startWithOne": "Empieza con una prueba corta."
+  },
+  "trend": {
+    "up": "+{value}% respecto al conjunto anterior",
+    "down": "{value}% respecto al conjunto anterior",
+    "steady": "estable en los conjuntos recientes"
+  },
+  "activity": {
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "daysAgo": "{count, plural, one {hace # día} other {hace # días}}",
+    "on": "{date}"
+  },
+  "recommendedFocus": {
+    "eyebrow": "Enfoque recomendado",
+    "baseline": "Establece tu referencia",
+    "weakDetail": "{accuracy}% de precisión con {count, plural, one {# error activo} other {# errores activos}}.",
+    "baselineHint": "Termina una prueba y la aplicación te dirá dónde centrar tu energía.",
+    "strongestPart": "Parte más fuerte",
+    "noDataYet": "Aún no hay datos",
+    "startDrill": "Empezar práctica",
+    "manageMistakes": "Gestionar errores"
+  },
+  "completedPapers": {
+    "emptyTitle": "Aún no hay pruebas completadas.",
+    "emptyBody": "Termina tu primera prueba y este espacio se convertirá en tu cronología de repaso, con puntuaciones, errores y enlaces directos al feedback.",
+    "startPaper": "Empezar una prueba",
+    "openMistakesHub": "Abrir el centro de errores",
+    "colDate": "Fecha",
+    "colExam": "Examen",
+    "colPart": "Parte",
+    "colTitle": "Título",
+    "colScore": "Puntuación",
+    "colReview": "Repaso",
+    "open": "Abrir"
+  },
+  "readiness": {
+    "examReadiness": "Preparación para el examen",
+    "howCalculated": "Cómo se calcula",
+    "explanation": "La preparación es la media de tu precisión por destreza, ponderada por igual en cada destreza (las destrezas no evaluadas se excluyen y el resto se reponderan):"
+  },
+  "scoreReport": {
+    "statement": "Informe de resultados",
+    "estimatedProfile": "{exam} — perfil estimado",
+    "overall": "Total",
+    "noDataYet": "Aún no hay datos",
+    "caption": "{count, plural, one {Según tu # intento más reciente.} other {Según tus # intentos más recientes.}}",
+    "disclaimer": "Una estimación interna basada en tus puntos, ponderada por destreza. No es una puntuación oficial de la Escala de Cambridge."
+  },
+  "skillBreakdown": {
+    "attempts": "{count, plural, one {# intento} other {# intentos}}",
+    "notAttempted": "Aún sin intentar",
+    "takePaper": "Haz una prueba de {skill} para mapear esta destreza."
+  },
+  "progressChart": {
+    "ariaLabel": "Tendencia de precisión semanal",
+    "empty": "Aún no hay historial. Termina algunas pruebas y tu tendencia de precisión semanal aparecerá aquí."
+  },
+  "pacing": {
+    "intro": "Tiempo medio por parte frente al presupuesto sugerido. Intenta terminar cada parte dentro del presupuesto o por debajo, para tener tiempo de revisar tus respuestas.",
+    "over": "excedido",
+    "onPace": "a buen ritmo",
+    "footnote": "Los presupuestos son una división sugerida del tiempo de la prueba, no límites oficiales por parte."
+  },
+  "dailyTriage": {
+    "done": "Hecho"
+  },
+  "patterns": {
+    "eyebrow": "Tus patrones",
+    "title": "Patrones de error recurrentes",
+    "description": "Agrupa tus errores en patrones con nombre (como la elección de preposiciones o los prefijos negativos) para poder atacarlos. Orientativo — un punto de partida, no un veredicto.",
+    "analysing": "Analizando…",
+    "reAnalyse": "Reanalizar",
+    "findPatterns": "Encontrar mis patrones",
+    "error": "No se pudieron analizar tus errores ahora mismo. Inténtalo de nuevo.",
+    "noPattern": "Aún no hay un patrón claro que se repita. Sigue practicando y vuelve después de algunas pruebas más.",
+    "examples": "p. ej.: {examples}",
+    "drillThis": "Practicar esto →"
+  },
+  "history": {
+    "backToCompleted": "Volver a las pruebas completadas",
+    "practiceAnother": "Practicar otra {label}",
+    "practiceSomethingElse": "Practicar otra cosa",
+    "printPdf": "Imprimir / PDF"
+  },
+  "writing": {
+    "loadingEyebrow": "Feedback de expresión escrita",
+    "loadingTitle": "Cargando...",
+    "loadingBody": "Abriendo tu feedback de expresión escrita corregido.",
+    "backToCompleted": "Volver a las pruebas completadas",
+    "practiceAnother": "Practicar otra {label}",
+    "practiceSomethingElse": "Practicar otra cosa",
+    "totalBand": "Puntuación total:",
+    "wordsWritten": "{count} palabras escritas (objetivo {target}).",
+    "taskBrief": "Enunciado de la tarea",
+    "yourResponse": "Tu respuesta",
+    "wordsLabel": "{count} palabras",
+    "noResponse": "(No se registró ninguna respuesta.)",
+    "markerFeedback": "Feedback del corrector"
+  },
+  "speaking": {
+    "practiceAgain": "Practicar de nuevo",
+    "practiceSomethingElse": "Practicar otra cosa",
+    "result": "Resultado",
+    "pronunciationUnavailable": "La pronunciación no se pudo evaluar automáticamente — calificado según los otros tres criterios.",
+    "criterionGrammarVocabulary": "Gramática y vocabulario",
+    "criterionDiscourseManagement": "Gestión del discurso",
+    "criterionPronunciation": "Pronunciación",
+    "criterionInteractiveCommunication": "Comunicación interactiva",
+    "transcript": "Transcripción",
+    "turnsAnnotated": "Cada una de tus intervenciones está anotada con su principal aspecto de lengua o de fluidez.",
+    "roleExaminer": "Examinador",
+    "rolePeer": "Otro candidato",
+    "roleYou": "Tú"
+  },
+  "placement": {
+    "eyebrow": "Prueba de nivel",
+    "title": "Descubre tu nivel de partida.",
+    "lede": "Una breve mezcla de preguntas de gramática y vocabulario de varios niveles. Respóndelas todas y estimaremos tu nivel CEFR y lo guardaremos en tu perfil. Tarda unos dos minutos."
+  }
+}

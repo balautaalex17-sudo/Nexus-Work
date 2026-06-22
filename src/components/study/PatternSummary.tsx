@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { analyzeMistakePatternsAction, type MistakePatternsResult } from "@/actions/study";
 import { Button } from "@/components/ui/Button";
 
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 // offers a one-tap drill per pattern (a fresh paper on that part — U5). Framed
 // as "you may be struggling with…" since tags are advisory.
 export function PatternSummary() {
+  const t = useTranslations("dashboard.patterns");
   const [result, setResult] = useState<MistakePatternsResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -21,7 +23,7 @@ export function PatternSummary() {
         const res = await analyzeMistakePatternsAction();
         setResult(res);
       } catch {
-        setError("Could not analyse your mistakes right now. Try again.");
+        setError(t("error"));
       }
     });
   };
@@ -30,15 +32,12 @@ export function PatternSummary() {
     <div className="rounded-2xl border border-[#DED8CF] bg-[#FFFCF4] p-6 md:p-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="eyebrow mb-1">Your patterns</p>
-          <h3 className="font-display text-2xl text-[#2C2C24]">Recurring mistake patterns</h3>
-          <p className="mt-1 max-w-xl text-sm text-[#78786C]">
-            Group your mistakes into named patterns (like preposition choice or negative prefixes)
-            so you can target them. Advisory — a starting point, not a verdict.
-          </p>
+          <p className="eyebrow mb-1">{t("eyebrow")}</p>
+          <h3 className="font-display text-2xl text-[#2C2C24]">{t("title")}</h3>
+          <p className="mt-1 max-w-xl text-sm text-[#78786C]">{t("description")}</p>
         </div>
         <Button type="button" variant="outline" size="sm" onClick={analyse} disabled={pending}>
-          {pending ? "Analysing…" : result ? "Re-analyse" : "Find my patterns"}
+          {pending ? t("analysing") : result ? t("reAnalyse") : t("findPatterns")}
         </Button>
       </div>
 
@@ -50,9 +49,7 @@ export function PatternSummary() {
 
       {result ? (
         result.groups.length === 0 ? (
-          <p className="mt-5 text-sm text-[#78786C]">
-            No clear repeating pattern yet. Keep practising and check back after a few more papers.
-          </p>
+          <p className="mt-5 text-sm text-[#78786C]">{t("noPattern")}</p>
         ) : (
           <>
             {result.summary ? (
@@ -70,13 +67,13 @@ export function PatternSummary() {
                     </span>
                   </div>
                   {g.examples.length > 0 ? (
-                    <p className="mt-1 text-xs text-[#78786C]">e.g. {g.examples.join(", ")}</p>
+                    <p className="mt-1 text-xs text-[#78786C]">{t("examples", { examples: g.examples.join(", ") })}</p>
                   ) : null}
                   <Link
                     href={`/practice/${g.sampleExam}/${g.samplePart}`}
                     className="mt-3 inline-block text-sm font-bold text-[#5D7052]"
                   >
-                    Drill this →
+                    {t("drillThis")}
                   </Link>
                 </div>
               ))}

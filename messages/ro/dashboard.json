@@ -1,0 +1,210 @@
+{
+  "home": {
+    "eyebrow": "Spațiul tău de lucru",
+    "title": "Bine ai revenit. Hai să exersăm.",
+    "lede": "Intră direct într-o probă sau continuă de unde ai rămas. Tot ce ai făcut până acum este urmărit în Diagnoză.",
+    "doThisNext": "Următorul pas",
+    "todaysFocus": "Focusul de azi",
+    "tilePracticeEyebrow": "Exersare",
+    "tilePracticeTitle": "Începe o probă",
+    "tilePracticeBlurb": "Generează o probă nouă, autentică pentru examen, la orice parte și nivel.",
+    "tilePracticeCta": "Alege o probă",
+    "tileProgressEyebrow": "Progres",
+    "tileProgressTitle": "Vezi unde te afli",
+    "tileProgressBlurb": "Analiză pe competențe, pregătirea pentru examen, un raport de scor CEFR și progresul tău în timp.",
+    "tileProgressCta": "Deschide progresul",
+    "tileMistakesEyebrow": "Greșeli",
+    "tileMistakesTitle": "Repară punctele slabe",
+    "tileMistakesBlurb": "Revizuiește și exersează întrebările la care ai greșit — colectate aici automat.",
+    "tileMistakesCta": "Exersează greșelile"
+  },
+  "today": {
+    "eyebrow": "Focus",
+    "title": "Focusul tău de azi.",
+    "lede": "Ce ai de făcut azi, în ordinea priorităților — lucrează de sus în jos.",
+    "readiness": "Pregătire",
+    "level": "Nivel",
+    "toExam": "Până la examen",
+    "daysValue": "{count, plural, one {# zi} few {# zile} other {# de zile}}",
+    "viewFullPlan": "Vezi planul complet",
+    "emptyTitle": "Încă nu ai istoric.",
+    "emptyBody": "Dă testul de plasare ca să-ți stabilești nivelul sau intră direct într-o probă.",
+    "takePlacement": "Dă testul de plasare",
+    "startPaper": "Începe o probă",
+    "done": "Gata"
+  },
+  "plan": {
+    "eyebrow": "Plan de studiu",
+    "noDateTitle": "Setează data examenului.",
+    "noDateBody": "Adaugă data examenului în Setări și îți construim un plan săptămână cu săptămână care pune accent pe competențele tale cele mai slabe la început și lasă timp pentru o recapitulare mixtă completă.",
+    "setExamDate": "Setează data examenului",
+    "todaysFocus": "Focusul de azi",
+    "passedTitle": "Data examenului a trecut.",
+    "passedBody": "Actualizează data examenului în Setări ca să planifici următoarea sesiune sau exersează în continuare ca să-ți menții nivelul.",
+    "updateExamDate": "Actualizează data examenului",
+    "keepPractising": "Exersează în continuare",
+    "daysToExam": "{count, plural, one {# zi până la {exam}.} few {# zile până la {exam}.} other {# de zile până la {exam}.}}",
+    "leadIn": "Un plan săptămână cu săptămână care țintește mai întâi competențele tale cele mai slabe și se încheie cu o recapitulare completă, cronometrată. Pregătire acum: {readiness}% ({band})."
+  },
+  "review": {
+    "eyebrow": "Recapitularea de azi",
+    "caughtUpTitle": "Ești la zi.",
+    "caughtUpBody": "Nimic de recapitulat momentan. Greșelile noi sunt colectate automat pe măsură ce exersezi — revino mâine sau dă o probă nouă.",
+    "startPaper": "Începe o probă",
+    "browseAll": "Vezi toate greșelile",
+    "title": "{count, plural, one {# întrebare de recapitulat.} few {# întrebări de recapitulat.} other {# de întrebări de recapitulat.}}",
+    "lede": "Cele mai vechi greșeli nerezolvate, reluate. Răspunde corect aici și ies din coada de azi.",
+    "sessionTitle": "Recapitularea de azi",
+    "sessionDescription": "{count, plural, one {# greșeală de rezolvat} few {# greșeli de rezolvat} other {# de greșeli de rezolvat}}"
+  },
+  "diagnostics": {
+    "emptyEyebrow": "Progres",
+    "emptyTitle": "Află unde te afli.",
+    "emptyBody": "După ce termini câteva probe, această pagină îți cartografiază acuratețea pe competențe, îți estimează pregătirea pentru examen și îți urmărește progresul în timp. Ești nou aici? Dă testul rapid de plasare ca să-ți stabilești nivelul de pornire.",
+    "takePlacement": "Dă testul de plasare",
+    "startPaper": "Începe o probă",
+    "eyebrow": "Diagnoză",
+    "title": "Sunt pregătit?",
+    "lede": "Pregătirea ta pentru {exam}, calculată pe baza a {count, plural, one {# încercare} few {# încercări} other {# de încercări}}. Doar pentru consultare — nimic de aici nu îți consumă o probă.",
+    "level": "Nivel: {level}",
+    "takePlacementShort": "Dă testul de plasare",
+    "newPaper": "Probă nouă",
+    "skillBreakdownEyebrow": "Analiză pe competențe",
+    "skillBreakdownTitle": "De unde vin punctele tale.",
+    "pacingEyebrow": "Ritm",
+    "pacingTitle": "Ești destul de rapid?",
+    "progressEyebrow": "Progres în timp",
+    "progressTitle": "Acuratețe pe săptămâni.",
+    "completedEyebrow": "Probe finalizate",
+    "completedTitle": "Revezi ce s-a schimbat.",
+    "chooseAnotherPaper": "Alege altă probă"
+  },
+  "statCards": {
+    "overallAccuracy": "Acuratețe generală",
+    "marksBanked": "{score} din {max} puncte obținute.",
+    "recentTrend": "Tendință recentă",
+    "unresolvedMistakes": "Greșeli nerezolvate",
+    "unresolvedHint": "Corectează-le în recapitulare sau exersează-le ca test.",
+    "completedPapers": "Probe finalizate",
+    "nextFocus": "Următorul focus: {part}.",
+    "startWithOne": "Începe cu o probă scurtă."
+  },
+  "trend": {
+    "up": "+{value}% față de setul anterior",
+    "down": "{value}% față de setul anterior",
+    "steady": "constant în seturile recente"
+  },
+  "activity": {
+    "today": "Azi",
+    "yesterday": "Ieri",
+    "daysAgo": "{count, plural, one {acum # zi} few {acum # zile} other {acum # de zile}}",
+    "on": "{date}"
+  },
+  "recommendedFocus": {
+    "eyebrow": "Focus recomandat",
+    "baseline": "Construiește-ți reperul",
+    "weakDetail": "{accuracy}% acuratețe cu {count, plural, one {# greșeală activă} few {# greșeli active} other {# de greșeli active}}.",
+    "baselineHint": "Termină o probă și aplicația îți va spune unde să-ți concentrezi energia.",
+    "strongestPart": "Partea cea mai puternică",
+    "noDataYet": "Încă nu există date",
+    "startDrill": "Începe exersarea",
+    "manageMistakes": "Gestionează greșelile"
+  },
+  "completedPapers": {
+    "emptyTitle": "Încă nu ai probe finalizate.",
+    "emptyBody": "Termină prima probă și acest spațiu devine cronologia ta de recapitulare, cu scoruri, greșeli și linkuri directe către feedback.",
+    "startPaper": "Începe o probă",
+    "openMistakesHub": "Deschide centrul de greșeli",
+    "colDate": "Data",
+    "colExam": "Examen",
+    "colPart": "Parte",
+    "colTitle": "Titlu",
+    "colScore": "Scor",
+    "colReview": "Recapitulare",
+    "open": "Deschide"
+  },
+  "readiness": {
+    "examReadiness": "Pregătire pentru examen",
+    "howCalculated": "Cum se calculează",
+    "explanation": "Pregătirea este media acurateței tale pe competențe, ponderată egal pe fiecare competență (competențele netestate sunt excluse, iar restul sunt reponderate):"
+  },
+  "scoreReport": {
+    "statement": "Raport de rezultate",
+    "estimatedProfile": "{exam} — profil estimat",
+    "overall": "General",
+    "noDataYet": "Încă nu există date",
+    "caption": "{count, plural, one {Pe baza ultimei tale # încercări.} few {Pe baza ultimelor tale # încercări.} other {Pe baza ultimelor tale # de încercări.}}",
+    "disclaimer": "O estimare internă bazată pe punctele tale, ponderată pe competențe. Nu este un scor oficial pe Scala Cambridge."
+  },
+  "skillBreakdown": {
+    "attempts": "{count, plural, one {# încercare} few {# încercări} other {# de încercări}}",
+    "notAttempted": "Încă neîncercat",
+    "takePaper": "Dă o probă de {skill} ca să cartografiezi această competență."
+  },
+  "progressChart": {
+    "ariaLabel": "Tendința acurateței săptămânale",
+    "empty": "Încă nu ai istoric. Termină câteva probe și tendința acurateței tale săptămânale apare aici."
+  },
+  "pacing": {
+    "intro": "Timpul mediu pe parte față de bugetul sugerat. Țintește să termini fiecare parte la timp sau sub buget, ca să ai timp să-ți verifici răspunsurile.",
+    "over": "depășit",
+    "onPace": "în ritm",
+    "footnote": "Bugetele sunt o împărțire sugerată a timpului probei, nu limite oficiale pe parte."
+  },
+  "dailyTriage": {
+    "done": "Gata"
+  },
+  "patterns": {
+    "eyebrow": "Tiparele tale",
+    "title": "Tipare recurente de greșeli",
+    "description": "Grupează-ți greșelile în tipare denumite (precum alegerea prepozițiilor sau prefixele negative) ca să le poți țintit. Orientativ — un punct de plecare, nu un verdict.",
+    "analysing": "Se analizează…",
+    "reAnalyse": "Reanalizează",
+    "findPatterns": "Găsește-mi tiparele",
+    "error": "Nu am putut analiza greșelile acum. Încearcă din nou.",
+    "noPattern": "Încă niciun tipar clar care se repetă. Continuă să exersezi și revino după încă vreo câteva probe.",
+    "examples": "ex.: {examples}",
+    "drillThis": "Exersează asta →"
+  },
+  "history": {
+    "backToCompleted": "Înapoi la probele finalizate",
+    "practiceAnother": "Mai exersează {label}",
+    "practiceSomethingElse": "Exersează altceva",
+    "printPdf": "Printează / PDF"
+  },
+  "writing": {
+    "loadingEyebrow": "Feedback la scriere",
+    "loadingTitle": "Se încarcă...",
+    "loadingBody": "Se deschide feedbackul tău la scriere, corectat.",
+    "backToCompleted": "Înapoi la probele finalizate",
+    "practiceAnother": "Mai exersează {label}",
+    "practiceSomethingElse": "Exersează altceva",
+    "totalBand": "Punctaj total:",
+    "wordsWritten": "{count} cuvinte scrise (țintă {target}).",
+    "taskBrief": "Cerința sarcinii",
+    "yourResponse": "Răspunsul tău",
+    "wordsLabel": "{count} cuvinte",
+    "noResponse": "(Niciun răspuns nu a fost înregistrat.)",
+    "markerFeedback": "Feedback de la corector"
+  },
+  "speaking": {
+    "practiceAgain": "Exersează din nou",
+    "practiceSomethingElse": "Exersează altceva",
+    "result": "Rezultat",
+    "pronunciationUnavailable": "Pronunția nu a putut fi evaluată automat — notat pe celelalte trei criterii.",
+    "criterionGrammarVocabulary": "Gramatică și vocabular",
+    "criterionDiscourseManagement": "Organizarea discursului",
+    "criterionPronunciation": "Pronunție",
+    "criterionInteractiveCommunication": "Comunicare interactivă",
+    "transcript": "Transcriere",
+    "turnsAnnotated": "Fiecare intervenție a ta este adnotată cu principalul ei aspect de limbă sau de fluență.",
+    "roleExaminer": "Examinator",
+    "rolePeer": "Alt candidat",
+    "roleYou": "Tu"
+  },
+  "placement": {
+    "eyebrow": "Test de plasare",
+    "title": "Află-ți nivelul de pornire.",
+    "lede": "Un amestec scurt de întrebări de gramatică și vocabular, pe mai multe niveluri. Răspunde la toate și îți estimăm nivelul CEFR și îl salvăm în profil. Durează cam două minute."
+  }
+}

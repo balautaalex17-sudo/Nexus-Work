@@ -1,8 +1,10 @@
+import { getTranslations } from "next-intl/server";
 import { BlobField } from "@/components/ui/BlobField";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
 
-export default function WritingLoading() {
+export default async function WritingLoading() {
+  const t = await getTranslations("dashboard.writing");
   return (
     <Section maxWidth="2xl" spacing="sm" className="overflow-hidden">
       <BlobField
@@ -12,11 +14,11 @@ export default function WritingLoading() {
         ]}
       />
       <Card shapeIndex={1} className="mx-auto max-w-3xl py-16 text-center">
-        <p className="eyebrow mb-3">Writing feedback</p>
+        <p className="eyebrow mb-3">{t("loadingEyebrow")}</p>
         <h1 className="mb-3 font-display text-3xl font-bold text-[#2C2C24] md:text-4xl">
-          Loading...
+          {t("loadingTitle")}
         </h1>
-        <p className="mb-6 text-[#78786C]">Opening your marked writing feedback.</p>
+        <p className="mb-6 text-[#78786C]">{t("loadingBody")}</p>
         <div className="inline-flex items-center gap-2 text-[#5D7052]">
           <span className="h-2 w-2 animate-pulse rounded-full bg-[#5D7052]" />
           <span

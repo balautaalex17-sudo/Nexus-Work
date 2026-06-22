@@ -1,0 +1,210 @@
+{
+  "home": {
+    "eyebrow": "Your workspace",
+    "title": "Welcome back. Let's practise.",
+    "lede": "Jump straight into a paper, or pick up where you left off. Everything you have done so far is tracked over in Diagnostics.",
+    "doThisNext": "Do this next",
+    "todaysFocus": "Today's focus",
+    "tilePracticeEyebrow": "Practice",
+    "tilePracticeTitle": "Start a paper",
+    "tilePracticeBlurb": "Generate a fresh, exam-authentic paper in any part and level.",
+    "tilePracticeCta": "Choose a paper",
+    "tileProgressEyebrow": "Progress",
+    "tileProgressTitle": "See where you stand",
+    "tileProgressBlurb": "Skill breakdown, exam readiness, a CEFR score report, and your progress over time.",
+    "tileProgressCta": "Open progress",
+    "tileMistakesEyebrow": "Mistakes",
+    "tileMistakesTitle": "Fix your weak spots",
+    "tileMistakesBlurb": "Review and drill the questions you got wrong — collected here automatically.",
+    "tileMistakesCta": "Drill mistakes"
+  },
+  "today": {
+    "eyebrow": "Focus",
+    "title": "Your focus today.",
+    "lede": "What to do today, in priority order — work top to bottom.",
+    "readiness": "Readiness",
+    "level": "Level",
+    "toExam": "To exam",
+    "daysValue": "{count, plural, one {# day} other {# days}}",
+    "viewFullPlan": "View full plan",
+    "emptyTitle": "No history yet.",
+    "emptyBody": "Take the placement test to set your level, or jump straight into a paper.",
+    "takePlacement": "Take placement test",
+    "startPaper": "Start a paper",
+    "done": "Done"
+  },
+  "plan": {
+    "eyebrow": "Study plan",
+    "noDateTitle": "Set your exam date.",
+    "noDateBody": "Add your exam date in Settings and we'll build a week-by-week plan that front-loads your weakest skills and leaves time for a full mixed review.",
+    "setExamDate": "Set exam date",
+    "todaysFocus": "Today's focus",
+    "passedTitle": "Your exam date has passed.",
+    "passedBody": "Update your exam date in Settings to plan for the next sitting, or keep practising to hold your level.",
+    "updateExamDate": "Update exam date",
+    "keepPractising": "Keep practising",
+    "daysToExam": "{count, plural, one {# day to {exam}.} other {# days to {exam}.}}",
+    "leadIn": "A week-by-week plan that targets your weakest skills first and ends with a full timed review. Readiness now: {readiness}% ({band})."
+  },
+  "review": {
+    "eyebrow": "Today's review",
+    "caughtUpTitle": "You're all caught up.",
+    "caughtUpBody": "Nothing is due for review right now. New mistakes are collected automatically as you practise — come back tomorrow, or take a fresh paper.",
+    "startPaper": "Start a paper",
+    "browseAll": "Browse all mistakes",
+    "title": "{count, plural, one {# to review.} other {# to review.}}",
+    "lede": "Your oldest unresolved mistakes, freshly re-asked. Get them right here and they clear from today's queue.",
+    "sessionTitle": "Today's review",
+    "sessionDescription": "{count, plural, one {# mistake to clear} other {# mistakes to clear}}"
+  },
+  "diagnostics": {
+    "emptyEyebrow": "Progress",
+    "emptyTitle": "Know where you stand.",
+    "emptyBody": "Once you have completed a few papers, this page maps your accuracy by skill, estimates your exam readiness, and tracks your progress over time. New here? Take the quick placement test to set your starting level.",
+    "takePlacement": "Take the placement test",
+    "startPaper": "Start a paper",
+    "eyebrow": "Diagnostics",
+    "title": "Am I ready?",
+    "lede": "Your readiness for {exam}, mapped from {count, plural, one {# attempt} other {# attempts}}. Read-only — nothing here costs you a paper.",
+    "level": "Level: {level}",
+    "takePlacementShort": "Take placement test",
+    "newPaper": "New paper",
+    "skillBreakdownEyebrow": "Skill breakdown",
+    "skillBreakdownTitle": "Where your marks come from.",
+    "pacingEyebrow": "Pacing",
+    "pacingTitle": "Are you fast enough?",
+    "progressEyebrow": "Progress over time",
+    "progressTitle": "Accuracy by week.",
+    "completedEyebrow": "Completed papers",
+    "completedTitle": "Review what changed.",
+    "chooseAnotherPaper": "Choose another paper"
+  },
+  "statCards": {
+    "overallAccuracy": "Overall accuracy",
+    "marksBanked": "{score} of {max} marks banked.",
+    "recentTrend": "Recent trend",
+    "unresolvedMistakes": "Unresolved mistakes",
+    "unresolvedHint": "Correct them in review or drill them as a test.",
+    "completedPapers": "Completed papers",
+    "nextFocus": "Next focus: {part}.",
+    "startWithOne": "Start with one short paper."
+  },
+  "trend": {
+    "up": "+{value}% from previous set",
+    "down": "{value}% from previous set",
+    "steady": "steady across recent sets"
+  },
+  "activity": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "daysAgo": "{count, plural, one {# day ago} other {# days ago}}",
+    "on": "{date}"
+  },
+  "recommendedFocus": {
+    "eyebrow": "Recommended focus",
+    "baseline": "Build your baseline",
+    "weakDetail": "{accuracy}% accuracy with {count, plural, one {# active mistake} other {# active mistakes}}.",
+    "baselineHint": "Finish a paper and the app will tell you where to spend your energy.",
+    "strongestPart": "Strongest part",
+    "noDataYet": "No data yet",
+    "startDrill": "Start drill",
+    "manageMistakes": "Manage mistakes"
+  },
+  "completedPapers": {
+    "emptyTitle": "No completed papers yet.",
+    "emptyBody": "Finish your first paper and this space becomes your review timeline with scores, mistakes, and direct feedback links.",
+    "startPaper": "Start a paper",
+    "openMistakesHub": "Open mistakes hub",
+    "colDate": "Date",
+    "colExam": "Exam",
+    "colPart": "Part",
+    "colTitle": "Title",
+    "colScore": "Score",
+    "colReview": "Review",
+    "open": "Open"
+  },
+  "readiness": {
+    "examReadiness": "Exam readiness",
+    "howCalculated": "How this is calculated",
+    "explanation": "Readiness is the average of your per-skill accuracy, weighted equally per skill (untested skills are left out and the rest re-weighted):"
+  },
+  "scoreReport": {
+    "statement": "Statement of results",
+    "estimatedProfile": "{exam} — estimated profile",
+    "overall": "Overall",
+    "noDataYet": "No data yet",
+    "caption": "{count, plural, one {Based on your # most recent attempt.} other {Based on your # most recent attempts.}}",
+    "disclaimer": "An internal estimate based on your marks, weighted by skill. It is not an official Cambridge Scale score."
+  },
+  "skillBreakdown": {
+    "attempts": "{count, plural, one {# attempt} other {# attempts}}",
+    "notAttempted": "Not attempted yet",
+    "takePaper": "Take a {skill} paper to map this skill."
+  },
+  "progressChart": {
+    "ariaLabel": "Weekly accuracy trend",
+    "empty": "No history yet. Finish a few papers and your weekly accuracy trend appears here."
+  },
+  "pacing": {
+    "intro": "Average time per part vs the suggested budget. Aim to finish each part at or under budget so you have time to check your answers.",
+    "over": "over",
+    "onPace": "on pace",
+    "footnote": "Budgets are a suggested split of the paper time, not official per-part limits."
+  },
+  "dailyTriage": {
+    "done": "Done"
+  },
+  "patterns": {
+    "eyebrow": "Your patterns",
+    "title": "Recurring mistake patterns",
+    "description": "Group your mistakes into named patterns (like preposition choice or negative prefixes) so you can target them. Advisory — a starting point, not a verdict.",
+    "analysing": "Analysing…",
+    "reAnalyse": "Re-analyse",
+    "findPatterns": "Find my patterns",
+    "error": "Could not analyse your mistakes right now. Try again.",
+    "noPattern": "No clear repeating pattern yet. Keep practising and check back after a few more papers.",
+    "examples": "e.g. {examples}",
+    "drillThis": "Drill this →"
+  },
+  "history": {
+    "backToCompleted": "Back to completed papers",
+    "practiceAnother": "Practice another {label}",
+    "practiceSomethingElse": "Practice something else",
+    "printPdf": "Print / PDF"
+  },
+  "writing": {
+    "loadingEyebrow": "Writing feedback",
+    "loadingTitle": "Loading...",
+    "loadingBody": "Opening your marked writing feedback.",
+    "backToCompleted": "Back to completed papers",
+    "practiceAnother": "Practice another {label}",
+    "practiceSomethingElse": "Practice something else",
+    "totalBand": "Total band:",
+    "wordsWritten": "{count} words written (target {target}).",
+    "taskBrief": "Task brief",
+    "yourResponse": "Your response",
+    "wordsLabel": "{count} words",
+    "noResponse": "(No response was recorded.)",
+    "markerFeedback": "Marker feedback"
+  },
+  "speaking": {
+    "practiceAgain": "Practice again",
+    "practiceSomethingElse": "Practice something else",
+    "result": "Result",
+    "pronunciationUnavailable": "Pronunciation could not be assessed automatically — graded on the other three criteria.",
+    "criterionGrammarVocabulary": "Grammar & Vocabulary",
+    "criterionDiscourseManagement": "Discourse Management",
+    "criterionPronunciation": "Pronunciation",
+    "criterionInteractiveCommunication": "Interactive Communication",
+    "transcript": "Transcript",
+    "turnsAnnotated": "Each of your turns is annotated with its main language or fluency point.",
+    "roleExaminer": "Examiner",
+    "rolePeer": "Other candidate",
+    "roleYou": "You"
+  },
+  "placement": {
+    "eyebrow": "Placement test",
+    "title": "Find your starting level.",
+    "lede": "A short mix of grammar and vocabulary questions across levels. Answer all of them and we will estimate your CEFR level and save it to your profile. It takes about two minutes."
+  }
+}

@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import type { Exam } from "@/lib/exercises/types";
 
 // THE reusable score-renderer. Props are deliberately SOURCE-AGNOSTIC (a plain
@@ -28,23 +29,24 @@ function barColor(pct: number): string {
   return "#A85448";
 }
 
-export function ScoreReport({
+export async function ScoreReport({
   exam,
   skills,
   overallBand,
   overallReadiness,
   caption,
 }: ScoreReportProps) {
+  const t = await getTranslations("dashboard.scoreReport");
   return (
     <div className="rounded-2xl border border-[#DED8CF] bg-[#FFFCF4] p-6 md:p-8">
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-dashed border-[#DED8CF] pb-4">
         <div>
-          <p className="eyebrow mb-1">Statement of results</p>
-          <h3 className="font-display text-2xl text-[#2C2C24]">{exam} — estimated profile</h3>
+          <p className="eyebrow mb-1">{t("statement")}</p>
+          <h3 className="font-display text-2xl text-[#2C2C24]">{t("estimatedProfile", { exam })}</h3>
           {caption ? <p className="mt-1 text-sm text-[#78786C]">{caption}</p> : null}
         </div>
         <div className="text-right">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#78786C]">Overall</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-[#78786C]">{t("overall")}</p>
           <p className="font-display text-3xl font-bold text-[#183F73]">{overallReadiness}%</p>
           <p className="text-sm font-bold text-[#4A4A40]">{overallBand}</p>
         </div>
@@ -73,7 +75,7 @@ export function ScoreReport({
               <>
                 <span className="h-2.5 w-full rounded-full bg-[#EDE7DC]" />
                 <span className="whitespace-nowrap text-right text-sm text-[#78786C]">
-                  No data yet
+                  {t("noDataYet")}
                 </span>
               </>
             )}
@@ -81,10 +83,7 @@ export function ScoreReport({
         ))}
       </div>
 
-      <p className="mt-5 text-xs text-[#78786C]">
-        An internal estimate based on your marks, weighted by skill. It is not an official
-        Cambridge Scale score.
-      </p>
+      <p className="mt-5 text-xs text-[#78786C]">{t("disclaimer")}</p>
     </div>
   );
 }

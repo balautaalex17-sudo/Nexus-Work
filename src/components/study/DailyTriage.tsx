@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import type { DailyTriage as DailyTriageData } from "@/actions/study";
@@ -29,7 +30,8 @@ function PendingDot() {
   return <span className="h-2.5 w-2.5 rounded-full border-2 border-[#C18C5D]" aria-hidden="true" />;
 }
 
-export function DailyTriage({ data }: { data: DailyTriageData }) {
+export async function DailyTriage({ data }: { data: DailyTriageData }) {
+  const t = await getTranslations("dashboard.dailyTriage");
   return (
     <div className="space-y-3">
       {data.items.map((item) => (
@@ -49,7 +51,7 @@ export function DailyTriage({ data }: { data: DailyTriageData }) {
           </div>
           <div className="shrink-0">
             {item.done ? (
-              <span className="text-sm font-bold text-[#5D7052]">Done</span>
+              <span className="text-sm font-bold text-[#5D7052]">{t("done")}</span>
             ) : (
               <Link href={item.href}>
                 <Button variant="outline" size="sm">

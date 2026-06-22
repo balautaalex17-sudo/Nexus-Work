@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import type { HistoryRow } from "@/actions/history";
@@ -7,7 +8,8 @@ import { attemptHref, partLabel } from "@/lib/dashboard/format";
 // Completed-papers table with one-click review links. Moved here from the
 // Dashboard. Pure presentational server component.
 
-export function CompletedPapersTable({ history }: { history: HistoryRow[] }) {
+export async function CompletedPapersTable({ history }: { history: HistoryRow[] }) {
+  const t = await getTranslations("dashboard.completedPapers");
   if (history.length === 0) {
     return (
       <Card shapeIndex={0} className="grid gap-6 p-8 md:grid-cols-[auto_1fr] md:items-center md:p-10">
@@ -29,19 +31,16 @@ export function CompletedPapersTable({ history }: { history: HistoryRow[] }) {
         </div>
         <div className="text-center md:text-left">
           <p className="mb-2 font-display text-2xl font-bold text-[#2C2C24]">
-            No completed papers yet.
+            {t("emptyTitle")}
           </p>
-          <p className="mb-5 max-w-xl text-[#78786C]">
-            Finish your first paper and this space becomes your review timeline with scores,
-            mistakes, and direct feedback links.
-          </p>
+          <p className="mb-5 max-w-xl text-[#78786C]">{t("emptyBody")}</p>
           <div className="flex flex-wrap justify-center gap-3 md:justify-start">
             <Link href="/practice">
-              <Button size="sm">Start a paper</Button>
+              <Button size="sm">{t("startPaper")}</Button>
             </Link>
             <Link href="/dashboard/mistakes">
               <Button variant="outline" size="sm">
-                Open mistakes hub
+                {t("openMistakesHub")}
               </Button>
             </Link>
           </div>
@@ -56,12 +55,12 @@ export function CompletedPapersTable({ history }: { history: HistoryRow[] }) {
         <table className="paper-table">
           <thead>
             <tr>
-              <th className="pl-8">Date</th>
-              <th>Exam</th>
-              <th>Part</th>
-              <th>Title</th>
-              <th>Score</th>
-              <th className="pr-8 text-right">Review</th>
+              <th className="pl-8">{t("colDate")}</th>
+              <th>{t("colExam")}</th>
+              <th>{t("colPart")}</th>
+              <th>{t("colTitle")}</th>
+              <th>{t("colScore")}</th>
+              <th className="pr-8 text-right">{t("colReview")}</th>
             </tr>
           </thead>
           <tbody>
@@ -81,7 +80,7 @@ export function CompletedPapersTable({ history }: { history: HistoryRow[] }) {
                 </td>
                 <td className="pr-8 text-right">
                   <Link href={attemptHref(row)} className="font-bold text-[#183F73]">
-                    Open
+                    {t("open")}
                   </Link>
                 </td>
               </tr>
