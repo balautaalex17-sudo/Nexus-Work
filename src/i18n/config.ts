@@ -18,5 +18,19 @@ export function isSupportedLocale(value: string | undefined | null): value is Lo
   return typeof value === "string" && (SUPPORTED_LOCALES as readonly string[]).includes(value);
 }
 
+// Message catalogs are split per namespace (one file per surface) so parallel
+// translation work touches disjoint files. request.ts merges these into a
+// single message tree; the parity check diffs each locale's namespaces vs en.
+export const NAMESPACES = [
+  "common",
+  "nav",
+  "settings",
+  "auth",
+  "dashboard",
+  "practice",
+  "errors",
+  "print",
+] as const;
+
 // Cookie name next-intl + the resolver use as the SSR source of truth.
 export const LOCALE_COOKIE = "NEXT_LOCALE";

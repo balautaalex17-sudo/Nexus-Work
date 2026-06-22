@@ -1,7 +1,10 @@
 // Verify every locale catalog has exactly the same key set as the English
-// source of truth (messages/en.json). Catches drift (missing/extra keys) before
-// it ships as a silent English fallback. Run: node scripts/check-i18n-parity.mjs
-import { readFileSync, readdirSync } from "node:fs";
+// source of truth (messages/en/). Catalogs are split per namespace
+// (messages/<locale>/<namespace>.json); this merges each locale's namespaces
+// and diffs the flattened key set vs en. Catches drift (missing/extra keys)
+// before it ships as a silent English fallback.
+// Run: node scripts/check-i18n-parity.mjs
+import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
@@ -16,24 +19,32 @@ function flatten(obj, prefix = "") {
     if (v && typeof v === "object" && !Array.isArray(v)) keys.push(...flatten(v, key));
     else keys.push(key);
   }
-  return keys.sort();
+  return keys;
 }
 
-function load(locale) {
-  return JSON.parse(readFileSync(join(messagesDir, `${locale}.json`), "utf8"));
+function localeKeys(locale) {
+  const dir = join(messagesDir, locale);
+  const namespaces = readdirSync(dir).filter((f) => f.endsWith(".json"));
+  const keys = [];
+  for (const file of namespaces) {
+    const ns = file.replace(/\.json$/, "");
+    const data = JSON.parse(readFileSync(join(dir, file), "utf8"));
+    keys.push(...flatten(data, ns));
+  }
+  return new Set(keys);
 }
 
-const sourceKeys = new Set(flatten(load(SOURCE)));
-const locales = readdirSync(messagesDir)
-  .filter((f) => f.endsWith(".json"))
-  .map((f) => f.replace(/\.json$/, ""))
+const sourceKeys = localeKeys(SOURCE);
+const locales = readdirSync(messagesDir, { withFileTypes: true })
+  .filter((d) => d.isDirectory() && existsSync(join(messagesDir, d.name)))
+  .map((d) => d.name)
   .filter((l) => l !== SOURCE);
 
 let failed = false;
 for (const locale of locales) {
-  const keys = new Set(flatten(load(locale)));
-  const missing = [...sourceKeys].filter((k) => !keys.has(k));
-  const extra = [...keys].filter((k) => !sourceKeys.has(k));
+  const keys = localeKeys(locale);
+  const missing = [...sourceKeys].filter((k) => !keys.has(k)).sort();
+  const extra = [...keys].filter((k) => !sourceKeys.has(k)).sort();
   if (missing.length || extra.length) {
     failed = true;
     console.error(`\n[${locale}] catalog drift vs ${SOURCE}:`);
