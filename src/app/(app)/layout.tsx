@@ -3,7 +3,6 @@ import { getTranslations } from "next-intl/server";
 import { logoutAction } from "@/app/(auth)/actions";
 import { PaperShell } from "@/components/PaperShell";
 import { Button } from "@/components/ui/Button";
-import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 import { SettingsNavButton } from "@/components/ui/SettingsNavButton";
 import { createClient } from "@/lib/supabase/server";
 
@@ -41,14 +40,11 @@ export default async function AppLayout({
       candidateEmail={data.claims.email ?? ""}
       leftSlot={<SettingsNavButton />}
       rightSlot={
-        <>
-          <LanguageSwitcher />
-          <form action={logoutAction}>
-            <Button type="submit" variant="ghost" size="sm">
-              {tc("logOut")}
-            </Button>
-          </form>
-        </>
+        <form action={logoutAction}>
+          <Button type="submit" variant="ghost" size="sm">
+            {tc("logOut")}
+          </Button>
+        </form>
       }
     >
       {children}
