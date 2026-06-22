@@ -1,4 +1,5 @@
 import type { Exam } from "@/lib/exercises/types";
+import { examEntry } from "@/lib/exams/registry";
 import {
   DIAGNOSTIC_SKILL_ORDER,
   diagnosticSkillLabels,
@@ -9,14 +10,8 @@ import {
 // "% of marks, mark-scheme weighted" estimate, never a predicted Cambridge
 // Scale score. Every number here is reproducible from the formula string.
 
-// Each exam targets one CEFR level; bands are expressed relative to it.
-export const EXAM_TARGET_LEVEL: Record<Exam, string> = {
-  KET: "A2",
-  PET: "B1",
-  FCE: "B2",
-  CAE: "C1",
-  CPE: "C2",
-};
+// The per-exam target descriptor (CEFR letter for Cambridge, target band for
+// IELTS) and scoring scale now live in the exam registry (src/lib/exams).
 
 // Per-exam, per-skill weights. Default to EQUAL weighting, which matches
 // Cambridge's own practice of averaging the individual skill scale scores into
@@ -43,20 +38,39 @@ export function skillAccuracy(score: number, max: number): number {
   return max > 0 ? Math.round((score / max) * 100) : 0;
 }
 
-// Band thresholds are relative to the exam's target level. A learner at ~60% of
-// the available marks is around a pass on the Cambridge scale, so:
-//   >=75 strong, >=60 solid, >=45 approaching, else below.
+// Readiness tiers, relative to a learner's share of available marks. ~60% is
+// around a pass on the Cambridge scale: >=75 strong, >=60 solid, >=45
+// approaching, else below.
 export const READINESS_BANDS = [
-  { min: 75, label: (t: string) => `Strong ${t}` },
-  { min: 60, label: (t: string) => `Solid ${t}` },
-  { min: 45, label: (t: string) => `Approaching ${t}` },
-  { min: 0, label: (t: string) => `Below ${t}` },
+  { min: 75, word: "Strong" },
+  { min: 60, word: "Solid" },
+  { min: 45, word: "Approaching" },
+  { min: 0, word: "Below" },
 ] as const;
 
+function tierWord(pct: number): string {
+  const tier =
+    READINESS_BANDS.find((b) => pct >= b.min) ?? READINESS_BANDS[READINESS_BANDS.length - 1];
+  return tier.word;
+}
+
+// Rough, transparent estimate of an IELTS overall band from a learner's % of
+// marks. NOT an official conversion — it relabels the (mark-scheme-weighted)
+// percentage in the band units IELTS learners think in. Tunable when IELTS
+// Reading/Listening/Speaking land.
+function estimateIeltsBand(pct: number): string {
+  const band = Math.round((4 + (pct / 100) * 5) * 2) / 2; // 0% → 4.0, 100% → 9.0
+  return band.toFixed(1);
+}
+
+// Scale-aware readiness label. CEFR exams read "Strong B2"; IELTS reads
+// "Strong · ~Band 6.5". The numeric readiness % stays the source of truth
+// (shown alongside); this is its human-readable tier.
 export function bandForAccuracy(exam: Exam, pct: number): string {
-  const target = EXAM_TARGET_LEVEL[exam];
-  const tier = READINESS_BANDS.find((b) => pct >= b.min) ?? READINESS_BANDS[READINESS_BANDS.length - 1];
-  return tier.label(target);
+  const { scale, targetDescriptor } = examEntry(exam);
+  const word = tierWord(pct);
+  if (scale === "ielts_9band") return `${word} · ~Band ${estimateIeltsBand(pct)}`;
+  return `${word} ${targetDescriptor}`;
 }
 
 export interface SkillReadinessInput {
