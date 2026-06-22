@@ -1,0 +1,76 @@
+{
+  "marks": {
+    "oneEach": "1 point chacune",
+    "twoEach": "2 points chacune",
+    "aiFeedback": "Retour IA"
+  },
+  "instructionsLabel": "Consignes :",
+  "part1": {
+    "heading": "PARTIE 1 · TEXTE À CHOIX MULTIPLE",
+    "instruction": "Pour les questions 1-8, lisez le texte ci-dessous et choisissez la réponse (A, B, C ou D) qui convient le mieux à chaque espace. Un exemple est donné au début (0)."
+  },
+  "part2": {
+    "heading": "PARTIE 2 · TEXTE À TROUS",
+    "instruction": "Pour les questions 9-16, lisez le texte ci-dessous et trouvez le mot qui convient le mieux à chaque espace. N'utilisez qu'UN SEUL mot par espace. Un exemple est donné au début (0)."
+  },
+  "part3": {
+    "heading": "PARTIE 3 · FORMATION DES MOTS",
+    "instruction": "Pour les questions 17-24, lisez le texte ci-dessous. Utilisez le mot en majuscules à la fin de certaines lignes pour former un mot qui convient à l'espace de la même ligne. Un exemple est donné au début (0)."
+  },
+  "part4": {
+    "heading": "PARTIE 4 · TRANSFORMATIONS AVEC MOT-CLÉ",
+    "instruction": "Pour les questions 25-30, complétez la deuxième phrase pour qu'elle ait un sens proche de la première, en utilisant le mot donné. Ne modifiez pas le mot donné. Vous devez utiliser entre trois et huit mots, mot donné inclus."
+  },
+  "part5": {
+    "heading": "PARTIE 5 · CHOIX MULTIPLE",
+    "instruction": "Vous allez lire un extrait de roman. Pour les questions 31-36, choisissez la réponse (A, B, C ou D) qui convient le mieux selon le texte."
+  },
+  "part6": {
+    "heading": "PARTIE 6 · TEXTE À TROUS (PARAGRAPHES)",
+    "instruction": "Vous allez lire un article. Six paragraphes en ont été retirés. Choisissez parmi les paragraphes A-G celui qui convient à chaque espace (37-43). Il y a un paragraphe en trop que vous n'avez pas besoin d'utiliser."
+  },
+  "part7": {
+    "heading": "PARTIE 7 · APPARIEMENT MULTIPLE",
+    "instruction": "Vous allez lire un article sur des chercheurs. Pour les questions 44-53, choisissez parmi les sections (A-D). Les sections peuvent être choisies plusieurs fois."
+  },
+  "writing_part1": {
+    "heading": "EXPRESSION ÉCRITE · PARTIE 1",
+    "instruction": "Rédigez une réponse à la tâche ci-dessous. Respectez le nombre de mots indiqué. Vous recevrez un retour IA sur le Contenu, la Réussite communicative, l'Organisation et la Langue."
+  },
+  "writing_part2": {
+    "heading": "EXPRESSION ÉCRITE · PARTIE 2",
+    "instruction": "Choisissez le genre que vous avez préparé, puis répondez à la tâche ci-dessous. Respectez le nombre de mots indiqué. Vous recevrez un retour IA sur le Contenu, la Réussite communicative, l'Organisation et la Langue."
+  },
+  "listening_part1": {
+    "heading": "COMPRÉHENSION ORALE · PARTIE 1",
+    "instruction": "Vous allez entendre huit courts enregistrements. Pour les questions 56-63, choisissez la réponse (A, B ou C) qui convient le mieux à ce que vous entendez. Audio d'entraînement généré par IA ; ce n'est pas l'audio réel de l'examen."
+  },
+  "listening_part2": {
+    "heading": "COMPRÉHENSION ORALE · PARTIE 2",
+    "instruction": "Vous allez entendre une personne parler. Pour les questions 64-73, complétez chaque phrase avec un mot ou une courte expression que vous entendez dans l'enregistrement. Audio d'entraînement généré par IA ; ce n'est pas l'audio réel de l'examen."
+  },
+  "listening_part3": {
+    "heading": "COMPRÉHENSION ORALE · PARTIE 3",
+    "instruction": "Vous allez entendre cinq personnes différentes sur un thème commun. Pour les questions 74-78, choisissez dans la liste (A-H) ce que dit chaque personne. Il y a trois options en trop dont vous n'avez pas besoin. Audio d'entraînement généré par IA ; ce n'est pas l'audio réel de l'examen."
+  },
+  "listening_part4": {
+    "heading": "COMPRÉHENSION ORALE · PARTIE 4",
+    "instruction": "Vous allez entendre une interview. Pour les questions 79-85, choisissez la réponse (A, B ou C) qui convient le mieux à ce que vous entendez. Audio d'entraînement généré par IA ; ce n'est pas l'audio réel de l'examen."
+  },
+  "speaking_part1": {
+    "heading": "EXPRESSION ORALE · PARTIE 1",
+    "instruction": "Entretien. L'examinateur vous posera des questions sur vous-même. Parlez naturellement ; répondez à voix haute à chaque question. Examinateur IA à voix synthétique ; ce n'est pas un véritable examinateur."
+  },
+  "speaking_part2": {
+    "heading": "EXPRESSION ORALE · PARTIE 2",
+    "instruction": "Monologue. Comparez les deux photographies et répondez à la question, en parlant seul pendant environ une minute. Répondez ensuite à une brève question complémentaire. Examinateur IA à voix synthétique ; ce n'est pas un véritable examinateur."
+  },
+  "speaking_part3": {
+    "heading": "EXPRESSION ORALE · PARTIE 3",
+    "instruction": "Tâche collaborative. Discutez des cinq idées avec l'autre candidat, puis mettez-vous d'accord ensemble sur une décision. Examinateur IA et partenaire IA à voix synthétiques ; ce ne sont pas de vraies personnes."
+  },
+  "speaking_part4": {
+    "heading": "EXPRESSION ORALE · PARTIE 4",
+    "instruction": "Discussion. L'examinateur posera des questions plus larges en lien avec le sujet précédent. Donnez votre opinion et expliquez vos raisons à voix haute. Examinateur IA à voix synthétique ; ce n'est pas un véritable examinateur."
+  }
+}

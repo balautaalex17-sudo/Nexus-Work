@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
 import { keyFromToken, splitByGaps } from "@/components/exercises/shared";
-import { PART_INSTRUCTIONS, PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
+import { PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
+import { ExerciseHeader } from "@/components/exercises/ExerciseHeader";
 import { part5Zod } from "@/lib/exercises/types";
 import type { z } from "zod";
 
@@ -39,7 +40,6 @@ export function ReadingMultipleChoice({
   const [answers, setAnswers] = useState<Record<string, string>>(initialAnswers ?? {});
   const [localResults, setLocalResults] = useState<Record<string, boolean>>(results ?? {});
   const [retryingKey, setRetryingKey] = useState<string | null>(null);
-  const meta = PART_INSTRUCTIONS.part5;
   const range = PART_QUESTION_RANGE.part5;
   const paragraphs = data.text.split(/\n\s*\n/).filter(Boolean);
   const isReview = mode === "review";
@@ -59,14 +59,7 @@ export function ReadingMultipleChoice({
 
   return (
     <>
-      <div className="part-header reading-part-header">
-        <span className="part-header__label">{meta.heading}</span>
-        <span className="part-header__title">{data.title}</span>
-        <span className="part-header__marks">{range.marks}</span>
-      </div>
-      <div className="instructions-box reading-instructions-box">
-        <strong>{t("instructions")}</strong> {meta.instruction}
-      </div>
+      <ExerciseHeader partId="part5" title={data.title} reading />
 
       <div className="paper-body reading-paper-body">
         <div className="reading-layout">

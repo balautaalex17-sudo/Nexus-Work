@@ -1,0 +1,76 @@
+{
+  "marks": {
+    "oneEach": "1 punto cada una",
+    "twoEach": "2 puntos cada una",
+    "aiFeedback": "Comentarios de IA"
+  },
+  "instructionsLabel": "Instrucciones:",
+  "part1": {
+    "heading": "PARTE 1 · TEXTO CON OPCIÓN MÚLTIPLE",
+    "instruction": "En las preguntas 1-8, lee el texto siguiente y decide qué respuesta (A, B, C o D) encaja mejor en cada hueco. Hay un ejemplo al principio (0)."
+  },
+  "part2": {
+    "heading": "PARTE 2 · TEXTO CON HUECOS",
+    "instruction": "En las preguntas 9-16, lee el texto siguiente y piensa en la palabra que mejor encaja en cada hueco. Usa solo UNA palabra en cada hueco. Hay un ejemplo al principio (0)."
+  },
+  "part3": {
+    "heading": "PARTE 3 · FORMACIÓN DE PALABRAS",
+    "instruction": "En las preguntas 17-24, lee el texto siguiente. Usa la palabra en mayúsculas al final de algunas líneas para formar una palabra que encaje en el hueco de la misma línea. Hay un ejemplo al principio (0)."
+  },
+  "part4": {
+    "heading": "PARTE 4 · TRANSFORMACIONES CON PALABRA CLAVE",
+    "instruction": "En las preguntas 25-30, completa la segunda frase para que tenga un significado similar a la primera, usando la palabra dada. No cambies la palabra dada. Debes usar entre tres y ocho palabras, incluida la palabra dada."
+  },
+  "part5": {
+    "heading": "PARTE 5 · OPCIÓN MÚLTIPLE",
+    "instruction": "Vas a leer un fragmento de una novela. En las preguntas 31-36, elige la respuesta (A, B, C o D) que creas que encaja mejor según el texto."
+  },
+  "part6": {
+    "heading": "PARTE 6 · TEXTO CON PÁRRAFOS",
+    "instruction": "Vas a leer un artículo. Se han eliminado seis párrafos del artículo. Elige entre los párrafos A-G el que encaja en cada hueco (37-43). Hay un párrafo de más que no necesitas usar."
+  },
+  "part7": {
+    "heading": "PARTE 7 · EMPAREJAMIENTO MÚLTIPLE",
+    "instruction": "Vas a leer un artículo sobre investigadores. En las preguntas 44-53, elige entre las secciones (A-D). Las secciones pueden elegirse más de una vez."
+  },
+  "writing_part1": {
+    "heading": "EXPRESIÓN ESCRITA · PARTE 1",
+    "instruction": "Escribe una respuesta a la tarea siguiente. Respeta el límite de palabras. Recibirás comentarios de IA sobre Contenido, Logro comunicativo, Organización y Lenguaje."
+  },
+  "writing_part2": {
+    "heading": "EXPRESIÓN ESCRITA · PARTE 2",
+    "instruction": "Elige el género para el que te has preparado y responde a la tarea siguiente. Respeta el límite de palabras. Recibirás comentarios de IA sobre Contenido, Logro comunicativo, Organización y Lenguaje."
+  },
+  "listening_part1": {
+    "heading": "COMPRENSIÓN AUDITIVA · PARTE 1",
+    "instruction": "Vas a oír ocho grabaciones cortas. En las preguntas 56-63, elige la respuesta (A, B o C) que encaja mejor según lo que oyes. Audio de práctica generado por IA; no es audio real de examen."
+  },
+  "listening_part2": {
+    "heading": "COMPRENSIÓN AUDITIVA · PARTE 2",
+    "instruction": "Vas a oír a una persona hablando. En las preguntas 64-73, completa cada frase con una palabra o expresión corta que oigas en la grabación. Audio de práctica generado por IA; no es audio real de examen."
+  },
+  "listening_part3": {
+    "heading": "COMPRENSIÓN AUDITIVA · PARTE 3",
+    "instruction": "Vas a oír a cinco personas distintas sobre un tema común. En las preguntas 74-78, elige de la lista (A-H) lo que dice cada persona. Hay tres opciones de más que no necesitas. Audio de práctica generado por IA; no es audio real de examen."
+  },
+  "listening_part4": {
+    "heading": "COMPRENSIÓN AUDITIVA · PARTE 4",
+    "instruction": "Vas a oír una entrevista. En las preguntas 79-85, elige la respuesta (A, B o C) que encaja mejor según lo que oyes. Audio de práctica generado por IA; no es audio real de examen."
+  },
+  "speaking_part1": {
+    "heading": "EXPRESIÓN ORAL · PARTE 1",
+    "instruction": "Entrevista. El examinador te hará preguntas sobre ti. Habla con naturalidad; responde a cada pregunta en voz alta. Examinador de IA con voz sintetizada; no es un examinador real."
+  },
+  "speaking_part2": {
+    "heading": "EXPRESIÓN ORAL · PARTE 2",
+    "instruction": "Monólogo. Compara las dos fotografías y responde a la pregunta, hablando tú solo durante un minuto aproximadamente. Después responde a una breve pregunta adicional. Examinador de IA con voz sintetizada; no es un examinador real."
+  },
+  "speaking_part3": {
+    "heading": "EXPRESIÓN ORAL · PARTE 3",
+    "instruction": "Tarea colaborativa. Comenta las cinco ideas con el otro candidato y después llegad juntos a una decisión. Examinador de IA y compañero de IA con voces sintetizadas; no son personas reales."
+  },
+  "speaking_part4": {
+    "heading": "EXPRESIÓN ORAL · PARTE 4",
+    "instruction": "Conversación. El examinador hará preguntas más amplias relacionadas con el tema anterior. Da tu opinión y explica tus razones en voz alta. Examinador de IA con voz sintetizada; no es un examinador real."
+  }
+}

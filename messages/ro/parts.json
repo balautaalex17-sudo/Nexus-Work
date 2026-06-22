@@ -1,0 +1,76 @@
+{
+  "marks": {
+    "oneEach": "1 punct fiecare",
+    "twoEach": "2 puncte fiecare",
+    "aiFeedback": "Feedback AI"
+  },
+  "instructionsLabel": "Instrucțiuni:",
+  "part1": {
+    "heading": "PARTEA 1 · COMPLETARE CU ALEGERE MULTIPLĂ",
+    "instruction": "La întrebările 1-8, citește textul de mai jos și decide care variantă (A, B, C sau D) se potrivește cel mai bine fiecărui spațiu liber. La început există un exemplu (0)."
+  },
+  "part2": {
+    "heading": "PARTEA 2 · COMPLETARE LIBERĂ",
+    "instruction": "La întrebările 9-16, citește textul de mai jos și gândește-te la cuvântul care se potrivește cel mai bine fiecărui spațiu. Folosește un SINGUR cuvânt pentru fiecare spațiu. La început există un exemplu (0)."
+  },
+  "part3": {
+    "heading": "PARTEA 3 · FORMAREA CUVINTELOR",
+    "instruction": "La întrebările 17-24, citește textul de mai jos. Folosește cuvântul scris cu majuscule de la sfârșitul unora dintre rânduri pentru a forma un cuvânt care se potrivește în spațiul de pe același rând. La început există un exemplu (0)."
+  },
+  "part4": {
+    "heading": "PARTEA 4 · TRANSFORMĂRI CU CUVÂNT-CHEIE",
+    "instruction": "La întrebările 25-30, completează a doua propoziție astfel încât să aibă un sens asemănător cu prima, folosind cuvântul dat. Nu modifica cuvântul dat. Trebuie să folosești între trei și opt cuvinte, inclusiv cuvântul dat."
+  },
+  "part5": {
+    "heading": "PARTEA 5 · ALEGERE MULTIPLĂ",
+    "instruction": "Vei citi un fragment dintr-un roman. La întrebările 31-36, alege răspunsul (A, B, C sau D) care crezi că se potrivește cel mai bine textului."
+  },
+  "part6": {
+    "heading": "PARTEA 6 · TEXT CU PARAGRAFE LIPSĂ",
+    "instruction": "Vei citi un articol. Șase paragrafe au fost eliminate din articol. Alege dintre paragrafele A-G pe cel care se potrivește fiecărui spațiu (37-43). Există un paragraf în plus pe care nu trebuie să îl folosești."
+  },
+  "part7": {
+    "heading": "PARTEA 7 · ASOCIERE MULTIPLĂ",
+    "instruction": "Vei citi un articol despre cercetători. La întrebările 44-53, alege dintre secțiuni (A-D). Secțiunile pot fi alese de mai multe ori."
+  },
+  "writing_part1": {
+    "heading": "REDACTARE · PARTEA 1",
+    "instruction": "Scrie un răspuns la sarcina de mai jos. Respectă limita de cuvinte. Vei primi feedback AI pentru Conținut, Realizare comunicativă, Organizare și Limbaj."
+  },
+  "writing_part2": {
+    "heading": "REDACTARE · PARTEA 2",
+    "instruction": "Alege genul pentru care te-ai pregătit, apoi răspunde la sarcina de mai jos. Respectă limita de cuvinte. Vei primi feedback AI pentru Conținut, Realizare comunicativă, Organizare și Limbaj."
+  },
+  "listening_part1": {
+    "heading": "ASCULTARE · PARTEA 1",
+    "instruction": "Vei auzi opt înregistrări scurte. La întrebările 56-63, alege răspunsul (A, B sau C) care se potrivește cel mai bine cu ceea ce auzi. Audio de practică generat de AI; nu este audio real de examen."
+  },
+  "listening_part2": {
+    "heading": "ASCULTARE · PARTEA 2",
+    "instruction": "Vei auzi o persoană vorbind. La întrebările 64-73, completează fiecare propoziție cu un cuvânt sau o expresie scurtă pe care o auzi în înregistrare. Audio de practică generat de AI; nu este audio real de examen."
+  },
+  "listening_part3": {
+    "heading": "ASCULTARE · PARTEA 3",
+    "instruction": "Vei auzi cinci vorbitori diferiți pe o temă comună. La întrebările 74-78, alege din lista (A-H) ce spune fiecare vorbitor. Există trei opțiuni în plus de care nu ai nevoie. Audio de practică generat de AI; nu este audio real de examen."
+  },
+  "listening_part4": {
+    "heading": "ASCULTARE · PARTEA 4",
+    "instruction": "Vei auzi un interviu. La întrebările 79-85, alege răspunsul (A, B sau C) care se potrivește cel mai bine cu ceea ce auzi. Audio de practică generat de AI; nu este audio real de examen."
+  },
+  "speaking_part1": {
+    "heading": "VORBIRE · PARTEA 1",
+    "instruction": "Interviu. Examinatorul îți va pune întrebări despre tine. Vorbește natural; răspunde cu voce tare la fiecare întrebare. Examinator AI cu voce sintetizată; nu este un examinator real."
+  },
+  "speaking_part2": {
+    "heading": "VORBIRE · PARTEA 2",
+    "instruction": "Monolog. Compară cele două fotografii și răspunde la întrebare, vorbind singur timp de aproximativ un minut. Apoi răspunde la o scurtă întrebare suplimentară. Examinator AI cu voce sintetizată; nu este un examinator real."
+  },
+  "speaking_part3": {
+    "heading": "VORBIRE · PARTEA 3",
+    "instruction": "Sarcină colaborativă. Discută cele cinci idei cu celălalt candidat, apoi ajungeți împreună la o decizie. Examinator AI și partener AI cu voci sintetizate; nu sunt persoane reale."
+  },
+  "speaking_part4": {
+    "heading": "VORBIRE · PARTEA 4",
+    "instruction": "Discuție. Examinatorul îți va pune întrebări mai ample legate de subiectul anterior. Exprimă-ți părerea și explică-ți motivele cu voce tare. Examinator AI cu voce sintetizată; nu este un examinator real."
+  }
+}

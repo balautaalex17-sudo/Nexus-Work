@@ -5,7 +5,8 @@ import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
 import { RetryField } from "@/components/exercises/RetryField";
 import { hasGapTokens, keyFromToken, splitByGaps } from "@/components/exercises/shared";
-import { PART_INSTRUCTIONS, PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
+import { PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
+import { ExerciseHeader } from "@/components/exercises/ExerciseHeader";
 import { part3Zod } from "@/lib/exercises/types";
 import type { z } from "zod";
 
@@ -57,7 +58,6 @@ export function WordFormation({
   const data = exercise as Part3;
   const [answers, setAnswers] = useState<Record<string, string>>(initialAnswers ?? {});
   const [localResults, setLocalResults] = useState<Record<string, boolean>>(results ?? {});
-  const meta = PART_INSTRUCTIONS.part3;
   const range = PART_QUESTION_RANGE.part3;
   const rows = useMemo(() => deriveLineRows(data), [data]);
   const isReview = mode === "review";
@@ -121,14 +121,7 @@ export function WordFormation({
 
   return (
     <>
-      <div className="part-header">
-        <span className="part-header__label">{meta.heading}</span>
-        <span className="part-header__title">{data.title}</span>
-        <span className="part-header__marks">{range.marks}</span>
-      </div>
-      <div className="instructions-box">
-        <strong>{t("instructions")}</strong> {meta.instruction}
-      </div>
+      <ExerciseHeader partId="part3" title={data.title} />
 
       <div className="paper-body">
         <div className="word-formation-grid">

@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
 import { keyFromToken, splitByGaps } from "@/components/exercises/shared";
-import { PART_INSTRUCTIONS, PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
+import { PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
+import { ExerciseHeader } from "@/components/exercises/ExerciseHeader";
 import { part6Zod } from "@/lib/exercises/types";
 import type { z } from "zod";
 
@@ -24,7 +25,6 @@ export function GappedText({
   const [answers, setAnswers] = useState<Record<string, string>>(initialAnswers ?? {});
   const [localResults, setLocalResults] = useState<Record<string, boolean>>(results ?? {});
   const [retryingKey, setRetryingKey] = useState<string | null>(null);
-  const meta = PART_INSTRUCTIONS.part6;
   const range = PART_QUESTION_RANGE.part6;
   const isReview = mode === "review";
 
@@ -133,14 +133,7 @@ export function GappedText({
 
   return (
     <>
-      <div className="part-header">
-        <span className="part-header__label">{meta.heading}</span>
-        <span className="part-header__title">{data.title}</span>
-        <span className="part-header__marks">{range.marks}</span>
-      </div>
-      <div className="instructions-box">
-        <strong>{t("instructions")}</strong> {meta.instruction}
-      </div>
+      <ExerciseHeader partId="part6" title={data.title} />
 
       <div className="paper-body">
         <div

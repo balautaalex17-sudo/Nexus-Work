@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
-import { PART_INSTRUCTIONS, PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
+import { PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
+import { ExerciseHeader } from "@/components/exercises/ExerciseHeader";
 import { listeningPart3Zod } from "@/lib/exercises/types";
 import {
   useListeningAudio,
@@ -59,7 +60,6 @@ export function ListeningMultipleMatching({
 
   const { urls: audioUrls, status: audioStatus } = useListeningAudio(exercise);
 
-  const meta = PART_INSTRUCTIONS.listening_part3;
   const range = PART_QUESTION_RANGE.listening_part3;
   const isReview = mode === "review";
 
@@ -74,14 +74,7 @@ export function ListeningMultipleMatching({
 
   return (
     <>
-      <div className="part-header reading-part-header">
-        <span className="part-header__label">{meta.heading}</span>
-        <span className="part-header__title">{data.title}</span>
-        <span className="part-header__marks">{range.marks}</span>
-      </div>
-      <div className="instructions-box reading-instructions-box">
-        <strong>{t("instructions")}</strong> {meta.instruction}
-      </div>
+      <ExerciseHeader partId="listening_part3" title={data.title} reading />
 
       <AudioStatusNotice status={audioStatus} />
 
