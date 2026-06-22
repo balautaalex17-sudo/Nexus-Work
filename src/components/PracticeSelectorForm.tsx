@@ -54,6 +54,10 @@ const PART_OPTIONS: PartOption[] = [
   { id: "speaking_part2", label: "Part 2", nameKey: "speaking_part2", group: "speaking" },
   { id: "speaking_part3", label: "Part 3", nameKey: "speaking_part3", group: "speaking" },
   { id: "speaking_part4", label: "Part 4", nameKey: "speaking_part4", group: "speaking" },
+  // IELTS Speaking parts (each a standalone live practice under the Speaking paper).
+  { id: "ielts_speaking_part1", label: "Part 1", nameKey: "ielts_speaking_part1", group: "speaking" },
+  { id: "ielts_speaking_part2", label: "Part 2", nameKey: "ielts_speaking_part2", group: "speaking" },
+  { id: "ielts_speaking_part3", label: "Part 3", nameKey: "ielts_speaking_part3", group: "speaking" },
 ];
 
 // Cambridge-style papers: Reading and Use of English share one paper, then

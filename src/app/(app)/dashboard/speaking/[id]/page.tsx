@@ -13,6 +13,8 @@ import {
   speakingTotalBand,
 } from "@/lib/speaking/grade";
 import { speakingRubricSpec } from "@/lib/exercises/speakingRubric";
+import { isSpeakingSlug } from "@/lib/exams/slugs";
+import { formatPartLabel } from "@/lib/exercises/itemDetails";
 import { PronunciationHeatmap } from "@/components/speaking/PronunciationHeatmap";
 import { FluencyPanel } from "@/components/speaking/FluencyPanel";
 
@@ -43,7 +45,9 @@ export default async function SpeakingAttemptPage({ params }: SpeakingAttemptPag
   if (error || !data) notFound();
 
   const part = String(data.part ?? "");
-  if (!part.startsWith("speaking_part")) notFound();
+  // Admit both Cambridge speaking_part* and IELTS ielts_speaking_* (and nothing
+  // else) — a bare startsWith("speaking_part") would 404 IELTS speaking reviews.
+  if (!isSpeakingSlug(part)) notFound();
 
   const parsedExercise = exerciseSchema.safeParse(data.exercise);
   const parsedFeedback = speakingFeedbackSchema.safeParse(data.speaking_feedback);
@@ -81,13 +85,7 @@ export default async function SpeakingAttemptPage({ params }: SpeakingAttemptPag
             {exercise.exam}
           </span>
           <span className="rounded-full bg-[#5D7052]/10 px-3 py-1 text-xs font-bold text-[#5D7052]">
-            {part === "speaking_part1"
-              ? "Speaking Part 1"
-              : part === "speaking_part2"
-                ? "Speaking Part 2"
-                : part === "speaking_part3"
-                  ? "Speaking Part 3"
-                  : "Speaking Part 4"}
+            {formatPartLabel(part)}
           </span>
           <span className="ml-2">{new Date(String(data.created_at)).toLocaleString()}</span>
         </div>
