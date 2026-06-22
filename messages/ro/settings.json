@@ -1,3 +1,29 @@
 {
-  "interfaceLanguage": "Limba interfeței"
+  "eyebrow": "Cont",
+  "title": "Setări",
+  "subtitle": "Gestionează-ți profilul, preferințele și contul.",
+  "interfaceLanguage": "Limba interfeței",
+  "notSet": "Neselectat",
+  "profile": {
+    "title": "Profil",
+    "hint": "Cum ți ne adresăm și cum personalizăm explicațiile.",
+    "displayName": "Nume afișat",
+    "displayNamePlaceholder": "Numele tău",
+    "nativeLanguage": "Limbă maternă",
+    "cefrLevel": "Nivel actual (CECR)"
+  },
+  "study": {
+    "title": "Studiu",
+    "hint": "Examenul vizat și data acestuia (folosite pentru planificarea studiului).",
+    "targetExam": "Examen vizat",
+    "examDate": "Data examenului"
+  },
+  "language": {
+    "title": "Limbă",
+    "hint": "Limba interfeței și unde apar explicațiile.",
+    "explanationsInNative": "Afișează explicațiile în limba mea maternă"
+  },
+  "save": "Salvează setările",
+  "saving": "Se salvează...",
+  "saved": "Setări salvate."
 }

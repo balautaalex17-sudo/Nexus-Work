@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { AuthForm } from "@/components/AuthForm";
 import { loginAction } from "@/app/(auth)/actions";
 import { BlobField } from "@/components/ui/BlobField";
@@ -12,6 +13,7 @@ interface LoginPageProps {
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams;
+  const t = await getTranslations("auth");
   const next = params.next;
   const notice = params.error ? friendlyAuthError(params.error) : params.message;
   const noticeTone = params.error ? "error" : "neutral";
@@ -28,31 +30,31 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         <div className="mx-auto w-full max-w-7xl">
           <Link href="/" className="inline-flex items-center gap-3 border-b-0">
             <LogoMark size={36} />
-            <span className="font-display italic font-semibold text-xl text-[#2C2C24]">Nexus Work</span>
+            <span className="font-display italic font-semibold text-xl text-[#2C2C24]">{t("brand")}</span>
           </Link>
         </div>
       </header>
       <div className="flex-1 flex items-center justify-center px-4 py-12">
         <Card shapeIndex={1} className="w-full max-w-md px-8 md:px-12 py-12">
           <AuthForm
-            title="Welcome back"
-            submitLabel="Log in"
+            title={t("login.title")}
+            submitLabel={t("login.submit")}
             action={loginAction}
             next={next}
             notice={notice}
             noticeTone={noticeTone}
           />
           <p className="mt-8 pt-6 border-t border-dashed border-[#DED8CF] text-sm text-[#78786C]">
-            No account yet?{" "}
+            {t("login.noAccount")}{" "}
             <Link href="/signup" className="font-bold text-[#5D7052]">
-              Create one
+              {t("login.createOne")}
             </Link>
             .
           </p>
           <p className="mt-3 text-sm text-[#78786C]">
-            Older account or forgotten password?{" "}
+            {t("login.forgotIntro")}{" "}
             <Link href="/reset-password" className="font-bold text-[#5D7052]">
-              Reset your password
+              {t("login.resetLink")}
             </Link>
             .
           </p>

@@ -1,3 +1,29 @@
 {
-  "interfaceLanguage": "Langue de l'interface"
+  "eyebrow": "Compte",
+  "title": "Paramètres",
+  "subtitle": "Gérez votre profil, vos préférences et votre compte.",
+  "interfaceLanguage": "Langue de l'interface",
+  "notSet": "Non défini",
+  "profile": {
+    "title": "Profil",
+    "hint": "Comment nous nous adressons à vous et adaptons les explications.",
+    "displayName": "Nom affiché",
+    "displayNamePlaceholder": "Votre nom",
+    "nativeLanguage": "Langue maternelle",
+    "cefrLevel": "Niveau actuel (CECR)"
+  },
+  "study": {
+    "title": "Préparation",
+    "hint": "Votre examen visé et sa date (utilisés pour planifier la préparation).",
+    "targetExam": "Examen visé",
+    "examDate": "Date de l'examen"
+  },
+  "language": {
+    "title": "Langue",
+    "hint": "La langue de l'interface et l'endroit où apparaissent les explications.",
+    "explanationsInNative": "Afficher les explications dans ma langue maternelle"
+  },
+  "save": "Enregistrer les paramètres",
+  "saving": "Enregistrement...",
+  "saved": "Paramètres enregistrés."
 }
