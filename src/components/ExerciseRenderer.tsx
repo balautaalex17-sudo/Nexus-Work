@@ -7,6 +7,7 @@ import { ListeningSentenceCompletion } from "@/components/exercises/ListeningSen
 import { ListeningMultipleMatching } from "@/components/exercises/ListeningMultipleMatching";
 import { ListeningInterview } from "@/components/exercises/ListeningInterview";
 import { IeltsListeningCompletion } from "@/components/exercises/IeltsListeningCompletion";
+import { IeltsListeningChoice } from "@/components/exercises/IeltsListeningChoice";
 import { MultipleChoiceCloze } from "@/components/exercises/MultipleChoiceCloze";
 import { MultipleMatching } from "@/components/exercises/MultipleMatching";
 import { OpenCloze } from "@/components/exercises/OpenCloze";
@@ -54,6 +55,8 @@ export function ExerciseRenderer(props: ExerciseProps) {
       return <ListeningInterview {...props} />;
     case "ielts_listening_completion":
       return <IeltsListeningCompletion {...props} />;
+    case "ielts_listening_mcq":
+      return <IeltsListeningChoice {...props} />;
     case "speaking_part1":
     case "speaking_part2":
     case "speaking_part3":

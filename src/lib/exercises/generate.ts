@@ -54,6 +54,7 @@ const exerciseTypeByPart: Record<PartId, Exercise["type"]> = {
   listening_part3: "listening_part3",
   listening_part4: "listening_part4",
   ielts_listening_completion: "ielts_listening_completion",
+  ielts_listening_mcq: "ielts_listening_mcq",
   speaking_part1: "speaking_part1",
   speaking_part2: "speaking_part2",
   speaking_part3: "speaking_part3",

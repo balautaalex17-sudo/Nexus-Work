@@ -42,6 +42,7 @@ const exerciseTypeByPart: Record<PartId, string> = {
   listening_part3: "listening_part3",
   listening_part4: "listening_part4",
   ielts_listening_completion: "ielts_listening_completion",
+  ielts_listening_mcq: "ielts_listening_mcq",
   speaking_part1: "speaking_part1",
   speaking_part2: "speaking_part2",
   speaking_part3: "speaking_part3",
@@ -355,6 +356,16 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
         "Each answer is 1-2 words that are spoken VERBATIM in the recording (a name, number, time, place, price, or concrete noun the candidate must catch). The answer words must NOT appear in that note's textBefore or textAfter.",
         "textBefore and textAfter are the words on either side of a single blank, paraphrasing the recording (do not copy a whole sentence). Keep each note short. Either side may be empty.",
         "Vary what is tested across the 10 gaps: names, numbers/times, places, prices, and concrete nouns. Avoid function words.",
+      ].join("\n");
+    case "ielts_listening_mcq":
+      return [
+        "IELTS Listening — Multiple Choice (Section 2 talk or Section 3 academic discussion).",
+        "Produce ONE recording: either a single-speaker informational talk OR a discussion between 2-3 speakers (e.g. a tutor and two students discussing a project). Roughly 300-500 words spoken in total.",
+        "speakers: 1 to 3, each with id ('S1', 'S2', 'S3') and a role naming the persona (e.g. 'a tour guide', 'a tutor', 'a student named Ben'). Use 1 for a talk, 2-3 for a discussion.",
+        "lines: the recording as ordered turns, each with speakerId and plain spoken text. No stage directions and no speaker labels inside the text — it is read aloud by a speech synthesizer.",
+        "questions: EXACTLY 6 multiple-choice questions IN THE ORDER the answers arise. Each tests opinion, attitude, gist, detail, or a speaker's main point.",
+        "Each question has: question (the stem); options (3 or 4 plausible answer strings with NO leading 'A.'/'B.' labels); correctAnswer (exactly equal to the one correct option string).",
+        "All options must be grammatically and semantically plausible; only one is supported by what is said. Distractors should reflect partially-correct or tempting misreadings of the recording.",
       ].join("\n");
     case "listening_part1":
       return [

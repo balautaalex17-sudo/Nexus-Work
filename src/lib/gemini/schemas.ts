@@ -702,6 +702,52 @@ export const ieltsListeningCompletionSchema = {
   required: ["type", "exam", "title", "topic", "speakers", "lines", "items"],
 };
 
+// IELTS Listening — Multiple Choice. A monologue/discussion (1-3 speakers) + 6
+// MCQ questions with 3-4 options each.
+export const ieltsListeningMcqSchema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["ielts_listening_mcq"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    speakers: {
+      type: "ARRAY",
+      minItems: 1,
+      maxItems: 3,
+      items: {
+        type: "OBJECT",
+        properties: { id: { type: "STRING" }, role: { type: "STRING" } },
+        required: ["id", "role"],
+      },
+    },
+    lines: {
+      type: "ARRAY",
+      minItems: 1,
+      items: {
+        type: "OBJECT",
+        properties: { speakerId: { type: "STRING" }, text: { type: "STRING" } },
+        required: ["speakerId", "text"],
+      },
+    },
+    questions: {
+      type: "ARRAY",
+      minItems: 6,
+      maxItems: 6,
+      items: {
+        type: "OBJECT",
+        properties: {
+          question: { type: "STRING" },
+          options: { type: "ARRAY", minItems: 3, maxItems: 4, items: { type: "STRING" } },
+          correctAnswer: { type: "STRING" },
+        },
+        required: ["question", "options", "correctAnswer"],
+      },
+    },
+  },
+  required: ["type", "exam", "title", "topic", "speakers", "lines", "questions"],
+};
+
 export const schemaByPart = {
   part1: part1Schema,
   part2: part2Schema,
@@ -720,6 +766,7 @@ export const schemaByPart = {
   listening_part3: listeningPart3Schema,
   listening_part4: listeningPart4Schema,
   ielts_listening_completion: ieltsListeningCompletionSchema,
+  ielts_listening_mcq: ieltsListeningMcqSchema,
   speaking_part1: speakingPart1Schema,
   speaking_part2: speakingPart2Schema,
   speaking_part3: speakingPart3Schema,

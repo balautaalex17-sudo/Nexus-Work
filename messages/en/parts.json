@@ -57,6 +57,10 @@
     "heading": "LISTENING · COMPLETION",
     "instruction": "Listen and complete the notes below. For questions 1-10, write the word(s) you hear for each gap. Write no more than the number of words shown for each answer. AI-generated practice audio; not real exam audio."
   },
+  "ielts_listening_mcq": {
+    "heading": "LISTENING · MULTIPLE CHOICE",
+    "instruction": "Listen to the recording. For questions 1-6, choose the correct answer (A, B, C or D). AI-generated practice audio; not real exam audio."
+  },
   "listening_part1": {
     "heading": "LISTENING · PART 1",
     "instruction": "You will hear eight short recordings. For questions 56-63, choose the answer (A, B or C) which fits best according to what you hear. AI-generated practice audio; not real exam audio."

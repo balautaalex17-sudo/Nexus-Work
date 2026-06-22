@@ -111,6 +111,13 @@ export function scoreExercise(
       });
       break;
     }
+    case "ielts_listening_mcq": {
+      exercise.questions.forEach((question, index) => {
+        const key = `q${index + 1}`;
+        perItem[key] = (userAnswers[key] as string) === question.correctAnswer;
+      });
+      break;
+    }
     case "listening_part3": {
       exercise.extracts.forEach((extract, index) => {
         const key = `prompt${index + 1}`;

@@ -30,6 +30,7 @@ export const partSchema = z.enum([
   "ielts_reading_completion",
   // IELTS Listening task types (Phase 6.3b).
   "ielts_listening_completion",
+  "ielts_listening_mcq",
 ]);
 export type PartId = z.infer<typeof partSchema>;
 
@@ -485,6 +486,25 @@ export const ieltsListeningCompletionZod = z.object({
   items: z.array(ieltsListeningItemZod).length(10),
 });
 
+// ── IELTS Listening — Multiple Choice (Sections 2/3) ──
+// A monologue or discussion (1-3 speakers) + 6 multiple-choice questions.
+// Exact-match scored by option string (keyed q1..q6), mirroring listening_part4.
+const ieltsListeningMcqQuestionZod = z.object({
+  question: z.string().min(1),
+  options: z.array(z.string().min(1)).min(3).max(4),
+  correctAnswer: z.string().min(1),
+});
+
+export const ieltsListeningMcqZod = z.object({
+  type: z.literal("ielts_listening_mcq"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  speakers: z.array(listeningSpeakerZod).min(1).max(3),
+  lines: z.array(listeningLineZod).min(1),
+  questions: z.array(ieltsListeningMcqQuestionZod).length(6),
+});
+
 export const exerciseSchema = z.discriminatedUnion("type", [
   part1Zod,
   part2Zod,
@@ -503,6 +523,7 @@ export const exerciseSchema = z.discriminatedUnion("type", [
   listeningPart3Zod,
   listeningPart4Zod,
   ieltsListeningCompletionZod,
+  ieltsListeningMcqZod,
   speakingPart1Zod,
   speakingPart2Zod,
   speakingPart3Zod,
@@ -536,6 +557,7 @@ export const partIdByType: Record<Exercise["type"], PartId> = {
   listening_part3: "listening_part3",
   listening_part4: "listening_part4",
   ielts_listening_completion: "ielts_listening_completion",
+  ielts_listening_mcq: "ielts_listening_mcq",
   speaking_part1: "speaking_part1",
   speaking_part2: "speaking_part2",
   speaking_part3: "speaking_part3",

@@ -49,6 +49,7 @@ const LISTENING_EXPLAINABLE: ReadonlySet<Exercise["type"]> = new Set([
   "listening_part3",
   "listening_part4",
   "ielts_listening_completion",
+  "ielts_listening_mcq",
 ]);
 
 interface LevelConfig {

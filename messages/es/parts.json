@@ -57,6 +57,10 @@
     "heading": "COMPRENSIÓN AUDITIVA · COMPLETAR",
     "instruction": "Escucha y completa las notas siguientes. En las preguntas 1-10, escribe la(s) palabra(s) que oigas para cada hueco. Escribe como máximo el número de palabras indicado para cada respuesta. Audio de práctica generado por IA; no es audio real del examen."
   },
+  "ielts_listening_mcq": {
+    "heading": "COMPRENSIÓN AUDITIVA · OPCIÓN MÚLTIPLE",
+    "instruction": "Escucha la grabación. En las preguntas 1-6, elige la respuesta correcta (A, B, C o D). Audio de práctica generado por IA; no es audio real del examen."
+  },
   "listening_part1": {
     "heading": "COMPRENSIÓN AUDITIVA · PARTE 1",
     "instruction": "Vas a oír ocho grabaciones cortas. En las preguntas 56-63, elige la respuesta (A, B o C) que encaja mejor según lo que oyes. Audio de práctica generado por IA; no es audio real de examen."

@@ -14,6 +14,7 @@ export const PART_NAMES: Record<string, string> = {
   writing_part1: "Writing Part 1",
   writing_part2: "Writing Part 2",
   ielts_listening_completion: "IELTS Listening: Completion",
+  ielts_listening_mcq: "IELTS Listening: Multiple Choice",
   listening_part1: "Listening Multiple Choice",
   listening_part2: "Listening Sentence Completion",
   listening_part3: "Listening Multiple Matching",
@@ -36,6 +37,7 @@ const PART_RANGE: Record<string, number> = {
   ielts_reading_headings: 1,
   ielts_reading_completion: 1,
   ielts_listening_completion: 1,
+  ielts_listening_mcq: 1,
   writing_part1: 54,
   writing_part2: 55,
   listening_part1: 56,
@@ -58,6 +60,7 @@ export function formatPartLabel(part: string): string {
   if (part === "ielts_reading_headings") return "IELTS Reading — Matching Headings";
   if (part === "ielts_reading_completion") return "IELTS Reading — Completion";
   if (part === "ielts_listening_completion") return "IELTS Listening — Completion";
+  if (part === "ielts_listening_mcq") return "IELTS Listening — Multiple Choice";
   if (part === "listening_part1") return "Listening Part 1";
   if (part === "listening_part2") return "Listening Part 2";
   if (part === "listening_part3") return "Listening Part 3";
@@ -129,6 +132,8 @@ export function itemKeysForExercise(exercise: Exercise) {
       return exercise.items.map((_, index) => `gap${index + 1}`);
     case "ielts_listening_completion":
       return exercise.items.map((_, index) => `gap${index + 1}`);
+    case "ielts_listening_mcq":
+      return exercise.questions.map((_, index) => `q${index + 1}`);
     case "listening_part1":
       return exercise.extracts.map((_, index) => `extract${index + 1}`);
     case "writing_part1":
@@ -236,6 +241,16 @@ export function describeExerciseItem(
         prompt: note,
         context: `IELTS listening completion — ${exercise.title}`,
         correctAnswer: item.answer,
+      };
+    }
+    case "ielts_listening_mcq": {
+      const question = exercise.questions[idx];
+      if (!question) return null;
+      return {
+        prompt: question.question,
+        context: `IELTS listening multiple choice — ${exercise.title}`,
+        choices: question.options,
+        correctAnswer: question.correctAnswer,
       };
     }
     case "reading_part6": {
