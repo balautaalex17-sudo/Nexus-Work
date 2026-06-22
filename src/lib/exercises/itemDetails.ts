@@ -13,6 +13,7 @@ export const PART_NAMES: Record<string, string> = {
   ielts_reading_completion: "IELTS Reading: Completion",
   writing_part1: "Writing Part 1",
   writing_part2: "Writing Part 2",
+  ielts_listening_completion: "IELTS Listening: Completion",
   listening_part1: "Listening Multiple Choice",
   listening_part2: "Listening Sentence Completion",
   listening_part3: "Listening Multiple Matching",
@@ -34,6 +35,7 @@ const PART_RANGE: Record<string, number> = {
   ielts_reading_tfng: 1,
   ielts_reading_headings: 1,
   ielts_reading_completion: 1,
+  ielts_listening_completion: 1,
   writing_part1: 54,
   writing_part2: 55,
   listening_part1: 56,
@@ -55,6 +57,7 @@ export function formatPartLabel(part: string): string {
   if (part === "ielts_reading_tfng") return "IELTS Reading — True/False/Not Given";
   if (part === "ielts_reading_headings") return "IELTS Reading — Matching Headings";
   if (part === "ielts_reading_completion") return "IELTS Reading — Completion";
+  if (part === "ielts_listening_completion") return "IELTS Listening — Completion";
   if (part === "listening_part1") return "Listening Part 1";
   if (part === "listening_part2") return "Listening Part 2";
   if (part === "listening_part3") return "Listening Part 3";
@@ -123,6 +126,8 @@ export function itemKeysForExercise(exercise: Exercise) {
     case "ielts_reading_headings":
       return exercise.paragraphs.map((_, index) => `q${index + 1}`);
     case "ielts_reading_completion":
+      return exercise.items.map((_, index) => `gap${index + 1}`);
+    case "ielts_listening_completion":
       return exercise.items.map((_, index) => `gap${index + 1}`);
     case "listening_part1":
       return exercise.extracts.map((_, index) => `extract${index + 1}`);
@@ -220,6 +225,16 @@ export function describeExerciseItem(
       return {
         prompt: note,
         context: exercise.passage,
+        correctAnswer: item.answer,
+      };
+    }
+    case "ielts_listening_completion": {
+      const item = exercise.items[idx];
+      if (!item) return null;
+      const note = `${item.textBefore} _____ ${item.textAfter}`.replace(/\s+/g, " ").trim();
+      return {
+        prompt: note,
+        context: `IELTS listening completion — ${exercise.title}`,
         correctAnswer: item.answer,
       };
     }

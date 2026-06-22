@@ -588,6 +588,113 @@ async function generateListeningPart4({
   });
 }
 
+// ── IELTS Listening — Completion (conversation/monologue, 10 gaps) ──────────────
+
+const rawIeltsItemZod = z.object({
+  textBefore: z.string(),
+  textAfter: z.string(),
+  answer: z.string().min(1),
+});
+
+const rawIeltsListeningCompletionZod = z.object({
+  type: z.literal("ielts_listening_completion"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  speakers: z.array(rawSpeakerZod).min(1).max(2),
+  lines: z.array(rawLineZod).min(1),
+  items: z.array(rawIeltsItemZod).length(10),
+});
+
+function normalizeIeltsListeningCompletionPayload(payload: unknown, exam: Exam): unknown {
+  const root = isRecord(payload) && isRecord(payload.exercise) ? payload.exercise : payload;
+  if (!isRecord(root)) return root;
+
+  const speakers = (Array.isArray(root.speakers) ? root.speakers : [])
+    .filter(isRecord)
+    .map((s, i) => ({
+      id: typeof s.id === "string" && s.id.trim() ? s.id : `S${i + 1}`,
+      role: typeof s.role === "string" && s.role.trim() ? s.role : i === 0 ? "narrator" : "speaker",
+    }));
+  const fallbackSpeaker = speakers[0]?.id ?? "S1";
+
+  const lines = (Array.isArray(root.lines) ? root.lines : []).filter(isRecord).map((line) => ({
+    speakerId:
+      typeof line.speakerId === "string" && line.speakerId.trim() ? line.speakerId : fallbackSpeaker,
+    text: typeof line.text === "string" ? line.text : String(line.text ?? ""),
+  }));
+
+  const items = (Array.isArray(root.items) ? root.items : []).filter(isRecord).map((item) => ({
+    textBefore: typeof item.textBefore === "string" ? item.textBefore : String(item.textBefore ?? ""),
+    textAfter: typeof item.textAfter === "string" ? item.textAfter : String(item.textAfter ?? ""),
+    answer: typeof item.answer === "string" ? item.answer : String(item.answer ?? ""),
+  }));
+
+  return { ...root, type: "ielts_listening_completion", exam, speakers, lines, items };
+}
+
+async function generateIeltsListeningCompletion({
+  exam,
+  excludeTitles,
+  excludeTopics,
+}: GenerateListeningParams): Promise<Exercise> {
+  let validated: z.infer<typeof rawIeltsListeningCompletionZod> | null = null;
+  let lastError = "Unknown listening generation error";
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const prompt =
+        buildPrompt(exam, "ielts_listening_completion", { excludeTitles, excludeTopics }) +
+        (attempt === 0
+          ? "\nFollow the JSON contract exactly. Do not omit required fields."
+          : "\nOutput strictly valid JSON: 1-2 speakers, a recording in lines, and exactly 10 items whose answers appear verbatim in the lines.");
+
+      const parsed = await chatJson<unknown>({
+        prompt,
+        temperature: 0.7,
+        topP: 0.9,
+        maxTokens: 8000,
+        signal: generationSignal(),
+      });
+
+      validated = rawIeltsListeningCompletionZod.parse(
+        normalizeIeltsListeningCompletionPayload(parsed, exam),
+      );
+      // First-attempt word-band guard (a recording of roughly 250-500 words).
+      if (attempt === 0) {
+        const words = spokenWordCount(validated.lines);
+        if (words < 180 || words > 650) {
+          throw new Error(`IELTS listening recording is ${words} words, outside the target band.`);
+        }
+      }
+      break;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : "Unknown listening generation error";
+      if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
+        throw error;
+      }
+      if (isTimeoutAbort(error)) break;
+    }
+  }
+
+  if (!validated) {
+    throw new Error(`Failed to generate listening exercise: ${lastError}`);
+  }
+
+  // Bake distinct British voices across the 1-2 speakers.
+  const [withVoices] = await assignBritishVoices([{ speakers: validated.speakers }]);
+
+  return exerciseSchema.parse({
+    type: "ielts_listening_completion",
+    exam,
+    title: validated.title,
+    topic: validated.topic,
+    speakers: withVoices.speakers,
+    lines: validated.lines,
+    items: validated.items,
+  });
+}
+
 // ── Dispatcher ─────────────────────────────────────────────────────────────────
 
 export async function generateListening(
@@ -603,6 +710,8 @@ export async function generateListening(
       return generateListeningPart3(params);
     case "listening_part4":
       return generateListeningPart4(params);
+    case "ielts_listening_completion":
+      return generateIeltsListeningCompletion(params);
     default:
       throw new Error(`Unsupported listening part: ${part}`);
   }

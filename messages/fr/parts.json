@@ -53,6 +53,10 @@
     "heading": "EXPRESSION ÉCRITE · PARTIE 2",
     "instruction": "Choisissez le genre que vous avez préparé, puis répondez à la tâche ci-dessous. Respectez le nombre de mots indiqué. Vous recevrez un retour IA sur le Contenu, la Réussite communicative, l'Organisation et la Langue."
   },
+  "ielts_listening_completion": {
+    "heading": "COMPRÉHENSION ORALE · COMPLÉTER",
+    "instruction": "Écoutez et complétez les notes ci-dessous. Pour les questions 1 à 10, écrivez le(s) mot(s) que vous entendez pour chaque espace. Écrivez au maximum le nombre de mots indiqué pour chaque réponse. Audio d'entraînement généré par IA ; ce n'est pas l'audio réel de l'examen."
+  },
   "listening_part1": {
     "heading": "COMPRÉHENSION ORALE · PARTIE 1",
     "instruction": "Vous allez entendre huit courts enregistrements. Pour les questions 56-63, choisissez la réponse (A, B ou C) qui convient le mieux à ce que vous entendez. Audio d'entraînement généré par IA ; ce n'est pas l'audio réel de l'examen."

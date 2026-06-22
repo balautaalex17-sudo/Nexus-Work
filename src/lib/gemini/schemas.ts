@@ -656,6 +656,52 @@ export const speakingPart4Schema = {
   required: ["type", "exam", "title", "topic", "examinerPersona", "openingQuestion", "questionThemes"],
 };
 
+// IELTS Listening — Completion. A conversation/monologue (1-2 speakers) + 10
+// gapped notes answered with words heard verbatim in the recording.
+export const ieltsListeningCompletionSchema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["ielts_listening_completion"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    speakers: {
+      type: "ARRAY",
+      minItems: 1,
+      maxItems: 2,
+      items: {
+        type: "OBJECT",
+        properties: { id: { type: "STRING" }, role: { type: "STRING" } },
+        required: ["id", "role"],
+      },
+    },
+    lines: {
+      type: "ARRAY",
+      minItems: 1,
+      items: {
+        type: "OBJECT",
+        properties: { speakerId: { type: "STRING" }, text: { type: "STRING" } },
+        required: ["speakerId", "text"],
+      },
+    },
+    items: {
+      type: "ARRAY",
+      minItems: 10,
+      maxItems: 10,
+      items: {
+        type: "OBJECT",
+        properties: {
+          textBefore: { type: "STRING" },
+          textAfter: { type: "STRING" },
+          answer: { type: "STRING" },
+        },
+        required: ["textBefore", "textAfter", "answer"],
+      },
+    },
+  },
+  required: ["type", "exam", "title", "topic", "speakers", "lines", "items"],
+};
+
 export const schemaByPart = {
   part1: part1Schema,
   part2: part2Schema,
@@ -673,6 +719,7 @@ export const schemaByPart = {
   listening_part2: listeningPart2Schema,
   listening_part3: listeningPart3Schema,
   listening_part4: listeningPart4Schema,
+  ielts_listening_completion: ieltsListeningCompletionSchema,
   speaking_part1: speakingPart1Schema,
   speaking_part2: speakingPart2Schema,
   speaking_part3: speakingPart3Schema,

@@ -109,6 +109,14 @@ export function listeningSegments(exercise: Exercise): ListeningSegment[] {
           speakers: exercise.speakers,
         },
       ];
+    case "ielts_listening_completion":
+      return [
+        {
+          id: "recording",
+          lines: exercise.lines,
+          speakers: exercise.speakers,
+        },
+      ];
     default:
       return [];
   }

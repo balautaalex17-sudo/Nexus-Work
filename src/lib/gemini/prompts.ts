@@ -41,6 +41,7 @@ const exerciseTypeByPart: Record<PartId, string> = {
   listening_part2: "listening_part2",
   listening_part3: "listening_part3",
   listening_part4: "listening_part4",
+  ielts_listening_completion: "ielts_listening_completion",
   speaking_part1: "speaking_part1",
   speaking_part2: "speaking_part2",
   speaking_part3: "speaking_part3",
@@ -344,6 +345,17 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
         writingAllowedGenres(exam, part)[0];
       return writingTaskInstruction(exam, part, resolvedGenre);
     }
+    case "ielts_listening_completion":
+      return [
+        "IELTS Listening — Completion (form / note / sentence completion).",
+        "Produce ONE recording: either a conversation between TWO speakers (a Section 1 enquiry/booking — e.g. a customer and an agent) OR a single-speaker informational monologue (a Section 4 talk). Roughly 250-450 words spoken in total.",
+        "speakers: 1 or 2, each with id ('S1', 'S2') and a role naming the persona (e.g. 'a travel agent', 'a customer', 'a tour guide'). Use 2 for a conversation, 1 for a monologue.",
+        "lines: the recording as ordered turns, each with speakerId and plain spoken text. No stage directions, no '(pause)', and no speaker labels inside the text — it is read aloud by a speech synthesizer.",
+        "items: EXACTLY 10 completion notes summarising factual details from the recording IN THE ORDER they are heard. Each item has textBefore, textAfter and answer.",
+        "Each answer is 1-2 words that are spoken VERBATIM in the recording (a name, number, time, place, price, or concrete noun the candidate must catch). The answer words must NOT appear in that note's textBefore or textAfter.",
+        "textBefore and textAfter are the words on either side of a single blank, paraphrasing the recording (do not copy a whole sentence). Keep each note short. Either side may be empty.",
+        "Vary what is tested across the 10 gaps: names, numbers/times, places, prices, and concrete nouns. Avoid function words.",
+      ].join("\n");
     case "listening_part1":
       return [
         "Listening Part 1: produce exactly 8 short independent recording extracts.",

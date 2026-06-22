@@ -53,6 +53,10 @@
     "heading": "REDACTARE · PARTEA 2",
     "instruction": "Alege genul pentru care te-ai pregătit, apoi răspunde la sarcina de mai jos. Respectă limita de cuvinte. Vei primi feedback AI pentru Conținut, Realizare comunicativă, Organizare și Limbaj."
   },
+  "ielts_listening_completion": {
+    "heading": "ASCULTARE · COMPLETARE",
+    "instruction": "Ascultă și completează notițele de mai jos. La întrebările 1-10, scrie cuvântul/cuvintele pe care le auzi pentru fiecare spațiu. Scrie cel mult numărul de cuvinte indicat pentru fiecare răspuns. Audio de practică generat de AI; nu este audio real de examen."
+  },
   "listening_part1": {
     "heading": "ASCULTARE · PARTEA 1",
     "instruction": "Vei auzi opt înregistrări scurte. La întrebările 56-63, alege răspunsul (A, B sau C) care se potrivește cel mai bine cu ceea ce auzi. Audio de practică generat de AI; nu este audio real de examen."

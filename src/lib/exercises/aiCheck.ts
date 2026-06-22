@@ -160,6 +160,21 @@ export function collectVerifyItems(
       });
       break;
     }
+    case "ielts_listening_completion": {
+      exercise.items.forEach((item, index) => {
+        const key = `gap${index + 1}`;
+        if (exactPerItem[key]) return;
+        const user = String(userAnswers[key] ?? "").trim();
+        if (!user) return;
+        items.push({
+          key,
+          context: `IELTS listening completion. The candidate heard a recording and completed this note: "${item.textBefore} _____ ${item.textAfter}". The answer is the word(s) spoken in the recording. Accept an examiner-equivalent answer (minor spelling, articles, singular/plural, or an equally valid spoken form the recording supports).`,
+          expected: item.answer,
+          userAnswer: user,
+        });
+      });
+      break;
+    }
   }
 
   return items;

@@ -104,6 +104,13 @@ export function scoreExercise(
       });
       break;
     }
+    case "ielts_listening_completion": {
+      exercise.items.forEach((item, index) => {
+        const key = `gap${index + 1}`;
+        perItem[key] = norm(String(userAnswers[key] ?? "")) === norm(item.answer);
+      });
+      break;
+    }
     case "listening_part3": {
       exercise.extracts.forEach((extract, index) => {
         const key = `prompt${index + 1}`;

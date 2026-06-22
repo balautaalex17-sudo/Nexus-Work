@@ -53,6 +53,10 @@
     "heading": "EXPRESIÓN ESCRITA · PARTE 2",
     "instruction": "Elige el género para el que te has preparado y responde a la tarea siguiente. Respeta el límite de palabras. Recibirás comentarios de IA sobre Contenido, Logro comunicativo, Organización y Lenguaje."
   },
+  "ielts_listening_completion": {
+    "heading": "COMPRENSIÓN AUDITIVA · COMPLETAR",
+    "instruction": "Escucha y completa las notas siguientes. En las preguntas 1-10, escribe la(s) palabra(s) que oigas para cada hueco. Escribe como máximo el número de palabras indicado para cada respuesta. Audio de práctica generado por IA; no es audio real del examen."
+  },
   "listening_part1": {
     "heading": "COMPRENSIÓN AUDITIVA · PARTE 1",
     "instruction": "Vas a oír ocho grabaciones cortas. En las preguntas 56-63, elige la respuesta (A, B o C) que encaja mejor según lo que oyes. Audio de práctica generado por IA; no es audio real de examen."

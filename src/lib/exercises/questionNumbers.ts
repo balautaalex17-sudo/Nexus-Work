@@ -13,6 +13,7 @@ export const PART_QUESTION_RANGE: Record<PartId, { start: number; end: number; m
   ielts_reading_completion: { start: 1, end: 8, marks: "1 mark each" },
   writing_part1: { start: 54, end: 54, marks: "AI feedback" },
   writing_part2: { start: 55, end: 55, marks: "AI feedback" },
+  ielts_listening_completion: { start: 1, end: 10, marks: "1 mark each" },
   listening_part1: { start: 56, end: 63, marks: "1 mark each" },
   listening_part2: { start: 64, end: 73, marks: "1 mark each" },
   listening_part3: { start: 74, end: 78, marks: "1 mark each" },
@@ -83,6 +84,11 @@ export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: s
     heading: "WRITING · PART 2",
     instruction:
       "Choose the genre you prepared for, then respond to the task below. Stay inside the word range. You will receive AI feedback on Content, Communicative Achievement, Organisation, and Language.",
+  },
+  ielts_listening_completion: {
+    heading: "LISTENING · COMPLETION",
+    instruction:
+      "Listen and complete the notes below. For questions 1-10, write the word(s) you hear for each gap. Write no more than the number of words shown for each answer. AI-generated practice audio; not real exam audio.",
   },
   listening_part1: {
     heading: "LISTENING · PART 1",

@@ -1,4 +1,5 @@
 import { examSchema, partSchema, type Exam } from "@/lib/exercises/types";
+import { isListeningSlug, isReadingSlug } from "@/lib/exams/slugs";
 
 export type MistakeSkillId = "use-of-english" | "reading" | "listening";
 
@@ -55,7 +56,8 @@ export const skillDescriptions: Record<MistakeSkillId, string> = {
 };
 
 export function skillForPart(part: string): MistakeSkillId {
-  if (part.startsWith("listening_")) return "listening";
+  if (isListeningSlug(part)) return "listening";
+  if (isReadingSlug(part)) return "reading";
   return ["part1", "part2", "part3", "part4"].includes(part) ? "use-of-english" : "reading";
 }
 

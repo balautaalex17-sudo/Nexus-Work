@@ -28,6 +28,8 @@ export const partSchema = z.enum([
   "ielts_reading_tfng",
   "ielts_reading_headings",
   "ielts_reading_completion",
+  // IELTS Listening task types (Phase 6.3b).
+  "ielts_listening_completion",
 ]);
 export type PartId = z.infer<typeof partSchema>;
 
@@ -463,6 +465,26 @@ export const speakingPart4Zod = z.object({
   questionThemes: z.array(z.string().min(1)).min(1),
 });
 
+// ── IELTS Listening — Completion (form / note / sentence) ──
+// A conversation (Section 1, up to 2 speakers) or monologue (Section 4, 1
+// speaker) + 10 gapped notes answered with words heard verbatim. Reuses the
+// listening speaker/line shapes + the audio pipeline. Fuzzy-scored gap1..gap10.
+const ieltsListeningItemZod = z.object({
+  textBefore: z.string(),
+  textAfter: z.string(),
+  answer: z.string().min(1),
+});
+
+export const ieltsListeningCompletionZod = z.object({
+  type: z.literal("ielts_listening_completion"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  speakers: z.array(listeningSpeakerZod).min(1).max(2),
+  lines: z.array(listeningLineZod).min(1),
+  items: z.array(ieltsListeningItemZod).length(10),
+});
+
 export const exerciseSchema = z.discriminatedUnion("type", [
   part1Zod,
   part2Zod,
@@ -480,6 +502,7 @@ export const exerciseSchema = z.discriminatedUnion("type", [
   listeningPart2Zod,
   listeningPart3Zod,
   listeningPart4Zod,
+  ieltsListeningCompletionZod,
   speakingPart1Zod,
   speakingPart2Zod,
   speakingPart3Zod,
@@ -512,6 +535,7 @@ export const partIdByType: Record<Exercise["type"], PartId> = {
   listening_part2: "listening_part2",
   listening_part3: "listening_part3",
   listening_part4: "listening_part4",
+  ielts_listening_completion: "ielts_listening_completion",
   speaking_part1: "speaking_part1",
   speaking_part2: "speaking_part2",
   speaking_part3: "speaking_part3",
