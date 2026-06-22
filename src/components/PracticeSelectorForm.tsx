@@ -7,7 +7,13 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
 import type { Exam, PartId } from "@/lib/exercises/types";
-import { EXAM_ORDER, EXAM_REGISTRY, examScale, examSupportsPart } from "@/lib/exams/registry";
+import {
+  EXAM_ORDER,
+  EXAM_REGISTRY,
+  examLanguage,
+  examScale,
+  examSupportsPart,
+} from "@/lib/exams/registry";
 import {
   isWritingPart,
   writingAllowedGenres,
@@ -70,10 +76,23 @@ const PAPERS: { labelKey: string; groups: GroupKey[] }[] = [
   { labelKey: "groups.speaking", groups: ["speaking"] },
 ];
 
-// Exam families, grouped by scoring scale (CEFR = Cambridge, 9-band = IELTS).
+// Exam families. English exams split by scale (Cambridge = CEFR, IELTS = 9-band);
+// non-English exams (DELE = Spanish) get their own family so a Spanish exam never
+// lands inside the "Cambridge English" tab. Empty families are dropped, so DELE
+// only appears once an es exam exists in the registry.
 const EXAM_FAMILIES: { labelKey: string; exams: Exam[] }[] = [
-  { labelKey: "selector.familyCambridge", exams: EXAM_ORDER.filter((e) => examScale(e) === "cefr") },
-  { labelKey: "selector.familyIelts", exams: EXAM_ORDER.filter((e) => examScale(e) === "ielts_9band") },
+  {
+    labelKey: "selector.familyCambridge",
+    exams: EXAM_ORDER.filter((e) => examLanguage(e) === "en" && examScale(e) === "cefr"),
+  },
+  {
+    labelKey: "selector.familyIelts",
+    exams: EXAM_ORDER.filter((e) => examLanguage(e) === "en" && examScale(e) === "ielts_9band"),
+  },
+  {
+    labelKey: "selector.familyDele",
+    exams: EXAM_ORDER.filter((e) => examLanguage(e) === "es"),
+  },
 ].filter((family) => family.exams.length > 0);
 
 function ChevronRight() {

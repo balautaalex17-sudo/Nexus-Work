@@ -16,6 +16,7 @@ import {
 } from "@/lib/exercises/types";
 import { scoreExercise, totalsFromPerItem } from "@/lib/exercises/validators";
 import { isListeningSlug, isSpeakingSlug } from "@/lib/exams/slugs";
+import { examLanguage } from "@/lib/exams/registry";
 import { normalizeMistakeLog, updateMistakeLog, updateSimilarPracticeLog } from "@/lib/exercises/mistakeLog";
 import { describeExerciseItem, PART_NAMES } from "@/lib/exercises/itemDetails";
 import {
@@ -724,8 +725,11 @@ function buildSimilarMistakePrompt(source: {
   correctAnswer: string;
   kind: "question" | "writing_feedback";
 }) {
+  const isSpanish = examLanguage(source.exam) === "es";
   return [
-    "You are an expert Cambridge English exam writer.",
+    isSpanish
+      ? "Eres un examinador experto del DELE. Write ALL of the exercise content (prompt, context, choices, answers) in SPANISH."
+      : "You are an expert Cambridge English exam writer.",
     "Generate ONE fresh mini practice exercise based on the learner's mistake.",
     "The exercise must test the same underlying skill, but it must NOT copy the original question, passage, sentence, or answer context.",
     `Level: ${source.exam}`,
