@@ -109,6 +109,12 @@ function buildSpeakerPrompt(
     seedContext = `Long-turn instruction already given: ${exercise.longTurnInstruction}\nAfter the candidate's long turn, ask this follow-up (you may rephrase naturally): ${exercise.followUpQuestion}`;
   } else if (exercise.type === "speaking_part4") {
     seedContext = `Examiner persona: ${exercise.examinerPersona}\nDiscussion themes you may use: ${exercise.questionThemes.join(", ")}`;
+  } else if (exercise.type === "ielts_speaking_part1") {
+    seedContext = `Examiner persona: ${exercise.examinerPersona}\nEveryday topics you may use: ${exercise.questionThemes.join(", ")}`;
+  } else if (exercise.type === "ielts_speaking_part2") {
+    seedContext = `Cue card already given: ${exercise.topicCard}\nAfter the candidate's long turn, ask this rounding-off question (you may rephrase naturally): ${exercise.roundOffQuestion}`;
+  } else if (exercise.type === "ielts_speaking_part3") {
+    seedContext = `Examiner persona: ${exercise.examinerPersona}\nDiscussion themes you may use: ${exercise.questionThemes.join(", ")}`;
   }
 
   const who = role === "peer" ? "the other candidate" : "the examiner";
@@ -154,7 +160,15 @@ async function planTurn(
     return { speaker: "peer", text };
   }
 
-  // Part 1 / 2 / 4: examiner-led.
+  // IELTS Part 2 (cue-card long turn): deterministic pacing — after the single
+  // uninterrupted long turn the examiner asks the verbatim rounding-off question
+  // (no model call), then closes. Distinct from Cambridge Part 2's photo turn.
+  if (exercise.type === "ielts_speaking_part2") {
+    if (done) return { speaker: "examiner", text: CLOSE_TEXT };
+    return { speaker: "examiner", text: exercise.roundOffQuestion };
+  }
+
+  // Examiner-led parts (Cambridge 1/2/4; IELTS 1/3).
   if (done) return { speaker: "examiner", text: CLOSE_TEXT };
   const text = (
     await chatCompletion({
@@ -265,6 +279,14 @@ function openingText(exercise: SpeakingExercise): string {
       return exercise.longTurnInstruction;
     case "speaking_part3":
       return exercise.collaborativeInstruction;
+    case "ielts_speaking_part1":
+    case "ielts_speaking_part3":
+      return exercise.openingQuestion;
+    case "ielts_speaking_part2":
+      return (
+        `${exercise.topicCard} You should say: ${exercise.bulletPrompts.join("; ")}. ` +
+        "You will have up to two minutes to talk. You can take a moment to think before you begin."
+      );
   }
 }
 

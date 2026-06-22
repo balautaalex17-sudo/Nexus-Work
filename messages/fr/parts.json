@@ -92,5 +92,17 @@
   "speaking_part4": {
     "heading": "EXPRESSION ORALE · PARTIE 4",
     "instruction": "Discussion. L'examinateur posera des questions plus larges en lien avec le sujet précédent. Donnez votre opinion et expliquez vos raisons à voix haute. Examinateur IA à voix synthétique ; ce n'est pas un véritable examinateur."
+  },
+  "ielts_speaking_part1": {
+    "heading": "IELTS EXPRESSION ORALE · PARTIE 1",
+    "instruction": "Introduction et entretien. L'examinateur vous posera des questions sur des sujets familiers comme votre logement, votre travail ou vos études et vos centres d'intérêt. Répondez à chaque question à voix haute. Examinateur IA à voix synthétique ; ce n'est pas un véritable examinateur."
+  },
+  "ielts_speaking_part2": {
+    "heading": "IELTS EXPRESSION ORALE · PARTIE 2",
+    "instruction": "Monologue individuel. Lisez la fiche, puis parlez seul du sujet pendant deux minutes maximum. L'examinateur posera ensuite une courte question complémentaire. Examinateur IA à voix synthétique ; ce n'est pas un véritable examinateur."
+  },
+  "ielts_speaking_part3": {
+    "heading": "IELTS EXPRESSION ORALE · PARTIE 3",
+    "instruction": "Discussion à deux. L'examinateur posera des questions plus larges et plus abstraites en lien avec le sujet de la Partie 2. Développez et justifiez vos opinions à voix haute. Examinateur IA à voix synthétique ; ce n'est pas un véritable examinateur."
   }
 }

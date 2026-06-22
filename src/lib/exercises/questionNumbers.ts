@@ -23,6 +23,9 @@ export const PART_QUESTION_RANGE: Record<PartId, { start: number; end: number; m
   speaking_part2: { start: 87, end: 87, marks: "AI feedback" },
   speaking_part3: { start: 88, end: 88, marks: "AI feedback" },
   speaking_part4: { start: 89, end: 89, marks: "AI feedback" },
+  ielts_speaking_part1: { start: 1, end: 1, marks: "AI feedback" },
+  ielts_speaking_part2: { start: 1, end: 1, marks: "AI feedback" },
+  ielts_speaking_part3: { start: 1, end: 1, marks: "AI feedback" },
 };
 
 export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: string }> = {
@@ -135,5 +138,20 @@ export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: s
     heading: "SPEAKING · PART 4",
     instruction:
       "Discussion. The examiner will ask broader questions related to the previous topic. Give your opinion and explain your reasons aloud. AI examiner with synthesized voice; not a real examiner.",
+  },
+  ielts_speaking_part1: {
+    heading: "IELTS SPEAKING · PART 1",
+    instruction:
+      "Introduction and interview. The examiner will ask questions about familiar topics like your home, work or studies, and interests. Answer each question aloud. AI examiner with synthesized voice; not a real examiner.",
+  },
+  ielts_speaking_part2: {
+    heading: "IELTS SPEAKING · PART 2",
+    instruction:
+      "Individual long turn. Read the cue card, then speak about the topic on your own for up to two minutes. The examiner will ask one short follow-up afterwards. AI examiner with synthesized voice; not a real examiner.",
+  },
+  ielts_speaking_part3: {
+    heading: "IELTS SPEAKING · PART 3",
+    instruction:
+      "Two-way discussion. The examiner will ask broader, more abstract questions linked to the Part 2 topic. Develop and justify your opinions aloud. AI examiner with synthesized voice; not a real examiner.",
   },
 };

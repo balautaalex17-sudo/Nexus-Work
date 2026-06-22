@@ -31,6 +31,11 @@ export const partSchema = z.enum([
   // IELTS Listening task types (Phase 6.3b).
   "ielts_listening_completion",
   "ielts_listening_mcq",
+  // IELTS Speaking parts (Phase 6.4) — live conversational seeds, like the
+  // Cambridge speaking_part* slugs but on the IELTS 3-part structure.
+  "ielts_speaking_part1",
+  "ielts_speaking_part2",
+  "ielts_speaking_part3",
 ]);
 export type PartId = z.infer<typeof partSchema>;
 
@@ -466,6 +471,46 @@ export const speakingPart4Zod = z.object({
   questionThemes: z.array(z.string().min(1)).min(1),
 });
 
+// ── IELTS Speaking (Phase 6.4) — live conversational simulator seeds ──
+// IELTS Speaking has three parts: Part 1 introduction & interview (examiner-led
+// everyday questions), Part 2 the cue-card long turn (a topic card the candidate
+// speaks on uninterrupted for up to two minutes, then a short round-off
+// question), and Part 3 a two-way discussion of abstract questions linked to the
+// Part 2 topic. Parts 1 & 3 reuse the examiner-led seed shape; Part 2 is the cue
+// card (no photos). Graded holistically on the IELTS 9-band speaking rubric.
+export const ieltsSpeakingPart1Zod = z.object({
+  type: z.literal("ielts_speaking_part1"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  examinerPersona: z.string().min(1),
+  openingQuestion: z.string().min(1),
+  questionThemes: z.array(z.string().min(1)).min(1),
+});
+
+export const ieltsSpeakingPart2Zod = z.object({
+  type: z.literal("ielts_speaking_part2"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  // The cue-card heading the candidate must speak about ("Describe a ...").
+  topicCard: z.string().min(1),
+  // The "You should say:" bullet prompts shown on the cue card.
+  bulletPrompts: z.array(z.string().min(1)).min(3).max(5),
+  // The short round-off question the examiner asks after the long turn.
+  roundOffQuestion: z.string().min(1),
+});
+
+export const ieltsSpeakingPart3Zod = z.object({
+  type: z.literal("ielts_speaking_part3"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  examinerPersona: z.string().min(1),
+  openingQuestion: z.string().min(1),
+  questionThemes: z.array(z.string().min(1)).min(1),
+});
+
 // ── IELTS Listening — Completion (form / note / sentence) ──
 // A conversation (Section 1, up to 2 speakers) or monologue (Section 4, 1
 // speaker) + 10 gapped notes answered with words heard verbatim. Reuses the
@@ -528,6 +573,9 @@ export const exerciseSchema = z.discriminatedUnion("type", [
   speakingPart2Zod,
   speakingPart3Zod,
   speakingPart4Zod,
+  ieltsSpeakingPart1Zod,
+  ieltsSpeakingPart2Zod,
+  ieltsSpeakingPart3Zod,
 ]);
 
 export type Exercise = z.infer<typeof exerciseSchema>;
@@ -562,6 +610,9 @@ export const partIdByType: Record<Exercise["type"], PartId> = {
   speaking_part2: "speaking_part2",
   speaking_part3: "speaking_part3",
   speaking_part4: "speaking_part4",
+  ielts_speaking_part1: "ielts_speaking_part1",
+  ielts_speaking_part2: "ielts_speaking_part2",
+  ielts_speaking_part3: "ielts_speaking_part3",
 };
 
 export type WritingExercise = z.infer<typeof writingPart1Zod> | z.infer<typeof writingPart2Zod>;
@@ -569,4 +620,7 @@ export type SpeakingExercise =
   | z.infer<typeof speakingPart1Zod>
   | z.infer<typeof speakingPart2Zod>
   | z.infer<typeof speakingPart3Zod>
-  | z.infer<typeof speakingPart4Zod>;
+  | z.infer<typeof speakingPart4Zod>
+  | z.infer<typeof ieltsSpeakingPart1Zod>
+  | z.infer<typeof ieltsSpeakingPart2Zod>
+  | z.infer<typeof ieltsSpeakingPart3Zod>;

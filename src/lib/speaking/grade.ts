@@ -141,6 +141,12 @@ function partLabel(exercise: SpeakingExercise): string {
       return "Speaking Part 3 (collaborative task with another candidate)";
     case "speaking_part4":
       return "Speaking Part 4 (discussion)";
+    case "ielts_speaking_part1":
+      return "IELTS Speaking Part 1 (introduction and interview)";
+    case "ielts_speaking_part2":
+      return "IELTS Speaking Part 2 (individual long turn from a cue card)";
+    case "ielts_speaking_part3":
+      return "IELTS Speaking Part 3 (two-way discussion)";
   }
 }
 

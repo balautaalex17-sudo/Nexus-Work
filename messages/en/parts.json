@@ -92,5 +92,17 @@
   "speaking_part4": {
     "heading": "SPEAKING · PART 4",
     "instruction": "Discussion. The examiner will ask broader questions related to the previous topic. Give your opinion and explain your reasons aloud. AI examiner with synthesized voice; not a real examiner."
+  },
+  "ielts_speaking_part1": {
+    "heading": "IELTS SPEAKING · PART 1",
+    "instruction": "Introduction and interview. The examiner will ask about familiar topics like your home, work or studies, and interests. Answer each question aloud. AI examiner with synthesized voice; not a real examiner."
+  },
+  "ielts_speaking_part2": {
+    "heading": "IELTS SPEAKING · PART 2",
+    "instruction": "Individual long turn. Read the cue card, then speak about the topic on your own for up to two minutes. The examiner asks one short follow-up afterwards. AI examiner with synthesized voice; not a real examiner."
+  },
+  "ielts_speaking_part3": {
+    "heading": "IELTS SPEAKING · PART 3",
+    "instruction": "Two-way discussion. The examiner will ask broader, more abstract questions linked to the Part 2 topic. Develop and justify your opinions aloud. AI examiner with synthesized voice; not a real examiner."
   }
 }

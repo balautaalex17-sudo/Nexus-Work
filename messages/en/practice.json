@@ -48,7 +48,10 @@
     "ielts_reading_headings": "Matching Headings",
     "ielts_reading_completion": "Note & Summary Completion",
     "ielts_listening_completion": "Note & Form Completion (AI audio)",
-    "ielts_listening_mcq": "Multiple Choice (AI audio)"
+    "ielts_listening_mcq": "Multiple Choice (AI audio)",
+    "ielts_speaking_part1": "Interview (AI examiner)",
+    "ielts_speaking_part2": "Cue-card long turn (AI examiner)",
+    "ielts_speaking_part3": "Two-way discussion (AI examiner)"
   },
   "exams": {
     "ket": {
@@ -248,6 +251,8 @@
     "intro": "AI examiner with a synthesized voice — not a real examiner. Hit record once, then just talk; the examiner replies and listens again on its own.",
     "photographAlt": "Photograph {n}",
     "photographLabel": "Photograph {n}:",
+    "cueCardSay": "You should say:",
+    "cueCardRoundOff": "Then:",
     "otherCandidate": "Other candidate",
     "examiner": "Examiner",
     "startInterview": "🎙 Start the interview",

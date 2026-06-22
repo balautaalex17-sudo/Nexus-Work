@@ -23,6 +23,9 @@ export const PART_NAMES: Record<string, string> = {
   speaking_part2: "Speaking Long Turn",
   speaking_part3: "Speaking Collaborative Task",
   speaking_part4: "Speaking Discussion",
+  ielts_speaking_part1: "IELTS Speaking: Interview",
+  ielts_speaking_part2: "IELTS Speaking: Long Turn",
+  ielts_speaking_part3: "IELTS Speaking: Discussion",
 };
 
 const PART_RANGE: Record<string, number> = {
@@ -48,6 +51,9 @@ const PART_RANGE: Record<string, number> = {
   speaking_part2: 87,
   speaking_part3: 88,
   speaking_part4: 89,
+  ielts_speaking_part1: 1,
+  ielts_speaking_part2: 1,
+  ielts_speaking_part3: 1,
 };
 
 export function indexFromKey(key: string): number {
@@ -71,6 +77,9 @@ export function formatPartLabel(part: string): string {
   if (part === "speaking_part2") return "Speaking Part 2";
   if (part === "speaking_part3") return "Speaking Part 3";
   if (part === "speaking_part4") return "Speaking Part 4";
+  if (part === "ielts_speaking_part1") return "IELTS Speaking Part 1";
+  if (part === "ielts_speaking_part2") return "IELTS Speaking Part 2";
+  if (part === "ielts_speaking_part3") return "IELTS Speaking Part 3";
   return part.replace("part", "Part ");
 }
 
@@ -143,7 +152,10 @@ export function itemKeysForExercise(exercise: Exercise) {
     case "speaking_part2":
     case "speaking_part3":
     case "speaking_part4":
-      // Speaking is graded holistically (4 Cambridge criteria), not per-item —
+    case "ielts_speaking_part1":
+    case "ielts_speaking_part2":
+    case "ielts_speaking_part3":
+      // Speaking is graded holistically (4 criteria), not per-item —
       // it produces no drillable mistake items.
       return [];
   }
@@ -323,6 +335,9 @@ export function describeExerciseItem(
     case "speaking_part2":
     case "speaking_part3":
     case "speaking_part4":
+    case "ielts_speaking_part1":
+    case "ielts_speaking_part2":
+    case "ielts_speaking_part3":
       // No per-item view — speaking is conversational + holistically graded.
       return null;
   }

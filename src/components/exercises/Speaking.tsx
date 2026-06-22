@@ -275,7 +275,13 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
-      detectorRef.current = new VoiceTurnDetector(stream, { onLevel: handleLevel });
+      detectorRef.current = new VoiceTurnDetector(stream, {
+        onLevel: handleLevel,
+        // The IELTS Part 2 cue-card long turn is up to ~2 minutes uninterrupted;
+        // raise the hard cap (default 45s) so a genuine long answer is not
+        // truncated mid-turn. The trailing-silence end still fires normally.
+        maxTurnMs: speaking.type === "ielts_speaking_part2" ? 150000 : undefined,
+      });
       const res = await speakingOpeningAction({ exercise });
       if (!res.ok) {
         fail(t("errorStartFailed"));
@@ -309,14 +315,14 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
     }
   }
 
-  const isPart2 = speaking.type === "speaking_part2";
-  const isPart3 = speaking.type === "speaking_part3";
+  const isPart2 = speaking.type === "speaking_part2"; // Cambridge photo long turn
+  const isPart3 = speaking.type === "speaking_part3"; // Cambridge collaborative (peer)
+  const isIeltsCueCard = speaking.type === "ielts_speaking_part2";
+  const isLongTurn = isPart2 || isIeltsCueCard;
+  const isDiscussion =
+    isPart3 || speaking.type === "speaking_part4" || speaking.type === "ielts_speaking_part3";
   const candidateTurns = history.filter((turn) => turn.role === "candidate").length;
-  const startKey = isPart2
-    ? "startLongTurn"
-    : isPart3 || speaking.type === "speaking_part4"
-      ? "startDiscussion"
-      : "startInterview";
+  const startKey = isLongTurn ? "startLongTurn" : isDiscussion ? "startDiscussion" : "startInterview";
   const speakerIsPeer = currentSpeaker === "peer";
 
   return (
@@ -369,6 +375,29 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
                 </li>
               ))}
             </ul>
+          </div>
+        ) : null}
+
+        {/* IELTS Part 2 — the cue card: topic + "You should say" bullets, shown
+            persistently so the candidate can refer to it through the long turn. */}
+        {isIeltsCueCard ? (
+          <div className="mb-6 rounded-2xl border border-[#DED8CF] bg-[#F5F1E8] px-5 py-4">
+            {/* topicCard / bulletPrompts / roundOffQuestion are AI-generated
+                content — rendered verbatim (R6). */}
+            <p className="font-display text-lg font-bold text-[#2C2C24] mb-3">
+              {speaking.topicCard}
+            </p>
+            <p className="text-xs font-bold uppercase tracking-wide text-[#78786C] mb-2">
+              {t("cueCardSay")}
+            </p>
+            <ul className="mb-3 list-disc space-y-1 pl-5 text-sm text-[#2C2C24]">
+              {speaking.bulletPrompts.map((p, i) => (
+                <li key={i}>{p}</li>
+              ))}
+            </ul>
+            <p className="text-xs text-[#78786C]">
+              {t("cueCardRoundOff")} {speaking.roundOffQuestion}
+            </p>
           </div>
         ) : null}
 
@@ -430,7 +459,7 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
               />
               {isSpeaking ? t("keepGoing") : t("speakNow")}
             </div>
-            {isPart2 && candidateTurns === 0 ? (
+            {isLongTurn && candidateTurns === 0 ? (
               <p className="text-xs text-[#78786C]">{t("longTurnHint")}</p>
             ) : null}
             {isPart3 && candidateTurns === 0 ? (

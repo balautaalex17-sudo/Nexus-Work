@@ -92,5 +92,17 @@
   "speaking_part4": {
     "heading": "EXPRESIÓN ORAL · PARTE 4",
     "instruction": "Conversación. El examinador hará preguntas más amplias relacionadas con el tema anterior. Da tu opinión y explica tus razones en voz alta. Examinador de IA con voz sintetizada; no es un examinador real."
+  },
+  "ielts_speaking_part1": {
+    "heading": "IELTS EXPRESIÓN ORAL · PARTE 1",
+    "instruction": "Introducción y entrevista. El examinador te preguntará sobre temas familiares como tu casa, tu trabajo o estudios y tus aficiones. Responde a cada pregunta en voz alta. Examinador de IA con voz sintetizada; no es un examinador real."
+  },
+  "ielts_speaking_part2": {
+    "heading": "IELTS EXPRESIÓN ORAL · PARTE 2",
+    "instruction": "Monólogo individual. Lee la ficha y luego habla del tema tú solo durante un máximo de dos minutos. Después el examinador hará una breve pregunta de seguimiento. Examinador de IA con voz sintetizada; no es un examinador real."
+  },
+  "ielts_speaking_part3": {
+    "heading": "IELTS EXPRESIÓN ORAL · PARTE 3",
+    "instruction": "Conversación a dos. El examinador hará preguntas más amplias y abstractas relacionadas con el tema de la Parte 2. Desarrolla y justifica tus opiniones en voz alta. Examinador de IA con voz sintetizada; no es un examinador real."
   }
 }

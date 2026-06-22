@@ -1,7 +1,9 @@
 import type { Exam, PartId } from "@/lib/exercises/types";
 import { schemaByPart } from "@/lib/gemini/schemas";
 import { speakingExemplarBlock } from "@/lib/speaking/exemplars";
+import { ieltsSpeakingExemplarBlock } from "@/lib/speaking/ieltsSpeakingExemplars";
 import { ieltsWritingExemplarBlock } from "@/lib/writing/ieltsExemplars";
+import { isSpeakingSlug } from "@/lib/exams/slugs";
 import { PART_INSTRUCTIONS, PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
 import {
   WRITING_GENRE_HINTS,
@@ -47,6 +49,9 @@ const exerciseTypeByPart: Record<PartId, string> = {
   speaking_part2: "speaking_part2",
   speaking_part3: "speaking_part3",
   speaking_part4: "speaking_part4",
+  ielts_speaking_part1: "ielts_speaking_part1",
+  ielts_speaking_part2: "ielts_speaking_part2",
+  ielts_speaking_part3: "ielts_speaking_part3",
 };
 
 function calibration(exam: Exam) {
@@ -450,6 +455,30 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
         "questionThemes: 4-6 short theme tags for deeper opinion questions the examiner may explore (e.g. 'work-life balance', 'technology and stress', 'society's expectations'). Each a 1-4 word lowercase tag.",
         "Do NOT script the whole discussion — later turns are generated live in reaction to the candidate. No question numbers, no stage directions.",
       ].join("\n");
+    case "ielts_speaking_part1":
+      return [
+        "IELTS Speaking Part 1: Introduction and interview. Produce a SEED for a live spoken interview on familiar, everyday topics, not a transcript.",
+        "examinerPersona: a one-line description of the examiner voice/manner (e.g. 'a calm, professional IELTS examiner').",
+        "openingQuestion: the first question the examiner asks after introductions, in the IELTS Part 1 style — about a familiar personal topic (home, work or studies, hometown, daily routine, hobbies). Plain spoken text, read aloud by a speech synthesizer.",
+        "questionThemes: 3-4 short familiar everyday topic tags the examiner explores (e.g. 'hometown', 'work or studies', 'free time', 'food'). Each a 1-3 word lowercase tag.",
+        "Do NOT script the whole interview — the examiner's later questions are generated live in reaction to the candidate. No question numbers, no stage directions.",
+      ].join("\n");
+    case "ielts_speaking_part2":
+      return [
+        "IELTS Speaking Part 2: Individual long turn from a cue card. Produce a SEED for a cue-card task — the candidate speaks UNINTERRUPTED for one to two minutes, then answers one short rounding-off question. There are NO photographs.",
+        "topicCard: the cue-card heading the candidate speaks about, in the IELTS style, beginning 'Describe ...' (e.g. 'Describe a place you enjoy visiting.'). Plain spoken text.",
+        "bulletPrompts: 3 to 4 short 'You should say:' prompts (noun phrases, not full sentences) that guide the long turn (e.g. 'where it is', 'how often you go there', 'what you do there'). The LAST prompt is usually an 'and explain ...' instruction (e.g. 'and explain why you enjoy it').",
+        "roundOffQuestion: ONE short follow-up question the examiner asks immediately after the long turn (e.g. 'Do many people visit this place?'). Plain spoken text.",
+        "No question numbers, no option letters, no stage directions, no image descriptions.",
+      ].join("\n");
+    case "ielts_speaking_part3":
+      return [
+        "IELTS Speaking Part 3: Two-way discussion. Produce a SEED for a live examiner-led discussion of broader, more abstract questions thematically linked to the Part 2 cue-card topic.",
+        "examinerPersona: a one-line description of the examiner voice/manner.",
+        "openingQuestion: the first discussion question — an abstract, opinion-led question that develops the Part 2 theme to a societal/general level (e.g. 'Why do you think some places become popular with tourists?'). Plain spoken text.",
+        "questionThemes: 4-6 short theme tags for deeper analytical questions the examiner may explore (e.g. 'tourism and economy', 'environmental impact', 'cultural change', 'the future'). Each a 1-4 word lowercase tag.",
+        "Do NOT script the whole discussion — later questions are generated live in reaction to the candidate. No question numbers, no stage directions.",
+      ].join("\n");
   }
 }
 
@@ -483,12 +512,20 @@ export function buildPrompt(exam: Exam, part: PartId, options: BuildPromptOption
   const writing = isWritingPart(part);
   // Speaking seeds are conversational, not written items with question numbers —
   // skip the written-paper surface conventions and the anti-detection passage
-  // rules (both meaningless for a spoken interview/long-turn frame).
-  const speaking = part.startsWith("speaking_part");
+  // rules (both meaningless for a spoken interview/long-turn frame). Uses the
+  // shared slug helper so IELTS speaking parts (ielts_speaking_*) are covered too
+  // (a `startsWith("speaking_part")` prefix gate would miss them — KTD8).
+  const speaking = isSpeakingSlug(part);
+  const ieltsSpeaking = part.startsWith("ielts_speaking_");
   const skipPaperFraming = writing || speaking;
-  // One real Cambridge example per speaking part, grounding the format (empty
-  // for non-speaking parts and any speaking part without an exemplar).
-  const exemplar = speaking ? speakingExemplarBlock(part) : "";
+  // One real example per speaking part, grounding the format — IELTS speaking uses
+  // its own 3-part exemplars, Cambridge speaking uses the FCE ones (empty for
+  // non-speaking parts and any speaking part without an exemplar).
+  const exemplar = ieltsSpeaking
+    ? ieltsSpeakingExemplarBlock(part)
+    : speaking
+      ? speakingExemplarBlock(part)
+      : "";
   // One real IELTS task per writing type, grounding the IELTS format (empty for
   // non-IELTS exams and IELTS parts without an exemplar, e.g. Academic Task 1).
   const writingExemplar =

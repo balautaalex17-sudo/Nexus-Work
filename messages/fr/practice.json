@@ -48,7 +48,10 @@
     "ielts_reading_headings": "Associer les titres",
     "ielts_reading_completion": "Compléter des notes",
     "ielts_listening_completion": "Compléter des notes (audio IA)",
-    "ielts_listening_mcq": "Choix multiple (audio IA)"
+    "ielts_listening_mcq": "Choix multiple (audio IA)",
+    "ielts_speaking_part1": "Entretien (examinateur IA)",
+    "ielts_speaking_part2": "Monologue sur fiche (examinateur IA)",
+    "ielts_speaking_part3": "Discussion à deux (examinateur IA)"
   },
   "exams": {
     "ket": {
@@ -248,6 +251,8 @@
     "intro": "Examinateur IA à voix synthétisée — ce n'est pas un vrai examinateur. Appuyez une fois sur Enregistrer, puis parlez simplement ; l'examinateur répond et réécoute de lui-même.",
     "photographAlt": "Photographie {n}",
     "photographLabel": "Photographie {n} :",
+    "cueCardSay": "Vous devez parler de :",
+    "cueCardRoundOff": "Ensuite :",
     "otherCandidate": "Autre candidat",
     "examiner": "Examinateur",
     "startInterview": "🎙 Démarrer l'entretien",

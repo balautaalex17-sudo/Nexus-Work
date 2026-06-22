@@ -748,6 +748,53 @@ export const ieltsListeningMcqSchema = {
   required: ["type", "exam", "title", "topic", "speakers", "lines", "questions"],
 };
 
+// IELTS Speaking Part 1 — interview seed (examiner-led everyday questions).
+export const ieltsSpeakingPart1Schema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["ielts_speaking_part1"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    examinerPersona: { type: "STRING" },
+    openingQuestion: { type: "STRING" },
+    questionThemes: { type: "ARRAY", minItems: 1, items: { type: "STRING" } },
+  },
+  required: ["type", "exam", "title", "topic", "examinerPersona", "openingQuestion", "questionThemes"],
+};
+
+// IELTS Speaking Part 2 — cue-card long turn (topic card + bullet prompts +
+// round-off question). No images: the candidate speaks uninterrupted for ~2 min.
+export const ieltsSpeakingPart2Schema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["ielts_speaking_part2"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    topicCard: { type: "STRING" },
+    bulletPrompts: { type: "ARRAY", minItems: 3, maxItems: 5, items: { type: "STRING" } },
+    roundOffQuestion: { type: "STRING" },
+  },
+  required: ["type", "exam", "title", "topic", "topicCard", "bulletPrompts", "roundOffQuestion"],
+};
+
+// IELTS Speaking Part 3 — two-way discussion seed (same shape as Part 1; deeper,
+// more abstract questions linked to the Part 2 topic).
+export const ieltsSpeakingPart3Schema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["ielts_speaking_part3"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    examinerPersona: { type: "STRING" },
+    openingQuestion: { type: "STRING" },
+    questionThemes: { type: "ARRAY", minItems: 1, items: { type: "STRING" } },
+  },
+  required: ["type", "exam", "title", "topic", "examinerPersona", "openingQuestion", "questionThemes"],
+};
+
 export const schemaByPart = {
   part1: part1Schema,
   part2: part2Schema,
@@ -771,4 +818,7 @@ export const schemaByPart = {
   speaking_part2: speakingPart2Schema,
   speaking_part3: speakingPart3Schema,
   speaking_part4: speakingPart4Schema,
+  ielts_speaking_part1: ieltsSpeakingPart1Schema,
+  ielts_speaking_part2: ieltsSpeakingPart2Schema,
+  ielts_speaking_part3: ieltsSpeakingPart3Schema,
 } as const;

@@ -48,7 +48,10 @@
     "ielts_reading_headings": "Asocierea titlurilor",
     "ielts_reading_completion": "Completare de note",
     "ielts_listening_completion": "Completare de note (audio AI)",
-    "ielts_listening_mcq": "Alegere multiplă (audio AI)"
+    "ielts_listening_mcq": "Alegere multiplă (audio AI)",
+    "ielts_speaking_part1": "Interviu (examinator AI)",
+    "ielts_speaking_part2": "Monolog pe fișă (examinator AI)",
+    "ielts_speaking_part3": "Discuție în doi (examinator AI)"
   },
   "exams": {
     "ket": {
@@ -248,6 +251,8 @@
     "intro": "Examinator AI cu voce sintetizată — nu un examinator real. Apasă o dată pe înregistrare, apoi pur și simplu vorbește; examinatorul răspunde și ascultă din nou de unul singur.",
     "photographAlt": "Fotografia {n}",
     "photographLabel": "Fotografia {n}:",
+    "cueCardSay": "Ar trebui să spui:",
+    "cueCardRoundOff": "Apoi:",
     "otherCandidate": "Celălalt candidat",
     "examiner": "Examinator",
     "startInterview": "🎙 Începe interviul",

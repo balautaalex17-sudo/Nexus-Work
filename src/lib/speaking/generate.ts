@@ -322,6 +322,204 @@ async function generateSpeakingPart4({
   return exerciseSchema.parse(validated);
 }
 
+// ── IELTS Speaking Part 1 — interview seed (examiner-led, familiar topics) ───────
+
+const rawIeltsSpeakingPart1Zod = z.object({
+  type: z.literal("ielts_speaking_part1"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  examinerPersona: z.string().min(1),
+  openingQuestion: z.string().min(1),
+  questionThemes: z.array(z.string().min(1)).min(1),
+});
+
+function normalizeIeltsSpeakingPart1(payload: unknown, exam: Exam): unknown {
+  const root = isRecord(payload) && isRecord(payload.exercise) ? payload.exercise : payload;
+  if (!isRecord(root)) return root;
+  const themes = (Array.isArray(root.questionThemes) ? root.questionThemes : [])
+    .map((t) => str(t).trim())
+    .filter(Boolean);
+  return {
+    ...root,
+    type: "ielts_speaking_part1",
+    exam,
+    examinerPersona: str(root.examinerPersona, "a calm, professional IELTS examiner"),
+    openingQuestion: str(root.openingQuestion),
+    questionThemes: themes.length ? themes : ["hometown", "work or studies", "free time", "food"],
+  };
+}
+
+async function generateIeltsSpeakingPart1({
+  exam,
+  excludeTitles,
+  excludeTopics,
+}: GenerateSpeakingParams): Promise<Exercise> {
+  let validated: z.infer<typeof rawIeltsSpeakingPart1Zod> | null = null;
+  let lastError = "Unknown speaking generation error";
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const prompt =
+        buildPrompt(exam, "ielts_speaking_part1", { excludeTitles, excludeTopics }) +
+        "\nFollow the JSON contract exactly. Do not omit required fields.";
+      const parsed = await chatJson<unknown>({
+        prompt,
+        temperature: 0.8,
+        topP: 0.9,
+        maxTokens: 1500,
+        signal: generationSignal(),
+      });
+      validated = rawIeltsSpeakingPart1Zod.parse(normalizeIeltsSpeakingPart1(parsed, exam));
+      break;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error);
+      if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
+        throw error;
+      }
+    }
+  }
+
+  if (!validated) {
+    throw new Error(`Failed to generate speaking exercise: ${lastError}`);
+  }
+  return exerciseSchema.parse(validated);
+}
+
+// ── IELTS Speaking Part 2 — cue-card long turn (topic card + bullets, no photos) ─
+
+const rawIeltsSpeakingPart2Zod = z.object({
+  type: z.literal("ielts_speaking_part2"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  topicCard: z.string().min(1),
+  bulletPrompts: z.array(z.string().min(1)).min(3).max(5),
+  roundOffQuestion: z.string().min(1),
+});
+
+function normalizeIeltsSpeakingPart2(payload: unknown, exam: Exam): unknown {
+  const root = isRecord(payload) && isRecord(payload.exercise) ? payload.exercise : payload;
+  if (!isRecord(root)) return root;
+  // Keep bullets as-is (trimmed/filtered) — do NOT pad: a wrong count must fail
+  // so the retry regenerates a valid cue card.
+  const bulletPrompts = (Array.isArray(root.bulletPrompts) ? root.bulletPrompts : [])
+    .map((p) => str(p).trim())
+    .filter(Boolean);
+  return {
+    ...root,
+    type: "ielts_speaking_part2",
+    exam,
+    topicCard: str(root.topicCard),
+    bulletPrompts,
+    roundOffQuestion: str(root.roundOffQuestion),
+  };
+}
+
+async function generateIeltsSpeakingPart2({
+  exam,
+  excludeTitles,
+  excludeTopics,
+}: GenerateSpeakingParams): Promise<Exercise> {
+  let validated: z.infer<typeof rawIeltsSpeakingPart2Zod> | null = null;
+  let lastError = "Unknown speaking generation error";
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const prompt =
+        buildPrompt(exam, "ielts_speaking_part2", { excludeTitles, excludeTopics }) +
+        (attempt === 0
+          ? "\nFollow the JSON contract exactly. Do not omit required fields."
+          : "\nOutput strictly valid JSON with a 'Describe ...' topicCard, 3-4 short bulletPrompts, and one roundOffQuestion.");
+      const parsed = await chatJson<unknown>({
+        prompt,
+        temperature: 0.8,
+        topP: 0.9,
+        maxTokens: 1500,
+        signal: generationSignal(),
+      });
+      validated = rawIeltsSpeakingPart2Zod.parse(normalizeIeltsSpeakingPart2(parsed, exam));
+      break;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error);
+      if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
+        throw error;
+      }
+    }
+  }
+
+  if (!validated) {
+    throw new Error(`Failed to generate speaking exercise: ${lastError}`);
+  }
+  return exerciseSchema.parse(validated);
+}
+
+// ── IELTS Speaking Part 3 — two-way discussion seed (Part-1 shape, abstract) ─────
+
+const rawIeltsSpeakingPart3Zod = z.object({
+  type: z.literal("ielts_speaking_part3"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  examinerPersona: z.string().min(1),
+  openingQuestion: z.string().min(1),
+  questionThemes: z.array(z.string().min(1)).min(1),
+});
+
+function normalizeIeltsSpeakingPart3(payload: unknown, exam: Exam): unknown {
+  const root = isRecord(payload) && isRecord(payload.exercise) ? payload.exercise : payload;
+  if (!isRecord(root)) return root;
+  const themes = (Array.isArray(root.questionThemes) ? root.questionThemes : [])
+    .map((t) => str(t).trim())
+    .filter(Boolean);
+  return {
+    ...root,
+    type: "ielts_speaking_part3",
+    exam,
+    examinerPersona: str(root.examinerPersona, "a calm, professional IELTS examiner"),
+    openingQuestion: str(root.openingQuestion),
+    questionThemes: themes.length
+      ? themes
+      : ["society and change", "the economy", "technology", "the future"],
+  };
+}
+
+async function generateIeltsSpeakingPart3({
+  exam,
+  excludeTitles,
+  excludeTopics,
+}: GenerateSpeakingParams): Promise<Exercise> {
+  let validated: z.infer<typeof rawIeltsSpeakingPart3Zod> | null = null;
+  let lastError = "Unknown speaking generation error";
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const prompt =
+        buildPrompt(exam, "ielts_speaking_part3", { excludeTitles, excludeTopics }) +
+        "\nFollow the JSON contract exactly. Do not omit required fields.";
+      const parsed = await chatJson<unknown>({
+        prompt,
+        temperature: 0.8,
+        topP: 0.9,
+        maxTokens: 1500,
+        signal: generationSignal(),
+      });
+      validated = rawIeltsSpeakingPart3Zod.parse(normalizeIeltsSpeakingPart3(parsed, exam));
+      break;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error);
+      if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
+        throw error;
+      }
+    }
+  }
+
+  if (!validated) {
+    throw new Error(`Failed to generate speaking exercise: ${lastError}`);
+  }
+  return exerciseSchema.parse(validated);
+}
+
 // ── Dispatcher ─────────────────────────────────────────────────────────────────
 
 export async function generateSpeaking(
@@ -337,6 +535,12 @@ export async function generateSpeaking(
       return generateSpeakingPart3(params);
     case "speaking_part4":
       return generateSpeakingPart4(params);
+    case "ielts_speaking_part1":
+      return generateIeltsSpeakingPart1(params);
+    case "ielts_speaking_part2":
+      return generateIeltsSpeakingPart2(params);
+    case "ielts_speaking_part3":
+      return generateIeltsSpeakingPart3(params);
     default:
       throw new Error(`Unsupported speaking part: ${part}`);
   }
