@@ -8,7 +8,11 @@ import { BlobField } from "@/components/ui/BlobField";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
-import { WRITING_MAX_BAND, writingTotalBand } from "@/lib/exercises/aiWritingFeedback";
+import {
+  writingMaxScore,
+  writingOverallScore,
+  writingRubricSpec,
+} from "@/lib/exercises/writingRubric";
 import {
   WRITING_GENRE_LABEL,
   type WritingPartId,
@@ -28,7 +32,9 @@ export default async function WritingAttemptPage({ params }: WritingAttemptPageP
   const { exercise, feedback, essayText, row } = attempt;
   const part = exercise.type as WritingPartId;
   const spec = writingExamSpec(exercise.exam, part);
-  const total = writingTotalBand(feedback);
+  const rubric = writingRubricSpec(exercise.exam);
+  const total = writingOverallScore(rubric, feedback.bands);
+  const maxBand = writingMaxScore(rubric);
   const wordCount = essayText.trim().length > 0 ? essayText.trim().split(/\s+/).length : 0;
   const practiceHref = `/practice/${exercise.exam}/${part}?genre=${encodeURIComponent(exercise.genre)}`;
   const t = await getTranslations("dashboard.writing");
@@ -80,7 +86,7 @@ export default async function WritingAttemptPage({ params }: WritingAttemptPageP
           <p className="lede">
             {t("totalBand")}{" "}
             <span className="font-bold text-[#2C2C24]">
-              {total} / {WRITING_MAX_BAND}
+              {total} / {maxBand}
             </span>{" "}
             - {t("wordsWritten", { count: wordCount, target: writingWordTarget(exercise.exam, part) })}
           </p>
@@ -115,7 +121,7 @@ export default async function WritingAttemptPage({ params }: WritingAttemptPageP
 
       <Section maxWidth="paper" spacing="default">
         <p className="eyebrow mb-4">{t("markerFeedback")}</p>
-        <WritingFeedbackPanel feedback={feedback} />
+        <WritingFeedbackPanel feedback={feedback} exam={exercise.exam} />
       </Section>
     </>
   );

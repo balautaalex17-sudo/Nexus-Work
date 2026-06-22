@@ -26,6 +26,7 @@ import {
   writingFeedbackSchema,
   type WritingFeedback,
 } from "@/lib/exercises/aiWritingFeedback";
+import { writingRubricSpec } from "@/lib/exercises/writingRubric";
 import {
   WRITING_GENRE_LABEL,
   isWritingPart,
@@ -164,33 +165,6 @@ function accuracy(score: number, max: number) {
   return max > 0 ? Math.round((score / max) * 100) : 0;
 }
 
-const WRITING_CRITERIA = [
-  {
-    itemKey: "writing_content",
-    field: "content",
-    label: "Content",
-    description: "Task coverage and relevance",
-  },
-  {
-    itemKey: "writing_communicative_achievement",
-    field: "communicativeAchievement",
-    label: "Communicative achievement",
-    description: "Register, genre control, and reader impact",
-  },
-  {
-    itemKey: "writing_organisation",
-    field: "organisation",
-    label: "Organisation",
-    description: "Paragraphing, cohesion, and logical flow",
-  },
-  {
-    itemKey: "writing_language",
-    field: "language",
-    label: "Language",
-    description: "Grammar and vocabulary range and accuracy",
-  },
-] as const;
-
 function isWritingExercise(exercise: Exercise) {
   return exercise.type === "writing_part1" || exercise.type === "writing_part2";
 }
@@ -217,14 +191,16 @@ function writingMistakeRowsFromAttempt(row: HistoryDataRow): MistakeRow[] {
   const userAnswers = (row.user_answers ?? {}) as Record<string, unknown>;
   const essayText = typeof userAnswers.essay === "string" ? userAnswers.essay : "";
   const genreLabel = writingGenreLabel(row.genre);
+  const spec = writingRubricSpec(row.exam);
+  const max = spec.scaleMax;
 
-  return WRITING_CRITERIA.flatMap((criterion) => {
-    if (hidden.has(criterion.itemKey)) return [];
+  return spec.criteria.flatMap((criterion) => {
+    if (hidden.has(criterion.mistakeKey)) return [];
 
-    const band = feedback[criterion.field];
-    if (band >= 5) return [];
+    const band = feedback.bands[criterion.id] ?? 0;
+    if (band >= max) return [];
 
-    const notes = feedback.notes[criterion.field];
+    const notes = feedback.notes[criterion.id] ?? [];
     const firstNote =
       notes[0] ?? `${criterion.description} needs attention before this reaches a full band.`;
     const noteBlock = notes.length > 0 ? notes.slice(0, 3).join(" ") : feedback.overall;
@@ -246,20 +222,20 @@ function writingMistakeRowsFromAttempt(row: HistoryDataRow): MistakeRow[] {
         title: row.title,
         topic: row.topic,
         created_at: row.created_at,
-        itemKey: criterion.itemKey,
+        itemKey: criterion.mistakeKey,
         questionNumber: questionNumberForKey(row.part, "essay"),
         prompt: `${criterion.label}: ${firstNote}`,
         context,
-        userAnswer: `${band}/5`,
-        correctAnswer: "Aim for 5/5",
+        userAnswer: `${band}/${max}`,
+        correctAnswer: `Aim for ${max}/${max}`,
         resolved: false,
         dismissed: false,
-        firstAnswer: `${band}/5`,
+        firstAnswer: `${band}/${max}`,
         lastMissedAt: row.created_at,
         timesMissed: 1,
         drillable: false,
         kind: "writing_feedback",
-        similarPractice: logByKey.get(criterion.itemKey)?.similarPractice,
+        similarPractice: logByKey.get(criterion.mistakeKey)?.similarPractice,
       } satisfies MistakeRow,
     ];
   });
@@ -327,7 +303,7 @@ function mistakeRowsFromAttempt(row: HistoryDataRow): MistakeRow[] {
  * Cheap count of unresolved mistakes for an attempt — used by the dashboard
  * summary, which only needs the NUMBER, not the full describe-item rows.
  * Avoids parsing the exercise JSONB and building MistakeRow objects:
- *  - writing: count Cambridge criteria scored below band 5 (not dismissed)
+ *  - writing: count rubric criteria scored below the max band (not dismissed)
  *  - non-writing with a stored per_item map: count failed, non-dismissed items
  *  - legacy rows without per_item: fall back to unresolved mistake_log entries
  */
@@ -337,8 +313,10 @@ function countUnresolvedMistakes(row: HistoryDataRow): number {
   if (isWritingPart(row.part)) {
     const feedback = safeFeedback(row.writing_feedback);
     if (!feedback || !feedback.accepted) return 0;
-    return WRITING_CRITERIA.filter(
-      (criterion) => !hidden.has(criterion.itemKey) && feedback[criterion.field] < 5,
+    const spec = writingRubricSpec(row.exam);
+    return spec.criteria.filter(
+      (criterion) =>
+        !hidden.has(criterion.mistakeKey) && (feedback.bands[criterion.id] ?? 0) < spec.scaleMax,
     ).length;
   }
 
@@ -1015,14 +993,11 @@ export async function getWritingAttemptById(id: string): Promise<WritingAttemptD
   const feedback =
     safeFeedback(data.writing_feedback) ??
     ({
-      content: 0,
-      communicativeAchievement: 0,
-      organisation: 0,
-      language: 0,
+      bands: {},
       summary: "",
       overall: "Feedback was not stored. Submit the paper again to re-grade.",
       priorities: [],
-      notes: { content: [], communicativeAchievement: [], organisation: [], language: [] },
+      notes: {},
       rewrites: [],
       modelParagraphs: { opening: "", closing: "" },
       accepted: false,

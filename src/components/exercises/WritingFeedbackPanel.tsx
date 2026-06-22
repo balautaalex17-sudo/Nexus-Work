@@ -2,37 +2,32 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import type { Exam } from "@/lib/exercises/types";
 import type { WritingFeedback } from "@/lib/exercises/aiWritingFeedback";
+import { writingRubricSpec } from "@/lib/exercises/writingRubric";
 
-// Criterion identity (the JSONB feedback keys); labels + descriptions are
-// translated from practice.writingFeedback.criteria at render.
-const CRITERIA = [
-  { key: "content" },
-  { key: "communicativeAchievement" },
-  { key: "organisation" },
-  { key: "language" },
-] as const;
-
-type CriterionKey = (typeof CRITERIA)[number]["key"];
-
-function bandTone(band: number) {
-  if (band >= 4) return { fill: "bg-[#5D7052]", text: "text-[#5D7052]" };
-  if (band >= 3) return { fill: "bg-[#C18C5D]", text: "text-[#9A6730]" };
-  if (band >= 1) return { fill: "bg-[#A85448]/70", text: "text-[#A85448]" };
+// Tone of a band relative to the rubric's ceiling (works for 0-5 and 0-9).
+function bandTone(band: number, scaleMax: number) {
+  const ratio = scaleMax > 0 ? band / scaleMax : 0;
+  if (ratio >= 0.75) return { fill: "bg-[#5D7052]", text: "text-[#5D7052]" };
+  if (ratio >= 0.55) return { fill: "bg-[#C18C5D]", text: "text-[#9A6730]" };
+  if (ratio >= 0.2) return { fill: "bg-[#A85448]/70", text: "text-[#A85448]" };
   return { fill: "bg-[#A85448]", text: "text-[#A85448]" };
-}
-
-function weakestCriterion(feedback: WritingFeedback): CriterionKey {
-  return [...CRITERIA].sort((a, b) => feedback[a.key] - feedback[b.key])[0].key;
 }
 
 interface WritingFeedbackPanelProps {
   feedback: WritingFeedback;
+  exam: Exam;
 }
 
-export function WritingFeedbackPanel({ feedback }: WritingFeedbackPanelProps) {
+export function WritingFeedbackPanel({ feedback, exam }: WritingFeedbackPanelProps) {
   const t = useTranslations("practice.writingFeedback");
-  const [openKey, setOpenKey] = useState<CriterionKey | null>(() => weakestCriterion(feedback));
+  const spec = writingRubricSpec(exam);
+  const bandOf = (id: string) => feedback.bands[id] ?? 0;
+  const notesOf = (id: string) => feedback.notes[id] ?? [];
+
+  const weakest = [...spec.criteria].sort((a, b) => bandOf(a.id) - bandOf(b.id))[0]?.id ?? null;
+  const [openKey, setOpenKey] = useState<string | null>(weakest);
 
   return (
     <div className="space-y-6">
@@ -43,27 +38,27 @@ export function WritingFeedbackPanel({ feedback }: WritingFeedbackPanelProps) {
       ) : null}
 
       <div className="grid gap-4 md:grid-cols-2">
-        {CRITERIA.map((criterion) => {
-          const band = feedback[criterion.key];
-          const tone = bandTone(band);
-          const filled = Math.max(0, Math.min(5, band));
+        {spec.criteria.map((criterion) => {
+          const band = bandOf(criterion.id);
+          const tone = bandTone(band, spec.scaleMax);
+          const filled = Math.max(0, Math.min(spec.scaleMax, Math.round(band)));
           return (
             <div
-              key={criterion.key}
+              key={criterion.id}
               className="rounded-[2rem] border border-[#DED8CF]/60 bg-white/70 p-5 shadow-soft"
             >
               <div className="flex items-baseline justify-between gap-3 mb-2">
                 <h3 className="font-display text-xl text-[#2C2C24]">
-                  {t(`criteria.${criterion.key}`)}
+                  {t(`criteria.${criterion.id}`)}
                 </h3>
                 <span className={`font-display text-3xl font-bold ${tone.text}`}>
                   {band}
-                  <span className="text-base text-[#DED8CF]"> {t("outOfFive")}</span>
+                  <span className="text-base text-[#DED8CF]"> {t("outOf", { max: spec.scaleMax })}</span>
                 </span>
               </div>
-              <p className="text-xs text-[#78786C] mb-4">{t(`criteria.${criterion.key}Description`)}</p>
+              <p className="text-xs text-[#78786C] mb-4">{t(`criteria.${criterion.id}Description`)}</p>
               <div className="flex h-3 gap-1.5">
-                {Array.from({ length: 5 }, (_, i) => (
+                {Array.from({ length: spec.scaleMax }, (_, i) => (
                   <span
                     key={i}
                     className={`flex-1 rounded-full ${i < filled ? tone.fill : "bg-[#E6DCCD]"}`}
@@ -116,16 +111,16 @@ export function WritingFeedbackPanel({ feedback }: WritingFeedbackPanelProps) {
           <p className="eyebrow mb-2">{t("detailedNotes")}</p>
           <p className="text-sm text-[#78786C]">{t("detailedNotesHint")}</p>
         </div>
-        {CRITERIA.map((criterion) => {
-          const notes = feedback.notes[criterion.key];
-          const isOpen = openKey === criterion.key;
-          const tone = bandTone(feedback[criterion.key]);
+        {spec.criteria.map((criterion) => {
+          const notes = notesOf(criterion.id);
+          const isOpen = openKey === criterion.id;
+          const tone = bandTone(bandOf(criterion.id), spec.scaleMax);
           return (
             <details
-              key={criterion.key}
+              key={criterion.id}
               open={isOpen}
               onToggle={(event) =>
-                setOpenKey(event.currentTarget.open ? criterion.key : null)
+                setOpenKey(event.currentTarget.open ? criterion.id : null)
               }
               className="group rounded-[2rem] border border-[#DED8CF]/60 bg-white/70 px-5 py-4 shadow-soft"
             >
@@ -133,7 +128,7 @@ export function WritingFeedbackPanel({ feedback }: WritingFeedbackPanelProps) {
                 <div className="flex items-center gap-3">
                   <span className={`h-2.5 w-2.5 rounded-full ${tone.fill}`} aria-hidden />
                   <span className="font-display text-lg text-[#2C2C24]">
-                    {t(`criteria.${criterion.key}`)}
+                    {t(`criteria.${criterion.id}`)}
                   </span>
                   <span className="text-xs uppercase tracking-widest text-[#78786C] font-bold">
                     {t("noteCount", { count: notes.length })}
@@ -156,7 +151,7 @@ export function WritingFeedbackPanel({ feedback }: WritingFeedbackPanelProps) {
                 ) : (
                   notes.map((note, index) => (
                     <article
-                      key={`${criterion.key}-${index}`}
+                      key={`${criterion.id}-${index}`}
                       className="rounded-2xl border border-[#DED8CF]/70 bg-[#FDFCF8] p-4 text-sm leading-relaxed text-[#4A4A40]"
                     >
                       <div className="mb-2 flex items-center gap-2">

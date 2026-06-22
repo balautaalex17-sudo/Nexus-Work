@@ -9,11 +9,12 @@ import {
   type Exercise,
   type WritingExercise,
 } from "@/lib/exercises/types";
+import { gradeWriting } from "@/lib/exercises/aiWritingFeedback";
 import {
-  gradeWriting,
-  WRITING_MAX_BAND,
-  writingTotalBand,
-} from "@/lib/exercises/aiWritingFeedback";
+  writingMaxScore,
+  writingOverallScore,
+  writingRubricSpec,
+} from "@/lib/exercises/writingRubric";
 import { isWritingPart, type WritingPartId } from "@/lib/exercises/writing";
 import { consumeAiQuota, quotaErrorMessage } from "@/lib/security/rateLimit";
 import { safeActionError } from "@/lib/errors";
@@ -54,7 +55,9 @@ export async function submitWritingAction(input: {
     if (!essayText) return { error: "Write something before submitting." };
 
     const feedback = await gradeWriting({ exercise, essayText });
-    const total = writingTotalBand(feedback);
+    const spec = writingRubricSpec(exercise.exam);
+    const total = writingOverallScore(spec, feedback.bands);
+    const max = writingMaxScore(spec);
     const partId: WritingPartId = exercise.type;
 
     if (!isWritingPart(partId)) {
@@ -74,7 +77,7 @@ export async function submitWritingAction(input: {
         writing_feedback: feedback,
         genre: exercise.genre,
         score: total,
-        max_score: WRITING_MAX_BAND,
+        max_score: max,
       })
       .select("id")
       .single();
@@ -87,7 +90,7 @@ export async function submitWritingAction(input: {
     revalidatePath("/dashboard/writing");
     revalidatePath(`/dashboard/writing/${data.id as string}`);
 
-    return { id: data.id as string, total, max: WRITING_MAX_BAND };
+    return { id: data.id as string, total, max };
   } catch (error) {
     return { error: safeActionError(error, "Writing submit failed. Try again.") };
   }

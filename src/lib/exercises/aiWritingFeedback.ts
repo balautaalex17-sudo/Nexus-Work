@@ -1,33 +1,35 @@
 import { z } from "zod";
 import { chatJson } from "@/lib/gemini/client";
-import type { Exam } from "@/lib/exercises/types";
 import type { WritingExercise } from "@/lib/exercises/types";
 import {
   WRITING_GENRE_HINTS,
   WRITING_GENRE_LABEL,
-  WRITING_LEVEL_RUBRIC,
-  type WritingGenre,
-  type WritingPartId,
   writingExamSpec,
   writingWordTarget,
 } from "@/lib/exercises/writing";
+import {
+  clampBand,
+  writingRubricSpec,
+  type WritingRubricSpec,
+} from "@/lib/exercises/writingRubric";
 
-// Tolerant band parser: models occasionally emit half-bands (4.5), string
-// numbers ("4"), or out-of-range values. Coerce/round/clamp to a valid 0-5
-// integer instead of discarding the whole verdict (which shows the
-// marker-unavailable banner). Genuinely non-numeric values still fail.
-const bandScore = z.preprocess((value) => {
-  const n = typeof value === "string" ? Number(value.trim()) : value;
-  if (typeof n !== "number" || !Number.isFinite(n)) return value;
-  return Math.max(0, Math.min(5, Math.round(n)));
-}, z.number().int().min(0).max(5));
+// ── Backward compatibility ────────────────────────────────────────────────
+// Pre-IELTS feedback rows stored the four Cambridge bands as top-level keys
+// (content, communicativeAchievement, organisation, language). The grader is
+// now rubric-driven and stores all bands in a generic `bands` map. Lift legacy
+// rows into that shape on read so old attempts still parse and render.
+const LEGACY_BAND_KEYS = ["content", "communicativeAchievement", "organisation", "language"];
 
-const notesShape = z.object({
-  content: z.array(z.string()).default([]),
-  communicativeAchievement: z.array(z.string()).default([]),
-  organisation: z.array(z.string()).default([]),
-  language: z.array(z.string()).default([]),
-});
+function liftLegacyFeedback(value: unknown): unknown {
+  if (!value || typeof value !== "object") return value;
+  const v = value as Record<string, unknown>;
+  if (v.bands && typeof v.bands === "object") return v; // already the new shape
+  const bands: Record<string, number> = {};
+  for (const key of LEGACY_BAND_KEYS) {
+    if (typeof v[key] === "number") bands[key] = v[key] as number;
+  }
+  return Object.keys(bands).length > 0 ? { ...v, bands } : v;
+}
 
 const rewriteShape = z.object({
   original: z.string(),
@@ -35,17 +37,17 @@ const rewriteShape = z.object({
   why: z.string(),
 });
 
-export const writingFeedbackSchema = z.object({
-  content: bandScore,
-  communicativeAchievement: bandScore,
-  organisation: bandScore,
-  language: bandScore,
+const writingFeedbackObject = z.object({
+  // Criterion id -> band. Range/criteria are rubric-driven, so the schema is
+  // lenient (numbers); the grader clamps to the spec's whole-number scale.
+  bands: z.record(z.string(), z.number()).default({}),
   // One-line headline verdict shown first.
   summary: z.string().default(""),
   overall: z.string(),
   // 2-3 concrete next-practice actions, rendered as a checklist.
   priorities: z.array(z.string()).default([]),
-  notes: notesShape,
+  // Criterion id -> detailed notes.
+  notes: z.record(z.string(), z.array(z.string())).default({}),
   // 2-3 weak sentences from the response rewritten stronger, with the reason.
   rewrites: z.array(rewriteShape).default([]),
   // A model opening + closing paragraph the learner can study.
@@ -54,6 +56,8 @@ export const writingFeedbackSchema = z.object({
     .default({ opening: "", closing: "" }),
   accepted: z.boolean().default(true),
 });
+
+export const writingFeedbackSchema = z.preprocess(liftLegacyFeedback, writingFeedbackObject);
 
 export type WritingFeedback = z.infer<typeof writingFeedbackSchema>;
 
@@ -66,14 +70,11 @@ function feedbackSignal() {
 
 function placeholderFeedback(message: string): WritingFeedback {
   return {
-    content: 0,
-    communicativeAchievement: 0,
-    organisation: 0,
-    language: 0,
+    bands: {},
     summary: "",
     overall: message,
     priorities: [],
-    notes: { content: [], communicativeAchievement: [], organisation: [], language: [] },
+    notes: {},
     rewrites: [],
     modelParagraphs: { opening: "", closing: "" },
     accepted: false,
@@ -81,107 +82,92 @@ function placeholderFeedback(message: string): WritingFeedback {
 }
 
 function buildFeedbackPrompt(input: {
-  exam: Exam;
-  part: WritingPartId;
-  genre: WritingGenre;
-  prompt: string;
-  taskTitle?: string;
-  taskContext?: string;
-  taskPoints?: string[];
-  finalInstruction?: string;
-  picturePrompts?: string[];
-  wordRange: [number, number];
-  sourceTexts?: Array<{ id: string; content: string }>;
+  exercise: WritingExercise;
+  spec: WritingRubricSpec;
   essayText: string;
 }) {
-  const wordCount = input.essayText.trim() ? input.essayText.trim().split(/\s+/).length : 0;
-  const spec = writingExamSpec(input.exam, input.part);
-  const genreLabel = WRITING_GENRE_LABEL[input.genre];
-  const genreHint = WRITING_GENRE_HINTS[input.genre];
-  const rubric = WRITING_LEVEL_RUBRIC[input.exam];
+  const { exercise, spec, essayText } = input;
+  const part = exercise.type;
+  const wordCount = essayText.trim() ? essayText.trim().split(/\s+/).length : 0;
+  const examSpec = writingExamSpec(exercise.exam, part);
+  const genreLabel = WRITING_GENRE_LABEL[exercise.genre];
+  const genreHint = WRITING_GENRE_HINTS[exercise.genre];
 
-  const sources = input.sourceTexts && input.sourceTexts.length > 0
-    ? `\nSource texts (the candidate had to summarise these):\n${input.sourceTexts
-        .map((text) => `- ${text.id}: ${text.content}`)
-        .join("\n")}`
-    : "";
+  const sources =
+    exercise.sourceTexts && exercise.sourceTexts.length > 0
+      ? `\nSource texts (the candidate had to summarise these):\n${exercise.sourceTexts
+          .map((text) => `- ${text.id}: ${text.content}`)
+          .join("\n")}`
+      : "";
   const structuredBrief = [
-    input.taskTitle ? `Task title: ${input.taskTitle}` : "",
-    input.taskContext ? `Context: ${input.taskContext}` : "",
-    input.taskPoints && input.taskPoints.length > 0
-      ? `Required points:\n${input.taskPoints.map((point) => `- ${point}`).join("\n")}`
+    exercise.taskTitle ? `Task title: ${exercise.taskTitle}` : "",
+    exercise.taskContext ? `Context: ${exercise.taskContext}` : "",
+    exercise.taskPoints && exercise.taskPoints.length > 0
+      ? `Required points:\n${exercise.taskPoints.map((point) => `- ${point}`).join("\n")}`
       : "",
-    input.picturePrompts && input.picturePrompts.length > 0
-      ? `Picture prompts:\n${input.picturePrompts.map((point, index) => `- Picture ${index + 1}: ${point}`).join("\n")}`
+    exercise.picturePrompts && exercise.picturePrompts.length > 0
+      ? `Picture prompts:\n${exercise.picturePrompts
+          .map((point, index) => `- Picture ${index + 1}: ${point}`)
+          .join("\n")}`
       : "",
-    input.finalInstruction ? `Final instruction: ${input.finalInstruction}` : "",
+    exercise.finalInstruction ? `Final instruction: ${exercise.finalInstruction}` : "",
   ]
     .filter(Boolean)
     .join("\n");
 
-  return `You are a senior Cambridge English examiner marking a ${input.exam} ${spec.examHeading} answer.
+  const criteriaList = spec.criteria
+    .map((c) => `- ${c.label} (key "${c.id}"): ${c.description}`)
+    .join("\n");
+  const bandsShape = spec.criteria.map((c) => `"${c.id}": <0-${spec.scaleMax}>`).join(", ");
+  const notesShape = spec.criteria.map((c) => `"${c.id}": ["...", "..."]`).join(",\n    ");
 
-${rubric}
+  return `You are a senior ${spec.examinerLabel} marking a ${exercise.exam} ${examSpec.examHeading} answer.
 
 Genre: ${genreLabel}.
 Genre conventions to enforce: ${genreHint}
 
 Task brief shown to the candidate:
 """
-${input.prompt}
+${exercise.prompt}
 ${structuredBrief ? `\n\n${structuredBrief}` : ""}
 """${sources}
 
-Official word requirement: ${writingWordTarget(input.exam, input.part)}.
-Internal word-count bounds: ${input.wordRange[0]}-${input.wordRange[1]} words.
+Official word requirement: ${writingWordTarget(exercise.exam, part)}.
+Internal word-count bounds: ${exercise.wordRange[0]}-${exercise.wordRange[1]} words.
 The candidate wrote ${wordCount} words.
 
 Candidate response:
 """
-${input.essayText}
+${essayText}
 """
 
-Mark on the Cambridge four-criteria rubric, awarding an integer band 0-5 for EACH of:
-- Content: did the response answer the task and cover required points?
-- Communicative Achievement: appropriate register, conventions, and impact on the target reader.
-- Organisation: cohesion, paragraphing, signposting, logical flow.
-- Language: range and accuracy of vocabulary and grammar at the target level.
+Mark on the rubric below, awarding a WHOLE-NUMBER band from 0 to ${spec.scaleMax} for EACH criterion:
+${criteriaList}
 
 Then write:
 - Important detail requirement: make the feedback significantly more specific than a normal summary — every claim tied to the actual response.
-- For "notes", write exactly 5 detailed notes per criterion unless the response is extremely short; for extremely short responses write at least 3 notes per criterion explaining what is missing.
-- Each note must be 45-90 words and include all three parts in one paragraph: Evidence from the response, why it matters for the Cambridge criterion, and a concrete fix or rewrite the learner can use next time.
-- Do not write generic notes like "use more vocabulary" or "organise better". Every note needs a quote, paragraph/sentence reference, or missing-task-point reference.
-- "summary": ONE short sentence (max 20 words) — the headline verdict of how well the task was achieved overall. The learner reads this first, so make it plain and direct. Do NOT invent a band number here (the four criterion bands are shown separately).
+- For each criterion's notes, write 4-6 detailed notes unless the response is extremely short; for extremely short responses write at least 3 notes per criterion explaining what is missing.
+- Each note must be 45-90 words and include all three parts in one paragraph: evidence from the response, why it matters for that criterion, and a concrete fix or rewrite the learner can use next time.
+- Do not write generic notes like "use more vocabulary" or "organise better". Every note needs a quote, a paragraph/sentence reference, or a missing-task-point reference.
+- "summary": ONE short sentence (max 20 words) — the headline verdict of how well the task was achieved overall. The learner reads this first, so make it plain and direct. Do NOT invent an overall band/score here (the app computes the overall from the criterion bands).
 - "overall": 2 to 4 SHORT sentences (about 60-100 words total) in plain English. Name the single strongest aspect and the single most consequential weakness. Keep sentences short and scannable. Do NOT list next steps here — those go in "priorities".
-- "priorities": 2-3 concrete next-practice actions, each a short self-contained phrase or single sentence (NOT a paragraph), e.g. "Cut 15-20 words by trimming redundant phrases to meet the word limit." These render as a numbered checklist, so each one must stand on its own and be directly actionable.
-- "notes": detailed, criterion-specific feedback. Aim for 4-6 substantive bullets per criterion. Each bullet must:
+- "priorities": 2-3 concrete next-practice actions, each a short self-contained phrase or single sentence (NOT a paragraph), e.g. "Cut 15-20 words by trimming redundant phrases to meet the word limit." These render as a numbered checklist, so each must stand alone and be directly actionable.
+- "notes": detailed, criterion-specific feedback keyed by the criterion keys above. For each note:
     * QUOTE the candidate's wording in inline double-quotes (e.g. "...the situation was very bad...") or describe a concrete moment by paragraph/sentence position;
-    * EXPLAIN what's strong or weak about it in Cambridge rubric terms;
+    * EXPLAIN what's strong or weak about it in terms of THAT criterion;
     * SUGGEST a concrete rewrite, alternative phrase, or technique to apply — not a vague "be clearer" or "vary vocabulary".
-  Per-criterion guidance:
-    - content: per required brief point, state whether it's addressed, partially addressed, or missing, and quote the line that addresses it (or note where it should have appeared).
-    - communicativeAchievement: register slips (over/under-formal), tone for target reader, genre-convention misses, opening/closing effectiveness — quote at least two specific phrases.
-    - organisation: paragraph division, topic sentences, cohesive devices used or missing, signposting between paragraphs — quote a linker or transition that worked, and one that didn't.
-    - language: grammar errors (quote the exact phrase + give correct form), collocation/word-choice issues (quote + alternative), range-of-structures notes (e.g. all simple past — could vary with present perfect for "...").
   No generic praise; every bullet must be tied to the actual response. Avoid lists of single words — write full sentences with the quote embedded.
 - "rewrites": pick the 2-3 WEAKEST sentences the candidate actually wrote. For each, give "original" (their exact sentence, quoted verbatim), "improved" (a stronger version at the target level that keeps their meaning), and "why" (one sentence naming what the rewrite fixes — grammar, register, cohesion, or precision). If the response is too short to have weak sentences, return an empty array.
 - "modelParagraphs": write a short model "opening" and "closing" paragraph for THIS task at the target band, in the correct genre and register, as exemplars the learner can study (do not reuse the candidate's wording).
 
 Reply with strict JSON only:
 {
-  "content": <0-5>,
-  "communicativeAchievement": <0-5>,
-  "organisation": <0-5>,
-  "language": <0-5>,
+  "bands": { ${bandsShape} },
   "summary": "...",
   "overall": "...",
   "priorities": ["...", "..."],
   "notes": {
-    "content": ["...", "..."],
-    "communicativeAchievement": ["...", "..."],
-    "organisation": ["...", "..."],
-    "language": ["...", "..."]
+    ${notesShape}
   },
   "rewrites": [{ "original": "...", "improved": "...", "why": "..." }],
   "modelParagraphs": { "opening": "...", "closing": "..." }
@@ -197,21 +183,10 @@ export async function gradeWriting(input: {
     return placeholderFeedback("Empty response. Write at least the minimum word count and submit again.");
   }
 
+  const spec = writingRubricSpec(input.exercise.exam);
+
   try {
-    const prompt = buildFeedbackPrompt({
-      exam: input.exercise.exam,
-      part: input.exercise.type as WritingPartId,
-      genre: input.exercise.genre,
-      prompt: input.exercise.prompt,
-      taskTitle: input.exercise.taskTitle,
-      taskContext: input.exercise.taskContext,
-      taskPoints: input.exercise.taskPoints,
-      finalInstruction: input.exercise.finalInstruction,
-      picturePrompts: input.exercise.picturePrompts,
-      wordRange: input.exercise.wordRange,
-      sourceTexts: input.exercise.sourceTexts,
-      essayText,
-    });
+    const prompt = buildFeedbackPrompt({ exercise: input.exercise, spec, essayText });
 
     const raw = await chatJson<unknown>({
       prompt,
@@ -228,16 +203,16 @@ export async function gradeWriting(input: {
       });
       return placeholderFeedback("Marker returned an unreadable verdict. Re-submit to try again.");
     }
-    return parsed.data;
+
+    // Keep only the rubric's criteria, clamped to the scale's whole-number band.
+    const bands: Record<string, number> = {};
+    for (const criterion of spec.criteria) {
+      bands[criterion.id] = clampBand(spec, parsed.data.bands[criterion.id]);
+    }
+    return { ...parsed.data, bands };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Marker unavailable.";
     console.error("[gradeWriting] grading failed", { message });
     return placeholderFeedback(`AI marker temporarily unavailable: ${message}`);
   }
 }
-
-export function writingTotalBand(feedback: WritingFeedback) {
-  return feedback.content + feedback.communicativeAchievement + feedback.organisation + feedback.language;
-}
-
-export const WRITING_MAX_BAND = 20;
