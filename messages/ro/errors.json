@@ -1,0 +1,29 @@
+{
+  "generic": {
+    "title": "A apărut o problemă",
+    "description": "A apărut o eroare neașteptată. Încearcă din nou.",
+    "tryAgain": "Încearcă din nou"
+  },
+  "notFound": {
+    "title": "Pagina nu a fost găsită",
+    "description": "Nu am găsit pagina pe care o cauți."
+  },
+  "loading": {
+    "label": "Se încarcă…",
+    "writingFeedback": {
+      "eyebrow": "Feedback la scriere",
+      "title": "Se încarcă…",
+      "description": "Deschidem feedbackul corectat la lucrarea ta de scriere."
+    },
+    "mock": {
+      "title": "Îți pregătim testul…",
+      "description": "Generăm conținut nou pentru examen. Durează câteva secunde."
+    },
+    "practice": {
+      "preparing": "Pregătim {name}…",
+      "preparingPaper": "Îți pregătim testul…",
+      "writingTask": "Pregătim sarcina ta de scriere {label}…",
+      "description": "Un moment, pregătim testul tău."
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "generic": {
+    "title": "Algo salió mal",
+    "description": "Se ha producido un error inesperado. Inténtalo de nuevo.",
+    "tryAgain": "Intentar de nuevo"
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "description": "No hemos encontrado la página que buscabas."
+  },
+  "loading": {
+    "label": "Cargando…",
+    "writingFeedback": {
+      "eyebrow": "Comentarios de expresión escrita",
+      "title": "Cargando…",
+      "description": "Abriendo los comentarios corregidos de tu redacción."
+    },
+    "mock": {
+      "title": "Preparando tu examen…",
+      "description": "Generando contenido nuevo de examen. Tardará unos segundos."
+    },
+    "practice": {
+      "preparing": "Preparando {name}…",
+      "preparingPaper": "Preparando tu examen…",
+      "writingTask": "Preparando tu tarea de expresión escrita {label}…",
+      "description": "Un momento, estamos preparando tu examen."
+    }
+  }
+}

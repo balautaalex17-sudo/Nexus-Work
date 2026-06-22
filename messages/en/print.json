@@ -1,0 +1,12 @@
+{
+  "printButton": "Print / Save as PDF",
+  "backToReview": "Back to review",
+  "backToResults": "Back to results",
+  "backToPractice": "Back to practice",
+  "answerKey": "Answer key",
+  "answerLabel": "Answer: {answer}",
+  "extract": "Extract {number}",
+  "tapescriptHeading": "Tapescript (audio is not available in print)",
+  "writeOnPaper": "Write your response on lined paper.",
+  "spokenTask": "Spoken task — no written answer."
+}

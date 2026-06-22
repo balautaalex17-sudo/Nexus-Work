@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import type { Exercise } from "@/lib/exercises/types";
 import { partIdByType } from "@/lib/exercises/types";
 import {
@@ -49,15 +50,18 @@ function collectItems(exercise: Exercise): { sharedContext?: string; items: Prin
   return { sharedContext, items };
 }
 
-function Tapescript({ exercise }: { exercise: Exercise }) {
+async function Tapescript({ exercise }: { exercise: Exercise }) {
   const segments = listeningSegments(exercise);
   if (segments.length === 0) return null;
+  const t = await getTranslations("print");
   return (
     <div className="print-tapescript">
-      <h4>Tapescript (audio is not available in print)</h4>
+      <h4>{t("tapescriptHeading")}</h4>
       {segments.map((seg, si) => (
         <div key={seg.id ?? si} className="print-tapescript-seg">
-          {segments.length > 1 ? <p className="print-tapescript-label">Extract {si + 1}</p> : null}
+          {segments.length > 1 ? (
+            <p className="print-tapescript-label">{t("extract", { number: si + 1 })}</p>
+          ) : null}
           {seg.lines.map((line, li) => (
             <p key={li}>{line.text}</p>
           ))}
@@ -67,13 +71,14 @@ function Tapescript({ exercise }: { exercise: Exercise }) {
   );
 }
 
-export function PrintableExercise({
+export async function PrintableExercise({
   exercise,
   showAnswers = false,
 }: {
   exercise: Exercise;
   showAnswers?: boolean;
 }) {
+  const t = await getTranslations("print");
   const part = partIdByType[exercise.type];
   const instr = PART_INSTRUCTIONS[part];
   const isListening = part.startsWith("listening_");
@@ -95,7 +100,7 @@ export function PrintableExercise({
 
       {isWriting || isSpeaking ? (
         <p className="print-task-only">
-          {isWriting ? "Write your response on lined paper." : "Spoken task — no written answer."}
+          {isWriting ? t("writeOnPaper") : t("spokenTask")}
         </p>
       ) : (
         <ol className="print-items">
@@ -116,7 +121,9 @@ export function PrintableExercise({
                 <span className="print-blank">__________________________</span>
               )}
               {showAnswers ? (
-                <span className="print-inline-answer">Answer: {item.correctAnswer}</span>
+                <span className="print-inline-answer">
+                  {t("answerLabel", { answer: item.correctAnswer })}
+                </span>
               ) : null}
             </li>
           ))}
@@ -126,7 +133,7 @@ export function PrintableExercise({
   );
 }
 
-export function PrintableAnswerKey({ exercises }: { exercises: Exercise[] }) {
+export async function PrintableAnswerKey({ exercises }: { exercises: Exercise[] }) {
   const sections = exercises
     .map((exercise) => {
       const part = partIdByType[exercise.type];
@@ -139,9 +146,11 @@ export function PrintableAnswerKey({ exercises }: { exercises: Exercise[] }) {
 
   if (sections.length === 0) return null;
 
+  const t = await getTranslations("print");
+
   return (
     <section className="print-answer-key">
-      <h2 className="print-part-heading">Answer key</h2>
+      <h2 className="print-part-heading">{t("answerKey")}</h2>
       {sections.map((section, si) => (
         <div key={si} className="print-key-section">
           <h3 className="print-title">{section.label}</h3>
