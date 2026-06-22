@@ -10,7 +10,6 @@ import {
   exerciseSchema,
   examSchema,
   partSchema,
-  partIdByType,
   type Exam,
   type Exercise,
   type PartId,
@@ -24,6 +23,8 @@ import {
   verifyAlternativeAnswers,
 } from "@/lib/exercises/aiCheck";
 import { generateExplanations } from "@/lib/exercises/aiExplain";
+import { persistAttempt, explanationLanguageFor } from "@/lib/exercises/persistAttempt";
+import { runWithConcurrency } from "@/lib/concurrency";
 import {
   WRITING_GENRES,
   isWritingPart,
@@ -36,32 +37,6 @@ import type {
   SimilarDrillSetItem,
   SimilarDrillSetResult,
 } from "@/actions/practice-types";
-
-// Shared `Exercise["type"] -> PartId` map lives in the client-safe schema module
-// so the practice screen can reuse it; see `partIdByType` in types.ts.
-const partMap = partIdByType;
-
-type ServerSupabase = Awaited<ReturnType<typeof createClient>>;
-
-// The learner's native-language code IF they asked for explanations in their L1
-// (Phase 0b profile preference); otherwise undefined (explanations stay English).
-async function explanationLanguageFor(
-  supabase: ServerSupabase,
-  userId: string,
-): Promise<string | undefined> {
-  const { data } = await supabase
-    .from("profiles")
-    .select("native_language, preferences")
-    .eq("id", userId)
-    .maybeSingle();
-  if (!data) return undefined;
-  const prefs = (data.preferences ?? {}) as {
-    language?: { explanationsInNativeLanguage?: boolean };
-  };
-  const wants = prefs.language?.explanationsInNativeLanguage === true;
-  const lang = typeof data.native_language === "string" ? data.native_language : "";
-  return wants && lang && lang !== "en" ? lang : undefined;
-}
 
 function dismissedKeys(value: unknown): Set<string> {
   if (!Array.isArray(value)) return new Set();
@@ -189,6 +164,7 @@ export async function generateExerciseAction(
 export async function submitAttemptAction(input: {
   exercise: Exercise;
   userAnswers: Record<string, string> | Record<string, string[]>;
+  elapsedSec?: number;
 }): Promise<{ id: string; score: number; maxScore: number } | { error: string }> {
   try {
     const supabase = await createClient();
@@ -215,67 +191,24 @@ export async function submitAttemptAction(input: {
         error: "Use gradeSpeakingAction for speaking submissions.",
       };
     }
-    const exact = scoreExercise(exercise, input.userAnswers);
 
-    const verifyItems = collectVerifyItems(
-      exercise,
-      input.userAnswers as Record<string, string>,
-      exact.perItem,
-    );
-    // Run alt-answer verification and explanation generation concurrently — they
-    // are independent (explanations derive from the correct answers, not the
-    // accepted overrides), so submit waits max(verify, explain), not their sum.
-    // Explanations are best-effort and translated to the learner's L1 when
-    // they've opted in; an empty map on failure never blocks the attempt.
-    const [aiAccepted, explanations] = await Promise.all([
-      verifyAlternativeAnswers(verifyItems),
-      explanationLanguageFor(supabase, user.id).then((lang) =>
-        generateExplanations(
-          exercise,
-          input.userAnswers as Record<string, string>,
-          undefined,
-          lang,
-        ),
-      ),
-    ]);
-    const perItem = applyAcceptedAnswers(exact.perItem, aiAccepted);
-    const { score, maxScore } = totalsFromPerItem(perItem);
-    const mistakeLog = updateMistakeLog({
-      currentLog: [],
+    // The score -> verify -> explain -> insert pipeline is shared with the timed
+    // mock (see persistAttempt). Same scoring, mistake-log, and cached
+    // explanations whether a part is practised standalone or inside a mock.
+    const result = await persistAttempt({
+      supabase,
+      userId: user.id,
       exercise,
       userAnswers: input.userAnswers,
-      perItem,
+      elapsedSec: input.elapsedSec,
     });
-
-    const { data, error } = await supabase
-      .from("history")
-      .insert({
-        user_id: user.id,
-        exam: exercise.exam,
-        part: partMap[exercise.type],
-        title: exercise.title,
-        topic: exercise.topic,
-        exercise,
-        user_answers: input.userAnswers,
-        per_item: perItem,
-        ai_accepted: aiAccepted,
-        mistake_log: mistakeLog,
-        explanations,
-        score,
-        max_score: maxScore,
-      })
-      .select("id")
-      .single();
-
-    if (error) {
-      return { error: safeActionError(error, "Could not save the attempt. Try again.") };
-    }
+    if ("error" in result) return result;
 
     revalidatePath("/dashboard");
     revalidatePath("/dashboard/history");
     revalidatePath("/dashboard/mistakes");
 
-    return { id: data.id as string, score, maxScore };
+    return result;
   } catch (error) {
     return { error: safeActionError(error, "Submit failed. Try again.") };
   }
@@ -993,24 +926,6 @@ export async function generateSimilarMistakeDrillAction(input: {
     }
     return { error: safeActionError(error, "Could not generate similar practice. Try again.") };
   }
-}
-
-async function runWithConcurrency<T, R>(
-  items: T[],
-  limit: number,
-  worker: (item: T, index: number) => Promise<R>,
-): Promise<R[]> {
-  const results: R[] = new Array(items.length);
-  let cursor = 0;
-  const runners = new Array(Math.min(limit, items.length)).fill(0).map(async () => {
-    while (true) {
-      const current = cursor++;
-      if (current >= items.length) return;
-      results[current] = await worker(items[current], current);
-    }
-  });
-  await Promise.all(runners);
-  return results;
 }
 
 export async function generateSimilarDrillSetAction(input: {
