@@ -26,6 +26,9 @@ export const PART_NAMES: Record<string, string> = {
   ielts_speaking_part1: "IELTS Speaking: Interview",
   ielts_speaking_part2: "IELTS Speaking: Long Turn",
   ielts_speaking_part3: "IELTS Speaking: Discussion",
+  dele_reading_matching: "DELE Lectura: Relacionar",
+  dele_reading_gapped: "DELE Lectura: Completar el texto",
+  dele_reading_cloze: "DELE Lectura: Rellenar huecos",
 };
 
 const PART_RANGE: Record<string, number> = {
@@ -54,6 +57,9 @@ const PART_RANGE: Record<string, number> = {
   ielts_speaking_part1: 1,
   ielts_speaking_part2: 1,
   ielts_speaking_part3: 1,
+  dele_reading_matching: 1,
+  dele_reading_gapped: 1,
+  dele_reading_cloze: 1,
 };
 
 export function indexFromKey(key: string): number {
@@ -80,6 +86,9 @@ export function formatPartLabel(part: string): string {
   if (part === "ielts_speaking_part1") return "IELTS Speaking Part 1";
   if (part === "ielts_speaking_part2") return "IELTS Speaking Part 2";
   if (part === "ielts_speaking_part3") return "IELTS Speaking Part 3";
+  if (part === "dele_reading_matching") return "DELE Lectura — Relacionar";
+  if (part === "dele_reading_gapped") return "DELE Lectura — Completar el texto";
+  if (part === "dele_reading_cloze") return "DELE Lectura — Rellenar huecos";
   return part.replace("part", "Part ");
 }
 
@@ -132,7 +141,12 @@ export function itemKeysForExercise(exercise: Exercise) {
     case "reading_part6":
       return exercise.correctOrder.map((_, index) => `gap${index + 1}`);
     case "reading_part7":
+    case "dele_reading_matching":
       return exercise.prompts.map((_, index) => `prompt${index + 1}`);
+    case "dele_reading_gapped":
+      return exercise.correctOrder.map((_, index) => `gap${index + 1}`);
+    case "dele_reading_cloze":
+      return Array.from({ length: 8 }, (_, index) => `gap${index + 1}`);
     case "ielts_reading_tfng":
       return exercise.statements.map((_, index) => `q${index + 1}`);
     case "ielts_reading_headings":
@@ -273,13 +287,33 @@ export function describeExerciseItem(
         correctAnswer: exercise.correctOrder[idx] ?? "",
       };
     }
-    case "reading_part7": {
+    case "reading_part7":
+    case "dele_reading_matching": {
       const prompt = exercise.prompts[idx];
       if (!prompt) return null;
       return {
         prompt: prompt.statement,
         choices: exercise.texts.map((entry) => `${entry.id}. ${entry.content}`),
         correctAnswer: prompt.correctTextId,
+      };
+    }
+    case "dele_reading_gapped": {
+      return {
+        prompt: "Elija el párrafo que mejor encaja en este hueco del texto.",
+        context: exercise.text,
+        choices: exercise.paragraphs.map((paragraph) => `${paragraph.id}. ${paragraph.content}`),
+        correctAnswer: exercise.correctOrder[idx] ?? "",
+      };
+    }
+    case "dele_reading_cloze": {
+      const key = `gap${idx + 1}`;
+      const correct = exercise.correctAnswers[key as keyof typeof exercise.correctAnswers];
+      const preview = previewSentenceForGap(exercise.text, key);
+      return {
+        prompt: preview ?? "Elija la mejor opción para el hueco.",
+        context: exercise.text,
+        choices: exercise.options[key as keyof typeof exercise.options],
+        correctAnswer: correct,
       };
     }
     case "listening_part1": {

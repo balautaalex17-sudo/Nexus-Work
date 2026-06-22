@@ -26,6 +26,9 @@ export const PART_QUESTION_RANGE: Record<PartId, { start: number; end: number; m
   ielts_speaking_part1: { start: 1, end: 1, marks: "AI feedback" },
   ielts_speaking_part2: { start: 1, end: 1, marks: "AI feedback" },
   ielts_speaking_part3: { start: 1, end: 1, marks: "AI feedback" },
+  dele_reading_matching: { start: 1, end: 6, marks: "1 mark each" },
+  dele_reading_gapped: { start: 1, end: 6, marks: "1 mark each" },
+  dele_reading_cloze: { start: 1, end: 8, marks: "1 mark each" },
 };
 
 export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: string }> = {
@@ -153,5 +156,22 @@ export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: s
     heading: "IELTS SPEAKING · PART 3",
     instruction:
       "Two-way discussion. The examiner will ask broader, more abstract questions linked to the Part 2 topic. Develop and justify your opinions aloud. AI examiner with synthesized voice; not a real examiner.",
+  },
+  // DELE rubrics are Spanish (the exam content language) — they feed the
+  // generation prompt's surface conventions and are the authentic DELE wording.
+  dele_reading_matching: {
+    heading: "COMPRENSIÓN DE LECTURA · RELACIONAR",
+    instruction:
+      "Lea los enunciados (1-6) y los textos. Relacione cada enunciado con el texto correspondiente. Un mismo texto puede corresponder a más de un enunciado.",
+  },
+  dele_reading_gapped: {
+    heading: "COMPRENSIÓN DE LECTURA · COMPLETAR EL TEXTO",
+    instruction:
+      "Lea el texto del que se han extraído seis fragmentos. Después, coloque cada fragmento (A-G) en el hueco correspondiente (1-6). Hay un fragmento que no debe elegir.",
+  },
+  dele_reading_cloze: {
+    heading: "COMPRENSIÓN DE LECTURA · RELLENAR HUECOS",
+    instruction:
+      "Lea el texto y rellene cada hueco (1-8) con la opción correcta (A, B, C o D).",
   },
 };

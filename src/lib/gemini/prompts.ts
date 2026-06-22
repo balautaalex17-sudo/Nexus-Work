@@ -58,6 +58,9 @@ const exerciseTypeByPart: Record<PartId, string> = {
   ielts_speaking_part1: "ielts_speaking_part1",
   ielts_speaking_part2: "ielts_speaking_part2",
   ielts_speaking_part3: "ielts_speaking_part3",
+  dele_reading_matching: "dele_reading_matching",
+  dele_reading_gapped: "dele_reading_gapped",
+  dele_reading_cloze: "dele_reading_cloze",
 };
 
 function calibration(exam: Exam) {
@@ -136,6 +139,11 @@ function keyWordLimit(exam: Exam) {
     case "IELTS_A":
     case "IELTS_GT":
       return "2-5";
+    // DELE has no Key Word Transformation part; value unused. Declared so the
+    // inferred-return switch never yields undefined for a DELE exam.
+    case "DELE_B1":
+    case "DELE_B2":
+      return "2-5";
   }
 }
 
@@ -155,6 +163,13 @@ function readingWordTarget(exam: Exam) {
     case "IELTS_A":
     case "IELTS_GT":
       return "700";
+    // DELE reading tasks set their own lengths inline; these are the gapped/cloze
+    // passage word targets (kept so the inferred-return switch never yields
+    // undefined for a DELE exam).
+    case "DELE_B1":
+      return "400";
+    case "DELE_B2":
+      return "500";
   }
 }
 
@@ -496,6 +511,31 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
         "openingQuestion: the first discussion question — an abstract, opinion-led question that develops the Part 2 theme to a societal/general level (e.g. 'Why do you think some places become popular with tourists?'). Plain spoken text.",
         "questionThemes: 4-6 short theme tags for deeper analytical questions the examiner may explore (e.g. 'tourism and economy', 'environmental impact', 'cultural change', 'the future'). Each a 1-4 word lowercase tag.",
         "Do NOT script the whole discussion — later questions are generated live in reaction to the candidate. No question numbers, no stage directions.",
+      ].join("\n");
+    case "dele_reading_matching":
+      return [
+        "DELE Comprensión de lectura — Matching (Tarea de relacionar). Write everything in Spanish.",
+        "texts: 3 to 6 SHORT complete texts on a shared theme — either statements by different people OR short independent notices/adverts. Each has id (a single uppercase letter 'A','B','C',... in order) and content (2-4 sentences). No gaps, blanks, or missing-word markers anywhere in the texts.",
+        "prompts: EXACTLY 6 statements (questions). Each has id (a number 1-6), statement (a short sentence describing something said in or true of exactly ONE text), and correctTextId (the id letter of that text).",
+        "Single-answer check: each statement must match exactly ONE text and be clearly supported by that text's content (paraphrased, not copied verbatim). A text may be the correct answer for more than one statement, but every statement maps to exactly one text.",
+        "Do not write question numbers, option letters, or the rubric inside any content field — the app renders them.",
+      ].join("\n");
+    case "dele_reading_gapped":
+      return [
+        "DELE Comprensión de lectura — Gapped text (completar el texto con párrafos). Write everything in Spanish.",
+        `One coherent text of about ${readingWordTarget(exam)} words from which SIX paragraphs have been removed. The text MUST contain the exact placeholders [gap1] [gap2] [gap3] [gap4] [gap5] [gap6] where the removed paragraphs belong (square brackets only).`,
+        "paragraphs: EXACTLY 7 candidate paragraphs, each with id (a single uppercase letter 'A'..'G') and content (the removed paragraph text). Six are the correct fits; one is a plausible distractor that fits nowhere.",
+        "correctOrder: an array of 6 letters — the paragraph id that fills [gap1], [gap2], ... [gap6] in order.",
+        "distractor: the single letter (A-G) of the paragraph that is NOT used.",
+        "Single-answer check: each gap must have exactly one paragraph that fits via cohesion (reference words, connectors, continued ideas). The distractor must not fit any gap.",
+      ].join("\n");
+    case "dele_reading_cloze":
+      return [
+        "DELE Comprensión de lectura — Multiple-choice cloze (rellenar huecos con selección múltiple). Write everything in Spanish.",
+        "One coherent text with EXACTLY 8 gaps, marked with the exact placeholders [gap1] through [gap8] (square brackets only). Test grammar and vocabulary appropriate to the level: prepositions, connectors, verb forms, collocations, and lexical choice.",
+        "options: for each gap (gap1..gap8) an array of EXACTLY 4 Spanish answer options.",
+        "correctAnswers: for each gap (gap1..gap8) the single correct option string, copied EXACTLY from that gap's options.",
+        "Single-answer check: only one option per gap may fit grammatically AND semantically in context; the other three must be plausible but wrong. Each correct answer must be present verbatim among that gap's 4 options.",
       ].join("\n");
   }
 }

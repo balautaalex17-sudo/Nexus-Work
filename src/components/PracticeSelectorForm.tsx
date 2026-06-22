@@ -47,6 +47,10 @@ const PART_OPTIONS: PartOption[] = [
   { id: "ielts_reading_tfng", label: "Part 1", nameKey: "ielts_reading_tfng", group: "reading" },
   { id: "ielts_reading_headings", label: "Part 2", nameKey: "ielts_reading_headings", group: "reading" },
   { id: "ielts_reading_completion", label: "Part 3", nameKey: "ielts_reading_completion", group: "reading" },
+  // DELE Reading task types (each a standalone practice item under the Reading paper).
+  { id: "dele_reading_matching", label: "Part 1", nameKey: "dele_reading_matching", group: "reading" },
+  { id: "dele_reading_gapped", label: "Part 2", nameKey: "dele_reading_gapped", group: "reading" },
+  { id: "dele_reading_cloze", label: "Part 3", nameKey: "dele_reading_cloze", group: "reading" },
   { id: "writing_part1", label: "Part 1", nameKey: "writing_part1", group: "writing" },
   { id: "writing_part2", label: "Part 2", nameKey: "writing_part2", group: "writing" },
   // IELTS Listening task types (each a standalone practice item under the Listening paper).

@@ -12,9 +12,15 @@
 // they replace (`listening_part*` ⊂ `listening_*`, `speaking_part*` ⊂
 // `speaking_*`), so swapping the call sites is behaviour-preserving.
 
-/** Reading parts: Cambridge reading_part5-7 and every IELTS reading task type. */
+/** Reading parts: Cambridge reading_part5-7, IELTS reading, and DELE reading. */
 export function isReadingSlug(slug: string): boolean {
-  return slug === "part5" || slug === "part6" || slug === "part7" || slug.startsWith("ielts_reading_");
+  return (
+    slug === "part5" ||
+    slug === "part6" ||
+    slug === "part7" ||
+    slug.startsWith("ielts_reading_") ||
+    slug.startsWith("dele_reading_")
+  );
 }
 
 /** Listening parts: Cambridge listening_part1-4 and every IELTS listening task type. */

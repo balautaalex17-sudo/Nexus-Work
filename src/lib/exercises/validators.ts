@@ -83,11 +83,28 @@ export function scoreExercise(
       });
       break;
     }
-    case "reading_part7": {
+    case "reading_part7":
+    case "dele_reading_matching": {
       exercise.prompts.forEach((prompt, index) => {
         const key = `prompt${index + 1}`;
         perItem[key] = (userAnswers[key] as string) === prompt.correctTextId;
       });
+      break;
+    }
+    case "dele_reading_gapped": {
+      exercise.correctOrder.forEach((paragraphId, index) => {
+        const key = `gap${index + 1}`;
+        perItem[key] = (userAnswers[key] as string) === paragraphId;
+      });
+      break;
+    }
+    case "dele_reading_cloze": {
+      for (let i = 1; i <= 8; i += 1) {
+        const key = `gap${i}`;
+        perItem[key] =
+          (userAnswers[key] as string) ===
+          exercise.correctAnswers[key as keyof typeof exercise.correctAnswers];
+      }
       break;
     }
     case "listening_part1": {

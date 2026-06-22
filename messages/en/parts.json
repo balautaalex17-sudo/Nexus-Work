@@ -104,5 +104,17 @@
   "ielts_speaking_part3": {
     "heading": "IELTS SPEAKING · PART 3",
     "instruction": "Two-way discussion. The examiner will ask broader, more abstract questions linked to the Part 2 topic. Develop and justify your opinions aloud. AI examiner with synthesized voice; not a real examiner."
+  },
+  "dele_reading_matching": {
+    "heading": "COMPRENSIÓN DE LECTURA · RELACIONAR",
+    "instruction": "Lea los enunciados (1-6) y los textos. Relacione cada enunciado con el texto correspondiente. Un mismo texto puede corresponder a más de un enunciado."
+  },
+  "dele_reading_gapped": {
+    "heading": "COMPRENSIÓN DE LECTURA · COMPLETAR EL TEXTO",
+    "instruction": "Lea el texto del que se han extraído seis fragmentos. Coloque cada fragmento (A-G) en el hueco correspondiente (1-6). Hay un fragmento que no debe elegir."
+  },
+  "dele_reading_cloze": {
+    "heading": "COMPRENSIÓN DE LECTURA · RELLENAR HUECOS",
+    "instruction": "Lea el texto y rellene cada hueco (1-8) con la opción correcta (A, B, C o D)."
   }
 }

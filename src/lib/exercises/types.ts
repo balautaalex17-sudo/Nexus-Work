@@ -36,6 +36,14 @@ export const partSchema = z.enum([
   "ielts_speaking_part1",
   "ielts_speaking_part2",
   "ielts_speaking_part3",
+  // DELE Reading task types (Phase 6.5) — Spanish reading tasks over a passage,
+  // structurally mirroring the Cambridge reading shapes but as their own slugs
+  // so the surface conventions/numbering are DELE-specific (not FCE-in-Spanish).
+  // matching = Tarea de relacionar; gapped = completar con párrafos; cloze =
+  // rellenar huecos con selección múltiple.
+  "dele_reading_matching",
+  "dele_reading_gapped",
+  "dele_reading_cloze",
 ]);
 export type PartId = z.infer<typeof partSchema>;
 
@@ -242,6 +250,47 @@ export const ieltsReadingCompletionZod = z.object({
   // Max words per answer (e.g. 2 = "no more than two words").
   wordLimit: z.number().int().min(1).max(3),
   items: z.array(ieltsCompletionItemZod).length(8),
+});
+
+// ── DELE Reading — Matching (Tarea de relacionar) ──
+// 3-6 short complete texts (people/sources, ids A..F) + 6 statements, each
+// matching exactly one text. Reuses the part7 sub-schemas + MultipleMatching
+// renderer; scored by correctTextId (keyed prompt1..prompt6).
+export const deleReadingMatchingZod = z.object({
+  type: z.literal("dele_reading_matching"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  texts: z.array(matchingTextZod).min(3).max(6),
+  prompts: z.array(matchingPromptZod).length(6),
+});
+
+// ── DELE Reading — Gapped text (completar con párrafos) ──
+// Same shape as Cambridge part6 (one text with 6 gaps, 7 candidate paragraphs
+// A-G, 1 distractor, correct order). Reuses the GappedText renderer; scored by
+// paragraph letter (keyed gap1..gap6).
+export const deleReadingGappedZod = z.object({
+  type: z.literal("dele_reading_gapped"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  text: z.string().min(1),
+  paragraphs: z.array(gapParagraphZod).length(7),
+  correctOrder: z.array(z.enum(["A", "B", "C", "D", "E", "F", "G"])).length(6),
+  distractor: z.enum(["A", "B", "C", "D", "E", "F", "G"]),
+});
+
+// ── DELE Reading — Multiple-choice cloze (rellenar huecos) ──
+// Same shape as Cambridge part1 (8 gaps, 4 options each, one correct per gap).
+// Reuses the MultipleChoiceCloze renderer; exact-match scored (keyed gap1..gap8).
+export const deleReadingClozeZod = z.object({
+  type: z.literal("dele_reading_cloze"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  text: z.string().min(1),
+  options: gap8OptionsRecord,
+  correctAnswers: gap8StringRecord,
 });
 
 const writingGenreEnum = z.enum([
@@ -576,6 +625,9 @@ export const exerciseSchema = z.discriminatedUnion("type", [
   ieltsSpeakingPart1Zod,
   ieltsSpeakingPart2Zod,
   ieltsSpeakingPart3Zod,
+  deleReadingMatchingZod,
+  deleReadingGappedZod,
+  deleReadingClozeZod,
 ]);
 
 export type Exercise = z.infer<typeof exerciseSchema>;
@@ -613,6 +665,9 @@ export const partIdByType: Record<Exercise["type"], PartId> = {
   ielts_speaking_part1: "ielts_speaking_part1",
   ielts_speaking_part2: "ielts_speaking_part2",
   ielts_speaking_part3: "ielts_speaking_part3",
+  dele_reading_matching: "dele_reading_matching",
+  dele_reading_gapped: "dele_reading_gapped",
+  dele_reading_cloze: "dele_reading_cloze",
 };
 
 export type WritingExercise = z.infer<typeof writingPart1Zod> | z.infer<typeof writingPart2Zod>;

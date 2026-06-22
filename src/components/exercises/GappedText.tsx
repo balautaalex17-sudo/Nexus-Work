@@ -6,9 +6,10 @@ import type { ExerciseProps } from "@/components/exercises/shared";
 import { keyFromToken, splitByGaps } from "@/components/exercises/shared";
 import { PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
 import { ExerciseHeader } from "@/components/exercises/ExerciseHeader";
-import { part6Zod } from "@/lib/exercises/types";
+import { part6Zod, partIdByType } from "@/lib/exercises/types";
 import type { z } from "zod";
 
+// part6 and dele_reading_gapped share this gapped-text shape.
 type Part6 = z.infer<typeof part6Zod>;
 
 export function GappedText({
@@ -25,7 +26,7 @@ export function GappedText({
   const [answers, setAnswers] = useState<Record<string, string>>(initialAnswers ?? {});
   const [localResults, setLocalResults] = useState<Record<string, boolean>>(results ?? {});
   const [retryingKey, setRetryingKey] = useState<string | null>(null);
-  const range = PART_QUESTION_RANGE.part6;
+  const range = PART_QUESTION_RANGE[partIdByType[exercise.type]];
   const isReview = mode === "review";
 
   const usedParagraphs = useMemo(() => new Set(Object.values(answers)), [answers]);
@@ -133,7 +134,7 @@ export function GappedText({
 
   return (
     <>
-      <ExerciseHeader partId="part6" title={data.title} />
+      <ExerciseHeader partId={partIdByType[exercise.type]} title={data.title} />
 
       <div className="paper-body">
         <div

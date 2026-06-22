@@ -62,6 +62,9 @@ const exerciseTypeByPart: Record<PartId, Exercise["type"]> = {
   ielts_speaking_part1: "ielts_speaking_part1",
   ielts_speaking_part2: "ielts_speaking_part2",
   ielts_speaking_part3: "ielts_speaking_part3",
+  dele_reading_matching: "dele_reading_matching",
+  dele_reading_gapped: "dele_reading_gapped",
+  dele_reading_cloze: "dele_reading_cloze",
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -298,11 +301,22 @@ export function normalizeGeneratedPayload(
     );
   }
 
-  if (part === "part7") {
+  if (part === "part7" || part === "dele_reading_matching") {
     normalized.texts = toArray(findCollection(normalized, ["texts", "text", "sections"]) ?? normalized.texts);
     normalized.prompts = toArray(
       findCollection(normalized, ["prompts", "prompt", "questions", "statements"]) ??
         normalized.prompts,
+    );
+  }
+
+  if (part === "dele_reading_gapped") {
+    normalized.paragraphs = toArray(
+      findCollection(normalized, ["paragraphs", "paragraph", "choices", "options"]) ??
+        normalized.paragraphs,
+    );
+    normalized.correctOrder = toArray(
+      findCollection(normalized, ["correctOrder", "order", "answers", "answerKey"]) ??
+        normalized.correctOrder,
     );
   }
 
@@ -558,6 +572,32 @@ export function validatePartShape(exercise: Exercise) {
     exercise.texts.some((text) => containsGapToken(text.content))
   ) {
     throw new Error("Part 7 matching texts must not contain gap placeholders.");
+  }
+
+  // DELE Reading matching: like part7, the source texts must be complete prose
+  // (the matching task has no gaps), and every statement must map to a real text.
+  if (exercise.type === "dele_reading_matching") {
+    if (exercise.texts.some((text) => containsGapToken(text.content))) {
+      throw new Error("DELE matching texts must not contain gap placeholders.");
+    }
+    const textIds = new Set(exercise.texts.map((text) => text.id));
+    exercise.prompts.forEach((prompt, index) => {
+      if (!textIds.has(prompt.correctTextId)) {
+        throw new Error(`DELE matching statement ${index + 1} maps to a non-existent text id.`);
+      }
+    });
+  }
+
+  // DELE Reading cloze: like part1, each correct answer must be one of its options.
+  if (exercise.type === "dele_reading_cloze") {
+    for (let i = 1; i <= 8; i += 1) {
+      const key = `gap${i}`;
+      const answer = exercise.correctAnswers[key as keyof typeof exercise.correctAnswers];
+      const options = exercise.options[key as keyof typeof exercise.options];
+      if (!answerInOptions(answer, options)) {
+        throw new Error(`DELE cloze ${key}: the correct answer is not one of its options.`);
+      }
+    }
   }
 
   if (

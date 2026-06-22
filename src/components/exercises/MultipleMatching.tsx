@@ -6,9 +6,10 @@ import type { ExerciseProps } from "@/components/exercises/shared";
 import { keyFromToken, splitByGaps } from "@/components/exercises/shared";
 import { PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
 import { ExerciseHeader } from "@/components/exercises/ExerciseHeader";
-import { part7Zod } from "@/lib/exercises/types";
+import { part7Zod, partIdByType } from "@/lib/exercises/types";
 import type { z } from "zod";
 
+// part7 and dele_reading_matching share this matching shape (texts + prompts).
 type Part7 = z.infer<typeof part7Zod>;
 
 function TextWithVisualBlanks({ text }: { text: string }) {
@@ -39,7 +40,8 @@ export function MultipleMatching({
   const [answers, setAnswers] = useState<Record<string, string>>(initialAnswers ?? {});
   const [localResults, setLocalResults] = useState<Record<string, boolean>>(results ?? {});
   const [retryingKey, setRetryingKey] = useState<string | null>(null);
-  const range = PART_QUESTION_RANGE.part7;
+  const partId = partIdByType[exercise.type];
+  const range = PART_QUESTION_RANGE[partId];
   const isReview = mode === "review";
 
   const handleSelect = async (key: string, value: string) => {
@@ -57,7 +59,7 @@ export function MultipleMatching({
 
   return (
     <>
-      <ExerciseHeader partId="part7" title={data.title} />
+      <ExerciseHeader partId={partId} title={data.title} />
 
       <div className="paper-body">
         <p className="eyebrow" style={{ margin: "0 0 12px" }}>

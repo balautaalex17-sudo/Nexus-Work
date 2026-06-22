@@ -148,7 +148,13 @@ export const EXAM_REGISTRY: Record<Exam, ExamRegistryEntry> = {
     language: "es",
     voiceLocale: "es-ES",
     family: "dele",
-    supportedParts: ["writing_part1", "writing_part2"],
+    supportedParts: [
+      "dele_reading_matching",
+      "dele_reading_gapped",
+      "dele_reading_cloze",
+      "writing_part1",
+      "writing_part2",
+    ],
     display: { title: "DELE B1", subtitle: "Español B1", blurbKey: "dele" },
   },
   DELE_B2: {
@@ -157,7 +163,13 @@ export const EXAM_REGISTRY: Record<Exam, ExamRegistryEntry> = {
     language: "es",
     voiceLocale: "es-ES",
     family: "dele",
-    supportedParts: ["writing_part1", "writing_part2"],
+    supportedParts: [
+      "dele_reading_matching",
+      "dele_reading_gapped",
+      "dele_reading_cloze",
+      "writing_part1",
+      "writing_part2",
+    ],
     display: { title: "DELE B2", subtitle: "Español B2", blurbKey: "dele" },
   },
 };

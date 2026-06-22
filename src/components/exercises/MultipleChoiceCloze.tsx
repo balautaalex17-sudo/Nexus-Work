@@ -6,9 +6,10 @@ import type { ExerciseProps } from "@/components/exercises/shared";
 import { hasGapTokens, keyFromToken, splitByGaps } from "@/components/exercises/shared";
 import { PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
 import { ExerciseHeader } from "@/components/exercises/ExerciseHeader";
-import { part1Zod } from "@/lib/exercises/types";
+import { part1Zod, partIdByType } from "@/lib/exercises/types";
 import type { z } from "zod";
 
+// part1 and dele_reading_cloze share this multiple-choice cloze shape (8 gaps).
 type Part1 = z.infer<typeof part1Zod>;
 
 const optionLabel = ["A", "B", "C", "D"];
@@ -31,7 +32,8 @@ export function MultipleChoiceCloze({
   const [answers, setAnswers] = useState<Record<string, string>>(initialAnswers ?? {});
   const [localResults, setLocalResults] = useState<Record<string, boolean>>(results ?? {});
   const [retryingKey, setRetryingKey] = useState<string | null>(null);
-  const range = PART_QUESTION_RANGE.part1;
+  const partId = partIdByType[exercise.type];
+  const range = PART_QUESTION_RANGE[partId];
   const hasInlineGaps = hasGapTokens(data.text);
 
   const isReview = mode === "review";
@@ -108,7 +110,7 @@ export function MultipleChoiceCloze({
 
   return (
     <>
-      <ExerciseHeader partId="part1" title={data.title} />
+      <ExerciseHeader partId={partId} title={data.title} />
 
       <div className="paper-body">
         <div className="passage-text">

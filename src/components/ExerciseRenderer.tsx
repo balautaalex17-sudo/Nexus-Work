@@ -42,6 +42,12 @@ export function ExerciseRenderer(props: ExerciseProps) {
       return <IeltsReadingHeadings {...props} />;
     case "ielts_reading_completion":
       return <IeltsReadingCompletion {...props} />;
+    case "dele_reading_matching":
+      return <MultipleMatching {...props} />;
+    case "dele_reading_gapped":
+      return <GappedText {...props} />;
+    case "dele_reading_cloze":
+      return <MultipleChoiceCloze {...props} />;
     case "writing_part1":
     case "writing_part2":
       return <Writing {...props} />;

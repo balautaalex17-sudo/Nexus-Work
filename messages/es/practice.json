@@ -52,7 +52,10 @@
     "ielts_listening_mcq": "Opción múltiple (audio IA)",
     "ielts_speaking_part1": "Entrevista (examinador IA)",
     "ielts_speaking_part2": "Monólogo con ficha (examinador IA)",
-    "ielts_speaking_part3": "Conversación a dos (examinador IA)"
+    "ielts_speaking_part3": "Conversación a dos (examinador IA)",
+    "dele_reading_matching": "Relacionar",
+    "dele_reading_gapped": "Completar el texto",
+    "dele_reading_cloze": "Rellenar huecos"
   },
   "exams": {
     "ket": {

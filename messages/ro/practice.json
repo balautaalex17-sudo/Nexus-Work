@@ -52,7 +52,10 @@
     "ielts_listening_mcq": "Alegere multiplă (audio AI)",
     "ielts_speaking_part1": "Interviu (examinator AI)",
     "ielts_speaking_part2": "Monolog pe fișă (examinator AI)",
-    "ielts_speaking_part3": "Discuție în doi (examinator AI)"
+    "ielts_speaking_part3": "Discuție în doi (examinator AI)",
+    "dele_reading_matching": "Relacionar",
+    "dele_reading_gapped": "Completar el texto",
+    "dele_reading_cloze": "Rellenar huecos"
   },
   "exams": {
     "ket": {

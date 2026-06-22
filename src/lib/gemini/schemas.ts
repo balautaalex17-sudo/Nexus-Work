@@ -795,6 +795,83 @@ export const ieltsSpeakingPart3Schema = {
   required: ["type", "exam", "title", "topic", "examinerPersona", "openingQuestion", "questionThemes"],
 };
 
+// DELE Reading — Matching (relacionar). 3-6 short texts + 6 statements, each
+// matched to one text. Mirrors part7Schema with 6 prompts.
+export const deleReadingMatchingSchema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["dele_reading_matching"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    texts: {
+      type: "ARRAY",
+      minItems: 3,
+      maxItems: 6,
+      items: {
+        type: "OBJECT",
+        properties: { id: { type: "STRING" }, content: { type: "STRING" } },
+        required: ["id", "content"],
+      },
+    },
+    prompts: {
+      type: "ARRAY",
+      minItems: 6,
+      maxItems: 6,
+      items: {
+        type: "OBJECT",
+        properties: {
+          id: { type: "NUMBER" },
+          statement: { type: "STRING" },
+          correctTextId: { type: "STRING" },
+        },
+        required: ["id", "statement", "correctTextId"],
+      },
+    },
+  },
+  required: ["type", "exam", "title", "topic", "texts", "prompts"],
+};
+
+// DELE Reading — Gapped text (completar con párrafos). Same shape as part6Schema.
+export const deleReadingGappedSchema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["dele_reading_gapped"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    text: { type: "STRING" },
+    paragraphs: {
+      type: "ARRAY",
+      minItems: 7,
+      maxItems: 7,
+      items: {
+        type: "OBJECT",
+        properties: { id: { type: "STRING" }, content: { type: "STRING" } },
+        required: ["id", "content"],
+      },
+    },
+    correctOrder: { type: "ARRAY", minItems: 6, maxItems: 6, items: { type: "STRING" } },
+    distractor: { type: "STRING" },
+  },
+  required: ["type", "exam", "title", "topic", "text", "paragraphs", "correctOrder", "distractor"],
+};
+
+// DELE Reading — Multiple-choice cloze (rellenar huecos). Same shape as part1Schema.
+export const deleReadingClozeSchema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["dele_reading_cloze"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    text: { type: "STRING" },
+    options: { type: "OBJECT", properties: gapOptionsProperties(), required: gapRequired },
+    correctAnswers: { type: "OBJECT", properties: gapStringProperties(), required: gapRequired },
+  },
+  required: ["type", "exam", "title", "topic", "text", "options", "correctAnswers"],
+};
+
 export const schemaByPart = {
   part1: part1Schema,
   part2: part2Schema,
@@ -821,4 +898,7 @@ export const schemaByPart = {
   ielts_speaking_part1: ieltsSpeakingPart1Schema,
   ielts_speaking_part2: ieltsSpeakingPart2Schema,
   ielts_speaking_part3: ieltsSpeakingPart3Schema,
+  dele_reading_matching: deleReadingMatchingSchema,
+  dele_reading_gapped: deleReadingGappedSchema,
+  dele_reading_cloze: deleReadingClozeSchema,
 } as const;

@@ -52,7 +52,10 @@
     "ielts_listening_mcq": "Multiple Choice (AI audio)",
     "ielts_speaking_part1": "Interview (AI examiner)",
     "ielts_speaking_part2": "Cue-card long turn (AI examiner)",
-    "ielts_speaking_part3": "Two-way discussion (AI examiner)"
+    "ielts_speaking_part3": "Two-way discussion (AI examiner)",
+    "dele_reading_matching": "Relacionar",
+    "dele_reading_gapped": "Completar el texto",
+    "dele_reading_cloze": "Rellenar huecos"
   },
   "exams": {
     "ket": {
