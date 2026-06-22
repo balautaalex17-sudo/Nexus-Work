@@ -1,0 +1,29 @@
+{
+  "generic": {
+    "title": "Une erreur est survenue",
+    "description": "Une erreur inattendue s'est produite. Veuillez réessayer.",
+    "tryAgain": "Réessayer"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "description": "Nous n'avons pas trouvé la page que vous recherchiez."
+  },
+  "loading": {
+    "label": "Chargement…",
+    "writingFeedback": {
+      "eyebrow": "Retour sur l'expression écrite",
+      "title": "Chargement…",
+      "description": "Ouverture du corrigé de votre production écrite."
+    },
+    "mock": {
+      "title": "Préparation de votre épreuve…",
+      "description": "Génération d'un nouveau contenu d'examen. Cela prend quelques secondes."
+    },
+    "practice": {
+      "preparing": "Préparation de {name}…",
+      "preparingPaper": "Préparation de votre épreuve…",
+      "writingTask": "Préparation de votre tâche d'expression écrite {label}…",
+      "description": "Un instant, nous préparons votre épreuve."
+    }
+  }
+}

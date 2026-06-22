@@ -1,0 +1,12 @@
+{
+  "printButton": "Printează / Salvează ca PDF",
+  "backToReview": "Înapoi la recapitulare",
+  "backToResults": "Înapoi la rezultate",
+  "backToPractice": "Înapoi la exersare",
+  "answerKey": "Barem de răspunsuri",
+  "answerLabel": "Răspuns: {answer}",
+  "extract": "Fragmentul {number}",
+  "tapescriptHeading": "Transcriere (audio nu este disponibil la printare)",
+  "writeOnPaper": "Scrie-ți răspunsul pe foaie liniată.",
+  "spokenTask": "Sarcină orală — fără răspuns scris."
+}

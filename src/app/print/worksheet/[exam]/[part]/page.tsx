@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { examSchema, partSchema, type Exercise } from "@/lib/exercises/types";
 import { generateExercise } from "@/lib/exercises/generate";
 import { generateListening } from "@/lib/listening/generate";
@@ -31,12 +32,14 @@ export default async function PrintWorksheetPage({ params }: PrintWorksheetPageP
     notFound();
   }
 
+  const t = await getTranslations("print");
+
   return (
     <>
       <div className="print-toolbar no-print">
         <PrintButton />
         <Link href="/practice" className="text-sm text-[#5D7052] underline">
-          Back to practice
+          {t("backToPractice")}
         </Link>
       </div>
       <PrintableTest

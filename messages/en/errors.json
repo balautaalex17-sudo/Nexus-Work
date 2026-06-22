@@ -1,0 +1,29 @@
+{
+  "generic": {
+    "title": "Something went wrong",
+    "description": "An unexpected error occurred. Please try again.",
+    "tryAgain": "Try again"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "We couldn't find the page you were looking for."
+  },
+  "loading": {
+    "label": "Loading…",
+    "writingFeedback": {
+      "eyebrow": "Writing feedback",
+      "title": "Loading…",
+      "description": "Opening your marked writing feedback."
+    },
+    "mock": {
+      "title": "Preparing your paper…",
+      "description": "Generating fresh exam content. This takes a few seconds."
+    },
+    "practice": {
+      "preparing": "Preparing {name}…",
+      "preparingPaper": "Preparing your paper…",
+      "writingTask": "Preparing your {label} writing task…",
+      "description": "One moment while we put your paper together."
+    }
+  }
+}

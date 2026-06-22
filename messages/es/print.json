@@ -1,0 +1,12 @@
+{
+  "printButton": "Imprimir / Guardar como PDF",
+  "backToReview": "Volver a la revisión",
+  "backToResults": "Volver a los resultados",
+  "backToPractice": "Volver a la práctica",
+  "answerKey": "Soluciones",
+  "answerLabel": "Respuesta: {answer}",
+  "extract": "Fragmento {number}",
+  "tapescriptHeading": "Transcripción (el audio no está disponible en la versión impresa)",
+  "writeOnPaper": "Escribe tu respuesta en papel pautado.",
+  "spokenTask": "Tarea oral: sin respuesta escrita."
+}

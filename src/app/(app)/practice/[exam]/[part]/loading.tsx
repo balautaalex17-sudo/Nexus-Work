@@ -1,6 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { BlobField } from "@/components/ui/BlobField";
 import { Card } from "@/components/ui/Card";
 import { PART_NAMES } from "@/lib/exercises/itemDetails";
@@ -15,27 +16,33 @@ const EXAM_LABELS: Record<string, string> = {
   CPE: "C2 Proficiency",
 };
 
-function loadingCopy(exam: string | undefined, part: string | undefined) {
-  const validExam = EXAM_CODES.includes(exam as Exam) ? (exam as Exam) : null;
-
-  if (validExam && part && isWritingPart(part)) {
-    const spec = writingExamSpec(validExam, part as WritingPartId);
-    return {
-      title: `Preparing your ${spec.selectorLabel} writing task...`,
-      description: `${spec.selectorName} - ${spec.wordTarget}`,
-    };
-  }
-
-  return {
-    title: `Preparing ${part ? PART_NAMES[part] ?? part.replace("part", "Part ") : "your paper"}...`,
-    description: "One moment while we put your paper together.",
-  };
-}
-
 export default function PracticeLoading() {
   const params = useParams<{ exam?: string; part?: string }>();
+  const t = useTranslations("errors");
   const examLabel = params.exam ? EXAM_LABELS[params.exam] ?? params.exam : "Cambridge English";
-  const copy = loadingCopy(params.exam, params.part);
+
+  // Compute the loading title/description. Exam- and part-specific names
+  // (selectorLabel, PART_NAMES, etc.) are exercise terminology and stay English
+  // (R6) — only the surrounding chrome is localized via `t`.
+  const exam = params.exam;
+  const part = params.part;
+  const validExam = EXAM_CODES.includes(exam as Exam) ? (exam as Exam) : null;
+  let copy: { title: string; description: string };
+  if (validExam && part && isWritingPart(part)) {
+    const spec = writingExamSpec(validExam, part as WritingPartId);
+    copy = {
+      title: t("loading.practice.writingTask", { label: spec.selectorLabel }),
+      description: `${spec.selectorName} - ${spec.wordTarget}`,
+    };
+  } else {
+    const partName = part ? PART_NAMES[part] ?? part.replace("part", "Part ") : null;
+    copy = {
+      title: partName
+        ? t("loading.practice.preparing", { name: partName })
+        : t("loading.practice.preparingPaper"),
+      description: t("loading.practice.description"),
+    };
+  }
 
   return (
     <div className="relative px-4 sm:px-6 lg:px-8 pt-6 pb-20 overflow-hidden">
