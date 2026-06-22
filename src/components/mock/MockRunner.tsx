@@ -1,0 +1,180 @@
+"use client";
+
+import { useCallback, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { ExerciseRenderer } from "@/components/ExerciseRenderer";
+import { Speaking } from "@/components/exercises/Speaking";
+import { Button } from "@/components/ui/Button";
+import { MockTimer } from "@/components/mock/MockTimer";
+import {
+  submitMockPaperAction,
+  recordSpeakingAttemptsAction,
+  abandonMockAction,
+} from "@/actions/mock";
+import type { MockSessionView } from "@/lib/mock/types";
+
+// One timed paper of a mock sitting. The page keys this component on the
+// session's stepIndex, so advancing to the next paper remounts it fresh.
+//
+// Mock semantics (KTD3): inside a paper, submitting a part LOCKS its answers and
+// advances to the next part WITHOUT marking. The whole paper is scored once at
+// the end (last part submitted, or the timer hits zero -> auto-submit).
+export function MockRunner({ session }: { session: MockSessionView }) {
+  const router = useRouter();
+  const { definition, progress } = session;
+  const stepIndex = progress.stepIndex;
+  const paper = definition.papers[stepIndex];
+  const paperProgress = progress.papers[stepIndex];
+
+  const [partIndex, setPartIndex] = useState(0);
+  const answersRef = useRef<Record<string, Record<string, string>>>({});
+  const speakingIdsRef = useRef<string[]>([]);
+  const submittedRef = useRef(false);
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+
+  const finishPaper = useCallback(() => {
+    if (submittedRef.current) return;
+    submittedRef.current = true;
+    setError(null);
+    startTransition(async () => {
+      const res = await submitMockPaperAction({
+        sessionId: session.id,
+        answersByPart: answersRef.current,
+      });
+      if ("error" in res) {
+        setError(res.error);
+        submittedRef.current = false;
+        return;
+      }
+      if (res.done) router.push(`/mock/${session.id}/results`);
+      else router.refresh();
+    });
+  }, [router, session.id]);
+
+  const finishSpeakingPaper = useCallback(() => {
+    if (submittedRef.current) return;
+    submittedRef.current = true;
+    setError(null);
+    startTransition(async () => {
+      const res = await recordSpeakingAttemptsAction({
+        sessionId: session.id,
+        attemptIds: speakingIdsRef.current,
+      });
+      if ("error" in res) {
+        setError(res.error);
+        submittedRef.current = false;
+        return;
+      }
+      if (res.done) router.push(`/mock/${session.id}/results`);
+      else router.refresh();
+    });
+  }, [router, session.id]);
+
+  if (!paper || !paperProgress) {
+    return (
+      <div className="mx-auto mt-12 max-w-xl px-6 text-center text-[#78786C]">
+        This sitting is in an unexpected state.{" "}
+        <button className="underline" onClick={() => router.push("/practice")}>
+          Back to practice
+        </button>
+      </div>
+    );
+  }
+
+  const totalParts = paper.parts.length;
+  const isSpeakingPaper = paper.kind === "speaking";
+  const currentPart = paper.parts[partIndex];
+  const currentExercise = paperProgress.exercises[partIndex];
+
+  const handlePartSubmit = (answers: Record<string, string>) => {
+    answersRef.current[currentPart.part] = answers;
+    if (partIndex + 1 < totalParts) setPartIndex(partIndex + 1);
+    else finishPaper();
+  };
+
+  const handleSpeakingDone = (res: { id: string; total: number; max: number }) => {
+    speakingIdsRef.current = [...speakingIdsRef.current, res.id];
+    if (partIndex + 1 < totalParts) setPartIndex(partIndex + 1);
+    else finishSpeakingPaper();
+  };
+
+  const onExpire = () => {
+    if (isSpeakingPaper) finishSpeakingPaper();
+    else finishPaper();
+  };
+
+  const endSitting = () => {
+    startTransition(async () => {
+      await abandonMockAction({ sessionId: session.id });
+      router.push("/practice");
+    });
+  };
+
+  return (
+    <div className="px-4 sm:px-6 lg:px-8">
+      <div className="sticky top-2 z-30 mx-auto mb-5 flex w-full max-w-[960px] flex-wrap items-center justify-between gap-3 rounded-full border border-[#DED8CF]/60 bg-white/85 px-6 py-3 shadow-soft backdrop-blur-md">
+        <div className="flex items-baseline gap-3">
+          <span className="font-display text-lg text-[#2C2C24]">{paper.label}</span>
+          <span className="text-sm text-[#78786C]">
+            Part {partIndex + 1} of {totalParts}
+          </span>
+        </div>
+        <div className="flex items-center gap-4">
+          {paperProgress.deadlineAt ? (
+            <MockTimer deadlineAt={paperProgress.deadlineAt} onExpire={onExpire} />
+          ) : null}
+          <Button variant="ghost" size="sm" onClick={endSitting} disabled={pending}>
+            End sitting
+          </Button>
+        </div>
+      </div>
+
+      <div className="mx-auto mb-4 w-full max-w-[960px] rounded-md border border-[#C18C5D]/30 bg-[#C18C5D]/10 px-5 py-3 text-sm text-[#4A4A40]">
+        Timed mock — submitting a part moves you to the next one. You will get your full results
+        only at the end of the paper.
+      </div>
+
+      {pending ? (
+        <div className="mx-auto mb-4 flex w-full max-w-3xl items-center gap-3 rounded-full border border-[#DED8CF]/60 bg-white/80 px-6 py-3 text-sm text-[#78786C] shadow-soft">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-[#5D7052]" />
+          {isSpeakingPaper ? "Saving your speaking results..." : "Marking and preparing the next step..."}
+        </div>
+      ) : null}
+      {error ? (
+        <div className="mx-auto mb-4 w-full max-w-3xl rounded-md border border-[#A85448]/30 bg-[#A85448]/10 px-5 py-3 text-sm font-bold text-[#A85448]">
+          {error}
+        </div>
+      ) : null}
+
+      {currentExercise ? (
+        isSpeakingPaper ? (
+          <Speaking
+            key={`${stepIndex}-${partIndex}`}
+            exercise={currentExercise}
+            mode="active"
+            onSpeakingComplete={handleSpeakingDone}
+          />
+        ) : (
+          <ExerciseRenderer
+            key={`${stepIndex}-${partIndex}`}
+            exercise={currentExercise}
+            mode="active"
+            onSubmit={handlePartSubmit}
+            submitting={pending}
+          />
+        )
+      ) : (
+        <p className="mx-auto max-w-xl text-center text-[#78786C]">This part is missing.</p>
+      )}
+
+      {!isSpeakingPaper ? (
+        <div className="mx-auto mt-6 flex w-full max-w-[960px] justify-center">
+          <Button variant="outline" size="sm" onClick={finishPaper} disabled={pending}>
+            Submit paper now
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
