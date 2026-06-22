@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
 import { hasGapTokens, keyFromToken, splitByGaps } from "@/components/exercises/shared";
 import { PART_INSTRUCTIONS, PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
@@ -24,6 +25,7 @@ export function MultipleChoiceCloze({
   onRetry,
   submitting,
 }: ExerciseProps) {
+  const t = useTranslations("practice.exercise");
   const data = exercise as Part1;
   const [answers, setAnswers] = useState<Record<string, string>>(initialAnswers ?? {});
   const [localResults, setLocalResults] = useState<Record<string, boolean>>(results ?? {});
@@ -90,14 +92,14 @@ export function MultipleChoiceCloze({
                 style={{ fontSize: "var(--text-xs)" }}
                 onClick={() => setRetryingKey(key)}
               >
-                Try again
+                {t("tryAgain")}
               </button>
             ) : null}
           </span>
         ) : null}
         {isReview && ok && key in localResults && (results?.[key] === false) ? (
           <span style={{ fontSize: "var(--text-xs)", color: "var(--correct)", marginLeft: 4 }}>
-            ✓ accepted
+            ✓ {t("accepted")}
           </span>
         ) : null}
       </>
@@ -112,7 +114,7 @@ export function MultipleChoiceCloze({
         <span className="part-header__marks">{range.marks}</span>
       </div>
       <div className="instructions-box">
-        <strong>Instructions.</strong> {meta.instruction}
+        <strong>{t("instructions")}</strong> {meta.instruction}
       </div>
 
       <div className="paper-body">
@@ -163,7 +165,7 @@ export function MultipleChoiceCloze({
               disabled={submitting}
               onClick={() => onSubmit?.(answers)}
             >
-              {submitting ? "Marking..." : "Submit paper"}
+              {submitting ? t("marking") : t("submitPaper")}
             </button>
           </div>
         ) : null}

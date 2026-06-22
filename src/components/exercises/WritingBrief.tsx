@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { WritingExercise } from "@/lib/exercises/types";
 import {
   WRITING_GENRE_LABEL,
@@ -14,6 +15,7 @@ interface WritingBriefProps {
 }
 
 export function WritingBrief({ exercise }: WritingBriefProps) {
+  const t = useTranslations("practice.writing");
   const part = exercise.type as WritingPartId;
   const spec = writingExamSpec(exercise.exam, part);
   const brief = writingBriefView(exercise);
@@ -45,7 +47,7 @@ export function WritingBrief({ exercise }: WritingBriefProps) {
 
       {brief.taskTitle ? (
         <div className="rounded-[1.5rem] border border-[#DED8CF]/70 bg-[#FDFCF8] p-5">
-          <p className="eyebrow mb-2">Task title</p>
+          <p className="eyebrow mb-2">{t("taskTitle")}</p>
           <h2 className="font-display text-2xl text-[#2C2C24]">{brief.taskTitle}</h2>
         </div>
       ) : null}
@@ -66,14 +68,14 @@ export function WritingBrief({ exercise }: WritingBriefProps) {
 
       {exercise.sourceTexts && exercise.sourceTexts.length > 0 ? (
         <div className="space-y-4">
-          <p className="eyebrow">Source texts</p>
+          <p className="eyebrow">{t("sourceTexts")}</p>
           {exercise.sourceTexts.map((source) => (
             <div
               key={source.id}
               className="rounded-[1.5rem] border border-[#DED8CF]/60 bg-[#FDFCF8] p-5"
             >
               <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#C18C5D]">
-                Text {source.id}
+                {t("text", { id: source.id })}
               </p>
               <p className="passage-text" style={{ fontSize: "1rem", lineHeight: 1.7 }}>
                 {cleanWritingText(source.content)}
@@ -85,7 +87,7 @@ export function WritingBrief({ exercise }: WritingBriefProps) {
 
       {brief.picturePrompts.length > 0 ? (
         <div className="space-y-3">
-          <p className="eyebrow">Picture prompts</p>
+          <p className="eyebrow">{t("picturePrompts")}</p>
           <div className="grid gap-3 md:grid-cols-3">
             {brief.picturePrompts.slice(0, 3).map((picture, index) => (
               <div
@@ -93,7 +95,7 @@ export function WritingBrief({ exercise }: WritingBriefProps) {
                 className="rounded-[1.5rem] border border-[#DED8CF]/70 bg-[#FDFCF8] p-4"
               >
                 <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#C18C5D]">
-                  Picture {index + 1}
+                  {t("picture", { n: index + 1 })}
                 </p>
                 <p className="text-sm leading-relaxed text-[#4A4A40]">{picture}</p>
               </div>
@@ -104,7 +106,7 @@ export function WritingBrief({ exercise }: WritingBriefProps) {
 
       {brief.taskPoints.length > 0 ? (
         <div className="rounded-[1.5rem] border border-[#DED8CF]/70 bg-white/70 p-5">
-          <p className="eyebrow mb-3">You must include</p>
+          <p className="eyebrow mb-3">{t("youMustInclude")}</p>
           <ul className="space-y-2 text-sm leading-relaxed text-[#4A4A40]">
             {brief.taskPoints.map((point, index) => (
               <li key={`${point}-${index}`} className="flex gap-3">

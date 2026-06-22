@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useTranslations } from "next-intl";
 import type { Exercise } from "@/lib/exercises/types";
 import { segmentAudioBlocks } from "@/lib/listening/audioKeys";
 import { ensureListeningAudioAction } from "@/actions/listening";
@@ -62,6 +63,7 @@ export function segmentLineKeys(
 
 /** Shared warming / failure status chip used by every listening part. */
 export function AudioStatusNotice({ status }: { status: AudioStatus }) {
+  const t = useTranslations("practice.listeningStatus");
   if (status === "ready") return null;
 
   const isWarming = status === "warming";
@@ -82,10 +84,10 @@ export function AudioStatusNotice({ status }: { status: AudioStatus }) {
     >
       {isWarming ? (
         <>
-          <span className="audio-spinner" aria-hidden="true" /> Preparing audio…
+          <span className="audio-spinner" aria-hidden="true" /> {t("preparing")}
         </>
       ) : (
-        "Audio unavailable — read the transcript below."
+        t("unavailable")
       )}
     </div>
   );
@@ -131,6 +133,7 @@ function formatTime(seconds: number): string {
  *   onEnded, where the element is already activated.
  */
 export function SequencePlayer({ lineKeys, urls }: SequencePlayerProps) {
+  const t = useTranslations("practice.player");
   const audioRef = useRef<HTMLAudioElement>(null);
   const urlList = useMemo(
     () => lineKeys.map((key) => urls[key]).filter((u): u is string => Boolean(u)),
@@ -306,7 +309,7 @@ export function SequencePlayer({ lineKeys, urls }: SequencePlayerProps) {
         type="button"
         className="audio-player__btn"
         onClick={togglePlay}
-        aria-label={playing ? "Pause" : "Play"}
+        aria-label={playing ? t("pause") : t("play")}
       >
         {playing ? "❚❚" : "▶"}
       </button>
@@ -315,8 +318,8 @@ export function SequencePlayer({ lineKeys, urls }: SequencePlayerProps) {
         className="audio-player__btn"
         onClick={replay}
         disabled={!durations || total === 0}
-        aria-label={`Replay last ${REPLAY_SECONDS} seconds`}
-        title={`Replay last ${REPLAY_SECONDS}s`}
+        aria-label={t("replayLast", { n: REPLAY_SECONDS })}
+        title={t("replayShort", { n: REPLAY_SECONDS })}
         style={{ gap: 1, fontSize: 11, fontWeight: 700 }}
       >
         <svg
@@ -345,7 +348,7 @@ export function SequencePlayer({ lineKeys, urls }: SequencePlayerProps) {
         value={Math.min(time, total)}
         onChange={(e) => seek(Number(e.target.value))}
         disabled={!durations || total === 0}
-        aria-label="Seek"
+        aria-label={t("seek")}
       />
       <span className="audio-player__time">{formatTime(total)}</span>
       <button
@@ -355,8 +358,8 @@ export function SequencePlayer({ lineKeys, urls }: SequencePlayerProps) {
           const i = (PLAYBACK_RATES as readonly number[]).indexOf(rate);
           setRate(PLAYBACK_RATES[(i + 1) % PLAYBACK_RATES.length] ?? 1);
         }}
-        aria-label={`Playback speed ${rate} times — tap to change`}
-        title="Playback speed"
+        aria-label={t("playbackSpeed", { rate })}
+        title={t("playbackSpeedTitle")}
         style={{ width: "auto", minWidth: 46, padding: "0 10px", fontSize: 12, fontWeight: 700 }}
       >
         {rate}×
@@ -373,7 +376,7 @@ export function SequencePlayer({ lineKeys, urls }: SequencePlayerProps) {
           step={0.05}
           value={volume}
           onChange={(e) => setVolume(Number(e.target.value))}
-          aria-label="Volume"
+          aria-label={t("volume")}
         />
       </span>
     </div>

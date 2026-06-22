@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { ExerciseRenderer } from "@/components/ExerciseRenderer";
 import { Speaking } from "@/components/exercises/Speaking";
 import { Button } from "@/components/ui/Button";
@@ -21,6 +22,7 @@ import type { MockSessionView } from "@/lib/mock/types";
 // the end (last part submitted, or the timer hits zero -> auto-submit).
 export function MockRunner({ session }: { session: MockSessionView }) {
   const router = useRouter();
+  const t = useTranslations("practice.runner");
   const { definition, progress } = session;
   const stepIndex = progress.stepIndex;
   const paper = definition.papers[stepIndex];
@@ -77,9 +79,9 @@ export function MockRunner({ session }: { session: MockSessionView }) {
   if (!paper || !paperProgress) {
     return (
       <div className="mx-auto mt-12 max-w-xl px-6 text-center text-[#78786C]">
-        This sitting is in an unexpected state.{" "}
+        {t("unexpectedState")}{" "}
         <button className="underline" onClick={() => router.push("/practice")}>
-          Back to practice
+          {t("backToPractice")}
         </button>
       </div>
     );
@@ -120,9 +122,10 @@ export function MockRunner({ session }: { session: MockSessionView }) {
     <div className="px-4 sm:px-6 lg:px-8">
       <div className="sticky top-2 z-30 mx-auto mb-5 flex w-full max-w-[960px] flex-wrap items-center justify-between gap-3 rounded-full border border-[#DED8CF]/60 bg-white/85 px-6 py-3 shadow-soft backdrop-blur-md">
         <div className="flex items-baseline gap-3">
+          {/* paper.label is mock-definition config (exam terminology); kept English. */}
           <span className="font-display text-lg text-[#2C2C24]">{paper.label}</span>
           <span className="text-sm text-[#78786C]">
-            Part {partIndex + 1} of {totalParts}
+            {t("partOf", { current: partIndex + 1, total: totalParts })}
           </span>
         </div>
         <div className="flex items-center gap-4">
@@ -130,20 +133,19 @@ export function MockRunner({ session }: { session: MockSessionView }) {
             <MockTimer deadlineAt={paperProgress.deadlineAt} onExpire={onExpire} />
           ) : null}
           <Button variant="ghost" size="sm" onClick={endSitting} disabled={pending}>
-            End sitting
+            {t("endSitting")}
           </Button>
         </div>
       </div>
 
       <div className="mx-auto mb-4 w-full max-w-[960px] rounded-md border border-[#C18C5D]/30 bg-[#C18C5D]/10 px-5 py-3 text-sm text-[#4A4A40]">
-        Timed mock — submitting a part moves you to the next one. You will get your full results
-        only at the end of the paper.
+        {t("timedBanner")}
       </div>
 
       {pending ? (
         <div className="mx-auto mb-4 flex w-full max-w-3xl items-center gap-3 rounded-full border border-[#DED8CF]/60 bg-white/80 px-6 py-3 text-sm text-[#78786C] shadow-soft">
           <span className="h-2 w-2 animate-pulse rounded-full bg-[#5D7052]" />
-          {isSpeakingPaper ? "Saving your speaking results..." : "Marking and preparing the next step..."}
+          {isSpeakingPaper ? t("savingSpeaking") : t("markingNext")}
         </div>
       ) : null}
       {error ? (
@@ -170,13 +172,13 @@ export function MockRunner({ session }: { session: MockSessionView }) {
           />
         )
       ) : (
-        <p className="mx-auto max-w-xl text-center text-[#78786C]">This part is missing.</p>
+        <p className="mx-auto max-w-xl text-center text-[#78786C]">{t("partMissing")}</p>
       )}
 
       {!isSpeakingPaper ? (
         <div className="mx-auto mt-6 flex w-full max-w-[960px] justify-center">
           <Button variant="outline" size="sm" onClick={finishPaper} disabled={pending}>
-            Submit paper now
+            {t("submitPaperNow")}
           </Button>
         </div>
       ) : null}

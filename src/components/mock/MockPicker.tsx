@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
@@ -16,29 +17,16 @@ const EXAMS: { id: Exam; title: string; subtitle: string }[] = [
   { id: "CPE", title: "CPE", subtitle: "C2 Proficiency" },
 ];
 
+// Template title/blurb/meta come from practice.mock.templates.* at render.
 const TEMPLATES = [
-  {
-    id: "reading_uoe",
-    title: "Reading & Use of English",
-    blurb: "Parts 1–7 in one timed paper, marked at the end with a single submit.",
-    meta: "~60–90 min",
-  },
-  {
-    id: "listening",
-    title: "Listening",
-    blurb: "All four listening parts with AI audio, marked at the end.",
-    meta: "~30–40 min",
-  },
-  {
-    id: "full",
-    title: "Full mock exam",
-    blurb: "Every paper in official order. Speaking is included for FCE.",
-    meta: "Longest sitting",
-  },
+  { id: "reading_uoe", key: "readingUoe" },
+  { id: "listening", key: "listening" },
+  { id: "full", key: "full" },
 ];
 
 export function MockPicker() {
   const router = useRouter();
+  const t = useTranslations("practice.mock");
   const [exam, setExam] = useState<Exam>("FCE");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -57,17 +45,14 @@ export function MockPicker() {
 
   return (
     <Section maxWidth="2xl" spacing="default">
-      <p className="eyebrow mb-3">Timed mock</p>
+      <p className="eyebrow mb-3">{t("eyebrow")}</p>
       <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight text-[#2C2C24] mb-3">
-        Sit a mock under exam conditions.
+        {t("heading")}
       </h1>
-      <p className="lede mb-10">
-        One paper at official timing, a single submit, then a full score report. Your sitting is
-        saved server-side, so a refresh or closed tab never loses it.
-      </p>
+      <p className="lede mb-10">{t("lede")}</p>
 
       <div className="mb-10">
-        <p className="eyebrow mb-4">Level</p>
+        <p className="eyebrow mb-4">{t("levelLabel")}</p>
         <div className="flex flex-wrap gap-3">
           {EXAMS.map((option) => {
             const isSel = exam === option.id;
@@ -93,7 +78,7 @@ export function MockPicker() {
       {pending ? (
         <div className="mb-6 flex items-center gap-3 rounded-full border border-[#DED8CF]/60 bg-white/80 px-6 py-3 text-sm text-[#78786C] shadow-soft">
           <span className="h-2 w-2 animate-pulse rounded-full bg-[#5D7052]" />
-          Generating your mock — this can take a few seconds...
+          {t("generating")}
         </div>
       ) : null}
       {error ? (
@@ -103,14 +88,14 @@ export function MockPicker() {
       ) : null}
 
       <div className="grid gap-5 md:grid-cols-3">
-        {TEMPLATES.map((t, i) => (
-          <Card key={t.id} shapeIndex={i + 1} className="flex h-full flex-col p-6">
-            <p className="eyebrow mb-1">{t.meta}</p>
-            <h3 className="font-display text-2xl text-[#2C2C24]">{t.title}</h3>
-            <p className="mt-2 flex-1 text-sm text-[#78786C]">{t.blurb}</p>
+        {TEMPLATES.map((template, i) => (
+          <Card key={template.id} shapeIndex={i + 1} className="flex h-full flex-col p-6">
+            <p className="eyebrow mb-1">{t(`templates.${template.key}Meta`)}</p>
+            <h3 className="font-display text-2xl text-[#2C2C24]">{t(`templates.${template.key}`)}</h3>
+            <p className="mt-2 flex-1 text-sm text-[#78786C]">{t(`templates.${template.key}Blurb`)}</p>
             <div className="mt-5">
-              <Button size="sm" onClick={() => start(t.id)} disabled={pending}>
-                Start {exam} mock
+              <Button size="sm" onClick={() => start(template.id)} disabled={pending}>
+                {t("startMock", { exam })}
               </Button>
             </div>
           </Card>

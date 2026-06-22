@@ -1,0 +1,368 @@
+{
+  "selector": {
+    "eyebrow": "Practice selector",
+    "heading": "Set up your paper.",
+    "lede": "Pick a level, then a part. Reading and Use of English papers are auto-marked; Writing papers get structured Cambridge-style feedback from the AI marker.",
+    "levelLabel": "Level",
+    "partLabel": "Part",
+    "genreLabel": "Genre",
+    "genrePick": "Pick the genre you want to practise from the standard exam task types.",
+    "compulsory": "Compulsory",
+    "fixedTaskType": "Fixed task type",
+    "writingFallback": "Writing",
+    "targetWordRange": "Target word range:",
+    "beginPaper": "Begin paper"
+  },
+  "groups": {
+    "useOfEnglish": "Use of English",
+    "reading": "Reading",
+    "writing": "Writing",
+    "listening": "Listening",
+    "speaking": "Speaking"
+  },
+  "partNames": {
+    "part1": "Multiple Choice Cloze",
+    "part2": "Open Cloze",
+    "part3": "Word Formation",
+    "part4": "Key Word Transformation",
+    "part5": "Reading Multiple Choice",
+    "part6": "Gapped Text",
+    "part7": "Multiple Matching",
+    "writing_part1": "Compulsory Writing Task",
+    "writing_part2": "Writing of your choice",
+    "listening_part1": "Short extracts (AI audio)",
+    "listening_part2": "Sentence completion (AI audio)",
+    "listening_part3": "Multiple matching (AI audio)",
+    "listening_part4": "Interview multiple choice (AI audio)",
+    "speaking_part1": "Interview (AI examiner)",
+    "speaking_part2": "Long turn over photos (AI examiner)",
+    "speaking_part3": "Collaborative task (AI partner)",
+    "speaking_part4": "Discussion (AI examiner)"
+  },
+  "exams": {
+    "ket": {
+      "blurb": "Beginner-friendly practice with everyday vocabulary and short, clear texts."
+    },
+    "pet": {
+      "blurb": "Lower-intermediate practice with familiar school, work, travel, and hobby topics."
+    },
+    "fce": {
+      "blurb": "Upper-intermediate practice with B2 grammar, collocation, and reading pressure."
+    },
+    "cae": {
+      "blurb": "Advanced practice with C1 distractors and richer academic prose."
+    },
+    "cpe": {
+      "blurb": "Mastery-level practice with C2 vocabulary, complex syntax, and formal register."
+    }
+  },
+  "sections": {
+    "examRealismEyebrow": "Exam realism",
+    "examRealismHeading": "Practise under real conditions.",
+    "yourContentEyebrow": "Your content",
+    "yourContentHeading": "Bring your own material.",
+    "speakingLabEyebrow": "Speaking lab",
+    "speakingLabHeading": "Go deeper on speaking."
+  },
+  "cards": {
+    "timedMock": {
+      "eyebrow": "Timed mock",
+      "title": "Sit a timed mock",
+      "blurb": "A whole paper under official time pressure, single submit, ending in a score report. Refresh-safe.",
+      "cta": "Choose a mock"
+    },
+    "customTest": {
+      "eyebrow": "Custom test",
+      "title": "Build your own test",
+      "blurb": "Pick a level and the parts you want, save it, and run it as one timed sitting.",
+      "cta": "Open the builder"
+    },
+    "pasteText": {
+      "eyebrow": "Paste text",
+      "title": "Practise on your own text",
+      "blurb": "Paste any passage and get reading questions or an open cloze generated from it.",
+      "cta": "Paste a text"
+    },
+    "wordList": {
+      "eyebrow": "Word list",
+      "title": "Drill your own words",
+      "blurb": "Enter the words you keep forgetting and practise them in context, scored and saved.",
+      "cta": "Enter words"
+    },
+    "speakingInterview": {
+      "eyebrow": "Full test",
+      "title": "Speaking interview",
+      "blurb": "All four FCE speaking parts in order, with a combined score at the end.",
+      "cta": "Start interview"
+    },
+    "speakingShadow": {
+      "eyebrow": "Shadowing",
+      "title": "Shadow a model",
+      "blurb": "Hear a natural model answer, record yourself, and compare your pronunciation.",
+      "cta": "Start shadowing"
+    },
+    "speakingStress": {
+      "eyebrow": "Pronunciation",
+      "title": "Word stress",
+      "blurb": "Drill commonly mis-stressed exam words and get a per-word score.",
+      "cta": "Start drill"
+    }
+  },
+  "session": {
+    "anotherLikeThis": "Another like this",
+    "practiceSomethingElse": "Practice something else",
+    "markingAnswers": "Marking your answers...",
+    "markingWriting": "Marking your writing..."
+  },
+  "generationFailed": {
+    "eyebrow": "Could not prepare paper",
+    "heading": "Generation failed",
+    "hint": "Try again in a moment, or pick a different part.",
+    "backToSelector": "Back to selector",
+    "tryAgain": "Try again"
+  },
+  "exercise": {
+    "instructions": "Instructions.",
+    "task": "Task.",
+    "submitPaper": "Submit paper",
+    "marking": "Marking...",
+    "tryAgain": "Try again",
+    "check": "Check",
+    "checking": "Checking…",
+    "checkAnswer": "Check answer",
+    "cancel": "Cancel",
+    "notAccepted": "Not accepted.",
+    "accepted": "accepted",
+    "expected": "Expected:",
+    "sampleAnswer": "Sample answer:",
+    "correctAnswer": "Correct answer:",
+    "speakerFallback": "Speaker",
+    "speakerNumber": "Speaker {n}",
+    "wordFormationText": "Text",
+    "wordFormationForm": "Form",
+    "limitWords": "Limit: {min}–{max} words (including the key word)",
+    "wordCount": "{count, plural, one {# word} other {# words}}",
+    "candidateParagraphs": "Candidate paragraphs",
+    "placedAt": "Placed at {n}",
+    "sections": "Sections",
+    "statements": "Statements",
+    "whatEachSpeakerSays": "What each speaker says",
+    "readingText": "Reading text",
+    "questions": "Questions",
+    "answerNumber": "Answer {n}"
+  },
+  "listeningStatus": {
+    "preparing": "Preparing audio…",
+    "unavailable": "Audio unavailable — read the transcript below."
+  },
+  "player": {
+    "play": "Play",
+    "pause": "Pause",
+    "replayLast": "Replay last {n} seconds",
+    "replayShort": "Replay last {n}s",
+    "playbackSpeed": "Playback speed {rate} times — tap to change",
+    "playbackSpeedTitle": "Playback speed",
+    "seek": "Seek",
+    "volume": "Volume"
+  },
+  "writing": {
+    "task": "Task.",
+    "marking": "Marking...",
+    "brief": "Brief",
+    "yourResponse": "Your response",
+    "yourResponseReadOnly": "Your response (read only)",
+    "noResponse": "(No response was recorded.)",
+    "reviewHint": "Open this completed paper from Completed Papers or Mistakes to review the marker feedback.",
+    "placeholderPart1": "Begin your response. Address every content point.",
+    "placeholderPart2": "Write in the chosen genre. Cover all the points in the brief.",
+    "pressToSubmit": "Press",
+    "ctrlEnter": "Ctrl/Cmd Enter",
+    "toSubmit": "to submit.",
+    "submitForFeedback": "Submit for feedback",
+    "writeAtLeast": "Write at least {min} words",
+    "unsupported": "Unsupported writing exercise.",
+    "taskTitle": "Task title",
+    "sourceTexts": "Source texts",
+    "text": "Text {id}",
+    "picturePrompts": "Picture prompts",
+    "picture": "Picture {n}",
+    "youMustInclude": "You must include"
+  },
+  "writingFeedback": {
+    "markerUnavailable": "The AI marker did not produce a verdict. Re-submit the paper to try again.",
+    "criteria": {
+      "content": "Content",
+      "contentDescription": "Did the response answer the task?",
+      "communicativeAchievement": "Communicative achievement",
+      "communicativeAchievementDescription": "Register, conventions, impact on the reader.",
+      "organisation": "Organisation",
+      "organisationDescription": "Cohesion, paragraphing, signposting.",
+      "language": "Language",
+      "languageDescription": "Range and accuracy of grammar and vocabulary."
+    },
+    "outOfFive": "/5",
+    "overall": "Overall",
+    "focusNext": "Focus next",
+    "detailedNotes": "Detailed notes",
+    "detailedNotesHint": "Open each criterion for evidence from your answer, why it affects the band, and a concrete fix for the next attempt.",
+    "noteCount": "{count, plural, one {# note} other {# notes}}",
+    "noNotes": "No specific notes from the marker.",
+    "examinerNote": "Examiner note",
+    "sentenceRewrites": "Sentence rewrites",
+    "sentenceRewritesHint": "Your weakest sentences, rewritten stronger — study the change.",
+    "modelParagraphs": "Model paragraphs",
+    "opening": "Opening",
+    "closing": "Closing"
+  },
+  "speaking": {
+    "labelSuffix": "Speaking",
+    "intro": "AI examiner with a synthesized voice — not a real examiner. Hit record once, then just talk; the examiner replies and listens again on its own.",
+    "photographAlt": "Photograph {n}",
+    "photographLabel": "Photograph {n}:",
+    "otherCandidate": "Other candidate",
+    "examiner": "Examiner",
+    "startInterview": "🎙 Start the interview",
+    "startLongTurn": "🎙 Start the long turn",
+    "startDiscussion": "🎙 Start the discussion",
+    "connecting": "Connecting the examiner…",
+    "examinerSpeaking": "Examiner is speaking…",
+    "keepGoing": "Listening — keep going…",
+    "speakNow": "Listening — speak now, then pause when done.",
+    "longTurnHint": "Speak on your own for about a minute, comparing the two photographs.",
+    "discussionHint": "Discuss the ideas with the other candidate. Share your opinion, then ask what they think.",
+    "doneSpeaking": "Done speaking →",
+    "endConversation": "End conversation",
+    "examinerListening": "Examiner is listening…",
+    "grading": "Grading your speaking…",
+    "tryAgain": "Try again",
+    "errorLostMic": "Lost the microphone. Try again.",
+    "errorTurnFailed": "That answer didn't come through. Say it again when you're ready.",
+    "errorTurnGeneric": "Something went wrong handling your answer. Try again.",
+    "errorGradingFailed": "Grading failed. Try again.",
+    "errorStartFailed": "Could not start the speaking session. Try again.",
+    "errorMicRequired": "Microphone access is required. Allow it in your browser and try again."
+  },
+  "fromText": {
+    "eyebrow": "Your content",
+    "heading": "Practise on your own text.",
+    "lede": "Paste any passage — an article, a textbook page, your own writing — and get exam-format practice generated from it, marked the same way as any other paper.",
+    "levelLabel": "Level",
+    "exerciseType": "Exercise type",
+    "yourText": "Your text",
+    "textPlaceholder": "Paste a passage here (at least a short paragraph)...",
+    "charCount": "{count} / 4000 characters",
+    "minChars": "Paste at least a short paragraph ({min}+ characters).",
+    "generate": "Generate exercise",
+    "generating": "Generating...",
+    "startOver": "Start over with new text",
+    "typeReading": "Reading questions",
+    "typeReadingBlurb": "6 multiple-choice questions about your text.",
+    "typeCloze": "Open cloze",
+    "typeClozeBlurb": "8 words removed from your text for you to fill in."
+  },
+  "wordList": {
+    "eyebrow": "Your content",
+    "heading": "Drill your own words.",
+    "lede": "Enter the words you keep forgetting and practise them in context as a multiple-choice cloze. Your drill is marked and saved like any paper, so missed words show up in your mistakes.",
+    "levelLabel": "Level",
+    "yourWords": "Your words",
+    "wordsPlaceholder": "One word per line, or comma-separated.\nThe first 8 distinct words are drilled.",
+    "distinctCount": "{count, plural, one {# distinct word} other {# distinct words}}",
+    "drillingFirstEight": " — drilling the first 8.",
+    "needMore": " — need {required}.",
+    "enterAtLeast": "Enter at least {required} distinct words.",
+    "vocabularyCloze": "vocabulary cloze",
+    "drillWords": "Drill these words",
+    "building": "Building drill...",
+    "drillDifferent": "Drill a different list",
+    "markingAnswers": "Marking your answers..."
+  },
+  "mock": {
+    "eyebrow": "Timed mock",
+    "heading": "Sit a mock under exam conditions.",
+    "lede": "One paper at official timing, a single submit, then a full score report. Your sitting is saved server-side, so a refresh or closed tab never loses it.",
+    "levelLabel": "Level",
+    "generating": "Generating your mock — this can take a few seconds...",
+    "startMock": "Start {exam} mock",
+    "templates": {
+      "readingUoe": "Reading & Use of English",
+      "readingUoeBlurb": "Parts 1–7 in one timed paper, marked at the end with a single submit.",
+      "readingUoeMeta": "~60–90 min",
+      "listening": "Listening",
+      "listeningBlurb": "All four listening parts with AI audio, marked at the end.",
+      "listeningMeta": "~30–40 min",
+      "full": "Full mock exam",
+      "fullBlurb": "Every paper in official order. Speaking is included for FCE.",
+      "fullMeta": "Longest sitting"
+    }
+  },
+  "builder": {
+    "eyebrow": "Custom test builder",
+    "heading": "Build your own test.",
+    "lede": "Pick a level and the parts you want, then save it. Launching generates a fresh test from your selection and runs it as one timed sitting.",
+    "levelLabel": "Level",
+    "partsSelected": "Parts ({count} selected)",
+    "namePlaceholder": "Name this test (e.g. UoE warm-up)",
+    "saveTest": "Save test",
+    "saving": "Saving...",
+    "savedTests": "Saved tests",
+    "noSavedTests": "No saved tests yet. Build one above.",
+    "launch": "Launch",
+    "delete": "Delete",
+    "partNames": {
+      "part1": "Multiple Choice Cloze",
+      "part2": "Open Cloze",
+      "part3": "Word Formation",
+      "part4": "Key Word Transformation",
+      "part5": "Reading Multiple Choice",
+      "part6": "Gapped Text",
+      "part7": "Multiple Matching",
+      "writing_part1": "Compulsory task",
+      "writing_part2": "Task of choice",
+      "listening_part1": "Short extracts (AI audio)",
+      "listening_part2": "Sentence completion (AI audio)",
+      "listening_part3": "Multiple matching (AI audio)",
+      "listening_part4": "Interview MC (AI audio)"
+    }
+  },
+  "runner": {
+    "partOf": "Part {current} of {total}",
+    "endSitting": "End sitting",
+    "timedBanner": "Timed mock — submitting a part moves you to the next one. You will get your full results only at the end of the paper.",
+    "savingSpeaking": "Saving your speaking results...",
+    "markingNext": "Marking and preparing the next step...",
+    "submitPaperNow": "Submit paper now",
+    "unexpectedState": "This sitting is in an unexpected state.",
+    "backToPractice": "Back to practice",
+    "partMissing": "This part is missing.",
+    "timeRemaining": "Time remaining"
+  },
+  "mockResults": {
+    "eyebrow": "Mock complete",
+    "heading": "Your mock results",
+    "caption": "Based on this mock sitting.",
+    "papers": "Papers",
+    "noPapers": "No marked papers were recorded for this sitting.",
+    "printTest": "Print this test + key",
+    "newMock": "New mock"
+  },
+  "interview": {
+    "errorEyebrow": "Could not start the interview",
+    "errorHeading": "Generation hiccup",
+    "errorBody": "One of the four speaking parts didn't generate. Try again in a moment.",
+    "tryAgain": "Try again",
+    "eyebrow": "Full interview",
+    "heading": "The complete speaking test.",
+    "lede": "All four FCE Speaking parts in order, just like the real exam. Each part is graded as you go; you'll get a combined score and per-part feedback at the end."
+  },
+  "shadow": {
+    "eyebrow": "Shadowing",
+    "heading": "Shadow a model answer.",
+    "lede": "Hear a natural model answer, then record yourself saying it. Compare your pronunciation, fluency and accuracy against the model and try again until it clicks."
+  },
+  "stress": {
+    "eyebrow": "Pronunciation drill",
+    "heading": "Word stress.",
+    "lede": "Commonly mis-stressed exam words. Say each one stressing the right syllable, and get a pronunciation score. Tap \"Hear it\" to copy the model."
+  }
+}

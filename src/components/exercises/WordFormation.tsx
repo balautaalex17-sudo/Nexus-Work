@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
 import { RetryField } from "@/components/exercises/RetryField";
 import { hasGapTokens, keyFromToken, splitByGaps } from "@/components/exercises/shared";
@@ -52,6 +53,7 @@ export function WordFormation({
   onRetry,
   submitting,
 }: ExerciseProps) {
+  const t = useTranslations("practice.exercise");
   const data = exercise as Part3;
   const [answers, setAnswers] = useState<Record<string, string>>(initialAnswers ?? {});
   const [localResults, setLocalResults] = useState<Record<string, boolean>>(results ?? {});
@@ -125,7 +127,7 @@ export function WordFormation({
         <span className="part-header__marks">{range.marks}</span>
       </div>
       <div className="instructions-box">
-        <strong>Instructions.</strong> {meta.instruction}
+        <strong>{t("instructions")}</strong> {meta.instruction}
       </div>
 
       <div className="paper-body">
@@ -142,8 +144,8 @@ export function WordFormation({
               paddingBottom: 8,
             }}
           >
-            <span>Text</span>
-            <span style={{ textAlign: "right" }}>Form</span>
+            <span>{t("wordFormationText")}</span>
+            <span style={{ textAlign: "right" }}>{t("wordFormationForm")}</span>
           </div>
           {rows.map((row, index) => {
             const gapId = row.gapId;
@@ -199,7 +201,7 @@ export function WordFormation({
                       flexWrap: "wrap",
                     }}
                   >
-                    <span>Expected:</span>
+                    <span>{t("expected")}</span>
                     <RetryField
                       itemKey={gapId}
                       initialValue={answers[gapId] ?? ""}
@@ -223,7 +225,7 @@ export function WordFormation({
               disabled={submitting}
               onClick={() => onSubmit?.(answers)}
             >
-              {submitting ? "Marking..." : "Submit paper"}
+              {submitting ? t("marking") : t("submitPaper")}
             </button>
           </div>
         ) : null}

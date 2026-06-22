@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
@@ -16,14 +17,16 @@ const EXAMS: { id: Exam; title: string }[] = [
   { id: "CPE", title: "CPE" },
 ];
 
-const TYPES: { id: "part5" | "part2"; label: string; blurb: string }[] = [
-  { id: "part5", label: "Reading questions", blurb: "6 multiple-choice questions about your text." },
-  { id: "part2", label: "Open cloze", blurb: "8 words removed from your text for you to fill in." },
-];
+const TYPE_IDS: ("part5" | "part2")[] = ["part5", "part2"];
+const TYPE_KEY: Record<"part5" | "part2", { label: string; blurb: string }> = {
+  part5: { label: "typeReading", blurb: "typeReadingBlurb" },
+  part2: { label: "typeCloze", blurb: "typeClozeBlurb" },
+};
 
 const MIN_CHARS = 120;
 
 export function FromTextForm() {
+  const t = useTranslations("practice.fromText");
   const [exam, setExam] = useState<Exam>("FCE");
   const [type, setType] = useState<"part5" | "part2">("part5");
   const [text, setText] = useState("");
@@ -36,7 +39,7 @@ export function FromTextForm() {
       <div>
         <div className="mx-auto mb-4 flex w-full max-w-[960px] justify-center">
           <Button type="button" variant="ghost" size="sm" onClick={() => setExercise(null)}>
-            Start over with new text
+            {t("startOver")}
           </Button>
         </div>
         <GeneratedExerciseRunner exercise={exercise} />
@@ -46,7 +49,7 @@ export function FromTextForm() {
 
   const generate = () => {
     if (text.trim().length < MIN_CHARS) {
-      setError(`Paste at least a short paragraph (${MIN_CHARS}+ characters).`);
+      setError(t("minChars", { min: MIN_CHARS }));
       return;
     }
     setError(null);
@@ -62,17 +65,14 @@ export function FromTextForm() {
 
   return (
     <Section maxWidth="2xl" spacing="default">
-      <p className="eyebrow mb-3">Your content</p>
+      <p className="eyebrow mb-3">{t("eyebrow")}</p>
       <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight text-[#2C2C24] mb-3">
-        Practise on your own text.
+        {t("heading")}
       </h1>
-      <p className="lede mb-10">
-        Paste any passage — an article, a textbook page, your own writing — and get exam-format
-        practice generated from it, marked the same way as any other paper.
-      </p>
+      <p className="lede mb-10">{t("lede")}</p>
 
       <div className="mb-8">
-        <p className="eyebrow mb-4">Level</p>
+        <p className="eyebrow mb-4">{t("levelLabel")}</p>
         <div className="flex flex-wrap gap-3">
           {EXAMS.map((option) => {
             const isSel = exam === option.id;
@@ -95,23 +95,23 @@ export function FromTextForm() {
       </div>
 
       <div className="mb-8">
-        <p className="eyebrow mb-4">Exercise type</p>
+        <p className="eyebrow mb-4">{t("exerciseType")}</p>
         <div className="grid gap-4 md:grid-cols-2">
-          {TYPES.map((t) => {
-            const isSel = type === t.id;
+          {TYPE_IDS.map((id) => {
+            const isSel = type === id;
             return (
               <button
-                key={t.id}
+                key={id}
                 type="button"
-                onClick={() => setType(t.id)}
+                onClick={() => setType(id)}
                 className={`rounded-2xl border px-5 py-4 text-left transition-all duration-200 ease-organic ${
                   isSel
                     ? "border-[#5D7052] bg-[#5D7052]/5 shadow-soft"
                     : "border-[#DED8CF]/60 bg-white/60 hover:border-[#5D7052]/50"
                 }`}
               >
-                <span className="block font-display text-lg text-[#2C2C24]">{t.label}</span>
-                <span className="mt-1 block text-sm text-[#78786C]">{t.blurb}</span>
+                <span className="block font-display text-lg text-[#2C2C24]">{t(TYPE_KEY[id].label)}</span>
+                <span className="mt-1 block text-sm text-[#78786C]">{t(TYPE_KEY[id].blurb)}</span>
               </button>
             );
           })}
@@ -119,16 +119,16 @@ export function FromTextForm() {
       </div>
 
       <div className="mb-6">
-        <p className="eyebrow mb-4">Your text</p>
+        <p className="eyebrow mb-4">{t("yourText")}</p>
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
           maxLength={4000}
           rows={10}
-          placeholder="Paste a passage here (at least a short paragraph)..."
+          placeholder={t("textPlaceholder")}
           className="w-full rounded-2xl border border-[#DED8CF] bg-white/80 px-5 py-4 text-[#2C2C24] outline-none focus:border-[#5D7052]"
         />
-        <p className="mt-2 text-xs text-[#78786C]">{text.trim().length} / 4000 characters</p>
+        <p className="mt-2 text-xs text-[#78786C]">{t("charCount", { count: text.trim().length })}</p>
       </div>
 
       {error ? (
@@ -140,10 +140,10 @@ export function FromTextForm() {
       <Card shapeIndex={0} className="flex flex-wrap items-center justify-between gap-4 bg-white/85 px-6 py-5">
         <p className="text-sm text-[#78786C]">
           <span className="font-bold text-[#2C2C24]">{exam}</span> ·{" "}
-          <span className="font-display italic">{TYPES.find((t) => t.id === type)?.label}</span>
+          <span className="font-display italic">{t(TYPE_KEY[type].label)}</span>
         </p>
         <Button onClick={generate} size="lg" disabled={pending || text.trim().length < MIN_CHARS}>
-          {pending ? "Generating..." : "Generate exercise"}
+          {pending ? t("generating") : t("generate")}
         </Button>
       </Card>
     </Section>

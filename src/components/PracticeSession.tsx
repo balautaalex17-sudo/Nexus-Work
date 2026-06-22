@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { submitAttemptAction } from "@/actions/practice";
 import { submitWritingAction } from "@/actions/writing";
 import { ExerciseRenderer } from "@/components/ExerciseRenderer";
@@ -15,6 +16,7 @@ interface PracticeSessionProps {
 
 export function PracticeSession({ exercise }: PracticeSessionProps) {
   const router = useRouter();
+  const t = useTranslations("practice.session");
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   // Wall-clock from when this exercise mounted to submit, for the pacing trainer.
@@ -68,18 +70,18 @@ export function PracticeSession({ exercise }: PracticeSessionProps) {
     <div className="px-4 sm:px-6 lg:px-8">
       <div className="mx-auto mb-4 flex w-full max-w-[960px] flex-wrap items-center justify-center gap-3">
         <Button type="button" variant="outline" size="sm" onClick={goAnother}>
-          Another like this
+          {t("anotherLikeThis")}
         </Button>
         <Link href="/practice">
           <Button type="button" variant="ghost" size="sm">
-            Practice something else
+            {t("practiceSomethingElse")}
           </Button>
         </Link>
       </div>
       {pending ? (
         <div className="mx-auto mb-4 flex w-full max-w-3xl items-center gap-3 rounded-full border border-[#DED8CF]/60 bg-white/80 px-6 py-3 text-sm text-[#78786C] shadow-soft backdrop-blur-md">
           <span className="h-2 w-2 animate-pulse rounded-full bg-[#5D7052]" />
-          {isWriting ? "Marking your writing..." : "Marking your answers..."}
+          {isWriting ? t("markingWriting") : t("markingAnswers")}
         </div>
       ) : null}
       {error ? (

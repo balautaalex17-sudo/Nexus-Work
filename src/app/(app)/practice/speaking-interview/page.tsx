@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { generateExerciseAction } from "@/actions/practice";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -18,6 +19,7 @@ const INTERVIEW_PARTS: PartId[] = [
 ];
 
 export default async function SpeakingInterviewPage() {
+  const t = await getTranslations("practice.interview");
   // Speaking is FCE-only in this app.
   const generated = await Promise.all(
     INTERVIEW_PARTS.map((part) => generateExerciseAction("FCE", part)),
@@ -33,13 +35,11 @@ export default async function SpeakingInterviewPage() {
     return (
       <Section maxWidth="lg" spacing="default">
         <Card shapeIndex={3} className="py-12 text-center">
-          <p className="eyebrow mb-3 text-[#A85448]">Could not start the interview</p>
-          <h1 className="mb-3 font-display text-3xl text-[#2C2C24]">Generation hiccup</h1>
-          <p className="mx-auto mb-6 max-w-xl text-[#78786C]">
-            One of the four speaking parts didn&apos;t generate. Try again in a moment.
-          </p>
+          <p className="eyebrow mb-3 text-[#A85448]">{t("errorEyebrow")}</p>
+          <h1 className="mb-3 font-display text-3xl text-[#2C2C24]">{t("errorHeading")}</h1>
+          <p className="mx-auto mb-6 max-w-xl text-[#78786C]">{t("errorBody")}</p>
           <Link href="/practice/speaking-interview">
-            <Button>Try again</Button>
+            <Button>{t("tryAgain")}</Button>
           </Link>
         </Card>
       </Section>
@@ -48,14 +48,11 @@ export default async function SpeakingInterviewPage() {
 
   return (
     <Section maxWidth="2xl" spacing="default">
-      <p className="eyebrow mb-3">Full interview</p>
+      <p className="eyebrow mb-3">{t("eyebrow")}</p>
       <h1 className="mb-2 font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
-        The complete speaking test.
+        {t("heading")}
       </h1>
-      <p className="lede mb-8 max-w-2xl">
-        All four FCE Speaking parts in order, just like the real exam. Each part is graded as you go;
-        you&apos;ll get a combined score and per-part feedback at the end.
-      </p>
+      <p className="lede mb-8 max-w-2xl">{t("lede")}</p>
       <InterviewSession parts={parts} />
     </Section>
   );

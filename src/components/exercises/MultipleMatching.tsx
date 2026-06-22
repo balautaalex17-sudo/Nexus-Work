@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
 import { keyFromToken, splitByGaps } from "@/components/exercises/shared";
 import { PART_INSTRUCTIONS, PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
@@ -31,6 +32,7 @@ export function MultipleMatching({
   onRetry,
   submitting,
 }: ExerciseProps) {
+  const t = useTranslations("practice.exercise");
   const data = exercise as Part7;
   const textIds = data.texts.map((text) => text.id);
   const [answers, setAnswers] = useState<Record<string, string>>(initialAnswers ?? {});
@@ -61,12 +63,12 @@ export function MultipleMatching({
         <span className="part-header__marks">{range.marks}</span>
       </div>
       <div className="instructions-box">
-        <strong>Instructions.</strong> {meta.instruction}
+        <strong>{t("instructions")}</strong> {meta.instruction}
       </div>
 
       <div className="paper-body">
         <p className="eyebrow" style={{ margin: "0 0 12px" }}>
-          Sections
+          {t("sections")}
         </p>
         <div className="grid gap-4 md:grid-cols-2" style={{ marginBottom: 28 }}>
           {data.texts.map((text) => (
@@ -90,7 +92,7 @@ export function MultipleMatching({
         </div>
 
         <p className="eyebrow" style={{ margin: "0 0 12px" }}>
-          Statements
+          {t("statements")}
         </p>
         <div>
           {data.prompts.map((prompt, index) => {
@@ -161,7 +163,7 @@ export function MultipleMatching({
                         style={{ fontSize: "var(--text-xs)" }}
                         onClick={() => setRetryingKey(key)}
                       >
-                        Try again
+                        {t("tryAgain")}
                       </button>
                     ) : null}
                   </span>
@@ -179,7 +181,7 @@ export function MultipleMatching({
             onClick={() => onSubmit?.(answers)}
             style={{ marginTop: 24 }}
           >
-            {submitting ? "Marking..." : "Submit paper"}
+            {submitting ? t("marking") : t("submitPaper")}
           </button>
         ) : null}
       </div>

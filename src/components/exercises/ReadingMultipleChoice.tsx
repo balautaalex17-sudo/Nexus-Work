@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
 import { keyFromToken, splitByGaps } from "@/components/exercises/shared";
 import { PART_INSTRUCTIONS, PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
@@ -33,6 +34,7 @@ export function ReadingMultipleChoice({
   onRetry,
   submitting,
 }: ExerciseProps) {
+  const t = useTranslations("practice.exercise");
   const data = exercise as Part5;
   const [answers, setAnswers] = useState<Record<string, string>>(initialAnswers ?? {});
   const [localResults, setLocalResults] = useState<Record<string, boolean>>(results ?? {});
@@ -63,12 +65,12 @@ export function ReadingMultipleChoice({
         <span className="part-header__marks">{range.marks}</span>
       </div>
       <div className="instructions-box reading-instructions-box">
-        <strong>Instructions.</strong> {meta.instruction}
+        <strong>{t("instructions")}</strong> {meta.instruction}
       </div>
 
       <div className="paper-body reading-paper-body">
         <div className="reading-layout">
-          <article className="reading-passage-panel" aria-label="Reading text">
+          <article className="reading-passage-panel" aria-label={t("readingText")}>
             {paragraphs.map((paragraph, index) => (
               <section className="reading-paragraph" key={`p-${index}`}>
                 <span className="reading-paragraph-number">{index + 1}</span>
@@ -78,7 +80,7 @@ export function ReadingMultipleChoice({
               </section>
             ))}
           </article>
-          <aside className="reading-questions-panel" aria-label="Questions">
+          <aside className="reading-questions-panel" aria-label={t("questions")}>
             {data.questions.map((question, index) => {
               const key = `q${index + 1}`;
               const ok = localResults[key];
@@ -143,7 +145,7 @@ export function ReadingMultipleChoice({
                       className="paper-link-btn"
                       onClick={() => setRetryingKey(key)}
                     >
-                      Try again
+                      {t("tryAgain")}
                     </button>
                   ) : null}
                 </div>
@@ -156,7 +158,7 @@ export function ReadingMultipleChoice({
                 disabled={submitting}
                 onClick={() => onSubmit?.(answers)}
               >
-                {submitting ? "Marking..." : "Submit paper"}
+                {submitting ? t("marking") : t("submitPaper")}
               </button>
             ) : null}
           </aside>

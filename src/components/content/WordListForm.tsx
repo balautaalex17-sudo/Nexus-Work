@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
@@ -34,6 +35,7 @@ function parseWords(raw: string): string[] {
 }
 
 export function WordListForm() {
+  const t = useTranslations("practice.wordList");
   const [exam, setExam] = useState<Exam>("FCE");
   const [raw, setRaw] = useState("");
   const [exercise, setExercise] = useState<Exercise | null>(null);
@@ -47,7 +49,7 @@ export function WordListForm() {
       <div>
         <div className="mx-auto mb-4 flex w-full max-w-[960px] justify-center">
           <Button type="button" variant="ghost" size="sm" onClick={() => setExercise(null)}>
-            Drill a different list
+            {t("drillDifferent")}
           </Button>
         </div>
         <GeneratedExerciseRunner exercise={exercise} />
@@ -57,7 +59,7 @@ export function WordListForm() {
 
   const generate = () => {
     if (words.length < REQUIRED) {
-      setError(`Enter at least ${REQUIRED} distinct words.`);
+      setError(t("enterAtLeast", { required: REQUIRED }));
       return;
     }
     setError(null);
@@ -73,17 +75,14 @@ export function WordListForm() {
 
   return (
     <Section maxWidth="2xl" spacing="default">
-      <p className="eyebrow mb-3">Your content</p>
+      <p className="eyebrow mb-3">{t("eyebrow")}</p>
       <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight text-[#2C2C24] mb-3">
-        Drill your own words.
+        {t("heading")}
       </h1>
-      <p className="lede mb-10">
-        Enter the words you keep forgetting and practise them in context as a multiple-choice cloze.
-        Your drill is marked and saved like any paper, so missed words show up in your mistakes.
-      </p>
+      <p className="lede mb-10">{t("lede")}</p>
 
       <div className="mb-8">
-        <p className="eyebrow mb-4">Level</p>
+        <p className="eyebrow mb-4">{t("levelLabel")}</p>
         <div className="flex flex-wrap gap-3">
           {EXAMS.map((option) => {
             const isSel = exam === option.id;
@@ -106,17 +105,17 @@ export function WordListForm() {
       </div>
 
       <div className="mb-6">
-        <p className="eyebrow mb-4">Your words</p>
+        <p className="eyebrow mb-4">{t("yourWords")}</p>
         <textarea
           value={raw}
           onChange={(e) => setRaw(e.target.value)}
           rows={8}
-          placeholder={"One word per line, or comma-separated.\nThe first 8 distinct words are drilled."}
+          placeholder={t("wordsPlaceholder")}
           className="w-full rounded-2xl border border-[#DED8CF] bg-white/80 px-5 py-4 text-[#2C2C24] outline-none focus:border-[#5D7052]"
         />
         <p className="mt-2 text-xs text-[#78786C]">
-          {words.length} distinct word{words.length === 1 ? "" : "s"}
-          {words.length >= REQUIRED ? " — drilling the first 8." : ` — need ${REQUIRED}.`}
+          {t("distinctCount", { count: words.length })}
+          {words.length >= REQUIRED ? t("drillingFirstEight") : t("needMore", { required: REQUIRED })}
         </p>
       </div>
 
@@ -128,10 +127,10 @@ export function WordListForm() {
 
       <Card shapeIndex={0} className="flex flex-wrap items-center justify-between gap-4 bg-white/85 px-6 py-5">
         <p className="text-sm text-[#78786C]">
-          <span className="font-bold text-[#2C2C24]">{exam}</span> · vocabulary cloze
+          <span className="font-bold text-[#2C2C24]">{exam}</span> · {t("vocabularyCloze")}
         </p>
         <Button onClick={generate} size="lg" disabled={pending || words.length < REQUIRED}>
-          {pending ? "Building drill..." : "Drill these words"}
+          {pending ? t("building") : t("drillWords")}
         </Button>
       </Card>
     </Section>

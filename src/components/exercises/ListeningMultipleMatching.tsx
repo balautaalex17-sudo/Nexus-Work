@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
 import { PART_INSTRUCTIONS, PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
 import { listeningPart3Zod } from "@/lib/exercises/types";
@@ -50,6 +51,7 @@ export function ListeningMultipleMatching({
   onRetry,
   submitting,
 }: ExerciseProps) {
+  const t = useTranslations("practice.exercise");
   const data = exercise as Part3;
   const [answers, setAnswers] = useState<Record<string, string>>(initialAnswers ?? {});
   const [localResults, setLocalResults] = useState<Record<string, boolean>>(results ?? {});
@@ -78,7 +80,7 @@ export function ListeningMultipleMatching({
         <span className="part-header__marks">{range.marks}</span>
       </div>
       <div className="instructions-box reading-instructions-box">
-        <strong>Instructions.</strong> {meta.instruction}
+        <strong>{t("instructions")}</strong> {meta.instruction}
       </div>
 
       <AudioStatusNotice status={audioStatus} />
@@ -86,7 +88,7 @@ export function ListeningMultipleMatching({
       <div className="paper-body reading-paper-body">
         {/* Shared option list A-H */}
         <section className="reading-question-card" style={{ marginBottom: 16 }}>
-          <p className="reading-question-title reading-question-title--plain">What each speaker says</p>
+          <p className="reading-question-title reading-question-title--plain">{t("whatEachSpeakerSays")}</p>
           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
             {data.options.map((option, i) => (
               <p key={i} style={{ margin: 0, lineHeight: 1.5 }}>
@@ -111,7 +113,8 @@ export function ListeningMultipleMatching({
               <section key={extract.id} className="reading-question-card">
                 <p className="reading-question-title">
                   <span className="reading-question-number">{qNo}</span>
-                  {`Speaker ${index + 1} — ${extract.speaker.role}`}
+                  {/* "Speaker N" is chrome; extract.speaker.role is content (R6). */}
+                  {`${t("speakerNumber", { n: index + 1 })} — ${extract.speaker.role}`}
                 </p>
 
                 {extractHasAudio && audioUrls ? (
@@ -165,7 +168,7 @@ export function ListeningMultipleMatching({
 
                 {isReview && ok === false && !isRetrying && onRetry ? (
                   <button type="button" className="paper-link-btn" onClick={() => setRetryingKey(key)}>
-                    Try again
+                    {t("tryAgain")}
                   </button>
                 ) : null}
               </section>
@@ -179,7 +182,7 @@ export function ListeningMultipleMatching({
               disabled={submitting}
               onClick={() => onSubmit?.(answers)}
             >
-              {submitting ? "Marking..." : "Submit paper"}
+              {submitting ? t("marking") : t("submitPaper")}
             </button>
           ) : null}
         </div>

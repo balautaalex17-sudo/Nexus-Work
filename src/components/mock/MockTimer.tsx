@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 
 // A paper-level countdown driven by the SERVER-stamped deadline (KTD4): a
 // refresh recomputes remaining time from `deadlineAt`, so the clock can't be
@@ -17,6 +18,7 @@ export function MockTimer({
   deadlineAt: string;
   onExpire: () => void;
 }) {
+  const t = useTranslations("practice.runner");
   const [secs, setSecs] = useState(() => remainingSec(deadlineAt));
   const firedRef = useRef(false);
 
@@ -41,7 +43,7 @@ export function MockTimer({
   return (
     <span
       className={`font-display text-lg font-bold tabular-nums ${low ? "text-[#A85448]" : "text-[#183F73]"}`}
-      aria-label="Time remaining"
+      aria-label={t("timeRemaining")}
     >
       {mm}:{ss.toString().padStart(2, "0")}
     </span>
