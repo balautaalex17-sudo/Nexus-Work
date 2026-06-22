@@ -1,5 +1,6 @@
 import type { Exam } from "@/lib/exercises/types";
-import { examEntry } from "@/lib/exams/registry";
+import { examEntry, examScale } from "@/lib/exams/registry";
+import { ieltsBandForPercent, roundToHalfBand } from "@/lib/exercises/ieltsBands";
 import {
   DIAGNOSTIC_SKILL_ORDER,
   diagnosticSkillLabels,
@@ -56,13 +57,11 @@ function tierWord(pct: number): string {
   return tier.word;
 }
 
-// Rough, transparent estimate of an IELTS overall band from a learner's % of
-// marks. NOT an official conversion — it relabels the (mark-scheme-weighted)
-// percentage in the band units IELTS learners think in. Tunable when IELTS
-// Reading/Listening/Speaking land.
+// Transparent estimate of an IELTS band from a learner's % of marks. NOT an
+// official conversion — it relabels the (mark-scheme-weighted) percentage in the
+// band units IELTS learners think in, via the stepped table in ieltsBands.ts.
 function estimateIeltsBand(pct: number): string {
-  const band = Math.round((4 + (pct / 100) * 5) * 2) / 2; // 0% → 4.0, 100% → 9.0
-  return band.toFixed(1);
+  return ieltsBandForPercent(pct).toFixed(1);
 }
 
 // Scale-aware readiness label. CEFR exams read "Strong B2"; IELTS reads
@@ -73,6 +72,21 @@ export function bandForAccuracy(exam: Exam, pct: number): string {
   const word = tierWord(pct);
   if (scale === "ielts_9band") return `${word} · ~Band ${estimateIeltsBand(pct)}`;
   return `${word} ${targetDescriptor}`;
+}
+
+// Per-skill band label for the diagnostics breakdown (KTD9). Band-scored skills
+// (writing, speaking) store an absolute band in `score` with the band scale as
+// `max_score`, so under the ielts_9band scale the displayed band is the AVERAGE
+// stored band (= accuracyPct/100 × 9), NOT the raw-%-to-band relabel — relabeling
+// a stored band double-counts and inflates it (e.g. a Band 6.5 attempt would show
+// ~Band 7.6). Raw-scored skills (reading, listening, use-of-english) keep the
+// transparent relabel via bandForAccuracy. CEFR exams are unaffected (any scale
+// other than ielts_9band falls through to bandForAccuracy unchanged).
+export function skillBandLabel(exam: Exam, skill: DiagnosticSkillId, accuracyPct: number): string {
+  if (examScale(exam) === "ielts_9band" && (skill === "writing" || skill === "speaking")) {
+    return `Band ${roundToHalfBand((accuracyPct / 100) * 9).toFixed(1)}`;
+  }
+  return bandForAccuracy(exam, accuracyPct);
 }
 
 export interface SkillReadinessInput {

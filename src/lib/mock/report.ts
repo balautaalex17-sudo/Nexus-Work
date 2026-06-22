@@ -9,6 +9,7 @@ import {
   bandForAccuracy,
   overallReadiness,
   skillAccuracy,
+  skillBandLabel,
   type SkillReadinessInput,
 } from "@/lib/diagnostics/readiness";
 import type { ScoreReportSkill } from "@/components/diagnostics/ScoreReport";
@@ -53,7 +54,7 @@ export function buildMockReport(exam: Exam, attempts: MockAttemptRow[]): MockRep
     return {
       label: diagnosticSkillLabels[skill],
       accuracyPct: pct,
-      band: hasData ? bandForAccuracy(exam, pct) : "—",
+      band: hasData ? skillBandLabel(exam, skill, pct) : "—",
       hasData,
     };
   });

@@ -1,4 +1,5 @@
 import type { Exercise } from "@/lib/exercises/types";
+import { isListeningSlug } from "@/lib/exams/slugs";
 
 // Pure, client-safe module: the per-line audio cache key scheme and the
 // normalization of any listening exercise into ordered audio "segments".
@@ -66,7 +67,7 @@ export function segmentAudioBlocks(
 }
 
 export function isListeningExercise(exercise: Exercise): boolean {
-  return exercise.type.startsWith("listening_");
+  return isListeningSlug(exercise.type);
 }
 
 /**

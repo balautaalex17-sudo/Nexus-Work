@@ -14,6 +14,7 @@ import {
   overallReadiness,
   readinessFormula,
   skillAccuracy,
+  skillBandLabel,
 } from "@/lib/diagnostics/readiness";
 
 export interface SubSkillStat {
@@ -175,7 +176,7 @@ export async function getDiagnostics(): Promise<Diagnostics> {
       score: agg?.score ?? 0,
       maxScore: agg?.maxScore ?? 0,
       accuracyPct,
-      band: bandForAccuracy(targetExam, accuracyPct),
+      band: skillBandLabel(targetExam, skill, accuracyPct),
       hasData: Boolean(agg && agg.attempts > 0),
       subSkills,
     };

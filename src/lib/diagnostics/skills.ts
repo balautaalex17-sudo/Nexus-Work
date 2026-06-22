@@ -3,6 +3,8 @@
 // mistakeGrouping.ts (which is narrow on purpose — mistakes never include
 // writing/speaking). Do not widen MistakeSkillId; this is its own mapper.
 
+import { isListeningSlug, isReadingSlug, isSpeakingSlug } from "@/lib/exams/slugs";
+
 export type DiagnosticSkillId =
   | "reading"
   | "use-of-english"
@@ -44,7 +46,8 @@ export const diagnosticSkillDescriptions: Record<DiagnosticSkillId, string> = {
  */
 export function diagnosticSkillForPart(part: string): DiagnosticSkillId {
   if (part.startsWith("writing_")) return "writing";
-  if (part.startsWith("speaking_")) return "speaking";
-  if (part.startsWith("listening_")) return "listening";
+  if (isSpeakingSlug(part)) return "speaking";
+  if (isListeningSlug(part)) return "listening";
+  if (isReadingSlug(part)) return "reading";
   return ["part1", "part2", "part3", "part4"].includes(part) ? "use-of-english" : "reading";
 }

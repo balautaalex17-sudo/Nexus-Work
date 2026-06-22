@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { chatCompletion } from "@/lib/gemini/client";
 import { exerciseSchema, type SpeakingExercise } from "@/lib/exercises/types";
+import { isSpeakingSlug } from "@/lib/exams/slugs";
 import { SPEAKING_FRAMES } from "@/lib/speaking/persona";
 import { transcribeSpeech } from "@/lib/azure/stt";
 import { getOrCreateExaminerAudioUrl } from "@/lib/speaking/mediaCache";
@@ -79,7 +80,7 @@ type SpeakingTurnError = { ok: false; reason: string };
 
 function isSpeaking(ex: unknown): ex is SpeakingExercise {
   const parsed = exerciseSchema.safeParse(ex);
-  return parsed.success && parsed.data.type.startsWith("speaking_part");
+  return parsed.success && isSpeakingSlug(parsed.data.type);
 }
 
 function buildSpeakerPrompt(

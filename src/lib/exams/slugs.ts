@@ -1,0 +1,28 @@
+// Client-safe slug classification (KTD8 of the IELTS R/L/S plan).
+//
+// Many decisions in the codebase route off `part.startsWith("listening_"/
+// "speaking_")` string gates. Those gates are NOT enforced by `tsc` — they
+// compile green while silently misrouting the IELTS slugs (`ielts_listening_*`,
+// `ielts_speaking_*`, `ielts_reading_*`), which do not share the Cambridge
+// prefixes. These helpers are the single place every such gate reads, so a new
+// exam family (IELTS now; DELE/DELF/TOEFL later) extends classification once
+// here instead of in a dozen scattered prefix checks.
+//
+// Behaviour for the existing Cambridge slugs is identical to the prefix checks
+// they replace (`listening_part*` ⊂ `listening_*`, `speaking_part*` ⊂
+// `speaking_*`), so swapping the call sites is behaviour-preserving.
+
+/** Reading parts: Cambridge reading_part5-7 and every IELTS reading task type. */
+export function isReadingSlug(slug: string): boolean {
+  return slug === "part5" || slug === "part6" || slug === "part7" || slug.startsWith("ielts_reading_");
+}
+
+/** Listening parts: Cambridge listening_part1-4 and every IELTS listening task type. */
+export function isListeningSlug(slug: string): boolean {
+  return slug.startsWith("listening_") || slug.startsWith("ielts_listening_");
+}
+
+/** Speaking parts: Cambridge speaking_part1-4 and every IELTS speaking part. */
+export function isSpeakingSlug(slug: string): boolean {
+  return slug.startsWith("speaking_") || slug.startsWith("ielts_speaking_");
+}

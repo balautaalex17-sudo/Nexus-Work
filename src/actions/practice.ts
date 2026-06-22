@@ -15,6 +15,7 @@ import {
   type PartId,
 } from "@/lib/exercises/types";
 import { scoreExercise, totalsFromPerItem } from "@/lib/exercises/validators";
+import { isListeningSlug, isSpeakingSlug } from "@/lib/exams/slugs";
 import { normalizeMistakeLog, updateMistakeLog, updateSimilarPracticeLog } from "@/lib/exercises/mistakeLog";
 import { describeExerciseItem, PART_NAMES } from "@/lib/exercises/itemDetails";
 import {
@@ -93,7 +94,7 @@ export async function generateExerciseAction(
       new Set((recent ?? []).map((row) => row.topic_normalized as string)),
     );
 
-    if (part.startsWith("listening_part")) {
+    if (isListeningSlug(part)) {
       // TTS rendering is expensive; we do not retry on title/topic collisions for listening.
       const generated = await generateListening(part, {
         exam,
@@ -103,7 +104,7 @@ export async function generateExerciseAction(
       return { exercise: exerciseSchema.parse(generated) };
     }
 
-    if (part.startsWith("speaking_part")) {
+    if (isSpeakingSlug(part)) {
       // Speaking generates a conversational seed (+ Part 2 image gen); like
       // listening it bypasses the generic item generator and its collision retry.
       const generated = await generateSpeaking(part, {
@@ -186,7 +187,7 @@ export async function submitAttemptAction(input: {
         error: "Use submitWritingAction for writing submissions.",
       };
     }
-    if (exercise.type.startsWith("speaking_part")) {
+    if (isSpeakingSlug(exercise.type)) {
       return {
         error: "Use gradeSpeakingAction for speaking submissions.",
       };
