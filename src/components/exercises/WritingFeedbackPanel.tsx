@@ -73,9 +73,40 @@ export function WritingFeedbackPanel({ feedback }: WritingFeedbackPanelProps) {
         })}
       </div>
 
-      <div className="rounded-[2rem] border border-[#DED8CF]/60 bg-[#FDFCF8] p-6 shadow-soft">
-        <p className="eyebrow mb-2">Overall</p>
-        <p className="font-display text-lg text-[#2C2C24] leading-relaxed">{feedback.overall}</p>
+      <div className="space-y-5 rounded-[2rem] border border-[#DED8CF]/60 bg-[#FDFCF8] p-6 shadow-soft">
+        <div>
+          <p className="eyebrow mb-2">Overall</p>
+          {feedback.summary ? (
+            <p className="font-display text-xl leading-snug text-[#2C2C24]">{feedback.summary}</p>
+          ) : null}
+          {feedback.overall ? (
+            <p
+              className={`max-w-[60ch] text-[15px] leading-relaxed text-[#4A4A40] ${
+                feedback.summary ? "mt-3" : ""
+              }`}
+            >
+              {feedback.overall}
+            </p>
+          ) : null}
+        </div>
+
+        {feedback.priorities && feedback.priorities.length > 0 ? (
+          <div>
+            <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#78786C]">
+              Focus next
+            </p>
+            <ol className="space-y-2">
+              {feedback.priorities.map((item, index) => (
+                <li key={index} className="flex gap-3 text-sm leading-relaxed text-[#4A4A40]">
+                  <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#5D7052] text-xs font-bold text-white">
+                    {index + 1}
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ) : null}
       </div>
 
       <div className="space-y-3">

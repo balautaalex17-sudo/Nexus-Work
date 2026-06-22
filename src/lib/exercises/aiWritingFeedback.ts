@@ -40,7 +40,11 @@ export const writingFeedbackSchema = z.object({
   communicativeAchievement: bandScore,
   organisation: bandScore,
   language: bandScore,
+  // One-line headline verdict shown first.
+  summary: z.string().default(""),
   overall: z.string(),
+  // 2-3 concrete next-practice actions, rendered as a checklist.
+  priorities: z.array(z.string()).default([]),
   notes: notesShape,
   // 2-3 weak sentences from the response rewritten stronger, with the reason.
   rewrites: z.array(rewriteShape).default([]),
@@ -66,7 +70,9 @@ function placeholderFeedback(message: string): WritingFeedback {
     communicativeAchievement: 0,
     organisation: 0,
     language: 0,
+    summary: "",
     overall: message,
+    priorities: [],
     notes: { content: [], communicativeAchievement: [], organisation: [], language: [] },
     rewrites: [],
     modelParagraphs: { opening: "", closing: "" },
@@ -142,11 +148,13 @@ Mark on the Cambridge four-criteria rubric, awarding an integer band 0-5 for EAC
 - Language: range and accuracy of vocabulary and grammar at the target level.
 
 Then write:
-- Important detail requirement: make the feedback significantly more specific than a normal summary. The "overall" paragraph must be 120-180 words and name the next two practice priorities.
+- Important detail requirement: make the feedback significantly more specific than a normal summary — every claim tied to the actual response.
 - For "notes", write exactly 5 detailed notes per criterion unless the response is extremely short; for extremely short responses write at least 3 notes per criterion explaining what is missing.
 - Each note must be 45-90 words and include all three parts in one paragraph: Evidence from the response, why it matters for the Cambridge criterion, and a concrete fix or rewrite the learner can use next time.
 - Do not write generic notes like "use more vocabulary" or "organise better". Every note needs a quote, paragraph/sentence reference, or missing-task-point reference.
-- "overall": one paragraph of 120-180 words summarising the strongest and weakest aspects in plain English. Mention the band ranges, the most consequential weakness, and the next two practice priorities.
+- "summary": ONE short sentence (max 20 words) — the headline verdict of how well the task was achieved overall. The learner reads this first, so make it plain and direct. Do NOT invent a band number here (the four criterion bands are shown separately).
+- "overall": 2 to 4 SHORT sentences (about 60-100 words total) in plain English. Name the single strongest aspect and the single most consequential weakness. Keep sentences short and scannable. Do NOT list next steps here — those go in "priorities".
+- "priorities": 2-3 concrete next-practice actions, each a short self-contained phrase or single sentence (NOT a paragraph), e.g. "Cut 15-20 words by trimming redundant phrases to meet the word limit." These render as a numbered checklist, so each one must stand on its own and be directly actionable.
 - "notes": detailed, criterion-specific feedback. Aim for 4-6 substantive bullets per criterion. Each bullet must:
     * QUOTE the candidate's wording in inline double-quotes (e.g. "...the situation was very bad...") or describe a concrete moment by paragraph/sentence position;
     * EXPLAIN what's strong or weak about it in Cambridge rubric terms;
@@ -166,7 +174,9 @@ Reply with strict JSON only:
   "communicativeAchievement": <0-5>,
   "organisation": <0-5>,
   "language": <0-5>,
+  "summary": "...",
   "overall": "...",
+  "priorities": ["...", "..."],
   "notes": {
     "content": ["...", "..."],
     "communicativeAchievement": ["...", "..."],
