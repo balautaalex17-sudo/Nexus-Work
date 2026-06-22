@@ -32,6 +32,7 @@ const exerciseTypeByPart: Record<PartId, string> = {
   part5: "reading_part5",
   part6: "reading_part6",
   part7: "reading_part7",
+  ielts_reading_tfng: "ielts_reading_tfng",
   writing_part1: "writing_part1",
   writing_part2: "writing_part2",
   listening_part1: "listening_part1",
@@ -302,6 +303,17 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
       return "Part 6 Gapped Text: one text with 6 paragraph gaps, 7 candidate paragraphs (A-G), 1 distractor, and correct order.";
     case "part7":
       return "Part 7 Multiple Matching: 4-6 complete short texts and 10 prompts. Every prompt must map to exactly one text. Do not include [gap1], blanks, missing-word markers, or cloze placeholders anywhere in the texts.";
+    case "ielts_reading_tfng":
+      return [
+        "IELTS Reading — True / False / Not Given.",
+        `Write ONE complete reading passage of about ${readingWordTarget(exam)} words on an academic or factual topic. No gaps, blanks, or missing-word markers anywhere in the passage.`,
+        "Then write EXACTLY 7 statements about the passage, IN THE ORDER the relevant information appears.",
+        'For each statement set correctAnswer to EXACTLY one of: "True" (the statement agrees with the information in the passage), "False" (the statement contradicts the information in the passage), or "Not Given" (there is no information in the passage to decide). Use these three labels only — never "Yes"/"No".',
+        'Single-answer check, applied to EACH statement: a "Not Given" statement must be on-topic but genuinely undecidable from the passage (if the passage lets you decide, it is True or False, not Not Given). A "False" statement must be directly contradicted by something the passage states (not merely absent). A "True" statement must be supported by the passage, paraphrased — do not copy a sentence verbatim.',
+        "Balance the key across the 7 statements: include at least two True, at least two False, and at least two Not Given.",
+        "Each statement is a single plain sentence with no number or letter label.",
+        "id: 's1' through 's7' in order.",
+      ].join("\n");
     case "writing_part1":
     case "writing_part2": {
       const resolvedGenre =
@@ -404,7 +416,7 @@ function surfaceConventions(part: PartId) {
   const range = PART_QUESTION_RANGE[part];
   const rubric = PART_INSTRUCTIONS[part];
   return [
-    "Cambridge surface conventions for this part (shape the content to match the authentic paper):",
+    "Surface conventions for this part (shape the content to match the authentic paper):",
     `- Part heading: ${rubric.heading}`,
     `- Official rubric the candidate sees: "${rubric.instruction}"`,
     `- In the real paper this part occupies questions ${range.start}-${range.end} (${range.marks}).`,

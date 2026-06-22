@@ -33,6 +33,10 @@
     "heading": "PARTIE 7 · APPARIEMENT MULTIPLE",
     "instruction": "Vous allez lire un article sur des chercheurs. Pour les questions 44-53, choisissez parmi les sections (A-D). Les sections peuvent être choisies plusieurs fois."
   },
+  "ielts_reading_tfng": {
+    "heading": "COMPRÉHENSION ÉCRITE · TRUE / FALSE / NOT GIVEN",
+    "instruction": "Les affirmations suivantes correspondent-elles aux informations du texte ? Pour les questions 1 à 7, choisissez TRUE si l'affirmation correspond aux informations, FALSE si elle les contredit, ou NOT GIVEN s'il n'y a aucune information à ce sujet."
+  },
   "writing_part1": {
     "heading": "EXPRESSION ÉCRITE · PARTIE 1",
     "instruction": "Rédigez une réponse à la tâche ci-dessous. Respectez le nombre de mots indiqué. Vous recevrez un retour IA sur le Contenu, la Réussite communicative, l'Organisation et la Langue."

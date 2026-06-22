@@ -8,6 +8,7 @@ export const PART_NAMES: Record<string, string> = {
   part5: "Reading Multiple Choice",
   part6: "Gapped Text",
   part7: "Multiple Matching",
+  ielts_reading_tfng: "IELTS Reading: True / False / Not Given",
   writing_part1: "Writing Part 1",
   writing_part2: "Writing Part 2",
   listening_part1: "Listening Multiple Choice",
@@ -28,6 +29,7 @@ const PART_RANGE: Record<string, number> = {
   part5: 31,
   part6: 37,
   part7: 44,
+  ielts_reading_tfng: 1,
   writing_part1: 54,
   writing_part2: 55,
   listening_part1: 56,
@@ -46,6 +48,7 @@ export function indexFromKey(key: string): number {
 }
 
 export function formatPartLabel(part: string): string {
+  if (part === "ielts_reading_tfng") return "IELTS Reading — True/False/Not Given";
   if (part === "listening_part1") return "Listening Part 1";
   if (part === "listening_part2") return "Listening Part 2";
   if (part === "listening_part3") return "Listening Part 3";
@@ -109,6 +112,8 @@ export function itemKeysForExercise(exercise: Exercise) {
       return exercise.correctOrder.map((_, index) => `gap${index + 1}`);
     case "reading_part7":
       return exercise.prompts.map((_, index) => `prompt${index + 1}`);
+    case "ielts_reading_tfng":
+      return exercise.statements.map((_, index) => `q${index + 1}`);
     case "listening_part1":
       return exercise.extracts.map((_, index) => `extract${index + 1}`);
     case "writing_part1":
@@ -176,6 +181,16 @@ export function describeExerciseItem(
         context: exercise.text,
         choices: question.options,
         correctAnswer: question.correctAnswer,
+      };
+    }
+    case "ielts_reading_tfng": {
+      const statement = exercise.statements[idx];
+      if (!statement) return null;
+      return {
+        prompt: statement.text,
+        context: exercise.passage,
+        choices: ["True", "False", "Not Given"],
+        correctAnswer: statement.correctAnswer,
       };
     }
     case "reading_part6": {

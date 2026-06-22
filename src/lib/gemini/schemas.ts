@@ -209,6 +209,34 @@ export const part7Schema = {
   required: ["type", "exam", "title", "topic", "texts", "prompts"],
 };
 
+// IELTS Reading — True / False / Not Given. One passage + 7 statements, each
+// keyed to one of the three verdicts.
+export const ieltsReadingTfngSchema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["ielts_reading_tfng"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    passage: { type: "STRING" },
+    statements: {
+      type: "ARRAY",
+      minItems: 7,
+      maxItems: 7,
+      items: {
+        type: "OBJECT",
+        properties: {
+          id: { type: "STRING" },
+          text: { type: "STRING" },
+          correctAnswer: { type: "STRING", enum: ["True", "False", "Not Given"] },
+        },
+        required: ["id", "text", "correctAnswer"],
+      },
+    },
+  },
+  required: ["type", "exam", "title", "topic", "passage", "statements"],
+};
+
 function writingSchema(typeLiteral: "writing_part1" | "writing_part2") {
   return {
     type: "OBJECT",
@@ -569,6 +597,7 @@ export const schemaByPart = {
   part5: part5Schema,
   part6: part6Schema,
   part7: part7Schema,
+  ielts_reading_tfng: ieltsReadingTfngSchema,
   writing_part1: writingPart1Schema,
   writing_part2: writingPart2Schema,
   listening_part1: listeningPart1Schema,

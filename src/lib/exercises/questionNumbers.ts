@@ -8,6 +8,7 @@ export const PART_QUESTION_RANGE: Record<PartId, { start: number; end: number; m
   part5: { start: 31, end: 36, marks: "2 marks each" },
   part6: { start: 37, end: 43, marks: "2 marks each" },
   part7: { start: 44, end: 53, marks: "1 mark each" },
+  ielts_reading_tfng: { start: 1, end: 7, marks: "1 mark each" },
   writing_part1: { start: 54, end: 54, marks: "AI feedback" },
   writing_part2: { start: 55, end: 55, marks: "AI feedback" },
   listening_part1: { start: 56, end: 63, marks: "1 mark each" },
@@ -55,6 +56,11 @@ export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: s
     heading: "PART 7 · MULTIPLE MATCHING",
     instruction:
       "You are going to read an article about researchers. For questions 44-53, choose from the sections (A-D). The sections may be chosen more than once.",
+  },
+  ielts_reading_tfng: {
+    heading: "READING · TRUE / FALSE / NOT GIVEN",
+    instruction:
+      "Do the following statements agree with the information in the passage? For questions 1-7, choose TRUE if the statement agrees with the information, FALSE if it contradicts the information, or NOT GIVEN if there is no information on this.",
   },
   writing_part1: {
     heading: "WRITING · PART 1",

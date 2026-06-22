@@ -33,6 +33,10 @@
     "heading": "PARTEA 7 · ASOCIERE MULTIPLĂ",
     "instruction": "Vei citi un articol despre cercetători. La întrebările 44-53, alege dintre secțiuni (A-D). Secțiunile pot fi alese de mai multe ori."
   },
+  "ielts_reading_tfng": {
+    "heading": "CITIRE · TRUE / FALSE / NOT GIVEN",
+    "instruction": "Afirmațiile de mai jos sunt în acord cu informațiile din text? La întrebările 1-7, alege TRUE dacă afirmația este în acord cu informațiile, FALSE dacă le contrazice sau NOT GIVEN dacă nu există informații despre aceasta."
+  },
   "writing_part1": {
     "heading": "REDACTARE · PARTEA 1",
     "instruction": "Scrie un răspuns la sarcina de mai jos. Respectă limita de cuvinte. Vei primi feedback AI pentru Conținut, Realizare comunicativă, Organizare și Limbaj."

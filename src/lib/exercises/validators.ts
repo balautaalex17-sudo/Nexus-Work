@@ -51,6 +51,14 @@ export function scoreExercise(
       });
       break;
     }
+    case "ielts_reading_tfng": {
+      // Exact-match on the verdict string (True / False / Not Given), keyed q1..qN.
+      exercise.statements.forEach((statement, index) => {
+        const key = `q${index + 1}`;
+        perItem[key] = (userAnswers[key] as string) === statement.correctAnswer;
+      });
+      break;
+    }
     case "reading_part6": {
       exercise.correctOrder.forEach((paragraphId, index) => {
         const key = `gap${index + 1}`;

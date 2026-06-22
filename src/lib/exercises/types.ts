@@ -22,6 +22,10 @@ export const partSchema = z.enum([
   "speaking_part2",
   "speaking_part3",
   "speaking_part4",
+  // IELTS Reading task types (Phase 6.3a). Each is its own homogeneous slug over
+  // a passage, mirroring the Cambridge reading_part5-7 precedent. Added one slug
+  // per unit so `tsc` stays the completeness checklist for that unit.
+  "ielts_reading_tfng",
 ]);
 export type PartId = z.infer<typeof partSchema>;
 
@@ -162,6 +166,26 @@ export const part7Zod = z.object({
   topic: z.string().min(1),
   texts: z.array(matchingTextZod).min(4).max(6),
   prompts: z.array(matchingPromptZod).length(10),
+});
+
+// ── IELTS Reading Part — True / False / Not Given ──
+// One passage + N statements, each judged against the passage. Exact-match
+// scored on the verdict string (keyed q1..qN), mirroring reading_part5.
+const ieltsTfngVerdict = z.enum(["True", "False", "Not Given"]);
+
+const ieltsReadingStatementZod = z.object({
+  id: z.string(),
+  text: z.string().min(1),
+  correctAnswer: ieltsTfngVerdict,
+});
+
+export const ieltsReadingTfngZod = z.object({
+  type: z.literal("ielts_reading_tfng"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  passage: z.string().min(1),
+  statements: z.array(ieltsReadingStatementZod).length(7),
 });
 
 const writingGenreEnum = z.enum([
@@ -399,6 +423,7 @@ export const exerciseSchema = z.discriminatedUnion("type", [
   part5Zod,
   part6Zod,
   part7Zod,
+  ieltsReadingTfngZod,
   writingPart1Zod,
   writingPart2Zod,
   listeningPart1Zod,
@@ -428,6 +453,7 @@ export const partIdByType: Record<Exercise["type"], PartId> = {
   reading_part5: "part5",
   reading_part6: "part6",
   reading_part7: "part7",
+  ielts_reading_tfng: "ielts_reading_tfng",
   writing_part1: "writing_part1",
   writing_part2: "writing_part2",
   listening_part1: "listening_part1",

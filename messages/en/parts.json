@@ -33,6 +33,10 @@
     "heading": "PART 7 · MULTIPLE MATCHING",
     "instruction": "You are going to read an article about researchers. For questions 44-53, choose from the sections (A-D). The sections may be chosen more than once."
   },
+  "ielts_reading_tfng": {
+    "heading": "READING · TRUE / FALSE / NOT GIVEN",
+    "instruction": "Do the following statements agree with the information in the passage? For questions 1-7, choose TRUE if the statement agrees with the information, FALSE if it contradicts the information, or NOT GIVEN if there is no information on this."
+  },
   "writing_part1": {
     "heading": "WRITING · PART 1",
     "instruction": "Write a response to the task below. Stay inside the word range. You will receive AI feedback on Content, Communicative Achievement, Organisation, and Language."

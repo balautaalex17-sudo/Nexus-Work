@@ -42,6 +42,7 @@ const exerciseTypeByPart: Record<PartId, Exercise["type"]> = {
   part5: "reading_part5",
   part6: "reading_part6",
   part7: "reading_part7",
+  ielts_reading_tfng: "ielts_reading_tfng",
   writing_part1: "writing_part1",
   writing_part2: "writing_part2",
   listening_part1: "listening_part1",
@@ -293,6 +294,42 @@ export function normalizeGeneratedPayload(
     );
   }
 
+  if (part === "ielts_reading_tfng") {
+    const statements = toArray(
+      findCollection(normalized, ["statements", "statement", "questions", "items"]) ??
+        normalized.statements,
+    );
+    if (Array.isArray(statements)) {
+      normalized.statements = statements.map((entry, index) => {
+        if (!isRecord(entry)) return entry;
+        const text = getField(entry, ["text", "statement", "prompt", "question"]) ?? entry.text;
+        const rawVerdict =
+          getField(entry, ["correctAnswer", "answer", "verdict", "correct", "value"]) ??
+          entry.correctAnswer;
+        // Canonicalise the verdict to the exact enum casing; leave anything that
+        // doesn't map (e.g. "Yes"/"No") untouched so Zod rejects it and the retry
+        // loop regenerates (KTD2 — the scorer keys on these exact strings).
+        let verdict: unknown = rawVerdict;
+        if (typeof rawVerdict === "string") {
+          const v = rawVerdict.trim().toLowerCase().replace(/\s+/g, "");
+          verdict =
+            v === "true"
+              ? "True"
+              : v === "false"
+                ? "False"
+                : v === "notgiven" || v === "ng"
+                  ? "Not Given"
+                  : rawVerdict;
+        }
+        return {
+          id: String(getField(entry, ["id"]) ?? `s${index + 1}`),
+          text: typeof text === "string" ? text : String(text ?? ""),
+          correctAnswer: verdict,
+        };
+      });
+    }
+  }
+
   if (isWritingPart(part)) {
     const writingPart = part as WritingPartId;
     normalized.genre = authoritativeGenre(exam, writingPart, genre);
@@ -347,6 +384,19 @@ function answerInOptions(answer: string, options: string[]): boolean {
 export function validatePartShape(exercise: Exercise) {
   if (exercise.type === "reading_part5" && containsGapToken(exercise.text)) {
     throw new Error("Part 5 reading text must not contain gap placeholders.");
+  }
+
+  if (exercise.type === "ielts_reading_tfng") {
+    // Zod already guarantees 7 statements and the verdict enum. Guard the passage
+    // (it must read as prose, never a gapped cloze) and a degenerate all-one-verdict
+    // key (a single-verdict set is a generation failure, not a real T/F/NG task).
+    if (containsGapToken(exercise.passage)) {
+      throw new Error("IELTS True/False/Not Given passage must not contain gap placeholders.");
+    }
+    const verdicts = new Set(exercise.statements.map((s) => s.correctAnswer));
+    if (verdicts.size < 2) {
+      throw new Error("IELTS True/False/Not Given key must use at least two different verdicts.");
+    }
   }
 
   // Deterministic answer-key sanity checks (no AI cost). A key that is not even
