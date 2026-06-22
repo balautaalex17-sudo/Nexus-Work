@@ -1,6 +1,7 @@
 import type { Exam, PartId } from "@/lib/exercises/types";
 import { schemaByPart } from "@/lib/gemini/schemas";
 import { speakingExemplarBlock } from "@/lib/speaking/exemplars";
+import { ieltsWritingExemplarBlock } from "@/lib/writing/ieltsExemplars";
 import { PART_INSTRUCTIONS, PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
 import {
   WRITING_GENRE_HINTS,
@@ -13,8 +14,12 @@ import {
   type WritingPartId,
 } from "@/lib/exercises/writing";
 
-const ROLE =
-  "You are an expert Cambridge English exam writer with 20+ years of experience creating high-validity KET, PET, FCE, CAE, and CPE materials.";
+function roleFor(exam: Exam): string {
+  if (exam === "IELTS_A" || exam === "IELTS_GT") {
+    return "You are an expert IELTS exam writer with 20+ years of experience creating high-validity IELTS Academic and General Training materials.";
+  }
+  return "You are an expert Cambridge English exam writer with 20+ years of experience creating high-validity KET, PET, FCE, CAE, and CPE materials.";
+}
 
 const TOPIC_POOL =
   "science, technology, arts, history, sport, psychology, environment, social issues, business, language and linguistics, literature, philosophy, food and culture, travel, education";
@@ -231,6 +236,25 @@ function writingTaskInstruction(exam: Exam, part: WritingPartId, genre: WritingG
     ].join("\n");
   }
 
+  if (exam === "IELTS_A" || exam === "IELTS_GT") {
+    const variant = exam === "IELTS_A" ? "Academic" : "General Training";
+    return [
+      `Generate an IELTS ${variant} ${spec.examHeading} task brief (${wordTarget}).`,
+      `Task type: ${spec.taskTypes}.`,
+      spec.promptInstruction,
+      part === "writing_part1" && exam === "IELTS_GT"
+        ? "Provide taskContext (the real-world situation) and exactly THREE taskPoints (the bullet points the candidate must cover)."
+        : "",
+      part === "writing_part2"
+        ? "Use a standard IELTS Task 2 question type: discuss both views, agree/disagree, advantages/disadvantages, problem/solution, or causes and effects."
+        : "",
+      hint,
+      "Output ONE complete task brief, not multiple options.",
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
+
   return [
     `Generate a ${exam} ${spec.examHeading} task brief asking for a ${label} of ${wordTarget}.`,
     `Official task shape: ${spec.taskTypes}.`,
@@ -390,15 +414,21 @@ export function buildPrompt(exam: Exam, part: PartId, options: BuildPromptOption
   // One real Cambridge example per speaking part, grounding the format (empty
   // for non-speaking parts and any speaking part without an exemplar).
   const exemplar = speaking ? speakingExemplarBlock(part) : "";
+  // One real IELTS task per writing type, grounding the IELTS format (empty for
+  // non-IELTS exams and IELTS parts without an exemplar, e.g. Academic Task 1).
+  const writingExemplar =
+    writing && (exam === "IELTS_A" || exam === "IELTS_GT")
+      ? ieltsWritingExemplarBlock(exam, part)
+      : "";
 
-  return `${ROLE}
+  return `${roleFor(exam)}
 
 Exam level:
 ${calibration(exam)}
 
 Task:
 ${partInstructions(part, exam, genre)}
-${exemplar}
+${exemplar}${writingExemplar}
 ${skipPaperFraming ? "" : `\n${surfaceConventions(part)}\n`}
 Required discriminator values:
 - type must be exactly "${requiredType}"
