@@ -1,7 +1,7 @@
 ---
 title: "feat: IELTS Writing on a generalized exam engine (Phase 6.0 + 6.1 + 6.2)"
 type: feat
-status: active
+status: completed
 date: 2026-06-22
 origin: docs/phase-6.md
 ---
