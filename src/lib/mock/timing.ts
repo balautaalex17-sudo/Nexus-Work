@@ -32,8 +32,12 @@ const PAPER_TIME_MIN: Record<Exam, Record<PaperTimeKey, number>> = {
   // DELF production écrite: B1 ≈ 45 min, B2 ≈ 60 min. Other papers are
   // placeholders — DELF is excluded from timed mocks (the mock guard gates on
   // language !== "en").
+  DELF_A1: { reading_uoe: 60, writing: 30, listening: 30, speaking: 12 },
+  DELF_A2: { reading_uoe: 60, writing: 45, listening: 35, speaking: 12 },
   DELF_B1: { reading_uoe: 70, writing: 45, listening: 40, speaking: 15 },
   DELF_B2: { reading_uoe: 70, writing: 60, listening: 40, speaking: 15 },
+  DALF_C1: { reading_uoe: 90, writing: 150, listening: 40, speaking: 20 },
+  DALF_C2: { reading_uoe: 90, writing: 210, listening: 45, speaking: 20 },
   // TOEFL iBT section times (Reading 35, Writing ~29, Listening 36, Speaking 16).
   // Placeholders for now — TOEFL parts are not the Cambridge roster, so it is
   // excluded from the timed mock templates (full mock assembly is deferred).

@@ -172,6 +172,18 @@ function calibration(exam: Exam) {
         "Usa temas abstractos, técnicos o especializados sin simplificación, incluida la prosa académica y periodística de calidad.",
         "Dominio de nivel C2: léxico muy rico y preciso (incluidos modismos y matices), estructuras complejas y variadas, registro plenamente controlado; admite ironía, implicación y connotación.",
       ].join("\n");
+    case "DELF_A1":
+      return [
+        "Niveau visé : DELF A1 (CECR A1). Rédige tout le contenu en français.",
+        "Utilise des thèmes très concrets et quotidiens : la famille, la maison, la nourriture, les achats, les horaires et la routine.",
+        "Vocabulaire et grammaire très basiques de niveau A1 : présent de l'indicatif, phrases très courtes et simples ; évite les subordonnées, les temps composés et le vocabulaire abstrait.",
+      ].join("\n");
+    case "DELF_A2":
+      return [
+        "Niveau visé : DELF A2 (CECR A2). Rédige tout le contenu en français.",
+        "Utilise des thèmes quotidiens : la vie quotidienne, les loisirs, les voyages simples, le travail et les études de base.",
+        "Vocabulaire et grammaire de niveau A2 : présent, passé composé et futur proche (aller + infinitif), phrases simples un peu plus longues ; évite les structures complexes et le lexique rare.",
+      ].join("\n");
     case "DELF_B1":
       return [
         "Niveau visé : DELF B1 (CECR B1). Rédige tout le contenu en français.",
@@ -183,6 +195,18 @@ function calibration(exam: Exam) {
         "Niveau visé : DELF B2 (CECR B2). Rédige tout le contenu en français.",
         "Utilise des thèmes généraux et assez abstraits : la société, la technologie, l'environnement, la culture et l'actualité.",
         "Vocabulaire et grammaire de niveau B2, avec une certaine richesse lexicale (collocations) et un registre adapté (formel ou informel selon la tâche) ; connecteurs et cohésion clairs.",
+      ].join("\n");
+    case "DALF_C1":
+      return [
+        "Niveau visé : DALF C1 (CECR C1). Rédige tout le contenu en français.",
+        "Utilise des thèmes abstraits et spécialisés : la société, la science, l'économie, la culture, l'actualité et le domaine académique ou professionnel.",
+        "Vocabulaire et grammaire de niveau C1 : large éventail lexical et précision, subordination complexe, nuances et cohésion avancée ; registre pleinement adapté à la tâche.",
+      ].join("\n");
+    case "DALF_C2":
+      return [
+        "Niveau visé : DALF C2 (CECR C2). Rédige tout le contenu en français.",
+        "Utilise des thèmes abstraits, techniques ou spécialisés sans simplification, y compris la prose académique et journalistique de qualité.",
+        "Maîtrise de niveau C2 : lexique très riche et précis (y compris idiomes et nuances), structures complexes et variées, registre pleinement maîtrisé ; admet l'ironie, l'implicite et la connotation.",
       ].join("\n");
     case "TOEFL":
       return [
@@ -216,8 +240,12 @@ function keyWordLimit(exam: Exam) {
     case "DELE_B2":
     case "DELE_C1":
     case "DELE_C2":
+    case "DELF_A1":
+    case "DELF_A2":
     case "DELF_B1":
     case "DELF_B2":
+    case "DALF_C1":
+    case "DALF_C2":
       return "2-5";
     // TOEFL has no Key Word Transformation part; value unused (declared so the
     // inferred-return switch never yields undefined).
@@ -245,8 +273,10 @@ function readingWordTarget(exam: Exam) {
     // DELE/DELF reading tasks set their own lengths inline; these are the passage
     // word targets (kept so the inferred-return switch never yields undefined).
     case "DELE_A1":
+    case "DELF_A1":
       return "180";
     case "DELE_A2":
+    case "DELF_A2":
       return "280";
     case "DELE_B1":
     case "DELF_B1":
@@ -255,8 +285,10 @@ function readingWordTarget(exam: Exam) {
     case "DELF_B2":
       return "500";
     case "DELE_C1":
+    case "DALF_C1":
       return "650";
     case "DELE_C2":
+    case "DALF_C2":
       return "750";
     // TOEFL academic reading passages run ~700 words (set inline by the reading
     // slug; kept so the inferred-return switch never yields undefined).

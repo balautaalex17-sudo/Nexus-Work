@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const EXAM_CODES = ["KET", "PET", "FCE", "CAE", "CPE", "IELTS_A", "IELTS_GT", "DELE_A1", "DELE_A2", "DELE_B1", "DELE_B2", "DELE_C1", "DELE_C2", "DELF_B1", "DELF_B2", "TOEFL"] as const;
+export const EXAM_CODES = ["KET", "PET", "FCE", "CAE", "CPE", "IELTS_A", "IELTS_GT", "DELE_A1", "DELE_A2", "DELE_B1", "DELE_B2", "DELE_C1", "DELE_C2", "DELF_A1", "DELF_A2", "DELF_B1", "DELF_B2", "DALF_C1", "DALF_C2", "TOEFL"] as const;
 export const examSchema = z.enum(EXAM_CODES);
 export type Exam = z.infer<typeof examSchema>;
 

@@ -50,8 +50,12 @@ export const WRITING_PART1_GENRE_BY_LEVEL: Record<Exam, WritingGenre> = {
   DELE_C1: "letter",
   DELE_C2: "letter",
   // DELF Tâche 1 is a letter/email (courrier) responding to a situation.
+  DELF_A1: "letter",
+  DELF_A2: "letter",
   DELF_B1: "letter",
   DELF_B2: "letter",
+  DALF_C1: "letter",
+  DALF_C2: "letter",
   // TOEFL Task 1 is the integrated read+listen summary.
   TOEFL: "integrated_summary",
 };
@@ -74,8 +78,12 @@ export const WRITING_PART2_GENRES_BY_LEVEL: Record<Exam, WritingGenre[]> = {
   DELE_C1: ["essay"],
   DELE_C2: ["essay"],
   // DELF Tâche 2 is an opinion/argument text (essai / prise de position).
+  DELF_A1: ["essay"],
+  DELF_A2: ["essay"],
   DELF_B1: ["essay"],
   DELF_B2: ["essay"],
+  DALF_C1: ["essay"],
+  DALF_C2: ["essay"],
   // TOEFL Task 2 is "Writing for an Academic Discussion".
   TOEFL: ["academic_discussion"],
 };
@@ -99,8 +107,12 @@ export const WRITING_WORD_RANGE: Record<Exam, Record<WritingPartId, [number, num
   DELE_C2: { writing_part1: [150, 220], writing_part2: [250, 300] },
   // DELF: B1 Tâche 1 (courrier) ~100, Tâche 2 (essai) ~160; B2 Tâche 1 ~150,
   // Tâche 2 (prise de position) ~250.
+  DELF_A1: { writing_part1: [25, 45], writing_part2: [30, 55] },
+  DELF_A2: { writing_part1: [40, 70], writing_part2: [60, 90] },
   DELF_B1: { writing_part1: [100, 130], writing_part2: [130, 180] },
   DELF_B2: { writing_part1: [150, 180], writing_part2: [200, 280] },
+  DALF_C1: { writing_part1: [200, 250], writing_part2: [200, 250] },
+  DALF_C2: { writing_part1: [200, 250], writing_part2: [250, 300] },
   // TOEFL: Task 1 (integrated) 150-225; Task 2 (academic discussion) "at least
   // 100" (generous upper bound).
   TOEFL: { writing_part1: [150, 225], writing_part2: [100, 160] },
@@ -478,6 +490,58 @@ export const WRITING_EXAM_SPECS: Record<Exam, Record<WritingPartId, WritingPartS
   // DELF — Production écrite. Tâche 1 = a courrier (lettre/courriel) responding to a
   // situation; Tâche 2 = an essai / prise de position. Content generated in French
   // (the language axis); promptInstruction is in French (shown to the candidate).
+  DELF_A1: {
+    writing_part1: {
+      selectorLabel: "Tâche 1",
+      selectorName: "Message bref",
+      examHeading: "PRODUCTION ÉCRITE - TÂCHE 1",
+      taskTypes: "note ou message très court (carte postale, courriel bref)",
+      wordTarget: "25-45 mots",
+      minimumWords: 25,
+      allowedGenres: ["letter"],
+      fixedGenre: "letter",
+      promptInstruction:
+        "Rédige une note ou un message très court sur la situation. Utilise des phrases très simples et traite les points indiqués (25-45 mots).",
+    },
+    writing_part2: {
+      selectorLabel: "Tâche 2",
+      selectorName: "Texte personnel bref",
+      examHeading: "PRODUCTION ÉCRITE - TÂCHE 2",
+      taskTypes: "texte personnel très simple sur des thèmes quotidiens",
+      wordTarget: "30-55 mots",
+      minimumWords: 30,
+      allowedGenres: ["essay"],
+      fixedGenre: "essay",
+      promptInstruction:
+        "Rédige un texte très court et simple sur le sujet (par exemple ta routine, ta famille ou tes goûts). Utilise des phrases courtes et un vocabulaire de base (30-55 mots).",
+    },
+  },
+  DELF_A2: {
+    writing_part1: {
+      selectorLabel: "Tâche 1",
+      selectorName: "Courrier personnel bref",
+      examHeading: "PRODUCTION ÉCRITE - TÂCHE 1",
+      taskTypes: "lettre ou courriel personnel bref à partir d'un message",
+      wordTarget: "40-70 mots",
+      minimumWords: 40,
+      allowedGenres: ["letter"],
+      fixedGenre: "letter",
+      promptInstruction:
+        "Rédige une lettre ou un courriel personnel répondant au message. Traite les points indiqués avec des phrases simples, une salutation et une formule de fin (40-70 mots).",
+    },
+    writing_part2: {
+      selectorLabel: "Tâche 2",
+      selectorName: "Texte sur des expériences",
+      examHeading: "PRODUCTION ÉCRITE - TÂCHE 2",
+      taskTypes: "texte simple sur des expériences, des projets ou des goûts",
+      wordTarget: "60-90 mots",
+      minimumWords: 60,
+      allowedGenres: ["essay"],
+      fixedGenre: "essay",
+      promptInstruction:
+        "Rédige un texte simple sur le sujet en racontant des expériences, des projets ou ton opinion de base, avec des connecteurs simples (et, mais, parce que) (60-90 mots).",
+    },
+  },
   DELF_B1: {
     writing_part1: {
       selectorLabel: "Tâche 1",
@@ -528,6 +592,58 @@ export const WRITING_EXAM_SPECS: Record<Exam, Record<WritingPartId, WritingPartS
       fixedGenre: "essay",
       promptInstruction:
         "Rédige une prise de position argumentée sur le sujet. Présente des arguments pour et contre puis une conclusion, de façon cohérente (200-280 mots).",
+    },
+  },
+  DALF_C1: {
+    writing_part1: {
+      selectorLabel: "Tâche 1",
+      selectorName: "Synthèse / texte formel",
+      examHeading: "PRODUCTION ÉCRITE - TÂCHE 1",
+      taskTypes: "texte formel (lettre, compte rendu ou synthèse) à partir d'un document",
+      wordTarget: "200-250 mots",
+      minimumWords: 200,
+      allowedGenres: ["letter"],
+      fixedGenre: "letter",
+      promptInstruction:
+        "Rédige un texte formel à partir du document fourni en sélectionnant et reformulant les informations pertinentes. Remplis l'objectif avec un registre formel, de la cohésion et de la précision lexicale (200-250 mots).",
+    },
+    writing_part2: {
+      selectorLabel: "Tâche 2",
+      selectorName: "Essai argumenté",
+      examHeading: "PRODUCTION ÉCRITE - TÂCHE 2",
+      taskTypes: "essai argumenté à partir d'un sujet de société",
+      wordTarget: "200-250 mots",
+      minimumWords: 200,
+      allowedGenres: ["essay"],
+      fixedGenre: "essay",
+      promptInstruction:
+        "Rédige un essai argumenté en développant ta position avec des nuances, des contre-arguments et une conclusion bien raisonnée. Emploie un registre formel, des connecteurs variés et un lexique précis (200-250 mots).",
+    },
+  },
+  DALF_C2: {
+    writing_part1: {
+      selectorLabel: "Tâche 1",
+      selectorName: "Texte à partir de plusieurs sources",
+      examHeading: "PRODUCTION ÉCRITE - TÂCHE 1",
+      taskTypes: "texte complexe intégrant l'information de plusieurs sources",
+      wordTarget: "200-250 mots",
+      minimumWords: 200,
+      allowedGenres: ["letter"],
+      fixedGenre: "letter",
+      promptInstruction:
+        "Rédige un texte intégrant et confrontant l'information des sources, avec un objectif communicatif précis. Démontre une maîtrise du registre, de la cohésion et un lexique riche et précis (200-250 mots).",
+    },
+    writing_part2: {
+      selectorLabel: "Tâche 2",
+      selectorName: "Essai critique",
+      examHeading: "PRODUCTION ÉCRITE - TÂCHE 2",
+      taskTypes: "essai d'opinion ou appréciation critique sur un thème abstrait",
+      wordTarget: "250-300 mots",
+      minimumWords: 250,
+      allowedGenres: ["essay"],
+      fixedGenre: "essay",
+      promptInstruction:
+        "Rédige un essai d'opinion ou une appréciation critique sur le sujet, avec une argumentation solide, des nuances, de l'ironie ou de l'implicite le cas échéant, et une parfaite maîtrise du registre et de la cohésion (250-300 mots).",
     },
   },
   // TOEFL iBT — Writing section. Task 1 = the integrated read+listen summary
@@ -641,10 +757,18 @@ export const WRITING_LEVEL_RUBRIC: Record<Exam, string> = {
     "DELE C2 (Expresión Escrita) rubric, marking Spanish at CEFR C2. Anchor bands: 5 = fully achieved with C2 mastery — rich precise lexis (including nuance and idiom), varied complex syntax, seamless cohesion, and fully controlled register in Spanish; 3 = strong but with occasional imprecision; 0 = off-task or below C2.",
   // DELF (CEFR-anchored French writing). The candidate writes in French; mark the
   // French for adequacy, coherence, range, and accuracy at the level.
+  DELF_A1:
+    "DELF A1 (Production Écrite) rubric, marking French at CEFR A1. Anchor bands: 5 = the very short task is achieved with basic but adequate A1 vocabulary and simple structures in French; 3 = mostly achieved with frequent basic errors that sometimes impede meaning; 0 = off-task or below A1.",
+  DELF_A2:
+    "DELF A2 (Production Écrite) rubric, marking French at CEFR A2. Anchor bands: 5 = task achieved with adequate A2 range, simple connectors, and basic control in French; 3 = mostly achieved with errors that occasionally impede meaning; 0 = off-task or below A2.",
   DELF_B1:
     "DELF B1 (Production Écrite) rubric, marking French at CEFR B1. Anchor bands: 5 = task fully achieved with adequate B1 range and control in French; 3 = task mostly achieved with errors that occasionally impede meaning; 0 = off-task or below B1.",
   DELF_B2:
     "DELF B2 (Production Écrite) rubric, marking French at CEFR B2. Anchor bands: 5 = fully achieved with controlled B2 range, cohesion, and appropriate register in French; 3 = on task with some errors and limited cohesion; 0 = off-task or below B2.",
+  DALF_C1:
+    "DALF C1 (Production Écrite) rubric, marking French at CEFR C1. Anchor bands: 5 = fully achieved with a wide, precise C1 range, complex structures, strong cohesion, and appropriate formal register in French; 3 = on task with some lapses in range or cohesion; 0 = off-task or below C1.",
+  DALF_C2:
+    "DALF C2 (Production Écrite) rubric, marking French at CEFR C2. Anchor bands: 5 = fully achieved with C2 mastery — rich precise lexis (including nuance and idiom), varied complex syntax, seamless cohesion, and fully controlled register in French; 3 = strong but with occasional imprecision; 0 = off-task or below C2.",
   // Interim string for the 0-5 grader; the TOEFL 0-5 holistic rubric spec
   // replaces it when the grader reads the rubric (U5).
   TOEFL:

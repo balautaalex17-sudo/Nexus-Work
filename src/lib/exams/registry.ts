@@ -326,6 +326,42 @@ export const EXAM_REGISTRY: Record<Exam, ExamRegistryEntry> = {
   // content generates in French (language:"fr") with fr-FR audio. v1 ships Writing
   // (the exam-agnostic path, reused with French specs); the delf_* reading/listening/
   // speaking task slugs are added in later units and join supportedParts then.
+  DELF_A1: {
+    scale: "cefr",
+    targetDescriptor: "A1",
+    language: "fr",
+    voiceLocale: "fr-FR",
+    family: "delf",
+    supportedParts: [
+      "delf_reading_mcq",
+      "delf_reading_matching",
+      "delf_listening_mcq",
+      "delf_listening_matching",
+      "delf_speaking_monologue",
+      "delf_speaking_interaction",
+      "writing_part1",
+      "writing_part2",
+    ],
+    display: { title: "DELF A1", subtitle: "Français A1", blurbKey: "delf" },
+  },
+  DELF_A2: {
+    scale: "cefr",
+    targetDescriptor: "A2",
+    language: "fr",
+    voiceLocale: "fr-FR",
+    family: "delf",
+    supportedParts: [
+      "delf_reading_mcq",
+      "delf_reading_matching",
+      "delf_listening_mcq",
+      "delf_listening_matching",
+      "delf_speaking_monologue",
+      "delf_speaking_interaction",
+      "writing_part1",
+      "writing_part2",
+    ],
+    display: { title: "DELF A2", subtitle: "Français A2", blurbKey: "delf" },
+  },
   DELF_B1: {
     scale: "cefr",
     targetDescriptor: "B1",
@@ -361,6 +397,46 @@ export const EXAM_REGISTRY: Record<Exam, ExamRegistryEntry> = {
       "writing_part2",
     ],
     display: { title: "DELF B2", subtitle: "Français B2", blurbKey: "delf" },
+  },
+  // DALF (Diplôme approfondi de langue française) — the French C1/C2 advanced
+  // diploma (same institution as DELF). CEFR-native, French content with fr-FR
+  // audio; reuses the delf_* task slugs at C-level difficulty. Grouped under the
+  // "delf" selector family (the tab reads "DELF / DALF").
+  DALF_C1: {
+    scale: "cefr",
+    targetDescriptor: "C1",
+    language: "fr",
+    voiceLocale: "fr-FR",
+    family: "delf",
+    supportedParts: [
+      "delf_reading_mcq",
+      "delf_reading_matching",
+      "delf_listening_mcq",
+      "delf_listening_matching",
+      "delf_speaking_monologue",
+      "delf_speaking_interaction",
+      "writing_part1",
+      "writing_part2",
+    ],
+    display: { title: "DALF C1", subtitle: "Français C1", blurbKey: "delf" },
+  },
+  DALF_C2: {
+    scale: "cefr",
+    targetDescriptor: "C2",
+    language: "fr",
+    voiceLocale: "fr-FR",
+    family: "delf",
+    supportedParts: [
+      "delf_reading_mcq",
+      "delf_reading_matching",
+      "delf_listening_mcq",
+      "delf_listening_matching",
+      "delf_speaking_monologue",
+      "delf_speaking_interaction",
+      "writing_part1",
+      "writing_part2",
+    ],
+    display: { title: "DALF C2", subtitle: "Français C2", blurbKey: "delf" },
   },
   // TOEFL iBT (ETS) — the first non-CEFR, non-IELTS exam. Scored 0-30 per section
   // (0-120 total) on the toefl_30 scale. English content with en-US audio. v1 is
