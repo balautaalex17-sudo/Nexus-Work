@@ -46,18 +46,18 @@ export const DELF_SPEAKING_EXEMPLARS: Record<string, string> = {
   // ── C1 : thème abstrait, argumentation nuancée ──
   DALF_C1_delf_speaking_monologue: [
     "EXEMPLE de monologue (DALF C1) :",
-    'topicCard: "L\'impact du télétravail sur la vie personnelle."',
-    'bulletPrompts: ["avantages et inconvénients", "effets sur le repos et la famille", "votre appréciation personnelle et nuancée", "des solutions possibles"]',
-    'roundOffQuestion: "Pensez-vous que le télétravail deviendra la norme ? Pourquoi ?"',
+    'topicCard: "La place de l\'intelligence artificielle dans la vie quotidienne."',
+    'bulletPrompts: ["usages concrets et bénéfices", "risques et angles morts", "votre appréciation personnelle et nuancée", "des garde-fous possibles"]',
+    'roundOffQuestion: "Pensez-vous que l\'IA rendra certains métiers obsolètes ? Pourquoi ?"',
     "RÈGLE montrée : thème abstrait que le candidat présente et argumente avec des nuances, des connecteurs variés et un lexique précis. Tout en français de niveau C1.",
   ].join("\n"),
 
   // ── C2 : thème abstrait/polémique, appréciation critique ──
   DALF_C2_delf_speaking_monologue: [
     "EXEMPLE de monologue (DALF C2) :",
-    'topicCard: "Le culte de la productivité et la valeur du loisir."',
+    'topicCard: "L\'essor de l\'industrie du développement personnel."',
     'bulletPrompts: ["en quoi consiste le phénomène", "ses contradictions et ses implications", "une appréciation critique et nuancée", "une conclusion personnelle"]',
-    'roundOffQuestion: "Dans quelle mesure le loisir est-il devenu une autre forme de travail ?"',
+    'roundOffQuestion: "Dans quelle mesure le bien-être est-il devenu un marché ?"',
     "RÈGLE montrée : thème abstrait que le candidat analyse avec une appréciation critique, de l'ironie ou de l'implicite le cas échéant, et une parfaite maîtrise du registre. Tout en français de niveau C2.",
   ].join("\n"),
 };
@@ -69,9 +69,10 @@ export const DELF_SPEAKING_EXEMPLARS: Record<string, string> = {
 export function delfSpeakingExemplarBlock(exam: Exam, part: PartId): string {
   const exemplar = DELF_SPEAKING_EXEMPLARS[`${exam}_${part}`] ?? DELF_SPEAKING_EXEMPLARS[part];
   if (!exemplar) return "";
+  const diploma = exam.startsWith("DALF_") ? "DALF" : "DELF";
   return [
     "",
-    "Voici UN exemple du format de cette tâche orale du DELF. Copiez son FORMAT et son registre, mais rédigez une tâche COMPLÈTEMENT NOUVELLE sur un sujet DIFFÉRENT. Ne réutilisez ni son sujet, ni son contenu.",
+    `Voici UN exemple du format de cette tâche orale du ${diploma}. Copiez son FORMAT et son registre, mais rédigez une tâche COMPLÈTEMENT NOUVELLE sur un sujet DIFFÉRENT. Ne réutilisez ni son sujet, ni son contenu.`,
     "--- DÉBUT DE L'EXEMPLE ---",
     exemplar,
     "--- FIN DE L'EXEMPLE ---",

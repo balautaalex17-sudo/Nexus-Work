@@ -55,22 +55,22 @@ export const DELF_READING_EXEMPLARS: Record<string, string> = {
   // ── Niveau C1 : textes sur des thèmes abstraits/spécialisés, reformulation fine ──
   DALF_C1_delf_reading_matching: [
     "TEXTES (plusieurs textes denses sur un sujet de société ou spécialisé ; ici abrégé) :",
-    'A — « L\'auteur soutient que le télétravail brouille la frontière entre vie professionnelle et vie personnelle, au détriment du repos. »',
-    'B — « Cette voix défend que la flexibilité horaire a accru la productivité malgré les réticences initiales. »',
-    'C — « On y met en garde : la dispersion des équipes affaiblit l\'apprentissage informel entre collègues. »',
+    'A — « L\'auteur soutient que l\'intelligence artificielle décharge l\'esprit des tâches répétitives, mais au prix d\'un appauvrissement de notre attention. »',
+    'B — « Cette voix défend que les outils d\'IA démocratisent l\'accès au savoir malgré les craintes initiales. »',
+    'C — « On y met en garde : déléguer les décisions aux algorithmes dilue la responsabilité humaine. »',
     "ÉNONCÉS (6 phrases qui exigent inférence et reformulation ; chacune correspond à EXACTEMENT un texte) :",
-    '- id 1, statement: "Cette personne signale un préjudice pour la déconnexion du travailleur.", correctTextId: "A"',
+    '- id 1, statement: "Cette personne signale un coût cognitif caché de l\'automatisation.", correctTextId: "A"',
     "RÈGLE montrée : textes à l'argumentation nuancée ; les énoncés reformulent les idées, ne les copient pas. Chaque énoncé s'appuie sur UN seul texte. Écrivez 6 énoncés. Tout en français de niveau C1.",
   ].join("\n"),
 
   // ── Niveau C2 : textes complexes, nuances, ironie et implicite ──
   DALF_C2_delf_reading_matching: [
     "TEXTES (plusieurs textes complexes avec nuances, registre soutenu et implicite ; ici abrégé) :",
-    'A — « Le chroniqueur, non sans malice, suggère que le culte de la productivité a transformé le loisir en une nouvelle forme de travail. »',
-    'B — « Cette réflexion, plus conciliante, réhabilite l\'ennui comme condition de la créativité. »',
-    'C — « On y glisse, sous une apparente neutralité, une critique de ceux qui marchandisent le repos d\'autrui. »',
+    'A — « Le chroniqueur, non sans malice, observe que l\'industrie du développement personnel vend l\'épanouissement comme un produit qu\'il faudrait sans cesse renouveler. »',
+    'B — « Cette réflexion, plus conciliante, rappelle que l\'introspection a une valeur que nul atelier payant ne saurait garantir. »',
+    'C — « On y glisse, sous une apparente neutralité, une critique de ceux qui monnayent l\'anxiété qu\'ils prétendent soigner. »',
     "ÉNONCÉS (6 phrases qui exigent de saisir l'implicite et le ton ; chacune correspond à EXACTEMENT un texte) :",
-    '- id 1, statement: "Cette personne ironise sur la manière dont le loisir imite le travail.", correctTextId: "A"',
+    '- id 1, statement: "Cette personne ironise sur la marchandisation de l\'épanouissement personnel.", correctTextId: "A"',
     "RÈGLE montrée : textes avec ironie, connotation et implicite ; les énoncés saisissent le sens implicite, non littéral. Chaque énoncé s'appuie sur UN seul texte. Écrivez 6 énoncés. Tout en français de niveau C2.",
   ].join("\n"),
 };
@@ -82,9 +82,10 @@ export const DELF_READING_EXEMPLARS: Record<string, string> = {
 export function delfReadingExemplarBlock(exam: Exam, part: PartId): string {
   const exemplar = DELF_READING_EXEMPLARS[`${exam}_${part}`] ?? DELF_READING_EXEMPLARS[part];
   if (!exemplar) return "";
+  const diploma = exam.startsWith("DALF_") ? "DALF" : "DELF";
   return [
     "",
-    "Voici UN exemple réel de ce type de tâche du DELF. Copiez son FORMAT, son registre, ses règles et son nombre d'éléments, mais rédigez une tâche COMPLÈTEMENT NOUVELLE sur un sujet DIFFÉRENT. Ne réutilisez ni son sujet, ni sa formulation, ni son contenu.",
+    `Voici UN exemple réel de ce type de tâche du ${diploma}. Copiez son FORMAT, son registre, ses règles et son nombre d'éléments, mais rédigez une tâche COMPLÈTEMENT NOUVELLE sur un sujet DIFFÉRENT. Ne réutilisez ni son sujet, ni sa formulation, ni son contenu.`,
     "--- DÉBUT DE L'EXEMPLE ---",
     exemplar,
     "--- FIN DE L'EXEMPLE ---",

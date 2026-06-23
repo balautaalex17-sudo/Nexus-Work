@@ -43,7 +43,7 @@ export const DELE_READING_EXEMPLARS: Record<string, string> = {
 
   // ── Nivel A1: textos muy simples (gustos, rutina), presente, frases cortas ──
   DELE_A1_dele_reading_matching: [
-    "TEXTOS (varios textos MUY cortos y sencillos, presente y vocabulario básico; here abreviado):",
+    "TEXTOS (varios textos MUY cortos y sencillos, presente y vocabulario básico; aquí abreviado):",
     'A — Ana: "Me gusta el chocolate. Como fruta todos los días."',
     'B — Pablo: "Bebo mucha agua. No me gustan los refrescos."',
     'C — Sara: "Desayuno café con leche y pan por la mañana."',

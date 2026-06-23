@@ -50,18 +50,18 @@ export const DELF_LISTENING_EXEMPLARS: Record<string, string> = {
   // ── C1 : enregistrement avec argumentation et implicite ──
   DALF_C1_delf_listening_mcq: [
     "ENREGISTREMENT (entretien ou débat avec nuances ; ici abrégé) :",
-    'Experte : « Ce n\'est pas que la technologie nous isole en soi ; le problème, c\'est la façon dont nous l\'utilisons pour éviter les conversations inconfortables. »',
+    'Experte : « Ce n\'est pas que l\'intelligence artificielle pense à notre place ; le problème, c\'est que nous lui déléguons des jugements sans en mesurer les angles morts. »',
     "QUESTION (exige d'inférer la position, pas une donnée littérale) :",
-    '- question: "Que pense l\'experte de la technologie ?"  options: ["L\'usage que nous en faisons est décisif", "Elle isole inévitablement", "Elle n\'a aucun effet social"]  correctAnswer: "L\'usage que nous en faisons est décisif"',
+    '- question: "Que pense l\'experte de l\'intelligence artificielle ?"  options: ["Le risque tient à une délégation non réfléchie", "Elle remplace inévitablement le jugement humain", "Elle n\'a aucune utilité réelle"]  correctAnswer: "Le risque tient à une délégation non réfléchie"',
     "RÈGLE montrée : la réponse exige de saisir la nuance du locuteur ; les distracteurs sont des simplifications plausibles mais erronées. Écrivez 6 questions. Tout en français de niveau C1.",
   ].join("\n"),
 
   // ── C2 : enregistrement avec ironie, registre soutenu et implicite ──
   DALF_C2_delf_listening_mcq: [
     "ENREGISTREMENT (débat ou chronique parlée avec ironie et implicite ; ici abrégé) :",
-    'Chroniqueur : « Nous applaudissons la déconnexion numérique… tout en consultant notre téléphone pour vérifier combien d\'applaudissements reçoit notre déconnexion. »',
+    'Chroniqueur : « On nous promet la sérénité en trois étapes faciles… vendues séparément, abonnement reconductible, sérénité non garantie. »',
     "QUESTION (exige de saisir le ton ironique) :",
-    '- question: "Quelle attitude le locuteur adopte-t-il ?"  options: ["Il critique avec ironie notre incohérence", "Il défend sans réserve la déconnexion", "Il rejette l\'usage du téléphone"]  correctAnswer: "Il critique avec ironie notre incohérence"',
+    '- question: "Quelle attitude le locuteur adopte-t-il ?"  options: ["Il raille avec ironie le commerce du bien-être", "Il recommande sincèrement ces méthodes", "Il rejette toute forme d\'introspection"]  correctAnswer: "Il raille avec ironie le commerce du bien-être"',
     "RÈGLE montrée : la réponse dépend de l'interprétation de l'ironie et de l'implicite ; les distracteurs prennent l'énoncé au pied de la lettre. Écrivez 6 questions. Tout en français de niveau C2.",
   ].join("\n"),
 };
@@ -73,9 +73,10 @@ export const DELF_LISTENING_EXEMPLARS: Record<string, string> = {
 export function delfListeningExemplarBlock(exam: Exam, part: PartId): string {
   const exemplar = DELF_LISTENING_EXEMPLARS[`${exam}_${part}`] ?? DELF_LISTENING_EXEMPLARS[part];
   if (!exemplar) return "";
+  const diploma = exam.startsWith("DALF_") ? "DALF" : "DELF";
   return [
     "",
-    "Voici UN exemple réel de ce type de tâche du DELF. Copiez son FORMAT, son registre, ses règles et son nombre d'éléments, mais rédigez un enregistrement COMPLÈTEMENT NOUVEAU sur un sujet DIFFÉRENT. Ne réutilisez ni son sujet, ni sa formulation, ni son contenu.",
+    `Voici UN exemple réel de ce type de tâche du ${diploma}. Copiez son FORMAT, son registre, ses règles et son nombre d'éléments, mais rédigez un enregistrement COMPLÈTEMENT NOUVEAU sur un sujet DIFFÉRENT. Ne réutilisez ni son sujet, ni sa formulation, ni son contenu.`,
     "--- DÉBUT DE L'EXEMPLE ---",
     exemplar,
     "--- FIN DE L'EXEMPLE ---",

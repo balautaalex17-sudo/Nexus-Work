@@ -61,7 +61,7 @@ export const DELF_WRITING_EXEMPLARS: Record<string, string> = {
   ].join("\n"),
   DALF_C1_writing_part2: [
     "EXEMPLE de Tâche 2 (DALF C1 — essai argumenté) :",
-    "taskContext : un énoncé qui pose un sujet de société ou abstrait, parfois avec de brèves données (par ex. « Le télétravail transforme-t-il vraiment la vie professionnelle ? »).",
+    "taskContext : un énoncé qui pose un sujet de société ou abstrait, parfois avec de brèves données (par ex. « L'intelligence artificielle menace-t-elle vraiment l'emploi ? »).",
     'taskPoints : ["poser la question", "développer des arguments avec nuances et contre-arguments", "conclure par une position raisonnée"]',
     "RÈGLE montrée : essai argumenté (200-250 mots) avec connecteurs variés, nuances et registre formel. Écrivez seulement l'énoncé, en français de niveau C1.",
   ].join("\n"),
@@ -75,7 +75,7 @@ export const DELF_WRITING_EXEMPLARS: Record<string, string> = {
   ].join("\n"),
   DALF_C2_writing_part2: [
     "EXEMPLE de Tâche 2 (DALF C2 — essai d'opinion ou appréciation critique) :",
-    "taskContext : un thème abstrait ou polémique qui exige une appréciation critique (par ex. « Dans quelle mesure la technologie améliore-t-elle réellement la qualité de vie ? »).",
+    "taskContext : un thème abstrait ou polémique qui exige une appréciation critique (par ex. « L'industrie du bien-être tient-elle réellement ses promesses ? »).",
     'taskPoints : ["formuler une thèse nuancée", "argumenter avec solidité, ironie ou implicite le cas échéant", "conclure avec une maîtrise totale"]',
     "RÈGLE montrée : essai (250-300 mots) avec une argumentation solide, des nuances et une maîtrise totale du registre et de la cohésion de niveau C2. Écrivez seulement l'énoncé, en français de niveau C2.",
   ].join("\n"),
@@ -88,9 +88,10 @@ export const DELF_WRITING_EXEMPLARS: Record<string, string> = {
 export function delfWritingExemplarBlock(exam: Exam, part: PartId): string {
   const exemplar = DELF_WRITING_EXEMPLARS[`${exam}_${part}`] ?? DELF_WRITING_EXEMPLARS[part];
   if (!exemplar) return "";
+  const diploma = exam.startsWith("DALF_") ? "DALF" : "DELF";
   return [
     "",
-    "Voici UN exemple du format de cette tâche de Production écrite du DELF. Copiez son FORMAT et son registre, mais rédigez un énoncé COMPLÈTEMENT NOUVEAU sur un sujet DIFFÉRENT. Ne réutilisez ni son sujet, ni son contenu. Écrivez seulement l'énoncé de la tâche, jamais la réponse modèle.",
+    `Voici UN exemple du format de cette tâche de Production écrite du ${diploma}. Copiez son FORMAT et son registre, mais rédigez un énoncé COMPLÈTEMENT NOUVEAU sur un sujet DIFFÉRENT. Ne réutilisez ni son sujet, ni son contenu. Écrivez seulement l'énoncé de la tâche, jamais la réponse modèle.`,
     "--- DÉBUT DE L'EXEMPLE ---",
     exemplar,
     "--- FIN DE L'EXEMPLE ---",
