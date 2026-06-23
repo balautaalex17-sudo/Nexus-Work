@@ -23,6 +23,62 @@ export const DELF_WRITING_EXEMPLARS: Record<string, string> = {
     'taskPoints: ["présenter le sujet", "exposer des arguments pour et contre", "donner et justifier son opinion", "conclure"]',
     "RÈGLE montrée : la tâche demande un texte structuré d'opinion avec des connecteurs et un registre adapté. N'écrivez pas le texte modèle ; écrivez seulement l'énoncé. Tout en français.",
   ].join("\n"),
+
+  // ── A1 (très basique : notes et messages très courts) ──
+  DELF_A1_writing_part1: [
+    "EXEMPLE de Tâche 1 (A1 — note ou message très bref) :",
+    "taskContext : « Un ami vous a écrit ce message : » suivi de 2-3 phrases très simples (par ex. « C'est mon anniversaire demain. Tu viens chez moi à six heures ? »).",
+    'taskPoints : ["dire si vous venez ou non", "remercier", "poser une question simple (quoi apporter)"]',
+    "RÈGLE montrée : la tâche demande une réponse TRÈS courte (25-45 mots) avec des phrases simples au présent. Écrivez seulement l'énoncé, en français très basique.",
+  ].join("\n"),
+  DELF_A1_writing_part2: [
+    "EXEMPLE de Tâche 2 (A1 — texte personnel très simple) :",
+    "taskContext : un thème très concret et personnel (par ex. « Votre journée habituelle » ou « Votre plat préféré »).",
+    'taskPoints : ["dire ce que vous faites / ce que vous aimez", "quand ou avec qui", "une phrase finale simple"]',
+    "RÈGLE montrée : la tâche demande un texte très bref (30-55 mots) avec des phrases courtes, au présent et un vocabulaire de base. Écrivez seulement l'énoncé, en français très basique.",
+  ].join("\n"),
+
+  // ── A2 (basique : messages et textes personnels simples) ──
+  DELF_A2_writing_part1: [
+    "EXEMPLE de Tâche 1 (A2 — lettre ou courriel personnel bref) :",
+    "taskContext : « Vous avez reçu ce courriel d'un ami : » suivi d'un message simple (3-4 lignes) qui invite ou demande une information.",
+    'taskPoints : ["saluer et réagir", "répondre à la question", "proposer quelque chose", "prendre congé"]',
+    "RÈGLE montrée : réponse brève (40-70 mots) avec salutation et formule de fin, présent et passé composé, connecteurs simples (et, mais, parce que). Écrivez seulement l'énoncé, en français de niveau A2.",
+  ].join("\n"),
+  DELF_A2_writing_part2: [
+    "EXEMPLE de Tâche 2 (A2 — texte sur des expériences ou des projets) :",
+    "taskContext : un thème quotidien (par ex. « Vos dernières vacances » ou « Ce que vous ferez le week-end prochain »).",
+    'taskPoints : ["raconter l\'expérience ou le projet", "donner des détails simples", "une opinion de base"]',
+    "RÈGLE montrée : texte simple (60-90 mots) avec passé composé ou futur proche et connecteurs simples. Écrivez seulement l'énoncé, en français de niveau A2.",
+  ].join("\n"),
+
+  // ── C1 (avancé : textes formels et essais argumentés) ──
+  DALF_C1_writing_part1: [
+    "EXEMPLE de Tâche 1 (DALF C1 — texte formel / synthèse à partir d'un document) :",
+    "taskContext : un document relativement long (un courriel formel, un article ou une réclamation) dont le candidat doit sélectionner et reformuler l'information pertinente.",
+    'taskPoints : ["répondre à l\'objectif formel", "sélectionner et reformuler les données du document", "garder un registre formel et cohérent"]',
+    "RÈGLE montrée : la tâche exige un texte formel (200-250 mots) avec reformulation, cohésion et précision lexicale de niveau C1. Écrivez seulement l'énoncé, en français de niveau C1.",
+  ].join("\n"),
+  DALF_C1_writing_part2: [
+    "EXEMPLE de Tâche 2 (DALF C1 — essai argumenté) :",
+    "taskContext : un énoncé qui pose un sujet de société ou abstrait, parfois avec de brèves données (par ex. « Le télétravail transforme-t-il vraiment la vie professionnelle ? »).",
+    'taskPoints : ["poser la question", "développer des arguments avec nuances et contre-arguments", "conclure par une position raisonnée"]',
+    "RÈGLE montrée : essai argumenté (200-250 mots) avec connecteurs variés, nuances et registre formel. Écrivez seulement l'énoncé, en français de niveau C1.",
+  ].join("\n"),
+
+  // ── C2 (maîtrise : textes complexes à partir de plusieurs sources) ──
+  DALF_C2_writing_part1: [
+    "EXEMPLE de Tâche 1 (DALF C2 — texte intégrant plusieurs sources) :",
+    "taskContext : deux sources brèves ou plus (un extrait d'article et des données, ou deux opinions opposées) que le candidat doit intégrer et confronter dans un texte au but précis.",
+    'taskPoints : ["intégrer et confronter l\'information des sources", "remplir un objectif communicatif précis", "démontrer une maîtrise du registre et un lexique riche"]',
+    "RÈGLE montrée : texte (200-250 mots) qui synthétise plusieurs sources avec une cohésion parfaite et un lexique précis de niveau C2. Écrivez seulement l'énoncé, en français de niveau C2.",
+  ].join("\n"),
+  DALF_C2_writing_part2: [
+    "EXEMPLE de Tâche 2 (DALF C2 — essai d'opinion ou appréciation critique) :",
+    "taskContext : un thème abstrait ou polémique qui exige une appréciation critique (par ex. « Dans quelle mesure la technologie améliore-t-elle réellement la qualité de vie ? »).",
+    'taskPoints : ["formuler une thèse nuancée", "argumenter avec solidité, ironie ou implicite le cas échéant", "conclure avec une maîtrise totale"]',
+    "RÈGLE montrée : essai (250-300 mots) avec une argumentation solide, des nuances et une maîtrise totale du registre et de la cohésion de niveau C2. Écrivez seulement l'énoncé, en français de niveau C2.",
+  ].join("\n"),
 };
 
 /**

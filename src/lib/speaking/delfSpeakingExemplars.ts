@@ -24,6 +24,42 @@ export const DELF_SPEAKING_EXEMPLARS: Record<string, string> = {
     'questionThemes: ["les habitudes alimentaires des jeunes", "le temps consacré à la cuisine", "le coût des plats préparés", "la transmission des recettes en famille"]',
     "RÈGLE montrée : l'examinateur mène un dialogue ; l'openingQuestion lance le thème et les questionThemes sont des axes que l'examinateur peut explorer. Le candidat donne son avis et le justifie à l'oral. Ce n'est PAS un dialogue scripté : c'est un cadre pour le simulateur. Tout en français.",
   ].join("\n"),
+
+  // ── A1 : thème très concret et personnel, langue très simple ──
+  DELF_A1_delf_speaking_monologue: [
+    "EXEMPLE de monologue (A1) :",
+    'topicCard: "Votre famille."',
+    'bulletPrompts: ["combien de personnes vous êtes", "comment ils s\'appellent", "ce qu\'ils aiment faire"]',
+    'roundOffQuestion: "Vous habitez avec votre famille ?"',
+    "RÈGLE montrée : thème très concret et personnel que le candidat décrit avec des phrases très simples au présent pendant quelques minutes ; bulletPrompts très basiques. Tout en français très basique (A1).",
+  ].join("\n"),
+
+  // ── A2 : thème quotidien, expériences et projets simples ──
+  DELF_A2_delf_speaking_monologue: [
+    "EXEMPLE de monologue (A2) :",
+    'topicCard: "Un voyage ou une sortie que vous avez faite."',
+    'bulletPrompts: ["où vous êtes allé et avec qui", "ce que vous avez fait là-bas", "si vous avez aimé et pourquoi"]',
+    'roundOffQuestion: "Vous aimez voyager ? Où voulez-vous aller ?"',
+    "RÈGLE montrée : thème quotidien que le candidat raconte avec le passé composé et des connecteurs simples ; bulletPrompts simples. Tout en français de niveau A2.",
+  ].join("\n"),
+
+  // ── C1 : thème abstrait, argumentation nuancée ──
+  DALF_C1_delf_speaking_monologue: [
+    "EXEMPLE de monologue (DALF C1) :",
+    'topicCard: "L\'impact du télétravail sur la vie personnelle."',
+    'bulletPrompts: ["avantages et inconvénients", "effets sur le repos et la famille", "votre appréciation personnelle et nuancée", "des solutions possibles"]',
+    'roundOffQuestion: "Pensez-vous que le télétravail deviendra la norme ? Pourquoi ?"',
+    "RÈGLE montrée : thème abstrait que le candidat présente et argumente avec des nuances, des connecteurs variés et un lexique précis. Tout en français de niveau C1.",
+  ].join("\n"),
+
+  // ── C2 : thème abstrait/polémique, appréciation critique ──
+  DALF_C2_delf_speaking_monologue: [
+    "EXEMPLE de monologue (DALF C2) :",
+    'topicCard: "Le culte de la productivité et la valeur du loisir."',
+    'bulletPrompts: ["en quoi consiste le phénomène", "ses contradictions et ses implications", "une appréciation critique et nuancée", "une conclusion personnelle"]',
+    'roundOffQuestion: "Dans quelle mesure le loisir est-il devenu une autre forme de travail ?"',
+    "RÈGLE montrée : thème abstrait que le candidat analyse avec une appréciation critique, de l'ironie ou de l'implicite le cas échéant, et une parfaite maîtrise du registre. Tout en français de niveau C2.",
+  ].join("\n"),
 };
 
 /**
