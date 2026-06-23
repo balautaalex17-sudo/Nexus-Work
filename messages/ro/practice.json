@@ -57,7 +57,9 @@
     "dele_reading_gapped": "Completar el texto",
     "dele_reading_cloze": "Rellenar huecos",
     "dele_listening_mcq": "Opción múltiple (audio IA)",
-    "dele_listening_matching": "Relacionar (audio IA)"
+    "dele_listening_matching": "Relacionar (audio IA)",
+    "dele_speaking_monologo": "Monólogo (examinador IA)",
+    "dele_speaking_photo": "Descripción de foto (examinador IA)"
   },
   "exams": {
     "ket": {

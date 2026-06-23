@@ -90,4 +90,20 @@ export const SPEAKING_FRAMES: Record<SpeakingPartId, SpeakingFrame> = {
       "to analyse, compare, and speculate. Keep each turn to one or two sentences. Do not " +
       "evaluate or correct. Stay within the listed discussion themes.",
   },
+  dele_speaking_monologo: {
+    // The Spanish long turn (1 uninterrupted answer) + 1 short rounding-off turn.
+    maxCandidateTurns: 2,
+    examinerFrame:
+      "Está examinando la Tarea 1 de la Expresión oral del DELE (el monólogo). Hable SOLO en " +
+      "español. El candidato dispone del tema y de los puntos guía y habla sin interrupciones. " +
+      "Tras su monólogo, formule la única pregunta breve de cierre y termine. Sea conciso (una " +
+      "frase); no evalúe ni corrija.",
+  },
+  dele_speaking_photo: {
+    maxCandidateTurns: 2,
+    examinerFrame:
+      "Está examinando la Tarea 2 de la Expresión oral del DELE (descripción de una foto). Hable " +
+      "SOLO en español. El candidato describe la fotografía; después, formule la pregunta de " +
+      "seguimiento y termine. Sea conciso (una o dos frases); no evalúe ni corrija.",
+  },
 };

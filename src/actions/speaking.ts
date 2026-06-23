@@ -123,6 +123,10 @@ function buildSpeakerPrompt(
     seedContext = `Cue card already given: ${exercise.topicCard}\nAfter the candidate's long turn, ask this rounding-off question (you may rephrase naturally): ${exercise.roundOffQuestion}`;
   } else if (exercise.type === "ielts_speaking_part3") {
     seedContext = `Examiner persona: ${exercise.examinerPersona}\nDiscussion themes you may use: ${exercise.questionThemes.join(", ")}`;
+  } else if (exercise.type === "dele_speaking_monologo") {
+    seedContext = `Cue card (in Spanish) already given: ${exercise.topicCard}\nAfter the candidate's long turn, ask this rounding-off question (you may rephrase naturally, in Spanish): ${exercise.roundOffQuestion}`;
+  } else if (exercise.type === "dele_speaking_photo") {
+    seedContext = `Photo-description instruction already given (in Spanish): ${exercise.longTurnInstruction}\nAfter the candidate describes the photo, ask this follow-up (you may rephrase naturally, in Spanish): ${exercise.followUpQuestion}`;
   }
 
   const who = role === "peer" ? "the other candidate" : "the examiner";
@@ -168,10 +172,10 @@ async function planTurn(
     return { speaker: "peer", text };
   }
 
-  // IELTS Part 2 (cue-card long turn): deterministic pacing — after the single
-  // uninterrupted long turn the examiner asks the verbatim rounding-off question
-  // (no model call), then closes. Distinct from Cambridge Part 2's photo turn.
-  if (exercise.type === "ielts_speaking_part2") {
+  // IELTS Part 2 / DELE monólogo (cue-card long turn): deterministic pacing —
+  // after the single uninterrupted long turn the examiner asks the verbatim
+  // rounding-off question (no model call), then closes. Distinct from a photo turn.
+  if (exercise.type === "ielts_speaking_part2" || exercise.type === "dele_speaking_monologo") {
     if (done) return { speaker: "examiner", text: CLOSE_TEXT };
     return { speaker: "examiner", text: exercise.roundOffQuestion };
   }
@@ -296,6 +300,13 @@ function openingText(exercise: SpeakingExercise): string {
         `${exercise.topicCard} You should say: ${exercise.bulletPrompts.join("; ")}. ` +
         "You will have up to two minutes to talk. You can take a moment to think before you begin."
       );
+    case "dele_speaking_monologo":
+      return (
+        `${exercise.topicCard} Debe hablar de: ${exercise.bulletPrompts.join("; ")}. ` +
+        "Dispone de un par de minutos para preparar y exponer el tema. Puede tomarse un momento para pensar antes de empezar."
+      );
+    case "dele_speaking_photo":
+      return exercise.longTurnInstruction;
   }
 }
 

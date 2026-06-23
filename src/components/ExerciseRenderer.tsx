@@ -74,6 +74,8 @@ export function ExerciseRenderer(props: ExerciseProps) {
     case "ielts_speaking_part1":
     case "ielts_speaking_part2":
     case "ielts_speaking_part3":
+    case "dele_speaking_monologo":
+    case "dele_speaking_photo":
       return <Speaking {...props} />;
     default:
       return <p>Unsupported exercise type.</p>;

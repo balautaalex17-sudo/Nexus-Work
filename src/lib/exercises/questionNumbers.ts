@@ -31,6 +31,8 @@ export const PART_QUESTION_RANGE: Record<PartId, { start: number; end: number; m
   dele_reading_cloze: { start: 1, end: 8, marks: "1 mark each" },
   dele_listening_mcq: { start: 1, end: 6, marks: "1 mark each" },
   dele_listening_matching: { start: 1, end: 5, marks: "1 mark each" },
+  dele_speaking_monologo: { start: 1, end: 1, marks: "AI feedback" },
+  dele_speaking_photo: { start: 1, end: 1, marks: "AI feedback" },
 };
 
 export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: string }> = {
@@ -185,5 +187,15 @@ export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: s
     heading: "COMPRENSIÓN AUDITIVA · RELACIONAR",
     instruction:
       "Va a escuchar a cinco personas sobre un tema común. Para las preguntas 1-5, elija de la lista (A-H) lo que dice cada persona. Hay tres opciones que no debe elegir. Audio de práctica generado por IA; no es audio real del examen.",
+  },
+  dele_speaking_monologo: {
+    heading: "EXPRESIÓN ORAL · MONÓLOGO",
+    instruction:
+      "Exponga el tema de la tarjeta durante un par de minutos, sin interrupciones, y desarrolle los puntos indicados. Después, responda a una pregunta del examinador. Examinador con voz sintetizada (IA); no es un examinador real.",
+  },
+  dele_speaking_photo: {
+    heading: "EXPRESIÓN ORAL · DESCRIPCIÓN DE FOTOGRAFÍA",
+    instruction:
+      "Describa la fotografía e imagine la situación; hable usted solo durante aproximadamente un minuto. Después, responda a una pregunta del examinador. Examinador con voz sintetizada (IA); no es un examinador real.",
   },
 };

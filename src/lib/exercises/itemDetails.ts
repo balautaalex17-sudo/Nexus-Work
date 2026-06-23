@@ -31,6 +31,8 @@ export const PART_NAMES: Record<string, string> = {
   dele_reading_cloze: "DELE Lectura: Rellenar huecos",
   dele_listening_mcq: "DELE Audición: Opción múltiple",
   dele_listening_matching: "DELE Audición: Relacionar",
+  dele_speaking_monologo: "DELE Expresión oral: Monólogo",
+  dele_speaking_photo: "DELE Expresión oral: Descripción de foto",
 };
 
 const PART_RANGE: Record<string, number> = {
@@ -64,6 +66,8 @@ const PART_RANGE: Record<string, number> = {
   dele_reading_cloze: 1,
   dele_listening_mcq: 1,
   dele_listening_matching: 1,
+  dele_speaking_monologo: 1,
+  dele_speaking_photo: 1,
 };
 
 export function indexFromKey(key: string): number {
@@ -95,6 +99,8 @@ export function formatPartLabel(part: string): string {
   if (part === "dele_reading_cloze") return "DELE Lectura — Rellenar huecos";
   if (part === "dele_listening_mcq") return "DELE Audición — Opción múltiple";
   if (part === "dele_listening_matching") return "DELE Audición — Relacionar";
+  if (part === "dele_speaking_monologo") return "DELE Expresión oral — Monólogo";
+  if (part === "dele_speaking_photo") return "DELE Expresión oral — Descripción de foto";
   return part.replace("part", "Part ");
 }
 
@@ -178,6 +184,8 @@ export function itemKeysForExercise(exercise: Exercise) {
     case "ielts_speaking_part1":
     case "ielts_speaking_part2":
     case "ielts_speaking_part3":
+    case "dele_speaking_monologo":
+    case "dele_speaking_photo":
       // Speaking is graded holistically (4 criteria), not per-item —
       // it produces no drillable mistake items.
       return [];
@@ -402,6 +410,8 @@ export function describeExerciseItem(
     case "ielts_speaking_part1":
     case "ielts_speaking_part2":
     case "ielts_speaking_part3":
+    case "dele_speaking_monologo":
+    case "dele_speaking_photo":
       // No per-item view — speaking is conversational + holistically graded.
       return null;
   }

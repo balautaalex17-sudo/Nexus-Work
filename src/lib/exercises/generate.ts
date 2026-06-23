@@ -67,6 +67,8 @@ const exerciseTypeByPart: Record<PartId, Exercise["type"]> = {
   dele_reading_cloze: "dele_reading_cloze",
   dele_listening_mcq: "dele_listening_mcq",
   dele_listening_matching: "dele_listening_matching",
+  dele_speaking_monologo: "dele_speaking_monologo",
+  dele_speaking_photo: "dele_speaking_photo",
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {

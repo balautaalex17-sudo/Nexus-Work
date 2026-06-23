@@ -920,6 +920,40 @@ export const deleListeningMcqSchema = {
 
 // DELE Listening — Matching. Five Spanish monologues → 8 statement options (A-H).
 // Mirrors listeningPart3Schema.
+// DELE Speaking — Monólogo. A topic card + guiding points + round-off question.
+// Mirrors ieltsSpeakingPart2Schema (cue card).
+export const deleSpeakingMonologoSchema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["dele_speaking_monologo"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    topicCard: { type: "STRING" },
+    bulletPrompts: { type: "ARRAY", minItems: 3, maxItems: 5, items: { type: "STRING" } },
+    roundOffQuestion: { type: "STRING" },
+  },
+  required: ["type", "exam", "title", "topic", "topicCard", "bulletPrompts", "roundOffQuestion"],
+};
+
+// DELE Speaking — Descripción de foto. Theme + describe instruction + follow-up +
+// a single image prompt (the photo is generated separately). Mirrors
+// speakingPart2Schema with ONE imagePrompt.
+export const deleSpeakingPhotoSchema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["dele_speaking_photo"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    theme: { type: "STRING" },
+    longTurnInstruction: { type: "STRING" },
+    followUpQuestion: { type: "STRING" },
+    imagePrompts: { type: "ARRAY", minItems: 1, maxItems: 1, items: { type: "STRING" } },
+  },
+  required: ["type", "exam", "title", "topic", "theme", "longTurnInstruction", "followUpQuestion", "imagePrompts"],
+};
+
 export const deleListeningMatchingSchema = {
   type: "OBJECT",
   properties: {
@@ -990,4 +1024,6 @@ export const schemaByPart = {
   dele_reading_cloze: deleReadingClozeSchema,
   dele_listening_mcq: deleListeningMcqSchema,
   dele_listening_matching: deleListeningMatchingSchema,
+  dele_speaking_monologo: deleSpeakingMonologoSchema,
+  dele_speaking_photo: deleSpeakingPhotoSchema,
 } as const;

@@ -63,6 +63,8 @@ const exerciseTypeByPart: Record<PartId, string> = {
   dele_reading_cloze: "dele_reading_cloze",
   dele_listening_mcq: "dele_listening_mcq",
   dele_listening_matching: "dele_listening_matching",
+  dele_speaking_monologo: "dele_speaking_monologo",
+  dele_speaking_photo: "dele_speaking_photo",
 };
 
 function calibration(exam: Exam) {
@@ -558,6 +560,23 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
         "For each extract provide: id ('extract1'..'extract5'); speaker (id 'S1' and a Spanish role describing the persona); lines (ordered turns with speakerId and plain spoken Spanish text, no stage directions, no speaker labels in the text); correctOption (the single letter A-H of the option that best matches THIS speaker).",
         "Exactly 5 of the 8 options are correct (one per speaker, each used once); the other 3 are plausible distractors that are never the best match for any speaker. No two speakers may share the same correctOption.",
         "Each monologue must clearly support its matched option through what the speaker says, without quoting the option text verbatim.",
+      ].join("\n");
+    case "dele_speaking_monologo":
+      return [
+        "DELE Expresión oral — Tarea 1 (monólogo). Produce a SEED for a live spoken monologue. Write everything in Spanish.",
+        "topicCard: the topic/proposal the candidate presents and argues, in Spanish (e.g. 'Las ventajas y desventajas del teletrabajo.').",
+        "bulletPrompts: 3 to 4 short Spanish guiding points the candidate should cover (noun phrases, not full sentences; e.g. 'ventajas para el trabajador', 'efectos en la vida familiar', 'su opinión personal').",
+        "roundOffQuestion: ONE short Spanish follow-up question the examiner asks after the monologue (e.g. '¿Le gustaría a usted teletrabajar?').",
+        "No question numbers, no option letters, no stage directions, no image descriptions. The candidate speaks uninterrupted for a couple of minutes.",
+      ].join("\n");
+    case "dele_speaking_photo":
+      return [
+        "DELE Expresión oral — Tarea 2 (descripción de una fotografía). Produce a SEED for a photo-description long turn. Write everything in Spanish.",
+        "theme: a single everyday Spanish-language theme a photograph can illustrate (e.g. 'una comida familiar', 'gente en un mercado').",
+        "imagePrompts: EXACTLY ONE scene description for the photograph — a simple, real-world, describable everyday situation with people doing ordinary activities. No text/words in the image, no logos, no famous or real people, nothing sensitive.",
+        "longTurnInstruction: the examiner's read-aloud instruction in Spanish, asking the candidate to describe the photo and imagine the situation (e.g. 'Describa la fotografía: las personas, el lugar y qué cree que está pasando.').",
+        "followUpQuestion: one short Spanish question the examiner asks after the description (e.g. '¿Le gusta a usted este tipo de situaciones? ¿Por qué?').",
+        "No question numbers, no stage directions, no option letters.",
       ].join("\n");
   }
 }

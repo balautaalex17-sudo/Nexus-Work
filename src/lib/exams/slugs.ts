@@ -32,7 +32,11 @@ export function isListeningSlug(slug: string): boolean {
   );
 }
 
-/** Speaking parts: Cambridge speaking_part1-4 and every IELTS speaking part. */
+/** Speaking parts: Cambridge speaking_part1-4, IELTS speaking, and DELE speaking. */
 export function isSpeakingSlug(slug: string): boolean {
-  return slug.startsWith("speaking_") || slug.startsWith("ielts_speaking_");
+  return (
+    slug.startsWith("speaking_") ||
+    slug.startsWith("ielts_speaking_") ||
+    slug.startsWith("dele_speaking_")
+  );
 }

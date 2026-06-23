@@ -148,6 +148,10 @@ function partLabel(exercise: SpeakingExercise): string {
       return "IELTS Speaking Part 2 (individual long turn from a cue card)";
     case "ielts_speaking_part3":
       return "IELTS Speaking Part 3 (two-way discussion)";
+    case "dele_speaking_monologo":
+      return "DELE Expresión oral Tarea 1 (monólogo)";
+    case "dele_speaking_photo":
+      return "DELE Expresión oral Tarea 2 (descripción de una fotografía)";
   }
 }
 
@@ -220,11 +224,13 @@ async function gradePronunciation(
   if (!apiKey) throw new Error("OPENROUTER_API_KEY is not configured.");
   if (clips.length === 0) throw new Error("No audio clips to assess.");
 
+  const examinerLabel =
+    examLanguage(exam) === "es" ? "DELE Spanish speaking examiner" : spec.examinerLabel;
   const content: Array<Record<string, unknown>> = [
     {
       type: "text",
       text: [
-        `You are a ${spec.examinerLabel} for the ${exam} exam. Listen to the candidate audio and rate ONLY Pronunciation on the 0-${spec.scaleMax} scale (individual sounds, word + sentence stress, intonation, intelligibility).`,
+        `You are a ${examinerLabel} for the ${exam} exam. Listen to the candidate audio and rate ONLY Pronunciation on the 0-${spec.scaleMax} scale (individual sounds, word + sentence stress, intonation, intelligibility).`,
         "Be fair to the level. Give 1-3 short specific notes.",
         `Return ONLY JSON: {"pronunciation":0-${spec.scaleMax},"notes":["..."]}`,
       ].join("\n"),

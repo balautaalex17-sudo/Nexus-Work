@@ -277,10 +277,13 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
       streamRef.current = stream;
       detectorRef.current = new VoiceTurnDetector(stream, {
         onLevel: handleLevel,
-        // The IELTS Part 2 cue-card long turn is up to ~2 minutes uninterrupted;
-        // raise the hard cap (default 45s) so a genuine long answer is not
-        // truncated mid-turn. The trailing-silence end still fires normally.
-        maxTurnMs: speaking.type === "ielts_speaking_part2" ? 150000 : undefined,
+        // The IELTS Part 2 cue card and the DELE monólogo are uninterrupted long
+        // turns (up to ~2 minutes); raise the hard cap (default 45s) so a genuine
+        // long answer is not truncated mid-turn. Trailing-silence end still fires.
+        maxTurnMs:
+          speaking.type === "ielts_speaking_part2" || speaking.type === "dele_speaking_monologo"
+            ? 150000
+            : undefined,
       });
       const res = await speakingOpeningAction({ exercise });
       if (!res.ok) {
@@ -315,10 +318,11 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
     }
   }
 
-  const isPart2 = speaking.type === "speaking_part2"; // Cambridge photo long turn
+  const isPhoto = speaking.type === "speaking_part2" || speaking.type === "dele_speaking_photo"; // photo long turn
   const isPart3 = speaking.type === "speaking_part3"; // Cambridge collaborative (peer)
-  const isIeltsCueCard = speaking.type === "ielts_speaking_part2";
-  const isLongTurn = isPart2 || isIeltsCueCard;
+  const isCueCard =
+    speaking.type === "ielts_speaking_part2" || speaking.type === "dele_speaking_monologo";
+  const isLongTurn = isPhoto || isCueCard;
   const isDiscussion =
     isPart3 || speaking.type === "speaking_part4" || speaking.type === "ielts_speaking_part3";
   const candidateTurns = history.filter((turn) => turn.role === "candidate").length;
@@ -332,7 +336,7 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
         <h1 className="font-display text-2xl font-bold text-[#2C2C24] mb-1">{speaking.title}</h1>
         <p className="text-sm text-[#78786C] mb-6">{t("intro")}</p>
 
-        {isPart2 ? (
+        {isPhoto ? (
           <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {speaking.images.map((img, i) =>
               img.url ? (
@@ -378,9 +382,9 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
           </div>
         ) : null}
 
-        {/* IELTS Part 2 — the cue card: topic + "You should say" bullets, shown
-            persistently so the candidate can refer to it through the long turn. */}
-        {isIeltsCueCard ? (
+        {/* Cue card (IELTS Part 2 / DELE monólogo): topic + "You should say"
+            bullets, shown persistently through the uninterrupted long turn. */}
+        {isCueCard ? (
           <div className="mb-6 rounded-2xl border border-[#DED8CF] bg-[#F5F1E8] px-5 py-4">
             {/* topicCard / bulletPrompts / roundOffQuestion are AI-generated
                 content — rendered verbatim (R6). */}

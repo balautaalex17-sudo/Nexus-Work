@@ -49,6 +49,12 @@ export const partSchema = z.enum([
   // matching = match short monologues to statements (mirrors listening_part3).
   "dele_listening_mcq",
   "dele_listening_matching",
+  // DELE Speaking task types (Phase 6.5) — live simulator seeds with an es-ES
+  // examiner voice. monologo = an uninterrupted long turn presenting/arguing a
+  // topic (mirrors ielts_speaking_part2's cue card); photo = describe one image
+  // then converse with the examiner (mirrors speaking_part2's photo long turn).
+  "dele_speaking_monologo",
+  "dele_speaking_photo",
 ]);
 export type PartId = z.infer<typeof partSchema>;
 
@@ -565,6 +571,39 @@ export const ieltsSpeakingPart3Zod = z.object({
   questionThemes: z.array(z.string().min(1)).min(1),
 });
 
+// ── DELE Speaking — Monólogo (Tarea 1: present/argue a topic) ──
+// An uninterrupted Spanish long turn from a topic + guiding points, then a single
+// round-off question. Mirrors the IELTS cue-card shape; deterministic pacing.
+export const deleSpeakingMonologoZod = z.object({
+  type: z.literal("dele_speaking_monologo"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  // The topic/proposal heading the candidate speaks about (in Spanish).
+  topicCard: z.string().min(1),
+  // The guiding points shown on the task card.
+  bulletPrompts: z.array(z.string().min(1)).min(3).max(5),
+  // The short round-off question the examiner asks after the long turn.
+  roundOffQuestion: z.string().min(1),
+});
+
+// ── DELE Speaking — Descripción de foto (Tarea 2: describe a photo + converse) ──
+// Describe ONE photo, then a short examiner-led conversation. Mirrors the
+// Cambridge photo long turn but with a single image.
+export const deleSpeakingPhotoZod = z.object({
+  type: z.literal("dele_speaking_photo"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  theme: z.string().min(1),
+  // The examiner's read-aloud instruction (describe the photo + a question).
+  longTurnInstruction: z.string().min(1),
+  // One follow-up the examiner asks after the description.
+  followUpQuestion: z.string().min(1),
+  // A single photo on the theme; url may be "" in degraded (text) mode.
+  images: z.array(speakingImageZod).length(1),
+});
+
 // ── IELTS Listening — Completion (form / note / sentence) ──
 // A conversation (Section 1, up to 2 speakers) or monologue (Section 4, 1
 // speaker) + 10 gapped notes answered with words heard verbatim. Reuses the
@@ -662,6 +701,8 @@ export const exerciseSchema = z.discriminatedUnion("type", [
   deleReadingClozeZod,
   deleListeningMcqZod,
   deleListeningMatchingZod,
+  deleSpeakingMonologoZod,
+  deleSpeakingPhotoZod,
 ]);
 
 export type Exercise = z.infer<typeof exerciseSchema>;
@@ -704,6 +745,8 @@ export const partIdByType: Record<Exercise["type"], PartId> = {
   dele_reading_cloze: "dele_reading_cloze",
   dele_listening_mcq: "dele_listening_mcq",
   dele_listening_matching: "dele_listening_matching",
+  dele_speaking_monologo: "dele_speaking_monologo",
+  dele_speaking_photo: "dele_speaking_photo",
 };
 
 export type WritingExercise = z.infer<typeof writingPart1Zod> | z.infer<typeof writingPart2Zod>;
@@ -714,4 +757,6 @@ export type SpeakingExercise =
   | z.infer<typeof speakingPart4Zod>
   | z.infer<typeof ieltsSpeakingPart1Zod>
   | z.infer<typeof ieltsSpeakingPart2Zod>
-  | z.infer<typeof ieltsSpeakingPart3Zod>;
+  | z.infer<typeof ieltsSpeakingPart3Zod>
+  | z.infer<typeof deleSpeakingMonologoZod>
+  | z.infer<typeof deleSpeakingPhotoZod>;

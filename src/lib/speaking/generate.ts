@@ -520,6 +520,154 @@ async function generateIeltsSpeakingPart3({
   return exerciseSchema.parse(validated);
 }
 
+// ── DELE Speaking — Monólogo (Spanish long turn, cue-card shape) ────────────────
+
+const rawDeleSpeakingMonologoZod = z.object({
+  type: z.literal("dele_speaking_monologo"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  topicCard: z.string().min(1),
+  bulletPrompts: z.array(z.string().min(1)).min(3).max(5),
+  roundOffQuestion: z.string().min(1),
+});
+
+function normalizeDeleSpeakingMonologo(payload: unknown, exam: Exam): unknown {
+  const root = isRecord(payload) && isRecord(payload.exercise) ? payload.exercise : payload;
+  if (!isRecord(root)) return root;
+  const bulletPrompts = (Array.isArray(root.bulletPrompts) ? root.bulletPrompts : [])
+    .map((p) => str(p).trim())
+    .filter(Boolean);
+  return {
+    ...root,
+    type: "dele_speaking_monologo",
+    exam,
+    topicCard: str(root.topicCard),
+    bulletPrompts,
+    roundOffQuestion: str(root.roundOffQuestion),
+  };
+}
+
+async function generateDeleSpeakingMonologo({
+  exam,
+  excludeTitles,
+  excludeTopics,
+}: GenerateSpeakingParams): Promise<Exercise> {
+  let validated: z.infer<typeof rawDeleSpeakingMonologoZod> | null = null;
+  let lastError = "Unknown speaking generation error";
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const prompt =
+        buildPrompt(exam, "dele_speaking_monologo", { excludeTitles, excludeTopics }) +
+        (attempt === 0
+          ? "\nFollow the JSON contract exactly. Do not omit required fields."
+          : "\nOutput strictly valid JSON in Spanish with a topicCard, 3-4 short bulletPrompts, and one roundOffQuestion.");
+      const parsed = await chatJson<unknown>({
+        prompt,
+        temperature: 0.8,
+        topP: 0.9,
+        maxTokens: 1500,
+        signal: generationSignal(),
+      });
+      validated = rawDeleSpeakingMonologoZod.parse(normalizeDeleSpeakingMonologo(parsed, exam));
+      break;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error);
+      if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
+        throw error;
+      }
+    }
+  }
+
+  if (!validated) {
+    throw new Error(`Failed to generate speaking exercise: ${lastError}`);
+  }
+  return exerciseSchema.parse(validated);
+}
+
+// ── DELE Speaking — Descripción de foto (one Spanish photo + conversation) ──────
+
+const rawDeleSpeakingPhotoZod = z.object({
+  type: z.literal("dele_speaking_photo"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  theme: z.string().min(1),
+  longTurnInstruction: z.string().min(1),
+  followUpQuestion: z.string().min(1),
+  imagePrompts: z.array(z.string().min(1)).length(1),
+});
+
+function normalizeDeleSpeakingPhoto(payload: unknown, exam: Exam): unknown {
+  const root = isRecord(payload) && isRecord(payload.exercise) ? payload.exercise : payload;
+  if (!isRecord(root)) return root;
+  const imagePrompts = (Array.isArray(root.imagePrompts) ? root.imagePrompts : [])
+    .map((p) => str(p).trim())
+    .filter(Boolean);
+  return {
+    ...root,
+    type: "dele_speaking_photo",
+    exam,
+    theme: str(root.theme),
+    longTurnInstruction: str(root.longTurnInstruction),
+    followUpQuestion: str(root.followUpQuestion),
+    imagePrompts,
+  };
+}
+
+async function generateDeleSpeakingPhoto({
+  exam,
+  excludeTitles,
+  excludeTopics,
+}: GenerateSpeakingParams): Promise<Exercise> {
+  let validated: z.infer<typeof rawDeleSpeakingPhotoZod> | null = null;
+  let lastError = "Unknown speaking generation error";
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const prompt =
+        buildPrompt(exam, "dele_speaking_photo", { excludeTitles, excludeTopics }) +
+        (attempt === 0
+          ? "\nFollow the JSON contract exactly. Do not omit required fields."
+          : "\nOutput strictly valid JSON in Spanish with exactly one imagePrompt describing a single everyday scene.");
+      const parsed = await chatJson<unknown>({
+        prompt,
+        temperature: 0.8,
+        topP: 0.9,
+        maxTokens: 1500,
+        signal: generationSignal(),
+      });
+      validated = rawDeleSpeakingPhotoZod.parse(normalizeDeleSpeakingPhoto(parsed, exam));
+      break;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error);
+      if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
+        throw error;
+      }
+    }
+  }
+
+  if (!validated) {
+    throw new Error(`Failed to generate speaking exercise: ${lastError}`);
+  }
+
+  // Generate (and cache) the single photo. On failure the url is "" → the
+  // component degrades to showing the prompt as a text scene description.
+  const photos = await generateExamPhotos(validated.imagePrompts);
+
+  return exerciseSchema.parse({
+    type: "dele_speaking_photo",
+    exam,
+    title: validated.title,
+    topic: validated.topic,
+    theme: validated.theme,
+    longTurnInstruction: validated.longTurnInstruction,
+    followUpQuestion: validated.followUpQuestion,
+    images: photos.map((photo) => ({ prompt: photo.prompt, url: photo.url })),
+  });
+}
+
 // ── Dispatcher ─────────────────────────────────────────────────────────────────
 
 export async function generateSpeaking(
@@ -541,6 +689,10 @@ export async function generateSpeaking(
       return generateIeltsSpeakingPart2(params);
     case "ielts_speaking_part3":
       return generateIeltsSpeakingPart3(params);
+    case "dele_speaking_monologo":
+      return generateDeleSpeakingMonologo(params);
+    case "dele_speaking_photo":
+      return generateDeleSpeakingPhoto(params);
     default:
       throw new Error(`Unsupported speaking part: ${part}`);
   }
