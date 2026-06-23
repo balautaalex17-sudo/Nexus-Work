@@ -1,4 +1,4 @@
-import type { PartId } from "@/lib/exercises/types";
+import type { Exam, PartId } from "@/lib/exercises/types";
 
 // One representative DELF example per French speaking task type, in the authentic
 // DELF production orale format. Injected into the generation prompt so the
@@ -7,7 +7,8 @@ import type { PartId } from "@/lib/exercises/types";
 // exemplars; the seed is a frame for the live simulator, never a scripted
 // conversation.
 
-export const DELF_SPEAKING_EXEMPLARS: Partial<Record<PartId, string>> = {
+// Keyed by `part` (default, B1/B2) OR `${exam}_${part}` (level override, U5).
+export const DELF_SPEAKING_EXEMPLARS: Record<string, string> = {
   delf_speaking_monologue: [
     "EXEMPLE de monologue suivi :",
     'topicCard: "Les transports en commun dans les villes."',
@@ -29,8 +30,8 @@ export const DELF_SPEAKING_EXEMPLARS: Partial<Record<PartId, string>> = {
  * The exemplar block appended to a DELF speaking generation prompt. Returns "" for
  * parts without an exemplar so callers can append unconditionally.
  */
-export function delfSpeakingExemplarBlock(part: PartId): string {
-  const exemplar = DELF_SPEAKING_EXEMPLARS[part];
+export function delfSpeakingExemplarBlock(exam: Exam, part: PartId): string {
+  const exemplar = DELF_SPEAKING_EXEMPLARS[`${exam}_${part}`] ?? DELF_SPEAKING_EXEMPLARS[part];
   if (!exemplar) return "";
   return [
     "",

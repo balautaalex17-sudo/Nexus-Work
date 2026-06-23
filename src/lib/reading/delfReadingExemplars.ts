@@ -1,4 +1,4 @@
-import type { PartId } from "@/lib/exercises/types";
+import type { Exam, PartId } from "@/lib/exercises/types";
 
 // One representative DELF example per French reading task type, in the authentic
 // DELF format. Injected into the generation prompt so generated tasks match the
@@ -7,7 +7,8 @@ import type { PartId } from "@/lib/exercises/types";
 // brand-new item on a DIFFERENT topic, never to copy this content. Authored in-app
 // (format-only, copyright-clean), mirroring the DELE/IELTS exemplars.
 
-export const DELF_READING_EXEMPLARS: Partial<Record<PartId, string>> = {
+// Keyed by `part` (default, B1/B2) OR `${exam}_${part}` (level override, U5).
+export const DELF_READING_EXEMPLARS: Record<string, string> = {
   delf_reading_mcq: [
     "TEXTE (un texte continu en français : article, lettre ou témoignage ; ici abrégé) :",
     "« Depuis dix ans, la commune encourage le vélo. De nouvelles pistes cyclables relient les quartiers au centre, et la mairie prête des vélos électriques aux habitants qui travaillent loin de chez eux. »",
@@ -34,8 +35,8 @@ export const DELF_READING_EXEMPLARS: Partial<Record<PartId, string>> = {
  * The exemplar block appended to a DELF reading generation prompt. Returns "" for
  * parts without an exemplar so callers can append unconditionally.
  */
-export function delfReadingExemplarBlock(part: PartId): string {
-  const exemplar = DELF_READING_EXEMPLARS[part];
+export function delfReadingExemplarBlock(exam: Exam, part: PartId): string {
+  const exemplar = DELF_READING_EXEMPLARS[`${exam}_${part}`] ?? DELF_READING_EXEMPLARS[part];
   if (!exemplar) return "";
   return [
     "",

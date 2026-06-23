@@ -1,4 +1,4 @@
-import type { PartId } from "@/lib/exercises/types";
+import type { Exam, PartId } from "@/lib/exercises/types";
 
 // One representative DELE example per Spanish speaking task type, in the authentic
 // DELE oral format. Injected into the generation prompt so the generated SEED
@@ -6,7 +6,8 @@ import type { PartId } from "@/lib/exercises/types";
 // brand-new task on a DIFFERENT topic. Mirrors the IELTS speaking exemplars; the
 // seed is a frame for the live simulator, never a scripted conversation.
 
-export const DELE_SPEAKING_EXEMPLARS: Partial<Record<PartId, string>> = {
+// Keyed by `part` (default, B1/B2) OR `${exam}_${part}` (level override, U3).
+export const DELE_SPEAKING_EXEMPLARS: Record<string, string> = {
   dele_speaking_monologo: [
     "EJEMPLO de monólogo (Tarea 1):",
     'topicCard: "El uso del transporte público en las ciudades."',
@@ -29,8 +30,8 @@ export const DELE_SPEAKING_EXEMPLARS: Partial<Record<PartId, string>> = {
  * The exemplar block appended to a DELE speaking generation prompt. Returns "" for
  * parts without an exemplar so callers can append unconditionally.
  */
-export function deleSpeakingExemplarBlock(part: PartId): string {
-  const exemplar = DELE_SPEAKING_EXEMPLARS[part];
+export function deleSpeakingExemplarBlock(exam: Exam, part: PartId): string {
+  const exemplar = DELE_SPEAKING_EXEMPLARS[`${exam}_${part}`] ?? DELE_SPEAKING_EXEMPLARS[part];
   if (!exemplar) return "";
   return [
     "",

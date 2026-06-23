@@ -1,4 +1,4 @@
-import type { PartId } from "@/lib/exercises/types";
+import type { Exam, PartId } from "@/lib/exercises/types";
 
 // One representative DELF example per French listening task type, with a short
 // tapescript so the model sees how the answers are spoken. Injected into the
@@ -7,7 +7,8 @@ import type { PartId } from "@/lib/exercises/types";
 // matching speaker supports exactly one option. The model copies the FORMAT and
 // writes a brand-new recording on a DIFFERENT topic. Mirrors the DELE exemplars.
 
-export const DELF_LISTENING_EXEMPLARS: Partial<Record<PartId, string>> = {
+// Keyed by `part` (default, B1/B2) OR `${exam}_${part}` (level override, U5).
+export const DELF_LISTENING_EXEMPLARS: Record<string, string> = {
   delf_listening_mcq: [
     "ENREGISTREMENT (un monologue ou un dialogue en français ; ici abrégé) :",
     'Présentatrice : « La bibliothèque est ouverte du mardi au samedi. Elle ferme le dimanche et le lundi. »',
@@ -33,8 +34,8 @@ export const DELF_LISTENING_EXEMPLARS: Partial<Record<PartId, string>> = {
  * The exemplar block appended to a DELF listening generation prompt. Returns ""
  * for parts without an exemplar so callers can append unconditionally.
  */
-export function delfListeningExemplarBlock(part: PartId): string {
-  const exemplar = DELF_LISTENING_EXEMPLARS[part];
+export function delfListeningExemplarBlock(exam: Exam, part: PartId): string {
+  const exemplar = DELF_LISTENING_EXEMPLARS[`${exam}_${part}`] ?? DELF_LISTENING_EXEMPLARS[part];
   if (!exemplar) return "";
   return [
     "",

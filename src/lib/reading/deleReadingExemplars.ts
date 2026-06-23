@@ -1,4 +1,4 @@
-import type { PartId } from "@/lib/exercises/types";
+import type { Exam, PartId } from "@/lib/exercises/types";
 
 // One representative DELE example per Spanish reading task type, in the authentic
 // DELE format. Injected into the generation prompt so generated tasks match the
@@ -7,7 +7,9 @@ import type { PartId } from "@/lib/exercises/types";
 // brand-new item on a DIFFERENT topic, never to copy this content. Authored in-app
 // (format-only, copyright-clean), mirroring the IELTS exemplars.
 
-export const DELE_READING_EXEMPLARS: Partial<Record<PartId, string>> = {
+// Keyed by `part` (the level-invariant default, used by B1/B2) OR by
+// `${exam}_${part}` (a level-specific override, added per level in U3).
+export const DELE_READING_EXEMPLARS: Record<string, string> = {
   dele_reading_matching: [
     "TEXTOS (3-6 textos cortos completos, cada uno con id de letra A, B, C…; aquí abreviado):",
     'A — Marta: "Busco un piso céntrico; no me importa que sea pequeño, pero necesito buena luz y que admitan animales."',
@@ -44,8 +46,8 @@ export const DELE_READING_EXEMPLARS: Partial<Record<PartId, string>> = {
  * The exemplar block appended to a DELE reading generation prompt. Returns "" for
  * parts without an exemplar so callers can append unconditionally.
  */
-export function deleReadingExemplarBlock(part: PartId): string {
-  const exemplar = DELE_READING_EXEMPLARS[part];
+export function deleReadingExemplarBlock(exam: Exam, part: PartId): string {
+  const exemplar = DELE_READING_EXEMPLARS[`${exam}_${part}`] ?? DELE_READING_EXEMPLARS[part];
   if (!exemplar) return "";
   return [
     "",

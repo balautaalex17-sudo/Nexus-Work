@@ -1,4 +1,4 @@
-import type { PartId } from "@/lib/exercises/types";
+import type { Exam, PartId } from "@/lib/exercises/types";
 
 // One representative DELF example per French writing task, in the authentic DELF
 // Production écrite format. Injected into the generation prompt (the task BRIEF,
@@ -6,7 +6,8 @@ import type { PartId } from "@/lib/exercises/types";
 // the FORMAT and writes a brand-new brief on a DIFFERENT topic. Mirrors the DELE
 // writing exemplars; DELF writing reuses the shared writing path with French specs.
 
-export const DELF_WRITING_EXEMPLARS: Partial<Record<PartId, string>> = {
+// Keyed by `part` (default, B1/B2) OR `${exam}_${part}` (level override, U5).
+export const DELF_WRITING_EXEMPLARS: Record<string, string> = {
   writing_part1: [
     "EXEMPLE de Tâche 1 (courrier / message à partir d'une situation) :",
     "taskContext: « Vous avez reçu ce message d'un ami français : » suivi d'un court message (3-4 lignes) qui demande un conseil ou une information (par ex. un ami qui veut visiter votre région et demande quoi faire).",
@@ -28,8 +29,8 @@ export const DELF_WRITING_EXEMPLARS: Partial<Record<PartId, string>> = {
  * The exemplar block appended to a DELF writing generation prompt. Returns "" for
  * parts without an exemplar so callers can append unconditionally.
  */
-export function delfWritingExemplarBlock(part: PartId): string {
-  const exemplar = DELF_WRITING_EXEMPLARS[part];
+export function delfWritingExemplarBlock(exam: Exam, part: PartId): string {
+  const exemplar = DELF_WRITING_EXEMPLARS[`${exam}_${part}`] ?? DELF_WRITING_EXEMPLARS[part];
   if (!exemplar) return "";
   return [
     "",

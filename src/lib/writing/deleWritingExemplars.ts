@@ -1,4 +1,4 @@
-import type { PartId } from "@/lib/exercises/types";
+import type { Exam, PartId } from "@/lib/exercises/types";
 
 // One representative DELE example per Spanish writing task, in the authentic DELE
 // Expresión escrita format. Injected into the generation prompt (the task BRIEF,
@@ -6,7 +6,8 @@ import type { PartId } from "@/lib/exercises/types";
 // the FORMAT and writes a brand-new brief on a DIFFERENT topic. Mirrors the IELTS
 // writing exemplars; DELE writing reuses the shared writing path with Spanish specs.
 
-export const DELE_WRITING_EXEMPLARS: Partial<Record<PartId, string>> = {
+// Keyed by `part` (default, B1/B2) OR `${exam}_${part}` (level override, U3).
+export const DELE_WRITING_EXEMPLARS: Record<string, string> = {
   writing_part1: [
     "EJEMPLO de Tarea 1 (carta / correo a partir de un texto de entrada):",
     "taskContext: «Ha recibido este correo de un amigo:» seguido de un correo breve (3-4 líneas) que pide consejo o información (p. ej. un amigo que va a visitar su ciudad y pregunta qué hacer).",
@@ -28,8 +29,8 @@ export const DELE_WRITING_EXEMPLARS: Partial<Record<PartId, string>> = {
  * The exemplar block appended to a DELE writing generation prompt. Returns "" for
  * parts without an exemplar so callers can append unconditionally.
  */
-export function deleWritingExemplarBlock(part: PartId): string {
-  const exemplar = DELE_WRITING_EXEMPLARS[part];
+export function deleWritingExemplarBlock(exam: Exam, part: PartId): string {
+  const exemplar = DELE_WRITING_EXEMPLARS[`${exam}_${part}`] ?? DELE_WRITING_EXEMPLARS[part];
   if (!exemplar) return "";
   return [
     "",

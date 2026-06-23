@@ -1,4 +1,4 @@
-import type { PartId } from "@/lib/exercises/types";
+import type { Exam, PartId } from "@/lib/exercises/types";
 
 // One representative DELE example per Spanish listening task type, with a short
 // tapescript so the model sees how the answers are spoken. Injected into the
@@ -7,7 +7,8 @@ import type { PartId } from "@/lib/exercises/types";
 // matching speaker supports exactly one option. The model copies the FORMAT and
 // writes a brand-new recording on a DIFFERENT topic. Mirrors the IELTS exemplars.
 
-export const DELE_LISTENING_EXEMPLARS: Partial<Record<PartId, string>> = {
+// Keyed by `part` (default, B1/B2) OR `${exam}_${part}` (level override, U3).
+export const DELE_LISTENING_EXEMPLARS: Record<string, string> = {
   dele_listening_mcq: [
     "GRABACIÓN (un monólogo o diálogo en español; aquí abreviado):",
     'Locutora: "El museo abre de martes a domingo. Los lunes permanece cerrado por mantenimiento."',
@@ -33,8 +34,8 @@ export const DELE_LISTENING_EXEMPLARS: Partial<Record<PartId, string>> = {
  * The exemplar block appended to a DELE listening generation prompt. Returns ""
  * for parts without an exemplar so callers can append unconditionally.
  */
-export function deleListeningExemplarBlock(part: PartId): string {
-  const exemplar = DELE_LISTENING_EXEMPLARS[part];
+export function deleListeningExemplarBlock(exam: Exam, part: PartId): string {
+  const exemplar = DELE_LISTENING_EXEMPLARS[`${exam}_${part}`] ?? DELE_LISTENING_EXEMPLARS[part];
   if (!exemplar) return "";
   return [
     "",

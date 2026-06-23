@@ -786,9 +786,9 @@ export function buildPrompt(exam: Exam, part: PartId, options: BuildPromptOption
   const exemplar = ieltsSpeaking
     ? ieltsSpeakingExemplarBlock(part)
     : part.startsWith("dele_speaking_")
-      ? deleSpeakingExemplarBlock(part)
+      ? deleSpeakingExemplarBlock(exam, part)
       : part.startsWith("delf_speaking_")
-        ? delfSpeakingExemplarBlock(part)
+        ? delfSpeakingExemplarBlock(exam, part)
         : part.startsWith("toefl_speaking_")
           ? toeflExemplarBlock(part)
           : speaking
@@ -796,17 +796,17 @@ export function buildPrompt(exam: Exam, part: PartId, options: BuildPromptOption
             : part.startsWith("ielts_reading_")
               ? ieltsReadingExemplarBlock(part)
               : part.startsWith("dele_reading_")
-                ? deleReadingExemplarBlock(part)
+                ? deleReadingExemplarBlock(exam, part)
                 : part.startsWith("delf_reading_")
-                  ? delfReadingExemplarBlock(part)
+                  ? delfReadingExemplarBlock(exam, part)
                   : part.startsWith("toefl_reading_") || part.startsWith("toefl_listening_")
                     ? toeflExemplarBlock(part)
                     : part.startsWith("ielts_listening_")
                       ? ieltsListeningExemplarBlock(part)
                       : part.startsWith("dele_listening_")
-                        ? deleListeningExemplarBlock(part)
+                        ? deleListeningExemplarBlock(exam, part)
                         : part.startsWith("delf_listening_")
-                          ? delfListeningExemplarBlock(part)
+                          ? delfListeningExemplarBlock(exam, part)
                           : "";
   // One real task per writing type, grounding the format (empty for exams/parts
   // without an exemplar, e.g. IELTS Academic Task 1).
@@ -814,9 +814,9 @@ export function buildPrompt(exam: Exam, part: PartId, options: BuildPromptOption
     writing && (exam === "IELTS_A" || exam === "IELTS_GT")
       ? ieltsWritingExemplarBlock(exam, part)
       : writing && examLanguage(exam) === "es"
-        ? deleWritingExemplarBlock(part)
+        ? deleWritingExemplarBlock(exam, part)
         : writing && examLanguage(exam) === "fr"
-          ? delfWritingExemplarBlock(part)
+          ? delfWritingExemplarBlock(exam, part)
           : writing && exam === "TOEFL"
             ? toeflExemplarBlock(part)
             : "";
