@@ -9,16 +9,20 @@ import { examVoiceLocale } from "@/lib/exams/registry";
 import {
   exerciseSchema,
   examSchema,
+  integratedSourceZod,
   type Exam,
   type Exercise,
   type PartId,
 } from "@/lib/exercises/types";
 
-// Speaking seeds are small (a conversational frame, not a transcript), so the
-// shared 35s budget is ample.
-function generationSignal() {
+// Most speaking seeds are small (a conversational frame, not a transcript), so
+// the shared 35s budget is ample. `minMs` raises the floor for the TOEFL
+// integrated task, which emits a passage + lecture and needs the longer budget
+// the listening generators use; the env override still wins when set higher.
+function generationSignal(minMs = 0) {
   const ms = Number(process.env.AI_GENERATION_TIMEOUT_MS ?? "35000");
-  return AbortSignal.timeout(Number.isFinite(ms) && ms > 0 ? ms : 35000);
+  const base = Number.isFinite(ms) && ms > 0 ? ms : 35000;
+  return AbortSignal.timeout(Math.max(base, minMs));
 }
 
 // A timeout means the model call exceeded the (generous) budget — retrying with
@@ -894,27 +898,9 @@ const rawToeflSpeakingIntegratedZod = z.object({
   topic: z.string().min(1),
   prompt: z.string().min(1),
   examinerPersona: z.string().min(1),
-  integratedSource: z.object({
-    passage: z.string().min(1),
-    lectureSpeaker: z.object({
-      id: z.string().min(1),
-      role: z.string().min(1),
-      voiceId: z.string().min(1).optional(),
-    }),
-    lectureLines: z
-      .array(z.object({ speakerId: z.string().min(1), text: z.string().min(1) }))
-      .min(1),
-    relations: z
-      .array(
-        z.object({
-          readingPoint: z.string().min(1),
-          lectureResponse: z.string().min(1),
-          relationship: z.enum(["challenges", "supports", "extends"]),
-        }),
-      )
-      .min(2)
-      .max(4),
-  }),
+  // Reuse the canonical shape so this generator can't drift from the exercise
+  // schema's integratedSource definition.
+  integratedSource: integratedSourceZod,
 });
 
 async function generateToeflSpeakingIntegrated({
@@ -935,7 +921,9 @@ async function generateToeflSpeakingIntegrated({
         temperature: 0.7,
         topP: 0.9,
         maxTokens: 3000,
-        signal: generationSignal(),
+        // Passage + lecture + relations is a large payload; give it the same 90s
+        // floor the listening generators use so a slow model doesn't hard-fail.
+        signal: generationSignal(90000),
       });
       const root = isRecord(parsed) && isRecord(parsed.exercise) ? parsed.exercise : parsed;
       validated = rawToeflSpeakingIntegratedZod.parse({
@@ -962,10 +950,21 @@ async function generateToeflSpeakingIntegrated({
     [{ speakers: [validated.integratedSource.lectureSpeaker] }],
     { variation: "best", locale: examVoiceLocale(exam) },
   );
+  const lectureSpeaker = withVoice.speakers[0];
 
   return exerciseSchema.parse({
     ...validated,
-    integratedSource: { ...validated.integratedSource, lectureSpeaker: withVoice.speakers[0] },
+    integratedSource: {
+      ...validated.integratedSource,
+      lectureSpeaker,
+      // The lecture has a single speaker; pin every line to it so the baked voice
+      // resolves (audioJobs matches lines by speakerId — a divergent id would
+      // fall back to a generic en-GB narrator).
+      lectureLines: validated.integratedSource.lectureLines.map((line) => ({
+        ...line,
+        speakerId: lectureSpeaker.id,
+      })),
+    },
   });
 }
 

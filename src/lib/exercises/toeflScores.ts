@@ -46,9 +46,3 @@ export function toeflSectionForPercent(pct: number): number {
   }
   return 2;
 }
-
-/** Map a stored holistic band (writing 0-5, speaking 0-4) to a 0-30 section. */
-export function toeflSectionForBand(band: number, scaleMax: number): number {
-  if (scaleMax <= 0) return 0;
-  return Math.round((Math.max(0, Math.min(scaleMax, band)) / scaleMax) * 30);
-}

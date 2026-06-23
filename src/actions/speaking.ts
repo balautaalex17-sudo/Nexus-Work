@@ -18,7 +18,7 @@ import {
   type AudioClip,
 } from "@/lib/speaking/grade";
 import { speakingRubricSpec } from "@/lib/exercises/speakingRubric";
-import { examLanguage, examVoiceLocale } from "@/lib/exams/registry";
+import { examVoiceLocale } from "@/lib/exams/registry";
 import { consumeAiQuota, quotaErrorMessage } from "@/lib/security/rateLimit";
 import { safeActionError } from "@/lib/errors";
 
@@ -255,12 +255,14 @@ export async function speakingTurnAction(input: unknown): Promise<SpeakingTurnRe
     //    degrades to an empty transcript so the examiner loop still advances.
     let candidateTranscript = "";
     try {
-      // Recognize in the exam's content language (es-ES for DELE); English exams
-      // pass undefined → the env/en-GB default, so they are unchanged (R1).
+      // Recognize in the exam's voice locale (es-ES for DELE, en-US for TOEFL);
+      // exams whose locale is en-GB pass undefined → the env/en-GB default, so
+      // Cambridge/IELTS are unchanged (R1).
       candidateTranscript = await transcribeSpeech({
         audio,
         mimeType,
-        language: examLanguage(exercise.exam) === "en" ? undefined : examVoiceLocale(exercise.exam),
+        language:
+          examVoiceLocale(exercise.exam) !== "en-GB" ? examVoiceLocale(exercise.exam) : undefined,
       });
     } catch (sttError) {
       console.error("speakingTurnAction STT failed (continuing without transcript):", sttError);

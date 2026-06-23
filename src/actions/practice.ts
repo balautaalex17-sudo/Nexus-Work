@@ -163,11 +163,18 @@ export async function generateExerciseAction(
         [{ speakers: [generated.integratedSource.lectureSpeaker] }],
         { variation: "best", locale: examVoiceLocale(exam) },
       );
+      const lectureSpeaker = withVoice.speakers[0];
       generated = {
         ...generated,
         integratedSource: {
           ...generated.integratedSource,
-          lectureSpeaker: withVoice.speakers[0],
+          lectureSpeaker,
+          // Single-speaker lecture: pin each line to it so the baked en-US voice
+          // resolves (audioJobs matches by speakerId, else a generic narrator).
+          lectureLines: generated.integratedSource.lectureLines.map((line) => ({
+            ...line,
+            speakerId: lectureSpeaker.id,
+          })),
         },
       };
     }

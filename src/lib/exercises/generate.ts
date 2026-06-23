@@ -23,9 +23,14 @@ interface GenerateParams {
   genre?: WritingGenre;
 }
 
-export function generationSignal() {
-  const timeoutMs = Number(process.env.AI_GENERATION_TIMEOUT_MS ?? "35000");
-  return AbortSignal.timeout(Number.isFinite(timeoutMs) ? timeoutMs : 35000);
+// `minMs` raises the floor for unusually large payloads (TOEFL integrated
+// writing emits a passage + lecture + relations, far bigger than a normal item),
+// mirroring the listening generators' dedicated longer budget. The global env
+// override still wins when it is set higher.
+export function generationSignal(minMs = 0) {
+  const envMs = Number(process.env.AI_GENERATION_TIMEOUT_MS ?? "35000");
+  const base = Number.isFinite(envMs) && envMs > 0 ? envMs : 35000;
+  return AbortSignal.timeout(Math.max(base, minMs));
 }
 
 function stricterSuffix(attempt: number) {
@@ -473,6 +478,12 @@ export function normalizeGeneratedPayload(
     if (writingPart !== "writing_part1" || normalized.genre !== "chart_description") {
       delete normalized.chartSpec;
     }
+
+    // The read+listen lecture belongs only to TOEFL integrated writing
+    // (integrated_summary); strip a stray one so it can't hijack another brief.
+    if (writingPart !== "writing_part1" || normalized.genre !== "integrated_summary") {
+      delete normalized.integratedSource;
+    }
   }
 
   return normalized;
@@ -666,6 +677,21 @@ export function validatePartShape(exercise: Exercise) {
       }
     }
   }
+
+  // TOEFL integrated writing: the reading passage + audio lecture + ground-truth
+  // relations must be present (and the lecture must respond to >=2 reading points)
+  // or the task is unanswerable. integratedSource is schema-optional, so guard it
+  // here the same way chart_description guards chartSpec — a miss throws and the
+  // retry loop regenerates rather than shipping a blank task.
+  if (exercise.type === "writing_part1" && exercise.genre === "integrated_summary") {
+    const source = exercise.integratedSource;
+    if (!source) {
+      throw new Error("TOEFL integrated writing must include integratedSource (passage + lecture + relations).");
+    }
+    if (source.relations.length < 2) {
+      throw new Error("TOEFL integrated writing must pair the lecture with at least two reading points.");
+    }
+  }
 }
 
 // Best-effort AI audit of the generated answer key. Throws when the examiner
@@ -707,7 +733,9 @@ export async function generateExercise({
         prompt,
         temperature: 0.75,
         topP: 0.9,
-        signal: generationSignal(),
+        // TOEFL integrated writing carries a passage + lecture; give it the same
+        // 90s floor the integrated speaking generator uses.
+        signal: generationSignal(exam === "TOEFL" && part === "writing_part1" ? 90000 : 0),
       });
       const exercise = exerciseSchema.parse(
         normalizeGeneratedPayload(parsed, exam, part, resolvedGenre),

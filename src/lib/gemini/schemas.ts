@@ -14,6 +14,8 @@ const writingGenres = [
   "report",
   "review",
   "chart_description",
+  "integrated_summary",
+  "academic_discussion",
 ];
 
 function gapStringProperties() {
@@ -387,6 +389,8 @@ function writingSchema(typeLiteral: "writing_part1" | "writing_part2") {
           },
           relations: {
             type: "ARRAY",
+            minItems: 2,
+            maxItems: 4,
             items: {
               type: "OBJECT",
               properties: {
@@ -1328,6 +1332,8 @@ export const toeflSpeakingIntegratedSchema = {
         },
         relations: {
           type: "ARRAY",
+          minItems: 2,
+          maxItems: 4,
           items: {
             type: "OBJECT",
             properties: {
