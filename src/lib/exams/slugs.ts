@@ -31,7 +31,8 @@ export function isListeningSlug(slug: string): boolean {
     slug.startsWith("listening_") ||
     slug.startsWith("ielts_listening_") ||
     slug.startsWith("dele_listening_") ||
-    slug.startsWith("delf_listening_")
+    slug.startsWith("delf_listening_") ||
+    slug.startsWith("toefl_listening_")
   );
 }
 

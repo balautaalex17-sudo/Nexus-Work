@@ -61,6 +61,7 @@ const LISTENING_EXPLAINABLE: ReadonlySet<Exercise["type"]> = new Set([
   "dele_listening_matching",
   "delf_listening_mcq",
   "delf_listening_matching",
+  "toefl_listening_mcq",
 ]);
 
 interface LevelConfig {

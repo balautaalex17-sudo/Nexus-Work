@@ -1165,6 +1165,115 @@ async function generateDelfListeningMcq({
   });
 }
 
+// ── TOEFL Listening — Multiple Choice (lecture or campus conversation) ─────────
+const rawToeflListeningMcqZod = z.object({
+  type: z.literal("toefl_listening_mcq"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  speakers: z.array(rawSpeakerZod).min(1).max(3),
+  lines: z.array(rawLineZod).min(1),
+  questions: z.array(rawIeltsMcqQuestionZod).length(6),
+});
+
+function normalizeToeflListeningMcqPayload(payload: unknown, exam: Exam): unknown {
+  const root = isRecord(payload) && isRecord(payload.exercise) ? payload.exercise : payload;
+  if (!isRecord(root)) return root;
+
+  const speakers = (Array.isArray(root.speakers) ? root.speakers : [])
+    .filter(isRecord)
+    .map((s, i) => ({
+      id: typeof s.id === "string" && s.id.trim() ? s.id : `S${i + 1}`,
+      role: typeof s.role === "string" && s.role.trim() ? s.role : i === 0 ? "professor" : "student",
+    }));
+  const fallbackSpeaker = speakers[0]?.id ?? "S1";
+
+  const lines = (Array.isArray(root.lines) ? root.lines : []).filter(isRecord).map((line) => ({
+    speakerId:
+      typeof line.speakerId === "string" && line.speakerId.trim() ? line.speakerId : fallbackSpeaker,
+    text: typeof line.text === "string" ? line.text : String(line.text ?? ""),
+  }));
+
+  const questions = (Array.isArray(root.questions) ? root.questions : [])
+    .filter(isRecord)
+    .map((q) => {
+      const options = (Array.isArray(q.options) ? q.options : []).map((o) =>
+        typeof o === "string" ? o : String(o ?? ""),
+      );
+      return {
+        question: typeof q.question === "string" ? q.question : String(q.question ?? ""),
+        options,
+        correctAnswer: resolveCorrectAnswer(q.correctAnswer, options),
+      };
+    });
+
+  return { ...root, type: "toefl_listening_mcq", exam, speakers, lines, questions };
+}
+
+async function generateToeflListeningMcq({
+  exam,
+  excludeTitles,
+  excludeTopics,
+}: GenerateListeningParams): Promise<Exercise> {
+  let validated: z.infer<typeof rawToeflListeningMcqZod> | null = null;
+  let lastError = "Unknown listening generation error";
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const prompt =
+        buildPrompt(exam, "toefl_listening_mcq", { excludeTitles, excludeTopics }) +
+        (attempt === 0
+          ? "\nFollow the JSON contract exactly. Do not omit required fields."
+          : "\nOutput strictly valid JSON: 1-3 speakers, an English lecture or campus conversation in lines, and exactly 6 questions with 3-4 options each, correctAnswer matching one option exactly.");
+
+      const parsed = await chatJson<unknown>({
+        prompt,
+        temperature: 0.7,
+        topP: 0.9,
+        maxTokens: 8000,
+        signal: generationSignal(),
+      });
+
+      validated = rawToeflListeningMcqZod.parse(normalizeToeflListeningMcqPayload(parsed, exam));
+      if (attempt === 0) {
+        const words = spokenWordCount(validated.lines);
+        if (words < 300 || words > 750) {
+          throw new Error(`TOEFL listening MCQ recording is ${words} words, outside the target band.`);
+        }
+      }
+      break;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : "Unknown listening generation error";
+      if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
+        throw error;
+      }
+      if (isTimeoutAbort(error)) break;
+    }
+  }
+
+  if (!validated) {
+    throw new Error(`Failed to generate listening exercise: ${lastError}`);
+  }
+
+  const [withVoices] = await assignBritishVoices([{ speakers: validated.speakers }], {
+    variation: "best",
+    locale: examVoiceLocale(exam),
+  });
+
+  return exerciseSchema.parse({
+    type: "toefl_listening_mcq",
+    exam,
+    title: validated.title,
+    topic: validated.topic,
+    speakers: withVoices.speakers,
+    lines: validated.lines,
+    questions: validated.questions.map((question) => ({
+      ...question,
+      options: shuffle(question.options),
+    })),
+  });
+}
+
 // ── DELF Listening — Associer (5 French monologues, 8 options A-H) ──────────────
 
 const rawDelfListeningMatchingZod = z.object({
@@ -1314,6 +1423,8 @@ export async function generateListening(
       return generateDelfListeningMcq(params);
     case "delf_listening_matching":
       return generateDelfListeningMatching(params);
+    case "toefl_listening_mcq":
+      return generateToeflListeningMcq(params);
     default:
       throw new Error(`Unsupported listening part: ${part}`);
   }

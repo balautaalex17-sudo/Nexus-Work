@@ -74,6 +74,9 @@ export const partSchema = z.enum([
   // Added one slug per unit so tsc stays the completeness checker for that unit.
   // reading_mcq = academic passage + 10 MC questions (mirrors reading_part5).
   "toefl_reading_mcq",
+  // listening_mcq = a lecture or campus conversation + 6 MC questions, en-US audio
+  // (mirrors ielts_listening_mcq).
+  "toefl_listening_mcq",
 ]);
 export type PartId = z.infer<typeof partSchema>;
 
@@ -770,6 +773,20 @@ export const delfSpeakingMonologueZod = z.object({
   roundOffQuestion: z.string().min(1),
 });
 
+// ── TOEFL Listening — Multiple Choice (lecture or campus conversation) ──
+// A lecture (1 speaker) or campus conversation (2-3 speakers) + 6 MC questions.
+// Reuses the IELTS listening MCQ shapes + renderer; en-US voices. Exact-match
+// scored by option string (q1..q6).
+export const toeflListeningMcqZod = z.object({
+  type: z.literal("toefl_listening_mcq"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  speakers: z.array(listeningSpeakerZod).min(1).max(3),
+  lines: z.array(listeningLineZod).min(1),
+  questions: z.array(ieltsListeningMcqQuestionZod).length(6),
+});
+
 // ── DELF Speaking — Exercice en interaction (examiner-led discussion) ──
 // Examiner-led French discussion seed (same shape as the examiner-led parts).
 export const delfSpeakingInteractionZod = z.object({
@@ -822,6 +839,7 @@ export const exerciseSchema = z.discriminatedUnion("type", [
   delfSpeakingMonologueZod,
   delfSpeakingInteractionZod,
   toeflReadingMcqZod,
+  toeflListeningMcqZod,
 ]);
 
 export type Exercise = z.infer<typeof exerciseSchema>;
@@ -873,6 +891,7 @@ export const partIdByType: Record<Exercise["type"], PartId> = {
   delf_speaking_monologue: "delf_speaking_monologue",
   delf_speaking_interaction: "delf_speaking_interaction",
   toefl_reading_mcq: "toefl_reading_mcq",
+  toefl_listening_mcq: "toefl_listening_mcq",
 };
 
 export type WritingExercise = z.infer<typeof writingPart1Zod> | z.infer<typeof writingPart2Zod>;

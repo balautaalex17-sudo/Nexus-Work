@@ -120,6 +120,7 @@ export function listeningSegments(exercise: Exercise): ListeningSegment[] {
     case "ielts_listening_mcq":
     case "dele_listening_mcq":
     case "delf_listening_mcq":
+    case "toefl_listening_mcq":
       return [
         {
           id: "discussion",

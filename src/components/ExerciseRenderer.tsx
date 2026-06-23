@@ -54,6 +54,7 @@ export function ExerciseRenderer(props: ExerciseProps) {
     case "delf_reading_matching":
       return <MultipleMatching {...props} />;
     case "delf_listening_mcq":
+    case "toefl_listening_mcq":
       return <IeltsListeningChoice {...props} />;
     case "delf_listening_matching":
       return <ListeningMultipleMatching {...props} />;

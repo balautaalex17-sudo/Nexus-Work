@@ -68,7 +68,8 @@
     "delf_listening_matching": "Associer (audio IA)",
     "delf_speaking_monologue": "Monologue (examinateur IA)",
     "delf_speaking_interaction": "Interaction (examinateur IA)",
-    "toefl_reading_mcq": "Citire cu alegere multiplă"
+    "toefl_reading_mcq": "Citire cu alegere multiplă",
+    "toefl_listening_mcq": "Ascultare cu alegere multiplă (audio IA)"
   },
   "exams": {
     "ket": {

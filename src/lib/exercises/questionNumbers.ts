@@ -40,6 +40,7 @@ export const PART_QUESTION_RANGE: Record<PartId, { start: number; end: number; m
   delf_speaking_monologue: { start: 1, end: 1, marks: "AI feedback" },
   delf_speaking_interaction: { start: 1, end: 1, marks: "AI feedback" },
   toefl_reading_mcq: { start: 1, end: 10, marks: "1 point each" },
+  toefl_listening_mcq: { start: 1, end: 6, marks: "1 point each" },
 };
 
 export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: string }> = {
@@ -214,6 +215,11 @@ export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: s
     heading: "READING · MULTIPLE CHOICE",
     instruction:
       "Read the passage. For questions 1-10, choose the best answer (A, B, C, or D) based on what is stated or implied in the passage.",
+  },
+  toefl_listening_mcq: {
+    heading: "LISTENING · MULTIPLE CHOICE",
+    instruction:
+      "Listen to the lecture or conversation (AI audio). For questions 1-6, choose the best answer based on what is stated or implied. You may take notes.",
   },
   delf_reading_matching: {
     heading: "COMPRÉHENSION DES ÉCRITS · ASSOCIER",

@@ -40,6 +40,7 @@ export const PART_NAMES: Record<string, string> = {
   delf_speaking_monologue: "DELF Expression orale : Monologue",
   delf_speaking_interaction: "DELF Expression orale : Interaction",
   toefl_reading_mcq: "TOEFL Reading: Multiple Choice",
+  toefl_listening_mcq: "TOEFL Listening: Multiple Choice",
 };
 
 const PART_RANGE: Record<string, number> = {
@@ -82,6 +83,7 @@ const PART_RANGE: Record<string, number> = {
   delf_speaking_monologue: 1,
   delf_speaking_interaction: 1,
   toefl_reading_mcq: 1,
+  toefl_listening_mcq: 1,
 };
 
 export function indexFromKey(key: string): number {
@@ -122,6 +124,7 @@ export function formatPartLabel(part: string): string {
   if (part === "delf_speaking_monologue") return "DELF Expression orale — Monologue";
   if (part === "delf_speaking_interaction") return "DELF Expression orale — Interaction";
   if (part === "toefl_reading_mcq") return "TOEFL Reading — Multiple Choice";
+  if (part === "toefl_listening_mcq") return "TOEFL Listening — Multiple Choice";
   return part.replace("part", "Part ");
 }
 
@@ -194,6 +197,7 @@ export function itemKeysForExercise(exercise: Exercise) {
     case "ielts_listening_mcq":
     case "dele_listening_mcq":
     case "delf_listening_mcq":
+    case "toefl_listening_mcq":
       return exercise.questions.map((_, index) => `q${index + 1}`);
     case "dele_listening_matching":
     case "delf_listening_matching":
@@ -332,6 +336,16 @@ export function describeExerciseItem(
       return {
         prompt: question.question,
         context: `DELE comprensión auditiva — ${exercise.title}`,
+        choices: question.options,
+        correctAnswer: question.correctAnswer,
+      };
+    }
+    case "toefl_listening_mcq": {
+      const question = exercise.questions[idx];
+      if (!question) return null;
+      return {
+        prompt: question.question,
+        context: `TOEFL listening multiple choice — ${exercise.title}`,
         choices: question.options,
         correctAnswer: question.correctAnswer,
       };

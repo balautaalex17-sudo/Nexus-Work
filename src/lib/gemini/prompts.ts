@@ -84,6 +84,7 @@ const exerciseTypeByPart: Record<PartId, string> = {
   delf_speaking_monologue: "delf_speaking_monologue",
   delf_speaking_interaction: "delf_speaking_interaction",
   toefl_reading_mcq: "toefl_reading_mcq",
+  toefl_listening_mcq: "toefl_listening_mcq",
 };
 
 function calibration(exam: Exam) {
@@ -657,6 +658,16 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
         "lines: the recording as ordered turns, each with speakerId and plain spoken French text. No stage directions, no speaker labels inside the text — it is read aloud by a speech synthesizer.",
         "questions: EXACTLY 6 multiple-choice questions in French, IN THE ORDER the answers arise. Each tests gist, detail, opinion, attitude, or a speaker's main point.",
         "Each question has: question (the French stem); options (3 or 4 plausible French answer strings with NO leading 'A.'/'B.' labels); correctAnswer (exactly equal to the one correct option string).",
+        "All options must be grammatically and semantically plausible; only one is supported by what is said. Distractors should reflect partially-correct or tempting misreadings of the recording.",
+      ].join("\n");
+    case "toefl_listening_mcq":
+      return [
+        "TOEFL iBT Listening — multiple choice. Write everything in standard American English.",
+        "Produce ONE recording: either an academic LECTURE (a single professor speaking, optionally with one brief student question) OR a campus CONVERSATION between 2-3 people (a student with an advisor, librarian, professor, or administrator). Roughly 350-550 spoken words in total.",
+        "speakers: 1 to 3, each with id ('S1','S2','S3') and a role naming the persona (e.g. 'professor', 'student', 'academic advisor', 'librarian'). Use 1 for a lecture, 2-3 for a conversation.",
+        "lines: the recording as ordered turns, each with speakerId and plain spoken English text. Use natural lecture/conversation features (a digression, a clarifying question, an example). No stage directions, no speaker labels inside the text — it is read aloud by a speech synthesizer.",
+        "questions: EXACTLY 6 multiple-choice questions IN THE ORDER the answers arise. Mix the TOEFL listening types: gist-content ('what is the lecture mainly about'), gist-purpose ('why does the student come to the office'), detail, function ('why does the professor say X'), attitude, and connecting-content (organization or inference).",
+        "Each question has: question (the stem); options (3 or 4 plausible answer strings with NO leading 'A.'/'B.' labels); correctAnswer (exactly equal to the one correct option string).",
         "All options must be grammatically and semantically plausible; only one is supported by what is said. Distractors should reflect partially-correct or tempting misreadings of the recording.",
       ].join("\n");
     case "delf_listening_matching":

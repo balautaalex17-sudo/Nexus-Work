@@ -68,7 +68,8 @@
     "delf_listening_matching": "Associer (audio IA)",
     "delf_speaking_monologue": "Monologue (examinateur IA)",
     "delf_speaking_interaction": "Interaction (examinateur IA)",
-    "toefl_reading_mcq": "Compréhension écrite (choix multiple)"
+    "toefl_reading_mcq": "Compréhension écrite (choix multiple)",
+    "toefl_listening_mcq": "Compréhension orale (choix multiple, audio IA)"
   },
   "exams": {
     "ket": {

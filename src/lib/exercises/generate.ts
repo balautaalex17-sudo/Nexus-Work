@@ -77,6 +77,7 @@ const exerciseTypeByPart: Record<PartId, Exercise["type"]> = {
   delf_speaking_monologue: "delf_speaking_monologue",
   delf_speaking_interaction: "delf_speaking_interaction",
   toefl_reading_mcq: "toefl_reading_mcq",
+  toefl_listening_mcq: "toefl_listening_mcq",
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {

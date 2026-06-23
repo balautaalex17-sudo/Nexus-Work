@@ -160,5 +160,9 @@
   "toefl_reading_mcq": {
     "heading": "READING · MULTIPLE CHOICE",
     "instruction": "Read the passage. For questions 1-10, choose the best answer (A, B, C, or D) based on what is stated or implied in the passage."
+  },
+  "toefl_listening_mcq": {
+    "heading": "LISTENING · MULTIPLE CHOICE",
+    "instruction": "Listen to the lecture or conversation (AI audio). For questions 1-6, choose the best answer based on what is stated or implied. You may take notes."
   }
 }

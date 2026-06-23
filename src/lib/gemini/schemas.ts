@@ -1132,6 +1132,52 @@ export const delfListeningMcqSchema = {
   required: ["type", "exam", "title", "topic", "speakers", "lines", "questions"],
 };
 
+// TOEFL Listening — Multiple Choice. A lecture or campus conversation + 6 MC
+// questions. Mirrors delfListeningMcqSchema (en-US audio).
+export const toeflListeningMcqSchema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["toefl_listening_mcq"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    speakers: {
+      type: "ARRAY",
+      minItems: 1,
+      maxItems: 3,
+      items: {
+        type: "OBJECT",
+        properties: { id: { type: "STRING" }, role: { type: "STRING" } },
+        required: ["id", "role"],
+      },
+    },
+    lines: {
+      type: "ARRAY",
+      minItems: 1,
+      items: {
+        type: "OBJECT",
+        properties: { speakerId: { type: "STRING" }, text: { type: "STRING" } },
+        required: ["speakerId", "text"],
+      },
+    },
+    questions: {
+      type: "ARRAY",
+      minItems: 6,
+      maxItems: 6,
+      items: {
+        type: "OBJECT",
+        properties: {
+          question: { type: "STRING" },
+          options: { type: "ARRAY", minItems: 3, maxItems: 4, items: { type: "STRING" } },
+          correctAnswer: { type: "STRING" },
+        },
+        required: ["question", "options", "correctAnswer"],
+      },
+    },
+  },
+  required: ["type", "exam", "title", "topic", "speakers", "lines", "questions"],
+};
+
 // DELF Listening — Associer. Five French monologues → 8 statement options (A-H).
 // Mirrors deleListeningMatchingSchema.
 export const delfListeningMatchingSchema = {
@@ -1243,6 +1289,7 @@ export const schemaByPart = {
   delf_listening_mcq: delfListeningMcqSchema,
   delf_listening_matching: delfListeningMatchingSchema,
   toefl_reading_mcq: toeflReadingMcqSchema,
+  toefl_listening_mcq: toeflListeningMcqSchema,
   delf_speaking_monologue: delfSpeakingMonologueSchema,
   delf_speaking_interaction: delfSpeakingInteractionSchema,
 } as const;

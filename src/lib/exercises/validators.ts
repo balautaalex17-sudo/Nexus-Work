@@ -133,7 +133,8 @@ export function scoreExercise(
     }
     case "ielts_listening_mcq":
     case "dele_listening_mcq":
-    case "delf_listening_mcq": {
+    case "delf_listening_mcq":
+    case "toefl_listening_mcq": {
       exercise.questions.forEach((question, index) => {
         const key = `q${index + 1}`;
         perItem[key] = (userAnswers[key] as string) === question.correctAnswer;
