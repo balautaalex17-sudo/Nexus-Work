@@ -60,6 +60,25 @@ const ES_NARRATOR_VOICE = "es-ES-ElviraNeural";
 const ES_BEST_MALE_VOICES = ["es-ES-AlvaroNeural", "es-ES-ArnauNeural"];
 const ES_BEST_FEMALE_VOICES = ["es-ES-XimenaMultilingualNeural", "es-ES-ElviraNeural"];
 
+// French (fr-FR) fallback pools for DELF listening/speaking — fast natural tier
+// (Multilingual first, then standard neural). Used when the live Azure fr-FR fetch
+// is unavailable; the live roster overrides these. Metropolitan French for v1.
+const FR_MALE_VOICES = [
+  "fr-FR-RemyMultilingualNeural",
+  "fr-FR-HenriNeural",
+  "fr-FR-AlainNeural",
+  "fr-FR-ClaudeNeural",
+];
+const FR_FEMALE_VOICES = [
+  "fr-FR-VivienneMultilingualNeural",
+  "fr-FR-DeniseNeural",
+  "fr-FR-EloiseNeural",
+  "fr-FR-CoralieNeural",
+];
+const FR_NARRATOR_VOICE = "fr-FR-DeniseNeural";
+const FR_BEST_MALE_VOICES = ["fr-FR-RemyMultilingualNeural", "fr-FR-HenriNeural"];
+const FR_BEST_FEMALE_VOICES = ["fr-FR-VivienneMultilingualNeural", "fr-FR-DeniseNeural"];
+
 interface LocaleVoicePools {
   male: string[];
   female: string[];
@@ -82,6 +101,13 @@ const POOLS_BY_LOCALE: Record<string, LocaleVoicePools> = {
     narrator: ES_NARRATOR_VOICE,
     bestMale: ES_BEST_MALE_VOICES,
     bestFemale: ES_BEST_FEMALE_VOICES,
+  },
+  "fr-FR": {
+    male: FR_MALE_VOICES,
+    female: FR_FEMALE_VOICES,
+    narrator: FR_NARRATOR_VOICE,
+    bestMale: FR_BEST_MALE_VOICES,
+    bestFemale: FR_BEST_FEMALE_VOICES,
   },
 };
 

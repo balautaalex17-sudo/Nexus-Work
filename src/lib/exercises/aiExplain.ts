@@ -58,6 +58,8 @@ const LISTENING_EXPLAINABLE: ReadonlySet<Exercise["type"]> = new Set([
   "ielts_listening_mcq",
   "dele_listening_mcq",
   "dele_listening_matching",
+  "delf_listening_mcq",
+  "delf_listening_matching",
 ]);
 
 interface LevelConfig {
@@ -145,7 +147,8 @@ function listeningSegmentLabelForKey(exercise: Exercise, key: string): string | 
   if (
     exercise.type === "listening_part1" ||
     exercise.type === "listening_part3" ||
-    exercise.type === "dele_listening_matching"
+    exercise.type === "dele_listening_matching" ||
+    exercise.type === "delf_listening_matching"
   ) {
     return `Extract ${indexFromKey(key)}`;
   }

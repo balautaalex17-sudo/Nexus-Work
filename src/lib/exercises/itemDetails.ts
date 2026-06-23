@@ -35,6 +35,8 @@ export const PART_NAMES: Record<string, string> = {
   dele_speaking_photo: "DELE Expresión oral: Descripción de foto",
   delf_reading_mcq: "DELF Lecture : QCM",
   delf_reading_matching: "DELF Lecture : Associer",
+  delf_listening_mcq: "DELF Oral : QCM",
+  delf_listening_matching: "DELF Oral : Associer",
 };
 
 const PART_RANGE: Record<string, number> = {
@@ -72,6 +74,8 @@ const PART_RANGE: Record<string, number> = {
   dele_speaking_photo: 1,
   delf_reading_mcq: 1,
   delf_reading_matching: 1,
+  delf_listening_mcq: 1,
+  delf_listening_matching: 1,
 };
 
 export function indexFromKey(key: string): number {
@@ -107,6 +111,8 @@ export function formatPartLabel(part: string): string {
   if (part === "dele_speaking_photo") return "DELE Expresión oral — Descripción de foto";
   if (part === "delf_reading_mcq") return "DELF Compréhension — QCM";
   if (part === "delf_reading_matching") return "DELF Compréhension — Associer";
+  if (part === "delf_listening_mcq") return "DELF Oral — QCM";
+  if (part === "delf_listening_matching") return "DELF Oral — Associer";
   return part.replace("part", "Part ");
 }
 
@@ -177,8 +183,10 @@ export function itemKeysForExercise(exercise: Exercise) {
       return exercise.items.map((_, index) => `gap${index + 1}`);
     case "ielts_listening_mcq":
     case "dele_listening_mcq":
+    case "delf_listening_mcq":
       return exercise.questions.map((_, index) => `q${index + 1}`);
     case "dele_listening_matching":
+    case "delf_listening_matching":
       return exercise.extracts.map((_, index) => `prompt${index + 1}`);
     case "listening_part1":
       return exercise.extracts.map((_, index) => `extract${index + 1}`);
@@ -315,6 +323,16 @@ export function describeExerciseItem(
         correctAnswer: question.correctAnswer,
       };
     }
+    case "delf_listening_mcq": {
+      const question = exercise.questions[idx];
+      if (!question) return null;
+      return {
+        prompt: question.question,
+        context: `DELF compréhension de l'oral — ${exercise.title}`,
+        choices: question.options,
+        correctAnswer: question.correctAnswer,
+      };
+    }
     case "dele_listening_matching": {
       const extract = exercise.extracts[idx];
       if (!extract) return null;
@@ -322,6 +340,17 @@ export function describeExerciseItem(
       return {
         prompt: `Persona ${idx + 1}: ${extract.speaker.role}`,
         context: `DELE comprensión auditiva (relacionar) — ${exercise.title}`,
+        choices: exercise.options.map((opt, i) => `${letters[i]}. ${opt}`),
+        correctAnswer: extract.correctOption,
+      };
+    }
+    case "delf_listening_matching": {
+      const extract = exercise.extracts[idx];
+      if (!extract) return null;
+      const letters = ["A", "B", "C", "D", "E", "F", "G", "H"];
+      return {
+        prompt: `Personne ${idx + 1} : ${extract.speaker.role}`,
+        context: `DELF compréhension de l'oral (associer) — ${exercise.title}`,
         choices: exercise.options.map((opt, i) => `${letters[i]}. ${opt}`),
         correctAnswer: extract.correctOption,
       };

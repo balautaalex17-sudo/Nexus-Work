@@ -1058,6 +1058,93 @@ export const delfReadingMatchingSchema = {
   required: ["type", "exam", "title", "topic", "texts", "prompts"],
 };
 
+// DELF Listening — QCM. A French monologue/dialogue (1-3 speakers) + 6 MCQ.
+// Mirrors deleListeningMcqSchema.
+export const delfListeningMcqSchema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["delf_listening_mcq"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    speakers: {
+      type: "ARRAY",
+      minItems: 1,
+      maxItems: 3,
+      items: {
+        type: "OBJECT",
+        properties: { id: { type: "STRING" }, role: { type: "STRING" } },
+        required: ["id", "role"],
+      },
+    },
+    lines: {
+      type: "ARRAY",
+      minItems: 1,
+      items: {
+        type: "OBJECT",
+        properties: { speakerId: { type: "STRING" }, text: { type: "STRING" } },
+        required: ["speakerId", "text"],
+      },
+    },
+    questions: {
+      type: "ARRAY",
+      minItems: 6,
+      maxItems: 6,
+      items: {
+        type: "OBJECT",
+        properties: {
+          question: { type: "STRING" },
+          options: { type: "ARRAY", minItems: 3, maxItems: 4, items: { type: "STRING" } },
+          correctAnswer: { type: "STRING" },
+        },
+        required: ["question", "options", "correctAnswer"],
+      },
+    },
+  },
+  required: ["type", "exam", "title", "topic", "speakers", "lines", "questions"],
+};
+
+// DELF Listening — Associer. Five French monologues → 8 statement options (A-H).
+// Mirrors deleListeningMatchingSchema.
+export const delfListeningMatchingSchema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["delf_listening_matching"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    options: { type: "ARRAY", minItems: 8, maxItems: 8, items: { type: "STRING" } },
+    extracts: {
+      type: "ARRAY",
+      minItems: 5,
+      maxItems: 5,
+      items: {
+        type: "OBJECT",
+        properties: {
+          id: { type: "STRING" },
+          speaker: {
+            type: "OBJECT",
+            properties: { id: { type: "STRING" }, role: { type: "STRING" } },
+            required: ["id", "role"],
+          },
+          lines: {
+            type: "ARRAY",
+            minItems: 1,
+            items: {
+              type: "OBJECT",
+              properties: { speakerId: { type: "STRING" }, text: { type: "STRING" } },
+              required: ["speakerId", "text"],
+            },
+          },
+          correctOption: { type: "STRING", enum: ["A", "B", "C", "D", "E", "F", "G", "H"] },
+        },
+        required: ["id", "speaker", "lines", "correctOption"],
+      },
+    },
+  },
+  required: ["type", "exam", "title", "topic", "options", "extracts"],
+};
+
 export const schemaByPart = {
   part1: part1Schema,
   part2: part2Schema,
@@ -1093,4 +1180,6 @@ export const schemaByPart = {
   dele_speaking_photo: deleSpeakingPhotoSchema,
   delf_reading_mcq: delfReadingMcqSchema,
   delf_reading_matching: delfReadingMatchingSchema,
+  delf_listening_mcq: delfListeningMcqSchema,
+  delf_listening_matching: delfListeningMatchingSchema,
 } as const;

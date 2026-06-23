@@ -62,7 +62,9 @@
     "dele_speaking_monologo": "Monólogo (examinador IA)",
     "dele_speaking_photo": "Descripción de foto (examinador IA)",
     "delf_reading_mcq": "QCM (compréhension)",
-    "delf_reading_matching": "Associer"
+    "delf_reading_matching": "Associer",
+    "delf_listening_mcq": "QCM (audio IA)",
+    "delf_listening_matching": "Associer (audio IA)"
   },
   "exams": {
     "ket": {

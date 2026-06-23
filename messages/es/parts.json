@@ -140,5 +140,13 @@
   "delf_reading_matching": {
     "heading": "COMPRÉHENSION DES ÉCRITS · ASSOCIER",
     "instruction": "Lisez les énoncés (1-6) et les textes. Associez chaque énoncé au texte correspondant. Un même texte peut correspondre à plusieurs énoncés."
+  },
+  "delf_listening_mcq": {
+    "heading": "COMPRÉHENSION DE L'ORAL · QCM",
+    "instruction": "Vous allez entendre un enregistrement. Pour les questions 1-6, choisissez la bonne réponse (A, B, C ou D). Audio d'entraînement généré par IA ; ce n'est pas l'audio réel de l'examen."
+  },
+  "delf_listening_matching": {
+    "heading": "COMPRÉHENSION DE L'ORAL · ASSOCIER",
+    "instruction": "Vous allez entendre cinq personnes sur un thème commun. Pour les questions 1-5, choisissez dans la liste (A-H) ce que dit chaque personne. Trois options ne doivent pas être choisies. Audio d'entraînement généré par IA ; ce n'est pas l'audio réel de l'examen."
   }
 }

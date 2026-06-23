@@ -35,6 +35,8 @@ export const PART_QUESTION_RANGE: Record<PartId, { start: number; end: number; m
   dele_speaking_photo: { start: 1, end: 1, marks: "AI feedback" },
   delf_reading_mcq: { start: 1, end: 6, marks: "1 mark each" },
   delf_reading_matching: { start: 1, end: 6, marks: "1 mark each" },
+  delf_listening_mcq: { start: 1, end: 6, marks: "1 mark each" },
+  delf_listening_matching: { start: 1, end: 5, marks: "1 mark each" },
 };
 
 export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: string }> = {
@@ -209,5 +211,15 @@ export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: s
     heading: "COMPRÉHENSION DES ÉCRITS · ASSOCIER",
     instruction:
       "Lisez les énoncés (1-6) et les textes. Associez chaque énoncé au texte correspondant. Un même texte peut correspondre à plusieurs énoncés.",
+  },
+  delf_listening_mcq: {
+    heading: "COMPRÉHENSION DE L'ORAL · QCM",
+    instruction:
+      "Vous allez entendre un enregistrement. Pour les questions 1-6, choisissez la bonne réponse (A, B, C ou D). Audio d'entraînement généré par IA ; ce n'est pas l'audio réel de l'examen.",
+  },
+  delf_listening_matching: {
+    heading: "COMPRÉHENSION DE L'ORAL · ASSOCIER",
+    instruction:
+      "Vous allez entendre cinq personnes sur un thème commun. Pour les questions 1-5, choisissez dans la liste (A-H) ce que dit chaque personne. Trois options ne doivent pas être choisies. Audio d'entraînement généré par IA ; ce n'est pas l'audio réel de l'examen.",
   },
 };

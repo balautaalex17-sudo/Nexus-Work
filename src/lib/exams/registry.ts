@@ -258,6 +258,8 @@ export const EXAM_REGISTRY: Record<Exam, ExamRegistryEntry> = {
     supportedParts: [
       "delf_reading_mcq",
       "delf_reading_matching",
+      "delf_listening_mcq",
+      "delf_listening_matching",
       "writing_part1",
       "writing_part2",
     ],
@@ -272,6 +274,8 @@ export const EXAM_REGISTRY: Record<Exam, ExamRegistryEntry> = {
     supportedParts: [
       "delf_reading_mcq",
       "delf_reading_matching",
+      "delf_listening_mcq",
+      "delf_listening_matching",
       "writing_part1",
       "writing_part2",
     ],

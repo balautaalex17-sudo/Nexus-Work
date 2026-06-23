@@ -131,14 +131,16 @@ export function scoreExercise(
       break;
     }
     case "ielts_listening_mcq":
-    case "dele_listening_mcq": {
+    case "dele_listening_mcq":
+    case "delf_listening_mcq": {
       exercise.questions.forEach((question, index) => {
         const key = `q${index + 1}`;
         perItem[key] = (userAnswers[key] as string) === question.correctAnswer;
       });
       break;
     }
-    case "dele_listening_matching": {
+    case "dele_listening_matching":
+    case "delf_listening_matching": {
       exercise.extracts.forEach((extract, index) => {
         const key = `prompt${index + 1}`;
         perItem[key] = (userAnswers[key] as string) === extract.correctOption;

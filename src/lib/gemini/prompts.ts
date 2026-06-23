@@ -72,6 +72,8 @@ const exerciseTypeByPart: Record<PartId, string> = {
   dele_speaking_photo: "dele_speaking_photo",
   delf_reading_mcq: "delf_reading_mcq",
   delf_reading_matching: "delf_reading_matching",
+  delf_listening_mcq: "delf_listening_mcq",
+  delf_listening_matching: "delf_listening_matching",
 };
 
 function calibration(exam: Exam) {
@@ -614,6 +616,26 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
         "prompts: EXACTLY 6 statements. Each has id (a number 1-6), statement (a short French sentence describing something said in or true of exactly ONE text), and correctTextId (the id letter of that text).",
         "Single-answer check: each statement matches exactly ONE text and is clearly supported by that text (paraphrased, not copied verbatim). A text may answer more than one statement, but every statement maps to exactly one text.",
         "Do not write question numbers, option letters, or the rubric inside any content field — the app renders them.",
+      ].join("\n");
+    case "delf_listening_mcq":
+      return [
+        "DELF Compréhension de l'oral — QCM. Write everything in French.",
+        "Produce ONE recording: either a single-speaker French monologue (an announcement, a talk, a message) OR a dialogue between 2-3 speakers. Roughly 250-450 spoken words in total.",
+        "speakers: 1 to 3, each with id ('S1','S2','S3') and a French role naming the persona (e.g. 'une journaliste', 'un client', 'une guide touristique'). Use 1 for a monologue, 2-3 for a dialogue.",
+        "lines: the recording as ordered turns, each with speakerId and plain spoken French text. No stage directions, no speaker labels inside the text — it is read aloud by a speech synthesizer.",
+        "questions: EXACTLY 6 multiple-choice questions in French, IN THE ORDER the answers arise. Each tests gist, detail, opinion, attitude, or a speaker's main point.",
+        "Each question has: question (the French stem); options (3 or 4 plausible French answer strings with NO leading 'A.'/'B.' labels); correctAnswer (exactly equal to the one correct option string).",
+        "All options must be grammatically and semantically plausible; only one is supported by what is said. Distractors should reflect partially-correct or tempting misreadings of the recording.",
+      ].join("\n");
+    case "delf_listening_matching":
+      return [
+        "DELF Compréhension de l'oral — Associer (relier). Write everything in French.",
+        "Choose ONE shared theme (e.g. 'des personnes parlant d'un voyage mémorable', 'des gens décrivant leur métier idéal').",
+        "options: exactly 8 short French statements (A-H), each one possible answer to the theme. Write them as plain statements with no leading 'A.' / 'B.' labels.",
+        "extracts: exactly 5 short French monologues, each a DIFFERENT speaker giving their own take on the theme (about 20-35 seconds, ~55-80 words each).",
+        "For each extract provide: id ('extract1'..'extract5'); speaker (id 'S1' and a French role describing the persona); lines (ordered turns with speakerId and plain spoken French text, no stage directions, no speaker labels in the text); correctOption (the single letter A-H of the option that best matches THIS speaker).",
+        "Exactly 5 of the 8 options are correct (one per speaker, each used once); the other 3 are plausible distractors that are never the best match for any speaker. No two speakers may share the same correctOption.",
+        "Each monologue must clearly support its matched option through what the speaker says, without quoting the option text verbatim.",
       ].join("\n");
   }
 }
