@@ -264,6 +264,36 @@ export function collectKeyCheckItems(exercise: Exercise): KeyCheckItem[] {
       });
       break;
     }
+    case "delf_reading_mcq": {
+      // Same single-answer validity risk as part5, in French — exactly one option
+      // should be defensible from the text.
+      exercise.questions.forEach((q, index) => {
+        items.push({
+          key: `q${index + 1}`,
+          question: `Compréhension écrite. Uniquement d'après ce texte :\n\n${exercise.text}\n\nQuestion : ${q.prompt ?? ""}`,
+          options: q.options,
+          markedAnswer: q.correctAnswer,
+        });
+      });
+      break;
+    }
+    case "delf_reading_matching": {
+      // Each statement should map to EXACTLY one text. Mirrors the headings check:
+      // give the checker every text so it can spot a statement that fits two.
+      const textContent = (id: string) =>
+        exercise.texts.find((t) => t.id === id)?.content ?? id;
+      exercise.prompts.forEach((prompt, index) => {
+        items.push({
+          key: `prompt${index + 1}`,
+          question: `Association (DELF). Voici les textes :\n\n${exercise.texts
+            .map((t) => `${t.id}. ${t.content}`)
+            .join("\n\n")}\n\nÉnoncé : "${prompt.statement}". Un seul texte doit correspondre à cet énoncé ; si l'énoncé convient aussi bien à un autre texte, le marquage est ambigu.`,
+          options: exercise.texts.map((t) => textContent(t.id)),
+          markedAnswer: textContent(prompt.correctTextId),
+        });
+      });
+      break;
+    }
     case "use_of_english_part4": {
       exercise.items.forEach((item, index) => {
         items.push({

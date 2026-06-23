@@ -9,6 +9,10 @@ import { deleReadingExemplarBlock } from "@/lib/reading/deleReadingExemplars";
 import { deleListeningExemplarBlock } from "@/lib/listening/deleListeningExemplars";
 import { deleSpeakingExemplarBlock } from "@/lib/speaking/deleSpeakingExemplars";
 import { deleWritingExemplarBlock } from "@/lib/writing/deleWritingExemplars";
+import { delfReadingExemplarBlock } from "@/lib/reading/delfReadingExemplars";
+import { delfListeningExemplarBlock } from "@/lib/listening/delfListeningExemplars";
+import { delfSpeakingExemplarBlock } from "@/lib/speaking/delfSpeakingExemplars";
+import { delfWritingExemplarBlock } from "@/lib/writing/delfWritingExemplars";
 import { isSpeakingSlug } from "@/lib/exams/slugs";
 import { examLanguage, languageProfile } from "@/lib/exams/registry";
 import { PART_INSTRUCTIONS, PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
@@ -701,17 +705,23 @@ export function buildPrompt(exam: Exam, part: PartId, options: BuildPromptOption
     ? ieltsSpeakingExemplarBlock(part)
     : part.startsWith("dele_speaking_")
       ? deleSpeakingExemplarBlock(part)
-      : speaking
-        ? speakingExemplarBlock(part)
-        : part.startsWith("ielts_reading_")
-          ? ieltsReadingExemplarBlock(part)
-          : part.startsWith("dele_reading_")
-            ? deleReadingExemplarBlock(part)
-            : part.startsWith("ielts_listening_")
-              ? ieltsListeningExemplarBlock(part)
-              : part.startsWith("dele_listening_")
-                ? deleListeningExemplarBlock(part)
-                : "";
+      : part.startsWith("delf_speaking_")
+        ? delfSpeakingExemplarBlock(part)
+        : speaking
+          ? speakingExemplarBlock(part)
+          : part.startsWith("ielts_reading_")
+            ? ieltsReadingExemplarBlock(part)
+            : part.startsWith("dele_reading_")
+              ? deleReadingExemplarBlock(part)
+              : part.startsWith("delf_reading_")
+                ? delfReadingExemplarBlock(part)
+                : part.startsWith("ielts_listening_")
+                  ? ieltsListeningExemplarBlock(part)
+                  : part.startsWith("dele_listening_")
+                    ? deleListeningExemplarBlock(part)
+                    : part.startsWith("delf_listening_")
+                      ? delfListeningExemplarBlock(part)
+                      : "";
   // One real task per writing type, grounding the format (empty for exams/parts
   // without an exemplar, e.g. IELTS Academic Task 1).
   const writingExemplar =
@@ -719,7 +729,9 @@ export function buildPrompt(exam: Exam, part: PartId, options: BuildPromptOption
       ? ieltsWritingExemplarBlock(exam, part)
       : writing && examLanguage(exam) === "es"
         ? deleWritingExemplarBlock(part)
-        : "";
+        : writing && examLanguage(exam) === "fr"
+          ? delfWritingExemplarBlock(part)
+          : "";
 
   // Content-language directive (empty for English exams ⇒ identical prompt; a
   // non-English exam like DELE/DELF injects its "write everything in {language}"
