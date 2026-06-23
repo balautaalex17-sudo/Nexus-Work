@@ -43,8 +43,12 @@ export const WRITING_PART1_GENRE_BY_LEVEL: Record<Exam, WritingGenre> = {
   IELTS_A: "chart_description",
   IELTS_GT: "letter",
   // DELE Tarea 1 is a letter/email (carta) responding to an input.
+  DELE_A1: "letter",
+  DELE_A2: "letter",
   DELE_B1: "letter",
   DELE_B2: "letter",
+  DELE_C1: "letter",
+  DELE_C2: "letter",
   // DELF Tâche 1 is a letter/email (courrier) responding to a situation.
   DELF_B1: "letter",
   DELF_B2: "letter",
@@ -63,8 +67,12 @@ export const WRITING_PART2_GENRES_BY_LEVEL: Record<Exam, WritingGenre[]> = {
   IELTS_A: ["essay"],
   IELTS_GT: ["essay"],
   // DELE Tarea 2 is an opinion/argument text (ensayo).
+  DELE_A1: ["essay"],
+  DELE_A2: ["essay"],
   DELE_B1: ["essay"],
   DELE_B2: ["essay"],
+  DELE_C1: ["essay"],
+  DELE_C2: ["essay"],
   // DELF Tâche 2 is an opinion/argument text (essai / prise de position).
   DELF_B1: ["essay"],
   DELF_B2: ["essay"],
@@ -83,8 +91,12 @@ export const WRITING_WORD_RANGE: Record<Exam, Record<WritingPartId, [number, num
   IELTS_A: { writing_part1: [150, 240], writing_part2: [250, 380] },
   IELTS_GT: { writing_part1: [150, 240], writing_part2: [250, 380] },
   // DELE: B1 Tarea 1 ~100, Tarea 2 ~130; B2 Tarea 1 ~150, Tarea 2 ~180.
+  DELE_A1: { writing_part1: [25, 45], writing_part2: [30, 55] },
+  DELE_A2: { writing_part1: [40, 70], writing_part2: [60, 90] },
   DELE_B1: { writing_part1: [100, 130], writing_part2: [130, 160] },
   DELE_B2: { writing_part1: [150, 180], writing_part2: [180, 220] },
+  DELE_C1: { writing_part1: [150, 200], writing_part2: [200, 250] },
+  DELE_C2: { writing_part1: [150, 220], writing_part2: [250, 300] },
   // DELF: B1 Tâche 1 (courrier) ~100, Tâche 2 (essai) ~160; B2 Tâche 1 ~150,
   // Tâche 2 (prise de position) ~250.
   DELF_B1: { writing_part1: [100, 130], writing_part2: [130, 180] },
@@ -307,6 +319,58 @@ export const WRITING_EXAM_SPECS: Record<Exam, Record<WritingPartId, WritingPartS
   // responding to an input; Tarea 2 = an opinion/argument text (ensayo). The brief
   // + content are generated in Spanish (the language axis); these specs frame the
   // task and feed the grader. promptInstruction is in Spanish (shown to the candidate).
+  DELE_A1: {
+    writing_part1: {
+      selectorLabel: "Tarea 1",
+      selectorName: "Mensaje breve",
+      examHeading: "EXPRESIÓN ESCRITA - TAREA 1",
+      taskTypes: "nota o mensaje muy breve (postal o correo corto)",
+      wordTarget: "25-45 palabras",
+      minimumWords: 25,
+      allowedGenres: ["letter"],
+      fixedGenre: "letter",
+      promptInstruction:
+        "Escribe una nota o un mensaje muy breve sobre la situación. Usa frases muy sencillas y trata los puntos indicados (25-45 palabras).",
+    },
+    writing_part2: {
+      selectorLabel: "Tarea 2",
+      selectorName: "Texto personal breve",
+      examHeading: "EXPRESIÓN ESCRITA - TAREA 2",
+      taskTypes: "texto personal muy sencillo sobre temas cotidianos",
+      wordTarget: "30-55 palabras",
+      minimumWords: 30,
+      allowedGenres: ["essay"],
+      fixedGenre: "essay",
+      promptInstruction:
+        "Escribe un texto muy breve y sencillo sobre el tema (por ejemplo, tu rutina, tu familia o tus gustos). Usa frases cortas y vocabulario básico (30-55 palabras).",
+    },
+  },
+  DELE_A2: {
+    writing_part1: {
+      selectorLabel: "Tarea 1",
+      selectorName: "Carta o correo breve",
+      examHeading: "EXPRESIÓN ESCRITA - TAREA 1",
+      taskTypes: "carta o correo personal breve a partir de un mensaje",
+      wordTarget: "40-70 palabras",
+      minimumWords: 40,
+      allowedGenres: ["letter"],
+      fixedGenre: "letter",
+      promptInstruction:
+        "Escribe una carta o un correo personal respondiendo al mensaje. Trata los puntos indicados con frases sencillas, un saludo y una despedida (40-70 palabras).",
+    },
+    writing_part2: {
+      selectorLabel: "Tarea 2",
+      selectorName: "Texto sobre experiencias",
+      examHeading: "EXPRESIÓN ESCRITA - TAREA 2",
+      taskTypes: "texto sencillo sobre experiencias, planes o gustos",
+      wordTarget: "60-90 palabras",
+      minimumWords: 60,
+      allowedGenres: ["essay"],
+      fixedGenre: "essay",
+      promptInstruction:
+        "Escribe un texto sencillo sobre el tema contando experiencias, planes o tu opinión básica, con conectores simples (y, pero, porque) (60-90 palabras).",
+    },
+  },
   DELE_B1: {
     writing_part1: {
       selectorLabel: "Tarea 1",
@@ -357,6 +421,58 @@ export const WRITING_EXAM_SPECS: Record<Exam, Record<WritingPartId, WritingPartS
       fixedGenre: "essay",
       promptInstruction:
         "Escribe un ensayo argumentando tu postura sobre el tema. Presenta ventajas e inconvenientes y una conclusión, de forma cohesionada (180-220 palabras).",
+    },
+  },
+  DELE_C1: {
+    writing_part1: {
+      selectorLabel: "Tarea 1",
+      selectorName: "Texto formal a partir de fuentes",
+      examHeading: "EXPRESIÓN ESCRITA - TAREA 1",
+      taskTypes: "texto formal (carta, informe o reclamación) a partir de un texto de entrada",
+      wordTarget: "150-200 palabras",
+      minimumWords: 150,
+      allowedGenres: ["letter"],
+      fixedGenre: "letter",
+      promptInstruction:
+        "Escribe un texto formal a partir de la información dada, seleccionando y reformulando los datos relevantes. Cumple el propósito con un registro formal, cohesión y precisión léxica (150-200 palabras).",
+    },
+    writing_part2: {
+      selectorLabel: "Tarea 2",
+      selectorName: "Ensayo argumentativo",
+      examHeading: "EXPRESIÓN ESCRITA - TAREA 2",
+      taskTypes: "ensayo argumentativo a partir de un enunciado y, en ocasiones, unos datos",
+      wordTarget: "200-250 palabras",
+      minimumWords: 200,
+      allowedGenres: ["essay"],
+      fixedGenre: "essay",
+      promptInstruction:
+        "Escribe un ensayo argumentativo desarrollando tu postura con matices, contraargumentos y una conclusión bien razonada. Usa un registro formal, conectores variados y un léxico preciso (200-250 palabras).",
+    },
+  },
+  DELE_C2: {
+    writing_part1: {
+      selectorLabel: "Tarea 1",
+      selectorName: "Texto a partir de varias fuentes",
+      examHeading: "EXPRESIÓN ESCRITA - TAREA 1",
+      taskTypes: "texto complejo (artículo, informe o carta) integrando información de varias fuentes",
+      wordTarget: "150-220 palabras",
+      minimumWords: 150,
+      allowedGenres: ["letter"],
+      fixedGenre: "letter",
+      promptInstruction:
+        "Escribe un texto integrando y contrastando la información de las fuentes, con un propósito comunicativo claro. Demuestra dominio del registro, la cohesión y un léxico rico y preciso (150-220 palabras).",
+    },
+    writing_part2: {
+      selectorLabel: "Tarea 2",
+      selectorName: "Ensayo de opinión",
+      examHeading: "EXPRESIÓN ESCRITA - TAREA 2",
+      taskTypes: "ensayo de opinión o valoración crítica sobre un tema abstracto",
+      wordTarget: "250-300 palabras",
+      minimumWords: 250,
+      allowedGenres: ["essay"],
+      fixedGenre: "essay",
+      promptInstruction:
+        "Escribe un ensayo de opinión o una valoración crítica sobre el tema, con una argumentación sólida, matices, ironía o implicación cuando proceda, y un dominio pleno del registro y la cohesión (250-300 palabras).",
     },
   },
   // DELF — Production écrite. Tâche 1 = a courrier (lettre/courriel) responding to a
@@ -511,10 +627,18 @@ export const WRITING_LEVEL_RUBRIC: Record<Exam, string> = {
     "IELTS General Training Writing rubric. Anchor bands: 5 = good operational command (≈ Band 7); 3 = modest with frequent errors (≈ Band 5); 0 = off-task or below Band 4.",
   // DELE (CEFR-anchored Spanish writing). The candidate writes in Spanish; mark the
   // Spanish for adequacy, coherence, range, and accuracy at the level.
+  DELE_A1:
+    "DELE A1 (Expresión Escrita) rubric, marking Spanish at CEFR A1. Anchor bands: 5 = the very short task is achieved with basic but adequate A1 vocabulary and simple structures in Spanish; 3 = mostly achieved with frequent basic errors that sometimes impede meaning; 0 = off-task or below A1.",
+  DELE_A2:
+    "DELE A2 (Expresión Escrita) rubric, marking Spanish at CEFR A2. Anchor bands: 5 = task achieved with adequate A2 range, simple connectors, and basic control in Spanish; 3 = mostly achieved with errors that occasionally impede meaning; 0 = off-task or below A2.",
   DELE_B1:
     "DELE B1 (Expresión Escrita) rubric, marking Spanish at CEFR B1. Anchor bands: 5 = task fully achieved with adequate B1 range and control in Spanish; 3 = task mostly achieved with errors that occasionally impede meaning; 0 = off-task or below B1.",
   DELE_B2:
     "DELE B2 (Expresión Escrita) rubric, marking Spanish at CEFR B2. Anchor bands: 5 = fully achieved with controlled B2 range, cohesion, and appropriate register in Spanish; 3 = on task with some errors and limited cohesion; 0 = off-task or below B2.",
+  DELE_C1:
+    "DELE C1 (Expresión Escrita) rubric, marking Spanish at CEFR C1. Anchor bands: 5 = fully achieved with a wide, precise C1 range, complex structures, strong cohesion, and appropriate formal register in Spanish; 3 = on task with some lapses in range or cohesion; 0 = off-task or below C1.",
+  DELE_C2:
+    "DELE C2 (Expresión Escrita) rubric, marking Spanish at CEFR C2. Anchor bands: 5 = fully achieved with C2 mastery — rich precise lexis (including nuance and idiom), varied complex syntax, seamless cohesion, and fully controlled register in Spanish; 3 = strong but with occasional imprecision; 0 = off-task or below C2.",
   // DELF (CEFR-anchored French writing). The candidate writes in French; mark the
   // French for adequacy, coherence, range, and accuracy at the level.
   DELF_B1:

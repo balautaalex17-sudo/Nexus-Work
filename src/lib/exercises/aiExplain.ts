@@ -88,10 +88,18 @@ function levelConfig(exam: Exam): LevelConfig {
       return { cefr: "C1", maxWords: 52, simple: false };
     case "IELTS_GT":
       return { cefr: "B2", maxWords: 42, simple: false };
+    case "DELE_A1":
+      return { cefr: "A1", maxWords: 24, simple: true };
+    case "DELE_A2":
+      return { cefr: "A2", maxWords: 28, simple: true };
     case "DELE_B1":
       return { cefr: "B1", maxWords: 32, simple: true };
     case "DELE_B2":
       return { cefr: "B2", maxWords: 42, simple: false };
+    case "DELE_C1":
+      return { cefr: "C1", maxWords: 52, simple: false };
+    case "DELE_C2":
+      return { cefr: "C2", maxWords: 55, simple: false };
     case "DELF_B1":
       return { cefr: "B1", maxWords: 32, simple: true };
     case "DELF_B2":

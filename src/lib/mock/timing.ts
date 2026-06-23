@@ -23,8 +23,12 @@ const PAPER_TIME_MIN: Record<Exam, Record<PaperTimeKey, number>> = {
   IELTS_GT: { reading_uoe: 60, writing: 60, listening: 30, speaking: 14 },
   // DELE writing time (Tarea 1 + Tarea 2): B1 ≈ 60 min, B2 ≈ 80 min. Other papers
   // are placeholders — DELE is Writing-only here and is excluded from timed mocks.
+  DELE_A1: { reading_uoe: 60, writing: 40, listening: 30, speaking: 12 },
+  DELE_A2: { reading_uoe: 60, writing: 50, listening: 35, speaking: 12 },
   DELE_B1: { reading_uoe: 70, writing: 60, listening: 40, speaking: 15 },
   DELE_B2: { reading_uoe: 70, writing: 80, listening: 40, speaking: 15 },
+  DELE_C1: { reading_uoe: 90, writing: 150, listening: 40, speaking: 20 },
+  DELE_C2: { reading_uoe: 90, writing: 150, listening: 45, speaking: 20 },
   // DELF production écrite: B1 ≈ 45 min, B2 ≈ 60 min. Other papers are
   // placeholders — DELF is excluded from timed mocks (the mock guard gates on
   // language !== "en").

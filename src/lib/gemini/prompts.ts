@@ -136,6 +136,18 @@ function calibration(exam: Exam) {
         "Use everyday work, study, and social topics: letters and opinion essays.",
         "Register ranges from informal to formal depending on the task.",
       ].join("\n");
+    case "DELE_A1":
+      return [
+        "Nivel objetivo: DELE A1 (CEFR A1). Escribe todo el contenido en español.",
+        "Usa temas muy concretos y cotidianos: la familia, la casa, la comida, las compras, los horarios y la rutina diaria.",
+        "Vocabulario y gramática muy básicos de nivel A1: presente de indicativo, frases muy cortas y sencillas; evita subordinadas, tiempos compuestos y vocabulario abstracto.",
+      ].join("\n");
+    case "DELE_A2":
+      return [
+        "Nivel objetivo: DELE A2 (CEFR A2). Escribe todo el contenido en español.",
+        "Usa temas cotidianos: la vida diaria, el tiempo libre, los viajes sencillos, el trabajo y los estudios básicos.",
+        "Vocabulario y gramática de nivel A2: presente, pretéritos básicos (indefinido y perfecto) y futuro próximo (ir a + infinitivo), frases sencillas algo más largas; evita estructuras complejas y léxico poco frecuente.",
+      ].join("\n");
     case "DELE_B1":
       return [
         "Nivel objetivo: DELE B1 (CEFR B1). Escribe todo el contenido en español.",
@@ -147,6 +159,18 @@ function calibration(exam: Exam) {
         "Nivel objetivo: DELE B2 (CEFR B2). Escribe todo el contenido en español.",
         "Usa temas generales y algo abstractos: la sociedad, la tecnología, el medioambiente, la cultura y la actualidad.",
         "Vocabulario y gramática de nivel B2, con cierta presión léxica (colocaciones) y registro adecuado (formal o informal según la tarea); conectores y cohesión claros.",
+      ].join("\n");
+    case "DELE_C1":
+      return [
+        "Nivel objetivo: DELE C1 (CEFR C1). Escribe todo el contenido en español.",
+        "Usa temas abstractos y especializados: la sociedad, la ciencia, la economía, la cultura, la actualidad y el ámbito académico o profesional.",
+        "Vocabulario y gramática de nivel C1: amplia gama léxica y precisión, subordinación compleja, matices y cohesión avanzada; registro plenamente adecuado a la tarea.",
+      ].join("\n");
+    case "DELE_C2":
+      return [
+        "Nivel objetivo: DELE C2 (CEFR C2). Escribe todo el contenido en español.",
+        "Usa temas abstractos, técnicos o especializados sin simplificación, incluida la prosa académica y periodística de calidad.",
+        "Dominio de nivel C2: léxico muy rico y preciso (incluidos modismos y matices), estructuras complejas y variadas, registro plenamente controlado; admite ironía, implicación y connotación.",
       ].join("\n");
     case "DELF_B1":
       return [
@@ -186,8 +210,12 @@ function keyWordLimit(exam: Exam) {
       return "2-5";
     // DELE / DELF have no Key Word Transformation part; value unused. Declared so
     // the inferred-return switch never yields undefined for these exams.
+    case "DELE_A1":
+    case "DELE_A2":
     case "DELE_B1":
     case "DELE_B2":
+    case "DELE_C1":
+    case "DELE_C2":
     case "DELF_B1":
     case "DELF_B2":
       return "2-5";
@@ -216,12 +244,20 @@ function readingWordTarget(exam: Exam) {
       return "700";
     // DELE/DELF reading tasks set their own lengths inline; these are the passage
     // word targets (kept so the inferred-return switch never yields undefined).
+    case "DELE_A1":
+      return "180";
+    case "DELE_A2":
+      return "280";
     case "DELE_B1":
     case "DELF_B1":
       return "400";
     case "DELE_B2":
     case "DELF_B2":
       return "500";
+    case "DELE_C1":
+      return "650";
+    case "DELE_C2":
+      return "750";
     // TOEFL academic reading passages run ~700 words (set inline by the reading
     // slug; kept so the inferred-return switch never yields undefined).
     case "TOEFL":
