@@ -80,6 +80,9 @@ export const partSchema = z.enum([
   // speaking_independent = a single prepared monologue on an opinion prompt (no
   // conversation; one response then close). Graded on the TOEFL 0-4 speaking rubric.
   "toefl_speaking_independent",
+  // speaking_integrated = read a passage + hear a lecture, then a single prepared
+  // spoken synthesis. Reuses the integratedSource bundle; single-turn.
+  "toefl_speaking_integrated",
 ]);
 export type PartId = z.infer<typeof partSchema>;
 
@@ -844,6 +847,21 @@ export const toeflSpeakingIndependentZod = z.object({
   examinerPersona: z.string().min(1),
 });
 
+// ── TOEFL Speaking — Integrated (read + listen, then a single spoken response) ──
+// Reuses the integratedSource bundle (passage + audio lecture); the candidate
+// reads + listens, then speaks ONE synthesis for ~60s. Single-turn (no
+// conversation). Graded on the TOEFL 0-4 speaking rubric.
+export const toeflSpeakingIntegratedZod = z.object({
+  type: z.literal("toefl_speaking_integrated"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  // The spoken instruction the examiner reads before the candidate responds.
+  prompt: z.string().min(1),
+  examinerPersona: z.string().min(1),
+  integratedSource: integratedSourceZod,
+});
+
 // ── DELF Speaking — Exercice en interaction (examiner-led discussion) ──
 // Examiner-led French discussion seed (same shape as the examiner-led parts).
 export const delfSpeakingInteractionZod = z.object({
@@ -898,6 +916,7 @@ export const exerciseSchema = z.discriminatedUnion("type", [
   toeflReadingMcqZod,
   toeflListeningMcqZod,
   toeflSpeakingIndependentZod,
+  toeflSpeakingIntegratedZod,
 ]);
 
 export type Exercise = z.infer<typeof exerciseSchema>;
@@ -951,6 +970,7 @@ export const partIdByType: Record<Exercise["type"], PartId> = {
   toefl_reading_mcq: "toefl_reading_mcq",
   toefl_listening_mcq: "toefl_listening_mcq",
   toefl_speaking_independent: "toefl_speaking_independent",
+  toefl_speaking_integrated: "toefl_speaking_integrated",
 };
 
 export type WritingExercise = z.infer<typeof writingPart1Zod> | z.infer<typeof writingPart2Zod>;
@@ -966,4 +986,5 @@ export type SpeakingExercise =
   | z.infer<typeof deleSpeakingPhotoZod>
   | z.infer<typeof delfSpeakingMonologueZod>
   | z.infer<typeof delfSpeakingInteractionZod>
-  | z.infer<typeof toeflSpeakingIndependentZod>;
+  | z.infer<typeof toeflSpeakingIndependentZod>
+  | z.infer<typeof toeflSpeakingIntegratedZod>;

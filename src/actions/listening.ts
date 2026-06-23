@@ -49,7 +49,8 @@ export async function ensureListeningAudioAction(
   const hasAudio =
     parsed.success &&
     (isListeningExercise(parsed.data) ||
-      (parsed.data.type === "writing_part1" && !!parsed.data.integratedSource));
+      (parsed.data.type === "writing_part1" && !!parsed.data.integratedSource) ||
+      parsed.data.type === "toefl_speaking_integrated");
   if (!parsed.success || !hasAudio) {
     return { ok: false, reason: "invalid_input" };
   }

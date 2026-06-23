@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { VoiceTurnDetector } from "@/lib/speaking/voiceActivity";
+import { IntegratedSourcePanel } from "@/components/exercises/IntegratedSourcePanel";
 import type { ExerciseProps } from "@/components/exercises/shared";
 import type { SpeakingExercise } from "@/lib/exercises/types";
 
@@ -285,7 +286,10 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
           speaking.type === "dele_speaking_monologo" ||
           speaking.type === "delf_speaking_monologue"
             ? 150000
-            : undefined,
+            : speaking.type === "toefl_speaking_independent" ||
+                speaking.type === "toefl_speaking_integrated"
+              ? 90000 // TOEFL prepared responses run ~45-60s; cap above that.
+              : undefined,
       });
       const res = await speakingOpeningAction({ exercise });
       if (!res.ok) {
@@ -326,7 +330,9 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
     speaking.type === "ielts_speaking_part2" ||
     speaking.type === "dele_speaking_monologo" ||
     speaking.type === "delf_speaking_monologue";
-  const isLongTurn = isPhoto || isCueCard;
+  const isIntegrated = speaking.type === "toefl_speaking_integrated";
+  const isToeflSpeaking = isIntegrated || speaking.type === "toefl_speaking_independent";
+  const isLongTurn = isPhoto || isCueCard || isToeflSpeaking;
   const isDiscussion =
     isPart3 ||
     speaking.type === "speaking_part4" ||
@@ -342,6 +348,15 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
         <p className="eyebrow mb-2">{speaking.exam} · {t("labelSuffix")}</p>
         <h1 className="font-display text-2xl font-bold text-[#2C2C24] mb-1">{speaking.title}</h1>
         <p className="text-sm text-[#78786C] mb-6">{t("intro")}</p>
+
+        {/* TOEFL integrated speaking: the reading passage + lecture audio the
+            candidate synthesises, shown for the whole task (read + listen, then
+            speak). Narrowed inline so integratedSource is accessible. */}
+        {speaking.type === "toefl_speaking_integrated" ? (
+          <div className="mb-6">
+            <IntegratedSourcePanel exercise={speaking} source={speaking.integratedSource} />
+          </div>
+        ) : null}
 
         {isPhoto ? (
           <div

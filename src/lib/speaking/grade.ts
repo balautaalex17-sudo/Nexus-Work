@@ -159,6 +159,8 @@ function partLabel(exercise: SpeakingExercise): string {
       return "DELF Production orale (exercice en interaction)";
     case "toefl_speaking_independent":
       return "TOEFL Speaking (independent task — a single prepared response)";
+    case "toefl_speaking_integrated":
+      return "TOEFL Speaking (integrated task — synthesise a reading and a lecture)";
   }
 }
 
@@ -185,9 +187,24 @@ async function gradeTranscript(
   // spec's label and add no note.
   const profile = languageProfile(exam);
   const examinerLabel = profile.examinerLabel ?? spec.examinerLabel;
+  // TOEFL integrated speaking: give the grader the sources + ground-truth relations
+  // so Topic Development is marked on whether the response accurately synthesises
+  // how the lecture relates to the reading (not on a guess).
+  const integratedNote =
+    exercise.type === "toefl_speaking_integrated"
+      ? [
+          "This is a TOEFL INTEGRATED speaking task: the candidate had to summarise how the lecture relates to the reading. Mark Topic Development on accurate, complete coverage of each lecture point AND its relationship to the reading; penalise missing points or inaccurate synthesis.",
+          `READING PASSAGE:\n${exercise.integratedSource.passage}`,
+          `LECTURE TRANSCRIPT:\n${exercise.integratedSource.lectureLines.map((l) => l.text).join(" ")}`,
+          `GROUND-TRUTH RELATIONS:\n${exercise.integratedSource.relations
+            .map((r, i) => `  ${i + 1}. ${r.readingPoint} → lecture ${r.relationship}: ${r.lectureResponse}`)
+            .join("\n")}`,
+        ]
+      : [];
   const prompt = [
     `You are a certified ${examinerLabel} grading ${partLabel(exercise)} for the ${exam} exam.`,
     ...(profile.speakingGradeNote ? [profile.speakingGradeNote] : []),
+    ...integratedNote,
     "Assess ONLY the Candidate's spoken contributions in the transcript below. The Examiner and Other candidate lines are context only — never score them.",
     `Use the official analytical scales, each 0-${spec.scaleMax}:`,
     criteriaLines,

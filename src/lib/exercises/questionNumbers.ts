@@ -42,6 +42,7 @@ export const PART_QUESTION_RANGE: Record<PartId, { start: number; end: number; m
   toefl_reading_mcq: { start: 1, end: 10, marks: "1 point each" },
   toefl_listening_mcq: { start: 1, end: 6, marks: "1 point each" },
   toefl_speaking_independent: { start: 1, end: 1, marks: "AI feedback" },
+  toefl_speaking_integrated: { start: 1, end: 1, marks: "AI feedback" },
 };
 
 export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: string }> = {
@@ -226,6 +227,11 @@ export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: s
     heading: "SPEAKING · INDEPENDENT TASK",
     instruction:
       "Read the prompt, prepare for 15 seconds, then speak for about 45 seconds. AI examiner with a synthesized voice; not a real examiner.",
+  },
+  toefl_speaking_integrated: {
+    heading: "SPEAKING · INTEGRATED TASK",
+    instruction:
+      "Read the passage and listen to the lecture (AI audio), then prepare for 30 seconds and speak for about 60 seconds. AI examiner with a synthesized voice; not a real examiner.",
   },
   delf_reading_matching: {
     heading: "COMPRÉHENSION DES ÉCRITS · ASSOCIER",

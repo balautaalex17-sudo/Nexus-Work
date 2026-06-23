@@ -1,8 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { z } from "zod";
-import type { writingPart1Zod } from "@/lib/exercises/types";
+import type { Exercise, IntegratedSource } from "@/lib/exercises/types";
 import {
   useListeningAudio,
   segmentLineKeys,
@@ -10,21 +9,27 @@ import {
   AudioStatusNotice,
 } from "@/components/exercises/listeningAudio";
 
-type WritingPart1 = z.infer<typeof writingPart1Zod>;
-
 /**
  * The TOEFL integrated task's source bundle: the reading passage (always shown)
  * plus the lecture, synthesized through the listening audio pipeline and played
  * with the shared SequencePlayer. The lecture transcript stays hidden unless
  * synthesis fails (the documented graceful-degradation rule for listening audio).
- * Reuses `useListeningAudio` — the warm action accepts writing_part1 carrying an
- * integratedSource, and `listeningSegments` exposes the "lecture" segment.
+ * Reuses `useListeningAudio` — the warm action accepts the integrated writing
+ * task (writing_part1 + integratedSource) AND the integrated speaking task
+ * (toefl_speaking_integrated), and `listeningSegments` exposes the "lecture"
+ * segment for both. `source` is passed separately so this serves both exercise
+ * types without a union-narrowing dance.
  */
-export function IntegratedSourcePanel({ exercise }: { exercise: WritingPart1 }) {
+export function IntegratedSourcePanel({
+  exercise,
+  source,
+}: {
+  exercise: Exercise;
+  source: IntegratedSource;
+}) {
   const t = useTranslations("practice.writing");
   const { urls, status } = useListeningAudio(exercise);
-  const src = exercise.integratedSource;
-  if (!src) return null;
+  const src = source;
 
   const lineKeys = segmentLineKeys("lecture", src.lectureLines);
 

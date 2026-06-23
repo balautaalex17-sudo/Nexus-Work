@@ -70,7 +70,8 @@
     "delf_speaking_interaction": "Interaction (examinateur IA)",
     "toefl_reading_mcq": "Compréhension écrite (choix multiple)",
     "toefl_listening_mcq": "Compréhension orale (choix multiple, audio IA)",
-    "toefl_speaking_independent": "Expression orale indépendante (examinateur IA)"
+    "toefl_speaking_independent": "Expression orale indépendante (examinateur IA)",
+    "toefl_speaking_integrated": "Expression orale intégrée (audio IA + examinateur)"
   },
   "exams": {
     "ket": {

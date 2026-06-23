@@ -86,6 +86,7 @@ const exerciseTypeByPart: Record<PartId, string> = {
   toefl_reading_mcq: "toefl_reading_mcq",
   toefl_listening_mcq: "toefl_listening_mcq",
   toefl_speaking_independent: "toefl_speaking_independent",
+  toefl_speaking_integrated: "toefl_speaking_integrated",
 };
 
 function calibration(exam: Exam) {
@@ -581,6 +582,16 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
         "prompt: ONE clear TOEFL-style independent question — a preference, an opinion, or a familiar choice the candidate justifies (e.g. 'Some students prefer to live on campus; others prefer to live off campus. Which do you think is better, and why?' or 'Describe a skill you would like to learn and explain why.'). It must be answerable from personal experience in under a minute. Plain spoken text, read aloud by a speech synthesizer.",
         "examinerPersona: a one-line description of the examiner voice/manner (e.g. 'a calm, professional TOEFL examiner').",
         "Do NOT provide answer content, sample responses, sub-questions, or option letters — only the single prompt.",
+      ].join("\n");
+    case "toefl_speaking_integrated":
+      return [
+        "TOEFL iBT Integrated Speaking (read + listen, then speak). Produce ALL of the source material in the integratedSource object plus the spoken instruction.",
+        "- integratedSource.passage: a ~120-180 word academic reading passage stating a concept, plan, or position with TWO clear points.",
+        "- integratedSource.lectureSpeaker: { id: 'L1', role: 'professor' }.",
+        "- integratedSource.lectureLines: the lecture as ordered turns (all speakerId 'L1'), ~160-220 spoken words in natural American-English lecture style, giving a specific example or counter-point that responds to EACH of the reading's points.",
+        "- integratedSource.relations: EXACTLY TWO objects (one per reading point) with readingPoint, lectureResponse, and relationship ('challenges', 'supports', or 'extends'). This is the ground-truth pairing the grader uses.",
+        "prompt: the examiner's spoken instruction, e.g. 'Using the example from the lecture, explain how it relates to the points made in the reading passage.' examinerPersona: a one-line examiner description.",
+        "Do NOT bake speaker labels into lectureLines and do NOT write the candidate's answer.",
       ].join("\n");
     case "ielts_speaking_part1":
       return [

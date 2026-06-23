@@ -132,4 +132,11 @@ export const SPEAKING_FRAMES: Record<SpeakingPartId, SpeakingFrame> = {
       "You are administering TOEFL iBT Independent Speaking. The candidate gives one prepared " +
       "response to the prompt, then the task ends. Do not ask follow-up questions or evaluate.",
   },
+  toefl_speaking_integrated: {
+    maxCandidateTurns: 1,
+    examinerFrame:
+      "You are administering TOEFL iBT Integrated Speaking. The candidate has read a passage and " +
+      "heard a lecture and gives one prepared synthesis, then the task ends. Do not ask follow-up " +
+      "questions or evaluate.",
+  },
 };

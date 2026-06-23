@@ -42,6 +42,7 @@ export const PART_NAMES: Record<string, string> = {
   toefl_reading_mcq: "TOEFL Reading: Multiple Choice",
   toefl_listening_mcq: "TOEFL Listening: Multiple Choice",
   toefl_speaking_independent: "TOEFL Speaking: Independent Task",
+  toefl_speaking_integrated: "TOEFL Speaking: Integrated Task",
 };
 
 const PART_RANGE: Record<string, number> = {
@@ -86,6 +87,7 @@ const PART_RANGE: Record<string, number> = {
   toefl_reading_mcq: 1,
   toefl_listening_mcq: 1,
   toefl_speaking_independent: 1,
+  toefl_speaking_integrated: 1,
 };
 
 export function indexFromKey(key: string): number {
@@ -128,6 +130,7 @@ export function formatPartLabel(part: string): string {
   if (part === "toefl_reading_mcq") return "TOEFL Reading — Multiple Choice";
   if (part === "toefl_listening_mcq") return "TOEFL Listening — Multiple Choice";
   if (part === "toefl_speaking_independent") return "TOEFL Speaking — Independent Task";
+  if (part === "toefl_speaking_integrated") return "TOEFL Speaking — Integrated Task";
   return part.replace("part", "Part ");
 }
 
@@ -222,6 +225,7 @@ export function itemKeysForExercise(exercise: Exercise) {
     case "delf_speaking_monologue":
     case "delf_speaking_interaction":
     case "toefl_speaking_independent":
+    case "toefl_speaking_integrated":
       // Speaking is graded holistically (4 criteria), not per-item —
       // it produces no drillable mistake items.
       return [];
@@ -485,6 +489,7 @@ export function describeExerciseItem(
     case "delf_speaking_monologue":
     case "delf_speaking_interaction":
     case "toefl_speaking_independent":
+    case "toefl_speaking_integrated":
       // No per-item view — speaking is conversational + holistically graded.
       return null;
   }

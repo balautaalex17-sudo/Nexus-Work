@@ -4,6 +4,8 @@ import { z } from "zod";
 import { chatJson, OpenRouterError } from "@/lib/gemini/client";
 import { buildPrompt } from "@/lib/gemini/prompts";
 import { generateExamPhotos } from "@/lib/speaking/imagegen";
+import { assignBritishVoices } from "@/lib/listening/voices";
+import { examVoiceLocale } from "@/lib/exams/registry";
 import {
   exerciseSchema,
   examSchema,
@@ -883,6 +885,90 @@ async function generateToeflSpeakingIndependent({
   return exerciseSchema.parse(validated);
 }
 
+// ── TOEFL Speaking — Integrated (read + listen, then a single spoken response) ──
+
+const rawToeflSpeakingIntegratedZod = z.object({
+  type: z.literal("toefl_speaking_integrated"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  prompt: z.string().min(1),
+  examinerPersona: z.string().min(1),
+  integratedSource: z.object({
+    passage: z.string().min(1),
+    lectureSpeaker: z.object({
+      id: z.string().min(1),
+      role: z.string().min(1),
+      voiceId: z.string().min(1).optional(),
+    }),
+    lectureLines: z
+      .array(z.object({ speakerId: z.string().min(1), text: z.string().min(1) }))
+      .min(1),
+    relations: z
+      .array(
+        z.object({
+          readingPoint: z.string().min(1),
+          lectureResponse: z.string().min(1),
+          relationship: z.enum(["challenges", "supports", "extends"]),
+        }),
+      )
+      .min(2)
+      .max(4),
+  }),
+});
+
+async function generateToeflSpeakingIntegrated({
+  exam,
+  excludeTitles,
+  excludeTopics,
+}: GenerateSpeakingParams): Promise<Exercise> {
+  let validated: z.infer<typeof rawToeflSpeakingIntegratedZod> | null = null;
+  let lastError = "Unknown speaking generation error";
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const prompt =
+        buildPrompt(exam, "toefl_speaking_integrated", { excludeTitles, excludeTopics }) +
+        "\nFollow the JSON contract exactly. Do not omit required fields.";
+      const parsed = await chatJson<unknown>({
+        prompt,
+        temperature: 0.7,
+        topP: 0.9,
+        maxTokens: 3000,
+        signal: generationSignal(),
+      });
+      const root = isRecord(parsed) && isRecord(parsed.exercise) ? parsed.exercise : parsed;
+      validated = rawToeflSpeakingIntegratedZod.parse({
+        ...(isRecord(root) ? root : {}),
+        type: "toefl_speaking_integrated",
+        exam,
+      });
+      break;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error);
+      if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
+        throw error;
+      }
+      if (isTimeoutAbort(error)) break;
+    }
+  }
+
+  if (!validated) {
+    throw new Error(`Failed to generate speaking exercise: ${lastError}`);
+  }
+
+  // Bake an en-US voice onto the lecture speaker (stable audio cache on replay).
+  const [withVoice] = await assignBritishVoices(
+    [{ speakers: [validated.integratedSource.lectureSpeaker] }],
+    { variation: "best", locale: examVoiceLocale(exam) },
+  );
+
+  return exerciseSchema.parse({
+    ...validated,
+    integratedSource: { ...validated.integratedSource, lectureSpeaker: withVoice.speakers[0] },
+  });
+}
+
 // ── Dispatcher ─────────────────────────────────────────────────────────────────
 
 export async function generateSpeaking(
@@ -914,6 +1000,8 @@ export async function generateSpeaking(
       return generateDelfSpeakingInteraction(params);
     case "toefl_speaking_independent":
       return generateToeflSpeakingIndependent(params);
+    case "toefl_speaking_integrated":
+      return generateToeflSpeakingIntegrated(params);
     default:
       throw new Error(`Unsupported speaking part: ${part}`);
   }

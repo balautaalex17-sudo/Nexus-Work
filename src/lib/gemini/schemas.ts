@@ -1299,6 +1299,52 @@ export const toeflSpeakingIndependentSchema = {
   required: ["type", "exam", "title", "topic", "prompt", "examinerPersona"],
 };
 
+// TOEFL Speaking — Integrated. Reading passage + audio lecture + a spoken synthesis.
+export const toeflSpeakingIntegratedSchema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["toefl_speaking_integrated"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    prompt: { type: "STRING" },
+    examinerPersona: { type: "STRING" },
+    integratedSource: {
+      type: "OBJECT",
+      properties: {
+        passage: { type: "STRING" },
+        lectureSpeaker: {
+          type: "OBJECT",
+          properties: { id: { type: "STRING" }, role: { type: "STRING" } },
+          required: ["id", "role"],
+        },
+        lectureLines: {
+          type: "ARRAY",
+          items: {
+            type: "OBJECT",
+            properties: { speakerId: { type: "STRING" }, text: { type: "STRING" } },
+            required: ["speakerId", "text"],
+          },
+        },
+        relations: {
+          type: "ARRAY",
+          items: {
+            type: "OBJECT",
+            properties: {
+              readingPoint: { type: "STRING" },
+              lectureResponse: { type: "STRING" },
+              relationship: { type: "STRING", enum: ["challenges", "supports", "extends"] },
+            },
+            required: ["readingPoint", "lectureResponse", "relationship"],
+          },
+        },
+      },
+      required: ["passage", "lectureSpeaker", "lectureLines", "relations"],
+    },
+  },
+  required: ["type", "exam", "title", "topic", "prompt", "examinerPersona", "integratedSource"],
+};
+
 export const schemaByPart = {
   part1: part1Schema,
   part2: part2Schema,
@@ -1339,6 +1385,7 @@ export const schemaByPart = {
   toefl_reading_mcq: toeflReadingMcqSchema,
   toefl_listening_mcq: toeflListeningMcqSchema,
   toefl_speaking_independent: toeflSpeakingIndependentSchema,
+  toefl_speaking_integrated: toeflSpeakingIntegratedSchema,
   delf_speaking_monologue: delfSpeakingMonologueSchema,
   delf_speaking_interaction: delfSpeakingInteractionSchema,
 } as const;

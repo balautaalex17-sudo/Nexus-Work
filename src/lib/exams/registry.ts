@@ -302,6 +302,7 @@ export const EXAM_REGISTRY: Record<Exam, ExamRegistryEntry> = {
       "writing_part1",
       "writing_part2",
       "toefl_speaking_independent",
+      "toefl_speaking_integrated",
     ],
     display: { title: "TOEFL", subtitle: "TOEFL iBT", blurbKey: "toefl" },
   },

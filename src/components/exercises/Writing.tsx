@@ -70,7 +70,7 @@ export function Writing(props: ExerciseProps) {
           <section>
             <p className="eyebrow mb-3">{t("brief")}</p>
             {exercise.type === "writing_part1" && exercise.integratedSource ? (
-              <IntegratedSourcePanel exercise={exercise} />
+              <IntegratedSourcePanel exercise={exercise} source={exercise.integratedSource} />
             ) : (
               <WritingBrief exercise={exercise} />
             )}

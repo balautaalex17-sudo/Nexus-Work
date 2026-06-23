@@ -342,6 +342,11 @@ function openingText(exercise: SpeakingExercise): string {
         `${exercise.prompt} ` +
         "You have 15 seconds to prepare and about 45 seconds to speak. You can take a moment to think before you begin."
       );
+    case "toefl_speaking_integrated":
+      return (
+        `${exercise.prompt} ` +
+        "Read the passage and listen to the lecture above, then prepare for 30 seconds and speak for about 60 seconds."
+      );
   }
 }
 
