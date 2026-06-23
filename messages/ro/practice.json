@@ -242,6 +242,12 @@
   "writingFeedback": {
     "markerUnavailable": "Corectorul AI nu a produs un verdict. Retrimite proba pentru a încerca din nou.",
     "criteria": {
+      "development": "Dezvoltare",
+      "developmentDescription": "Cât de complet sunt tratate și susținute ideile cu detalii relevante.",
+      "organization": "Organizare",
+      "organizationDescription": "Unitate, progresie și o structură logică clară.",
+      "languageUse": "Folosirea limbii",
+      "languageUseDescription": "Varietatea și controlul gramaticii și al vocabularului.",
       "content": "Conținut",
       "contentDescription": "A răspuns lucrarea la sarcină?",
       "communicativeAchievement": "Realizare comunicativă",

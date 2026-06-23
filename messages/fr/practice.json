@@ -242,6 +242,12 @@
   "writingFeedback": {
     "markerUnavailable": "Le correcteur IA n'a pas produit de verdict. Renvoyez l'épreuve pour réessayer.",
     "criteria": {
+      "development": "Développement",
+      "developmentDescription": "Dans quelle mesure les idées sont traitées et étayées par des détails pertinents.",
+      "organization": "Organisation",
+      "organizationDescription": "Unité, progression et une structure logique claire.",
+      "languageUse": "Maîtrise de la langue",
+      "languageUseDescription": "Variété et maîtrise de la grammaire et du vocabulaire.",
       "content": "Contenu",
       "contentDescription": "La réponse a-t-elle traité la tâche ?",
       "communicativeAchievement": "Réussite communicative",

@@ -242,6 +242,12 @@
   "writingFeedback": {
     "markerUnavailable": "The AI marker did not produce a verdict. Re-submit the paper to try again.",
     "criteria": {
+      "development": "Development",
+      "developmentDescription": "How fully ideas are addressed and supported with relevant detail.",
+      "organization": "Organization",
+      "organizationDescription": "Unity, progression, and a clear logical structure.",
+      "languageUse": "Language use",
+      "languageUseDescription": "Range and control of grammar and vocabulary.",
       "content": "Content",
       "contentDescription": "Did the response answer the task?",
       "communicativeAchievement": "Communicative achievement",

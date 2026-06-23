@@ -369,6 +369,18 @@ function writingTaskInstruction(exam: Exam, part: WritingPartId, genre: WritingG
       .join("\n");
   }
 
+  if (exam === "TOEFL" && part === "writing_part2") {
+    return [
+      `Generate a TOEFL iBT "Writing for an Academic Discussion" task brief (${wordTarget}).`,
+      "Set taskTitle to a short course name (e.g. 'Environmental Science', 'Marketing 101').",
+      "Set taskContext to the professor's framing: 1-2 sentences introducing the topic, then ONE clear discussion question the students must respond to.",
+      "Provide EXACTLY TWO sourceTexts: each is a short post (40-70 words) from a named student giving a DIFFERENT, specific opinion on the professor's question. Put the student's name at the start of the content (e.g. 'Marco: ...'). The two students should disagree or emphasise different angles so the candidate has something to engage with.",
+      "The prompt is the on-screen instruction telling the candidate to contribute their own view, engaging with the professor's question and the other students, in at least 100 words.",
+      hint,
+      "Do NOT write the candidate's answer — only the professor's question and the two student posts.",
+    ].join("\n");
+  }
+
   return [
     `Generate a ${exam} ${spec.examHeading} task brief asking for a ${label} of ${wordTarget}.`,
     `Official task shape: ${spec.taskTypes}.`,

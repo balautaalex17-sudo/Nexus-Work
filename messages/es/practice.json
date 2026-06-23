@@ -242,6 +242,12 @@
   "writingFeedback": {
     "markerUnavailable": "El corrector con IA no produjo un veredicto. Vuelve a enviar la prueba para intentarlo de nuevo.",
     "criteria": {
+      "development": "Desarrollo",
+      "developmentDescription": "Hasta qué punto se tratan y respaldan las ideas con detalles relevantes.",
+      "organization": "Organización",
+      "organizationDescription": "Unidad, progresión y una estructura lógica clara.",
+      "languageUse": "Uso del idioma",
+      "languageUseDescription": "Variedad y control de la gramática y el vocabulario.",
       "content": "Contenido",
       "contentDescription": "¿Respondió la prueba a la tarea?",
       "communicativeAchievement": "Logro comunicativo",
