@@ -821,6 +821,68 @@ async function generateDelfSpeakingInteraction({
   return exerciseSchema.parse(validated);
 }
 
+// ── TOEFL Speaking — Independent (single prepared monologue) ─────────────────────
+
+const rawToeflSpeakingIndependentZod = z.object({
+  type: z.literal("toefl_speaking_independent"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  prompt: z.string().min(1),
+  examinerPersona: z.string().min(1),
+});
+
+function normalizeToeflSpeakingIndependent(payload: unknown, exam: Exam): unknown {
+  const root = isRecord(payload) && isRecord(payload.exercise) ? payload.exercise : payload;
+  if (!isRecord(root)) return root;
+  return {
+    ...root,
+    type: "toefl_speaking_independent",
+    exam,
+    prompt: str(root.prompt),
+    examinerPersona: str(root.examinerPersona, "a calm, professional TOEFL examiner"),
+  };
+}
+
+async function generateToeflSpeakingIndependent({
+  exam,
+  excludeTitles,
+  excludeTopics,
+}: GenerateSpeakingParams): Promise<Exercise> {
+  let validated: z.infer<typeof rawToeflSpeakingIndependentZod> | null = null;
+  let lastError = "Unknown speaking generation error";
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const prompt =
+        buildPrompt(exam, "toefl_speaking_independent", { excludeTitles, excludeTopics }) +
+        "\nFollow the JSON contract exactly. Do not omit required fields.";
+      const parsed = await chatJson<unknown>({
+        prompt,
+        temperature: 0.8,
+        topP: 0.9,
+        maxTokens: 1200,
+        signal: generationSignal(),
+      });
+      validated = rawToeflSpeakingIndependentZod.parse(
+        normalizeToeflSpeakingIndependent(parsed, exam),
+      );
+      break;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error);
+      if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
+        throw error;
+      }
+      if (isTimeoutAbort(error)) break;
+    }
+  }
+
+  if (!validated) {
+    throw new Error(`Failed to generate speaking exercise: ${lastError}`);
+  }
+  return exerciseSchema.parse(validated);
+}
+
 // ── Dispatcher ─────────────────────────────────────────────────────────────────
 
 export async function generateSpeaking(
@@ -850,6 +912,8 @@ export async function generateSpeaking(
       return generateDelfSpeakingMonologue(params);
     case "delf_speaking_interaction":
       return generateDelfSpeakingInteraction(params);
+    case "toefl_speaking_independent":
+      return generateToeflSpeakingIndependent(params);
     default:
       throw new Error(`Unsupported speaking part: ${part}`);
   }

@@ -1285,6 +1285,20 @@ export const delfSpeakingInteractionSchema = {
   required: ["type", "exam", "title", "topic", "examinerPersona", "openingQuestion", "questionThemes"],
 };
 
+// TOEFL Speaking — Independent. A single opinion prompt the candidate speaks about.
+export const toeflSpeakingIndependentSchema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["toefl_speaking_independent"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    prompt: { type: "STRING" },
+    examinerPersona: { type: "STRING" },
+  },
+  required: ["type", "exam", "title", "topic", "prompt", "examinerPersona"],
+};
+
 export const schemaByPart = {
   part1: part1Schema,
   part2: part2Schema,
@@ -1324,6 +1338,7 @@ export const schemaByPart = {
   delf_listening_matching: delfListeningMatchingSchema,
   toefl_reading_mcq: toeflReadingMcqSchema,
   toefl_listening_mcq: toeflListeningMcqSchema,
+  toefl_speaking_independent: toeflSpeakingIndependentSchema,
   delf_speaking_monologue: delfSpeakingMonologueSchema,
   delf_speaking_interaction: delfSpeakingInteractionSchema,
 } as const;

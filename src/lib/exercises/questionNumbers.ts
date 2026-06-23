@@ -41,6 +41,7 @@ export const PART_QUESTION_RANGE: Record<PartId, { start: number; end: number; m
   delf_speaking_interaction: { start: 1, end: 1, marks: "AI feedback" },
   toefl_reading_mcq: { start: 1, end: 10, marks: "1 point each" },
   toefl_listening_mcq: { start: 1, end: 6, marks: "1 point each" },
+  toefl_speaking_independent: { start: 1, end: 1, marks: "AI feedback" },
 };
 
 export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: string }> = {
@@ -220,6 +221,11 @@ export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: s
     heading: "LISTENING · MULTIPLE CHOICE",
     instruction:
       "Listen to the lecture or conversation (AI audio). For questions 1-6, choose the best answer based on what is stated or implied. You may take notes.",
+  },
+  toefl_speaking_independent: {
+    heading: "SPEAKING · INDEPENDENT TASK",
+    instruction:
+      "Read the prompt, prepare for 15 seconds, then speak for about 45 seconds. AI examiner with a synthesized voice; not a real examiner.",
   },
   delf_reading_matching: {
     heading: "COMPRÉHENSION DES ÉCRITS · ASSOCIER",

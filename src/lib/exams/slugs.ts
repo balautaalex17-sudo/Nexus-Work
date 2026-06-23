@@ -42,6 +42,7 @@ export function isSpeakingSlug(slug: string): boolean {
     slug.startsWith("speaking_") ||
     slug.startsWith("ielts_speaking_") ||
     slug.startsWith("dele_speaking_") ||
-    slug.startsWith("delf_speaking_")
+    slug.startsWith("delf_speaking_") ||
+    slug.startsWith("toefl_speaking_")
   );
 }

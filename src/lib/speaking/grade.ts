@@ -114,7 +114,8 @@ export function speakingTotalBand(feedback: SpeakingFeedback, spec: SpeakingRubr
   const sum = values.reduce((a, b) => a + b, 0);
   if (spec.overall === "sum") return sum;
   const avg = values.length ? sum / values.length : 0;
-  return Math.round(avg * 2) / 2; // nearest half band
+  if (spec.overall === "average") return Math.round(avg); // nearest whole point (TOEFL 0-4)
+  return Math.round(avg * 2) / 2; // nearest half band (IELTS)
 }
 
 export interface AudioClip {
@@ -156,6 +157,8 @@ function partLabel(exercise: SpeakingExercise): string {
       return "DELF Production orale (monologue suivi)";
     case "delf_speaking_interaction":
       return "DELF Production orale (exercice en interaction)";
+    case "toefl_speaking_independent":
+      return "TOEFL Speaking (independent task — a single prepared response)";
   }
 }
 

@@ -85,6 +85,7 @@ const exerciseTypeByPart: Record<PartId, string> = {
   delf_speaking_interaction: "delf_speaking_interaction",
   toefl_reading_mcq: "toefl_reading_mcq",
   toefl_listening_mcq: "toefl_listening_mcq",
+  toefl_speaking_independent: "toefl_speaking_independent",
 };
 
 function calibration(exam: Exam) {
@@ -573,6 +574,13 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
         "openingQuestion: the first discussion question — an open, opinion-led question that is broader and more abstract than Part 1 (e.g. 'Do you think people today are busier than in the past? Why?'). Plain spoken text.",
         "questionThemes: 4-6 short theme tags for deeper opinion questions the examiner may explore (e.g. 'work-life balance', 'technology and stress', 'society's expectations'). Each a 1-4 word lowercase tag.",
         "Do NOT script the whole discussion — later turns are generated live in reaction to the candidate. No question numbers, no stage directions.",
+      ].join("\n");
+    case "toefl_speaking_independent":
+      return [
+        "TOEFL iBT Independent Speaking. Produce a SEED for a single prepared spoken response (no conversation): the candidate prepares briefly, then speaks for ~45 seconds.",
+        "prompt: ONE clear TOEFL-style independent question — a preference, an opinion, or a familiar choice the candidate justifies (e.g. 'Some students prefer to live on campus; others prefer to live off campus. Which do you think is better, and why?' or 'Describe a skill you would like to learn and explain why.'). It must be answerable from personal experience in under a minute. Plain spoken text, read aloud by a speech synthesizer.",
+        "examinerPersona: a one-line description of the examiner voice/manner (e.g. 'a calm, professional TOEFL examiner').",
+        "Do NOT provide answer content, sample responses, sub-questions, or option letters — only the single prompt.",
       ].join("\n");
     case "ielts_speaking_part1":
       return [

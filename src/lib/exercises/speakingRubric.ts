@@ -24,10 +24,11 @@ export interface SpeakingRubricCriterion {
 
 export interface SpeakingRubricSpec {
   examinerLabel: string;
-  // Per-criterion band ceiling: 5 for Cambridge, 9 for IELTS.
+  // Per-criterion band ceiling: 5 Cambridge, 9 IELTS, 4 TOEFL.
   scaleMax: number;
-  // Overall: Cambridge sums the bands (0-20/0-15); IELTS averages to nearest 0.5.
-  overall: "sum" | "average_half";
+  // Overall: Cambridge sums the bands (0-20/0-15); IELTS averages to nearest 0.5;
+  // TOEFL averages to the nearest whole point (0-4, scaled to 0-30 in diagnostics).
+  overall: "sum" | "average_half" | "average";
   criteria: SpeakingRubricCriterion[];
 }
 
@@ -102,8 +103,51 @@ const IELTS_SPEAKING: SpeakingRubricSpec = {
   ],
 };
 
+// TOEFL iBT Speaking — ETS rates each task holistically 0-4 across Delivery,
+// Language Use, and Topic Development, then scales to the 0-30 section. The fourth
+// criterion (Pronunciation) is the audio-derived one, kept for the heatmap. The
+// stored 0-4 holistic maps to a /30 section estimate in diagnostics (KTD1).
+const TOEFL_SPEAKING: SpeakingRubricSpec = {
+  examinerLabel: "TOEFL iBT (ETS) speaking rater",
+  scaleMax: 4,
+  overall: "average",
+  criteria: [
+    {
+      id: "delivery",
+      label: "Delivery",
+      description:
+        "clarity, fluency, and pace of speech — smooth, intelligible delivery with well-controlled intonation and few hesitations.",
+      audio: false,
+    },
+    {
+      id: "languageUse",
+      label: "Language Use",
+      description:
+        "range and control of grammar and vocabulary — effective, accurate, and varied use of structures and word choice.",
+      audio: false,
+    },
+    {
+      id: "topicDevelopment",
+      label: "Topic Development",
+      description:
+        "relevance, completeness, and coherence of ideas — a sustained, well-connected response that fully addresses the prompt.",
+      audio: false,
+    },
+    {
+      id: "pronunciation",
+      label: "Pronunciation",
+      description:
+        "individual sounds, word and sentence stress, intonation, and overall intelligibility.",
+      audio: true,
+    },
+  ],
+};
+
 export function speakingRubricSpec(exam: Exam): SpeakingRubricSpec {
-  return examScale(exam) === "ielts_9band" ? IELTS_SPEAKING : CAMBRIDGE_SPEAKING;
+  const scale = examScale(exam);
+  if (scale === "ielts_9band") return IELTS_SPEAKING;
+  if (scale === "toefl_30") return TOEFL_SPEAKING;
+  return CAMBRIDGE_SPEAKING;
 }
 
 /** The three transcript-graded criteria (everything except Pronunciation). */

@@ -88,6 +88,7 @@ export function ExerciseRenderer(props: ExerciseProps) {
     case "dele_speaking_photo":
     case "delf_speaking_monologue":
     case "delf_speaking_interaction":
+    case "toefl_speaking_independent":
       return <Speaking {...props} />;
     default:
       return <p>Unsupported exercise type.</p>;

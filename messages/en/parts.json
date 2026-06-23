@@ -164,5 +164,9 @@
   "toefl_listening_mcq": {
     "heading": "LISTENING · MULTIPLE CHOICE",
     "instruction": "Listen to the lecture or conversation (AI audio). For questions 1-6, choose the best answer based on what is stated or implied. You may take notes."
+  },
+  "toefl_speaking_independent": {
+    "heading": "SPEAKING · INDEPENDENT TASK",
+    "instruction": "Read the prompt, prepare for 15 seconds, then speak for about 45 seconds. AI examiner with a synthesized voice; not a real examiner."
   }
 }

@@ -64,6 +64,7 @@ const PART_OPTIONS: PartOption[] = [
   // Label is "Part N" so the 36px badge shows a clean number (it strips "Part ").
   { id: "toefl_reading_mcq", label: "Part 1", nameKey: "toefl_reading_mcq", group: "reading" },
   { id: "toefl_listening_mcq", label: "Part 1", nameKey: "toefl_listening_mcq", group: "listening" },
+  { id: "toefl_speaking_independent", label: "Part 1", nameKey: "toefl_speaking_independent", group: "speaking" },
   { id: "writing_part1", label: "Part 1", nameKey: "writing_part1", group: "writing" },
   { id: "writing_part2", label: "Part 2", nameKey: "writing_part2", group: "writing" },
   // IELTS Listening task types (each a standalone practice item under the Listening paper).

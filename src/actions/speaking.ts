@@ -34,6 +34,9 @@ function examinerVoiceId(locale = "en-GB"): string {
   if (locale === "fr-FR") {
     return (process.env.SPEAKING_VOICE_FR_EXAMINER ?? "").trim() || "fr-FR-VivienneMultilingualNeural";
   }
+  if (locale === "en-US") {
+    return (process.env.SPEAKING_VOICE_US_EXAMINER ?? "").trim() || "en-US-AvaMultilingualNeural";
+  }
   const configured = (process.env.AZURE_VOICE_NARRATOR ?? "").split(",")[0]?.trim();
   // Multilingual neural (female): natural-sounding AND fast on F0. DragonHD is the
   // most natural tier but ~6x slower (past the synth timeout) and not in the free
@@ -334,6 +337,11 @@ function openingText(exercise: SpeakingExercise): string {
       );
     case "delf_speaking_interaction":
       return exercise.openingQuestion;
+    case "toefl_speaking_independent":
+      return (
+        `${exercise.prompt} ` +
+        "You have 15 seconds to prepare and about 45 seconds to speak. You can take a moment to think before you begin."
+      );
   }
 }
 

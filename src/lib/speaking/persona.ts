@@ -123,4 +123,13 @@ export const SPEAKING_FRAMES: Record<SpeakingPartId, SpeakingFrame> = {
       "brièvement à la dernière réponse du candidat. Restez dans les thèmes indiqués. Soyez bref " +
       "(une ou deux phrases) ; n'évaluez pas et ne corrigez pas.",
   },
+  // TOEFL speaking is NOT conversational: a single prepared response, then the
+  // examiner closes (maxCandidateTurns 1 → the live loop ends after one answer, so
+  // the examinerFrame is only a fallback and is never used to generate a turn).
+  toefl_speaking_independent: {
+    maxCandidateTurns: 1,
+    examinerFrame:
+      "You are administering TOEFL iBT Independent Speaking. The candidate gives one prepared " +
+      "response to the prompt, then the task ends. Do not ask follow-up questions or evaluate.",
+  },
 };

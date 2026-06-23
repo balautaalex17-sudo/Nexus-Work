@@ -69,7 +69,8 @@
     "delf_speaking_monologue": "Monologue (examinateur IA)",
     "delf_speaking_interaction": "Interaction (examinateur IA)",
     "toefl_reading_mcq": "Reading Multiple Choice",
-    "toefl_listening_mcq": "Listening Multiple Choice (AI audio)"
+    "toefl_listening_mcq": "Listening Multiple Choice (AI audio)",
+    "toefl_speaking_independent": "Independent Speaking (AI examiner)"
   },
   "exams": {
     "ket": {
