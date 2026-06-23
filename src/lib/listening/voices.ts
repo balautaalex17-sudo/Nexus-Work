@@ -106,18 +106,19 @@ function genderBucket(role: string): "male" | "female" | "narrator" {
   // Female FIRST and with word boundaries — otherwise "woman" matches the "man"
   // substring and every woman is mis-bucketed as male. Word boundaries also stop
   // neutral roles like "manager" (contains "man") from being read as male.
-  // Female FIRST (so "woman"/"señora" never fall to the male substring). English
-  // + Spanish gender words — DELE roles like "una locutora" / "una guía" carry no
-  // English term, so without the Spanish set every es speaker bucketed to narrator.
+  // Female FIRST (so "woman"/"señora"/"femme" never fall to the male substring).
+  // English + Spanish + French gender words — DELE/DELF roles ("una locutora", "une
+  // présentatrice") carry no English term, so without the per-language sets every
+  // non-English speaker bucketed to narrator.
   if (
-    /\b(woman|women|female|girl|lady|ladies|mother|mum|mom|wife|daughter|sister|aunt|grandmother|granny|mrs|ms|miss|she|her|mujer|mujeres|señora|señorita|chica|niña|madre|hija|hermana|abuela|locutora|presentadora|entrevistadora|profesora|narradora|ella)\b/.test(
+    /\b(woman|women|female|girl|lady|ladies|mother|mum|mom|wife|daughter|sister|aunt|grandmother|granny|mrs|ms|miss|she|her|mujer|mujeres|señora|señorita|chica|niña|madre|hija|hermana|abuela|locutora|presentadora|entrevistadora|profesora|narradora|ella|femme|femmes|dame|fille|mère|soeur|sœur|présentatrice|animatrice|narratrice|madame|elle)\b/.test(
       lower,
     )
   ) {
     return "female";
   }
   if (
-    /\b(man|men|male|boy|guy|gentleman|father|dad|husband|son|brother|uncle|grandfather|grandad|mr|he|him|his|hombre|señor|chico|niño|padre|hijo|hermano|abuelo|locutor|presentador|entrevistador|profesor|narrador)\b/.test(
+    /\b(man|men|male|boy|guy|gentleman|father|dad|husband|son|brother|uncle|grandfather|grandad|mr|he|him|his|hombre|señor|chico|niño|padre|hijo|hermano|abuelo|locutor|presentador|entrevistador|profesor|narrador|homme|hommes|monsieur|garçon|père|fils|frère|présentateur|animateur|narrateur|il)\b/.test(
       lower,
     )
   ) {

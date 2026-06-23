@@ -12,7 +12,7 @@ import {
   writingRubricSpec,
   type WritingRubricSpec,
 } from "@/lib/exercises/writingRubric";
-import { examLanguage } from "@/lib/exams/registry";
+import { languageProfile } from "@/lib/exams/registry";
 
 // ── Backward compatibility ────────────────────────────────────────────────
 // Pre-IELTS feedback rows stored the four Cambridge bands as top-level keys
@@ -140,17 +140,16 @@ function buildFeedbackPrompt(input: {
   const bandsShape = spec.criteria.map((c) => `"${c.id}": <0-${spec.scaleMax}>`).join(", ");
   const notesShape = spec.criteria.map((c) => `"${c.id}": ["...", "..."]`).join(",\n    ");
 
-  // For a Spanish (DELE) exam the rubric spec is still the CEFR one (criteria are
-  // CEFR-shaped), but the examiner identity and the SPANISH content (the quoted
-  // response, rewrites, and model paragraphs) must be Spanish. The feedback prose
-  // stays English (as for every exam). Empty for English exams ⇒ identical prompt.
-  const isSpanish = examLanguage(exercise.exam) === "es";
-  const examinerLabel = isSpanish ? "DELE Spanish examiner" : spec.examinerLabel;
-  const spanishNote = isSpanish
-    ? '\n\nSPANISH (DELE) task: the candidate response is in Spanish. Quote it in Spanish, and write "rewrites" and "modelParagraphs" in Spanish (correct, natural Spanish at the target level). Keep the "summary", "overall", "priorities", and "notes" explanations in English.'
-    : "";
+  // For a non-English exam (DELE → Spanish, DELF → French) the rubric spec is still
+  // the CEFR one (criteria are CEFR-shaped), but the examiner identity and the
+  // target-language content (the quoted response, rewrites, and model paragraphs)
+  // must be in that language. The feedback prose stays English (as for every exam).
+  // Empty for English exams ⇒ identical prompt.
+  const profile = languageProfile(exercise.exam);
+  const examinerLabel = profile.examinerLabel ?? spec.examinerLabel;
+  const languageNote = profile.writingGradeNote ?? "";
 
-  return `You are a senior ${examinerLabel} marking a ${exercise.exam} ${examSpec.examHeading} answer.${spanishNote}
+  return `You are a senior ${examinerLabel} marking a ${exercise.exam} ${examSpec.examHeading} answer.${languageNote}
 
 Genre: ${genreLabel}.
 Genre conventions to enforce: ${genreHint}

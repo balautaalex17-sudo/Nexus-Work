@@ -17,9 +17,73 @@ export type ScoringScale = "cefr" | "ielts_9band";
 
 // The language an exam's CONTENT is generated and graded in (not the UI/L1
 // language). English exams (Cambridge, IELTS) generate English; DELE generates
-// Spanish. Drives the generation prompt, the examiner identity in the graders,
-// the explanation "language being taught", and the audio voice locale.
-export type ExamLanguage = "en" | "es";
+// Spanish; DELF generates French. Drives the generation prompt, the examiner
+// identity in the graders, the explanation "language being taught", and the
+// audio voice locale.
+export type ExamLanguage = "en" | "es" | "fr";
+
+// Per-language descriptor read by every seam that used to branch on
+// `examLanguage === "es"`. Adding a language (French now, future ones later) is
+// a profile entry, not a new `=== "fr"` clause scattered across the codebase.
+//
+// Two field classes:
+//  - CONTENT-SHAPING (generationRole, contentDirective) — preserved VERBATIM per
+//    language so a given exam's generated content is byte-identical.
+//  - GRADER/EXPLAIN — `examinerLabel` is a standardized identity used across the
+//    graders + key-check + explainer (English exams pass null → callers keep
+//    their existing label); the `*Note` fields pin the FEEDBACK output language
+//    and are authored per taught language.
+// English resolves to all-null, so English exams take their existing code paths
+// unchanged.
+export interface LanguageProfile {
+  name: string; // English name of the language, for prompt copy.
+  generationRole: string | null; // prompts.roleFor persona; null = English default.
+  contentDirective: string | null; // buildPrompt "write ALL content in X"; null = none.
+  examinerLabel: string | null; // grader/key-check identity; null = caller's default.
+  speakingGradeNote: string | null; // gradeTranscript output-language instruction.
+  writingGradeNote: string | null; // aiWritingFeedback output-language instruction.
+  explainTaughtNote: string | null; // aiExplain "keep quoted {lang} text {lang}" note.
+}
+
+export const LANGUAGE_PROFILES: Record<ExamLanguage, LanguageProfile> = {
+  en: {
+    name: "English",
+    generationRole: null,
+    contentDirective: null,
+    examinerLabel: null,
+    speakingGradeNote: null,
+    writingGradeNote: null,
+    explainTaughtNote: null,
+  },
+  es: {
+    name: "Spanish",
+    generationRole:
+      "Eres un examinador experto del DELE (Diplomas de Español como Lengua Extranjera, Instituto Cervantes) con más de 20 años de experiencia creando materiales de examen de español de alta validez.",
+    contentDirective:
+      "\n\nIMPORTANT — CONTENT LANGUAGE: Write ALL exercise content — passages, questions, options, transcripts, model answers, and any instruction text the JSON contract asks you to produce — in SPANISH (en español). The learner is studying Spanish; do not write English in any content field. Only the JSON field NAMES stay exactly as the contract defines.",
+    examinerLabel: "DELE Spanish examiner",
+    speakingGradeNote:
+      "This is a SPANISH (DELE) speaking test: the candidate speaks Spanish. Assess their Spanish; quote their Spanish wording in your notes. Write the feedback prose itself in English.",
+    writingGradeNote:
+      '\n\nSPANISH (DELE) task: the candidate response is in Spanish. Quote it in Spanish, and write "rewrites" and "modelParagraphs" in Spanish (correct, natural Spanish at the target level). Keep the "summary", "overall", "priorities", and "notes" explanations in English.',
+    explainTaughtNote:
+      "The exercise content and any quoted examples are in Spanish — keep all quoted Spanish text in Spanish; write your explanation prose in English (it may be translated to the learner's own language afterwards).",
+  },
+  fr: {
+    name: "French",
+    generationRole:
+      "Tu es un examinateur expert du DELF (Diplôme d'études en langue française, France Éducation international) avec plus de 20 ans d'expérience dans la création de matériel d'examen de français à haute validité.",
+    contentDirective:
+      "\n\nIMPORTANT — CONTENT LANGUAGE: Write ALL exercise content — passages, questions, options, transcripts, model answers, and any instruction text the JSON contract asks you to produce — in FRENCH (en français). The learner is studying French; do not write English in any content field. Only the JSON field NAMES stay exactly as the contract defines.",
+    examinerLabel: "DELF French examiner",
+    speakingGradeNote:
+      "This is a FRENCH (DELF) speaking test: the candidate speaks French. Assess their French; quote their French wording in your notes. Write the feedback prose itself in English.",
+    writingGradeNote:
+      '\n\nFRENCH (DELF) task: the candidate response is in French. Quote it in French, and write "rewrites" and "modelParagraphs" in French (correct, natural French at the target level). Keep the "summary", "overall", "priorities", and "notes" explanations in English.',
+    explainTaughtNote:
+      "The exercise content and any quoted examples are in French — keep all quoted French text in French; write your explanation prose in English (it may be translated to the learner's own language afterwards).",
+  },
+};
 
 export interface ExamRegistryEntry {
   // Drives readiness band labels and (via the rubric spec) the writing grader.
@@ -217,7 +281,12 @@ export function examFamily(exam: Exam): string {
   return EXAM_REGISTRY[exam].family ?? examLanguage(exam);
 }
 
+/** The per-language descriptor for an exam's content language. */
+export function languageProfile(exam: Exam): LanguageProfile {
+  return LANGUAGE_PROFILES[examLanguage(exam)];
+}
+
 /** Full English name of an exam's content language, for prompt copy. */
 export function examLanguageName(exam: Exam): string {
-  return examLanguage(exam) === "es" ? "Spanish" : "English";
+  return LANGUAGE_PROFILES[examLanguage(exam)].name;
 }

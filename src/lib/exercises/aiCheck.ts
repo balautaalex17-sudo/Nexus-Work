@@ -1,5 +1,6 @@
 import { chatJson } from "@/lib/gemini/client";
 import type { Exercise } from "@/lib/exercises/types";
+import type { ExamLanguage } from "@/lib/exams/registry";
 
 export interface VerifyItem {
   key: string;
@@ -194,11 +195,14 @@ export interface KeyCheckItem {
   markedAnswer: string;
 }
 
-function keyCheckSystem(language: "en" | "es" = "en"): string {
-  const identity =
-    language === "es"
-      ? "You are a senior Spanish-exam examiner (DELE, Instituto Cervantes) auditing a SPANISH exam item BEFORE it is shown to a learner. The item's question, options, and answer are in Spanish; judge them as a Spanish examiner would."
-      : "You are a senior English-exam examiner (Cambridge and IELTS) auditing an exam item BEFORE it is shown to a learner.";
+function keyCheckSystem(language: ExamLanguage = "en"): string {
+  // Non-English taught languages get a same-language examiner identity (the item's
+  // question/options/answer are in that language); English keeps the Cambridge/IELTS
+  // identity. Adding a language is a new branch here, driven by the exam's language.
+  const taught = language === "es" ? "Spanish" : language === "fr" ? "French" : null;
+  const identity = taught
+    ? `You are a senior ${taught}-exam examiner auditing a ${taught} exam item BEFORE it is shown to a learner. The item's question, options, and answer are in ${taught}; judge them as a ${taught} examiner would.`
+    : "You are a senior English-exam examiner (Cambridge and IELTS) auditing an exam item BEFORE it is shown to a learner.";
   return `${identity} For each item you are given the question (and the options, if multiple choice) and the answer the author marked as correct. Decide whether that marked answer is genuinely, unambiguously correct.
 
 Mark VALID (true) only when:
@@ -304,7 +308,7 @@ export function collectKeyCheckItems(exercise: Exercise): KeyCheckItem[] {
 
 export async function verifyGeneratedKey(
   items: KeyCheckItem[],
-  language: "en" | "es" = "en",
+  language: ExamLanguage = "en",
 ): Promise<Record<string, boolean>> {
   if (items.length === 0) return {};
 

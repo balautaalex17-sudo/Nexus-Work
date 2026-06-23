@@ -10,7 +10,7 @@ import { deleListeningExemplarBlock } from "@/lib/listening/deleListeningExempla
 import { deleSpeakingExemplarBlock } from "@/lib/speaking/deleSpeakingExemplars";
 import { deleWritingExemplarBlock } from "@/lib/writing/deleWritingExemplars";
 import { isSpeakingSlug } from "@/lib/exams/slugs";
-import { examLanguage } from "@/lib/exams/registry";
+import { examLanguage, languageProfile } from "@/lib/exams/registry";
 import { PART_INSTRUCTIONS, PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
 import {
   WRITING_GENRE_HINTS,
@@ -24,9 +24,10 @@ import {
 } from "@/lib/exercises/writing";
 
 function roleFor(exam: Exam): string {
-  if (examLanguage(exam) === "es") {
-    return "Eres un examinador experto del DELE (Diplomas de Español como Lengua Extranjera, Instituto Cervantes) con más de 20 años de experiencia creando materiales de examen de español de alta validez.";
-  }
+  // Non-English exams supply their own examiner persona via the language profile
+  // (DELE → Spanish, DELF → French). English exams keep the Cambridge/IELTS split.
+  const role = languageProfile(exam).generationRole;
+  if (role) return role;
   if (exam === "IELTS_A" || exam === "IELTS_GT") {
     return "You are an expert IELTS exam writer with 20+ years of experience creating high-validity IELTS Academic and General Training materials.";
   }
@@ -648,12 +649,10 @@ export function buildPrompt(exam: Exam, part: PartId, options: BuildPromptOption
         ? deleWritingExemplarBlock(part)
         : "";
 
-  // Content-language directive (empty for English exams ⇒ identical prompt; only
-  // a non-English exam like DELE injects the "write everything in Spanish" rule).
-  const languageDirective =
-    examLanguage(exam) === "es"
-      ? "\n\nIMPORTANT — CONTENT LANGUAGE: Write ALL exercise content — passages, questions, options, transcripts, model answers, and any instruction text the JSON contract asks you to produce — in SPANISH (en español). The learner is studying Spanish; do not write English in any content field. Only the JSON field NAMES stay exactly as the contract defines."
-      : "";
+  // Content-language directive (empty for English exams ⇒ identical prompt; a
+  // non-English exam like DELE/DELF injects its "write everything in {language}"
+  // rule from the language profile).
+  const languageDirective = languageProfile(exam).contentDirective ?? "";
 
   return `${roleFor(exam)}${languageDirective}
 

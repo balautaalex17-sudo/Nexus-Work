@@ -188,7 +188,7 @@ function buildExplainPrompt(
   isListening: boolean,
   taughtLanguage: string,
 ): string {
-  const isSpanish = taughtLanguage === "Spanish";
+  const isNonEnglish = taughtLanguage !== "English";
   const itemBlocks = items
     .map((it) => {
       const lines = [
@@ -214,8 +214,8 @@ function buildExplainPrompt(
     .join("\n");
 
   return [
-    isSpanish
-      ? `You are a DELE Spanish examiner writing brief review feedback for a learner at ${config.cefr} level. The exercise content and any quoted examples are in Spanish — keep all quoted Spanish text in Spanish; write your explanation prose in English (it may be translated to the learner's own language afterwards).`
+    isNonEnglish
+      ? `You are a ${taughtLanguage} examiner writing brief review feedback for a learner at ${config.cefr} level. The exercise content and any quoted examples are in ${taughtLanguage} — keep all quoted ${taughtLanguage} text in ${taughtLanguage}; write your explanation prose in English (it may be translated to the learner's own language afterwards).`
       : `You are a Cambridge English examiner writing brief review feedback for a learner at ${config.cefr} level.`,
     "For each item, write ONE explanation that:",
     "- states why the correctAnswer is correct (anchor to the given correctAnswer — it is definitely right; never contradict it),",
