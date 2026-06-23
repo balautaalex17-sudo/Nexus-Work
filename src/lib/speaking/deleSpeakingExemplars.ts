@@ -24,6 +24,42 @@ export const DELE_SPEAKING_EXEMPLARS: Record<string, string> = {
     'followUpQuestion: "¿Le gustan a usted este tipo de reuniones familiares? ¿Por qué?"',
     "REGLA mostrada: EXACTAMENTE un imagePrompt (una sola foto), una escena cotidiana describible sin texto ni personas reales; la longTurnInstruction pide describir e imaginar la situación; una única pregunta de seguimiento. Todo en español.",
   ].join("\n"),
+
+  // ── A1: tema muy concreto y personal, lenguaje muy sencillo ──
+  DELE_A1_dele_speaking_monologo: [
+    "EJEMPLO de monólogo (A1):",
+    'topicCard: "Su familia."',
+    'bulletPrompts: ["cuántas personas son", "cómo se llaman", "qué les gusta hacer"]',
+    'roundOffQuestion: "¿Vive usted con su familia?"',
+    "REGLA mostrada: tema muy concreto y personal que el candidato describe con frases muy sencillas en presente durante un par de minutos; bulletPrompts muy básicos. Todo en español muy básico (A1).",
+  ].join("\n"),
+
+  // ── A2: tema cotidiano, experiencias y planes sencillos ──
+  DELE_A2_dele_speaking_monologo: [
+    "EJEMPLO de monólogo (A2):",
+    'topicCard: "Un viaje o una excursión que hizo."',
+    'bulletPrompts: ["adónde fue y con quién", "qué hizo allí", "si le gustó y por qué"]',
+    'roundOffQuestion: "¿Le gusta viajar? ¿Adónde quiere ir?"',
+    "REGLA mostrada: tema cotidiano que el candidato cuenta con pretéritos básicos y conectores simples; bulletPrompts sencillos. Todo en español de nivel A2.",
+  ].join("\n"),
+
+  // ── C1: tema abstracto, argumentación matizada ──
+  DELE_C1_dele_speaking_monologo: [
+    "EJEMPLO de monólogo (C1):",
+    'topicCard: "El impacto del teletrabajo en la vida personal."',
+    'bulletPrompts: ["ventajas e inconvenientes", "efectos sobre el descanso y la familia", "su valoración personal y matizada", "posibles soluciones"]',
+    'roundOffQuestion: "¿Cree que el teletrabajo será la norma en el futuro? ¿Por qué?"',
+    "REGLA mostrada: tema abstracto que el candidato expone y argumenta con matices, conectores variados y léxico preciso. Todo en español de nivel C1.",
+  ].join("\n"),
+
+  // ── C2: tema abstracto/polémico, valoración crítica ──
+  DELE_C2_dele_speaking_monologo: [
+    "EJEMPLO de monólogo (C2):",
+    'topicCard: "El culto a la productividad y el valor del ocio."',
+    'bulletPrompts: ["en qué consiste el fenómeno", "sus contradicciones e implicaciones", "una valoración crítica y matizada", "una conclusión personal"]',
+    'roundOffQuestion: "¿Hasta qué punto el ocio se ha convertido en otra forma de trabajo?"',
+    "REGLA mostrada: tema abstracto que el candidato analiza con valoración crítica, ironía o implicación cuando proceda, y dominio pleno del registro. Todo en español de nivel C2.",
+  ].join("\n"),
 };
 
 /**
