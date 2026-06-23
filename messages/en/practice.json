@@ -64,7 +64,9 @@
     "delf_reading_mcq": "QCM (compréhension)",
     "delf_reading_matching": "Associer",
     "delf_listening_mcq": "QCM (audio IA)",
-    "delf_listening_matching": "Associer (audio IA)"
+    "delf_listening_matching": "Associer (audio IA)",
+    "delf_speaking_monologue": "Monologue (examinateur IA)",
+    "delf_speaking_interaction": "Interaction (examinateur IA)"
   },
   "exams": {
     "ket": {

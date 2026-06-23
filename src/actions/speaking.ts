@@ -31,6 +31,9 @@ function examinerVoiceId(locale = "en-GB"): string {
   if (locale === "es-ES") {
     return (process.env.SPEAKING_VOICE_ES_EXAMINER ?? "").trim() || "es-ES-XimenaMultilingualNeural";
   }
+  if (locale === "fr-FR") {
+    return (process.env.SPEAKING_VOICE_FR_EXAMINER ?? "").trim() || "fr-FR-VivienneMultilingualNeural";
+  }
   const configured = (process.env.AZURE_VOICE_NARRATOR ?? "").split(",")[0]?.trim();
   // Multilingual neural (female): natural-sounding AND fast on F0. DragonHD is the
   // most natural tier but ~6x slower (past the synth timeout) and not in the free
@@ -44,6 +47,9 @@ function examinerVoiceId(locale = "en-GB"): string {
 function peerVoiceId(locale = "en-GB"): string {
   if (locale === "es-ES") {
     return (process.env.SPEAKING_VOICE_ES_PEER ?? "").trim() || "es-ES-AlvaroNeural";
+  }
+  if (locale === "fr-FR") {
+    return (process.env.SPEAKING_VOICE_FR_PEER ?? "").trim() || "fr-FR-RemyMultilingualNeural";
   }
   const configured = (process.env.SPEAKING_PEER_VOICE ?? "").split(",")[0]?.trim();
   // Multilingual neural male — natural like the examiner, but a distinct voice and
@@ -127,6 +133,10 @@ function buildSpeakerPrompt(
     seedContext = `Cue card (in Spanish) already given: ${exercise.topicCard}\nAfter the candidate's long turn, ask this rounding-off question (you may rephrase naturally, in Spanish): ${exercise.roundOffQuestion}`;
   } else if (exercise.type === "dele_speaking_photo") {
     seedContext = `Photo-description instruction already given (in Spanish): ${exercise.longTurnInstruction}\nAfter the candidate describes the photo, ask this follow-up (you may rephrase naturally, in Spanish): ${exercise.followUpQuestion}`;
+  } else if (exercise.type === "delf_speaking_monologue") {
+    seedContext = `Topic card (in French) already given: ${exercise.topicCard}\nAfter the candidate's long turn, ask this rounding-off question (you may rephrase naturally, in French): ${exercise.roundOffQuestion}`;
+  } else if (exercise.type === "delf_speaking_interaction") {
+    seedContext = `Examiner persona: ${exercise.examinerPersona}\nDiscussion themes you may use (ask in French): ${exercise.questionThemes.join(", ")}`;
   }
 
   const who = role === "peer" ? "the other candidate" : "the examiner";
@@ -175,7 +185,11 @@ async function planTurn(
   // IELTS Part 2 / DELE monólogo (cue-card long turn): deterministic pacing —
   // after the single uninterrupted long turn the examiner asks the verbatim
   // rounding-off question (no model call), then closes. Distinct from a photo turn.
-  if (exercise.type === "ielts_speaking_part2" || exercise.type === "dele_speaking_monologo") {
+  if (
+    exercise.type === "ielts_speaking_part2" ||
+    exercise.type === "dele_speaking_monologo" ||
+    exercise.type === "delf_speaking_monologue"
+  ) {
     if (done) return { speaker: "examiner", text: CLOSE_TEXT };
     return { speaker: "examiner", text: exercise.roundOffQuestion };
   }
@@ -313,6 +327,13 @@ function openingText(exercise: SpeakingExercise): string {
       );
     case "dele_speaking_photo":
       return exercise.longTurnInstruction;
+    case "delf_speaking_monologue":
+      return (
+        `${exercise.topicCard} Vous devez parler de : ${exercise.bulletPrompts.join("; ")}. ` +
+        "Vous disposez de quelques minutes pour préparer et présenter le sujet. Vous pouvez prendre un moment pour réfléchir avant de commencer."
+      );
+    case "delf_speaking_interaction":
+      return exercise.openingQuestion;
   }
 }
 

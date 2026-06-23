@@ -106,4 +106,21 @@ export const SPEAKING_FRAMES: Record<SpeakingPartId, SpeakingFrame> = {
       "SOLO en español. El candidato describe la fotografía; después, formule la pregunta de " +
       "seguimiento y termine. Sea conciso (una o dos frases); no evalúe ni corrija.",
   },
+  delf_speaking_monologue: {
+    // The French long turn (1 uninterrupted answer) + 1 short rounding-off turn.
+    maxCandidateTurns: 2,
+    examinerFrame:
+      "Vous faites passer la Production orale du DELF (monologue suivi). Parlez UNIQUEMENT en " +
+      "français. Le candidat dispose du sujet et des points guides et parle sans interruption. " +
+      "Après son monologue, posez l'unique question de relance, puis terminez. Soyez bref (une " +
+      "phrase) ; n'évaluez pas et ne corrigez pas.",
+  },
+  delf_speaking_interaction: {
+    maxCandidateTurns: 5,
+    examinerFrame:
+      "Vous faites passer la Production orale du DELF (exercice en interaction). Parlez UNIQUEMENT " +
+      "en français. Posez des questions ouvertes sur le thème, une à la fois, en réagissant " +
+      "brièvement à la dernière réponse du candidat. Restez dans les thèmes indiqués. Soyez bref " +
+      "(une ou deux phrases) ; n'évaluez pas et ne corrigez pas.",
+  },
 };

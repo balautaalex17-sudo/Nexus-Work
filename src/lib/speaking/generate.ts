@@ -668,6 +668,138 @@ async function generateDeleSpeakingPhoto({
   });
 }
 
+// ── DELF Speaking — Monologue suivi (French long turn, cue-card shape) ──────────
+
+const rawDelfSpeakingMonologueZod = z.object({
+  type: z.literal("delf_speaking_monologue"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  topicCard: z.string().min(1),
+  bulletPrompts: z.array(z.string().min(1)).min(3).max(5),
+  roundOffQuestion: z.string().min(1),
+});
+
+function normalizeDelfSpeakingMonologue(payload: unknown, exam: Exam): unknown {
+  const root = isRecord(payload) && isRecord(payload.exercise) ? payload.exercise : payload;
+  if (!isRecord(root)) return root;
+  const bulletPrompts = (Array.isArray(root.bulletPrompts) ? root.bulletPrompts : [])
+    .map((p) => str(p).trim())
+    .filter(Boolean);
+  return {
+    ...root,
+    type: "delf_speaking_monologue",
+    exam,
+    topicCard: str(root.topicCard),
+    bulletPrompts,
+    roundOffQuestion: str(root.roundOffQuestion),
+  };
+}
+
+async function generateDelfSpeakingMonologue({
+  exam,
+  excludeTitles,
+  excludeTopics,
+}: GenerateSpeakingParams): Promise<Exercise> {
+  let validated: z.infer<typeof rawDelfSpeakingMonologueZod> | null = null;
+  let lastError = "Unknown speaking generation error";
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const prompt =
+        buildPrompt(exam, "delf_speaking_monologue", { excludeTitles, excludeTopics }) +
+        (attempt === 0
+          ? "\nFollow the JSON contract exactly. Do not omit required fields."
+          : "\nOutput strictly valid JSON in French with a topicCard, 3-4 short bulletPrompts, and one roundOffQuestion.");
+      const parsed = await chatJson<unknown>({
+        prompt,
+        temperature: 0.8,
+        topP: 0.9,
+        maxTokens: 1500,
+        signal: generationSignal(),
+      });
+      validated = rawDelfSpeakingMonologueZod.parse(normalizeDelfSpeakingMonologue(parsed, exam));
+      break;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error);
+      if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
+        throw error;
+      }
+    }
+  }
+
+  if (!validated) {
+    throw new Error(`Failed to generate speaking exercise: ${lastError}`);
+  }
+  return exerciseSchema.parse(validated);
+}
+
+// ── DELF Speaking — Exercice en interaction (examiner-led French discussion) ─────
+
+const rawDelfSpeakingInteractionZod = z.object({
+  type: z.literal("delf_speaking_interaction"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  examinerPersona: z.string().min(1),
+  openingQuestion: z.string().min(1),
+  questionThemes: z.array(z.string().min(1)).min(1),
+});
+
+function normalizeDelfSpeakingInteraction(payload: unknown, exam: Exam): unknown {
+  const root = isRecord(payload) && isRecord(payload.exercise) ? payload.exercise : payload;
+  if (!isRecord(root)) return root;
+  const themes = (Array.isArray(root.questionThemes) ? root.questionThemes : [])
+    .map((t) => str(t).trim())
+    .filter(Boolean);
+  return {
+    ...root,
+    type: "delf_speaking_interaction",
+    exam,
+    examinerPersona: str(root.examinerPersona, "un examinateur du DELF, calme et bienveillant"),
+    openingQuestion: str(root.openingQuestion),
+    questionThemes: themes.length
+      ? themes
+      : ["la vie quotidienne", "les loisirs", "les projets", "la société"],
+  };
+}
+
+async function generateDelfSpeakingInteraction({
+  exam,
+  excludeTitles,
+  excludeTopics,
+}: GenerateSpeakingParams): Promise<Exercise> {
+  let validated: z.infer<typeof rawDelfSpeakingInteractionZod> | null = null;
+  let lastError = "Unknown speaking generation error";
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const prompt =
+        buildPrompt(exam, "delf_speaking_interaction", { excludeTitles, excludeTopics }) +
+        "\nFollow the JSON contract exactly. Do not omit required fields.";
+      const parsed = await chatJson<unknown>({
+        prompt,
+        temperature: 0.8,
+        topP: 0.9,
+        maxTokens: 1500,
+        signal: generationSignal(),
+      });
+      validated = rawDelfSpeakingInteractionZod.parse(normalizeDelfSpeakingInteraction(parsed, exam));
+      break;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error);
+      if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
+        throw error;
+      }
+    }
+  }
+
+  if (!validated) {
+    throw new Error(`Failed to generate speaking exercise: ${lastError}`);
+  }
+  return exerciseSchema.parse(validated);
+}
+
 // ── Dispatcher ─────────────────────────────────────────────────────────────────
 
 export async function generateSpeaking(
@@ -693,6 +825,10 @@ export async function generateSpeaking(
       return generateDeleSpeakingMonologo(params);
     case "dele_speaking_photo":
       return generateDeleSpeakingPhoto(params);
+    case "delf_speaking_monologue":
+      return generateDelfSpeakingMonologue(params);
+    case "delf_speaking_interaction":
+      return generateDelfSpeakingInteraction(params);
     default:
       throw new Error(`Unsupported speaking part: ${part}`);
   }

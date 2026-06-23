@@ -152,6 +152,10 @@ function partLabel(exercise: SpeakingExercise): string {
       return "DELE Expresión oral Tarea 1 (monólogo)";
     case "dele_speaking_photo":
       return "DELE Expresión oral Tarea 2 (descripción de una fotografía)";
+    case "delf_speaking_monologue":
+      return "DELF Production orale (monologue suivi)";
+    case "delf_speaking_interaction":
+      return "DELF Production orale (exercice en interaction)";
   }
 }
 

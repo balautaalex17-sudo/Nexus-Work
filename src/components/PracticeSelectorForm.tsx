@@ -57,6 +57,9 @@ const PART_OPTIONS: PartOption[] = [
   // DELF Listening task types (each a standalone practice item under the Listening paper).
   { id: "delf_listening_mcq", label: "Part 1", nameKey: "delf_listening_mcq", group: "listening" },
   { id: "delf_listening_matching", label: "Part 2", nameKey: "delf_listening_matching", group: "listening" },
+  // DELF Speaking tasks (each a standalone live practice under the Speaking paper).
+  { id: "delf_speaking_monologue", label: "Part 1", nameKey: "delf_speaking_monologue", group: "speaking" },
+  { id: "delf_speaking_interaction", label: "Part 2", nameKey: "delf_speaking_interaction", group: "speaking" },
   { id: "writing_part1", label: "Part 1", nameKey: "writing_part1", group: "writing" },
   { id: "writing_part2", label: "Part 2", nameKey: "writing_part2", group: "writing" },
   // IELTS Listening task types (each a standalone practice item under the Listening paper).

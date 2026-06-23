@@ -175,7 +175,9 @@ export function scoreExercise(
     case "ielts_speaking_part2":
     case "ielts_speaking_part3":
     case "dele_speaking_monologo":
-    case "dele_speaking_photo": {
+    case "dele_speaking_photo":
+    case "delf_speaking_monologue":
+    case "delf_speaking_interaction": {
       // Speaking is graded by gradeSpeaking (holistic criteria), not per-item
       // booleans, and is excluded upstream via isSpeakingSlug. Safe no-op.
       return { score: 0, maxScore: 0, perItem: {} };

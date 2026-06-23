@@ -37,6 +37,8 @@ export const PART_QUESTION_RANGE: Record<PartId, { start: number; end: number; m
   delf_reading_matching: { start: 1, end: 6, marks: "1 mark each" },
   delf_listening_mcq: { start: 1, end: 6, marks: "1 mark each" },
   delf_listening_matching: { start: 1, end: 5, marks: "1 mark each" },
+  delf_speaking_monologue: { start: 1, end: 1, marks: "AI feedback" },
+  delf_speaking_interaction: { start: 1, end: 1, marks: "AI feedback" },
 };
 
 export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: string }> = {
@@ -221,5 +223,15 @@ export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: s
     heading: "COMPRÉHENSION DE L'ORAL · ASSOCIER",
     instruction:
       "Vous allez entendre cinq personnes sur un thème commun. Pour les questions 1-5, choisissez dans la liste (A-H) ce que dit chaque personne. Trois options ne doivent pas être choisies. Audio d'entraînement généré par IA ; ce n'est pas l'audio réel de l'examen.",
+  },
+  delf_speaking_monologue: {
+    heading: "PRODUCTION ORALE · MONOLOGUE SUIVI",
+    instruction:
+      "Présentez le sujet de la fiche pendant quelques minutes, sans interruption, en développant les points indiqués. Répondez ensuite à une question de l'examinateur. Examinateur à voix synthétisée (IA) ; ce n'est pas un examinateur réel.",
+  },
+  delf_speaking_interaction: {
+    heading: "PRODUCTION ORALE · EXERCICE EN INTERACTION",
+    instruction:
+      "Discutez avec l'examinateur, qui vous posera des questions sur le thème. Donnez votre opinion et justifiez-la à l'oral. Examinateur à voix synthétisée (IA) ; ce n'est pas un examinateur réel.",
   },
 };

@@ -148,5 +148,13 @@
   "delf_listening_matching": {
     "heading": "COMPRÉHENSION DE L'ORAL · ASSOCIER",
     "instruction": "Vous allez entendre cinq personnes sur un thème commun. Pour les questions 1-5, choisissez dans la liste (A-H) ce que dit chaque personne. Trois options ne doivent pas être choisies. Audio d'entraînement généré par IA ; ce n'est pas l'audio réel de l'examen."
+  },
+  "delf_speaking_monologue": {
+    "heading": "PRODUCTION ORALE · MONOLOGUE SUIVI",
+    "instruction": "Présentez le sujet de la fiche pendant quelques minutes, sans interruption, en développant les points indiqués. Répondez ensuite à une question de l'examinateur. Examinateur à voix synthétisée (IA) ; ce n'est pas un examinateur réel."
+  },
+  "delf_speaking_interaction": {
+    "heading": "PRODUCTION ORALE · EXERCICE EN INTERACTION",
+    "instruction": "Discutez avec l'examinateur, qui vous posera des questions sur le thème. Donnez votre opinion et justifiez-la à l'oral. Examinateur à voix synthétisée (IA) ; ce n'est pas un examinateur réel."
   }
 }

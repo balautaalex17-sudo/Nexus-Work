@@ -281,7 +281,9 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
         // turns (up to ~2 minutes); raise the hard cap (default 45s) so a genuine
         // long answer is not truncated mid-turn. Trailing-silence end still fires.
         maxTurnMs:
-          speaking.type === "ielts_speaking_part2" || speaking.type === "dele_speaking_monologo"
+          speaking.type === "ielts_speaking_part2" ||
+          speaking.type === "dele_speaking_monologo" ||
+          speaking.type === "delf_speaking_monologue"
             ? 150000
             : undefined,
       });
@@ -321,10 +323,15 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
   const isPhoto = speaking.type === "speaking_part2" || speaking.type === "dele_speaking_photo"; // photo long turn
   const isPart3 = speaking.type === "speaking_part3"; // Cambridge collaborative (peer)
   const isCueCard =
-    speaking.type === "ielts_speaking_part2" || speaking.type === "dele_speaking_monologo";
+    speaking.type === "ielts_speaking_part2" ||
+    speaking.type === "dele_speaking_monologo" ||
+    speaking.type === "delf_speaking_monologue";
   const isLongTurn = isPhoto || isCueCard;
   const isDiscussion =
-    isPart3 || speaking.type === "speaking_part4" || speaking.type === "ielts_speaking_part3";
+    isPart3 ||
+    speaking.type === "speaking_part4" ||
+    speaking.type === "ielts_speaking_part3" ||
+    speaking.type === "delf_speaking_interaction";
   const candidateTurns = history.filter((turn) => turn.role === "candidate").length;
   const startKey = isLongTurn ? "startLongTurn" : isDiscussion ? "startDiscussion" : "startInterview";
   const speakerIsPeer = currentSpeaker === "peer";

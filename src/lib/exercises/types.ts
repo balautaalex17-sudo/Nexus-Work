@@ -65,6 +65,11 @@ export const partSchema = z.enum([
   // short monologues to statements (mirrors dele_listening_matching).
   "delf_listening_mcq",
   "delf_listening_matching",
+  // DELF Speaking task types (Phase 6.6) — live simulator seeds, fr-FR examiner.
+  // monologue = an uninterrupted long turn (monologue suivi; mirrors the cue card);
+  // interaction = examiner-led discussion (exercice en interaction; examiner seed).
+  "delf_speaking_monologue",
+  "delf_speaking_interaction",
 ]);
 export type PartId = z.infer<typeof partSchema>;
 
@@ -730,6 +735,31 @@ export const delfListeningMatchingZod = z.object({
   extracts: z.array(listeningMatchExtractZod).length(5),
 });
 
+// ── DELF Speaking — Monologue suivi (present/argue a topic) ──
+// An uninterrupted French long turn from a topic + guiding points, then a single
+// round-off question. Mirrors the cue-card shape; deterministic pacing.
+export const delfSpeakingMonologueZod = z.object({
+  type: z.literal("delf_speaking_monologue"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  topicCard: z.string().min(1),
+  bulletPrompts: z.array(z.string().min(1)).min(3).max(5),
+  roundOffQuestion: z.string().min(1),
+});
+
+// ── DELF Speaking — Exercice en interaction (examiner-led discussion) ──
+// Examiner-led French discussion seed (same shape as the examiner-led parts).
+export const delfSpeakingInteractionZod = z.object({
+  type: z.literal("delf_speaking_interaction"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  examinerPersona: z.string().min(1),
+  openingQuestion: z.string().min(1),
+  questionThemes: z.array(z.string().min(1)).min(1),
+});
+
 export const exerciseSchema = z.discriminatedUnion("type", [
   part1Zod,
   part2Zod,
@@ -767,6 +797,8 @@ export const exerciseSchema = z.discriminatedUnion("type", [
   delfReadingMatchingZod,
   delfListeningMcqZod,
   delfListeningMatchingZod,
+  delfSpeakingMonologueZod,
+  delfSpeakingInteractionZod,
 ]);
 
 export type Exercise = z.infer<typeof exerciseSchema>;
@@ -815,6 +847,8 @@ export const partIdByType: Record<Exercise["type"], PartId> = {
   delf_reading_matching: "delf_reading_matching",
   delf_listening_mcq: "delf_listening_mcq",
   delf_listening_matching: "delf_listening_matching",
+  delf_speaking_monologue: "delf_speaking_monologue",
+  delf_speaking_interaction: "delf_speaking_interaction",
 };
 
 export type WritingExercise = z.infer<typeof writingPart1Zod> | z.infer<typeof writingPart2Zod>;
@@ -827,4 +861,6 @@ export type SpeakingExercise =
   | z.infer<typeof ieltsSpeakingPart2Zod>
   | z.infer<typeof ieltsSpeakingPart3Zod>
   | z.infer<typeof deleSpeakingMonologoZod>
-  | z.infer<typeof deleSpeakingPhotoZod>;
+  | z.infer<typeof deleSpeakingPhotoZod>
+  | z.infer<typeof delfSpeakingMonologueZod>
+  | z.infer<typeof delfSpeakingInteractionZod>;

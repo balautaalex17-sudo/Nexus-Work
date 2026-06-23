@@ -74,6 +74,8 @@ const exerciseTypeByPart: Record<PartId, string> = {
   delf_reading_matching: "delf_reading_matching",
   delf_listening_mcq: "delf_listening_mcq",
   delf_listening_matching: "delf_listening_matching",
+  delf_speaking_monologue: "delf_speaking_monologue",
+  delf_speaking_interaction: "delf_speaking_interaction",
 };
 
 function calibration(exam: Exam) {
@@ -636,6 +638,22 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
         "For each extract provide: id ('extract1'..'extract5'); speaker (id 'S1' and a French role describing the persona); lines (ordered turns with speakerId and plain spoken French text, no stage directions, no speaker labels in the text); correctOption (the single letter A-H of the option that best matches THIS speaker).",
         "Exactly 5 of the 8 options are correct (one per speaker, each used once); the other 3 are plausible distractors that are never the best match for any speaker. No two speakers may share the same correctOption.",
         "Each monologue must clearly support its matched option through what the speaker says, without quoting the option text verbatim.",
+      ].join("\n");
+    case "delf_speaking_monologue":
+      return [
+        "DELF Production orale — Monologue suivi. Produce a SEED for a live spoken monologue. Write everything in French.",
+        "topicCard: the topic/proposal the candidate presents and argues, in French (e.g. 'Les avantages et les inconvénients du télétravail.').",
+        "bulletPrompts: 3 to 4 short French guiding points to cover (noun phrases, not full sentences; e.g. 'avantages pour le salarié', 'effets sur la vie de famille', 'votre opinion personnelle').",
+        "roundOffQuestion: ONE short French follow-up question the examiner asks after the monologue (e.g. 'Aimeriez-vous télétravailler ?').",
+        "No question numbers, no option letters, no stage directions, no image descriptions. The candidate speaks uninterrupted for a couple of minutes.",
+      ].join("\n");
+    case "delf_speaking_interaction":
+      return [
+        "DELF Production orale — Exercice en interaction. Produce a SEED for a live examiner-led discussion. Write everything in French.",
+        "examinerPersona: a one-line description of the examiner voice/manner (e.g. 'un examinateur du DELF, calme et bienveillant').",
+        "openingQuestion: the first discussion question — an open, opinion-led question on an everyday or general theme (e.g. 'Pensez-vous qu'il est important de pratiquer une activité sportive ? Pourquoi ?'). Plain spoken French.",
+        "questionThemes: 4-6 short French theme tags the examiner may explore (e.g. 'la santé', 'les loisirs', 'la vie en ville', 'les projets d'avenir'). Each a 1-4 word lowercase tag.",
+        "Do NOT script the whole discussion — later questions are generated live in reaction to the candidate. No question numbers, no stage directions.",
       ].join("\n");
   }
 }

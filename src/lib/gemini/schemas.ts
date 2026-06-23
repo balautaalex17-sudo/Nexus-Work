@@ -1145,6 +1145,38 @@ export const delfListeningMatchingSchema = {
   required: ["type", "exam", "title", "topic", "options", "extracts"],
 };
 
+// DELF Speaking — Monologue suivi. Topic card + guiding points + round-off.
+// Mirrors deleSpeakingMonologoSchema.
+export const delfSpeakingMonologueSchema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["delf_speaking_monologue"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    topicCard: { type: "STRING" },
+    bulletPrompts: { type: "ARRAY", minItems: 3, maxItems: 5, items: { type: "STRING" } },
+    roundOffQuestion: { type: "STRING" },
+  },
+  required: ["type", "exam", "title", "topic", "topicCard", "bulletPrompts", "roundOffQuestion"],
+};
+
+// DELF Speaking — Exercice en interaction. Examiner-led discussion seed. Mirrors
+// the examiner-led seed shape (speaking_part1 / ielts_speaking_part1).
+export const delfSpeakingInteractionSchema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["delf_speaking_interaction"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    examinerPersona: { type: "STRING" },
+    openingQuestion: { type: "STRING" },
+    questionThemes: { type: "ARRAY", minItems: 1, items: { type: "STRING" } },
+  },
+  required: ["type", "exam", "title", "topic", "examinerPersona", "openingQuestion", "questionThemes"],
+};
+
 export const schemaByPart = {
   part1: part1Schema,
   part2: part2Schema,
@@ -1182,4 +1214,6 @@ export const schemaByPart = {
   delf_reading_matching: delfReadingMatchingSchema,
   delf_listening_mcq: delfListeningMcqSchema,
   delf_listening_matching: delfListeningMatchingSchema,
+  delf_speaking_monologue: delfSpeakingMonologueSchema,
+  delf_speaking_interaction: delfSpeakingInteractionSchema,
 } as const;
