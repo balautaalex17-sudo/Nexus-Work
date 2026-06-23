@@ -366,6 +366,40 @@ function writingSchema(typeLiteral: "writing_part1" | "writing_part2") {
         },
         required: ["chartType", "title", "categories", "series"],
       },
+      // TOEFL integrated writing only: the reading passage + audio lecture + the
+      // ground-truth relation pairing the grader marks the synthesis against.
+      integratedSource: {
+        type: "OBJECT",
+        properties: {
+          passage: { type: "STRING" },
+          lectureSpeaker: {
+            type: "OBJECT",
+            properties: { id: { type: "STRING" }, role: { type: "STRING" } },
+            required: ["id", "role"],
+          },
+          lectureLines: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: { speakerId: { type: "STRING" }, text: { type: "STRING" } },
+              required: ["speakerId", "text"],
+            },
+          },
+          relations: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                readingPoint: { type: "STRING" },
+                lectureResponse: { type: "STRING" },
+                relationship: { type: "STRING", enum: ["challenges", "supports", "extends"] },
+              },
+              required: ["readingPoint", "lectureResponse", "relationship"],
+            },
+          },
+        },
+        required: ["passage", "lectureSpeaker", "lectureLines", "relations"],
+      },
     },
     required: ["type", "exam", "title", "topic", "genre", "prompt", "wordRange"],
   } as const;

@@ -135,6 +135,19 @@ export function listeningSegments(exercise: Exercise): ListeningSegment[] {
         lines: extract.lines,
         speakers: [extract.speaker],
       }));
+    // TOEFL integrated writing carries an OPTIONAL lecture (integratedSource); it
+    // is NOT a listening slug, but its lecture audio is synthesized through the
+    // same pipeline. The single segment id "lecture" round-trips with the player.
+    case "writing_part1":
+      return exercise.integratedSource
+        ? [
+            {
+              id: "lecture",
+              lines: exercise.integratedSource.lectureLines,
+              speakers: [exercise.integratedSource.lectureSpeaker],
+            },
+          ]
+        : [];
     default:
       return [];
   }

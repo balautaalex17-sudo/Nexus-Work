@@ -42,9 +42,15 @@ export async function ensureListeningAudioAction(
   input: unknown,
 ): Promise<EnsureResult> {
   // Validate — input is attacker-controlled from the client. Any listening part
-  // is accepted; the shared collector derives the work list from its shape.
+  // is accepted, plus the TOEFL integrated writing task (a writing_part1 carrying
+  // a lecture in integratedSource); the shared collector derives the work list
+  // from its shape (listeningSegments handles the writing_part1 lecture segment).
   const parsed = exerciseSchema.safeParse(input);
-  if (!parsed.success || !isListeningExercise(parsed.data)) {
+  const hasAudio =
+    parsed.success &&
+    (isListeningExercise(parsed.data) ||
+      (parsed.data.type === "writing_part1" && !!parsed.data.integratedSource));
+  if (!parsed.success || !hasAudio) {
     return { ok: false, reason: "invalid_input" };
   }
   const data = parsed.data;

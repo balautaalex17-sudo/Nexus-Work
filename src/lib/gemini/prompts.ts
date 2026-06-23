@@ -369,6 +369,19 @@ function writingTaskInstruction(exam: Exam, part: WritingPartId, genre: WritingG
       .join("\n");
   }
 
+  if (exam === "TOEFL" && part === "writing_part1") {
+    return [
+      `Generate a TOEFL iBT Integrated Writing task (${wordTarget}).`,
+      "The candidate reads a passage, then hears a lecture that responds to it, then summarises how the lecture relates to the reading. Produce ALL of the source material in the integratedSource object:",
+      "- integratedSource.passage: a ~230-300 word academic reading passage that states a clear position with EXACTLY THREE distinct supporting points.",
+      "- integratedSource.lectureSpeaker: { id: 'L1', role: 'professor' }.",
+      "- integratedSource.lectureLines: the lecture as ordered turns (all speakerId 'L1'), ~250-320 spoken words, in natural American-English lecture style. The lecture must address EACH of the reading's three points in turn — most commonly CASTING DOUBT on them with specific counter-evidence, examples, or reasoning.",
+      "- integratedSource.relations: EXACTLY THREE objects, one per reading point, each with readingPoint (a short paraphrase of the reading's point), lectureResponse (a short paraphrase of how the lecture responds), and relationship (one of 'challenges', 'supports', 'extends' — usually 'challenges'). This is the ground-truth pairing the grader uses.",
+      "Set the prompt field to the standard instruction: 'Summarize the points made in the lecture, being sure to explain how they respond to the specific points made in the reading passage.' Set topic to a short academic tag.",
+      "Do NOT bake speaker labels or stage directions into lectureLines text — it is read aloud by a speech synthesizer. Do NOT write the candidate's answer.",
+    ].join("\n");
+  }
+
   if (exam === "TOEFL" && part === "writing_part2") {
     return [
       `Generate a TOEFL iBT "Writing for an Academic Discussion" task brief (${wordTarget}).`,

@@ -16,7 +16,8 @@ import {
 } from "@/lib/exercises/types";
 import { scoreExercise, totalsFromPerItem } from "@/lib/exercises/validators";
 import { isListeningSlug, isSpeakingSlug } from "@/lib/exams/slugs";
-import { languageProfile } from "@/lib/exams/registry";
+import { languageProfile, examVoiceLocale } from "@/lib/exams/registry";
+import { assignBritishVoices } from "@/lib/listening/voices";
 import { normalizeMistakeLog, updateMistakeLog, updateSimilarPracticeLog } from "@/lib/exercises/mistakeLog";
 import { describeExerciseItem, PART_NAMES } from "@/lib/exercises/itemDetails";
 import {
@@ -148,6 +149,27 @@ export async function generateExerciseAction(
 
     if (!generated) {
       return { error: "Could not generate an exercise." };
+    }
+
+    // TOEFL integrated writing: bake an en-US voice onto the lecture speaker so
+    // the content-hash audio cache stays stable on replay (the writing generate
+    // path does not assign voices the way the listening path does).
+    if (
+      generated.type === "writing_part1" &&
+      generated.integratedSource &&
+      !generated.integratedSource.lectureSpeaker.voiceId
+    ) {
+      const [withVoice] = await assignBritishVoices(
+        [{ speakers: [generated.integratedSource.lectureSpeaker] }],
+        { variation: "best", locale: examVoiceLocale(exam) },
+      );
+      generated = {
+        ...generated,
+        integratedSource: {
+          ...generated.integratedSource,
+          lectureSpeaker: withVoice.speakers[0],
+        },
+      };
     }
 
     return { exercise: exerciseSchema.parse(generated) };

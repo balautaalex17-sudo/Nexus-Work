@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
 import { WritingBrief } from "@/components/exercises/WritingBrief";
+import { IntegratedSourcePanel } from "@/components/exercises/IntegratedSourcePanel";
 import { useWordCount, wordCountClasses } from "@/components/exercises/useWordCount";
 import {
   WRITING_GENRE_LABEL,
@@ -68,7 +69,11 @@ export function Writing(props: ExerciseProps) {
         <div className="space-y-8">
           <section>
             <p className="eyebrow mb-3">{t("brief")}</p>
-            <WritingBrief exercise={exercise} />
+            {exercise.type === "writing_part1" && exercise.integratedSource ? (
+              <IntegratedSourcePanel exercise={exercise} />
+            ) : (
+              <WritingBrief exercise={exercise} />
+            )}
           </section>
 
           <section className="flex flex-col gap-3 border-t border-dashed border-[#DED8CF] pt-8">

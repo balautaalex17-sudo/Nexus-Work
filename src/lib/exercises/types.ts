@@ -364,6 +364,41 @@ export const toeflReadingMcqZod = z.object({
   questions: z.array(questionOptionZod).length(10),
 });
 
+// ── TOEFL Integrated source bundle (reading passage + audio lecture) ──
+// Carried as an OPTIONAL field on writing_part1 (the chartSpec precedent) for the
+// TOEFL integrated task: the candidate reads the passage, hears the lecture, then
+// writes a synthesis. The lecture speaker/line shapes mirror the listening
+// speaker/line shapes EXACTLY so the listening audio pipeline (listeningSegments
+// → collectListeningAudioJobs → SequencePlayer) reuses them with no special path.
+// `relations` is internal ground truth (NOT shown to the candidate): how each
+// reading point is challenged/supported/extended by the lecture, so the grader
+// marks the synthesis against a known relationship rather than guessing. Reused
+// by toefl_speaking_integrated (U8) too.
+const integratedLectureSpeakerZod = z.object({
+  id: z.string().min(1),
+  role: z.string().min(1),
+  voiceId: z.string().min(1).optional(),
+});
+
+const integratedLectureLineZod = z.object({
+  speakerId: z.string().min(1),
+  text: z.string().min(1),
+});
+
+const integratedRelationZod = z.object({
+  readingPoint: z.string().min(1),
+  lectureResponse: z.string().min(1),
+  relationship: z.enum(["challenges", "supports", "extends"]),
+});
+
+export const integratedSourceZod = z.object({
+  passage: z.string().min(1),
+  lectureSpeaker: integratedLectureSpeakerZod,
+  lectureLines: z.array(integratedLectureLineZod).min(1),
+  relations: z.array(integratedRelationZod).min(2).max(4),
+});
+export type IntegratedSource = z.infer<typeof integratedSourceZod>;
+
 const writingGenreEnum = z.enum([
   "note",
   "story",
@@ -428,6 +463,9 @@ export const writingPart1Zod = z.object({
   ...writingCommon,
   // Present only for IELTS Academic Task 1 (chart_description genre).
   chartSpec: chartSpecZod.optional(),
+  // Present only for the TOEFL integrated task (integrated_summary genre): the
+  // reading passage + audio lecture the candidate synthesises.
+  integratedSource: integratedSourceZod.optional(),
 });
 
 export const writingPart2Zod = z.object({

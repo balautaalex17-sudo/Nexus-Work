@@ -134,6 +134,24 @@ function buildFeedbackPrompt(input: {
       ? `\n\nThe candidate is describing a chart. Mark Task Achievement on whether the description ACCURATELY reports these figures and the key features (overview, highest/lowest, trends, comparisons); penalise invented or misstated numbers.\nTRUE DATA — ${describeChart(exercise.chartSpec)}`
       : "";
 
+  // TOEFL integrated task: feed the grader BOTH sources + the ground-truth
+  // relation pairing so Development is marked on whether the candidate accurately
+  // reported how the lecture responds to the reading (not on a guess).
+  const integratedData =
+    exercise.type === "writing_part1" && exercise.integratedSource
+      ? (() => {
+          const src = exercise.integratedSource;
+          const lecture = src.lectureLines.map((l) => l.text).join(" ");
+          const relations = src.relations
+            .map(
+              (r, i) =>
+                `  ${i + 1}. Reading point: ${r.readingPoint} → Lecture ${r.relationship}: ${r.lectureResponse}`,
+            )
+            .join("\n");
+          return `\n\nThis is a TOEFL INTEGRATED task. The candidate had to summarise how the lecture responds to the reading. Mark Development on whether the response ACCURATELY and COMPLETELY reports each lecture point AND its relationship to the matching reading point; penalise missing points, points copied from the reading without the lecture's response, and inaccurate paraphrases. The candidate must NOT inject their own opinion.\nREADING PASSAGE:\n"""\n${src.passage}\n"""\nLECTURE TRANSCRIPT:\n"""\n${lecture}\n"""\nGROUND-TRUTH RELATIONS (what an accurate response must convey):\n${relations}`;
+        })()
+      : "";
+
   const criteriaList = spec.criteria
     .map((c) => `- ${c.label} (key "${c.id}"): ${c.description}`)
     .join("\n");
@@ -158,7 +176,7 @@ Task brief shown to the candidate:
 """
 ${exercise.prompt}
 ${structuredBrief ? `\n\n${structuredBrief}` : ""}
-"""${sources}${chartData}
+"""${sources}${chartData}${integratedData}
 
 Official word requirement: ${writingWordTarget(exercise.exam, part)}.
 Internal word-count bounds: ${exercise.wordRange[0]}-${exercise.wordRange[1]} words.
