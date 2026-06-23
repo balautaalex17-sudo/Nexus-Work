@@ -5,6 +5,10 @@ import { ieltsSpeakingExemplarBlock } from "@/lib/speaking/ieltsSpeakingExemplar
 import { ieltsReadingExemplarBlock } from "@/lib/reading/ieltsReadingExemplars";
 import { ieltsListeningExemplarBlock } from "@/lib/listening/ieltsListeningExemplars";
 import { ieltsWritingExemplarBlock } from "@/lib/writing/ieltsExemplars";
+import { deleReadingExemplarBlock } from "@/lib/reading/deleReadingExemplars";
+import { deleListeningExemplarBlock } from "@/lib/listening/deleListeningExemplars";
+import { deleSpeakingExemplarBlock } from "@/lib/speaking/deleSpeakingExemplars";
+import { deleWritingExemplarBlock } from "@/lib/writing/deleWritingExemplars";
 import { isSpeakingSlug } from "@/lib/exams/slugs";
 import { examLanguage } from "@/lib/exams/registry";
 import { PART_INSTRUCTIONS, PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
@@ -622,19 +626,27 @@ export function buildPrompt(exam: Exam, part: PartId, options: BuildPromptOption
   // ones (empty for any part without an exemplar).
   const exemplar = ieltsSpeaking
     ? ieltsSpeakingExemplarBlock(part)
-    : speaking
-      ? speakingExemplarBlock(part)
-      : part.startsWith("ielts_reading_")
-        ? ieltsReadingExemplarBlock(part)
-        : part.startsWith("ielts_listening_")
-          ? ieltsListeningExemplarBlock(part)
-          : "";
-  // One real IELTS task per writing type, grounding the IELTS format (empty for
-  // non-IELTS exams and IELTS parts without an exemplar, e.g. Academic Task 1).
+    : part.startsWith("dele_speaking_")
+      ? deleSpeakingExemplarBlock(part)
+      : speaking
+        ? speakingExemplarBlock(part)
+        : part.startsWith("ielts_reading_")
+          ? ieltsReadingExemplarBlock(part)
+          : part.startsWith("dele_reading_")
+            ? deleReadingExemplarBlock(part)
+            : part.startsWith("ielts_listening_")
+              ? ieltsListeningExemplarBlock(part)
+              : part.startsWith("dele_listening_")
+                ? deleListeningExemplarBlock(part)
+                : "";
+  // One real task per writing type, grounding the format (empty for exams/parts
+  // without an exemplar, e.g. IELTS Academic Task 1).
   const writingExemplar =
     writing && (exam === "IELTS_A" || exam === "IELTS_GT")
       ? ieltsWritingExemplarBlock(exam, part)
-      : "";
+      : writing && examLanguage(exam) === "es"
+        ? deleWritingExemplarBlock(part)
+        : "";
 
   // Content-language directive (empty for English exams ⇒ identical prompt; only
   // a non-English exam like DELE injects the "write everything in Spanish" rule).

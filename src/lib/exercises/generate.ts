@@ -1,6 +1,7 @@
 import { chatJson, OpenRouterError } from "@/lib/gemini/client";
 import { buildPrompt } from "@/lib/gemini/prompts";
 import { collectKeyCheckItems, verifyGeneratedKey } from "@/lib/exercises/aiCheck";
+import { examLanguage } from "@/lib/exams/registry";
 import { buildFallbackExercise } from "@/lib/exercises/fallbacks";
 import { exerciseSchema, type Exam, type Exercise, type PartId } from "@/lib/exercises/types";
 import {
@@ -655,7 +656,7 @@ async function verifyGeneratedKeyOrThrow(exercise: Exercise): Promise<void> {
   if (process.env.DISABLE_AI_KEY_CHECK === "1") return;
   const items = collectKeyCheckItems(exercise);
   if (items.length === 0) return;
-  const verdicts = await verifyGeneratedKey(items);
+  const verdicts = await verifyGeneratedKey(items, examLanguage(exercise.exam));
   const bad = items.filter((item) => verdicts[item.key] === false).map((item) => item.key);
   if (bad.length > 0) {
     throw new Error(`Generated answer key failed validation for: ${bad.join(", ")}.`);

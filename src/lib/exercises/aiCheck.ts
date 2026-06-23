@@ -194,7 +194,12 @@ export interface KeyCheckItem {
   markedAnswer: string;
 }
 
-const KEY_CHECK_SYSTEM = `You are a senior English-exam examiner (Cambridge and IELTS) auditing an exam item BEFORE it is shown to a learner. For each item you are given the question (and the options, if multiple choice) and the answer the author marked as correct. Decide whether that marked answer is genuinely, unambiguously correct.
+function keyCheckSystem(language: "en" | "es" = "en"): string {
+  const identity =
+    language === "es"
+      ? "You are a senior Spanish-exam examiner (DELE, Instituto Cervantes) auditing a SPANISH exam item BEFORE it is shown to a learner. The item's question, options, and answer are in Spanish; judge them as a Spanish examiner would."
+      : "You are a senior English-exam examiner (Cambridge and IELTS) auditing an exam item BEFORE it is shown to a learner.";
+  return `${identity} For each item you are given the question (and the options, if multiple choice) and the answer the author marked as correct. Decide whether that marked answer is genuinely, unambiguously correct.
 
 Mark VALID (true) only when:
 - The marked answer is correct for the item.
@@ -207,6 +212,7 @@ Mark INVALID (false) when the marked answer is wrong, ambiguous, ungrammatical, 
 
 Reply with strict JSON only:
 { "verdicts": { "<key>": true|false, ... } }`;
+}
 
 function keyCheckSignal() {
   const timeoutMs = Number(process.env.AI_KEY_CHECK_TIMEOUT_MS ?? "8000");
@@ -223,6 +229,20 @@ export function collectKeyCheckItems(exercise: Exercise): KeyCheckItem[] {
         items.push({
           key,
           question: `Multiple-choice cloze. Decide which option correctly fills [${key}] in the passage:\n\n${exercise.text}`,
+          options: exercise.options[key as keyof typeof exercise.options],
+          markedAnswer: exercise.correctAnswers[key as keyof typeof exercise.correctAnswers],
+        });
+      }
+      break;
+    }
+    case "dele_reading_cloze": {
+      // Same MC-cloze validity risk as part1, in Spanish — exactly one option per
+      // gap should fit grammatically and semantically.
+      for (let i = 1; i <= 8; i += 1) {
+        const key = `gap${i}`;
+        items.push({
+          key,
+          question: `Selección múltiple (rellenar huecos). Decida qué opción completa correctamente [${key}] en el texto:\n\n${exercise.text}`,
           options: exercise.options[key as keyof typeof exercise.options],
           markedAnswer: exercise.correctAnswers[key as keyof typeof exercise.correctAnswers],
         });
@@ -284,6 +304,7 @@ export function collectKeyCheckItems(exercise: Exercise): KeyCheckItem[] {
 
 export async function verifyGeneratedKey(
   items: KeyCheckItem[],
+  language: "en" | "es" = "en",
 ): Promise<Record<string, boolean>> {
   if (items.length === 0) return {};
 
@@ -296,7 +317,7 @@ export async function verifyGeneratedKey(
     )
     .join("\n");
 
-  const prompt = `${KEY_CHECK_SYSTEM}\n\nItems:\n${itemBlock}\n\nReturn strict JSON only.`;
+  const prompt = `${keyCheckSystem(language)}\n\nItems:\n${itemBlock}\n\nReturn strict JSON only.`;
 
   try {
     const parsed = await chatJson<{ verdicts?: Record<string, unknown> }>({
