@@ -1,7 +1,7 @@
 ---
 title: "feat: TOEFL iBT exam (the rest of Phase 6)"
 type: feat
-status: active
+status: completed
 date: 2026-06-23
 origin: docs/phase-6.md (sub-phase 6.7)
 depth: deep
