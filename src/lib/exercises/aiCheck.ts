@@ -256,7 +256,10 @@ export function collectKeyCheckItems(exercise: Exercise): KeyCheckItem[] {
       }
       break;
     }
-    case "reading_part5": {
+    case "reading_part5":
+    case "toefl_reading_mcq": {
+      // Single-answer validity: exactly one option should be defensible from the
+      // passage. The TOEFL slug carries 10 questions; the loop is count-agnostic.
       exercise.questions.forEach((q, index) => {
         items.push({
           key: `q${index + 1}`,
