@@ -13,7 +13,7 @@ import { runWithConcurrency } from "@/lib/concurrency";
 import { consumeAiQuota, quotaErrorMessage } from "@/lib/security/rateLimit";
 import { safeActionError } from "@/lib/errors";
 import { mockPapers, customTestPaper } from "@/lib/mock/papers";
-import { examScale } from "@/lib/exams/registry";
+import { examLanguage, examScale } from "@/lib/exams/registry";
 import {
   customTestDefinitionSchema,
   mockSessionDefinitionSchema,
@@ -128,10 +128,11 @@ export async function startMockAction(input: {
   if (!validExam.success || !validTemplate.success || validTemplate.data === "custom") {
     return { error: "Invalid mock selection." };
   }
-  // Timed mocks assemble the Cambridge paper roster. Non-CEFR exams (IELTS) have
-  // no mock paper shape yet (Writing-only), so gate them out defensively — the
-  // mock UI already only offers Cambridge exams.
-  if (examScale(validExam.data) !== "cefr") {
+  // Timed mocks assemble the Cambridge paper roster (English part slugs). Gate out
+  // exams that don't fit it: non-CEFR (IELTS, 9-band) AND non-English (DELE is
+  // cefr-scale but Spanish, so the scale check alone lets it through). Defensive —
+  // the mock UI already only offers Cambridge exams.
+  if (examScale(validExam.data) !== "cefr" || examLanguage(validExam.data) !== "en") {
     return { error: "Timed mocks aren't available for this exam yet." };
   }
   try {

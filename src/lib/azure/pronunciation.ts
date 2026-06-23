@@ -86,13 +86,17 @@ export async function assessPronunciation(input: {
   audio: ArrayBuffer | Blob | Uint8Array;
   mimeType?: string;
   referenceText?: string;
+  // BCP-47 locale to assess against (e.g. "es-ES" for DELE). Defaults to the env
+  // / "en-GB" so English exams are unchanged; Spanish audio assessed against the
+  // English phoneme set scores meaningless accuracy.
+  language?: string;
   signal?: AbortSignal;
 }): Promise<PronunciationAssessmentResult | null> {
   const apiKey = process.env.AZURE_SPEECH_KEY;
   const region = process.env.AZURE_SPEECH_REGION;
   if (!apiKey || !region) return null;
 
-  const lang = process.env.AZURE_STT_LANG ?? "en-GB";
+  const lang = input.language ?? process.env.AZURE_STT_LANG ?? "en-GB";
   const mimeType = input.mimeType ?? "audio/webm";
   const url =
     `https://${region}.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1` +

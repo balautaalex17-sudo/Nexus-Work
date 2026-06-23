@@ -31,6 +31,10 @@ interface TranscribeParams {
   audio: ArrayBuffer | Blob | Uint8Array;
   // The recorded MIME from the browser (MediaRecorder default is webm/opus).
   mimeType?: string;
+  // BCP-47 recognition locale (e.g. "es-ES" for DELE). Defaults to the env /
+  // "en-GB" so English exams are unchanged; non-English exams MUST pass their
+  // locale or Spanish speech is recognized by the English model (garbage).
+  language?: string;
   signal?: AbortSignal;
 }
 
@@ -64,6 +68,7 @@ async function toBlob(
 export async function transcribeSpeech({
   audio,
   mimeType = "audio/webm",
+  language,
   signal,
 }: TranscribeParams): Promise<string> {
   const apiKey = process.env.AZURE_SPEECH_KEY;
@@ -71,7 +76,7 @@ export async function transcribeSpeech({
   if (!apiKey || !region) {
     throw new SttError("AZURE_SPEECH_KEY and AZURE_SPEECH_REGION must be configured.");
   }
-  const lang = process.env.AZURE_STT_LANG ?? "en-GB";
+  const lang = language ?? process.env.AZURE_STT_LANG ?? "en-GB";
   const url =
     `https://${region}.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1` +
     `?language=${encodeURIComponent(lang)}`;

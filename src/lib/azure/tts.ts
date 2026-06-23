@@ -48,6 +48,17 @@ function resolveFastVoice(voiceId: string): string {
   return voiceId;
 }
 
+// The SSML xml:lang must match the VOICE's locale, not a global env. An es-ES
+// voice (DELE) wrapped in xml:lang='en-GB' mis-pronounces Spanish — worst on the
+// Multilingual voices, where xml:lang actively selects the spoken language. Azure
+// ShortNames are "{lang}-{REGION}-{Name}…" (e.g. "es-ES-ElviraNeural"), so the
+// first two segments are the locale. Falls back to the env / "en-GB" for any
+// non-standard id, so English voices resolve "en-GB" exactly as before (R1).
+function localeFromVoiceId(voiceId: string): string | null {
+  const match = /^([a-z]{2}-[A-Z]{2})-/.exec(voiceId);
+  return match ? match[1] : null;
+}
+
 export class AzureSpeechError extends Error {
   constructor(
     message: string,
@@ -101,9 +112,12 @@ export async function synthesizeSpeech({
   }
 
   const outputFormat = process.env.AZURE_SPEECH_TTS_FORMAT ?? DEFAULT_OUTPUT_FORMAT;
-  const lang = process.env.AZURE_VOICE_LANG ?? "en-GB";
+  const resolvedVoice = resolveFastVoice(voiceId);
+  // Derive the SSML language from the (resolved) voice so es-ES DELE voices speak
+  // Spanish; only fall back to the env / "en-GB" for a non-standard ShortName.
+  const lang = localeFromVoiceId(resolvedVoice) ?? process.env.AZURE_VOICE_LANG ?? "en-GB";
   const url = `https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`;
-  const ssml = buildSsml(text, resolveFastVoice(voiceId), lang);
+  const ssml = buildSsml(text, resolvedVoice, lang);
 
   let lastError: AzureSpeechError = new AzureSpeechError("Azure synthesis failed.");
 

@@ -12,7 +12,7 @@ import {
 } from "@/lib/exercises/speakingRubric";
 import { assessPronunciation } from "@/lib/azure/pronunciation";
 import { computeFluency } from "@/lib/speaking/fluency";
-import { examLanguage } from "@/lib/exams/registry";
+import { examLanguage, examVoiceLocale } from "@/lib/exams/registry";
 
 // Speaking is assessed on four analytical scales (rubric per exam): three graded
 // from the transcript and Pronunciation from the candidate's recorded audio.
@@ -303,7 +303,13 @@ export async function gradeSpeaking(input: {
     );
     if (!clip) return null;
     const mimeType = clip.format === "mp3" ? "audio/mpeg" : "audio/webm";
-    return assessPronunciation({ audio: Buffer.from(clip.base64, "base64"), mimeType });
+    // Assess against the exam's content language (es-ES for DELE); English exams
+    // pass undefined → the env/en-GB default (unchanged, R1).
+    return assessPronunciation({
+      audio: Buffer.from(clip.base64, "base64"),
+      mimeType,
+      language: examLanguage(input.exam) === "en" ? undefined : examVoiceLocale(input.exam),
+    });
   })().catch(() => null);
 
   const [t, p, azure] = await Promise.all([

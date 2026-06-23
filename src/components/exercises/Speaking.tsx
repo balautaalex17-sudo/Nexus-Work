@@ -337,7 +337,11 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
         <p className="text-sm text-[#78786C] mb-6">{t("intro")}</p>
 
         {isPhoto ? (
-          <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div
+            className={`mb-6 grid grid-cols-1 gap-3 ${
+              speaking.images.length > 1 ? "sm:grid-cols-2" : ""
+            }`}
+          >
             {speaking.images.map((img, i) =>
               img.url ? (
                 <Image

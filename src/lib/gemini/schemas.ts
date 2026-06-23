@@ -918,8 +918,6 @@ export const deleListeningMcqSchema = {
   required: ["type", "exam", "title", "topic", "speakers", "lines", "questions"],
 };
 
-// DELE Listening — Matching. Five Spanish monologues → 8 statement options (A-H).
-// Mirrors listeningPart3Schema.
 // DELE Speaking — Monólogo. A topic card + guiding points + round-off question.
 // Mirrors ieltsSpeakingPart2Schema (cue card).
 export const deleSpeakingMonologoSchema = {
@@ -954,6 +952,8 @@ export const deleSpeakingPhotoSchema = {
   required: ["type", "exam", "title", "topic", "theme", "longTurnInstruction", "followUpQuestion", "imagePrompts"],
 };
 
+// DELE Listening — Matching. Five Spanish monologues → 8 statement options (A-H).
+// Mirrors listeningPart3Schema.
 export const deleListeningMatchingSchema = {
   type: "OBJECT",
   properties: {
