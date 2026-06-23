@@ -19,6 +19,7 @@
     "familyIelts": "IELTS",
     "familyDele": "DELE (espagnol)",
     "familyDelf": "DELF (français)",
+    "familyToefl": "TOEFL (anglais américain)",
     "paperReadingUoe": "Reading and Use of English"
   },
   "groups": {
@@ -66,7 +67,8 @@
     "delf_listening_mcq": "QCM (audio IA)",
     "delf_listening_matching": "Associer (audio IA)",
     "delf_speaking_monologue": "Monologue (examinateur IA)",
-    "delf_speaking_interaction": "Interaction (examinateur IA)"
+    "delf_speaking_interaction": "Interaction (examinateur IA)",
+    "toefl_reading_mcq": "Compréhension écrite (choix multiple)"
   },
   "exams": {
     "ket": {
@@ -95,6 +97,9 @@
     },
     "delf": {
       "blurb": "Entraînement à l'examen de français (DELF, France Éducation international), généré et corrigé en français sur l'échelle CECR."
+    },
+    "toefl": {
+      "blurb": "Examen académique d'anglais américain (TOEFL iBT) : compréhension écrite et orale, expression écrite intégrée et expression orale, notées de 0 à 30 par section."
     }
   },
   "sections": {

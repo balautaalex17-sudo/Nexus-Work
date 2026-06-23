@@ -76,6 +76,7 @@ const exerciseTypeByPart: Record<PartId, Exercise["type"]> = {
   delf_listening_matching: "delf_listening_matching",
   delf_speaking_monologue: "delf_speaking_monologue",
   delf_speaking_interaction: "delf_speaking_interaction",
+  toefl_reading_mcq: "toefl_reading_mcq",
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -279,7 +280,9 @@ export function normalizeGeneratedPayload(
     normalized.items = toArray(findCollection(normalized, ["items", "item", "transformations"]) ?? normalized.items);
   }
 
-  if (part === "part5" || part === "delf_reading_mcq") {
+  if (part === "part5" || part === "delf_reading_mcq" || part === "toefl_reading_mcq") {
+    // TOEFL reading has 10 questions; the Cambridge/DELF MCQ has 6.
+    const questionCount = part === "toefl_reading_mcq" ? 10 : 6;
     normalized.questions = toArray(
       findCollection(normalized, [
         "questions",
@@ -297,7 +300,7 @@ export function normalizeGeneratedPayload(
       normalized.questions = normalized.questions
         .filter(isQuestionLike)
         .map(normalizeQuestion)
-        .slice(0, 6);
+        .slice(0, questionCount);
     }
   }
 
@@ -553,7 +556,11 @@ export function validatePartShape(exercise: Exercise) {
     }
   }
 
-  if (exercise.type === "reading_part5" || exercise.type === "delf_reading_mcq") {
+  if (
+    exercise.type === "reading_part5" ||
+    exercise.type === "delf_reading_mcq" ||
+    exercise.type === "toefl_reading_mcq"
+  ) {
     exercise.questions.forEach((question, index) => {
       if (!answerInOptions(question.correctAnswer, question.options)) {
         throw new Error(`Reading MC question ${index + 1}: the correct answer is not one of its options.`);

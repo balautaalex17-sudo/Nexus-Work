@@ -45,7 +45,8 @@ export function scoreExercise(
       break;
     }
     case "reading_part5":
-    case "delf_reading_mcq": {
+    case "delf_reading_mcq":
+    case "toefl_reading_mcq": {
       exercise.questions.forEach((question, index) => {
         const key = `q${index + 1}`;
         perItem[key] = (userAnswers[key] as string) === question.correctAnswer;

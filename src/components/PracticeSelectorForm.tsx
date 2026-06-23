@@ -60,6 +60,9 @@ const PART_OPTIONS: PartOption[] = [
   // DELF Speaking tasks (each a standalone live practice under the Speaking paper).
   { id: "delf_speaking_monologue", label: "Part 1", nameKey: "delf_speaking_monologue", group: "speaking" },
   { id: "delf_speaking_interaction", label: "Part 2", nameKey: "delf_speaking_interaction", group: "speaking" },
+  // TOEFL iBT task types (each a standalone practice item under its section).
+  // Label is "Part N" so the 36px badge shows a clean number (it strips "Part ").
+  { id: "toefl_reading_mcq", label: "Part 1", nameKey: "toefl_reading_mcq", group: "reading" },
   { id: "writing_part1", label: "Part 1", nameKey: "writing_part1", group: "writing" },
   { id: "writing_part2", label: "Part 2", nameKey: "writing_part2", group: "writing" },
   // IELTS Listening task types (each a standalone practice item under the Listening paper).
@@ -115,6 +118,10 @@ const EXAM_FAMILIES: { labelKey: string; exams: Exam[] }[] = [
   {
     labelKey: "selector.familyDelf",
     exams: EXAM_ORDER.filter((e) => examLanguage(e) === "fr"),
+  },
+  {
+    labelKey: "selector.familyToefl",
+    exams: EXAM_ORDER.filter((e) => examScale(e) === "toefl_30"),
   },
 ].filter((family) => family.exams.length > 0);
 

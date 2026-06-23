@@ -19,6 +19,7 @@
     "familyIelts": "IELTS",
     "familyDele": "DELE (español)",
     "familyDelf": "DELF (francés)",
+    "familyToefl": "TOEFL (inglés americano)",
     "paperReadingUoe": "Reading and Use of English"
   },
   "groups": {
@@ -66,7 +67,8 @@
     "delf_listening_mcq": "QCM (audio IA)",
     "delf_listening_matching": "Associer (audio IA)",
     "delf_speaking_monologue": "Monologue (examinateur IA)",
-    "delf_speaking_interaction": "Interaction (examinateur IA)"
+    "delf_speaking_interaction": "Interaction (examinateur IA)",
+    "toefl_reading_mcq": "Comprensión lectora (opción múltiple)"
   },
   "exams": {
     "ket": {
@@ -95,6 +97,9 @@
     },
     "delf": {
       "blurb": "Práctica del examen de francés (DELF, France Éducation international), generada y evaluada en francés según la escala MCER."
+    },
+    "toefl": {
+      "blurb": "Examen académico de inglés americano (TOEFL iBT): comprensión lectora y auditiva, expresión escrita integrada y expresión oral, con puntuación de 0 a 30 por sección."
     }
   },
   "sections": {

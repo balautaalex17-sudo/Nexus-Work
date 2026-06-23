@@ -296,7 +296,7 @@ export const EXAM_REGISTRY: Record<Exam, ExamRegistryEntry> = {
     targetDescriptor: "Score 24",
     voiceLocale: "en-US",
     family: "toefl",
-    supportedParts: [],
+    supportedParts: ["toefl_reading_mcq"],
     display: { title: "TOEFL", subtitle: "TOEFL iBT", blurbKey: "toefl" },
   },
 };

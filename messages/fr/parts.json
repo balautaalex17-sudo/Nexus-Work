@@ -156,5 +156,9 @@
   "delf_speaking_interaction": {
     "heading": "PRODUCTION ORALE · EXERCICE EN INTERACTION",
     "instruction": "Discutez avec l'examinateur, qui vous posera des questions sur le thème. Donnez votre opinion et justifiez-la à l'oral. Examinateur à voix synthétisée (IA) ; ce n'est pas un examinateur réel."
+  },
+  "toefl_reading_mcq": {
+    "heading": "READING · MULTIPLE CHOICE",
+    "instruction": "Read the passage. For questions 1-10, choose the best answer (A, B, C, or D) based on what is stated or implied in the passage."
   }
 }

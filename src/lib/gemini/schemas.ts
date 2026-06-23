@@ -1021,6 +1021,34 @@ export const delfReadingMcqSchema = {
   required: ["type", "exam", "title", "topic", "text", "questions"],
 };
 
+// TOEFL Reading — academic passage + 10 MC questions. Mirrors part5Schema (10 items).
+export const toeflReadingMcqSchema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["toefl_reading_mcq"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    text: { type: "STRING" },
+    questions: {
+      type: "ARRAY",
+      minItems: 10,
+      maxItems: 10,
+      items: {
+        type: "OBJECT",
+        properties: {
+          id: { type: "STRING" },
+          prompt: { type: "STRING" },
+          options: { type: "ARRAY", items: { type: "STRING" }, minItems: 4, maxItems: 4 },
+          correctAnswer: { type: "STRING" },
+        },
+        required: ["id", "prompt", "options", "correctAnswer"],
+      },
+    },
+  },
+  required: ["type", "exam", "title", "topic", "text", "questions"],
+};
+
 // DELF Reading — Associer. 3-6 short French texts + 6 statements. Mirrors part7Schema
 // with 6 prompts (= deleReadingMatchingSchema).
 export const delfReadingMatchingSchema = {
@@ -1214,6 +1242,7 @@ export const schemaByPart = {
   delf_reading_matching: delfReadingMatchingSchema,
   delf_listening_mcq: delfListeningMcqSchema,
   delf_listening_matching: delfListeningMatchingSchema,
+  toefl_reading_mcq: toeflReadingMcqSchema,
   delf_speaking_monologue: delfSpeakingMonologueSchema,
   delf_speaking_interaction: delfSpeakingInteractionSchema,
 } as const;

@@ -83,6 +83,7 @@ const exerciseTypeByPart: Record<PartId, string> = {
   delf_listening_matching: "delf_listening_matching",
   delf_speaking_monologue: "delf_speaking_monologue",
   delf_speaking_interaction: "delf_speaking_interaction",
+  toefl_reading_mcq: "toefl_reading_mcq",
 };
 
 function calibration(exam: Exam) {
@@ -396,6 +397,14 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
       return "Part 6 Gapped Text: one text with 6 paragraph gaps, 7 candidate paragraphs (A-G), 1 distractor, and correct order.";
     case "part7":
       return "Part 7 Multiple Matching: 4-6 complete short texts and 10 prompts. Every prompt must map to exactly one text. Do not include [gap1], blanks, missing-word markers, or cloze placeholders anywhere in the texts.";
+    case "toefl_reading_mcq":
+      return [
+        "TOEFL iBT Reading — academic passage with multiple choice.",
+        `Write ONE complete academic passage of about ${readingWordTarget(exam)} words in standard American English (a university-textbook excerpt on a natural-science, social-science, or humanities topic). No gaps, blanks, or missing-word markers anywhere in the passage.`,
+        "Then write EXACTLY 10 four-option multiple-choice questions, ordered to follow the passage. Mix the standard TOEFL question types: factual detail, negative factual ('which is NOT mentioned'), inference, rhetorical purpose ('why does the author mention…'), and vocabulary-in-context (the meaning of a specific word as used).",
+        "Single-answer check: exactly one option is correct and supported by the passage; the other three are plausible but contradicted by, absent from, or a misreading of the passage. Do not let two options both be defensible.",
+        "id: 'q1' through 'q10' in order. Do not bake question numbers or option letters into the strings — the app adds them.",
+      ].join("\n");
     case "ielts_reading_tfng":
       return [
         "IELTS Reading — True / False / Not Given.",

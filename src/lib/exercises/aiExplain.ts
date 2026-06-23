@@ -44,6 +44,7 @@ const TEXT_EXPLAINABLE: ReadonlySet<Exercise["type"]> = new Set([
   "dele_reading_cloze",
   "delf_reading_mcq",
   "delf_reading_matching",
+  "toefl_reading_mcq",
 ]);
 
 // Listening parts get the same treatment but with the audio transcript as the

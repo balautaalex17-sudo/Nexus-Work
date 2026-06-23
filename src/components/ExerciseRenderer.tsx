@@ -49,6 +49,7 @@ export function ExerciseRenderer(props: ExerciseProps) {
     case "dele_reading_cloze":
       return <MultipleChoiceCloze {...props} />;
     case "delf_reading_mcq":
+    case "toefl_reading_mcq":
       return <ReadingMultipleChoice {...props} />;
     case "delf_reading_matching":
       return <MultipleMatching {...props} />;

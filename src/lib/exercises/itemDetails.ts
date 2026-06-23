@@ -39,6 +39,7 @@ export const PART_NAMES: Record<string, string> = {
   delf_listening_matching: "DELF Oral : Associer",
   delf_speaking_monologue: "DELF Expression orale : Monologue",
   delf_speaking_interaction: "DELF Expression orale : Interaction",
+  toefl_reading_mcq: "TOEFL Reading: Multiple Choice",
 };
 
 const PART_RANGE: Record<string, number> = {
@@ -80,6 +81,7 @@ const PART_RANGE: Record<string, number> = {
   delf_listening_matching: 1,
   delf_speaking_monologue: 1,
   delf_speaking_interaction: 1,
+  toefl_reading_mcq: 1,
 };
 
 export function indexFromKey(key: string): number {
@@ -119,6 +121,7 @@ export function formatPartLabel(part: string): string {
   if (part === "delf_listening_matching") return "DELF Oral — Associer";
   if (part === "delf_speaking_monologue") return "DELF Expression orale — Monologue";
   if (part === "delf_speaking_interaction") return "DELF Expression orale — Interaction";
+  if (part === "toefl_reading_mcq") return "TOEFL Reading — Multiple Choice";
   return part.replace("part", "Part ");
 }
 
@@ -168,6 +171,7 @@ export function itemKeysForExercise(exercise: Exercise) {
       return exercise.items.map((_, index) => `item${index + 1}`);
     case "reading_part5":
     case "delf_reading_mcq":
+    case "toefl_reading_mcq":
       return exercise.questions.map((_, index) => `q${index + 1}`);
     case "reading_part6":
       return exercise.correctOrder.map((_, index) => `gap${index + 1}`);
@@ -261,7 +265,8 @@ export function describeExerciseItem(
       };
     }
     case "reading_part5":
-    case "delf_reading_mcq": {
+    case "delf_reading_mcq":
+    case "toefl_reading_mcq": {
       const question = exercise.questions[idx];
       if (!question) return null;
       return {

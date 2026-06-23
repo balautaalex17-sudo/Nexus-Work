@@ -70,6 +70,10 @@ export const partSchema = z.enum([
   // interaction = examiner-led discussion (exercice en interaction; examiner seed).
   "delf_speaking_monologue",
   "delf_speaking_interaction",
+  // TOEFL iBT task types (Phase 6.7) — American-English academic exam, en-US audio.
+  // Added one slug per unit so tsc stays the completeness checker for that unit.
+  // reading_mcq = academic passage + 10 MC questions (mirrors reading_part5).
+  "toefl_reading_mcq",
 ]);
 export type PartId = z.infer<typeof partSchema>;
 
@@ -342,6 +346,19 @@ export const delfReadingMatchingZod = z.object({
   topic: z.string().min(1),
   texts: z.array(matchingTextZod).min(3).max(6),
   prompts: z.array(matchingPromptZod).length(6),
+});
+
+// ── TOEFL Reading — academic passage + multiple choice ──
+// One academic passage + 10 four-option MC questions (factual, inference,
+// vocabulary-in-context). Reuses the part5 sub-schema + ReadingMultipleChoice
+// renderer; exact-match scored by option string (q1..q10).
+export const toeflReadingMcqZod = z.object({
+  type: z.literal("toefl_reading_mcq"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  text: z.string().min(1),
+  questions: z.array(questionOptionZod).length(10),
 });
 
 const writingGenreEnum = z.enum([
@@ -804,6 +821,7 @@ export const exerciseSchema = z.discriminatedUnion("type", [
   delfListeningMatchingZod,
   delfSpeakingMonologueZod,
   delfSpeakingInteractionZod,
+  toeflReadingMcqZod,
 ]);
 
 export type Exercise = z.infer<typeof exerciseSchema>;
@@ -854,6 +872,7 @@ export const partIdByType: Record<Exercise["type"], PartId> = {
   delf_listening_matching: "delf_listening_matching",
   delf_speaking_monologue: "delf_speaking_monologue",
   delf_speaking_interaction: "delf_speaking_interaction",
+  toefl_reading_mcq: "toefl_reading_mcq",
 };
 
 export type WritingExercise = z.infer<typeof writingPart1Zod> | z.infer<typeof writingPart2Zod>;

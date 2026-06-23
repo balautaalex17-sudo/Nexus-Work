@@ -39,6 +39,7 @@ export const PART_QUESTION_RANGE: Record<PartId, { start: number; end: number; m
   delf_listening_matching: { start: 1, end: 5, marks: "1 mark each" },
   delf_speaking_monologue: { start: 1, end: 1, marks: "AI feedback" },
   delf_speaking_interaction: { start: 1, end: 1, marks: "AI feedback" },
+  toefl_reading_mcq: { start: 1, end: 10, marks: "1 point each" },
 };
 
 export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: string }> = {
@@ -208,6 +209,11 @@ export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: s
     heading: "COMPRÉHENSION DES ÉCRITS · QCM",
     instruction:
       "Lisez le texte ci-dessous. Pour les questions 1-6, choisissez la bonne réponse (A, B, C ou D) d'après le texte.",
+  },
+  toefl_reading_mcq: {
+    heading: "READING · MULTIPLE CHOICE",
+    instruction:
+      "Read the passage. For questions 1-10, choose the best answer (A, B, C, or D) based on what is stated or implied in the passage.",
   },
   delf_reading_matching: {
     heading: "COMPRÉHENSION DES ÉCRITS · ASSOCIER",
