@@ -12,8 +12,9 @@ import { EXAM_CODES, type Exam, type PartId } from "@/lib/exercises/types";
 // Record<Exam> red until every new exam is wired (compiler-enforced).
 
 // The scoring scale an exam is graded on. CEFR exams (Cambridge) express
-// readiness relative to a CEFR level; IELTS uses the 0-9 band scale.
-export type ScoringScale = "cefr" | "ielts_9band";
+// readiness relative to a CEFR level; IELTS uses the 0-9 band scale; TOEFL iBT
+// uses 0-30 per section (0-120 total).
+export type ScoringScale = "cefr" | "ielts_9band" | "toefl_30";
 
 // The language an exam's CONTENT is generated and graded in (not the UI/L1
 // language). English exams (Cambridge, IELTS) generate English; DELE generates

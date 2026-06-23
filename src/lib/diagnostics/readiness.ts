@@ -1,6 +1,7 @@
 import type { Exam } from "@/lib/exercises/types";
 import { examEntry, examScale } from "@/lib/exams/registry";
 import { ieltsBandForPercent, roundToHalfBand } from "@/lib/exercises/ieltsBands";
+import { toeflSectionForPercent } from "@/lib/exercises/toeflScores";
 import {
   DIAGNOSTIC_SKILL_ORDER,
   diagnosticSkillLabels,
@@ -69,12 +70,13 @@ function estimateIeltsBand(pct: number): string {
 }
 
 // Scale-aware readiness label. CEFR exams read "Strong B2"; IELTS reads
-// "Strong · ~Band 6.5". The numeric readiness % stays the source of truth
-// (shown alongside); this is its human-readable tier.
+// "Strong · ~Band 6.5"; TOEFL reads "Strong · ~24/30". The numeric readiness %
+// stays the source of truth (shown alongside); this is its human-readable tier.
 export function bandForAccuracy(exam: Exam, pct: number): string {
   const { scale, targetDescriptor } = examEntry(exam);
   const word = tierWord(pct);
   if (scale === "ielts_9band") return `${word} · ~Band ${estimateIeltsBand(pct)}`;
+  if (scale === "toefl_30") return `${word} · ~${toeflSectionForPercent(pct)}/30`;
   return `${word} ${targetDescriptor}`;
 }
 
@@ -87,8 +89,15 @@ export function bandForAccuracy(exam: Exam, pct: number): string {
 // transparent relabel via bandForAccuracy. CEFR exams are unaffected (any scale
 // other than ielts_9band falls through to bandForAccuracy unchanged).
 export function skillBandLabel(exam: Exam, skill: DiagnosticSkillId, accuracyPct: number): string {
-  if (examScale(exam) === "ielts_9band" && (skill === "writing" || skill === "speaking")) {
+  const scale = examScale(exam);
+  if (scale === "ielts_9band" && (skill === "writing" || skill === "speaking")) {
     return `Band ${roundToHalfBand((accuracyPct / 100) * 9).toFixed(1)}`;
+  }
+  // TOEFL band-scored skills store a holistic band whose accuracy% already
+  // expresses the share of the section ceiling, so the section estimate is a
+  // direct ×30 (not the raw-%→section relabel, which would double-count).
+  if (scale === "toefl_30" && (skill === "writing" || skill === "speaking")) {
+    return `~${Math.round((accuracyPct / 100) * 30)}/30`;
   }
   return bandForAccuracy(exam, accuracyPct);
 }
