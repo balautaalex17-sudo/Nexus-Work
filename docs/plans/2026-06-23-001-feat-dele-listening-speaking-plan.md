@@ -1,7 +1,7 @@
 ---
 title: "feat: Finish DELE — Spanish listening + speaking task slugs + authenticity (Phase 6.5 remainder)"
 type: feat
-status: active
+status: completed
 date: 2026-06-23
 origin: docs/phase-6.md
 ---
