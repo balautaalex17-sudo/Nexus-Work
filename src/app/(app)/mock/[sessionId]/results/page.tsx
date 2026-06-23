@@ -8,6 +8,7 @@ import { buildMockReport, type MockAttemptRow } from "@/lib/mock/report";
 import { Button } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Section";
 import { partLabel } from "@/lib/dashboard/format";
+import { isSpeakingSlug } from "@/lib/exams/slugs";
 import type { Exam } from "@/lib/exercises/types";
 
 interface MockResultsPageProps {
@@ -15,7 +16,7 @@ interface MockResultsPageProps {
 }
 
 function reviewHref(part: string, id: string): string {
-  if (part.startsWith("speaking_")) return `/dashboard/speaking/${id}`;
+  if (isSpeakingSlug(part)) return `/dashboard/speaking/${id}`;
   if (part.startsWith("writing_")) return `/dashboard/writing/${id}`;
   return `/dashboard/history/${id}`;
 }

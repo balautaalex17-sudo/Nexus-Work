@@ -1,6 +1,6 @@
 import { chatJson } from "@/lib/gemini/client";
 import type { Exercise } from "@/lib/exercises/types";
-import type { ExamLanguage } from "@/lib/exams/registry";
+import { LANGUAGE_PROFILES, type ExamLanguage } from "@/lib/exams/registry";
 
 export interface VerifyItem {
   key: string;
@@ -199,7 +199,10 @@ function keyCheckSystem(language: ExamLanguage = "en"): string {
   // Non-English taught languages get a same-language examiner identity (the item's
   // question/options/answer are in that language); English keeps the Cambridge/IELTS
   // identity. Adding a language is a new branch here, driven by the exam's language.
-  const taught = language === "es" ? "Spanish" : language === "fr" ? "French" : null;
+  // Drive the taught-language name off the registry (single source of truth) so a
+  // future non-English language gets the same-language examiner identity automatically
+  // instead of silently falling back to the English examiner.
+  const taught = language === "en" ? null : LANGUAGE_PROFILES[language].name;
   const identity = taught
     ? `You are a senior ${taught}-exam examiner auditing a ${taught} exam item BEFORE it is shown to a learner. The item's question, options, and answer are in ${taught}; judge them as a ${taught} examiner would.`
     : "You are a senior English-exam examiner (Cambridge and IELTS) auditing an exam item BEFORE it is shown to a learner.";

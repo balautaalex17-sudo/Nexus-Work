@@ -14,6 +14,7 @@ import { consumeAiQuota, quotaErrorMessage } from "@/lib/security/rateLimit";
 import { safeActionError } from "@/lib/errors";
 import { mockPapers, customTestPaper } from "@/lib/mock/papers";
 import { examLanguage, examScale } from "@/lib/exams/registry";
+import { isListeningSlug, isSpeakingSlug } from "@/lib/exams/slugs";
 import {
   customTestDefinitionSchema,
   mockSessionDefinitionSchema,
@@ -69,12 +70,12 @@ async function generatePaper(
   excludeTopics: string[],
 ): Promise<Exercise[]> {
   return runWithConcurrency(paper.parts, GEN_CONCURRENCY, async (p) => {
-    if (p.part.startsWith("listening_")) {
+    if (isListeningSlug(p.part)) {
       return exerciseSchema.parse(
         await generateListening(p.part, { exam, excludeTitles, excludeTopics }),
       );
     }
-    if (p.part.startsWith("speaking_")) {
+    if (isSpeakingSlug(p.part)) {
       return exerciseSchema.parse(
         await generateSpeaking(p.part, { exam, excludeTitles, excludeTopics }),
       );
@@ -315,7 +316,7 @@ export async function submitMockPaperAction(input: {
       if (!exercise) continue;
       // Speaking parts are graded live client-side and attached via
       // recordSpeakingAttemptsAction — never scored here.
-      if (part.part.startsWith("speaking_")) continue;
+      if (isSpeakingSlug(part.part)) continue;
 
       const answers = parsedAnswers.data[part.part] ?? {};
       if (part.part.startsWith("writing_")) {

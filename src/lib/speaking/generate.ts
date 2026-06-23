@@ -19,6 +19,16 @@ function generationSignal() {
   return AbortSignal.timeout(Number.isFinite(ms) && ms > 0 ? ms : 35000);
 }
 
+// A timeout means the model call exceeded the (generous) budget — retrying with
+// the same budget just doubles the user's wait and rarely succeeds, so we stop
+// the retry loop instead of running a second full-length attempt. Mirrors the
+// listening generators' short-circuit.
+function isTimeoutAbort(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  if (error.name === "TimeoutError" || error.name === "AbortError") return true;
+  return /aborted|timed?\s*out/i.test(error.message);
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -88,6 +98,7 @@ async function generateSpeakingPart1({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
+      if (isTimeoutAbort(error)) break;
     }
   }
 
@@ -156,6 +167,7 @@ async function generateSpeakingPart2({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
+      if (isTimeoutAbort(error)) break;
     }
   }
 
@@ -247,6 +259,7 @@ async function generateSpeakingPart3({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
+      if (isTimeoutAbort(error)) break;
     }
   }
 
@@ -313,6 +326,7 @@ async function generateSpeakingPart4({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
+      if (isTimeoutAbort(error)) break;
     }
   }
 
@@ -377,6 +391,7 @@ async function generateIeltsSpeakingPart1({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
+      if (isTimeoutAbort(error)) break;
     }
   }
 
@@ -445,6 +460,7 @@ async function generateIeltsSpeakingPart2({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
+      if (isTimeoutAbort(error)) break;
     }
   }
 
@@ -511,6 +527,7 @@ async function generateIeltsSpeakingPart3({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
+      if (isTimeoutAbort(error)) break;
     }
   }
 
@@ -577,6 +594,7 @@ async function generateDeleSpeakingMonologo({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
+      if (isTimeoutAbort(error)) break;
     }
   }
 
@@ -645,6 +663,7 @@ async function generateDeleSpeakingPhoto({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
+      if (isTimeoutAbort(error)) break;
     }
   }
 
@@ -725,6 +744,7 @@ async function generateDelfSpeakingMonologue({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
+      if (isTimeoutAbort(error)) break;
     }
   }
 
@@ -791,6 +811,7 @@ async function generateDelfSpeakingInteraction({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
+      if (isTimeoutAbort(error)) break;
     }
   }
 
