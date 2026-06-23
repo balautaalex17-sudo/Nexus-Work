@@ -1,7 +1,7 @@
 ---
 title: "feat: French DELF exam (Phase 6.6 — second non-English exam)"
 type: feat
-status: active
+status: completed
 date: 2026-06-23
 origin: docs/phase-6.md
 ---
