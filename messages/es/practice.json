@@ -18,6 +18,7 @@
     "familyCambridge": "Cambridge English",
     "familyIelts": "IELTS",
     "familyDele": "DELE (español)",
+    "familyDelf": "DELF (francés)",
     "paperReadingUoe": "Reading and Use of English"
   },
   "groups": {
@@ -85,6 +86,9 @@
     },
     "dele": {
       "blurb": "Práctica del examen de español (DELE, Instituto Cervantes), generada y evaluada en español según la escala MCER."
+    },
+    "delf": {
+      "blurb": "Práctica del examen de francés (DELF, France Éducation international), generada y evaluada en francés según la escala MCER."
     }
   },
   "sections": {

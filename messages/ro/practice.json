@@ -18,6 +18,7 @@
     "familyCambridge": "Cambridge English",
     "familyIelts": "IELTS",
     "familyDele": "DELE (spaniolă)",
+    "familyDelf": "DELF (franceză)",
     "paperReadingUoe": "Reading and Use of English"
   },
   "groups": {
@@ -85,6 +86,9 @@
     },
     "dele": {
       "blurb": "Practică pentru examenul de spaniolă (DELE, Institutul Cervantes), generată și evaluată în spaniolă pe scala CEFR."
+    },
+    "delf": {
+      "blurb": "Practică pentru examenul de franceză (DELF, France Éducation international), generată și evaluată în franceză pe scala CEFR."
     }
   },
   "sections": {

@@ -25,6 +25,11 @@ const PAPER_TIME_MIN: Record<Exam, Record<PaperTimeKey, number>> = {
   // are placeholders — DELE is Writing-only here and is excluded from timed mocks.
   DELE_B1: { reading_uoe: 70, writing: 60, listening: 40, speaking: 15 },
   DELE_B2: { reading_uoe: 70, writing: 80, listening: 40, speaking: 15 },
+  // DELF production écrite: B1 ≈ 45 min, B2 ≈ 60 min. Other papers are
+  // placeholders — DELF is excluded from timed mocks (the mock guard gates on
+  // language !== "en").
+  DELF_B1: { reading_uoe: 70, writing: 45, listening: 40, speaking: 15 },
+  DELF_B2: { reading_uoe: 70, writing: 60, listening: 40, speaking: 15 },
 };
 
 export function paperTimeSec(exam: Exam, key: PaperTimeKey): number {

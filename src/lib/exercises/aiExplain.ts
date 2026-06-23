@@ -86,6 +86,10 @@ function levelConfig(exam: Exam): LevelConfig {
       return { cefr: "B1", maxWords: 32, simple: true };
     case "DELE_B2":
       return { cefr: "B2", maxWords: 42, simple: false };
+    case "DELF_B1":
+      return { cefr: "B1", maxWords: 32, simple: true };
+    case "DELF_B2":
+      return { cefr: "B2", maxWords: 42, simple: false };
   }
 }
 

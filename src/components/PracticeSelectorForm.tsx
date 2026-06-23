@@ -103,6 +103,10 @@ const EXAM_FAMILIES: { labelKey: string; exams: Exam[] }[] = [
     labelKey: "selector.familyDele",
     exams: EXAM_ORDER.filter((e) => examLanguage(e) === "es"),
   },
+  {
+    labelKey: "selector.familyDelf",
+    exams: EXAM_ORDER.filter((e) => examLanguage(e) === "fr"),
+  },
 ].filter((family) => family.exams.length > 0);
 
 function ChevronRight() {

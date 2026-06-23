@@ -36,6 +36,8 @@ export const SKILL_WEIGHTS: Record<Exam, Record<DiagnosticSkillId, number>> = {
   IELTS_GT: EQUAL_WEIGHTS,
   DELE_B1: EQUAL_WEIGHTS,
   DELE_B2: EQUAL_WEIGHTS,
+  DELF_B1: EQUAL_WEIGHTS,
+  DELF_B2: EQUAL_WEIGHTS,
 };
 
 /** Skill accuracy as a 0–100 integer, normalised to that skill's own max. */

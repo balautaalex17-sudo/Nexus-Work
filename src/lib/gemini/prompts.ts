@@ -130,6 +130,18 @@ function calibration(exam: Exam) {
         "Usa temas generales y algo abstractos: la sociedad, la tecnología, el medioambiente, la cultura y la actualidad.",
         "Vocabulario y gramática de nivel B2, con cierta presión léxica (colocaciones) y registro adecuado (formal o informal según la tarea); conectores y cohesión claros.",
       ].join("\n");
+    case "DELF_B1":
+      return [
+        "Niveau visé : DELF B1 (CECR B1). Rédige tout le contenu en français.",
+        "Utilise des thèmes du quotidien et familiers : la vie quotidienne, les études, le travail, les voyages, les loisirs et la vie en société.",
+        "Vocabulaire et grammaire de niveau B1, avec des phrases de complexité modérée ; évite les expressions idiomatiques rares et les structures très complexes.",
+      ].join("\n");
+    case "DELF_B2":
+      return [
+        "Niveau visé : DELF B2 (CECR B2). Rédige tout le contenu en français.",
+        "Utilise des thèmes généraux et assez abstraits : la société, la technologie, l'environnement, la culture et l'actualité.",
+        "Vocabulaire et grammaire de niveau B2, avec une certaine richesse lexicale (collocations) et un registre adapté (formel ou informel selon la tâche) ; connecteurs et cohésion clairs.",
+      ].join("\n");
   }
 }
 
@@ -148,10 +160,12 @@ function keyWordLimit(exam: Exam) {
     case "IELTS_A":
     case "IELTS_GT":
       return "2-5";
-    // DELE has no Key Word Transformation part; value unused. Declared so the
-    // inferred-return switch never yields undefined for a DELE exam.
+    // DELE / DELF have no Key Word Transformation part; value unused. Declared so
+    // the inferred-return switch never yields undefined for these exams.
     case "DELE_B1":
     case "DELE_B2":
+    case "DELF_B1":
+    case "DELF_B2":
       return "2-5";
   }
 }
@@ -172,12 +186,13 @@ function readingWordTarget(exam: Exam) {
     case "IELTS_A":
     case "IELTS_GT":
       return "700";
-    // DELE reading tasks set their own lengths inline; these are the gapped/cloze
-    // passage word targets (kept so the inferred-return switch never yields
-    // undefined for a DELE exam).
+    // DELE/DELF reading tasks set their own lengths inline; these are the passage
+    // word targets (kept so the inferred-return switch never yields undefined).
     case "DELE_B1":
+    case "DELF_B1":
       return "400";
     case "DELE_B2":
+    case "DELF_B2":
       return "500";
   }
 }

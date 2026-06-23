@@ -18,6 +18,7 @@
     "familyCambridge": "Cambridge English",
     "familyIelts": "IELTS",
     "familyDele": "DELE (espagnol)",
+    "familyDelf": "DELF (français)",
     "paperReadingUoe": "Reading and Use of English"
   },
   "groups": {
@@ -85,6 +86,9 @@
     },
     "dele": {
       "blurb": "Entraînement à l'examen d'espagnol (DELE, Institut Cervantes), généré et corrigé en espagnol sur l'échelle CECR."
+    },
+    "delf": {
+      "blurb": "Entraînement à l'examen de français (DELF, France Éducation international), généré et corrigé en français sur l'échelle CECR."
     }
   },
   "sections": {

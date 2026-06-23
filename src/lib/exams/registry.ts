@@ -244,6 +244,29 @@ export const EXAM_REGISTRY: Record<Exam, ExamRegistryEntry> = {
     ],
     display: { title: "DELE B2", subtitle: "Español B2", blurbKey: "dele" },
   },
+  // DELF (Diplôme d'études en langue française, France Éducation international) —
+  // the second non-English exam. CEFR-native (reuses the readiness/scale path);
+  // content generates in French (language:"fr") with fr-FR audio. v1 ships Writing
+  // (the exam-agnostic path, reused with French specs); the delf_* reading/listening/
+  // speaking task slugs are added in later units and join supportedParts then.
+  DELF_B1: {
+    scale: "cefr",
+    targetDescriptor: "B1",
+    language: "fr",
+    voiceLocale: "fr-FR",
+    family: "delf",
+    supportedParts: ["writing_part1", "writing_part2"],
+    display: { title: "DELF B1", subtitle: "Français B1", blurbKey: "delf" },
+  },
+  DELF_B2: {
+    scale: "cefr",
+    targetDescriptor: "B2",
+    language: "fr",
+    voiceLocale: "fr-FR",
+    family: "delf",
+    supportedParts: ["writing_part1", "writing_part2"],
+    display: { title: "DELF B2", subtitle: "Français B2", blurbKey: "delf" },
+  },
 };
 
 // Selector / settings exam order. Derived from EXAM_CODES so a new exam appears

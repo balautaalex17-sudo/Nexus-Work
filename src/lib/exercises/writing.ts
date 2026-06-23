@@ -42,6 +42,9 @@ export const WRITING_PART1_GENRE_BY_LEVEL: Record<Exam, WritingGenre> = {
   // DELE Tarea 1 is a letter/email (carta) responding to an input.
   DELE_B1: "letter",
   DELE_B2: "letter",
+  // DELF Tâche 1 is a letter/email (courrier) responding to a situation.
+  DELF_B1: "letter",
+  DELF_B2: "letter",
 };
 
 // User-pickable genres per level for Part 2.
@@ -57,6 +60,9 @@ export const WRITING_PART2_GENRES_BY_LEVEL: Record<Exam, WritingGenre[]> = {
   // DELE Tarea 2 is an opinion/argument text (ensayo).
   DELE_B1: ["essay"],
   DELE_B2: ["essay"],
+  // DELF Tâche 2 is an opinion/argument text (essai / prise de position).
+  DELF_B1: ["essay"],
+  DELF_B2: ["essay"],
 };
 
 // Min / max word count per (level, part).
@@ -72,6 +78,10 @@ export const WRITING_WORD_RANGE: Record<Exam, Record<WritingPartId, [number, num
   // DELE: B1 Tarea 1 ~100, Tarea 2 ~130; B2 Tarea 1 ~150, Tarea 2 ~180.
   DELE_B1: { writing_part1: [100, 130], writing_part2: [130, 160] },
   DELE_B2: { writing_part1: [150, 180], writing_part2: [180, 220] },
+  // DELF: B1 Tâche 1 (courrier) ~100, Tâche 2 (essai) ~160; B2 Tâche 1 ~150,
+  // Tâche 2 (prise de position) ~250.
+  DELF_B1: { writing_part1: [100, 130], writing_part2: [130, 180] },
+  DELF_B2: { writing_part1: [150, 180], writing_part2: [200, 280] },
 };
 
 export const WRITING_GENRE_LABEL: Record<WritingGenre, string> = {
@@ -337,6 +347,61 @@ export const WRITING_EXAM_SPECS: Record<Exam, Record<WritingPartId, WritingPartS
         "Escribe un ensayo argumentando tu postura sobre el tema. Presenta ventajas e inconvenientes y una conclusión, de forma cohesionada (180-220 palabras).",
     },
   },
+  // DELF — Production écrite. Tâche 1 = a courrier (lettre/courriel) responding to a
+  // situation; Tâche 2 = an essai / prise de position. Content generated in French
+  // (the language axis); promptInstruction is in French (shown to the candidate).
+  DELF_B1: {
+    writing_part1: {
+      selectorLabel: "Tâche 1",
+      selectorName: "Courrier",
+      examHeading: "PRODUCTION ÉCRITE - TÂCHE 1",
+      taskTypes: "lettre ou courriel",
+      wordTarget: "100-130 mots",
+      minimumWords: 100,
+      allowedGenres: ["letter"],
+      fixedGenre: "letter",
+      promptInstruction:
+        "Rédige une lettre ou un courriel répondant à la situation. Traite tous les points indiqués dans un registre adapté au destinataire (100-130 mots).",
+    },
+    writing_part2: {
+      selectorLabel: "Tâche 2",
+      selectorName: "Essai",
+      examHeading: "PRODUCTION ÉCRITE - TÂCHE 2",
+      taskTypes: "essai d'opinion",
+      wordTarget: "130-180 mots",
+      minimumWords: 130,
+      allowedGenres: ["essay"],
+      fixedGenre: "essay",
+      promptInstruction:
+        "Rédige un texte exprimant et justifiant ton opinion sur le sujet, avec des exemples tirés de ton expérience (130-180 mots).",
+    },
+  },
+  DELF_B2: {
+    writing_part1: {
+      selectorLabel: "Tâche 1",
+      selectorName: "Lettre formelle",
+      examHeading: "PRODUCTION ÉCRITE - TÂCHE 1",
+      taskTypes: "lettre formelle à partir d'une situation",
+      wordTarget: "150-180 mots",
+      minimumWords: 150,
+      allowedGenres: ["letter"],
+      fixedGenre: "letter",
+      promptInstruction:
+        "Rédige une lettre formelle à partir de la situation donnée. Remplis l'objectif de la tâche avec un registre formel et une organisation claire (150-180 mots).",
+    },
+    writing_part2: {
+      selectorLabel: "Tâche 2",
+      selectorName: "Prise de position",
+      examHeading: "PRODUCTION ÉCRITE - TÂCHE 2",
+      taskTypes: "prise de position argumentée (essai, article ou courrier formel)",
+      wordTarget: "200-280 mots",
+      minimumWords: 200,
+      allowedGenres: ["essay"],
+      fixedGenre: "essay",
+      promptInstruction:
+        "Rédige une prise de position argumentée sur le sujet. Présente des arguments pour et contre puis une conclusion, de façon cohérente (200-280 mots).",
+    },
+  },
 };
 
 export function writingExamSpec(exam: Exam, part: WritingPartId): WritingPartSpec {
@@ -404,6 +469,12 @@ export const WRITING_LEVEL_RUBRIC: Record<Exam, string> = {
     "DELE B1 (Expresión Escrita) rubric, marking Spanish at CEFR B1. Anchor bands: 5 = task fully achieved with adequate B1 range and control in Spanish; 3 = task mostly achieved with errors that occasionally impede meaning; 0 = off-task or below B1.",
   DELE_B2:
     "DELE B2 (Expresión Escrita) rubric, marking Spanish at CEFR B2. Anchor bands: 5 = fully achieved with controlled B2 range, cohesion, and appropriate register in Spanish; 3 = on task with some errors and limited cohesion; 0 = off-task or below B2.",
+  // DELF (CEFR-anchored French writing). The candidate writes in French; mark the
+  // French for adequacy, coherence, range, and accuracy at the level.
+  DELF_B1:
+    "DELF B1 (Production Écrite) rubric, marking French at CEFR B1. Anchor bands: 5 = task fully achieved with adequate B1 range and control in French; 3 = task mostly achieved with errors that occasionally impede meaning; 0 = off-task or below B1.",
+  DELF_B2:
+    "DELF B2 (Production Écrite) rubric, marking French at CEFR B2. Anchor bands: 5 = fully achieved with controlled B2 range, cohesion, and appropriate register in French; 3 = on task with some errors and limited cohesion; 0 = off-task or below B2.",
 };
 
 export function writingPartLabel(part: WritingPartId): string {
