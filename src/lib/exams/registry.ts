@@ -286,6 +286,19 @@ export const EXAM_REGISTRY: Record<Exam, ExamRegistryEntry> = {
     ],
     display: { title: "DELF B2", subtitle: "Français B2", blurbKey: "delf" },
   },
+  // TOEFL iBT (ETS) — the first non-CEFR, non-IELTS exam. Scored 0-30 per section
+  // (0-120 total) on the toefl_30 scale. English content with en-US audio. v1 is
+  // built across the Phase-6.7 units: supportedParts grows per unit (reading →
+  // listening → writing → speaking); it starts empty so the foundation sweep
+  // compiles before any task slug exists.
+  TOEFL: {
+    scale: "toefl_30",
+    targetDescriptor: "Score 24",
+    voiceLocale: "en-US",
+    family: "toefl",
+    supportedParts: [],
+    display: { title: "TOEFL", subtitle: "TOEFL iBT", blurbKey: "toefl" },
+  },
 };
 
 // Selector / settings exam order. Derived from EXAM_CODES so a new exam appears

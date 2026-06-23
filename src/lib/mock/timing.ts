@@ -30,6 +30,10 @@ const PAPER_TIME_MIN: Record<Exam, Record<PaperTimeKey, number>> = {
   // language !== "en").
   DELF_B1: { reading_uoe: 70, writing: 45, listening: 40, speaking: 15 },
   DELF_B2: { reading_uoe: 70, writing: 60, listening: 40, speaking: 15 },
+  // TOEFL iBT section times (Reading 35, Writing ~29, Listening 36, Speaking 16).
+  // Placeholders for now — TOEFL parts are not the Cambridge roster, so it is
+  // excluded from the timed mock templates (full mock assembly is deferred).
+  TOEFL: { reading_uoe: 35, writing: 29, listening: 36, speaking: 16 },
 };
 
 export function paperTimeSec(exam: Exam, key: PaperTimeKey): number {

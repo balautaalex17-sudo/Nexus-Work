@@ -39,6 +39,7 @@ export const SKILL_WEIGHTS: Record<Exam, Record<DiagnosticSkillId, number>> = {
   DELE_B2: EQUAL_WEIGHTS,
   DELF_B1: EQUAL_WEIGHTS,
   DELF_B2: EQUAL_WEIGHTS,
+  TOEFL: EQUAL_WEIGHTS,
 };
 
 /** Skill accuracy as a 0–100 integer, normalised to that skill's own max. */

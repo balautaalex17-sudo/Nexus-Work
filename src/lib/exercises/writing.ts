@@ -13,6 +13,9 @@ export const WRITING_GENRES = [
   "report",
   "review",
   "chart_description",
+  // TOEFL iBT writing tasks (Phase 6.7). Must mirror writingGenreEnum in types.ts.
+  "integrated_summary",
+  "academic_discussion",
 ] as const;
 export const writingGenreSchema = z.enum(WRITING_GENRES);
 export type WritingGenre = z.infer<typeof writingGenreSchema>;
@@ -45,6 +48,8 @@ export const WRITING_PART1_GENRE_BY_LEVEL: Record<Exam, WritingGenre> = {
   // DELF Tâche 1 is a letter/email (courrier) responding to a situation.
   DELF_B1: "letter",
   DELF_B2: "letter",
+  // TOEFL Task 1 is the integrated read+listen summary.
+  TOEFL: "integrated_summary",
 };
 
 // User-pickable genres per level for Part 2.
@@ -63,6 +68,8 @@ export const WRITING_PART2_GENRES_BY_LEVEL: Record<Exam, WritingGenre[]> = {
   // DELF Tâche 2 is an opinion/argument text (essai / prise de position).
   DELF_B1: ["essay"],
   DELF_B2: ["essay"],
+  // TOEFL Task 2 is "Writing for an Academic Discussion".
+  TOEFL: ["academic_discussion"],
 };
 
 // Min / max word count per (level, part).
@@ -82,6 +89,9 @@ export const WRITING_WORD_RANGE: Record<Exam, Record<WritingPartId, [number, num
   // Tâche 2 (prise de position) ~250.
   DELF_B1: { writing_part1: [100, 130], writing_part2: [130, 180] },
   DELF_B2: { writing_part1: [150, 180], writing_part2: [200, 280] },
+  // TOEFL: Task 1 (integrated) 150-225; Task 2 (academic discussion) "at least
+  // 100" (generous upper bound).
+  TOEFL: { writing_part1: [150, 225], writing_part2: [100, 160] },
 };
 
 export const WRITING_GENRE_LABEL: Record<WritingGenre, string> = {
@@ -96,6 +106,8 @@ export const WRITING_GENRE_LABEL: Record<WritingGenre, string> = {
   report: "Report",
   review: "Review",
   chart_description: "Chart description",
+  integrated_summary: "Integrated summary",
+  academic_discussion: "Academic discussion",
 };
 
 export interface WritingPartSpec {
@@ -402,6 +414,36 @@ export const WRITING_EXAM_SPECS: Record<Exam, Record<WritingPartId, WritingPartS
         "Rédige une prise de position argumentée sur le sujet. Présente des arguments pour et contre puis une conclusion, de façon cohérente (200-280 mots).",
     },
   },
+  // TOEFL iBT — Writing section. Task 1 = the integrated read+listen summary
+  // (writing_part1, integrated_summary genre, carries an integratedSource the
+  // renderer shows + the lecture audio); Task 2 = Writing for an Academic
+  // Discussion (writing_part2, sourceTexts = the professor question + 2 posts).
+  TOEFL: {
+    writing_part1: {
+      selectorLabel: "Task 1",
+      selectorName: "Integrated writing",
+      examHeading: "WRITING - INTEGRATED TASK",
+      taskTypes: "read a passage, hear a lecture, summarise how they relate",
+      wordTarget: "150-225 words",
+      minimumWords: 150,
+      allowedGenres: ["integrated_summary"],
+      fixedGenre: "integrated_summary",
+      promptInstruction:
+        "Summarise the points made in the lecture, explaining how they relate to (usually challenge) the specific points made in the reading passage. Write 150-225 words. Do not give your own opinion.",
+    },
+    writing_part2: {
+      selectorLabel: "Task 2",
+      selectorName: "Academic discussion",
+      examHeading: "WRITING - ACADEMIC DISCUSSION",
+      taskTypes: "online-discussion contribution responding to a professor and two students",
+      wordTarget: "at least 100 words",
+      minimumWords: 100,
+      allowedGenres: ["academic_discussion"],
+      fixedGenre: "academic_discussion",
+      promptInstruction:
+        "Write a post contributing to the online class discussion. State and support your own opinion, engaging with the professor's question and the two students' posts, in at least 100 words.",
+    },
+  },
 };
 
 export function writingExamSpec(exam: Exam, part: WritingPartId): WritingPartSpec {
@@ -444,6 +486,10 @@ export const WRITING_GENRE_HINTS: Record<WritingGenre, string> = {
     "Personal recommendation about a book, film, restaurant, place etc. Mix of description and evaluation; ends with a clear recommendation.",
   chart_description:
     "Objective description of visual data (chart, graph, table, or process). An overview sentence stating the main trend(s), then the key features and comparisons with specific figures. No opinions, no reasons — report only what the data shows.",
+  integrated_summary:
+    "TOEFL integrated response: summarise how the lecture relates to the reading passage (usually the lecture casts doubt on each of the reading's points). Report points from BOTH sources accurately and show the relationship explicitly; no personal opinion. 150-225 words.",
+  academic_discussion:
+    "TOEFL 'Writing for an Academic Discussion' contribution: state and support a clear position in an online-classroom discussion, engaging with the professor's question and the two students' posts. Specific reasons and examples, academic register, ~100 words.",
 };
 
 export const WRITING_LEVEL_RUBRIC: Record<Exam, string> = {
@@ -475,6 +521,10 @@ export const WRITING_LEVEL_RUBRIC: Record<Exam, string> = {
     "DELF B1 (Production Écrite) rubric, marking French at CEFR B1. Anchor bands: 5 = task fully achieved with adequate B1 range and control in French; 3 = task mostly achieved with errors that occasionally impede meaning; 0 = off-task or below B1.",
   DELF_B2:
     "DELF B2 (Production Écrite) rubric, marking French at CEFR B2. Anchor bands: 5 = fully achieved with controlled B2 range, cohesion, and appropriate register in French; 3 = on task with some errors and limited cohesion; 0 = off-task or below B2.",
+  // Interim string for the 0-5 grader; the TOEFL 0-5 holistic rubric spec
+  // replaces it when the grader reads the rubric (U5).
+  TOEFL:
+    "TOEFL iBT Writing rubric (0-5 holistic, scaled to 0-30). Anchor bands: 5 = fully accomplishes the task with well-organised, clearly developed academic English; 3 = generally addresses the task with noticeable lapses in development or accuracy; 0 = off-task or unconnected to the prompt.",
 };
 
 export function writingPartLabel(part: WritingPartId): string {

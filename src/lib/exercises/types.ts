@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const EXAM_CODES = ["KET", "PET", "FCE", "CAE", "CPE", "IELTS_A", "IELTS_GT", "DELE_B1", "DELE_B2", "DELF_B1", "DELF_B2"] as const;
+export const EXAM_CODES = ["KET", "PET", "FCE", "CAE", "CPE", "IELTS_A", "IELTS_GT", "DELE_B1", "DELE_B2", "DELF_B1", "DELF_B2", "TOEFL"] as const;
 export const examSchema = z.enum(EXAM_CODES);
 export type Exam = z.infer<typeof examSchema>;
 
@@ -356,6 +356,11 @@ const writingGenreEnum = z.enum([
   "report",
   "review",
   "chart_description",
+  // TOEFL iBT writing tasks (Phase 6.7): integrated_summary = the read+listen
+  // synthesis (Task 1); academic_discussion = the "Writing for an Academic
+  // Discussion" contribution (Task 2). Both reuse the writing_part1/part2 path.
+  "integrated_summary",
+  "academic_discussion",
 ]);
 
 // IELTS Academic Writing Task 1: structured chart data the app renders as a

@@ -94,6 +94,10 @@ function levelConfig(exam: Exam): LevelConfig {
       return { cefr: "B1", maxWords: 32, simple: true };
     case "DELF_B2":
       return { cefr: "B2", maxWords: 42, simple: false };
+    // TOEFL is section-scored (0-30), not CEFR; map to academic C1 for the
+    // explainer's length/vocab gating.
+    case "TOEFL":
+      return { cefr: "C1", maxWords: 52, simple: false };
   }
 }
 

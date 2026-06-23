@@ -79,6 +79,25 @@ const FR_NARRATOR_VOICE = "fr-FR-DeniseNeural";
 const FR_BEST_MALE_VOICES = ["fr-FR-RemyMultilingualNeural", "fr-FR-HenriNeural"];
 const FR_BEST_FEMALE_VOICES = ["fr-FR-VivienneMultilingualNeural", "fr-FR-DeniseNeural"];
 
+// American English (en-US) fallback pools for TOEFL listening/speaking — fast
+// natural tier (Multilingual first, then standard neural). Used when the live
+// Azure en-US fetch is unavailable; the live roster overrides these.
+const US_MALE_VOICES = [
+  "en-US-AndrewMultilingualNeural",
+  "en-US-BrianMultilingualNeural",
+  "en-US-GuyNeural",
+  "en-US-DavisNeural",
+];
+const US_FEMALE_VOICES = [
+  "en-US-AvaMultilingualNeural",
+  "en-US-EmmaMultilingualNeural",
+  "en-US-JennyNeural",
+  "en-US-AriaNeural",
+];
+const US_NARRATOR_VOICE = "en-US-JennyNeural";
+const US_BEST_MALE_VOICES = ["en-US-AndrewMultilingualNeural", "en-US-GuyNeural"];
+const US_BEST_FEMALE_VOICES = ["en-US-AvaMultilingualNeural", "en-US-JennyNeural"];
+
 interface LocaleVoicePools {
   male: string[];
   female: string[];
@@ -108,6 +127,13 @@ const POOLS_BY_LOCALE: Record<string, LocaleVoicePools> = {
     narrator: FR_NARRATOR_VOICE,
     bestMale: FR_BEST_MALE_VOICES,
     bestFemale: FR_BEST_FEMALE_VOICES,
+  },
+  "en-US": {
+    male: US_MALE_VOICES,
+    female: US_FEMALE_VOICES,
+    narrator: US_NARRATOR_VOICE,
+    bestMale: US_BEST_MALE_VOICES,
+    bestFemale: US_BEST_FEMALE_VOICES,
   },
 };
 

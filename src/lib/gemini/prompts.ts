@@ -35,6 +35,9 @@ function roleFor(exam: Exam): string {
   if (exam === "IELTS_A" || exam === "IELTS_GT") {
     return "You are an expert IELTS exam writer with 20+ years of experience creating high-validity IELTS Academic and General Training materials.";
   }
+  if (exam === "TOEFL") {
+    return "You are an expert TOEFL iBT (ETS) test developer with 20+ years of experience creating high-validity academic-English reading, listening, speaking, and integrated writing materials.";
+  }
   return "You are an expert Cambridge English exam writer with 20+ years of experience creating high-validity KET, PET, FCE, CAE, and CPE materials.";
 }
 
@@ -152,6 +155,12 @@ function calibration(exam: Exam) {
         "Utilise des thèmes généraux et assez abstraits : la société, la technologie, l'environnement, la culture et l'actualité.",
         "Vocabulaire et grammaire de niveau B2, avec une certaine richesse lexicale (collocations) et un registre adapté (formel ou informel selon la tâche) ; connecteurs et cohésion clairs.",
       ].join("\n");
+    case "TOEFL":
+      return [
+        "Target level is TOEFL iBT (write for a competitive score ~24-30 per section; CEFR B2-C1).",
+        "Use academic, campus, and lecture-hall topics in standard American English: natural sciences, social sciences, humanities, business, and university life.",
+        "Vocabulary at the B2-C1 boundary — academic and precise, no slang; register is undergraduate-textbook or lecture prose.",
+      ].join("\n");
   }
 }
 
@@ -176,6 +185,10 @@ function keyWordLimit(exam: Exam) {
     case "DELE_B2":
     case "DELF_B1":
     case "DELF_B2":
+      return "2-5";
+    // TOEFL has no Key Word Transformation part; value unused (declared so the
+    // inferred-return switch never yields undefined).
+    case "TOEFL":
       return "2-5";
   }
 }
@@ -204,6 +217,10 @@ function readingWordTarget(exam: Exam) {
     case "DELE_B2":
     case "DELF_B2":
       return "500";
+    // TOEFL academic reading passages run ~700 words (set inline by the reading
+    // slug; kept so the inferred-return switch never yields undefined).
+    case "TOEFL":
+      return "700";
   }
 }
 
