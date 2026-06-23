@@ -44,7 +44,8 @@ export function scoreExercise(
       });
       break;
     }
-    case "reading_part5": {
+    case "reading_part5":
+    case "delf_reading_mcq": {
       exercise.questions.forEach((question, index) => {
         const key = `q${index + 1}`;
         perItem[key] = (userAnswers[key] as string) === question.correctAnswer;
@@ -84,7 +85,8 @@ export function scoreExercise(
       break;
     }
     case "reading_part7":
-    case "dele_reading_matching": {
+    case "dele_reading_matching":
+    case "delf_reading_matching": {
       exercise.prompts.forEach((prompt, index) => {
         const key = `prompt${index + 1}`;
         perItem[key] = (userAnswers[key] as string) === prompt.correctTextId;

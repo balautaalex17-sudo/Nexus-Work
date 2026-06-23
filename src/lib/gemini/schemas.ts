@@ -993,6 +993,71 @@ export const deleListeningMatchingSchema = {
   required: ["type", "exam", "title", "topic", "options", "extracts"],
 };
 
+// DELF Reading — QCM. A French passage + 6 MC questions. Mirrors part5Schema.
+export const delfReadingMcqSchema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["delf_reading_mcq"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    text: { type: "STRING" },
+    questions: {
+      type: "ARRAY",
+      minItems: 6,
+      maxItems: 6,
+      items: {
+        type: "OBJECT",
+        properties: {
+          id: { type: "STRING" },
+          prompt: { type: "STRING" },
+          options: { type: "ARRAY", items: { type: "STRING" }, minItems: 4, maxItems: 4 },
+          correctAnswer: { type: "STRING" },
+        },
+        required: ["id", "prompt", "options", "correctAnswer"],
+      },
+    },
+  },
+  required: ["type", "exam", "title", "topic", "text", "questions"],
+};
+
+// DELF Reading — Associer. 3-6 short French texts + 6 statements. Mirrors part7Schema
+// with 6 prompts (= deleReadingMatchingSchema).
+export const delfReadingMatchingSchema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["delf_reading_matching"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    texts: {
+      type: "ARRAY",
+      minItems: 3,
+      maxItems: 6,
+      items: {
+        type: "OBJECT",
+        properties: { id: { type: "STRING" }, content: { type: "STRING" } },
+        required: ["id", "content"],
+      },
+    },
+    prompts: {
+      type: "ARRAY",
+      minItems: 6,
+      maxItems: 6,
+      items: {
+        type: "OBJECT",
+        properties: {
+          id: { type: "NUMBER" },
+          statement: { type: "STRING" },
+          correctTextId: { type: "STRING" },
+        },
+        required: ["id", "statement", "correctTextId"],
+      },
+    },
+  },
+  required: ["type", "exam", "title", "topic", "texts", "prompts"],
+};
+
 export const schemaByPart = {
   part1: part1Schema,
   part2: part2Schema,
@@ -1026,4 +1091,6 @@ export const schemaByPart = {
   dele_listening_matching: deleListeningMatchingSchema,
   dele_speaking_monologo: deleSpeakingMonologoSchema,
   dele_speaking_photo: deleSpeakingPhotoSchema,
+  delf_reading_mcq: delfReadingMcqSchema,
+  delf_reading_matching: delfReadingMatchingSchema,
 } as const;

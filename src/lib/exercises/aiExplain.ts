@@ -42,6 +42,8 @@ const TEXT_EXPLAINABLE: ReadonlySet<Exercise["type"]> = new Set([
   "dele_reading_matching",
   "dele_reading_gapped",
   "dele_reading_cloze",
+  "delf_reading_mcq",
+  "delf_reading_matching",
 ]);
 
 // Listening parts get the same treatment but with the audio transcript as the

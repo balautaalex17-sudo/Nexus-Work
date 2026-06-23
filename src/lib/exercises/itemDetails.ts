@@ -33,6 +33,8 @@ export const PART_NAMES: Record<string, string> = {
   dele_listening_matching: "DELE Audición: Relacionar",
   dele_speaking_monologo: "DELE Expresión oral: Monólogo",
   dele_speaking_photo: "DELE Expresión oral: Descripción de foto",
+  delf_reading_mcq: "DELF Lecture : QCM",
+  delf_reading_matching: "DELF Lecture : Associer",
 };
 
 const PART_RANGE: Record<string, number> = {
@@ -68,6 +70,8 @@ const PART_RANGE: Record<string, number> = {
   dele_listening_matching: 1,
   dele_speaking_monologo: 1,
   dele_speaking_photo: 1,
+  delf_reading_mcq: 1,
+  delf_reading_matching: 1,
 };
 
 export function indexFromKey(key: string): number {
@@ -101,6 +105,8 @@ export function formatPartLabel(part: string): string {
   if (part === "dele_listening_matching") return "DELE Audición — Relacionar";
   if (part === "dele_speaking_monologo") return "DELE Expresión oral — Monólogo";
   if (part === "dele_speaking_photo") return "DELE Expresión oral — Descripción de foto";
+  if (part === "delf_reading_mcq") return "DELF Compréhension — QCM";
+  if (part === "delf_reading_matching") return "DELF Compréhension — Associer";
   return part.replace("part", "Part ");
 }
 
@@ -149,11 +155,13 @@ export function itemKeysForExercise(exercise: Exercise) {
     case "use_of_english_part4":
       return exercise.items.map((_, index) => `item${index + 1}`);
     case "reading_part5":
+    case "delf_reading_mcq":
       return exercise.questions.map((_, index) => `q${index + 1}`);
     case "reading_part6":
       return exercise.correctOrder.map((_, index) => `gap${index + 1}`);
     case "reading_part7":
     case "dele_reading_matching":
+    case "delf_reading_matching":
       return exercise.prompts.map((_, index) => `prompt${index + 1}`);
     case "dele_reading_gapped":
       return exercise.correctOrder.map((_, index) => `gap${index + 1}`);
@@ -236,7 +244,8 @@ export function describeExerciseItem(
         correctAnswer: item.correctAnswer,
       };
     }
-    case "reading_part5": {
+    case "reading_part5":
+    case "delf_reading_mcq": {
       const question = exercise.questions[idx];
       if (!question) return null;
       return {
@@ -326,7 +335,8 @@ export function describeExerciseItem(
       };
     }
     case "reading_part7":
-    case "dele_reading_matching": {
+    case "dele_reading_matching":
+    case "delf_reading_matching": {
       const prompt = exercise.prompts[idx];
       if (!prompt) return null;
       return {

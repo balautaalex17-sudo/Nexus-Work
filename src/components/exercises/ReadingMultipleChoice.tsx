@@ -6,7 +6,7 @@ import type { ExerciseProps } from "@/components/exercises/shared";
 import { keyFromToken, splitByGaps } from "@/components/exercises/shared";
 import { PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
 import { ExerciseHeader } from "@/components/exercises/ExerciseHeader";
-import { part5Zod } from "@/lib/exercises/types";
+import { part5Zod, partIdByType } from "@/lib/exercises/types";
 import type { z } from "zod";
 
 type Part5 = z.infer<typeof part5Zod>;
@@ -40,7 +40,10 @@ export function ReadingMultipleChoice({
   const [answers, setAnswers] = useState<Record<string, string>>(initialAnswers ?? {});
   const [localResults, setLocalResults] = useState<Record<string, boolean>>(results ?? {});
   const [retryingKey, setRetryingKey] = useState<string | null>(null);
-  const range = PART_QUESTION_RANGE.part5;
+  // partId-aware so this renderer serves both reading_part5 and the DELF reading
+  // MCQ slug, each showing its own (English vs French) heading/rubric/numbering.
+  const partId = partIdByType[exercise.type];
+  const range = PART_QUESTION_RANGE[partId];
   const paragraphs = data.text.split(/\n\s*\n/).filter(Boolean);
   const isReview = mode === "review";
 
@@ -59,7 +62,7 @@ export function ReadingMultipleChoice({
 
   return (
     <>
-      <ExerciseHeader partId="part5" title={data.title} reading />
+      <ExerciseHeader partId={partId} title={data.title} reading />
 
       <div className="paper-body reading-paper-body">
         <div className="reading-layout">

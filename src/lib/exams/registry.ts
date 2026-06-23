@@ -255,7 +255,12 @@ export const EXAM_REGISTRY: Record<Exam, ExamRegistryEntry> = {
     language: "fr",
     voiceLocale: "fr-FR",
     family: "delf",
-    supportedParts: ["writing_part1", "writing_part2"],
+    supportedParts: [
+      "delf_reading_mcq",
+      "delf_reading_matching",
+      "writing_part1",
+      "writing_part2",
+    ],
     display: { title: "DELF B1", subtitle: "Français B1", blurbKey: "delf" },
   },
   DELF_B2: {
@@ -264,7 +269,12 @@ export const EXAM_REGISTRY: Record<Exam, ExamRegistryEntry> = {
     language: "fr",
     voiceLocale: "fr-FR",
     family: "delf",
-    supportedParts: ["writing_part1", "writing_part2"],
+    supportedParts: [
+      "delf_reading_mcq",
+      "delf_reading_matching",
+      "writing_part1",
+      "writing_part2",
+    ],
     display: { title: "DELF B2", subtitle: "Français B2", blurbKey: "delf" },
   },
 };

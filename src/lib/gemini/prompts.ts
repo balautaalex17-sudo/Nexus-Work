@@ -70,6 +70,8 @@ const exerciseTypeByPart: Record<PartId, string> = {
   dele_listening_matching: "dele_listening_matching",
   dele_speaking_monologo: "dele_speaking_monologo",
   dele_speaking_photo: "dele_speaking_photo",
+  delf_reading_mcq: "delf_reading_mcq",
+  delf_reading_matching: "delf_reading_matching",
 };
 
 function calibration(exam: Exam) {
@@ -597,6 +599,21 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
         "longTurnInstruction: the examiner's read-aloud instruction in Spanish, asking the candidate to describe the photo and imagine the situation (e.g. 'Describa la fotografía: las personas, el lugar y qué cree que está pasando.').",
         "followUpQuestion: one short Spanish question the examiner asks after the description (e.g. '¿Le gusta a usted este tipo de situaciones? ¿Por qué?').",
         "No question numbers, no stage directions, no option letters.",
+      ].join("\n");
+    case "delf_reading_mcq":
+      return [
+        "DELF Compréhension des écrits — QCM. Write everything in French.",
+        `One complete French text of about ${readingWordTarget(exam)} words (an article, a notice, or a short factual document) and 6 multiple-choice questions. No gaps, blanks, or missing-word markers anywhere in the text.`,
+        "questions: EXACTLY 6 questions in French, each with id ('q1'..'q6'), a prompt (the question stem in French), options (4 plausible French answer strings with NO leading 'A.'/'B.' labels), and correctAnswer (exactly equal to the one correct option string).",
+        "Single-answer check: only one option per question is supported by the text; the other three are plausible but wrong (a detail not stated, an over-generalisation, or a contradiction). Test detail, inference, tone, purpose, or vocabulary in context.",
+      ].join("\n");
+    case "delf_reading_matching":
+      return [
+        "DELF Compréhension des écrits — Associer (match texts to statements). Write everything in French.",
+        "texts: 3 to 6 SHORT complete French texts on a shared theme — statements by different people OR short independent notices. Each has id (a single uppercase letter 'A','B','C',… in order) and content (2-4 sentences). No gaps or missing-word markers.",
+        "prompts: EXACTLY 6 statements. Each has id (a number 1-6), statement (a short French sentence describing something said in or true of exactly ONE text), and correctTextId (the id letter of that text).",
+        "Single-answer check: each statement matches exactly ONE text and is clearly supported by that text (paraphrased, not copied verbatim). A text may answer more than one statement, but every statement maps to exactly one text.",
+        "Do not write question numbers, option letters, or the rubric inside any content field — the app renders them.",
       ].join("\n");
   }
 }

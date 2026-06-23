@@ -48,6 +48,10 @@ export function ExerciseRenderer(props: ExerciseProps) {
       return <GappedText {...props} />;
     case "dele_reading_cloze":
       return <MultipleChoiceCloze {...props} />;
+    case "delf_reading_mcq":
+      return <ReadingMultipleChoice {...props} />;
+    case "delf_reading_matching":
+      return <MultipleMatching {...props} />;
     case "writing_part1":
     case "writing_part2":
       return <Writing {...props} />;

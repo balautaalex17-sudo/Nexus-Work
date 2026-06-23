@@ -55,6 +55,11 @@ export const partSchema = z.enum([
   // then converse with the examiner (mirrors speaking_part2's photo long turn).
   "dele_speaking_monologo",
   "dele_speaking_photo",
+  // DELF Reading task types (Phase 6.6) — French reading tasks over a document.
+  // mcq = QCM over a text (mirrors reading_part5); matching = associate short
+  // texts/people to statements (mirrors reading_part7 / dele_reading_matching).
+  "delf_reading_mcq",
+  "delf_reading_matching",
 ]);
 export type PartId = z.infer<typeof partSchema>;
 
@@ -302,6 +307,31 @@ export const deleReadingClozeZod = z.object({
   text: z.string().min(1),
   options: gap8OptionsRecord,
   correctAnswers: gap8StringRecord,
+});
+
+// ── DELF Reading — QCM (compréhension des écrits, MC over a document) ──
+// One French passage + 6 multiple-choice questions. Reuses the part5 sub-schema +
+// ReadingMultipleChoice renderer; exact-match scored by option string (q1..q6).
+export const delfReadingMcqZod = z.object({
+  type: z.literal("delf_reading_mcq"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  text: z.string().min(1),
+  questions: z.array(questionOptionZod).length(6),
+});
+
+// ── DELF Reading — Associer (match short texts/people to statements) ──
+// 3-6 short complete French texts (ids A..F) + 6 statements, each matching one
+// text. Reuses the part7 sub-schemas + MultipleMatching renderer; scored by
+// correctTextId (prompt1..prompt6).
+export const delfReadingMatchingZod = z.object({
+  type: z.literal("delf_reading_matching"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  texts: z.array(matchingTextZod).min(3).max(6),
+  prompts: z.array(matchingPromptZod).length(6),
 });
 
 const writingGenreEnum = z.enum([
@@ -703,6 +733,8 @@ export const exerciseSchema = z.discriminatedUnion("type", [
   deleListeningMatchingZod,
   deleSpeakingMonologoZod,
   deleSpeakingPhotoZod,
+  delfReadingMcqZod,
+  delfReadingMatchingZod,
 ]);
 
 export type Exercise = z.infer<typeof exerciseSchema>;
@@ -747,6 +779,8 @@ export const partIdByType: Record<Exercise["type"], PartId> = {
   dele_listening_matching: "dele_listening_matching",
   dele_speaking_monologo: "dele_speaking_monologo",
   dele_speaking_photo: "dele_speaking_photo",
+  delf_reading_mcq: "delf_reading_mcq",
+  delf_reading_matching: "delf_reading_matching",
 };
 
 export type WritingExercise = z.infer<typeof writingPart1Zod> | z.infer<typeof writingPart2Zod>;

@@ -19,7 +19,8 @@ export function isReadingSlug(slug: string): boolean {
     slug === "part6" ||
     slug === "part7" ||
     slug.startsWith("ielts_reading_") ||
-    slug.startsWith("dele_reading_")
+    slug.startsWith("dele_reading_") ||
+    slug.startsWith("delf_reading_")
   );
 }
 

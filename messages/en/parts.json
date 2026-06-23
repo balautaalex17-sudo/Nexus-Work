@@ -132,5 +132,13 @@
   "dele_speaking_photo": {
     "heading": "EXPRESIÓN ORAL · DESCRIPCIÓN DE FOTOGRAFÍA",
     "instruction": "Describa la fotografía e imagine la situación; hable usted solo durante aproximadamente un minuto. Después, responda a una pregunta del examinador. Examinador con voz sintetizada (IA); no es un examinador real."
+  },
+  "delf_reading_mcq": {
+    "heading": "COMPRÉHENSION DES ÉCRITS · QCM",
+    "instruction": "Lisez le texte ci-dessous. Pour les questions 1-6, choisissez la bonne réponse (A, B, C ou D) d'après le texte."
+  },
+  "delf_reading_matching": {
+    "heading": "COMPRÉHENSION DES ÉCRITS · ASSOCIER",
+    "instruction": "Lisez les énoncés (1-6) et les textes. Associez chaque énoncé au texte correspondant. Un même texte peut correspondre à plusieurs énoncés."
   }
 }

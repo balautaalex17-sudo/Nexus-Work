@@ -70,6 +70,8 @@ const exerciseTypeByPart: Record<PartId, Exercise["type"]> = {
   dele_listening_matching: "dele_listening_matching",
   dele_speaking_monologo: "dele_speaking_monologo",
   dele_speaking_photo: "dele_speaking_photo",
+  delf_reading_mcq: "delf_reading_mcq",
+  delf_reading_matching: "delf_reading_matching",
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -273,7 +275,7 @@ export function normalizeGeneratedPayload(
     normalized.items = toArray(findCollection(normalized, ["items", "item", "transformations"]) ?? normalized.items);
   }
 
-  if (part === "part5") {
+  if (part === "part5" || part === "delf_reading_mcq") {
     normalized.questions = toArray(
       findCollection(normalized, [
         "questions",
@@ -306,7 +308,11 @@ export function normalizeGeneratedPayload(
     );
   }
 
-  if (part === "part7" || part === "dele_reading_matching") {
+  if (
+    part === "part7" ||
+    part === "dele_reading_matching" ||
+    part === "delf_reading_matching"
+  ) {
     normalized.texts = toArray(findCollection(normalized, ["texts", "text", "sections"]) ?? normalized.texts);
     normalized.prompts = toArray(
       findCollection(normalized, ["prompts", "prompt", "questions", "statements"]) ??
@@ -543,10 +549,10 @@ export function validatePartShape(exercise: Exercise) {
     }
   }
 
-  if (exercise.type === "reading_part5") {
+  if (exercise.type === "reading_part5" || exercise.type === "delf_reading_mcq") {
     exercise.questions.forEach((question, index) => {
       if (!answerInOptions(question.correctAnswer, question.options)) {
-        throw new Error(`Part 5 question ${index + 1}: the correct answer is not one of its options.`);
+        throw new Error(`Reading MC question ${index + 1}: the correct answer is not one of its options.`);
       }
     });
   }
@@ -579,16 +585,16 @@ export function validatePartShape(exercise: Exercise) {
     throw new Error("Part 7 matching texts must not contain gap placeholders.");
   }
 
-  // DELE Reading matching: like part7, the source texts must be complete prose
-  // (the matching task has no gaps), and every statement must map to a real text.
-  if (exercise.type === "dele_reading_matching") {
+  // DELE/DELF Reading matching: like part7, the source texts must be complete
+  // prose (the matching task has no gaps), and every statement must map to a real text.
+  if (exercise.type === "dele_reading_matching" || exercise.type === "delf_reading_matching") {
     if (exercise.texts.some((text) => containsGapToken(text.content))) {
-      throw new Error("DELE matching texts must not contain gap placeholders.");
+      throw new Error("Matching texts must not contain gap placeholders.");
     }
     const textIds = new Set(exercise.texts.map((text) => text.id));
     exercise.prompts.forEach((prompt, index) => {
       if (!textIds.has(prompt.correctTextId)) {
-        throw new Error(`DELE matching statement ${index + 1} maps to a non-existent text id.`);
+        throw new Error(`Matching statement ${index + 1} maps to a non-existent text id.`);
       }
     });
   }

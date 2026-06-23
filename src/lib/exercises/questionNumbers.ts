@@ -33,6 +33,8 @@ export const PART_QUESTION_RANGE: Record<PartId, { start: number; end: number; m
   dele_listening_matching: { start: 1, end: 5, marks: "1 mark each" },
   dele_speaking_monologo: { start: 1, end: 1, marks: "AI feedback" },
   dele_speaking_photo: { start: 1, end: 1, marks: "AI feedback" },
+  delf_reading_mcq: { start: 1, end: 6, marks: "1 mark each" },
+  delf_reading_matching: { start: 1, end: 6, marks: "1 mark each" },
 };
 
 export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: string }> = {
@@ -197,5 +199,15 @@ export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: s
     heading: "EXPRESIÓN ORAL · DESCRIPCIÓN DE FOTOGRAFÍA",
     instruction:
       "Describa la fotografía e imagine la situación; hable usted solo durante aproximadamente un minuto. Después, responda a una pregunta del examinador. Examinador con voz sintetizada (IA); no es un examinador real.",
+  },
+  delf_reading_mcq: {
+    heading: "COMPRÉHENSION DES ÉCRITS · QCM",
+    instruction:
+      "Lisez le texte ci-dessous. Pour les questions 1-6, choisissez la bonne réponse (A, B, C ou D) d'après le texte.",
+  },
+  delf_reading_matching: {
+    heading: "COMPRÉHENSION DES ÉCRITS · ASSOCIER",
+    instruction:
+      "Lisez les énoncés (1-6) et les textes. Associez chaque énoncé au texte correspondant. Un même texte peut correspondre à plusieurs énoncés.",
   },
 };
