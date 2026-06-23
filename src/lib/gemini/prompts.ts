@@ -61,6 +61,8 @@ const exerciseTypeByPart: Record<PartId, string> = {
   dele_reading_matching: "dele_reading_matching",
   dele_reading_gapped: "dele_reading_gapped",
   dele_reading_cloze: "dele_reading_cloze",
+  dele_listening_mcq: "dele_listening_mcq",
+  dele_listening_matching: "dele_listening_matching",
 };
 
 function calibration(exam: Exam) {
@@ -536,6 +538,26 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
         "options: for each gap (gap1..gap8) an array of EXACTLY 4 Spanish answer options.",
         "correctAnswers: for each gap (gap1..gap8) the single correct option string, copied EXACTLY from that gap's options.",
         "Single-answer check: only one option per gap may fit grammatically AND semantically in context; the other three must be plausible but wrong. Each correct answer must be present verbatim among that gap's 4 options.",
+      ].join("\n");
+    case "dele_listening_mcq":
+      return [
+        "DELE Comprensión auditiva — Multiple Choice. Write everything in Spanish.",
+        "Produce ONE recording: either a single-speaker Spanish monologue (an announcement, a talk, a message) OR a dialogue between 2-3 speakers. Roughly 250-450 spoken words in total.",
+        "speakers: 1 to 3, each with id ('S1', 'S2', 'S3') and a Spanish role naming the persona (e.g. 'una locutora de radio', 'un cliente', 'una guía turística'). Use 1 for a monologue, 2-3 for a dialogue.",
+        "lines: the recording as ordered turns, each with speakerId and plain spoken Spanish text. No stage directions and no speaker labels inside the text — it is read aloud by a speech synthesizer.",
+        "questions: EXACTLY 6 multiple-choice questions in Spanish, IN THE ORDER the answers arise. Each tests gist, detail, opinion, attitude, or a speaker's main point.",
+        "Each question has: question (the Spanish stem); options (3 or 4 plausible Spanish answer strings with NO leading 'A.'/'B.' labels); correctAnswer (exactly equal to the one correct option string).",
+        "All options must be grammatically and semantically plausible; only one is supported by what is said. Distractors should reflect partially-correct or tempting misreadings of the recording.",
+      ].join("\n");
+    case "dele_listening_matching":
+      return [
+        "DELE Comprensión auditiva — Matching (relacionar). Write everything in Spanish.",
+        "Choose ONE shared theme (e.g. 'personas hablando de un viaje memorable', 'gente describiendo su trabajo ideal').",
+        "options: exactly 8 short Spanish statements (A-H), each one possible answer to the theme. Write them as plain statements with no leading 'A.' / 'B.' labels.",
+        "extracts: exactly 5 short Spanish monologues, each a DIFFERENT speaker giving their own take on the theme (about 20-35 seconds, ~55-80 words each).",
+        "For each extract provide: id ('extract1'..'extract5'); speaker (id 'S1' and a Spanish role describing the persona); lines (ordered turns with speakerId and plain spoken Spanish text, no stage directions, no speaker labels in the text); correctOption (the single letter A-H of the option that best matches THIS speaker).",
+        "Exactly 5 of the 8 options are correct (one per speaker, each used once); the other 3 are plausible distractors that are never the best match for any speaker. No two speakers may share the same correctOption.",
+        "Each monologue must clearly support its matched option through what the speaker says, without quoting the option text verbatim.",
       ].join("\n");
   }
 }

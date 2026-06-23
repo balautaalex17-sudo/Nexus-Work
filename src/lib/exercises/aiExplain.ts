@@ -54,6 +54,8 @@ const LISTENING_EXPLAINABLE: ReadonlySet<Exercise["type"]> = new Set([
   "listening_part4",
   "ielts_listening_completion",
   "ielts_listening_mcq",
+  "dele_listening_mcq",
+  "dele_listening_matching",
 ]);
 
 interface LevelConfig {
@@ -132,9 +134,13 @@ function fullTranscript(exercise: Exercise): string {
 }
 
 function listeningSegmentLabelForKey(exercise: Exercise, key: string): string | undefined {
-  // Part 1 (extractN) and Part 3 (promptN) map item N to extract N; Parts 2/4
-  // are a single recording, so no per-item pointer is needed.
-  if (exercise.type === "listening_part1" || exercise.type === "listening_part3") {
+  // Part 1 (extractN) and Part 3 / DELE matching (promptN) map item N to extract
+  // N; single-recording parts (2/4, mcq) need no per-item pointer.
+  if (
+    exercise.type === "listening_part1" ||
+    exercise.type === "listening_part3" ||
+    exercise.type === "dele_listening_matching"
+  ) {
     return `Extract ${indexFromKey(key)}`;
   }
   return undefined;

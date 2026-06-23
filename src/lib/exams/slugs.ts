@@ -23,9 +23,13 @@ export function isReadingSlug(slug: string): boolean {
   );
 }
 
-/** Listening parts: Cambridge listening_part1-4 and every IELTS listening task type. */
+/** Listening parts: Cambridge listening_part1-4, IELTS listening, and DELE listening. */
 export function isListeningSlug(slug: string): boolean {
-  return slug.startsWith("listening_") || slug.startsWith("ielts_listening_");
+  return (
+    slug.startsWith("listening_") ||
+    slug.startsWith("ielts_listening_") ||
+    slug.startsWith("dele_listening_")
+  );
 }
 
 /** Speaking parts: Cambridge speaking_part1-4 and every IELTS speaking part. */

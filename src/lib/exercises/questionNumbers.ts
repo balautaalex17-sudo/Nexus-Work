@@ -29,6 +29,8 @@ export const PART_QUESTION_RANGE: Record<PartId, { start: number; end: number; m
   dele_reading_matching: { start: 1, end: 6, marks: "1 mark each" },
   dele_reading_gapped: { start: 1, end: 6, marks: "1 mark each" },
   dele_reading_cloze: { start: 1, end: 8, marks: "1 mark each" },
+  dele_listening_mcq: { start: 1, end: 6, marks: "1 mark each" },
+  dele_listening_matching: { start: 1, end: 5, marks: "1 mark each" },
 };
 
 export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: string }> = {
@@ -173,5 +175,15 @@ export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: s
     heading: "COMPRENSIÓN DE LECTURA · RELLENAR HUECOS",
     instruction:
       "Lea el texto y rellene cada hueco (1-8) con la opción correcta (A, B, C o D).",
+  },
+  dele_listening_mcq: {
+    heading: "COMPRENSIÓN AUDITIVA · OPCIÓN MÚLTIPLE",
+    instruction:
+      "Va a escuchar una grabación. Para las preguntas 1-6, elija la opción correcta (A, B, C o D). Audio de práctica generado por IA; no es audio real del examen.",
+  },
+  dele_listening_matching: {
+    heading: "COMPRENSIÓN AUDITIVA · RELACIONAR",
+    instruction:
+      "Va a escuchar a cinco personas sobre un tema común. Para las preguntas 1-5, elija de la lista (A-H) lo que dice cada persona. Hay tres opciones que no debe elegir. Audio de práctica generado por IA; no es audio real del examen.",
   },
 };

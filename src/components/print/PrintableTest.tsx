@@ -8,6 +8,7 @@ import {
 } from "@/lib/exercises/itemDetails";
 import { PART_INSTRUCTIONS, PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
 import { listeningSegments } from "@/lib/listening/audioKeys";
+import { isListeningSlug, isSpeakingSlug } from "@/lib/exams/slugs";
 
 // Static, input-free render of an exercise for printing / Save-as-PDF. Reads the
 // same data accessors the mistake hub uses (itemKeysForExercise +
@@ -81,9 +82,9 @@ export async function PrintableExercise({
   const t = await getTranslations("print");
   const part = partIdByType[exercise.type];
   const instr = PART_INSTRUCTIONS[part];
-  const isListening = part.startsWith("listening_");
+  const isListening = isListeningSlug(part);
   const isWriting = part.startsWith("writing_");
-  const isSpeaking = part.startsWith("speaking_");
+  const isSpeaking = isSpeakingSlug(part);
   const { sharedContext, items } = collectItems(exercise);
 
   return (
@@ -137,7 +138,7 @@ export async function PrintableAnswerKey({ exercises }: { exercises: Exercise[] 
   const sections = exercises
     .map((exercise) => {
       const part = partIdByType[exercise.type];
-      if (part.startsWith("writing_") || part.startsWith("speaking_")) return null;
+      if (part.startsWith("writing_") || isSpeakingSlug(part)) return null;
       const { items } = collectItems(exercise);
       if (items.length === 0) return null;
       return { label: formatPartLabel(part), items };

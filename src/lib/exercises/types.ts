@@ -44,6 +44,11 @@ export const partSchema = z.enum([
   "dele_reading_matching",
   "dele_reading_gapped",
   "dele_reading_cloze",
+  // DELE Listening task types (Phase 6.5) — Spanish recordings, synthesized with
+  // es-ES voices. mcq = MC over a monologue/dialogue (mirrors ielts_listening_mcq);
+  // matching = match short monologues to statements (mirrors listening_part3).
+  "dele_listening_mcq",
+  "dele_listening_matching",
 ]);
 export type PartId = z.infer<typeof partSchema>;
 
@@ -599,6 +604,33 @@ export const ieltsListeningMcqZod = z.object({
   questions: z.array(ieltsListeningMcqQuestionZod).length(6),
 });
 
+// ── DELE Listening — Multiple Choice (Comprensión auditiva) ──
+// A Spanish monologue or dialogue (1-3 speakers) + 6 multiple-choice questions.
+// Exact-match scored by option string (keyed q1..q6); reuses the IELTS MCQ shape
+// + renderer. Synthesized with es-ES voices (KTD5).
+export const deleListeningMcqZod = z.object({
+  type: z.literal("dele_listening_mcq"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  speakers: z.array(listeningSpeakerZod).min(1).max(3),
+  lines: z.array(listeningLineZod).min(1),
+  questions: z.array(ieltsListeningMcqQuestionZod).length(6),
+});
+
+// ── DELE Listening — Matching (relacionar locutores con enunciados) ──
+// Five short Spanish monologues (distinct speakers) each matched to one of eight
+// statement options (A-H); three options are distractors. Letter-match scored
+// (keyed prompt1..promptN); reuses the listening_part3 shape + renderer.
+export const deleListeningMatchingZod = z.object({
+  type: z.literal("dele_listening_matching"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  options: z.array(z.string().min(1)).length(8),
+  extracts: z.array(listeningMatchExtractZod).length(5),
+});
+
 export const exerciseSchema = z.discriminatedUnion("type", [
   part1Zod,
   part2Zod,
@@ -628,6 +660,8 @@ export const exerciseSchema = z.discriminatedUnion("type", [
   deleReadingMatchingZod,
   deleReadingGappedZod,
   deleReadingClozeZod,
+  deleListeningMcqZod,
+  deleListeningMatchingZod,
 ]);
 
 export type Exercise = z.infer<typeof exerciseSchema>;
@@ -668,6 +702,8 @@ export const partIdByType: Record<Exercise["type"], PartId> = {
   dele_reading_matching: "dele_reading_matching",
   dele_reading_gapped: "dele_reading_gapped",
   dele_reading_cloze: "dele_reading_cloze",
+  dele_listening_mcq: "dele_listening_mcq",
+  dele_listening_matching: "dele_listening_matching",
 };
 
 export type WritingExercise = z.infer<typeof writingPart1Zod> | z.infer<typeof writingPart2Zod>;

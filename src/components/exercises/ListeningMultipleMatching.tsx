@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
 import { PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
 import { ExerciseHeader } from "@/components/exercises/ExerciseHeader";
-import { listeningPart3Zod } from "@/lib/exercises/types";
+import { listeningPart3Zod, partIdByType } from "@/lib/exercises/types";
 import {
   useListeningAudio,
   segmentLineKeys,
@@ -60,7 +60,10 @@ export function ListeningMultipleMatching({
 
   const { urls: audioUrls, status: audioStatus } = useListeningAudio(exercise);
 
-  const range = PART_QUESTION_RANGE.listening_part3;
+  // partId-aware so this renderer serves both listening_part3 and the DELE
+  // matching slug, each showing its own (English vs Spanish) heading/numbering.
+  const partId = partIdByType[exercise.type];
+  const range = PART_QUESTION_RANGE[partId];
   const isReview = mode === "review";
 
   const handleSelect = async (key: string, value: string) => {
@@ -74,7 +77,7 @@ export function ListeningMultipleMatching({
 
   return (
     <>
-      <ExerciseHeader partId="listening_part3" title={data.title} reading />
+      <ExerciseHeader partId={partId} title={data.title} reading />
 
       <AudioStatusNotice status={audioStatus} />
 

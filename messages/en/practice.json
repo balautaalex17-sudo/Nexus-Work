@@ -55,7 +55,9 @@
     "ielts_speaking_part3": "Two-way discussion (AI examiner)",
     "dele_reading_matching": "Relacionar",
     "dele_reading_gapped": "Completar el texto",
-    "dele_reading_cloze": "Rellenar huecos"
+    "dele_reading_cloze": "Rellenar huecos",
+    "dele_listening_mcq": "Opción múltiple (audio IA)",
+    "dele_listening_matching": "Relacionar (audio IA)"
   },
   "exams": {
     "ket": {

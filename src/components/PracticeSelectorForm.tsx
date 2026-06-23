@@ -60,6 +60,9 @@ const PART_OPTIONS: PartOption[] = [
   { id: "listening_part2", label: "Part 2", nameKey: "listening_part2", group: "listening" },
   { id: "listening_part3", label: "Part 3", nameKey: "listening_part3", group: "listening" },
   { id: "listening_part4", label: "Part 4", nameKey: "listening_part4", group: "listening" },
+  // DELE Listening task types (each a standalone practice item under the Listening paper).
+  { id: "dele_listening_mcq", label: "Part 1", nameKey: "dele_listening_mcq", group: "listening" },
+  { id: "dele_listening_matching", label: "Part 2", nameKey: "dele_listening_matching", group: "listening" },
   { id: "speaking_part1", label: "Part 1", nameKey: "speaking_part1", group: "speaking" },
   { id: "speaking_part2", label: "Part 2", nameKey: "speaking_part2", group: "speaking" },
   { id: "speaking_part3", label: "Part 3", nameKey: "speaking_part3", group: "speaking" },

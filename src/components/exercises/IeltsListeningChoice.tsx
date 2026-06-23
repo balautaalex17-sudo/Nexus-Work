@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
 import { PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
 import { ExerciseHeader } from "@/components/exercises/ExerciseHeader";
-import { ieltsListeningMcqZod } from "@/lib/exercises/types";
+import { ieltsListeningMcqZod, partIdByType } from "@/lib/exercises/types";
 import {
   useListeningAudio,
   segmentLineKeys,
@@ -59,7 +59,10 @@ export function IeltsListeningChoice({
 
   const { urls: audioUrls, status: audioStatus } = useListeningAudio(exercise);
 
-  const range = PART_QUESTION_RANGE.ielts_listening_mcq;
+  // partId-aware so this renderer serves both ielts_listening_mcq and the DELE
+  // listening MCQ slug, each showing its own heading/rubric/numbering.
+  const partId = partIdByType[exercise.type];
+  const range = PART_QUESTION_RANGE[partId];
   const isReview = mode === "review";
 
   const lineKeys = segmentLineKeys("discussion", data.lines);
@@ -76,7 +79,7 @@ export function IeltsListeningChoice({
 
   return (
     <>
-      <ExerciseHeader partId="ielts_listening_mcq" title={data.title} reading />
+      <ExerciseHeader partId={partId} title={data.title} reading />
 
       <AudioStatusNotice status={audioStatus} />
 

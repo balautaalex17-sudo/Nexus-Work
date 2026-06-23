@@ -872,6 +872,93 @@ export const deleReadingClozeSchema = {
   required: ["type", "exam", "title", "topic", "text", "options", "correctAnswers"],
 };
 
+// DELE Listening — Multiple Choice. A Spanish monologue/dialogue (1-3 speakers)
+// + 6 MCQ questions. Mirrors ieltsListeningMcqSchema.
+export const deleListeningMcqSchema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["dele_listening_mcq"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    speakers: {
+      type: "ARRAY",
+      minItems: 1,
+      maxItems: 3,
+      items: {
+        type: "OBJECT",
+        properties: { id: { type: "STRING" }, role: { type: "STRING" } },
+        required: ["id", "role"],
+      },
+    },
+    lines: {
+      type: "ARRAY",
+      minItems: 1,
+      items: {
+        type: "OBJECT",
+        properties: { speakerId: { type: "STRING" }, text: { type: "STRING" } },
+        required: ["speakerId", "text"],
+      },
+    },
+    questions: {
+      type: "ARRAY",
+      minItems: 6,
+      maxItems: 6,
+      items: {
+        type: "OBJECT",
+        properties: {
+          question: { type: "STRING" },
+          options: { type: "ARRAY", minItems: 3, maxItems: 4, items: { type: "STRING" } },
+          correctAnswer: { type: "STRING" },
+        },
+        required: ["question", "options", "correctAnswer"],
+      },
+    },
+  },
+  required: ["type", "exam", "title", "topic", "speakers", "lines", "questions"],
+};
+
+// DELE Listening — Matching. Five Spanish monologues → 8 statement options (A-H).
+// Mirrors listeningPart3Schema.
+export const deleListeningMatchingSchema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["dele_listening_matching"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    options: { type: "ARRAY", minItems: 8, maxItems: 8, items: { type: "STRING" } },
+    extracts: {
+      type: "ARRAY",
+      minItems: 5,
+      maxItems: 5,
+      items: {
+        type: "OBJECT",
+        properties: {
+          id: { type: "STRING" },
+          speaker: {
+            type: "OBJECT",
+            properties: { id: { type: "STRING" }, role: { type: "STRING" } },
+            required: ["id", "role"],
+          },
+          lines: {
+            type: "ARRAY",
+            minItems: 1,
+            items: {
+              type: "OBJECT",
+              properties: { speakerId: { type: "STRING" }, text: { type: "STRING" } },
+              required: ["speakerId", "text"],
+            },
+          },
+          correctOption: { type: "STRING", enum: ["A", "B", "C", "D", "E", "F", "G", "H"] },
+        },
+        required: ["id", "speaker", "lines", "correctOption"],
+      },
+    },
+  },
+  required: ["type", "exam", "title", "topic", "options", "extracts"],
+};
+
 export const schemaByPart = {
   part1: part1Schema,
   part2: part2Schema,
@@ -901,4 +988,6 @@ export const schemaByPart = {
   dele_reading_matching: deleReadingMatchingSchema,
   dele_reading_gapped: deleReadingGappedSchema,
   dele_reading_cloze: deleReadingClozeSchema,
+  dele_listening_mcq: deleListeningMcqSchema,
+  dele_listening_matching: deleListeningMatchingSchema,
 } as const;

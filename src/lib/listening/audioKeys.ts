@@ -118,6 +118,7 @@ export function listeningSegments(exercise: Exercise): ListeningSegment[] {
         },
       ];
     case "ielts_listening_mcq":
+    case "dele_listening_mcq":
       return [
         {
           id: "discussion",
@@ -125,6 +126,12 @@ export function listeningSegments(exercise: Exercise): ListeningSegment[] {
           speakers: exercise.speakers,
         },
       ];
+    case "dele_listening_matching":
+      return exercise.extracts.map((extract) => ({
+        id: extract.id,
+        lines: extract.lines,
+        speakers: [extract.speaker],
+      }));
     default:
       return [];
   }

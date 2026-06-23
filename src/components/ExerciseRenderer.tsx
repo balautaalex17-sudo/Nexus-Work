@@ -63,6 +63,10 @@ export function ExerciseRenderer(props: ExerciseProps) {
       return <IeltsListeningCompletion {...props} />;
     case "ielts_listening_mcq":
       return <IeltsListeningChoice {...props} />;
+    case "dele_listening_mcq":
+      return <IeltsListeningChoice {...props} />;
+    case "dele_listening_matching":
+      return <ListeningMultipleMatching {...props} />;
     case "speaking_part1":
     case "speaking_part2":
     case "speaking_part3":

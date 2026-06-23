@@ -29,6 +29,8 @@ export const PART_NAMES: Record<string, string> = {
   dele_reading_matching: "DELE Lectura: Relacionar",
   dele_reading_gapped: "DELE Lectura: Completar el texto",
   dele_reading_cloze: "DELE Lectura: Rellenar huecos",
+  dele_listening_mcq: "DELE Audición: Opción múltiple",
+  dele_listening_matching: "DELE Audición: Relacionar",
 };
 
 const PART_RANGE: Record<string, number> = {
@@ -60,6 +62,8 @@ const PART_RANGE: Record<string, number> = {
   dele_reading_matching: 1,
   dele_reading_gapped: 1,
   dele_reading_cloze: 1,
+  dele_listening_mcq: 1,
+  dele_listening_matching: 1,
 };
 
 export function indexFromKey(key: string): number {
@@ -89,6 +93,8 @@ export function formatPartLabel(part: string): string {
   if (part === "dele_reading_matching") return "DELE Lectura — Relacionar";
   if (part === "dele_reading_gapped") return "DELE Lectura — Completar el texto";
   if (part === "dele_reading_cloze") return "DELE Lectura — Rellenar huecos";
+  if (part === "dele_listening_mcq") return "DELE Audición — Opción múltiple";
+  if (part === "dele_listening_matching") return "DELE Audición — Relacionar";
   return part.replace("part", "Part ");
 }
 
@@ -156,7 +162,10 @@ export function itemKeysForExercise(exercise: Exercise) {
     case "ielts_listening_completion":
       return exercise.items.map((_, index) => `gap${index + 1}`);
     case "ielts_listening_mcq":
+    case "dele_listening_mcq":
       return exercise.questions.map((_, index) => `q${index + 1}`);
+    case "dele_listening_matching":
+      return exercise.extracts.map((_, index) => `prompt${index + 1}`);
     case "listening_part1":
       return exercise.extracts.map((_, index) => `extract${index + 1}`);
     case "writing_part1":
@@ -277,6 +286,27 @@ export function describeExerciseItem(
         context: `IELTS listening multiple choice — ${exercise.title}`,
         choices: question.options,
         correctAnswer: question.correctAnswer,
+      };
+    }
+    case "dele_listening_mcq": {
+      const question = exercise.questions[idx];
+      if (!question) return null;
+      return {
+        prompt: question.question,
+        context: `DELE comprensión auditiva — ${exercise.title}`,
+        choices: question.options,
+        correctAnswer: question.correctAnswer,
+      };
+    }
+    case "dele_listening_matching": {
+      const extract = exercise.extracts[idx];
+      if (!extract) return null;
+      const letters = ["A", "B", "C", "D", "E", "F", "G", "H"];
+      return {
+        prompt: `Persona ${idx + 1}: ${extract.speaker.role}`,
+        context: `DELE comprensión auditiva (relacionar) — ${exercise.title}`,
+        choices: exercise.options.map((opt, i) => `${letters[i]}. ${opt}`),
+        correctAnswer: extract.correctOption,
       };
     }
     case "reading_part6": {
