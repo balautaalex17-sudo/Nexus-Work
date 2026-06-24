@@ -228,6 +228,21 @@ textarea {
   box-shadow: var(--shadow-soft);
 }
 
+/* Mobile card/sheet taming — match the <Card> primitive: tighter padding,
+   capped radius, flat surface. Desktop keeps the paper-sheet chrome. */
+@media (max-width: 767px) {
+  .app-card {
+    padding: 18px;
+    border-radius: 1.25rem;
+    box-shadow: none;
+  }
+  .app-container,
+  .paper-body {
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+}
+
 .paper-controls {
   width: min(960px, calc(100vw - 32px));
   margin: 0 auto;
