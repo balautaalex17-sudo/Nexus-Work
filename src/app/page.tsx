@@ -80,15 +80,15 @@ export default async function LandingPage() {
           ]}
         />
         <HeroOrbs />
-        <div className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.25fr]">
+        <div className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.25fr] lg:gap-20">
           {/* Left — the promise, explained */}
           <div className="reveal" style={{ "--reveal-delay": "0.05s" } as CSSProperties}>
-            <p className="eyebrow mb-4">Live paper</p>
-            <h1 className="mb-5 font-display text-5xl font-bold leading-[1.04] tracking-tight text-[#2C2C24] md:text-6xl lg:text-7xl">
+            <p className="eyebrow mb-5">Live paper</p>
+            <h1 className="mb-6 font-display text-5xl font-bold leading-[1.04] tracking-tight text-[#2C2C24] md:text-6xl lg:text-7xl">
               Watch it <span className="text-[#5D7052]">teach</span> you.
             </h1>
-            <p className="lede mb-4 max-w-md">It marks. It explains. You improve.</p>
-            <p className="mb-6 max-w-md text-sm text-[#78786C]">
+            <p className="lede mb-5 max-w-md">It marks. It explains. You improve.</p>
+            <p className="mb-7 max-w-md text-sm text-[#78786C]">
               Full exam papers for 9 exams across English, Spanish, and French — generated fresh, marked the
               moment you finish, and explained so the lesson sticks.
             </p>
@@ -115,7 +115,42 @@ export default async function LandingPage() {
                 See how it works
               </a>
             </div>
-            <p className="mt-5 text-[13px] text-[#A6A192]">
+
+            {/* Static breadth strip — reads well even with motion off: the four
+                skills and three languages, separated from the CTAs by a hairline. */}
+            <div className="mt-9 border-t border-dashed border-[#E6DCCD] pt-7">
+              <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
+                <div>
+                  <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#A6A192]">
+                    Every skill
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {["Reading", "Writing", "Listening", "Speaking"].map((skill) => (
+                      <span
+                        key={skill}
+                        className="rounded-full border border-[#E6DCCD] bg-[#FEFEFA] px-3 py-1 text-[12px] font-semibold text-[#5C5C50]"
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#A6A192]">
+                    Three languages
+                  </p>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-[15px] font-semibold text-[#5C5C50]">
+                    <span>English</span>
+                    <span className="text-[#D8D0C2]">·</span>
+                    <span>Español</span>
+                    <span className="text-[#D8D0C2]">·</span>
+                    <span>Français</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p className="mt-7 text-[13px] text-[#A6A192]">
               Already practising?{" "}
               <Link href="/login" className="font-semibold text-[#5D7052] hover:text-[#486040]">
                 Log in
