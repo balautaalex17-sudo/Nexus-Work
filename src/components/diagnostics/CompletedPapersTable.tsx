@@ -52,7 +52,9 @@ export async function CompletedPapersTable({ history }: { history: HistoryRow[] 
   return (
     <Card shapeIndex={0} className="overflow-hidden p-0">
       <div className="overflow-x-auto">
-        <table className="paper-table">
+        {/* min-width forces a horizontal scroll on a narrow phone instead of
+            squishing six columns; on desktop width:100% (>= 640px) wins. */}
+        <table className="paper-table min-w-[640px]">
           <thead>
             <tr>
               <th className="pl-8">{t("colDate")}</th>

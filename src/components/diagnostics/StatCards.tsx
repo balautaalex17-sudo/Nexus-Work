@@ -14,7 +14,7 @@ export async function StatCards({ summary }: { summary: DashboardSummary }) {
   const trend = trendLabel(summary.trend);
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <Card shapeIndex={0} className="px-6 py-5">
         <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#78786C]">
           {t("overallAccuracy")}
