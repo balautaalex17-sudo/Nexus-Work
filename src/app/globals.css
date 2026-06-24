@@ -611,7 +611,6 @@ textarea {
 }
 .wave-bar.in {
   animation: wave-pulse var(--wave-dur, 1s) var(--ease-in-out) var(--wave-delay, 0s) infinite alternate;
-  will-change: transform;
 }
 
 /* =========================================================
@@ -622,8 +621,8 @@ textarea {
    transform/opacity only, fully neutralized under reduced-motion.
    ========================================================= */
 
-/* Floating glassy exam orbs. The parallax WRAPPER owns the cursor-follow
-   transform; the inner orb runs the idle float — so the two never fight. */
+/* Floating glassy exam orbs — a slow idle float (transform-only). Cursor
+   parallax was removed for performance (continuous mousemove rAF). */
 @keyframes orb-float {
   from {
     transform: translate3d(0, 0, 0);
@@ -634,10 +633,6 @@ textarea {
 }
 .hero-orb {
   animation: orb-float var(--orb-dur, 9s) var(--ease-in-out) var(--orb-delay, 0s) infinite alternate;
-  will-change: transform;
-}
-.hero-parallax {
-  transition: transform 0.4s var(--ease-out);
   will-change: transform;
 }
 
@@ -653,7 +648,6 @@ textarea {
 }
 .hero-bokeh {
   animation: bokeh-drift var(--bk-dur, 20s) ease-in-out var(--bk-delay, 0s) infinite alternate;
-  will-change: transform;
 }
 
 /* Hero Live-Mark demo — the focal proof of the fold. A slow idle float lifts the
@@ -821,10 +815,6 @@ textarea {
   .hero-demo,
   .marquee-track {
     animation: none;
-  }
-  .hero-parallax {
-    transition: none;
-    transform: none;
   }
   .marquee-track {
     transform: none;

@@ -10,9 +10,10 @@ import { prefersReducedMotion } from "@/lib/motion";
 // waveform uses a fixed height array (deterministic → no hydration drift).
 // Reduced-motion shows the final state immediately.
 
+// Bar count kept modest (was 44) so the equalizer is far fewer concurrent
+// animations / GPU layers — much lighter on weak hardware.
 const BARS = [
-  8, 14, 22, 31, 18, 12, 26, 38, 44, 30, 16, 10, 20, 34, 41, 27, 15, 23, 36, 30, 19, 11, 17, 29, 42,
-  33, 21, 13, 25, 39, 45, 28, 16, 9, 19, 32, 40, 24, 14, 20, 30, 22, 12, 8,
+  8, 18, 31, 12, 26, 38, 44, 30, 16, 20, 34, 41, 27, 15, 23, 36, 19, 11, 29, 42, 33, 21, 25, 39, 45, 28, 16, 19, 32, 24,
 ];
 
 const WORDS = "I think technology has made our lives better because it saves time and helps us connect easily".split(
