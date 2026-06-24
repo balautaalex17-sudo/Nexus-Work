@@ -1,7 +1,7 @@
 ---
 title: "feat: Mobile optimization + installable PWA"
 type: feat
-status: active
+status: completed
 date: 2026-06-23
 plan_depth: deep
 ---
