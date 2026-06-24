@@ -3,16 +3,22 @@
 const createNextIntlPlugin = require("next-intl/plugin");
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
+// Vercel injects the Live toolbar + feedback widget (vercel.live, Pusher
+// realtime) on preview/development deployments only — never in production. Allow
+// it there so it isn't CSP-blocked, while keeping production's CSP strict.
+const vercelLive = !!process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production";
+
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.supabase.co",
+  `script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com${vercelLive ? " https://vercel.live" : ""}`,
+  `style-src 'self' 'unsafe-inline'${vercelLive ? " https://vercel.live" : ""}`,
+  `img-src 'self' data: blob: https://*.supabase.co${vercelLive ? " https://vercel.live https://vercel.com" : ""}`,
   // Listening audio is served from the Supabase Storage CDN; without media-src
   // it falls back to default-src 'self' and the browser blocks every <audio> load.
   "media-src 'self' https://*.supabase.co",
-  "font-src 'self' data:",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://openrouter.ai",
+  `font-src 'self' data:${vercelLive ? " https://vercel.live https://assets.vercel.com" : ""}`,
+  `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://openrouter.ai${vercelLive ? " https://vercel.live wss://ws-us3.pusher.com https://*.pusher.com" : ""}`,
+  ...(vercelLive ? ["frame-src https://vercel.live"] : []),
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
