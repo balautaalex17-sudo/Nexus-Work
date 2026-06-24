@@ -17,7 +17,9 @@ const base =
   "active:scale-[0.97]";
 
 const sizes: Record<Size, string> = {
-  sm: "h-10 px-6 text-sm",
+  // h-11 (44px) keeps the small button at the touch-target minimum; default/lg
+  // (48 / 56px) already clear it.
+  sm: "h-11 px-6 text-sm",
   default: "h-12 px-8 text-sm",
   lg: "h-14 px-10 text-base",
 };

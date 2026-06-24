@@ -64,9 +64,12 @@
   --text-lg: 1.18rem;
   --text-xl: 1.45rem;
   --text-2xl: 2rem;
-  --text-3xl: 2.6rem;
-  --text-4xl: 3.4rem;
-  --text-5xl: 4.2rem;
+  /* Display sizes scale down on small screens and reach their (desktop) ceiling
+     by ~830px, so layouts >=1024px are unchanged while phones get a heading that
+     fits a 360px column. */
+  --text-3xl: clamp(1.9rem, 1.2rem + 3vw, 2.6rem);
+  --text-4xl: clamp(2.3rem, 1.4rem + 4vw, 3.4rem);
+  --text-5xl: clamp(2.7rem, 1.6rem + 5vw, 4.2rem);
 }
 
 * {
@@ -438,8 +441,8 @@ textarea {
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 1px solid var(--ink-mid, #DED8CF);
   background: var(--background, #fff);
@@ -490,6 +493,16 @@ textarea {
   cursor: pointer;
 }
 
+/* On touch devices, expand the range hit zone: a taller element keeps the
+   native track thin but gives a ~28px draggable area instead of 4px. Mouse
+   pointers keep the slim track. */
+@media (pointer: coarse) {
+  .audio-player__bar,
+  .audio-player__vol {
+    height: 28px;
+  }
+}
+
 .reading-question-number {
   color: var(--foreground);
   font-family: var(--font-body-family);
@@ -516,6 +529,12 @@ textarea {
 }
 
 .reading-option:hover {
+  background: var(--paper-soft);
+  color: var(--foreground);
+}
+
+/* Touch has no hover, so give a pressed-state cue when an option is tapped. */
+.reading-option:active:not(.reading-option--locked) {
   background: var(--paper-soft);
   color: var(--foreground);
 }
@@ -844,6 +863,16 @@ textarea {
   background: var(--primary);
   top: 3px;
   left: 3px;
+}
+
+/* Keep the 18px visual but expand the tap zone to ~44px on touch devices so a
+   thumb reliably hits the radio even when it's not wrapped in a full-row label. */
+@media (pointer: coarse) {
+  .option-radio::before {
+    content: "";
+    position: absolute;
+    inset: -13px;
+  }
 }
 
 .gap-marker {
