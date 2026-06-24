@@ -48,7 +48,7 @@ export function NavPill({
   }, [brandHref, links, router]);
 
   return (
-    <div className="sticky top-4 z-40 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div className="sticky top-4 z-40 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-[env(safe-area-inset-top)]">
       <nav
         className={cn(
           "flex items-center justify-between gap-4 rounded-full border border-[#DED8CF]/60 px-3 py-3 sm:px-5 md:grid md:grid-cols-[1fr_auto_1fr]",

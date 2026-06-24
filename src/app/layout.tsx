@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fraunces, Nunito, IBM_Plex_Mono } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
@@ -26,6 +26,24 @@ const mono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "Nexus Work",
   description: "Cambridge KET, PET, FCE, CAE, and CPE practice, marked the moment you finish.",
+  applicationName: "Nexus Work",
+  // Installed-PWA (iOS) meta: standalone-capable, app title, and a status bar
+  // style that suits the light paper background. Paired with the manifest (U10).
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Nexus Work",
+  },
+};
+
+// viewport-fit=cover opts into the full screen on notched devices so the
+// env(safe-area-inset-*) padding (globals.css / PaperShell) can take effect;
+// themeColor tints the mobile browser/standalone chrome to match the paper bg.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#fdfcf8",
 };
 
 export default async function RootLayout({

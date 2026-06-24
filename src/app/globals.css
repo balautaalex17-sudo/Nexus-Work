@@ -161,13 +161,27 @@ textarea {
   color: inherit;
 }
 
+/* iOS Safari zooms the whole viewport when a form control with a font-size
+   below 16px receives focus. The shared input classes already inherit the
+   16px body size; this is a backstop so any bare control on a small screen
+   stays at >=16px and never triggers the focus-zoom. */
+@media (max-width: 640px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+
 /* =========================================================
    Shared / legacy component classes — retokened for organic
    ========================================================= */
 
 .app-page,
 .paper-page {
-  min-height: 100vh;
+  /* 100dvh (not 100vh) so the iOS dynamic browser toolbar doesn't make the
+     page overflow the visible viewport on mobile. */
+  min-height: 100dvh;
   background: transparent;
 }
 .app-shell,
