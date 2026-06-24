@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, Nunito, IBM_Plex_Mono } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
+import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -55,7 +56,10 @@ export default async function RootLayout({
   return (
     <html lang={locale} className={`${fraunces.variable} ${nunito.variable} ${mono.variable}`}>
       <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          <ServiceWorkerRegister />
+          {children}
+        </NextIntlClientProvider>
       </body>
     </html>
   );

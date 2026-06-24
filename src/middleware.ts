@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 
-const publicPrefixes = ["/login", "/signup", "/auth", "/reset-password"];
+const publicPrefixes = ["/login", "/signup", "/auth", "/reset-password", "/offline"];
 
 function isPublicPath(pathname: string) {
   if (pathname === "/") return true;
@@ -44,5 +44,9 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // Exclude the PWA static assets so the service worker can register and
+  // precache them without the auth redirect (they carry no session/data).
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|icons|icon.png|apple-icon.png).*)",
+  ],
 };
