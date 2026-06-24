@@ -33,13 +33,16 @@ export interface ClassRow {
   memberCount?: number;
 }
 
-/** A class the caller is a member of (student view). */
+/** A class the caller is a member of (student view). The teacher's name is not
+ * shown because a student cannot read the teacher's profile under RLS. */
 export interface MemberClassRow {
   id: string;
   name: string;
-  teacherName: string | null;
   joinedAt: string;
 }
+
+/** Outcome of a join-by-code attempt; the client maps it to a localized message. */
+export type JoinStatus = "joined" | "not_found" | "rate_limited" | "error";
 
 /** One row of a class roster (teacher view). Non-PII fields only. */
 export interface RosterRow {

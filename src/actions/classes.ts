@@ -6,8 +6,12 @@ import { safeActionError } from "@/lib/errors";
 import { generateJoinCode } from "@/lib/classroom/joinCode";
 import {
   createClassSchema,
+  joinClassSchema,
   type ClassRow,
   type CreateClassInput,
+  type JoinClassInput,
+  type JoinStatus,
+  type MemberClassRow,
   type RosterRow,
 } from "@/lib/classroom/types";
 
@@ -232,5 +236,105 @@ export async function getRosterAction(
     return { roster };
   } catch (error) {
     return { error: safeActionError(error, "Could not load the roster.") };
+  }
+}
+
+/**
+ * Join a class by code. Routes through the join_class_by_code security-definer
+ * helper (the student needs no prior read access to classes; the helper is
+ * parameterized, rate-limited, idempotent, and returns a generic not-found so
+ * there is no existence oracle). Returns a status code the client localizes.
+ */
+export async function joinClassAction(
+  input: JoinClassInput,
+): Promise<{ status: JoinStatus }> {
+  const parsed = joinClassSchema.safeParse(input);
+  if (!parsed.success) return { status: "not_found" };
+
+  try {
+    const supabase = await createClient();
+    const { data: claims } = await supabase.auth.getClaims();
+    if (!claims?.claims.sub) return { status: "error" };
+
+    const { data, error } = await supabase.rpc("join_class_by_code", {
+      p_code: parsed.data.code,
+    });
+    if (error) return { status: "error" };
+
+    // The RPC returns a single-row table → an array of { status, joined_class_id }.
+    const row = Array.isArray(data) ? data[0] : data;
+    const status = (row as { status?: string } | null)?.status;
+    if (status === "joined") {
+      revalidatePath("/classes");
+      return { status: "joined" };
+    }
+    if (status === "rate_limited") return { status: "rate_limited" };
+    return { status: "not_found" };
+  } catch {
+    return { status: "error" };
+  }
+}
+
+/** Leave a class (delete own membership). Revokes the teacher's live read; past
+ * gradebook entries persist (they key off assignment ownership, not membership). */
+export async function leaveClassAction(
+  classId: string,
+): Promise<{ ok: true } | { error: string }> {
+  try {
+    const supabase = await createClient();
+    const { data: claims } = await supabase.auth.getClaims();
+    const userId = claims?.claims.sub;
+    if (!userId) return { error: "Unauthorized" };
+
+    const { error } = await supabase
+      .from("class_members")
+      .delete()
+      .eq("class_id", classId)
+      .eq("student_id", userId);
+    if (error) return { error: safeActionError(error, "Could not leave the class.") };
+
+    revalidatePath("/classes");
+    return { ok: true };
+  } catch (error) {
+    return { error: safeActionError(error, "Could not leave the class.") };
+  }
+}
+
+/** Active classes the caller is a member of (student view), newest join first. */
+export async function myClassesAction(): Promise<
+  { classes: MemberClassRow[] } | { error: string }
+> {
+  try {
+    const supabase = await createClient();
+    const { data: claims } = await supabase.auth.getClaims();
+    const userId = claims?.claims.sub;
+    if (!userId) return { error: "Unauthorized" };
+
+    const { data: memberships, error } = await supabase
+      .from("class_members")
+      .select("class_id, joined_at")
+      .eq("student_id", userId)
+      .order("joined_at", { ascending: false });
+    if (error) return { error: safeActionError(error, "Could not load your classes.") };
+
+    const rows = (memberships ?? []) as { class_id: string; joined_at: string }[];
+    if (!rows.length) return { classes: [] };
+
+    const ids = rows.map((r) => r.class_id);
+    const { data: classes } = await supabase
+      .from("classes")
+      .select("id, name")
+      .in("id", ids)
+      .is("archived_at", null);
+    const byId = new Map(
+      ((classes ?? []) as { id: string; name: string }[]).map((c) => [c.id, c.name]),
+    );
+
+    const result: MemberClassRow[] = rows
+      .filter((r) => byId.has(r.class_id)) // drop archived classes
+      .map((r) => ({ id: r.class_id, name: byId.get(r.class_id) ?? "", joinedAt: r.joined_at }));
+    return { classes: result };
+  } catch (error) {
+    return { error: safeActionError(error, "Could not load your classes.") };
   }
 }
