@@ -60,7 +60,7 @@ export function NavPill({
             className="flex items-center gap-3 font-display text-lg font-bold text-[#2C2C24] hover:text-[#5D7052] transition-colors border-b-0"
           >
             <LogoMark size={36} />
-            <span className="hidden sm:inline">{brandLabel}</span>
+            <span>{brandLabel}</span>
           </Link>
           {leftSlot}
         </div>
