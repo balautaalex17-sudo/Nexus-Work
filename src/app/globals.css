@@ -311,6 +311,9 @@ textarea {
   font-size: 1.12rem;
   line-height: 1.9;
   white-space: pre-wrap;
+  /* Break a rare long unbroken token (URL, long compound) instead of forcing
+     horizontal scroll on a narrow phone column. */
+  overflow-wrap: break-word;
   font-variation-settings: "SOFT" 100, "opsz" 144;
 }
 
@@ -361,6 +364,7 @@ textarea {
   max-width: 62ch;
   font-size: clamp(1rem, 0.55vw + 0.88rem, 1.14rem);
   line-height: 1.78;
+  overflow-wrap: break-word;
 }
 
 .reading-questions-panel {
