@@ -87,5 +87,12 @@
   "missed": "Missed",
 
   "insightsTitle": "Class insights",
-  "insightsEmpty": "No practice data from this class yet."
+  "insightsEmpty": "No practice data from this class yet.",
+
+  "assignTestTitle": "Assign a custom test",
+  "assignTestSelect": "Test",
+  "assignTestButton": "Assign test",
+  "assignTestNone": "You have no saved tests yet.",
+  "assignTestBuild": "Build a test",
+  "assignTestError": "Could not assign the test. Try again."
 }

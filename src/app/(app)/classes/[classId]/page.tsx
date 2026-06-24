@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getClassAction, getRosterAction } from "@/actions/classes";
 import { listClassAssignmentsAction } from "@/actions/assignments";
+import { listCustomTestsAction } from "@/actions/customTests";
 import { AssignHomeworkForm } from "@/components/classroom/AssignHomeworkForm";
+import { AssignCustomTestForm } from "@/components/classroom/AssignCustomTestForm";
 import { PART_NAMES } from "@/lib/exercises/itemDetails";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -15,15 +17,18 @@ interface RosterPageProps {
 
 export default async function ClassRosterPage({ params }: RosterPageProps) {
   const { classId } = await params;
-  const [classRes, rosterRes, assignRes] = await Promise.all([
+  const [classRes, rosterRes, assignRes, testsRes] = await Promise.all([
     getClassAction(classId),
     getRosterAction(classId),
     listClassAssignmentsAction(classId),
+    listCustomTestsAction(),
   ]);
   if ("error" in classRes) notFound(); // not owner / missing → RLS hid it
   const classRow = classRes.classRow;
   const roster = "roster" in rosterRes ? rosterRes.roster : [];
   const assignments = "assignments" in assignRes ? assignRes.assignments : [];
+  const customTests =
+    "tests" in testsRes ? testsRes.tests.map((tt) => ({ id: tt.id, name: tt.name })) : [];
   const t = await getTranslations("classroom");
 
   return (
@@ -99,11 +104,19 @@ export default async function ClassRosterPage({ params }: RosterPageProps) {
       )}
 
       <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-start">
-        <div>
-          <h2 className="mb-4 font-display text-2xl text-[#2C2C24]">{t("assignTitle")}</h2>
-          <Card shapeIndex={2} tone="stone">
-            <AssignHomeworkForm classId={classId} />
-          </Card>
+        <div className="flex flex-col gap-6">
+          <div>
+            <h2 className="mb-4 font-display text-2xl text-[#2C2C24]">{t("assignTitle")}</h2>
+            <Card shapeIndex={2} tone="stone">
+              <AssignHomeworkForm classId={classId} />
+            </Card>
+          </div>
+          <div>
+            <h2 className="mb-4 font-display text-2xl text-[#2C2C24]">{t("assignTestTitle")}</h2>
+            <Card shapeIndex={5} tone="stone">
+              <AssignCustomTestForm classId={classId} tests={customTests} />
+            </Card>
+          </div>
         </div>
         <div>
           <h2 className="mb-4 font-display text-2xl text-[#2C2C24]">{t("assignmentsTitle")}</h2>

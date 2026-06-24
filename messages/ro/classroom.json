@@ -87,5 +87,12 @@
   "missed": "Ratat",
 
   "insightsTitle": "Analize clasă",
-  "insightsEmpty": "Încă nu există date de exersare din această clasă."
+  "insightsEmpty": "Încă nu există date de exersare din această clasă.",
+
+  "assignTestTitle": "Atribuie un test personalizat",
+  "assignTestSelect": "Test",
+  "assignTestButton": "Atribuie testul",
+  "assignTestNone": "Nu ai încă niciun test salvat.",
+  "assignTestBuild": "Creează un test",
+  "assignTestError": "Nu am putut atribui testul. Încearcă din nou."
 }

@@ -66,6 +66,55 @@ export async function createAssignmentAction(
   }
 }
 
+/**
+ * Assign one of the teacher's own custom tests to a class. Owner-only on both
+ * sides: the assignments insert requires owns_class (RLS), and we verify the
+ * caller owns the custom test before linking it.
+ */
+export async function assignCustomTestAction(input: {
+  classId: string;
+  customTestId: string;
+  deadline?: string;
+}): Promise<{ ok: true } | { error: string }> {
+  const classId = String(input.classId ?? "").trim();
+  const customTestId = String(input.customTestId ?? "").trim();
+  if (!classId || !customTestId) return { error: "Invalid assignment." };
+
+  let deadline: string | null = null;
+  if (input.deadline) {
+    const ts = new Date(input.deadline);
+    if (Number.isNaN(ts.getTime())) return { error: "Invalid deadline." };
+    deadline = ts.toISOString();
+  }
+
+  try {
+    const supabase = await createClient();
+    const { data: claims } = await supabase.auth.getClaims();
+    const userId = claims?.claims.sub;
+    if (!userId) return { error: "Unauthorized" };
+
+    // Verify the caller owns the test (RLS owner-only read confirms it).
+    const { data: test } = await supabase
+      .from("custom_tests")
+      .select("id")
+      .eq("id", customTestId)
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (!test) return { error: "Test not found." };
+
+    const { error } = await supabase
+      .from("assignments")
+      .insert({ class_id: classId, custom_test_id: customTestId, deadline });
+    if (error) return { error: safeActionError(error, "Could not assign the test.") };
+
+    revalidatePath(`/classes/${classId}`);
+    revalidatePath("/classes");
+    return { ok: true };
+  } catch (error) {
+    return { error: safeActionError(error, "Could not assign the test.") };
+  }
+}
+
 /** Assignments for a class the caller teaches, with submission counts. */
 export async function listClassAssignmentsAction(
   classId: string,

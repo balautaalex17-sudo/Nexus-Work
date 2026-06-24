@@ -87,5 +87,12 @@
   "missed": "Manqué",
 
   "insightsTitle": "Analyses de la classe",
-  "insightsEmpty": "Aucune donnée de pratique de cette classe pour le moment."
+  "insightsEmpty": "Aucune donnée de pratique de cette classe pour le moment.",
+
+  "assignTestTitle": "Attribuer un test personnalisé",
+  "assignTestSelect": "Test",
+  "assignTestButton": "Attribuer le test",
+  "assignTestNone": "Vous n'avez encore aucun test enregistré.",
+  "assignTestBuild": "Créer un test",
+  "assignTestError": "Impossible d'attribuer le test. Réessayez."
 }

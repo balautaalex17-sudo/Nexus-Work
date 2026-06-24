@@ -87,5 +87,12 @@
   "missed": "No entregada",
 
   "insightsTitle": "Análisis de la clase",
-  "insightsEmpty": "Aún no hay datos de práctica de esta clase."
+  "insightsEmpty": "Aún no hay datos de práctica de esta clase.",
+
+  "assignTestTitle": "Asignar un test personalizado",
+  "assignTestSelect": "Test",
+  "assignTestButton": "Asignar test",
+  "assignTestNone": "Aún no tienes ningún test guardado.",
+  "assignTestBuild": "Crear un test",
+  "assignTestError": "No se pudo asignar el test. Inténtalo de nuevo."
 }

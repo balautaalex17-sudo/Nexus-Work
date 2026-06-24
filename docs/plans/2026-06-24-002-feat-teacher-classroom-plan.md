@@ -1,7 +1,7 @@
 ---
 title: "feat: Phase 7 — Teacher / classroom (multi-tenant)"
 type: feat
-status: active
+status: completed
 date: 2026-06-24
 plan_depth: deep
 ---

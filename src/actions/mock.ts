@@ -193,6 +193,59 @@ export async function startCustomTestAction(input: {
   }
 }
 
+// Launch a custom test ASSIGNED to one of the caller's classes (Phase 7). Reads
+// the test via the assignment's is_assigned_to_me RLS path (the student doesn't
+// own the test), enforces the deadline, and creates a session OWNED BY THE
+// STUDENT. The mock's parts are saved as normal history (not tagged with the
+// assignment — a multi-part mock doesn't fit the one-row-per-assignment
+// gradebook), so custom-test completion shows in the student's own history, not
+// the per-cell gradebook.
+export async function startAssignedCustomTestAction(input: {
+  assignmentId: string;
+}): Promise<{ sessionId: string } | { error: string }> {
+  const assignmentId = String(input.assignmentId ?? "").trim();
+  if (!assignmentId) return { error: "Invalid assignment." };
+  try {
+    const supabase = await createClient();
+    const userId = await userIdFrom(supabase);
+    if (!userId) return { error: "Unauthorized" };
+    const quota = await consumeAiQuota();
+    if (!quota.allowed) return { error: quotaErrorMessage(quota) };
+
+    const { data: assignment } = await supabase
+      .from("assignments")
+      .select("custom_test_id, deadline")
+      .eq("id", assignmentId)
+      .maybeSingle();
+    if (!assignment?.custom_test_id) return { error: "Assignment not found." };
+    if (assignment.deadline && Date.now() > new Date(assignment.deadline as string).getTime()) {
+      return { error: "This assignment is closed." };
+    }
+
+    // No user_id filter: RLS resolves owner OR is_assigned_to_me (the member).
+    const { data: row } = await supabase
+      .from("custom_tests")
+      .select("definition")
+      .eq("id", assignment.custom_test_id)
+      .maybeSingle();
+    if (!row) return { error: "Test not found." };
+
+    const def = customTestDefinitionSchema.safeParse(row.definition);
+    if (!def.success) return { error: "This test is malformed." };
+
+    const exam = def.data.exam;
+    const papers = customTestPaper(def.data);
+    const { excludeTitles, excludeTopics } = await recentExcludes(supabase, userId, exam);
+    const firstExercises = await generatePaper(exam, papers[0], excludeTitles, excludeTopics);
+
+    const definition: MockSessionDefinition = { exam, template: "custom", papers };
+    const progress = initialProgress(papers, firstExercises);
+    return await insertSession(supabase, userId, definition, progress);
+  } catch (error) {
+    return { error: safeActionError(error, "Could not start the test. Try again.") };
+  }
+}
+
 export async function getMockSessionAction(input: {
   sessionId: string;
 }): Promise<MockSessionView | { error: string }> {

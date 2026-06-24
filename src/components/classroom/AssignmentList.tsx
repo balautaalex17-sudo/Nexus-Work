@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { PART_NAMES } from "@/lib/exercises/itemDetails";
 import type { StudentAssignmentRow } from "@/lib/classroom/types";
+import { LaunchCustomTestButton } from "@/components/classroom/LaunchCustomTestButton";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 
@@ -52,14 +53,16 @@ export async function AssignmentList({ assignments }: { assignments: StudentAssi
               </span>
             </div>
             <div>
-              {a.status === "todo" && a.part ? (
+              {a.part && a.status === "todo" ? (
                 <Link href={`/classes/${a.classId}/assignment/${a.id}`}>
                   <Button size="sm">{t("startHomework")}</Button>
                 </Link>
-              ) : a.status === "submitted" && a.historyId ? (
+              ) : a.part && a.status === "submitted" && a.historyId ? (
                 <Link href={`/dashboard/history/${a.historyId}`}>
                   <Button size="sm" variant="outline">{t("viewResult")}</Button>
                 </Link>
+              ) : !a.part && a.customTestId && a.status !== "locked" ? (
+                <LaunchCustomTestButton assignmentId={a.id} />
               ) : null}
             </div>
           </Card>
