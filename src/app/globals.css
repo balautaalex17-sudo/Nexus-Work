@@ -588,18 +588,30 @@ textarea {
   }
 }
 
-/* Speaking: the heatmap marker travels to the score; the waveform bars rise.
-   (`left` here is a one-shot, non-interactive reveal, so it stays smooth.) */
+/* Speaking: the heatmap marker travels to the score; the waveform bars rise and
+   then pulse on a loop so it reads as a LIVE recording, not a frozen snapshot.
+   Each bar gets its own --wave-dur/--wave-delay/--wave-min (set inline) so they
+   dance out of phase like an equalizer. (`left` here is a one-shot,
+   non-interactive reveal, so it stays smooth.) */
 .heat-marker {
   transition: left 0.8s var(--ease-out);
 }
+@keyframes wave-pulse {
+  from {
+    transform: scaleY(var(--wave-min, 0.4));
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
 .wave-bar {
   transform: scaleY(0.25);
-  transform-origin: bottom;
+  transform-origin: center;
   transition: transform 0.5s var(--ease-out);
 }
 .wave-bar.in {
-  transform: scaleY(1);
+  animation: wave-pulse var(--wave-dur, 1s) var(--ease-in-out) var(--wave-delay, 0s) infinite alternate;
+  will-change: transform;
 }
 
 /* =========================================================
@@ -844,6 +856,7 @@ textarea {
   .wave-bar {
     transform: none;
     transition: none;
+    animation: none;
   }
   .heat-marker {
     transition: none;

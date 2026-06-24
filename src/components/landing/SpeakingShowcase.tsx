@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 
 // "Speaking that speaks back" — the live AI examiner + pronunciation heatmap.
@@ -55,7 +55,18 @@ export function SpeakingShowcase() {
               <span
                 key={i}
                 className={cn("wave-bar w-[3px] rounded-full bg-[#5D7052]", shown && "in")}
-                style={{ height: `${h}px`, opacity: 0.55 + (h / 45) * 0.45, transitionDelay: `${i * 12}ms` }}
+                style={
+                  {
+                    height: `${h}px`,
+                    opacity: 0.55 + (h / 45) * 0.45,
+                    // Deterministic per-bar rhythm (no hydration drift): each bar
+                    // pulses at its own speed/phase/depth so the row dances like
+                    // a live equalizer instead of moving in unison.
+                    "--wave-dur": `${0.7 + ((i * 7) % 8) * 0.08}s`,
+                    "--wave-delay": `${((i * 11) % 13) * 0.05}s`,
+                    "--wave-min": `${0.32 + ((i * 5) % 4) * 0.12}`,
+                  } as CSSProperties
+                }
               />
             ))}
           </div>
