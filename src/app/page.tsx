@@ -14,6 +14,7 @@ import { HowItWorks } from "@/components/landing/HowItWorks";
 import { FaqAccordion } from "@/components/landing/FaqAccordion";
 import { StickyCta } from "@/components/landing/StickyCta";
 import { ScrollProgress } from "@/components/landing/ScrollProgress";
+import { ScrollTop } from "@/components/landing/ScrollTop";
 import { ExamConstellation } from "@/components/landing/ExamConstellation";
 import { JourneyShowcase } from "@/components/landing/JourneyShowcase";
 import { SpeakingShowcase } from "@/components/landing/SpeakingShowcase";
@@ -54,6 +55,7 @@ export default async function LandingPage() {
 
   return (
     <main className="app-page">
+      <ScrollTop />
       <ScrollProgress />
       <NavPill
         links={[{ href: "/", label: "Home" }]}

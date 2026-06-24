@@ -460,7 +460,7 @@ textarea {
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -468,11 +468,14 @@ textarea {
   }
 }
 
-/* Staggered entrance: set --reveal-delay inline per element to cascade. */
+/* Staggered entrance: set --reveal-delay inline per element to cascade.
+   `will-change` promotes it to its own compositor layer so the first frames
+   stay smooth while the page is still hydrating. */
 .reveal {
   opacity: 0;
-  animation: rise-in 0.65s var(--ease-out) both;
+  animation: rise-in 0.7s var(--ease-out) both;
   animation-delay: var(--reveal-delay, 0s);
+  will-change: opacity, transform;
 }
 
 @keyframes blob-drift {
@@ -480,7 +483,7 @@ textarea {
     transform: translate3d(0, 0, 0) scale(1);
   }
   to {
-    transform: translate3d(26px, -20px, 0) scale(1.1);
+    transform: translate3d(26px, -20px, 0) scale(1.06);
   }
 }
 
@@ -654,7 +657,7 @@ textarea {
   }
 }
 .hero-demo {
-  animation: demo-float 6.5s var(--ease-in-out) infinite alternate;
+  animation: demo-float 6.5s var(--ease-in-out) 0.9s infinite alternate;
   will-change: transform;
 }
 .hero-demo-glow {
