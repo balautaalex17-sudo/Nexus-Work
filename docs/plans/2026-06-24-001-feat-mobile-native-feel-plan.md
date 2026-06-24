@@ -1,7 +1,7 @@
 ---
 title: "feat: Mobile native-feel layer (bottom tab bar + tamed cards)"
 type: feat
-status: active
+status: completed
 date: 2026-06-24
 plan_depth: standard
 ---
