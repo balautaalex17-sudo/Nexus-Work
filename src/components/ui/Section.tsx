@@ -27,10 +27,12 @@ const tones: Record<Tone, string> = {
   clay: "bg-[#C18C5D] text-white",
 };
 
+// Mobile vertical rhythm is tightened so phone screens feel dense and
+// intentional; the md: value is the unchanged desktop rhythm.
 const spacings = {
-  sm: "py-6 md:py-8",
-  default: "py-10 md:py-14",
-  lg: "py-16 md:py-20",
+  sm: "py-5 md:py-8",
+  default: "py-6 md:py-14",
+  lg: "py-10 md:py-20",
 };
 
 export function Section({
