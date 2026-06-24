@@ -79,5 +79,10 @@
   "statusLocked": "Cerrada",
   "startHomework": "Empezar",
   "viewResult": "Ver resultado",
-  "assignmentsHeading": "Tus tareas"
+  "assignmentsHeading": "Tus tareas",
+
+  "gradebookTitle": "Calificaciones",
+  "gradebookEmpty": "Aún no hay tareas ni alumnos.",
+  "gradebookStudent": "Alumno",
+  "missed": "No entregada"
 }

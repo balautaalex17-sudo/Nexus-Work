@@ -79,5 +79,10 @@
   "statusLocked": "Fermé",
   "startHomework": "Commencer",
   "viewResult": "Voir le résultat",
-  "assignmentsHeading": "Vos devoirs"
+  "assignmentsHeading": "Vos devoirs",
+
+  "gradebookTitle": "Notes",
+  "gradebookEmpty": "Aucun devoir ni élève pour le moment.",
+  "gradebookStudent": "Élève",
+  "missed": "Manqué"
 }

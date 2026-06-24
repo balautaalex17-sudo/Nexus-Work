@@ -79,5 +79,10 @@
   "statusLocked": "Closed",
   "startHomework": "Start",
   "viewResult": "View result",
-  "assignmentsHeading": "Your homework"
+  "assignmentsHeading": "Your homework",
+
+  "gradebookTitle": "Gradebook",
+  "gradebookEmpty": "No assignments or students yet.",
+  "gradebookStudent": "Student",
+  "missed": "Missed"
 }
