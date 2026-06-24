@@ -120,7 +120,7 @@ export function MockRunner({ session }: { session: MockSessionView }) {
 
   return (
     <div className="px-4 sm:px-6 lg:px-8">
-      <div className="sticky top-2 z-30 mx-auto mb-5 flex w-full max-w-[960px] flex-wrap items-center justify-between gap-3 rounded-full border border-[#DED8CF]/60 bg-white/85 px-6 py-3 shadow-soft backdrop-blur-md">
+      <div className="sticky top-2 z-30 mx-auto mb-5 flex w-full max-w-[960px] flex-wrap items-center justify-between gap-3 rounded-full border border-[#DED8CF]/60 bg-white/85 px-4 py-3 shadow-soft backdrop-blur-md sm:px-6">
         <div className="flex items-baseline gap-3">
           {/* paper.label is mock-definition config (exam terminology); kept English. */}
           <span className="font-display text-lg text-[#2C2C24]">{paper.label}</span>
