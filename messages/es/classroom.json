@@ -84,5 +84,8 @@
   "gradebookTitle": "Calificaciones",
   "gradebookEmpty": "Aún no hay tareas ni alumnos.",
   "gradebookStudent": "Alumno",
-  "missed": "No entregada"
+  "missed": "No entregada",
+
+  "insightsTitle": "Análisis de la clase",
+  "insightsEmpty": "Aún no hay datos de práctica de esta clase."
 }

@@ -84,5 +84,8 @@
   "gradebookTitle": "Gradebook",
   "gradebookEmpty": "No assignments or students yet.",
   "gradebookStudent": "Student",
-  "missed": "Missed"
+  "missed": "Missed",
+
+  "insightsTitle": "Class insights",
+  "insightsEmpty": "No practice data from this class yet."
 }

@@ -84,5 +84,8 @@
   "gradebookTitle": "Catalog",
   "gradebookEmpty": "Încă nu există teme sau elevi.",
   "gradebookStudent": "Elev",
-  "missed": "Ratat"
+  "missed": "Ratat",
+
+  "insightsTitle": "Analize clasă",
+  "insightsEmpty": "Încă nu există date de exersare din această clasă."
 }

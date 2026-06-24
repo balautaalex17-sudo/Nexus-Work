@@ -84,5 +84,8 @@
   "gradebookTitle": "Notes",
   "gradebookEmpty": "Aucun devoir ni élève pour le moment.",
   "gradebookStudent": "Élève",
-  "missed": "Manqué"
+  "missed": "Manqué",
+
+  "insightsTitle": "Analyses de la classe",
+  "insightsEmpty": "Aucune donnée de pratique de cette classe pour le moment."
 }
