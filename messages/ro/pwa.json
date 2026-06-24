@@ -1,0 +1,11 @@
+{
+  "bannerTitle": "Instalează Nexus Work",
+  "bannerBody": "Adaugă aplicația pe ecranul principal pentru practică pe tot ecranul.",
+  "install": "Instalează",
+  "howToInstall": "Cum instalezi",
+  "iosInstructions": "Apasă butonul Partajează, apoi „Adaugă pe ecranul principal”.",
+  "dismiss": "Închide",
+  "offlineTitle": "Ești offline",
+  "offlineBody": "Nexus Work are nevoie de o conexiune pentru a încărca exerciții. Reconectează-te și încearcă din nou.",
+  "retry": "Reîncearcă"
+}

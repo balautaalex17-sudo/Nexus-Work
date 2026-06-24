@@ -1,0 +1,11 @@
+{
+  "bannerTitle": "Instala Nexus Work",
+  "bannerBody": "Añádelo a tu pantalla de inicio para practicar a pantalla completa.",
+  "install": "Instalar",
+  "howToInstall": "Cómo instalar",
+  "iosInstructions": "Toca el botón Compartir y luego «Añadir a pantalla de inicio».",
+  "dismiss": "Descartar",
+  "offlineTitle": "Estás sin conexión",
+  "offlineBody": "Nexus Work necesita conexión para cargar los ejercicios. Reconéctate e inténtalo de nuevo.",
+  "retry": "Reintentar"
+}

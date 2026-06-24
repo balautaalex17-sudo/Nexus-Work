@@ -1,0 +1,11 @@
+{
+  "bannerTitle": "Installer Nexus Work",
+  "bannerBody": "Ajoutez-le à votre écran d'accueil pour un entraînement en plein écran.",
+  "install": "Installer",
+  "howToInstall": "Comment installer",
+  "iosInstructions": "Appuyez sur le bouton Partager, puis « Sur l'écran d'accueil ».",
+  "dismiss": "Fermer",
+  "offlineTitle": "Vous êtes hors ligne",
+  "offlineBody": "Nexus Work a besoin d'une connexion pour charger les exercices. Reconnectez-vous et réessayez.",
+  "retry": "Réessayer"
+}
