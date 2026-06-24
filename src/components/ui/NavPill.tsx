@@ -29,7 +29,6 @@ export function NavPill({
   candidateEmail,
 }: NavPillProps) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
   const [optimisticHref, setOptimisticHref] = useState<string | null>(null);
   const pathname = usePathname();
   const routeActiveHref =
@@ -96,65 +95,11 @@ export function NavPill({
               {candidateEmail}
             </span>
           ) : null}
-          <div className="hidden sm:flex items-center gap-2">{rightSlot}</div>
-          <button
-            onClick={() => setOpen((v) => !v)}
-            className="md:hidden flex h-10 w-10 items-center justify-center rounded-full text-[#5D7052] hover:bg-[#5D7052]/10 transition-colors"
-            aria-label={open ? "Close menu" : "Open menu"}
-            aria-expanded={open}
-          >
-            {open ? (
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                <line x1="6" y1="6" x2="18" y2="18" />
-                <line x1="6" y1="18" x2="18" y2="6" />
-              </svg>
-            ) : (
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                <line x1="4" y1="7" x2="20" y2="7" />
-                <line x1="4" y1="13" x2="20" y2="13" />
-                <line x1="4" y1="19" x2="20" y2="19" />
-              </svg>
-            )}
-          </button>
+          {/* Log out (rightSlot) is visible on mobile now that primary nav lives
+              in the bottom tab bar; the mobile hamburger + drawer are removed. */}
+          <div className="flex items-center gap-2">{rightSlot}</div>
         </div>
       </nav>
-
-      {open ? (
-        <div className="md:hidden mt-3 rounded-[2rem] bg-white/90 backdrop-blur-md border border-[#DED8CF]/60 shadow-soft p-6 flex flex-col gap-2">
-          {links.map((l) => {
-            const active = activeHref === l.href;
-            return (
-              <Link
-                key={l.href}
-                href={l.href}
-                prefetch
-                className={cn(
-                  "px-4 py-3 rounded-full text-base font-bold transition-colors border-b-0",
-                  active
-                    ? "bg-[#5D7052]/10 text-[#5D7052]"
-                    : "text-[#2C2C24] hover:bg-[#5D7052]/10 hover:text-[#5D7052]",
-                )}
-                onClick={() => {
-                  setOptimisticHref(l.href);
-                  setOpen(false);
-                }}
-                onMouseEnter={() => router.prefetch(l.href)}
-                onFocus={() => router.prefetch(l.href)}
-              >
-                {l.label}
-              </Link>
-            );
-          })}
-          {rightSlot ? (
-            <div className="mt-2 pt-3 border-t border-dashed border-[#DED8CF] flex items-center justify-between gap-3">
-              {candidateEmail ? (
-                <span className="text-xs text-[#78786C] font-semibold">{candidateEmail}</span>
-              ) : <span />}
-              <div className="flex items-center gap-2">{rightSlot}</div>
-            </div>
-          ) : null}
-        </div>
-      ) : null}
     </div>
   );
 }

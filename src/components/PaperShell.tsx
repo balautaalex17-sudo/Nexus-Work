@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { NavPill, type NavLink } from "@/components/ui/NavPill";
+import { BottomTabBar } from "@/components/ui/BottomTabBar";
 
 interface PaperShellProps {
   links: NavLink[];
@@ -11,7 +12,7 @@ interface PaperShellProps {
 
 export function PaperShell({ links, leftSlot, rightSlot, candidateEmail, children }: PaperShellProps) {
   return (
-    <div className="min-h-[100dvh] flex flex-col">
+    <div className="min-h-[100dvh] flex flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
       <NavPill links={links} leftSlot={leftSlot} rightSlot={rightSlot} candidateEmail={candidateEmail} />
       <main className="flex-1 w-full pt-8">{children}</main>
       <footer className="mt-10 px-4 sm:px-6 lg:px-8 pb-[env(safe-area-inset-bottom)]">
@@ -20,6 +21,7 @@ export function PaperShell({ links, leftSlot, rightSlot, candidateEmail, childre
           <span>Independent Cambridge-style exam practice for learning and review</span>
         </div>
       </footer>
+      <BottomTabBar links={links} />
     </div>
   );
 }

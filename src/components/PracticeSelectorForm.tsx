@@ -366,7 +366,7 @@ export function PracticeSelectorForm() {
             </div>
           ) : null}
 
-          <div className="sticky bottom-[max(1rem,env(safe-area-inset-bottom))] z-30">
+          <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-4 z-30">
             <Card
               shapeIndex={0}
               className="flex flex-wrap items-center justify-between gap-4 bg-white/85 backdrop-blur-md px-6 py-5"
