@@ -1171,8 +1171,17 @@ textarea {
   margin: 1rem auto 0;
   padding: 0 1.5rem;
   display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
   align-items: center;
+}
+
+/* On-screen preview only (NOT @media print): a phone is too narrow for the
+   two-column answer key, so stack it. The print output keeps columns: 2. */
+@media (max-width: 640px) {
+  .print-key-list {
+    columns: 1;
+  }
 }
 
 @media print {
