@@ -137,14 +137,15 @@ export default async function LandingPage() {
             </div>
           </div>
 
-          {/* Right — the proof: a self-marking demo + the readiness ring */}
-          <div className="relative reveal" style={{ "--reveal-delay": "0.2s" } as CSSProperties}>
-            <div className="mb-8 flex justify-center lg:absolute lg:-right-2 lg:-top-12 lg:z-10 lg:mb-0 lg:block">
-              <ReadinessRing value={32} band="Below B2" label="Exam readiness" />
-            </div>
-            <div className="flex justify-center lg:justify-end">
-              <LiveMarkDemo />
-            </div>
+          {/* Right — the proof: the readiness ring above the self-marking demo.
+              Stacked (not overlapping): the ring's centre is transparent, so
+              sitting it on the card showed the card text through it. */}
+          <div
+            className="reveal flex flex-col items-center gap-7 lg:items-end"
+            style={{ "--reveal-delay": "0.2s" } as CSSProperties}
+          >
+            <ReadinessRing value={32} band="Below B2" label="Exam readiness" />
+            <LiveMarkDemo />
           </div>
         </div>
       </Section>
