@@ -1,0 +1,95 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { getStudentView } from "@/lib/classroom/studentView";
+import { ReadinessPanel } from "@/components/diagnostics/ReadinessPanel";
+import { ScoreReport, type ScoreReportSkill } from "@/components/diagnostics/ScoreReport";
+import { SkillBreakdown } from "@/components/diagnostics/SkillBreakdown";
+import { ProgressChart } from "@/components/diagnostics/ProgressChart";
+import { Card } from "@/components/ui/Card";
+import { Section } from "@/components/ui/Section";
+
+interface StudentPageProps {
+  params: Promise<{ classId: string; studentId: string }>;
+}
+
+// A teacher's READ-ONLY view of a student's diagnostics. Authorization is RLS:
+// getStudentView returns null unless the caller teaches this student. The reused
+// diagnostics renderers have no submit/retry/delete affordances, so the view is
+// read-only by construction.
+export default async function StudentProgressPage({ params }: StudentPageProps) {
+  const { classId, studentId } = await params;
+  const view = await getStudentView(studentId);
+  if (!view) notFound();
+
+  const t = await getTranslations("classroom");
+  const tScore = await getTranslations("dashboard.scoreReport");
+  const diag = view.diagnostics;
+  const title = view.displayName
+    ? t("studentProgressTitle", { name: view.displayName })
+    : t("studentProgressUnnamed");
+
+  return (
+    <>
+      <Section maxWidth="2xl" spacing="sm">
+        <Link
+          href={`/classes/${classId}`}
+          className="mb-4 inline-block text-sm font-bold text-[#5D7052]"
+        >
+          ← {t("backToRoster")}
+        </Link>
+        <h1 className="font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
+          {title}
+        </h1>
+        <p className="mt-2 text-sm text-[#78786C]">{t("readOnlyNote")}</p>
+      </Section>
+
+      {!diag.hasData ? (
+        <Section maxWidth="2xl" spacing="sm">
+          <Card shapeIndex={3} className="text-[#78786C]">{t("studentNoData")}</Card>
+        </Section>
+      ) : (
+        <>
+          <Section maxWidth="2xl" spacing="sm">
+            <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
+              <Card shapeIndex={2} className="px-6 py-6">
+                <ReadinessPanel
+                  overallReadiness={diag.overallReadiness}
+                  overallBand={diag.overallBand}
+                  formula={diag.formula}
+                  skills={diag.skills}
+                />
+              </Card>
+              <ScoreReport
+                exam={diag.targetExam}
+                skills={diag.skills.map(
+                  (s): ScoreReportSkill => ({
+                    label: s.label,
+                    accuracyPct: s.accuracyPct,
+                    band: s.band,
+                    hasData: s.hasData,
+                  }),
+                )}
+                overallBand={diag.overallBand}
+                overallReadiness={diag.overallReadiness}
+                caption={tScore("caption", { count: diag.totalAttempts })}
+              />
+            </div>
+          </Section>
+
+          <Section maxWidth="2xl" spacing="sm">
+            <SkillBreakdown skills={diag.skills} />
+          </Section>
+
+          {diag.progress.length > 0 ? (
+            <Section maxWidth="2xl" spacing="default" tone="stone">
+              <Card shapeIndex={0} className="px-4 py-6 md:px-6">
+                <ProgressChart points={diag.progress} />
+              </Card>
+            </Section>
+          ) : null}
+        </>
+      )}
+    </>
+  );
+}

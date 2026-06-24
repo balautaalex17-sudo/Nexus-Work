@@ -33,6 +33,7 @@ export default async function AppLayout({
     { href: "/dashboard/diagnostics", label: t("progress") },
     { href: "/practice", label: t("practice") },
     { href: "/dashboard/mistakes", label: t("mistakes") },
+    { href: "/classes", label: t("classes") },
   ];
 
   return (
