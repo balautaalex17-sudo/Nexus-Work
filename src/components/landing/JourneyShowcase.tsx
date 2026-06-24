@@ -1,7 +1,15 @@
+"use client";
+
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { cn } from "@/lib/utils";
+
 // "Your journey, one paper" — explains the product's loop (generate → mark →
 // explain → drill → readiness) beside a marked-paper card showing a real wrong
-// answer with its explanation AND the learner's mistake. Static / server-
-// rendered; the page wraps it in <Reveal> for the scroll entrance.
+// answer with its explanation AND the learner's mistake. On scroll-in the five
+// steps cascade up, the timeline line draws down between them, and the card
+// reveals — so the section reads as the loop building itself. Reduced-motion
+// shows the final state immediately (it owns its entrance, so the page must NOT
+// wrap it in <Reveal>, or the block-fade and the stagger would double up).
 
 const STEPS: { n: string; title: string; body: string }[] = [
   { n: "1", title: "Generated for you", body: "Adaptive to your level, goals, and weak spots." },
@@ -19,13 +27,43 @@ const OPTIONS = [
 ];
 
 export function JourneyShowcase() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    const reduce =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      setShown(true);
+      return;
+    }
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setShown(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.25 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
+    <div ref={ref} className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
       {/* The stepper */}
       <ol className="space-y-6">
         {STEPS.map((step, i) => (
-          <li key={step.n} className="flex gap-4">
-            <div className="flex flex-col items-center">
+          <li
+            key={step.n}
+            className={cn("reveal-up flex gap-4", shown && "in")}
+            style={{ "--reveal-delay": `${i * 0.1}s` } as CSSProperties}
+          >
+            <div className="flex flex-col items-center self-stretch">
               <span
                 className={
                   i === 0
@@ -35,7 +73,9 @@ export function JourneyShowcase() {
               >
                 {step.n}
               </span>
-              {i < STEPS.length - 1 ? <span className="mt-1 w-px flex-1 bg-[#E6E0D6]" aria-hidden /> : null}
+              {i < STEPS.length - 1 ? (
+                <span className={cn("journey-line mt-1 w-px flex-1 bg-[#E6E0D6]", shown && "in")} aria-hidden />
+              ) : null}
             </div>
             <div className="pb-1">
               <h3 className="font-display text-lg font-semibold text-[#2C2C24]">{step.title}</h3>
@@ -46,7 +86,13 @@ export function JourneyShowcase() {
       </ol>
 
       {/* The marked paper */}
-      <div className="journey-card rounded-[1.75rem] border border-[#ECE6DC] bg-[#FFFDF8] p-6 shadow-[0_30px_60px_-30px_rgba(44,44,36,0.3)] sm:p-8">
+      <div
+        className={cn(
+          "journey-card reveal-up rounded-[1.75rem] border border-[#ECE6DC] bg-[#FFFDF8] p-6 shadow-[0_30px_60px_-30px_rgba(44,44,36,0.3)] sm:p-8",
+          shown && "in",
+        )}
+        style={{ "--reveal-delay": "0.28s" } as CSSProperties}
+      >
         <div className="grid gap-6 md:grid-cols-[1.2fr_1fr]">
           <div>
             <div className="mb-1 flex items-baseline gap-2">

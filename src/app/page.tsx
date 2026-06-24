@@ -211,9 +211,7 @@ export default async function LandingPage() {
             Every paper turns into progress.
           </h2>
         </Reveal>
-        <Reveal delay={0.1}>
-          <JourneyShowcase />
-        </Reveal>
+        <JourneyShowcase />
       </Section>
 
       {/* ───────────────── Speaking that speaks back ───────────────── */}
