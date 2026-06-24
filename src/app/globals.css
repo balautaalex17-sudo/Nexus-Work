@@ -641,6 +641,32 @@ textarea {
   will-change: transform;
 }
 
+/* Hero Live-Mark demo — the focal proof of the fold. A slow idle float lifts the
+   marked paper off the page so it reads as the star; a soft radial halo sits
+   behind it. The float is transform-only and disabled under reduced-motion; the
+   halo is a static gradient (harmless when motion is off). */
+@keyframes demo-float {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -11px, 0);
+  }
+}
+.hero-demo {
+  animation: demo-float 6.5s var(--ease-in-out) infinite alternate;
+  will-change: transform;
+}
+.hero-demo-glow {
+  background: radial-gradient(
+    closest-side,
+    rgba(93, 112, 82, 0.2),
+    rgba(193, 140, 93, 0.12) 52%,
+    transparent 78%
+  );
+  filter: blur(6px);
+}
+
 /* Live-Mark connector: a dotted curve from the correct option down to the
    floating verdict; draws (stroke-dashoffset) when the answer marks. */
 @keyframes lm-connector-draw {
@@ -771,6 +797,7 @@ textarea {
   .blob-animate,
   .hero-orb,
   .hero-bokeh,
+  .hero-demo,
   .marquee-track {
     animation: none;
   }

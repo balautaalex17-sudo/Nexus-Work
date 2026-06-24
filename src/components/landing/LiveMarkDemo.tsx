@@ -163,7 +163,7 @@ export function LiveMarkDemo() {
   const chosen = phase === "chosen" || marked;
 
   return (
-    <div className="flex w-full max-w-md flex-col gap-3">
+    <div className="flex w-full max-w-lg flex-col gap-3 lg:max-w-xl">
       {/* Exam tabs — see YOUR exam. Click to switch; the demo also auto-cycles. */}
       <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Choose an exam">
         {VARIANTS.map((variant, i) => (
@@ -185,8 +185,11 @@ export function LiveMarkDemo() {
         ))}
       </div>
 
-      {/* Layered paper stack — two offset sheets behind the live card for depth. */}
-      <div className="relative w-full">
+      {/* Layered paper stack — two offset sheets behind the live card for depth.
+          A soft halo sits behind the stack and the whole stack floats gently so
+          the marked paper reads as the star of the fold. */}
+      <div className="hero-demo relative w-full">
+        <div aria-hidden className="hero-demo-glow pointer-events-none absolute -inset-8" />
         <div
           aria-hidden
           className="absolute inset-0 translate-x-[6px] translate-y-[10px] rounded-[1.75rem] border border-[#ECE6DC] bg-[#F1EADD]"
@@ -196,7 +199,7 @@ export function LiveMarkDemo() {
           className="absolute inset-0 translate-x-[3px] translate-y-[5px] rounded-[1.75rem] border border-[#ECE6DC] bg-[#F8F3EA]"
         />
 
-        <div className="relative rounded-[1.75rem] border border-[#ECE6DC] bg-[#FFFDF8] p-6 shadow-[0_30px_60px_-30px_rgba(44,44,36,0.35)] sm:p-7">
+        <div className="relative rounded-[1.75rem] border border-[#ECE6DC] bg-[#FFFDF8] p-6 shadow-[0_40px_80px_-32px_rgba(44,44,36,0.42)] sm:p-7 lg:p-8">
           {/* Header */}
           <div className="mb-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span className="rounded-md bg-[#5D7052]/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#5D7052]">

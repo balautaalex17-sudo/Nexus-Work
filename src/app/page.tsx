@@ -80,7 +80,7 @@ export default async function LandingPage() {
           ]}
         />
         <HeroOrbs />
-        <div className="grid items-center gap-12 lg:grid-cols-[1fr_1.1fr]">
+        <div className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.25fr]">
           {/* Left — the promise, explained */}
           <div className="reveal" style={{ "--reveal-delay": "0.05s" } as CSSProperties}>
             <p className="eyebrow mb-4">Live paper</p>
