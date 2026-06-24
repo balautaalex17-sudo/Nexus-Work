@@ -1,12 +1,19 @@
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Section";
 import { BlobField } from "@/components/ui/BlobField";
 import { NavPill } from "@/components/ui/NavPill";
 import { LiveMarkDemo } from "@/components/landing/LiveMarkDemo";
+import { HeroOrbs } from "@/components/landing/HeroOrbs";
 import { ScopeChips } from "@/components/landing/ScopeChips";
+import { FeatureStrip } from "@/components/landing/FeatureStrip";
+import { FreshMarquee } from "@/components/landing/FreshMarquee";
+import { HowItWorks } from "@/components/landing/HowItWorks";
+import { FaqAccordion } from "@/components/landing/FaqAccordion";
+import { StickyCta } from "@/components/landing/StickyCta";
+import { ScrollProgress } from "@/components/landing/ScrollProgress";
 import { ExamConstellation } from "@/components/landing/ExamConstellation";
 import { JourneyShowcase } from "@/components/landing/JourneyShowcase";
 import { SpeakingShowcase } from "@/components/landing/SpeakingShowcase";
@@ -15,51 +22,12 @@ import { CountUp } from "@/components/landing/CountUp";
 import { createClient } from "@/lib/supabase/server";
 
 // The public landing page (logged-out). An animated, proof-led explainer in the
-// warm-paper "Watch it teach you" style: a self-marking Live Mark demo proves
-// the product, then the page explains its breadth (real exams, skills, levels,
-// languages) and depth (the journey loop, the speaking examiner). The readiness
-// ring is the recurring motif (hero + close), shared with the dashboard. All
-// motion is decorative and degrades under prefers-reduced-motion. Logged-in
-// users are redirected to /dashboard by the server component below.
-
-const SKILLS: { label: string; icon: ReactNode }[] = [
-  {
-    label: "Reading",
-    icon: (
-      <>
-        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-      </>
-    ),
-  },
-  {
-    label: "Listening",
-    icon: (
-      <>
-        <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
-        <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
-      </>
-    ),
-  },
-  {
-    label: "Writing",
-    icon: (
-      <>
-        <path d="M12 20h9" />
-        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z" />
-      </>
-    ),
-  },
-  {
-    label: "Speaking",
-    icon: (
-      <>
-        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
-        <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4" />
-      </>
-    ),
-  },
-];
+// warm-paper "Watch it teach you" style: a self-marking Live Mark demo (with
+// per-exam tabs) proves the product, then the page explains its breadth (real
+// exams, skills, levels, languages), its loop (pick -> sit -> review), and its
+// depth (the journey loop, the speaking examiner). All motion is decorative,
+// transform/opacity only, and degrades under prefers-reduced-motion. No
+// fabricated metrics. Logged-in users are redirected to /dashboard below.
 
 const STATS: { value: number | string; suffix?: string; label: string; sub: string; color: string }[] = [
   { value: 9, label: "Exams", sub: "and counting", color: "#5D7052" },
@@ -86,6 +54,7 @@ export default async function LandingPage() {
 
   return (
     <main className="app-page">
+      <ScrollProgress />
       <NavPill
         links={[{ href: "/", label: "Home" }]}
         rightSlot={
@@ -105,11 +74,12 @@ export default async function LandingPage() {
         <BlobField
           animate
           blobs={[
-            { shape: 0, color: "#5D7052", size: 520, top: "-140px", left: "-160px", opacity: 0.2 },
-            { shape: 2, color: "#C18C5D", size: 420, top: "120px", right: "-140px", opacity: 0.16 },
-            { shape: 3, color: "#183F73", size: 360, bottom: "-180px", left: "28%", opacity: 0.1 },
+            { shape: 0, color: "#5D7052", size: 520, top: "-140px", left: "-160px", opacity: 0.18 },
+            { shape: 2, color: "#C18C5D", size: 420, top: "120px", right: "-140px", opacity: 0.14 },
+            { shape: 3, color: "#183F73", size: 360, bottom: "-180px", left: "28%", opacity: 0.09 },
           ]}
         />
+        <HeroOrbs />
         <div className="grid items-center gap-12 lg:grid-cols-[1fr_1.1fr]">
           {/* Left — the promise, explained */}
           <div className="reveal" style={{ "--reveal-delay": "0.05s" } as CSSProperties}>
@@ -125,19 +95,32 @@ export default async function LandingPage() {
             <div className="mb-8">
               <ScopeChips />
             </div>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-4">
               <Link href="/signup">
                 <Button size="lg">
                   Start practising
                   <ArrowIcon />
                 </Button>
               </Link>
-              <Link href="/login">
-                <Button variant="outline" size="lg">
-                  I already have an account
-                </Button>
-              </Link>
+              {/* "See how it works" — native smooth-scroll to the flow section. */}
+              <a
+                href="#how-it-works"
+                className="group inline-flex items-center gap-2.5 text-sm font-bold text-[#5C5C50] transition-colors hover:text-[#5D7052]"
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#DED8CF] bg-[#FFFDF8] text-[#5D7052] transition-all duration-300 group-hover:scale-105 group-hover:border-[#5D7052]/40 group-hover:shadow-[0_8px_20px_-8px_rgba(93,112,82,0.4)]">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                </span>
+                See how it works
+              </a>
             </div>
+            <p className="mt-5 text-[13px] text-[#A6A192]">
+              Already practising?{" "}
+              <Link href="/login" className="font-semibold text-[#5D7052] hover:text-[#486040]">
+                Log in
+              </Link>
+            </p>
           </div>
 
           {/* Right — the proof: the self-marking demo IS the hero animation
@@ -159,22 +142,28 @@ export default async function LandingPage() {
         <ExamConstellation />
       </Section>
 
-      {/* ───────────────── Skills bar ───────────────── */}
+      {/* ───────────────── The value loop ───────────────── */}
       <Section maxWidth="xl" spacing="sm">
-        <Reveal>
-          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 rounded-[1.75rem] border border-[#E6DCCD] bg-[#F0EBE5]/50 px-8 py-5">
-            {SKILLS.map((skill) => (
-              <span key={skill.label} className="flex items-center gap-2 text-[15px] font-semibold text-[#5C5C50]">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5D7052" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  {skill.icon}
-                </svg>
-                {skill.label}
-              </span>
-            ))}
-            <span className="h-4 w-px bg-[#DED8CF]" aria-hidden />
-            <span className="text-[15px] font-semibold text-[#2C2C24]">A1–C2 · 3 languages</span>
-          </div>
+        <FeatureStrip />
+      </Section>
+
+      {/* ───────────────── Fresh every time (marquee) ───────────────── */}
+      <Section maxWidth="3xl" spacing="sm">
+        <Reveal className="mb-6 text-center">
+          <p className="eyebrow">Fresh every time — nothing to memorize</p>
         </Reveal>
+        <FreshMarquee />
+      </Section>
+
+      {/* ───────────────── How it works ───────────────── */}
+      <Section maxWidth="2xl" spacing="default" id="how-it-works" className="scroll-mt-24">
+        <Reveal className="mb-10 text-center">
+          <p className="eyebrow mb-3">How it works</p>
+          <h2 className="mx-auto max-w-2xl font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
+            Three steps, then again.
+          </h2>
+        </Reveal>
+        <HowItWorks />
       </Section>
 
       {/* ───────────────── Your journey, one paper ───────────────── */}
@@ -203,6 +192,15 @@ export default async function LandingPage() {
         </Reveal>
       </Section>
 
+      {/* ───────────────── Differentiator band ───────────────── */}
+      <Section maxWidth="xl" tone="moss" spacing="lg">
+        <Reveal className="text-center">
+          <p className="mx-auto max-w-3xl font-display text-2xl font-semibold leading-snug tracking-tight md:text-[2rem]">
+            Not a question bank. Every paper is written fresh and marked to the real scheme.
+          </p>
+        </Reveal>
+      </Section>
+
       {/* ───────────────── Scope stats ───────────────── */}
       <Section maxWidth="xl" spacing="default">
         <Reveal>
@@ -217,6 +215,19 @@ export default async function LandingPage() {
               </div>
             ))}
           </div>
+        </Reveal>
+      </Section>
+
+      {/* ───────────────── FAQ ───────────────── */}
+      <Section maxWidth="xl" spacing="default">
+        <Reveal className="mb-10 text-center">
+          <p className="eyebrow mb-3">Questions, answered</p>
+          <h2 className="mx-auto max-w-2xl font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
+            Everything you might ask.
+          </h2>
+        </Reveal>
+        <Reveal delay={0.08}>
+          <FaqAccordion />
         </Reveal>
       </Section>
 
@@ -266,6 +277,8 @@ export default async function LandingPage() {
           <span>Independent exam practice for Cambridge, IELTS, TOEFL, DELE &amp; DELF</span>
         </div>
       </footer>
+
+      <StickyCta />
     </main>
   );
 }

@@ -87,6 +87,12 @@ body {
   min-height: 100%;
 }
 
+/* Anchor links (the hero "See how it works" play button) glide instead of jump.
+   Disabled under reduced-motion below. */
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
   background: var(--background);
@@ -593,19 +599,195 @@ textarea {
   transform: scaleY(1);
 }
 
+/* =========================================================
+   Landing richness — hero orbs/bokeh + parallax, the Live-Mark
+   connector, the fresh-content marquee, the how-it-works path,
+   the FAQ accordion, the sticky CTA, the scroll-progress bar, and
+   the shared staggered-item + hover-lift helpers. All decorative,
+   transform/opacity only, fully neutralized under reduced-motion.
+   ========================================================= */
+
+/* Floating glassy exam orbs. The parallax WRAPPER owns the cursor-follow
+   transform; the inner orb runs the idle float — so the two never fight. */
+@keyframes orb-float {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(var(--orb-dx, 12px), var(--orb-dy, -16px), 0);
+  }
+}
+.hero-orb {
+  animation: orb-float var(--orb-dur, 9s) var(--ease-in-out) var(--orb-delay, 0s) infinite alternate;
+  will-change: transform;
+}
+.hero-parallax {
+  transition: transform 0.4s var(--ease-out);
+  will-change: transform;
+}
+
+/* Ambient bokeh — soft static radial-gradient circles that slowly drift (no
+   animated filter; the softness is baked into the gradient). */
+@keyframes bokeh-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(var(--bk-dx, 24px), var(--bk-dy, -20px), 0);
+  }
+}
+.hero-bokeh {
+  animation: bokeh-drift var(--bk-dur, 20s) ease-in-out var(--bk-delay, 0s) infinite alternate;
+  will-change: transform;
+}
+
+/* Live-Mark connector: a dotted curve from the correct option down to the
+   floating verdict; draws (stroke-dashoffset) when the answer marks. */
+@keyframes lm-connector-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.lm-connector path {
+  stroke-dasharray: 150;
+  stroke-dashoffset: 150;
+}
+.lm-connector.lm-on path {
+  animation: lm-connector-draw 0.55s var(--ease-out) 0.12s forwards;
+}
+
+/* Fresh-content marquee — one seamless linear loop (content duplicated, shifted
+   -50%); pauses on hover. */
+@keyframes marquee-x {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-x var(--marquee-dur, 44s) linear infinite;
+  will-change: transform;
+}
+.marquee-mask:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* How-it-works dashed path: draws on scroll-in (client wrapper adds `.in`). */
+@keyframes flow-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.flow-path {
+  stroke-dasharray: var(--flow-len, 900);
+  stroke-dashoffset: var(--flow-len, 900);
+}
+.flow-path.in {
+  animation: flow-draw 1.2s var(--ease-out) 0.1s forwards;
+}
+
+/* FAQ accordion: height via grid-template-rows 0fr -> 1fr (no height jank —
+   the one allowed non-transform, on a single element rather than a loop). */
+.faq-answer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.34s var(--ease-out);
+}
+.faq-answer.open {
+  grid-template-rows: 1fr;
+}
+.faq-answer > div {
+  overflow: hidden;
+}
+.faq-chevron {
+  transition: transform 0.3s var(--ease-out);
+}
+.faq-chevron.open {
+  transform: rotate(180deg);
+}
+
+/* Sticky mini-CTA: slides up once the hero has scrolled out of view. */
+.sticky-cta {
+  transform: translateY(160%);
+  opacity: 0;
+  transition: transform 0.5s var(--ease-drawer), opacity 0.4s var(--ease-out);
+}
+.sticky-cta.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* Top scroll-progress bar: JS sets scaleX directly (continuous scroll, so no
+   transition). */
+.scroll-progress {
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  will-change: transform;
+}
+
+/* Shared staggered reveal item (feature strip + how-it-works cards) — same
+   motion grammar as the exam-constellation nodes; per-item delay set inline. */
+.feature-item,
+.flow-card {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.55s var(--ease-out), transform 0.55s var(--ease-out);
+}
+.feature-item.in,
+.flow-card.in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Page-wide hover-lift (fine pointers only, so a tap never sticks a hover). */
+@media (hover: hover) and (pointer: fine) {
+  .hover-lift {
+    transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
+  }
+  .hover-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 26px 50px -28px rgba(44, 44, 36, 0.32);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   .reveal,
   .reveal-up,
-  .exam-node {
+  .exam-node,
+  .feature-item,
+  .flow-card {
     opacity: 1;
     transform: none;
     transition: none;
     animation: none;
   }
-  .blob-animate {
+  .blob-animate,
+  .hero-orb,
+  .hero-bokeh,
+  .marquee-track {
     animation: none;
   }
+  .hero-parallax {
+    transition: none;
+    transform: none;
+  }
+  .marquee-track {
+    transform: none;
+  }
   .lm-check.lm-on path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .lm-connector.lm-on path,
+  .flow-path,
+  .flow-path.in {
     animation: none;
     stroke-dashoffset: 0;
   }
@@ -615,6 +797,19 @@ textarea {
   }
   .lm-verdict {
     transition: none;
+  }
+  .faq-answer {
+    transition: none;
+  }
+  .sticky-cta {
+    transform: none;
+    transition: opacity 0.3s var(--ease-out);
+  }
+  .sticky-cta.show {
+    transform: none;
+  }
+  .scroll-progress {
+    display: none;
   }
   .wave-bar {
     transform: none;
