@@ -5,12 +5,12 @@ import { cn } from "@/lib/utils";
 import { prefersReducedMotion } from "@/lib/motion";
 
 // "Your journey, one paper" — explains the product's loop (generate → mark →
-// explain → drill → readiness) beside a marked-paper card showing a real wrong
-// answer with its explanation AND the learner's mistake. On scroll-in the five
-// steps cascade up, the timeline line draws down between them, and the card
-// reveals — so the section reads as the loop building itself. Reduced-motion
-// shows the final state immediately (it owns its entrance, so the page must NOT
-// wrap it in <Reveal>, or the block-fade and the stagger would double up).
+// explain → drill → readiness) beside a marked-paper card. On scroll-in, PROGRESS
+// CLIMBS through the five steps on a loop: each badge fills and the connecting
+// line fills downward 1→2→3→4→5, the current step pulses, then it resets and
+// climbs again — so the section embodies "every paper turns into progress."
+// Reduced-motion shows all five lit, no loop. (It owns its entrance, so the page
+// must NOT wrap it in <Reveal>.)
 
 const STEPS: { n: string; title: string; body: string }[] = [
   { n: "1", title: "Generated for you", body: "Adaptive to your level, goals, and weak spots." },
@@ -30,13 +30,10 @@ const OPTIONS = [
 export function JourneyShowcase() {
   const ref = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(false);
+  // -1 = reset beat (none lit); 0..4 = progress has climbed to that step.
+  const [active, setActive] = useState(-1);
 
   useEffect(() => {
-    const reduce = prefersReducedMotion();
-    if (reduce) {
-      setShown(true);
-      return;
-    }
     const el = ref.current;
     if (!el) return;
     const io = new IntersectionObserver(
@@ -46,42 +43,84 @@ export function JourneyShowcase() {
           io.disconnect();
         }
       },
-      { threshold: 0.25 },
+      { threshold: 0.3 },
     );
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
+  // Climb the progress down steps 1→5 on a loop once the section is in view.
+  useEffect(() => {
+    if (!shown) return;
+    if (prefersReducedMotion()) {
+      setActive(STEPS.length - 1);
+      return;
+    }
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const step = (i: number) => {
+      if (cancelled) return;
+      setActive(i);
+      if (i < 0)
+        timer = setTimeout(() => step(0), 500); // brief reset, then start climbing
+      else if (i < STEPS.length - 1)
+        timer = setTimeout(() => step(i + 1), 1000); // climb to the next step
+      else timer = setTimeout(() => step(-1), 1900); // hold all-lit, then reset
+    };
+    step(-1);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [shown]);
+
   return (
     <div ref={ref} className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
-      {/* The stepper */}
-      <ol className="space-y-6">
-        {STEPS.map((step, i) => (
-          <li
-            key={step.n}
-            className={cn("reveal-up flex gap-4", shown && "in")}
-            style={{ "--reveal-delay": `${i * 0.1}s` } as CSSProperties}
-          >
-            <div className="flex flex-col items-center self-stretch">
-              <span
-                className={
-                  i === 0
-                    ? "flex h-7 w-7 flex-none items-center justify-center rounded-full bg-[#5D7052] text-xs font-bold text-white"
-                    : "flex h-7 w-7 flex-none items-center justify-center rounded-full border border-[#DED8CF] text-xs font-bold text-[#A6A192]"
-                }
-              >
-                {step.n}
-              </span>
-              {i < STEPS.length - 1 ? (
-                <span className={cn("journey-line mt-1 w-px flex-1 bg-[#E6E0D6]", shown && "in")} aria-hidden />
-              ) : null}
-            </div>
-            <div className="pb-1">
-              <h3 className="font-display text-lg font-semibold text-[#2C2C24]">{step.title}</h3>
-              <p className="mt-0.5 text-sm text-[#78786C]">{step.body}</p>
-            </div>
-          </li>
-        ))}
+      {/* The stepper — progress climbs through 1..5 */}
+      <ol className={cn("reveal-up space-y-6", shown && "in")}>
+        {STEPS.map((step, i) => {
+          const done = active >= 0 && i <= active;
+          const current = i === active;
+          return (
+            <li key={step.n} className="flex gap-4">
+              <div className="flex flex-col items-center self-stretch">
+                <span
+                  className={cn(
+                    "flex h-7 w-7 flex-none items-center justify-center rounded-full text-xs font-bold transition-all duration-500",
+                    done
+                      ? "bg-[#5D7052] text-white shadow-[0_4px_12px_-4px_rgba(93,112,82,0.5)]"
+                      : "border border-[#DED8CF] text-[#A6A192]",
+                    current && "scale-110 ring-4 ring-[#5D7052]/20",
+                  )}
+                >
+                  {step.n}
+                </span>
+                {i < STEPS.length - 1 ? (
+                  <span className="relative mt-1 w-[2px] flex-1 overflow-hidden rounded-full bg-[#E6E0D6]" aria-hidden>
+                    {/* Green progress fill that climbs into the next step. */}
+                    <span
+                      className={cn(
+                        "absolute inset-0 origin-top rounded-full bg-[#5D7052] transition-transform duration-700 ease-out",
+                        active > i ? "scale-y-100" : "scale-y-0",
+                      )}
+                    />
+                  </span>
+                ) : null}
+              </div>
+              <div className="pb-1">
+                <h3
+                  className={cn(
+                    "font-display text-lg font-semibold transition-colors duration-500",
+                    current ? "text-[#5D7052]" : "text-[#2C2C24]",
+                  )}
+                >
+                  {step.title}
+                </h3>
+                <p className="mt-0.5 text-sm text-[#78786C]">{step.body}</p>
+              </div>
+            </li>
+          );
+        })}
       </ol>
 
       {/* The marked paper */}
@@ -90,7 +129,7 @@ export function JourneyShowcase() {
           "journey-card reveal-up rounded-[1.75rem] border border-[#ECE6DC] bg-[#FFFDF8] p-6 shadow-[0_30px_60px_-30px_rgba(44,44,36,0.3)] sm:p-8",
           shown && "in",
         )}
-        style={{ "--reveal-delay": "0.28s" } as CSSProperties}
+        style={{ "--reveal-delay": "0.15s" } as CSSProperties}
       >
         <div className="grid gap-6 md:grid-cols-[1.2fr_1fr]">
           <div>

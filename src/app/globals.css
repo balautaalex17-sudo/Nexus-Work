@@ -508,18 +508,6 @@ textarea {
   transform: translateY(0);
 }
 
-/* Journey stepper: the line connecting each step draws downward (scaleY) shortly
-   after its step reveals, so the timeline builds itself top-to-bottom. */
-.journey-line {
-  transform: scaleY(0);
-  transform-origin: top;
-  transition: transform 0.55s var(--ease-out);
-  transition-delay: calc(var(--reveal-delay, 0s) + 0.12s);
-}
-.journey-line.in {
-  transform: scaleY(1);
-}
-
 /* Live Mark demo — the examiner's check draws itself when `.lm-on` is set. */
 @keyframes lm-check-draw {
   to {
@@ -821,8 +809,7 @@ textarea {
   .reveal-up,
   .exam-node,
   .feature-item,
-  .flow-card,
-  .journey-line {
+  .flow-card {
     opacity: 1;
     transform: none;
     transition: none;
