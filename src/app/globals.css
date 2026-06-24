@@ -507,6 +507,18 @@ textarea {
   }
 }
 
+/* On a narrow phone the player wraps awkwardly. Give the seek bar its own
+   full-width row so it's easy to scrub, and drop the volume slider (phones
+   use hardware volume) to declutter. */
+@media (max-width: 460px) {
+  .audio-player__vol-wrap {
+    display: none;
+  }
+  .audio-player__bar {
+    flex-basis: 100%;
+  }
+}
+
 .reading-question-number {
   color: var(--foreground);
   font-family: var(--font-body-family);
