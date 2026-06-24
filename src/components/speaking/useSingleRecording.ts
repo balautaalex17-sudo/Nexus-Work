@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createRecorder } from "@/lib/speaking/recorderMime";
 
 // Minimal single-clip recorder for the drills (word-stress, shadowing). Records
 // one short utterance via MediaRecorder, returns it as base64 + mime. Releases
@@ -65,7 +66,7 @@ export function useSingleRecording(onResult: (base64: string, mimeType: string) 
       // If a prior stream somehow survived, release it before tracking the new one.
       releaseStream();
       streamRef.current = stream;
-      const recorder = new MediaRecorder(stream);
+      const recorder = createRecorder(stream);
       recorderRef.current = recorder;
       chunksRef.current = [];
 

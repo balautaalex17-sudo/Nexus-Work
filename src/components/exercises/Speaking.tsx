@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { VoiceTurnDetector } from "@/lib/speaking/voiceActivity";
+import { createRecorder } from "@/lib/speaking/recorderMime";
 import { IntegratedSourcePanel } from "@/components/exercises/IntegratedSourcePanel";
 import type { ExerciseProps } from "@/components/exercises/shared";
 import type { SpeakingExercise } from "@/lib/exercises/types";
@@ -161,7 +162,7 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
       return;
     }
     chunksRef.current = [];
-    const recorder = new MediaRecorder(stream);
+    const recorder = createRecorder(stream);
     recorderRef.current = recorder;
     recorder.ondataavailable = (e) => {
       if (e.data.size > 0) chunksRef.current.push(e.data);
