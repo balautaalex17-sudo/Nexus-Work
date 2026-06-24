@@ -441,6 +441,52 @@ textarea {
   }
 }
 
+/* =========================================================
+   Dashboard motion — entrance reveal + living blobs.
+   Purely decorative; fully disabled under prefers-reduced-motion.
+   ========================================================= */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Staggered entrance: set --reveal-delay inline per element to cascade. */
+.reveal {
+  opacity: 0;
+  animation: rise-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--reveal-delay, 0s);
+}
+
+@keyframes blob-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(26px, -20px, 0) scale(1.1);
+  }
+}
+
+/* --drift-dur / --drift-delay are set per blob in BlobField. */
+.blob-animate {
+  animation: blob-drift var(--drift-dur, 16s) ease-in-out var(--drift-delay, 0s) infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    animation: none;
+  }
+  .blob-animate {
+    animation: none;
+  }
+}
+
 /* Listening audio player: play/pause, seekable timeline, volume. The clips are
    stored per-block but presented as one continuous, scrubbable timeline. */
 .audio-player {

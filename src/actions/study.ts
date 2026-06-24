@@ -40,6 +40,13 @@ export interface StudyFocusResult {
   actions: StudyAction[];
   top: StudyAction;
   dueReviewCount: number;
+  // Hero readiness summary for the Dashboard ring. This is REWARD, not analytics
+  // — the per-skill breakdown tables stay on Diagnostics, so the launchpad split
+  // holds; the home screen just gets one number worth feeling good about.
+  readiness: number;
+  band: string;
+  cefrLevel: string | null;
+  hasData: boolean;
 }
 
 /** The single next-action authority (Dashboard card, triage, focus all use it). */
@@ -54,7 +61,15 @@ export async function getStudyFocus(): Promise<StudyFocusResult> {
   };
   const t = await getTranslations("dashboard");
   const actions = rankStudyActions(input, t);
-  return { actions, top: actions[0], dueReviewCount };
+  return {
+    actions,
+    top: actions[0],
+    dueReviewCount,
+    readiness: diag.overallReadiness,
+    band: diag.overallBand,
+    cefrLevel: diag.cefrLevel,
+    hasData: diag.hasData,
+  };
 }
 
 /** Mistakes due for review today, oldest-first, capped (the draining queue). */
