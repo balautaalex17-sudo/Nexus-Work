@@ -53,8 +53,10 @@ export async function persistAttempt(input: {
   exercise: Exercise;
   userAnswers: Record<string, string> | Record<string, string[]>;
   elapsedSec?: number;
+  /** Tags the attempt as a homework submission (Phase 7). Null for normal practice. */
+  assignmentId?: string;
 }): Promise<{ id: string; score: number; maxScore: number } | { error: string }> {
-  const { supabase, userId, exercise, userAnswers, elapsedSec } = input;
+  const { supabase, userId, exercise, userAnswers, elapsedSec, assignmentId } = input;
 
   const exact = scoreExercise(exercise, userAnswers);
   const verifyItems = collectVerifyItems(
@@ -98,6 +100,7 @@ export async function persistAttempt(input: {
       ...(typeof elapsedSec === "number" && elapsedSec >= 0
         ? { elapsed_sec: Math.round(elapsedSec) }
         : {}),
+      ...(assignmentId ? { assignment_id: assignmentId } : {}),
     })
     .select("id")
     .single();

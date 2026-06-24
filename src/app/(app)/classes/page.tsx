@@ -2,10 +2,12 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { listClassesAction, myClassesAction } from "@/actions/classes";
+import { myAssignmentsAction } from "@/actions/assignments";
 import { CreateClassForm } from "@/components/classroom/CreateClassForm";
 import { ClassCard } from "@/components/classroom/ClassCard";
 import { JoinClassForm } from "@/components/classroom/JoinClassForm";
 import { LeaveClassButton } from "@/components/classroom/LeaveClassButton";
+import { AssignmentList } from "@/components/classroom/AssignmentList";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
 
@@ -23,14 +25,16 @@ export default async function ClassesPage() {
   const userId = claims?.claims.sub;
   if (!userId) redirect("/login");
 
-  const [{ data: profile }, teacherRes, memberRes] = await Promise.all([
+  const [{ data: profile }, teacherRes, memberRes, assignmentRes] = await Promise.all([
     supabase.from("profiles").select("role").eq("id", userId).maybeSingle(),
     listClassesAction(),
     myClassesAction(),
+    myAssignmentsAction(),
   ]);
   const isTeacher = profile?.role === "teacher";
   const teacherClasses = "classes" in teacherRes ? teacherRes.classes : [];
   const memberClasses = "classes" in memberRes ? memberRes.classes : [];
+  const myAssignments = "assignments" in assignmentRes ? assignmentRes.assignments : [];
   const t = await getTranslations("classroom");
 
   return (
@@ -64,6 +68,14 @@ export default async function ClassesPage() {
           <CreateClassForm />
         </Card>
       </Section>
+
+      {/* Homework (student) */}
+      {myAssignments.length > 0 ? (
+        <Section maxWidth="xl" spacing="sm">
+          <h2 className="mb-4 font-display text-2xl text-[#2C2C24]">{t("assignmentsHeading")}</h2>
+          <AssignmentList assignments={myAssignments} />
+        </Section>
+      ) : null}
 
       {/* Student section */}
       <Section maxWidth="xl" spacing="default" tone="stone">

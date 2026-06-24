@@ -12,9 +12,12 @@ import { partIdByType, type Exercise } from "@/lib/exercises/types";
 
 interface PracticeSessionProps {
   exercise: Exercise;
+  /** When set, this is a homework submission for an assignment (Phase 7). The
+   * regenerate controls are hidden and the submit is tagged + deadline-gated. */
+  assignmentId?: string;
 }
 
-export function PracticeSession({ exercise }: PracticeSessionProps) {
+export function PracticeSession({ exercise, assignmentId }: PracticeSessionProps) {
   const router = useRouter();
   const t = useTranslations("practice.session");
   const [pending, startTransition] = useTransition();
@@ -57,7 +60,12 @@ export function PracticeSession({ exercise }: PracticeSessionProps) {
         return;
       }
       const elapsedSec = Math.round((Date.now() - startedAt.current) / 1000);
-      const result = await submitAttemptAction({ exercise, userAnswers: answers, elapsedSec });
+      const result = await submitAttemptAction({
+        exercise,
+        userAnswers: answers,
+        elapsedSec,
+        assignmentId,
+      });
       if ("error" in result) {
         setError(result.error);
         return;
@@ -68,16 +76,19 @@ export function PracticeSession({ exercise }: PracticeSessionProps) {
 
   return (
     <div className="px-4 sm:px-6 lg:px-8">
-      <div className="mx-auto mb-4 flex w-full max-w-[960px] flex-wrap items-center justify-center gap-3">
-        <Button type="button" variant="outline" size="sm" onClick={goAnother}>
-          {t("anotherLikeThis")}
-        </Button>
-        <Link href="/practice">
-          <Button type="button" variant="ghost" size="sm">
-            {t("practiceSomethingElse")}
+      {/* Homework is a single fixed task — hide the regenerate / switch controls. */}
+      {assignmentId ? null : (
+        <div className="mx-auto mb-4 flex w-full max-w-[960px] flex-wrap items-center justify-center gap-3">
+          <Button type="button" variant="outline" size="sm" onClick={goAnother}>
+            {t("anotherLikeThis")}
           </Button>
-        </Link>
-      </div>
+          <Link href="/practice">
+            <Button type="button" variant="ghost" size="sm">
+              {t("practiceSomethingElse")}
+            </Button>
+          </Link>
+        </div>
+      )}
       {pending ? (
         <div className="mx-auto mb-4 flex w-full max-w-3xl items-center gap-3 rounded-full border border-[#DED8CF]/60 bg-white/80 px-6 py-3 text-sm text-[#78786C] shadow-soft backdrop-blur-md">
           <span className="h-2 w-2 animate-pulse rounded-full bg-[#5D7052]" />

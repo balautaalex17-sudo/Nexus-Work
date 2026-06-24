@@ -44,6 +44,40 @@ export interface MemberClassRow {
 /** Outcome of a join-by-code attempt; the client maps it to a localized message. */
 export type JoinStatus = "joined" | "not_found" | "rate_limited" | "error";
 
+export const createAssignmentSchema = z.object({
+  classId: z.string().uuid(),
+  exam: z.string().min(1),
+  part: z.string().min(1),
+  deadline: z.string().min(1).optional(),
+});
+export type CreateAssignmentInput = z.infer<typeof createAssignmentSchema>;
+
+/** An assignment as the teacher sees it (with a submission count). */
+export interface AssignmentRow {
+  id: string;
+  exam: string | null;
+  part: string | null;
+  customTestId: string | null;
+  deadline: string | null;
+  createdAt: string;
+  submittedCount: number;
+}
+
+export type AssignmentStatus = "todo" | "submitted" | "locked";
+
+/** An assignment as a student sees it, with their own status. */
+export interface StudentAssignmentRow {
+  id: string;
+  classId: string;
+  className: string;
+  exam: string | null;
+  part: string | null;
+  customTestId: string | null;
+  deadline: string | null;
+  status: AssignmentStatus;
+  historyId: string | null;
+}
+
 /** One row of a class roster (teacher view). Non-PII fields only. */
 export interface RosterRow {
   studentId: string;

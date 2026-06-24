@@ -2,6 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getClassAction, getRosterAction } from "@/actions/classes";
+import { listClassAssignmentsAction } from "@/actions/assignments";
+import { AssignHomeworkForm } from "@/components/classroom/AssignHomeworkForm";
+import { PART_NAMES } from "@/lib/exercises/itemDetails";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
@@ -12,13 +15,15 @@ interface RosterPageProps {
 
 export default async function ClassRosterPage({ params }: RosterPageProps) {
   const { classId } = await params;
-  const [classRes, rosterRes] = await Promise.all([
+  const [classRes, rosterRes, assignRes] = await Promise.all([
     getClassAction(classId),
     getRosterAction(classId),
+    listClassAssignmentsAction(classId),
   ]);
   if ("error" in classRes) notFound(); // not owner / missing → RLS hid it
   const classRow = classRes.classRow;
   const roster = "roster" in rosterRes ? rosterRes.roster : [];
+  const assignments = "assignments" in assignRes ? assignRes.assignments : [];
   const t = await getTranslations("classroom");
 
   return (
@@ -36,13 +41,21 @@ export default async function ClassRosterPage({ params }: RosterPageProps) {
             {t("members", { count: classRow.memberCount ?? roster.length })}
           </p>
         </div>
-        <div className="flex items-center gap-2 rounded-2xl bg-[#F0EBE5] px-4 py-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#78786C]">
-            {t("classCode")}
-          </span>
-          <span className="font-mono text-lg font-bold tracking-[0.2em] text-[#2C2C24]">
-            {classRow.joinCode}
-          </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 rounded-2xl bg-[#F0EBE5] px-4 py-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#78786C]">
+              {t("classCode")}
+            </span>
+            <span className="font-mono text-lg font-bold tracking-[0.2em] text-[#2C2C24]">
+              {classRow.joinCode}
+            </span>
+          </div>
+          <Link href={`/classes/${classId}/gradebook`}>
+            <Button size="sm" variant="outline">{t("gradebookLink")}</Button>
+          </Link>
+          <Link href={`/classes/${classId}/insights`}>
+            <Button size="sm" variant="ghost">{t("insightsLink")}</Button>
+          </Link>
         </div>
       </div>
 
@@ -84,6 +97,42 @@ export default async function ClassRosterPage({ params }: RosterPageProps) {
           </table>
         </div>
       )}
+
+      <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-start">
+        <div>
+          <h2 className="mb-4 font-display text-2xl text-[#2C2C24]">{t("assignTitle")}</h2>
+          <Card shapeIndex={2} tone="stone">
+            <AssignHomeworkForm classId={classId} />
+          </Card>
+        </div>
+        <div>
+          <h2 className="mb-4 font-display text-2xl text-[#2C2C24]">{t("assignmentsTitle")}</h2>
+          {assignments.length === 0 ? (
+            <Card shapeIndex={4} className="text-[#78786C]">{t("assignmentsEmpty")}</Card>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {assignments.map((a) => (
+                <Card key={a.id} className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="font-bold text-[#2C2C24]">
+                      {a.exam ? `${a.exam} · ` : ""}
+                      {a.part ? PART_NAMES[a.part] ?? a.part : t("customTest")}
+                    </p>
+                    {a.deadline ? (
+                      <p className="text-xs text-[#78786C]">
+                        {t("homeworkDueBy", { time: new Date(a.deadline).toLocaleString() })}
+                      </p>
+                    ) : null}
+                  </div>
+                  <span className="shrink-0 text-sm font-bold text-[#4A4A40]">
+                    {t("submittedCount", { count: a.submittedCount })}
+                  </span>
+                </Card>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
     </Section>
   );
 }

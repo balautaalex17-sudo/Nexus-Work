@@ -10,6 +10,7 @@ import {
   exerciseSchema,
   examSchema,
   partSchema,
+  partIdByType,
   type Exam,
   type Exercise,
   type PartId,
@@ -196,6 +197,8 @@ export async function submitAttemptAction(input: {
   exercise: Exercise;
   userAnswers: Record<string, string> | Record<string, string[]>;
   elapsedSec?: number;
+  /** When set, the attempt is a homework submission for this assignment. */
+  assignmentId?: string;
 }): Promise<{ id: string; score: number; maxScore: number } | { error: string }> {
   try {
     const supabase = await createClient();
@@ -223,6 +226,37 @@ export async function submitAttemptAction(input: {
       };
     }
 
+    // Homework: validate the assignment, enforce the deadline server-side (never
+    // the client clock), and the one-attempt rule, before tagging the attempt.
+    let assignmentId: string | undefined;
+    if (input.assignmentId) {
+      const { data: assignment } = await supabase
+        .from("assignments")
+        .select("exam, part, deadline")
+        .eq("id", input.assignmentId)
+        .maybeSingle();
+      if (!assignment) return { error: "This assignment is not available." };
+      if (
+        assignment.exam !== exercise.exam ||
+        assignment.part !== partIdByType[exercise.type]
+      ) {
+        return { error: "This submission does not match the assignment." };
+      }
+      if (assignment.deadline && Date.now() > new Date(assignment.deadline as string).getTime()) {
+        return {
+          error: `This assignment closed at ${new Date(assignment.deadline as string).toLocaleString()}.`,
+        };
+      }
+      const { data: existing } = await supabase
+        .from("history")
+        .select("id")
+        .eq("assignment_id", input.assignmentId)
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (existing) return { error: "You've already submitted this assignment." };
+      assignmentId = input.assignmentId;
+    }
+
     // The score -> verify -> explain -> insert pipeline is shared with the timed
     // mock (see persistAttempt). Same scoring, mistake-log, and cached
     // explanations whether a part is practised standalone or inside a mock.
@@ -232,12 +266,14 @@ export async function submitAttemptAction(input: {
       exercise,
       userAnswers: input.userAnswers,
       elapsedSec: input.elapsedSec,
+      assignmentId,
     });
     if ("error" in result) return result;
 
     revalidatePath("/dashboard");
     revalidatePath("/dashboard/history");
     revalidatePath("/dashboard/mistakes");
+    if (assignmentId) revalidatePath("/classes");
 
     return result;
   } catch (error) {
