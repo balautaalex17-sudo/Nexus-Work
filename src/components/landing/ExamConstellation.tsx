@@ -1,8 +1,13 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
+
 // "Built for real exams" — the breadth band. Shows the actual exams the
-// platform supports (from the exam registry: Cambridge KET–CPE, IELTS, TOEFL,
-// Spanish DELE, French DELF/DALF). No unbuilt exams (honesty), no fabricated
-// counts. Static / server-rendered; nodes sit on a faint dotted line on wide
-// screens, wrap on phones.
+// platform supports (Cambridge KET–CPE, IELTS, TOEFL, Spanish DELE, French
+// DELF/DALF). No unbuilt exams, no fabricated counts. The nodes cascade in
+// (45ms stagger) when the band scrolls into view; reduced-motion shows them
+// immediately. Self-contained IO so the page doesn't wrap it in a second reveal.
 
 const EXAMS: { code: string; sub: string; color: string }[] = [
   { code: "KET", sub: "A2 Key", color: "#5D7052" },
@@ -17,16 +22,39 @@ const EXAMS: { code: string; sub: string; color: string }[] = [
 ];
 
 export function ExamConstellation() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || shown) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setShown(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.2, rootMargin: "0px 0px -8% 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [shown]);
+
   return (
-    <div className="relative">
+    <div ref={ref} className="relative">
       {/* The connecting line, only where the nodes sit in a single row. */}
       <div
         aria-hidden
         className="absolute left-0 right-0 top-1/2 hidden -translate-y-1/2 border-t border-dashed border-[#DED8CF] xl:block"
       />
       <ul className="relative flex flex-wrap items-start justify-center gap-x-6 gap-y-6 sm:gap-x-8 xl:flex-nowrap xl:justify-between">
-        {EXAMS.map((exam) => (
-          <li key={exam.code} className="flex flex-col items-center text-center">
+        {EXAMS.map((exam, i) => (
+          <li
+            key={exam.code}
+            className={cn("exam-node flex flex-col items-center text-center", shown && "in")}
+            style={{ transitionDelay: `${i * 45}ms` }}
+          >
             <span className="mb-1.5 block h-2 w-2 rounded-full" style={{ background: exam.color }} aria-hidden />
             <span className="font-display text-xl font-bold leading-none" style={{ color: exam.color }}>
               {exam.code}

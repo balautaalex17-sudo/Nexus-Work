@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 // The Dashboard hero centerpiece: an SVG ring that draws itself to the learner's
 // readiness % while the number counts up from zero. Both animations run once on
@@ -22,18 +22,13 @@ interface ReadinessRingProps {
   band: string;
   /** CEFR level, when known. */
   level?: string | null;
-  /** Defer the draw + count-up until the ring scrolls into view (landing close
-   *  ring). Default false = animate on mount (the dashboard hero ring). */
-  animateOnView?: boolean;
 }
 
-export function ReadinessRing({ value, label, band, level, animateOnView = false }: ReadinessRingProps) {
+export function ReadinessRing({ value, label, band, level }: ReadinessRingProps) {
   const target = Math.max(0, Math.min(100, Math.round(value)));
-  // `filled` flips once the animation starts so the stroke-dashoffset CSS
-  // transition runs.
+  // `filled` flips after mount so the stroke-dashoffset CSS transition runs.
   const [filled, setFilled] = useState(false);
   const [display, setDisplay] = useState(0);
-  const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const reduce =
@@ -46,47 +41,28 @@ export function ReadinessRing({ value, label, band, level, animateOnView = false
       return;
     }
 
-    let raf = 0;
-    let countRaf = 0;
-    const start = () => {
-      raf = requestAnimationFrame(() => setFilled(true));
-      const t0 = performance.now();
-      const tick = (now: number) => {
-        const t = Math.min(1, (now - t0) / COUNT_MS);
-        const eased = 1 - Math.pow(1 - t, 3); // easeOutCubic
-        setDisplay(Math.round(eased * target));
-        if (t < 1) countRaf = requestAnimationFrame(tick);
-      };
-      countRaf = requestAnimationFrame(tick);
-    };
+    const raf = requestAnimationFrame(() => setFilled(true));
 
-    let io: IntersectionObserver | undefined;
-    if (animateOnView && rootRef.current) {
-      io = new IntersectionObserver(
-        (entries) => {
-          if (entries[0]?.isIntersecting) {
-            start();
-            io?.disconnect();
-          }
-        },
-        { threshold: 0.4 },
-      );
-      io.observe(rootRef.current);
-    } else {
-      start();
-    }
+    let countRaf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / COUNT_MS);
+      const eased = 1 - Math.pow(1 - t, 3); // easeOutCubic
+      setDisplay(Math.round(eased * target));
+      if (t < 1) countRaf = requestAnimationFrame(tick);
+    };
+    countRaf = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(raf);
       cancelAnimationFrame(countRaf);
-      io?.disconnect();
     };
-  }, [target, animateOnView]);
+  }, [target]);
 
   const offset = filled ? CIRC * (1 - target / 100) : CIRC;
 
   return (
-    <div ref={rootRef} className="relative grid place-items-center" style={{ width: SIZE, height: SIZE }}>
+    <div className="relative grid place-items-center" style={{ width: SIZE, height: SIZE }}>
       <svg width={SIZE} height={SIZE} className="-rotate-90" aria-hidden>
         <defs>
           <linearGradient id="readiness-ring-grad" x1="0" y1="0" x2="1" y2="1">

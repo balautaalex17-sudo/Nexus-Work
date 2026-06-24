@@ -46,7 +46,7 @@ export function JourneyShowcase() {
       </ol>
 
       {/* The marked paper */}
-      <div className="rounded-[1.75rem] border border-[#ECE6DC] bg-[#FFFDF8] p-6 shadow-[0_30px_60px_-30px_rgba(44,44,36,0.3)] sm:p-8">
+      <div className="journey-card rounded-[1.75rem] border border-[#ECE6DC] bg-[#FFFDF8] p-6 shadow-[0_30px_60px_-30px_rgba(44,44,36,0.3)] sm:p-8">
         <div className="grid gap-6 md:grid-cols-[1.2fr_1fr]">
           <div>
             <div className="mb-1 flex items-baseline gap-2">

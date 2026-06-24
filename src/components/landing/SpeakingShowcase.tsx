@@ -1,7 +1,13 @@
-// "Speaking that speaks back" — the live AI examiner + pronunciation heatmap,
-// the hardest-to-fake feature, shown as a static vignette. The waveform uses a
-// fixed height array (deterministic, so SSR and client match — no hydration
-// drift, no Math.random). Server-rendered; the page wraps it in <Reveal>.
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
+
+// "Speaking that speaks back" — the live AI examiner + pronunciation heatmap.
+// On scroll-in: the waveform bars rise (staggered scaleY) and the heatmap marker
+// travels to the 78% score, so the score reads as *measured*, not static. The
+// waveform uses a fixed height array (deterministic → no hydration drift).
+// Reduced-motion shows the final state immediately.
 
 const BARS = [
   8, 14, 22, 31, 18, 12, 26, 38, 44, 30, 16, 10, 20, 34, 41, 27, 15, 23, 36, 30, 19, 11, 17, 29, 42,
@@ -13,8 +19,34 @@ const WORDS = "I think technology has made our lives better because it saves tim
 );
 
 export function SpeakingShowcase() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    const reduce =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      setShown(true);
+      return;
+    }
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setShown(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.3 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12 lg:items-center">
+    <div ref={ref} className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-12">
       {/* Waveform + examiner */}
       <div className="space-y-4">
         <div className="rounded-2xl border border-[#ECE6DC] bg-[#FFFDF8] px-5 py-6 shadow-[0_20px_40px_-28px_rgba(44,44,36,0.3)]">
@@ -22,8 +54,8 @@ export function SpeakingShowcase() {
             {BARS.map((h, i) => (
               <span
                 key={i}
-                className="w-[3px] rounded-full bg-[#5D7052]"
-                style={{ height: `${h}px`, opacity: 0.55 + (h / 45) * 0.45 }}
+                className={cn("wave-bar w-[3px] rounded-full bg-[#5D7052]", shown && "in")}
+                style={{ height: `${h}px`, opacity: 0.55 + (h / 45) * 0.45, transitionDelay: `${i * 12}ms` }}
               />
             ))}
           </div>
@@ -66,8 +98,8 @@ export function SpeakingShowcase() {
           </div>
           <div className="relative mt-2 h-2.5 rounded-full bg-gradient-to-r from-[#A85448] via-[#C18C5D] to-[#5D7052]">
             <span
-              className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#5D7052] bg-white shadow"
-              style={{ left: "78%" }}
+              className="heat-marker absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#5D7052] bg-white shadow"
+              style={{ left: shown ? "78%" : "0%" }}
               aria-hidden
             />
           </div>

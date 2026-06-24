@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Section";
 import { BlobField } from "@/components/ui/BlobField";
 import { NavPill } from "@/components/ui/NavPill";
-import { ReadinessRing } from "@/components/dashboard/ReadinessRing";
 import { LiveMarkDemo } from "@/components/landing/LiveMarkDemo";
+import { ScopeChips } from "@/components/landing/ScopeChips";
 import { ExamConstellation } from "@/components/landing/ExamConstellation";
 import { JourneyShowcase } from "@/components/landing/JourneyShowcase";
 import { SpeakingShowcase } from "@/components/landing/SpeakingShowcase";
@@ -118,10 +118,13 @@ export default async function LandingPage() {
               Watch it <span className="text-[#5D7052]">teach</span> you.
             </h1>
             <p className="lede mb-4 max-w-md">It marks. It explains. You improve.</p>
-            <p className="mb-8 max-w-md text-sm text-[#78786C]">
+            <p className="mb-6 max-w-md text-sm text-[#78786C]">
               Full exam papers for 9 exams across English, Spanish, and French — generated fresh, marked the
-              moment you finish, and explained so the lesson sticks. Free to start.
+              moment you finish, and explained so the lesson sticks.
             </p>
+            <div className="mb-8">
+              <ScopeChips />
+            </div>
             <div className="flex flex-wrap items-center gap-3">
               <Link href="/signup">
                 <Button size="lg">
@@ -137,14 +140,12 @@ export default async function LandingPage() {
             </div>
           </div>
 
-          {/* Right — the proof: the readiness ring above the self-marking demo.
-              Stacked (not overlapping): the ring's centre is transparent, so
-              sitting it on the card showed the card text through it. */}
+          {/* Right — the proof: the self-marking demo IS the hero animation
+              (purpose = explanation). No fabricated readiness metric. */}
           <div
-            className="reveal flex flex-col items-center gap-7 lg:items-end"
+            className="reveal flex justify-center lg:justify-end"
             style={{ "--reveal-delay": "0.2s" } as CSSProperties}
           >
-            <ReadinessRing value={32} band="Below B2" label="Exam readiness" />
             <LiveMarkDemo />
           </div>
         </div>
@@ -152,10 +153,10 @@ export default async function LandingPage() {
 
       {/* ───────────────── Built for real exams ───────────────── */}
       <Section maxWidth="2xl" spacing="default">
-        <Reveal>
-          <p className="eyebrow mb-8 text-center">Built for real exams</p>
-          <ExamConstellation />
+        <Reveal className="mb-8 text-center">
+          <p className="eyebrow">Built for real exams</p>
         </Reveal>
+        <ExamConstellation />
       </Section>
 
       {/* ───────────────── Skills bar ───────────────── */}
@@ -219,40 +220,44 @@ export default async function LandingPage() {
         </Reveal>
       </Section>
 
-      {/* ───────────────── Close ───────────────── */}
-      <Section maxWidth="2xl" spacing="lg" className="overflow-hidden">
+      {/* ───────────────── Close (conversion) ───────────────── */}
+      <Section maxWidth="xl" spacing="lg" className="overflow-hidden">
         <BlobField
           animate
           blobs={[
-            { shape: 4, color: "#5D7052", size: 420, top: "-100px", right: "-100px", opacity: 0.16 },
-            { shape: 1, color: "#C18C5D", size: 340, bottom: "-140px", left: "-80px", opacity: 0.16 },
+            { shape: 4, color: "#5D7052", size: 460, top: "-120px", right: "-120px", opacity: 0.16 },
+            { shape: 1, color: "#C18C5D", size: 360, bottom: "-160px", left: "-100px", opacity: 0.16 },
           ]}
         />
-        <div className="grid items-center gap-12 md:grid-cols-[1.1fr_0.9fr]">
-          <Reveal>
-            <h2 className="mb-4 max-w-xl font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
-              Practice with purpose.
-              <br />
-              Progress you can <span className="text-[#5D7052]">feel</span>.
-            </h2>
-            <p className="lede mb-8 max-w-md">
-              Nexus Work turns every paper into progress. You bring the effort. We&apos;ll bring the clarity.
-            </p>
-            <div className="flex flex-wrap items-center gap-3">
-              <Link href="/signup">
-                <Button size="lg">Start today&apos;s paper</Button>
-              </Link>
-              <Link href="/login">
-                <Button variant="ghost" size="lg">
-                  See how it works
-                </Button>
-              </Link>
-            </div>
-          </Reveal>
-          <Reveal delay={0.15} className="flex justify-center md:justify-end">
-            <ReadinessRing value={65} band="B2" label="Exam readiness" animateOnView />
-          </Reveal>
-        </div>
+        <Reveal className="text-center">
+          <p className="eyebrow mb-3">Ready when you are</p>
+          <h2 className="mx-auto mb-5 max-w-2xl font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
+            Practice with purpose.
+            <br />
+            Progress you can <span className="text-[#5D7052]">feel</span>.
+          </h2>
+          <p className="lede mx-auto mb-8 max-w-xl">Every exam. Every level. Marked the moment you finish.</p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Link href="/signup">
+              <Button size="lg">
+                Start your first paper — free
+                <ArrowIcon />
+              </Button>
+            </Link>
+            <Link href="/login">
+              <Button variant="ghost" size="lg">
+                I already have an account
+              </Button>
+            </Link>
+          </div>
+        </Reveal>
+        <Reveal delay={0.12} className="mt-14">
+          <p className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-display text-[15px] font-semibold tracking-wide text-[#BBB4A6]">
+            {["KET", "PET", "FCE", "CAE", "CPE", "IELTS", "TOEFL", "DELE", "DELF"].map((code) => (
+              <span key={code}>{code}</span>
+            ))}
+          </p>
+        </Reveal>
       </Section>
 
       <footer className="px-4 sm:px-6 lg:px-8">

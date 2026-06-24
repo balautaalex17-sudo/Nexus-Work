@@ -110,7 +110,7 @@ export function LiveMarkDemo() {
                 {opt.text}
               </span>
               {isCorrect ? (
-                <span className="ml-auto flex h-6 w-6 flex-none items-center justify-center rounded-full bg-[#5D7052]">
+                <span className="lm-badge ml-auto flex h-6 w-6 flex-none items-center justify-center rounded-full bg-[#5D7052]">
                   <svg
                     className="lm-check lm-on"
                     width="14"
@@ -140,26 +140,33 @@ export function LiveMarkDemo() {
             marked ? "bg-[#5D7052]/10 text-[#5D7052]" : "bg-[#5D7052] text-white",
           )}
         >
-          {marked ? "Marked ✓" : "Submit"}
+          <span key={marked ? "marked" : "submit"} className="lm-label inline-block">
+            {marked ? "Marked ✓" : "Submit"}
+          </span>
         </span>
       </div>
 
-      {/* Verdict — appears once marked */}
-      {marked ? (
-        <div className="lm-explain mt-4 rounded-2xl border border-[#5D7052]/20 bg-[#5D7052]/[0.05] p-4">
-          <p className="text-[13px] font-bold text-[#5D7052]">Correct</p>
-          <p className="mt-1 text-[13px] leading-relaxed text-[#5C5C50]">
-            The verb <span className="font-semibold">aims</span> is followed by the gerund form
-            (<span className="font-semibold">-ing</span>).
-          </p>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-[#DED8CF] bg-white px-3 py-1 text-[11px] font-semibold text-[#78786C]">
-              Grammar · Verb patterns
-            </span>
-            <span className="text-[11px] font-semibold text-[#A6A192]">+ Add to notes</span>
-          </div>
+      {/* Verdict — always in the DOM (so the card height never jumps); it
+          toggles open with an interruptible transition when the answer marks. */}
+      <div
+        className={cn(
+          "lm-verdict mt-4 rounded-2xl border border-[#5D7052]/20 bg-[#5D7052]/[0.05] p-4",
+          marked && "lm-verdict--on",
+        )}
+        aria-hidden={!marked}
+      >
+        <p className="text-[13px] font-bold text-[#5D7052]">Correct</p>
+        <p className="mt-1 text-[13px] leading-relaxed text-[#5C5C50]">
+          The verb <span className="font-semibold">aims</span> is followed by the gerund form
+          (<span className="font-semibold">-ing</span>).
+        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="rounded-full border border-[#DED8CF] bg-white px-3 py-1 text-[11px] font-semibold text-[#78786C]">
+            Grammar · Verb patterns
+          </span>
+          <span className="text-[11px] font-semibold text-[#A6A192]">+ Add to notes</span>
         </div>
-      ) : null}
+      </div>
     </div>
   );
 }
