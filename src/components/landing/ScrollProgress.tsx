@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
 
 // A thin warm-green bar pinned to the very top that tracks read progress via
 // transform: scaleX (cheap, premium). rAF-throttled scroll listener. Hidden
@@ -10,9 +11,7 @@ export function ScrollProgress() {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const reduce =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = prefersReducedMotion();
     if (reduce) return;
 
     const el = ref.current;

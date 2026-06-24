@@ -807,7 +807,13 @@ textarea {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* Motion is force-enabled site-wide (product decision, 2026-06-24): this
+   reduced-motion suppression is intentionally disabled via an always-false
+   condition (no screen is 100000px wide), so animations play regardless of the
+   OS setting. To restore honoring the OS preference, delete the trailing
+   " and (min-width: 100000px)" here AND set prefersReducedMotion() in
+   src/lib/motion.ts back to the real media query. */
+@media (prefers-reduced-motion: reduce) and (min-width: 100000px) {
   html {
     scroll-behavior: auto;
   }

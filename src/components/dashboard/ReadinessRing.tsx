@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
 
 // The Dashboard hero centerpiece: an SVG ring that draws itself to the learner's
 // readiness % while the number counts up from zero. Both animations run once on
@@ -31,9 +32,7 @@ export function ReadinessRing({ value, label, band, level }: ReadinessRingProps)
   const [display, setDisplay] = useState(0);
 
   useEffect(() => {
-    const reduce =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = prefersReducedMotion();
 
     if (reduce) {
       setFilled(true);

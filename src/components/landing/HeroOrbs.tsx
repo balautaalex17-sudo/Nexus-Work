@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
 
 // Decorative hero ambience: a few glassy exam orbs and soft bokeh circles that
 // drift slowly and lean a couple of pixels toward the cursor (parallax). Purely
@@ -117,10 +118,11 @@ export function HeroOrbs() {
   const wrapsRef = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
+    // Motion is force-enabled, but still skip cursor parallax on touch (no fine
+    // pointer) — it has nothing to react to there.
     const reduce =
-      typeof window !== "undefined" &&
-      (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-        !window.matchMedia("(pointer: fine)").matches);
+      prefersReducedMotion() ||
+      (typeof window !== "undefined" && !window.matchMedia("(pointer: fine)").matches);
     if (reduce) return;
 
     let raf = 0;

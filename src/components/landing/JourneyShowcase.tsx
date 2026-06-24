@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
+import { prefersReducedMotion } from "@/lib/motion";
 
 // "Your journey, one paper" — explains the product's loop (generate → mark →
 // explain → drill → readiness) beside a marked-paper card showing a real wrong
@@ -31,9 +32,7 @@ export function JourneyShowcase() {
   const [shown, setShown] = useState(false);
 
   useEffect(() => {
-    const reduce =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = prefersReducedMotion();
     if (reduce) {
       setShown(true);
       return;

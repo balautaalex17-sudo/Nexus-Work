@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+import { prefersReducedMotion } from "@/lib/motion";
 
 // The hero proof: a real, typeset exam question that marks ITSELF on a calm loop
 // — selects the answer, the examiner's pen draws a check, a connector draws, and
@@ -122,10 +123,7 @@ export function LiveMarkDemo() {
   const [reduce, setReduce] = useState(false);
 
   useEffect(() => {
-    const prefersReduce =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setReduce(prefersReduce);
+    setReduce(prefersReducedMotion());
   }, []);
 
   // Run the mark loop for the current variant; when it finishes, advance to the

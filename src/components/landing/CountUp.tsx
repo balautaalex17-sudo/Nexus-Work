@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
 
 // A number that counts up from zero when it scrolls into view (easeOutCubic via
 // requestAnimationFrame). Reduced-motion shows the final value immediately. Used
@@ -23,9 +24,7 @@ export function CountUp({ value, suffix = "", durationMs = 1300, className }: Co
     const el = ref.current;
     if (!el) return;
 
-    const reduce =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = prefersReducedMotion();
 
     const run = () => {
       if (ran.current) return;

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
+import { prefersReducedMotion } from "@/lib/motion";
 
 // "Speaking that speaks back" — the live AI examiner + pronunciation heatmap.
 // On scroll-in: the waveform bars rise (staggered scaleY) and the heatmap marker
@@ -23,9 +24,7 @@ export function SpeakingShowcase() {
   const [shown, setShown] = useState(false);
 
   useEffect(() => {
-    const reduce =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = prefersReducedMotion();
     if (reduce) {
       setShown(true);
       return;
