@@ -1,9 +1,5 @@
-import Link from "next/link";
-import { getTranslations } from "next-intl/server";
 import { getCompletedPapers, getCustomDrillSets, getMistakeLog } from "@/actions/history";
 import { DashboardMistakesHub } from "@/components/DashboardMistakesHub";
-import { Button } from "@/components/ui/Button";
-import { Section } from "@/components/ui/Section";
 import { EXAM_CODES, type Exam } from "@/lib/exercises/types";
 
 interface MistakesPageProps {
@@ -42,29 +38,17 @@ export default async function MistakesPage({ searchParams }: MistakesPageProps) 
     getCompletedPapers(),
     getCustomDrillSets(),
   ]);
-  const t = await getTranslations("dashboard.today");
 
   return (
-    <>
-      <DashboardMistakesHub
-        initialMode={modeFromParam(params.mode)}
-        initialLevel={levelFromParam(params.level)}
-        initialSetId={firstParam(params.setId)}
-        initialPart={firstParam(params.part)}
-        initialPracticeMode={practiceModeFromParam(params.practice)}
-        mistakeLog={mistakeLog}
-        completedPapers={completedPapers}
-        drillSets={drillSets}
-      />
-
-      {/* "View full plan" entry point, after the main hub (not on top). */}
-      <Section maxWidth="2xl" spacing="sm">
-        <div className="flex justify-center border-t border-[#E6DCCD] pt-8">
-          <Link href="/dashboard/plan">
-            <Button variant="outline" size="sm">{t("viewFullPlan")}</Button>
-          </Link>
-        </div>
-      </Section>
-    </>
+    <DashboardMistakesHub
+      initialMode={modeFromParam(params.mode)}
+      initialLevel={levelFromParam(params.level)}
+      initialSetId={firstParam(params.setId)}
+      initialPart={firstParam(params.part)}
+      initialPracticeMode={practiceModeFromParam(params.practice)}
+      mistakeLog={mistakeLog}
+      completedPapers={completedPapers}
+      drillSets={drillSets}
+    />
   );
 }
