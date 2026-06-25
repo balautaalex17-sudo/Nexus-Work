@@ -20,7 +20,7 @@ export default async function StudyPlanPage() {
             <Link href="/settings">
               <Button>{t("setExamDate")}</Button>
             </Link>
-            <Link href="/dashboard/today">
+            <Link href="/dashboard/mistakes">
               <Button variant="outline">{t("todaysFocus")}</Button>
             </Link>
           </div>
@@ -61,7 +61,7 @@ export default async function StudyPlanPage() {
             {t("leadIn", { readiness: diag.overallReadiness, band: diag.overallBand })}
           </p>
         </div>
-        <Link href="/dashboard/today">
+        <Link href="/dashboard/mistakes">
           <Button variant="outline" size="sm">{t("todaysFocus")}</Button>
         </Link>
       </div>

@@ -68,7 +68,7 @@ export function InterviewSession({ parts }: { parts: SpeakingExercise[] }) {
           ))}
         </div>
         <div className="mt-7 flex flex-wrap justify-center gap-3">
-          <Link href="/dashboard/today">
+          <Link href="/dashboard/mistakes">
             <Button>{t("interview.backToFocus")}</Button>
           </Link>
           <Link href="/practice/speaking-interview">

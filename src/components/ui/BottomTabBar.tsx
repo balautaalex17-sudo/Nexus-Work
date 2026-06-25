@@ -24,7 +24,7 @@ const svgProps = {
 };
 
 // Icons keyed by destination href: a house for the Dashboard, plus simple line
-// glyphs for focus / mistakes / classes; practice falls through to the book glyph.
+// glyphs for mistakes / classes; practice falls through to the book glyph.
 function iconFor(href: string): ReactNode {
   if (href === "/dashboard") {
     return (
@@ -32,15 +32,6 @@ function iconFor(href: string): ReactNode {
         <path d="M3 10.5 12 3l9 7.5" />
         <path d="M5 9.5V20h14V9.5" />
         <path d="M10 20v-5h4v5" />
-      </svg>
-    );
-  }
-  if (href.startsWith("/dashboard/today")) {
-    return (
-      <svg {...svgProps}>
-        <rect x="6" y="4" width="12" height="16" rx="2" />
-        <path d="M9 4h6" />
-        <path d="M9 12l2 2 4-4" />
       </svg>
     );
   }

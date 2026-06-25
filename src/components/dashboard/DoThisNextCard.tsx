@@ -67,7 +67,7 @@ export async function DoThisNextCard({
         <Link href={action.href}>
           <Button>{action.cta}</Button>
         </Link>
-        <Link href="/dashboard/today">
+        <Link href="/dashboard/mistakes">
           <Button variant="outline">{t("todaysFocus")}</Button>
         </Link>
         {showPill ? (

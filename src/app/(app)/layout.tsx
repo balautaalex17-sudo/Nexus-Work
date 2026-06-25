@@ -29,7 +29,6 @@ export default async function AppLayout({
   const tc = await getTranslations("common");
   const navLinks = [
     { href: "/dashboard", label: t("dashboard") },
-    { href: "/dashboard/today", label: t("focus") },
     { href: "/practice", label: t("practice") },
     { href: "/dashboard/mistakes", label: t("mistakes") },
     { href: "/classes", label: t("classes") },
