@@ -18,6 +18,10 @@ interface NavPillProps {
   leftSlot?: ReactNode;
   rightSlot?: ReactNode;
   candidateEmail?: string;
+  /** Dock the pill flush to the very top edge instead of the default 16px
+   *  floating offset. Used by the landing so the page opens with the nav at
+   *  the top (sticky `top-4` shifts the pill down even at scroll 0). */
+  flushTop?: boolean;
 }
 
 export function NavPill({
@@ -27,6 +31,7 @@ export function NavPill({
   leftSlot,
   rightSlot,
   candidateEmail,
+  flushTop = false,
 }: NavPillProps) {
   const router = useRouter();
   const [optimisticHref, setOptimisticHref] = useState<string | null>(null);
@@ -47,7 +52,12 @@ export function NavPill({
   }, [brandHref, links, router]);
 
   return (
-    <div className="sticky top-4 z-40 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-[env(safe-area-inset-top)]">
+    <div
+      className={cn(
+        "sticky z-40 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-[env(safe-area-inset-top)]",
+        flushTop ? "top-0" : "top-4",
+      )}
+    >
       <nav
         className={cn(
           "flex items-center justify-between gap-2 sm:gap-4 rounded-full border border-[#DED8CF]/60 px-3 py-3 sm:px-5 md:grid md:grid-cols-[1fr_auto_1fr]",
