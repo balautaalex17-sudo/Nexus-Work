@@ -35,6 +35,7 @@ export async function DoThisNextCard({
   revealDelay,
 }: DoThisNextCardProps) {
   const t = await getTranslations("dashboard.home");
+  const tt = await getTranslations("dashboard.today");
   const showPill = dueReviewCount > 0 && action.kind !== "review";
   const showChip = action.kind === "weak-area" && weakest;
   const showMinutes = action.kind === "weak-area" && minutes !== null;
@@ -67,8 +68,8 @@ export async function DoThisNextCard({
         <Link href={action.href}>
           <Button>{action.cta}</Button>
         </Link>
-        <Link href="/dashboard/mistakes">
-          <Button variant="outline">{t("todaysFocus")}</Button>
+        <Link href="/dashboard/plan">
+          <Button variant="outline">{tt("viewFullPlan")}</Button>
         </Link>
         {showPill ? (
           <Link
