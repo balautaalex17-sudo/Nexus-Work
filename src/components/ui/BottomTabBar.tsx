@@ -23,8 +23,8 @@ const svgProps = {
   strokeLinejoin: "round" as const,
 };
 
-// Icons keyed by destination href. Reuses the dashboard tile glyphs for
-// practice / progress / mistakes; home + focus are new simple line icons.
+// Icons keyed by destination href: a house for the Dashboard, plus simple line
+// glyphs for focus / mistakes / classes; practice falls through to the book glyph.
 function iconFor(href: string): ReactNode {
   if (href === "/dashboard") {
     return (
@@ -41,15 +41,6 @@ function iconFor(href: string): ReactNode {
         <rect x="6" y="4" width="12" height="16" rx="2" />
         <path d="M9 4h6" />
         <path d="M9 12l2 2 4-4" />
-      </svg>
-    );
-  }
-  if (href.startsWith("/dashboard/diagnostics")) {
-    return (
-      <svg {...svgProps}>
-        <line x1="18" y1="20" x2="18" y2="10" />
-        <line x1="12" y1="20" x2="12" y2="4" />
-        <line x1="6" y1="20" x2="6" y2="14" />
       </svg>
     );
   }

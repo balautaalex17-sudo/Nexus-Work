@@ -1,7 +1,6 @@
 {
-  "home": "Accueil",
+  "dashboard": "Tableau de bord",
   "focus": "Focus",
-  "progress": "Progression",
   "practice": "S'entraîner",
   "mistakes": "Erreurs",
   "classes": "Classes"

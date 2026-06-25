@@ -1,7 +1,6 @@
 {
-  "home": "Home",
+  "dashboard": "Dashboard",
   "focus": "Focus",
-  "progress": "Progress",
   "practice": "Practice",
   "mistakes": "Mistakes",
   "classes": "Classes"

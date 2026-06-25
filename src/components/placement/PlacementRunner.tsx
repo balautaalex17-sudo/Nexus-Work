@@ -59,7 +59,7 @@ export function PlacementRunner() {
         </div>
 
         <div className="mt-7 flex flex-wrap gap-3">
-          <Link href="/dashboard/diagnostics">
+          <Link href="/dashboard">
             <Button>See your diagnostics</Button>
           </Link>
           <Link href="/practice">

@@ -48,7 +48,7 @@ export async function submitPlacementAction(
     }
 
     revalidatePath("/settings");
-    revalidatePath("/dashboard/diagnostics");
+    revalidatePath("/dashboard");
     return { ok: true, result };
   } catch (error) {
     return { error: safeActionError(error, "Could not score the placement test. Try again.") };
