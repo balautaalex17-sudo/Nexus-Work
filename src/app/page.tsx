@@ -59,7 +59,7 @@ export default async function LandingPage() {
           instead of reading as a flat near-white band above the gradient. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[360px] bg-[radial-gradient(125%_85%_at_50%_-25%,rgba(93,112,82,0.09)_0%,rgba(193,140,93,0.05)_45%,transparent_70%)]"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(130%_92%_at_50%_-8%,rgba(193,140,93,0.20)_0%,rgba(93,112,82,0.12)_38%,transparent_70%)]"
       />
       <ScrollTop />
       <ScrollProgress />
