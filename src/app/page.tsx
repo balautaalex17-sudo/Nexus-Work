@@ -82,7 +82,10 @@ export default async function LandingPage() {
       />
 
       {/* ───────────────── Hero ───────────────── */}
-      <Section maxWidth="2xl" spacing="lg" className="overflow-hidden">
+      {/* Tight top padding (override the `lg` preset's 80px) so the hero content
+          sits just under the flush nav with no dead band above it; keep the
+          generous bottom padding. `!` because cn() is a plain join, not merge. */}
+      <Section maxWidth="2xl" spacing="lg" className="overflow-hidden !pt-4 md:!pt-6">
         <BlobField
           animate
           blobs={[
