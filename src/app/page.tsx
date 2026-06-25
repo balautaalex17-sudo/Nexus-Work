@@ -61,7 +61,10 @@ export default async function LandingPage() {
         links={[{ href: "/", label: "Home" }]}
         rightSlot={
           <>
-            <Link href="/login" className="border-b-0 px-3 text-sm font-bold text-[#2C2C24]/80 hover:text-[#5D7052]">
+            <Link
+              href="/login"
+              className="border-b-0 whitespace-nowrap px-2 text-sm font-bold text-[#2C2C24]/80 hover:text-[#5D7052] sm:px-3"
+            >
               Log in
             </Link>
             <Link href="/signup">

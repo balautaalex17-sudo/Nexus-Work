@@ -5,7 +5,9 @@ import type { CSSProperties } from "react";
 // pointer-events: none. Idle drift is pure CSS (transform-only); the cursor
 // parallax was removed for performance (it ran a mousemove rAF every frame), and
 // the orbs no longer use backdrop-blur (backdrop-filter on moving elements is a
-// heavy GPU cost). Counts kept modest for the same reason.
+// heavy GPU cost). Counts kept modest for the same reason. The labeled orbs are
+// hidden below `lg` — on the single-column mobile hero they collide with the
+// headline; only the soft bokeh stays as ambience there.
 
 interface Orb {
   label: string;
@@ -69,7 +71,7 @@ export function HeroOrbs() {
       {ORBS.map((orb, i) => (
         <div
           key={orb.label}
-          className="hero-orb absolute flex items-center justify-center rounded-full border border-white/70 bg-white/45 shadow-[0_10px_30px_-10px_rgba(44,44,36,0.28)]"
+          className="hero-orb absolute hidden lg:flex items-center justify-center rounded-full border border-white/70 bg-white/45 shadow-[0_10px_30px_-10px_rgba(44,44,36,0.28)]"
           style={
             {
               ...orb.pos,
