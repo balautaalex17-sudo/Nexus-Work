@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { BlobField } from "@/components/ui/BlobField";
+import { LeafSprig } from "@/components/dashboard/Botanical";
 import type { StudyAction, StudyActionKind, StudyFocusInput } from "@/lib/study/nextUp";
 
 // The primary "Do this next" card. Beyond the action itself it now surfaces the
@@ -48,6 +49,7 @@ export async function DoThisNextCard({
         animate
         blobs={[{ shape: 4, color: "#5D7052", size: 220, top: "-80px", right: "-80px", opacity: 0.1 }]}
       />
+      <LeafSprig className="absolute -bottom-5 -right-2 -z-10 hidden h-28 w-20 rotate-[14deg] text-[#5D7052]/20 sm:block" />
       <p className="eyebrow mb-2">{t("doThisNext")}</p>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h2 className="font-display text-3xl text-[#2C2C24]">{action.title}</h2>

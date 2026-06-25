@@ -492,6 +492,18 @@ textarea {
   animation: blob-drift var(--drift-dur, 16s) ease-in-out var(--drift-delay, 0s) infinite alternate;
 }
 
+/* Feather the misty-ridge ambient panel into the page: dissolve its top + right
+   edges so the illustration has no hard rectangle and melts into the cream. Two
+   mask layers intersected (top fade AND right fade). */
+.decor-ridge {
+  -webkit-mask-image: linear-gradient(to top, #000 42%, transparent 90%),
+    linear-gradient(to right, #000 34%, transparent 86%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to top, #000 42%, transparent 90%),
+    linear-gradient(to right, #000 34%, transparent 86%);
+  mask-composite: intersect;
+}
+
 /* Scroll-triggered reveal: starts hidden, animates when a client wrapper adds
    `.in` (IntersectionObserver). Distinct from `.reveal`, which fires once on
    load — this is for below-the-fold landing sections that should rise as you

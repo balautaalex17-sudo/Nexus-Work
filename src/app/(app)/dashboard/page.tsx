@@ -13,6 +13,7 @@ import { ExamCountdown } from "@/components/dashboard/ExamCountdown";
 import { ConsistencyStrip } from "@/components/dashboard/ConsistencyStrip";
 import { DoThisNextCard } from "@/components/dashboard/DoThisNextCard";
 import { LooseEndCard } from "@/components/dashboard/LooseEndCard";
+import { LeafSprig, LeafSpark } from "@/components/dashboard/Botanical";
 
 // The dashboard is a calm warm-paper LAUNCHPAD (not an analytics screen — the
 // breakdown tables stay on Diagnostics). It answers the three questions a
@@ -97,12 +98,34 @@ export default async function DashboardPage() {
             { shape: 3, color: "#C18C5D", size: 280, bottom: "-110px", left: "-80px", opacity: 0.2 },
           ]}
         />
+        {/* Soft misty-ridge ambient panel bleeding off the left edge (the one
+            raster nature element — SVG can't do atmospheric mist). Feathered
+            into the cream via .decor-ridge; desktop only so it never sits under
+            the single-column mobile heading. */}
+        <div
+          aria-hidden
+          className="decor-ridge pointer-events-none absolute inset-y-0 left-0 -z-10 hidden w-[clamp(240px,30%,440px)] lg:block"
+          style={{
+            backgroundImage: "url(/decor/misty-ridge.webp)",
+            backgroundSize: "cover",
+            backgroundPosition: "left bottom",
+            backgroundRepeat: "no-repeat",
+            opacity: 0.55,
+          }}
+        />
+        {/* Delicate sage sprig echoing the ring's organic mood (xl only, behind content). */}
+        <LeafSprig className="absolute right-[1.5%] top-1 -z-10 hidden h-44 w-28 rotate-[10deg] text-[#5D7052]/25 xl:block" />
         <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
           <div className="reveal" style={{ "--reveal-delay": "0.05s" } as CSSProperties}>
             <p className="eyebrow mb-3">{t("eyebrow")}</p>
-            <h1 className="mb-3 font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
-              {t("title")}
-            </h1>
+            <div className="relative inline-block">
+              <h1 className="mb-3 font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
+                {t("title")}
+              </h1>
+              {/* Two-point sparkle flourish at the title's upper-right. */}
+              <LeafSpark className="absolute -right-5 -top-1 h-6 w-6 text-[#C18C5D]/85 md:-right-7 md:h-7 md:w-7" />
+              <LeafSpark className="absolute -right-1 top-8 h-3 w-3 text-[#C18C5D]/55 md:top-10" />
+            </div>
             <p className="lede max-w-xl">{t("lede")}</p>
             {focus.attemptsToday > 0 ? (
               <p className="eyebrow mt-4 text-[#5D7052]">{t("papersToday", { count: focus.attemptsToday })}</p>
