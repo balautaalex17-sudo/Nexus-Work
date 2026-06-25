@@ -613,6 +613,21 @@ textarea {
   animation: wave-pulse var(--wave-dur, 1s) var(--ease-in-out) var(--wave-delay, 0s) infinite alternate;
 }
 
+/* Simulated-cursor click ripple in the journey paper card. */
+@keyframes cursor-click {
+  from {
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 0.55;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(2.4);
+    opacity: 0;
+  }
+}
+.click-ripple {
+  animation: cursor-click 0.5s var(--ease-out) forwards;
+}
+
 /* =========================================================
    Landing richness — hero orbs/bokeh + parallax, the Live-Mark
    connector, the fresh-content marquee, the how-it-works path,
