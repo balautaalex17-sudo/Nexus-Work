@@ -55,12 +55,23 @@ export default async function LandingPage() {
 
   return (
     <main className="app-page relative">
-      {/* Warm top wash so the area behind the floating nav blends into the hero
-          instead of reading as a flat near-white band above the gradient. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(130%_92%_at_50%_-8%,rgba(193,140,93,0.20)_0%,rgba(93,112,82,0.12)_38%,transparent_70%)]"
-      />
+      {/* Continuous hero ambience. The warm wash AND the drifting blobs span
+          from the very top of the page, through the nav, into the hero — one
+          clipped container starting at y=0 — so the decorative tint has no seam
+          at the hero section's edge. (The blobs used to live inside the hero
+          Section, whose overflow-hidden clipped them so the tint began abruptly
+          right under the nav, leaving a visible horizontal line.) */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[720px] overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(120%_75%_at_50%_-12%,rgba(193,140,93,0.16)_0%,rgba(93,112,82,0.07)_42%,transparent_72%)]" />
+        <BlobField
+          animate
+          blobs={[
+            { shape: 0, color: "#5D7052", size: 520, top: "-120px", left: "-150px", opacity: 0.16 },
+            { shape: 2, color: "#C18C5D", size: 420, top: "150px", right: "-150px", opacity: 0.13 },
+            { shape: 3, color: "#183F73", size: 340, top: "300px", left: "26%", opacity: 0.08 },
+          ]}
+        />
+      </div>
       <ScrollTop />
       <ScrollProgress />
       <NavPill
@@ -86,14 +97,6 @@ export default async function LandingPage() {
           sits just under the flush nav with no dead band above it; keep the
           generous bottom padding. `!` because cn() is a plain join, not merge. */}
       <Section maxWidth="2xl" spacing="lg" className="overflow-hidden !pt-4 md:!pt-6">
-        <BlobField
-          animate
-          blobs={[
-            { shape: 0, color: "#5D7052", size: 520, top: "-140px", left: "-160px", opacity: 0.18 },
-            { shape: 2, color: "#C18C5D", size: 420, top: "120px", right: "-140px", opacity: 0.14 },
-            { shape: 3, color: "#183F73", size: 360, bottom: "-180px", left: "28%", opacity: 0.09 },
-          ]}
-        />
         <HeroOrbs />
         <div className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.25fr] lg:gap-20">
           {/* Left — the promise, explained */}
