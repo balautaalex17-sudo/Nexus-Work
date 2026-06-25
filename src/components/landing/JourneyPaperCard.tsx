@@ -4,13 +4,17 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import { prefersReducedMotion } from "@/lib/motion";
 
-// The journey "marked paper" card, driven by a SIMULATED CURSOR on a loop: the
-// cursor moves in, clicks the (wrong) answer B, the paper marks it — B turns red
-// with an ✕, C reveals as correct with a check, and the explanation fades in —
-// then the cursor clicks "Next question" and it resets. Lightweight (one cursor
-// element + a short ripple, transform/opacity only). The cursor only runs when
-// `active` (the section scrolled into view); reduced-motion shows the final
-// marked state with no cursor.
+// The journey "marked paper" card. Its beats are LOCKED to the stepper's numbers
+// 1..5 — JourneyShowcase owns the `step` index and drives this card — so each
+// number lighting up triggers the matching card beat:
+//   step 0 · "1 Generated"  → fresh question, cursor glides in, the blank pulses
+//   step 1 · "2 Marked"     → cursor clicks B, paper marks (B wrong / C correct)
+//   step 2 · "3 Mistake"    → the "Your mistake" block is highlighted
+//   step 3 · "4 Drilled"    → the "Learn this →" pill is highlighted
+//   step 4 · "5 Readiness"  → cursor clicks "Next question", the count ticks up
+//   step -1 · reset beat    → clears everything before the next climb
+// Lightweight (one cursor element + a ripple, transform/opacity only). Reduced
+// motion shows the final marked state with no cursor.
 
 const OPTIONS = [
   { letter: "A", text: "reduce costs" },
@@ -19,75 +23,108 @@ const OPTIONS = [
   { letter: "D", text: "reduce cost" },
 ];
 
-export function JourneyPaperCard({ active }: { active: boolean }) {
+export function JourneyPaperCard({ step }: { step: number }) {
   const cardRef = useRef<HTMLDivElement>(null);
   const optionBRef = useRef<HTMLLIElement>(null);
+  const mistakeRef = useRef<HTMLDivElement>(null);
+  const learnRef = useRef<HTMLSpanElement>(null);
   const nextRef = useRef<HTMLSpanElement>(null);
+
   const [cursor, setCursor] = useState({ x: 0, y: 0 });
   const [cursorOn, setCursorOn] = useState(false);
   const [clicking, setClicking] = useState(false);
   const [chosen, setChosen] = useState(false);
   const [marked, setMarked] = useState(false);
+  const [mistakeFocus, setMistakeFocus] = useState(false);
+  const [drillFocus, setDrillFocus] = useState(false);
+  const [progress, setProgress] = useState(8);
 
+  // Drive each beat off the `step` the stepper is on, so the card stays in sync
+  // with the numbers. Short within-step timers (<1s) finish before the next step.
   useEffect(() => {
-    if (!active) return;
     if (prefersReducedMotion()) {
       setChosen(true);
       setMarked(true);
+      setCursorOn(false);
       return;
     }
-    let cancelled = false;
     const timers: ReturnType<typeof setTimeout>[] = [];
     const after = (ms: number, fn: () => void) => {
-      timers.push(
-        setTimeout(() => {
-          if (!cancelled) fn();
-        }, ms),
-      );
-    };
-    const centerOf = (el: HTMLElement | null) => {
-      const card = cardRef.current;
-      if (!card || !el) return null;
-      const c = card.getBoundingClientRect();
-      const r = el.getBoundingClientRect();
-      return { x: r.left - c.left + r.width / 2, y: r.top - c.top + r.height / 2 };
+      timers.push(setTimeout(fn, ms));
     };
     const click = () => {
       setClicking(true);
       after(220, () => setClicking(false));
     };
-    const run = () => {
-      setChosen(false);
-      setMarked(false);
+    const moveTo = (el: HTMLElement | null) => {
       const card = cardRef.current;
-      if (card) setCursor({ x: card.clientWidth * 0.64, y: card.clientHeight * 0.08 });
-      setCursorOn(true);
-      after(550, () => {
-        const p = centerOf(optionBRef.current);
-        if (p) setCursor(p);
-      });
-      after(1550, () => {
-        click();
-        setChosen(true);
-      });
-      after(2100, () => setMarked(true));
-      after(4200, () => {
-        const p = centerOf(nextRef.current);
-        if (p) setCursor(p);
-      });
-      after(5150, () => click());
-      after(5550, () => {
+      if (!card || !el) return;
+      const c = card.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      setCursor({ x: r.left - c.left + r.width / 2, y: r.top - c.top + r.height / 2 });
+    };
+
+    switch (step) {
+      case 0: {
+        // 1 · Generated for you — reset to a fresh question, cursor glides in.
         setChosen(false);
         setMarked(false);
-      });
-      after(6200, () => run());
-    };
-    after(400, run);
-    return () => {
-      cancelled = true;
-      timers.forEach(clearTimeout);
-    };
-  }, [active]);
+        setMistakeFocus(false);
+        setDrillFocus(false);
+        setProgress(8);
+        const card = cardRef.current;
+        if (card) setCursor({ x: card.clientWidth * 0.66, y: card.clientHeight * 0.06 });
+        setCursorOn(true);
+        after(80, () => moveTo(optionBRef.current));
+        break;
+      }
+      case 1: {
+        // 2 · Marked with explanation — click B, mark the paper, reveal the why.
+        setCursorOn(true);
+        moveTo(optionBRef.current);
+        after(140, () => {
+          click();
+          setChosen(true);
+        });
+        after(460, () => setMarked(true));
+        break;
+      }
+      case 2: {
+        // 3 · Mistake captured — highlight the "Your mistake" block.
+        setChosen(true);
+        setMarked(true);
+        setDrillFocus(false);
+        moveTo(mistakeRef.current);
+        after(140, () => setMistakeFocus(true));
+        break;
+      }
+      case 3: {
+        // 4 · Drilled smart — highlight the "Learn this" drill.
+        setMistakeFocus(false);
+        moveTo(learnRef.current);
+        after(140, () => setDrillFocus(true));
+        break;
+      }
+      case 4: {
+        // 5 · Readiness climbs — click "Next question", the count ticks up.
+        setDrillFocus(false);
+        moveTo(nextRef.current);
+        after(640, () => click());
+        after(860, () => setProgress(9));
+        break;
+      }
+      default: {
+        // -1 reset beat — clear everything before the next climb.
+        setCursorOn(false);
+        setChosen(false);
+        setMarked(false);
+        setMistakeFocus(false);
+        setDrillFocus(false);
+        setProgress(8);
+      }
+    }
+    return () => timers.forEach(clearTimeout);
+  }, [step]);
 
   return (
     <div className="journey-card relative rounded-[1.75rem] border border-[#ECE6DC] bg-[#FFFDF8] p-6 shadow-[0_30px_60px_-30px_rgba(44,44,36,0.3)] sm:p-8">
@@ -103,7 +140,12 @@ export function JourneyPaperCard({ active }: { active: boolean }) {
           <p className="mt-4 text-[15px] leading-relaxed text-[#2C2C24]">
             <span className="mr-2 font-bold text-[#78786C]">1</span>
             The new policy aims to{" "}
-            <span className="mx-0.5 inline-block min-w-[64px] border-b-2 border-[#DED8CF] align-middle" />
+            <span
+              className={cn(
+                "mx-0.5 inline-block min-w-[64px] border-b-2 align-middle transition-colors duration-300",
+                step === 0 ? "animate-pulse border-[#5D7052]" : "border-[#DED8CF]",
+              )}
+            />
           </p>
           <ul className="mt-4 space-y-1.5">
             {OPTIONS.map((opt) => {
@@ -158,8 +200,21 @@ export function JourneyPaperCard({ active }: { active: boolean }) {
             })}
           </ul>
           <div className="mt-5 flex items-center justify-between border-t border-[#F0EBE2] pt-4 text-xs">
-            <span className="font-semibold tabular-nums text-[#A6A192]">8 / 56</span>
-            <span ref={nextRef} className="rounded-md px-1 font-semibold text-[#78786C]">
+            <span
+              className={cn(
+                "font-semibold tabular-nums transition-colors duration-300",
+                step === 4 ? "text-[#5D7052]" : "text-[#A6A192]",
+              )}
+            >
+              {progress} / 56
+            </span>
+            <span
+              ref={nextRef}
+              className={cn(
+                "rounded-md px-1 font-semibold transition-colors duration-300",
+                step === 4 ? "bg-[#5D7052]/10 text-[#5D7052]" : "text-[#78786C]",
+              )}
+            >
               Next question →
             </span>
           </div>
@@ -181,13 +236,25 @@ export function JourneyPaperCard({ active }: { active: boolean }) {
               Grammar · Verb patterns
             </span>
           </div>
-          <div>
+          <div
+            ref={mistakeRef}
+            className={cn(
+              "rounded-xl transition-all duration-300",
+              mistakeFocus && "bg-[#A85448]/[0.04] ring-1 ring-[#A85448]/30 ring-offset-4 ring-offset-[#FFFDF8]",
+            )}
+          >
             <p className="text-[13px] font-bold text-[#A85448]">Your mistake</p>
             <p className="mt-1 text-[13px] leading-relaxed text-[#5C5C50]">
               You chose <span className="font-semibold">B</span> — “aims” needs a verb in the{" "}
               <span className="font-semibold">-ing</span> form.
             </p>
-            <span className="mt-3 inline-block rounded-full border border-[#A85448]/30 bg-[#A85448]/[0.06] px-3 py-1 text-[11px] font-semibold text-[#A85448]">
+            <span
+              ref={learnRef}
+              className={cn(
+                "mt-3 inline-block origin-left rounded-full border border-[#A85448]/30 bg-[#A85448]/[0.06] px-3 py-1 text-[11px] font-semibold text-[#A85448] transition-all duration-300",
+                drillFocus && "scale-105 ring-1 ring-[#A85448]/40",
+              )}
+            >
               Learn this →
             </span>
           </div>

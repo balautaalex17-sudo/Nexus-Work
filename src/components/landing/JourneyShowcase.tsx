@@ -7,10 +7,10 @@ import { JourneyPaperCard } from "./JourneyPaperCard";
 
 // "Your journey, one paper" — explains the product's loop (generate → mark →
 // explain → drill → readiness) beside a marked-paper card. On scroll-in, PROGRESS
-// CLIMBS through the five steps on a loop, and the card runs a simulated-cursor
-// interaction (click wrong answer → mark → explain → next). Reduced-motion shows
-// the final states, no loops. (It owns its entrance, so the page must NOT wrap it
-// in <Reveal>.)
+// CLIMBS through the five steps on a loop, and the card's beats are LOCKED to the
+// active step (it receives `step` and runs the matching cursor beat for each
+// number 1..5). Reduced-motion shows the final states, no loops. (It owns its
+// entrance, so the page must NOT wrap it in <Reveal>.)
 
 const STEPS: { n: string; title: string; body: string }[] = [
   { n: "1", title: "Generated for you", body: "Adaptive to your level, goals, and weak spots." },
@@ -116,9 +116,9 @@ export function JourneyShowcase() {
         })}
       </ol>
 
-      {/* The marked paper — driven by a simulated cursor */}
+      {/* The marked paper — its beats are locked to the active step number. */}
       <div className={cn("reveal-up", shown && "in")} style={{ "--reveal-delay": "0.15s" } as CSSProperties}>
-        <JourneyPaperCard active={shown} />
+        <JourneyPaperCard step={active} />
       </div>
     </div>
   );
