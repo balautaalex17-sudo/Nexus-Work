@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Lightning, Check, Lightbulb, Bookmark } from "@phosphor-icons/react/dist/ssr";
+import { PenNib, Check, Lightbulb, Bookmark } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 
 // The value loop in one glance — replaces the plain skills bar. Four steps
@@ -11,8 +11,8 @@ import { cn } from "@/lib/utils";
 // Icons are Phosphor (@phosphor-icons/react), imported from /dist/ssr so the
 // bundler pulls only the four used icons, not the whole barrel.
 
-const FEATURES: { label: string; sub: string; Icon: typeof Lightning }[] = [
-  { label: "Generated in seconds", sub: "A fresh paper, never a repeat", Icon: Lightning },
+const FEATURES: { label: string; sub: string; Icon: typeof PenNib }[] = [
+  { label: "Generated in seconds", sub: "A fresh paper, never a repeat", Icon: PenNib },
   { label: "Marked instantly", sub: "The moment you finish", Icon: Check },
   { label: "Explained clearly", sub: "Why, not just what", Icon: Lightbulb },
   { label: "Mistakes remembered", sub: "So you never repeat them", Icon: Bookmark },
