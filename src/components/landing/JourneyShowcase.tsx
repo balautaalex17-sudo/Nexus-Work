@@ -51,14 +51,17 @@ export function JourneyShowcase() {
     }
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout>;
+    // Slow, readable cadence: each step lasts long enough for the card's cursor
+    // to visibly travel to its target (~0.95s glide) and then act before the
+    // next number lights.
     const step = (i: number) => {
       if (cancelled) return;
       setActive(i);
       if (i < 0)
-        timer = setTimeout(() => step(0), 500); // brief reset, then start climbing
+        timer = setTimeout(() => step(0), 900); // settle on the fresh question
       else if (i < STEPS.length - 1)
-        timer = setTimeout(() => step(i + 1), 1000); // climb to the next step
-      else timer = setTimeout(() => step(-1), 1900); // hold all-lit, then reset
+        timer = setTimeout(() => step(i + 1), 1900); // move + act, then climb
+      else timer = setTimeout(() => step(-1), 2600); // hold all-lit, then reset
     };
     step(-1);
     return () => {
@@ -118,7 +121,7 @@ export function JourneyShowcase() {
 
       {/* The marked paper — its beats are locked to the active step number. */}
       <div className={cn("reveal-up", shown && "in")} style={{ "--reveal-delay": "0.15s" } as CSSProperties}>
-        <JourneyPaperCard step={active} />
+        <JourneyPaperCard shown={shown} step={active} />
       </div>
     </div>
   );
