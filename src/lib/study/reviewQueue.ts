@@ -58,6 +58,33 @@ export function selectReviewQueue(
   return due.slice(0, cap);
 }
 
+const LOOSE_END_MIN_MISSED = 2;
+
+/**
+ * The single "one loose end" mistake for the dashboard home: the MOST RECENT
+ * still-due mistake that passes a quality gate (missed at least twice), so the
+ * card surfaces a real recurring weak spot, not a one-off fluke. Returns null
+ * when nothing qualifies. Drilling it sets `similarPractice.lastPracticedAt`,
+ * which makes `isDueForReview` false → the card drains for the rest of the day
+ * with no extra suppression state (KTD2).
+ */
+export function selectLooseEnd(mistakes: MistakeRow[], now: Date = new Date()): MistakeRow | null {
+  const seen = new Set<string>();
+  const candidates = mistakes.filter((m) => {
+    if (!isDueForReview(m, now)) return false;
+    if ((m.timesMissed ?? 1) < LOOSE_END_MIN_MISSED) return false;
+    const key = `${m.attemptId}::${m.itemKey}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  // Most-recently-missed first (24h spaced-retrieval pull), unlike the oldest-first review queue.
+  candidates.sort(
+    (a, b) => new Date(ageKey(b)).getTime() - new Date(ageKey(a)).getTime(),
+  );
+  return candidates[0] ?? null;
+}
+
 /** Count of mistakes due for review today (uncapped) — used by the triage/focus. */
 export function countDueForReview(mistakes: MistakeRow[], now: Date = new Date()): number {
   const seen = new Set<string>();

@@ -16,7 +16,26 @@
     "tileMistakesEyebrow": "Greșeli",
     "tileMistakesTitle": "Repară punctele slabe",
     "tileMistakesBlurb": "Revizuiește și exersează întrebările la care ai greșit — colectate aici automat.",
-    "tileMistakesCta": "Exersează greșelile"
+    "tileMistakesCta": "Exersează greșelile",
+    "papersToday": "{count, plural, one {# test azi} few {# teste azi} other {# de teste azi}}",
+    "thisWeek": "Săptămâna asta",
+    "daysThisWeek": "{count, plural, one {# zi săptămâna asta} few {# zile săptămâna asta} other {# de zile săptămâna asta}}",
+    "aboutMinutes": "Aproximativ {count} min",
+    "dueReview": "{count, plural, one {# de revizuit} few {# de revizuit} other {# de revizuit}}",
+    "countdown": {
+      "days": "{count, plural, one {# zi până la {exam}} few {# zile până la {exam}} other {# de zile până la {exam}}}",
+      "setDate": "Setează data examenului"
+    },
+    "pacing": {
+      "gaining": "în progres",
+      "holding": "ritm constant"
+    },
+    "looseEnd": {
+      "eyebrow": "De rezolvat",
+      "youSaid": "Ai răspuns",
+      "answer": "Corect:",
+      "fixIt": "Rezolvă"
+    }
   },
   "today": {
     "eyebrow": "Focus",

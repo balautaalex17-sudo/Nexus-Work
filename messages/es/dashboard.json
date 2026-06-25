@@ -16,7 +16,26 @@
     "tileMistakesEyebrow": "Errores",
     "tileMistakesTitle": "Corrige tus puntos débiles",
     "tileMistakesBlurb": "Repasa y practica las preguntas que fallaste — se recopilan aquí automáticamente.",
-    "tileMistakesCta": "Practicar errores"
+    "tileMistakesCta": "Practicar errores",
+    "papersToday": "{count, plural, one {# examen hoy} other {# exámenes hoy}}",
+    "thisWeek": "Esta semana",
+    "daysThisWeek": "{count, plural, one {# día esta semana} other {# días esta semana}}",
+    "aboutMinutes": "Unos {count} min",
+    "dueReview": "{count, plural, one {# pendiente} other {# pendientes}}",
+    "countdown": {
+      "days": "{count, plural, one {# día para {exam}} other {# días para {exam}}}",
+      "setDate": "Pon la fecha de tu examen"
+    },
+    "pacing": {
+      "gaining": "mejorando",
+      "holding": "ritmo constante"
+    },
+    "looseEnd": {
+      "eyebrow": "Un punto pendiente",
+      "youSaid": "Dijiste",
+      "answer": "Respuesta:",
+      "fixIt": "Corregir"
+    }
   },
   "today": {
     "eyebrow": "Enfoque",

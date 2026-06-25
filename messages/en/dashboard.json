@@ -16,7 +16,26 @@
     "tileMistakesEyebrow": "Mistakes",
     "tileMistakesTitle": "Fix your weak spots",
     "tileMistakesBlurb": "Review and drill the questions you got wrong — collected here automatically.",
-    "tileMistakesCta": "Drill mistakes"
+    "tileMistakesCta": "Drill mistakes",
+    "papersToday": "{count, plural, one {# paper today} other {# papers today}}",
+    "thisWeek": "This week",
+    "daysThisWeek": "{count, plural, one {# day this week} other {# days this week}}",
+    "aboutMinutes": "About {count} min",
+    "dueReview": "{count, plural, one {# due} other {# due}}",
+    "countdown": {
+      "days": "{count, plural, one {# day to {exam}} other {# days to {exam}}}",
+      "setDate": "Set your exam date"
+    },
+    "pacing": {
+      "gaining": "gaining ground",
+      "holding": "holding pace"
+    },
+    "looseEnd": {
+      "eyebrow": "One loose end",
+      "youSaid": "You said",
+      "answer": "Answer:",
+      "fixIt": "Fix it"
+    }
   },
   "today": {
     "eyebrow": "Focus",

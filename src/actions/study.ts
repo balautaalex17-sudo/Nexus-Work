@@ -13,8 +13,15 @@ import {
   type ClassifyItem,
 } from "@/lib/exercises/aiClassify";
 import { rankStudyActions, type StudyAction, type StudyFocusInput } from "@/lib/study/nextUp";
-import { selectReviewQueue, countDueForReview } from "@/lib/study/reviewQueue";
+import { selectReviewQueue, countDueForReview, selectLooseEnd } from "@/lib/study/reviewQueue";
 import { buildStudyPlan, type StudyPlan } from "@/lib/study/planner";
+import {
+  deriveWeekActivity,
+  pacingVerdict,
+  type WeekActivity,
+  type PacingVerdict,
+} from "@/lib/study/homeSignals";
+import { estimateSessionMinutes } from "@/lib/study/sessionLength";
 
 // Weakest attempted part across all skills, with its exam — used to send the
 // learner to a fresh paper targeting their weakest area.
@@ -36,6 +43,15 @@ function weakestPart(diag: Diagnostics): StudyFocusInput["weakest"] {
   return best;
 }
 
+/** A slim, serializable view of the "one loose end" mistake for the home card. */
+export interface LooseEndView {
+  partName: string;
+  prompt: string;
+  userAnswer: string;
+  correctAnswer: string;
+  patternLabel: string | null;
+}
+
 export interface StudyFocusResult {
   actions: StudyAction[];
   top: StudyAction;
@@ -47,20 +63,110 @@ export interface StudyFocusResult {
   band: string;
   cefrLevel: string | null;
   hasData: boolean;
+  // Home-screen signals (the warm-paper launchpad). All honest, all derived from
+  // data already in hand or one extra 28-day history read — see the plan
+  // 2026-06-25-001-feat-dashboard-home-aesthetic.
+  weakest: StudyFocusInput["weakest"];
+  weakestMinutes: number | null;
+  hasExamDate: boolean;
+  examName: string | null;
+  daysUntilExam: number | null;
+  pacing: PacingVerdict;
+  weekActivity: WeekActivity;
+  attemptsToday: number;
+  looseEnd: LooseEndView | null;
+}
+
+async function readRecentHistory(): Promise<{ created_at: string; score: number; max_score: number }[]> {
+  const supabase = await createClient();
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const userId = claimsData?.claims.sub;
+  if (!userId) return [];
+  const since = new Date(Date.now() - 28 * 86_400_000).toISOString();
+  const { data } = await supabase
+    .from("history")
+    .select("created_at, score, max_score")
+    .eq("user_id", userId)
+    .gte("created_at", since)
+    .order("created_at", { ascending: false });
+  return (data ?? []).map((r) => ({
+    created_at: r.created_at as string,
+    score: Number(r.score ?? 0),
+    max_score: Number(r.max_score ?? 0),
+  }));
+}
+
+function computeDaysUntil(examDate: string | null, now: Date): number | null {
+  if (!examDate) return null;
+  const exam = new Date(`${examDate}T00:00:00Z`).getTime();
+  const startToday = new Date(now.toISOString().slice(0, 10) + "T00:00:00Z").getTime();
+  return Math.round((exam - startToday) / 86_400_000);
+}
+
+function windowAccuracy(rows: { score: number; max_score: number }[]): number | null {
+  const max = rows.reduce((s, r) => s + r.max_score, 0);
+  if (max <= 0) return null;
+  const got = rows.reduce((s, r) => s + r.score, 0);
+  return (got / max) * 100;
+}
+
+/** Exam code → display ("DELE_B1" → "DELE B1"; "FCE" → "FCE"). */
+function formatExamName(exam: string): string {
+  return exam.replace(/_/g, " ");
 }
 
 /** The single next-action authority (Dashboard card, triage, focus all use it). */
 export async function getStudyFocus(): Promise<StudyFocusResult> {
-  const [diag, mistakes] = await Promise.all([getDiagnostics(), getMistakeLog()]);
+  const [diag, mistakes, examDate, recent] = await Promise.all([
+    getDiagnostics(),
+    getMistakeLog(),
+    readExamDate(),
+    readRecentHistory(),
+  ]);
   const dueReviewCount = countDueForReview(mistakes);
+  const weakest = weakestPart(diag);
   const input: StudyFocusInput = {
     totalAttempts: diag.totalAttempts,
     dueReviewCount,
     hasCefrLevel: Boolean(diag.cefrLevel),
-    weakest: weakestPart(diag),
+    weakest,
   };
   const t = await getTranslations("dashboard");
   const actions = rankStudyActions(input, t);
+
+  const now = new Date();
+  const todayKey = now.toISOString().slice(0, 10);
+  const weekActivity = deriveWeekActivity(
+    recent.map((r) => r.created_at),
+    now,
+  );
+  const attemptsToday = recent.filter((r) => r.created_at.slice(0, 10) === todayKey).length;
+  const daysUntilExam = computeDaysUntil(examDate, now);
+  const ms14 = now.getTime() - 14 * 86_400_000;
+  const ms28 = now.getTime() - 28 * 86_400_000;
+  const recentRows = recent.filter((r) => new Date(r.created_at).getTime() >= ms14);
+  const priorRows = recent.filter((r) => {
+    const ts = new Date(r.created_at).getTime();
+    return ts < ms14 && ts >= ms28;
+  });
+  const pacing = pacingVerdict({
+    hasExamDate: Boolean(examDate),
+    daysUntilExam,
+    attemptsLast14: recentRows.length,
+    recentAccuracy: windowAccuracy(recentRows),
+    priorAccuracy: windowAccuracy(priorRows),
+  });
+  const looseEndRow = selectLooseEnd(mistakes, now);
+  const looseEnd: LooseEndView | null = looseEndRow
+    ? {
+        partName: looseEndRow.partName,
+        prompt: looseEndRow.prompt,
+        userAnswer: looseEndRow.userAnswer,
+        correctAnswer: looseEndRow.correctAnswer,
+        patternLabel: looseEndRow.pattern?.label ?? null,
+      }
+    : null;
+
   return {
     actions,
     top: actions[0],
@@ -69,6 +175,15 @@ export async function getStudyFocus(): Promise<StudyFocusResult> {
     band: diag.overallBand,
     cefrLevel: diag.cefrLevel,
     hasData: diag.hasData,
+    weakest,
+    weakestMinutes: weakest ? estimateSessionMinutes(weakest.part) : null,
+    hasExamDate: Boolean(examDate),
+    examName: examDate ? formatExamName(diag.targetExam) : null,
+    daysUntilExam,
+    pacing,
+    weekActivity,
+    attemptsToday,
+    looseEnd,
   };
 }
 

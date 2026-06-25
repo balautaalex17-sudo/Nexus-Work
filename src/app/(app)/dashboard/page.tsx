@@ -1,42 +1,38 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { getTranslations } from "next-intl/server";
+import { NotePencil, ChartBar, Target } from "@phosphor-icons/react/dist/ssr";
 import { getStudyFocus } from "@/actions/study";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
 import { BlobField } from "@/components/ui/BlobField";
+import { cn } from "@/lib/utils";
 import { ReadinessRing } from "@/components/dashboard/ReadinessRing";
+import { ExamCountdown } from "@/components/dashboard/ExamCountdown";
+import { ConsistencyStrip } from "@/components/dashboard/ConsistencyStrip";
+import { DoThisNextCard } from "@/components/dashboard/DoThisNextCard";
+import { LooseEndCard } from "@/components/dashboard/LooseEndCard";
 
-// The dashboard is a launchpad: a greeting, an animated readiness ring (reward,
-// not analytics — the breakdown stays on Diagnostics), the single best next
-// action, and navigation tiles into Practice / Diagnostics / Mistakes. The next
-// action comes from getStudyFocus() — the ONE next-action authority shared with
-// the daily triage, so they never disagree. Entrance motion (staggered reveal +
-// living blobs + the ring draw) is decorative and disabled under reduced-motion.
-// (A first-run onboarding tour will plug in here in its own phase.)
+// The dashboard is a calm warm-paper LAUNCHPAD (not an analytics screen — the
+// breakdown tables stay on Diagnostics). It answers the three questions a
+// returning student asks on open, on three timescales: "is there time?" (the
+// exam countdown under the ring), "am I showing up?" (the This-week strip), and
+// "what did I just miss?" (the One-loose-end card). Everything is wired to REAL
+// data with honest fallbacks — no streaks/XP, no fabricated numbers.
+//
+// DESIGN NOTE (do not "fix"): this preserves the app's established brand —
+// Fraunces display, the cream/moss/clay/navy palette, organic Card radii, and
+// CSS/IntersectionObserver motion. /design-taste-frontend name-bans those as
+// fresh-build defaults, but here they are the existing brand, applied as a
+// redesign-PRESERVE; only the skill's transferable anti-slop rules are adopted
+// (honest numbers, interactive/empty states, real Phosphor icons, copy audit).
 
+// Phosphor glyphs (real icons, not hand-rolled SVG) for the three nav tiles.
 const TILE_ICON = {
-  practice: (
-    <>
-      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-    </>
-  ),
-  diagnostics: (
-    <>
-      <line x1="18" y1="20" x2="18" y2="10" />
-      <line x1="12" y1="20" x2="12" y2="4" />
-      <line x1="6" y1="20" x2="6" y2="14" />
-    </>
-  ),
-  mistakes: (
-    <>
-      <circle cx="12" cy="12" r="10" />
-      <circle cx="12" cy="12" r="6" />
-      <circle cx="12" cy="12" r="2" />
-    </>
-  ),
+  practice: NotePencil,
+  diagnostics: ChartBar,
+  mistakes: Target,
 } as const;
 
 function ActionTile({
@@ -60,6 +56,7 @@ function ActionTile({
   variant?: "primary" | "outline";
   delay: number;
 }) {
+  const Icon = TILE_ICON[icon];
   return (
     <Card
       shapeIndex={shapeIndex}
@@ -68,18 +65,7 @@ function ActionTile({
       style={{ "--reveal-delay": `${delay}s` } as CSSProperties}
     >
       <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full border border-[#DED8CF] bg-[#FFFCF4] text-[#5D7052] transition-transform duration-300 ease-organic group-hover:scale-110">
-        <svg
-          width="22"
-          height="22"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          {TILE_ICON[icon]}
-        </svg>
+        <Icon size={22} weight="regular" />
       </div>
       <p className="eyebrow mb-1">{eyebrow}</p>
       <h3 className="font-display text-2xl text-[#2C2C24]">{title}</h3>
@@ -118,10 +104,13 @@ export default async function DashboardPage() {
               {t("title")}
             </h1>
             <p className="lede max-w-xl">{t("lede")}</p>
+            {focus.attemptsToday > 0 ? (
+              <p className="eyebrow mt-4 text-[#5D7052]">{t("papersToday", { count: focus.attemptsToday })}</p>
+            ) : null}
           </div>
           {focus.hasData ? (
             <div
-              className="reveal shrink-0 self-center"
+              className="reveal flex shrink-0 flex-col items-center self-center"
               style={{ "--reveal-delay": "0.2s" } as CSSProperties}
             >
               <ReadinessRing
@@ -130,33 +119,36 @@ export default async function DashboardPage() {
                 level={focus.cefrLevel}
                 label={tr("examReadiness")}
               />
+              <ExamCountdown
+                hasExamDate={focus.hasExamDate}
+                daysUntilExam={focus.daysUntilExam}
+                examName={focus.examName}
+                pacing={focus.pacing}
+              />
             </div>
           ) : null}
         </div>
       </Section>
 
-      <Section maxWidth="2xl" spacing="sm">
-        <Card
-          shapeIndex={2}
-          className="reveal relative overflow-hidden"
-          style={{ "--reveal-delay": "0.3s" } as CSSProperties}
-        >
-          <BlobField
-            animate
-            blobs={[{ shape: 4, color: "#5D7052", size: 220, top: "-80px", right: "-80px", opacity: 0.1 }]}
-          />
-          <p className="eyebrow mb-2">{t("doThisNext")}</p>
-          <h2 className="font-display text-3xl text-[#2C2C24]">{action.title}</h2>
-          <p className="mt-3 max-w-2xl text-[#78786C]">{action.blurb}</p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link href={action.href}>
-              <Button>{action.cta}</Button>
-            </Link>
-            <Link href="/dashboard/today">
-              <Button variant="outline">{t("todaysFocus")}</Button>
-            </Link>
+      {focus.hasData ? (
+        <Section maxWidth="2xl" spacing="sm">
+          <div className="reveal" style={{ "--reveal-delay": "0.28s" } as CSSProperties}>
+            <ConsistencyStrip week={focus.weekActivity} />
           </div>
-        </Card>
+        </Section>
+      ) : null}
+
+      <Section maxWidth="2xl" spacing="sm">
+        <div className={cn("grid gap-5", focus.looseEnd && "md:grid-cols-2")}>
+          <DoThisNextCard
+            action={action}
+            weakest={focus.weakest}
+            dueReviewCount={focus.dueReviewCount}
+            minutes={focus.weakestMinutes}
+            revealDelay={0.3}
+          />
+          {focus.looseEnd ? <LooseEndCard looseEnd={focus.looseEnd} revealDelay={0.38} /> : null}
+        </div>
       </Section>
 
       <Section maxWidth="2xl" spacing="default">
