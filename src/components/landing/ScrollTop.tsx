@@ -13,7 +13,18 @@ export function ScrollTop() {
     if ("scrollRestoration" in window.history) {
       window.history.scrollRestoration = "manual";
     }
-    window.scrollTo(0, 0);
+
+    const toTop = () => window.scrollTo(0, 0);
+    toTop();
+    // Re-assert on the next frame to beat any late browser restoration that
+    // runs after this effect (font/layout settle), and on `pageshow` so a
+    // back/forward or bfcache restore can never reopen the page mid-scroll.
+    const raf = requestAnimationFrame(toTop);
+    window.addEventListener("pageshow", toTop);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pageshow", toTop);
+    };
   }, []);
 
   return null;
