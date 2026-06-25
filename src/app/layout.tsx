@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, Nunito, IBM_Plex_Mono } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import "./globals.css";
 
@@ -59,6 +60,7 @@ export default async function RootLayout({
         <NextIntlClientProvider>
           <ServiceWorkerRegister />
           {children}
+          <SpeedInsights />
         </NextIntlClientProvider>
       </body>
     </html>
