@@ -35,6 +35,10 @@
       "youSaid": "You said",
       "answer": "Answer:",
       "fixIt": "Fix it"
+    },
+    "examSwitcher": {
+      "label": "Studying for",
+      "saving": "Updating…"
     }
   },
   "today": {

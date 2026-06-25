@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
 import { cn } from "@/lib/utils";
 import { DoThisNextCard } from "@/components/dashboard/DoThisNextCard";
+import { ExamSwitcher } from "@/components/dashboard/ExamSwitcher";
 import { LooseEndCard } from "@/components/dashboard/LooseEndCard";
 import { PacingPanel } from "@/components/diagnostics/PacingPanel";
 import { ReadinessPanel } from "@/components/diagnostics/ReadinessPanel";
@@ -60,6 +61,9 @@ export default async function DashboardPage() {
         {focus.attemptsToday > 0 ? (
           <p className="eyebrow mt-4 text-[#5D7052]">{t("papersToday", { count: focus.attemptsToday })}</p>
         ) : null}
+        <div className="mt-6">
+          <ExamSwitcher current={diag.targetExam} />
+        </div>
       </Section>
 
       {/* The single adaptive next step (+ one loose end when there is one) */}

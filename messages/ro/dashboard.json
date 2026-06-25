@@ -35,6 +35,10 @@
       "youSaid": "Ai răspuns",
       "answer": "Corect:",
       "fixIt": "Rezolvă"
+    },
+    "examSwitcher": {
+      "label": "Studiezi pentru",
+      "saving": "Se actualizează…"
     }
   },
   "today": {

@@ -1,0 +1,104 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { updateProfileAction } from "@/actions/profile";
+import { type Exam } from "@/lib/exercises/types";
+import { EXAM_ORDER, EXAM_REGISTRY, examLanguage, examScale } from "@/lib/exams/registry";
+
+// Grouped <optgroup> families — mirrors the practice selector's grouping
+// (Cambridge / IELTS / DELE / DELF / TOEFL) and reuses its family label keys, so
+// the dashboard picker reads the same as the selector. Empty families drop out,
+// so a family only shows once an exam in it exists in the registry.
+const EXAM_FAMILIES: { labelKey: string; exams: Exam[] }[] = [
+  {
+    labelKey: "selector.familyCambridge",
+    exams: EXAM_ORDER.filter((e) => examLanguage(e) === "en" && examScale(e) === "cefr"),
+  },
+  {
+    labelKey: "selector.familyIelts",
+    exams: EXAM_ORDER.filter((e) => examLanguage(e) === "en" && examScale(e) === "ielts_9band"),
+  },
+  {
+    labelKey: "selector.familyDele",
+    exams: EXAM_ORDER.filter((e) => examLanguage(e) === "es"),
+  },
+  {
+    labelKey: "selector.familyDelf",
+    exams: EXAM_ORDER.filter((e) => examLanguage(e) === "fr"),
+  },
+  {
+    labelKey: "selector.familyToefl",
+    exams: EXAM_ORDER.filter((e) => examScale(e) === "toefl_30"),
+  },
+].filter((family) => family.exams.length > 0);
+
+/**
+ * Lets the learner set their target exam straight from the Dashboard. Saving
+ * writes profiles.target_exam via the existing updateProfileAction, then
+ * router.refresh() re-renders the page so readiness, the score report, and every
+ * band label retarget to the chosen exam. Same store as Settings — no new column.
+ */
+export function ExamSwitcher({ current }: { current: Exam }) {
+  const router = useRouter();
+  const t = useTranslations("dashboard.home.examSwitcher");
+  const tp = useTranslations("practice");
+  const [value, setValue] = useState<Exam>(current);
+  const [pending, startTransition] = useTransition();
+
+  const onSelect = (next: Exam) => {
+    if (next === value) return;
+    setValue(next);
+    startTransition(async () => {
+      await updateProfileAction({ targetExam: next });
+      router.refresh();
+    });
+  };
+
+  const subtitle = EXAM_REGISTRY[value].display.subtitle;
+
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <label htmlFor="dashboard-exam" className="eyebrow !mb-0 text-[#78786C]">
+        {t("label")}
+      </label>
+      <div className="relative">
+        <select
+          id="dashboard-exam"
+          value={value}
+          disabled={pending}
+          onChange={(e) => onSelect(e.target.value as Exam)}
+          className="h-11 appearance-none rounded-full border border-[#DED8CF] bg-white/70 pl-5 pr-11 text-sm font-bold text-[#2C2C24] outline-none transition-all duration-200 focus-visible:border-[#5D7052] focus-visible:ring-2 focus-visible:ring-[#5D7052]/30 disabled:opacity-60"
+        >
+          {EXAM_FAMILIES.map((family) => (
+            <optgroup key={family.labelKey} label={tp(family.labelKey)}>
+              {family.exams.map((code) => (
+                <option key={code} value={code}>
+                  {EXAM_REGISTRY[code].display.title}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+        <svg
+          aria-hidden
+          className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#78786C]"
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </div>
+      <span className="text-sm font-semibold text-[#C18C5D]">
+        {pending ? t("saving") : subtitle}
+      </span>
+    </div>
+  );
+}

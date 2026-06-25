@@ -35,6 +35,10 @@
       "youSaid": "Dijiste",
       "answer": "Respuesta:",
       "fixIt": "Corregir"
+    },
+    "examSwitcher": {
+      "label": "Preparando",
+      "saving": "Actualizando…"
     }
   },
   "today": {
