@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import { prefersReducedMotion } from "@/lib/motion";
 
@@ -122,15 +122,25 @@ export function LiveMarkDemo() {
   const [phase, setPhase] = useState<Phase>("ask");
   const [reduce, setReduce] = useState(false);
 
+  // Simulated cursor — glides onto the correct answer and clicks it on the loop.
+  const cardRef = useRef<HTMLDivElement>(null);
+  const correctRef = useRef<HTMLLIElement>(null);
+  const [cursor, setCursor] = useState({ x: 0, y: 0 });
+  const [cursorOn, setCursorOn] = useState(false);
+  const [clicking, setClicking] = useState(false);
+
   useEffect(() => {
     setReduce(prefersReducedMotion());
   }, []);
 
   // Run the mark loop for the current variant; when it finishes, advance to the
   // next exam (auto-cycle). A tab click sets `vi`, which restarts this effect.
+  // The cursor moves onto the right answer during "ask", then clicks as the
+  // answer is chosen.
   useEffect(() => {
     if (reduce) {
       setPhase("marked");
+      setCursorOn(false);
       return;
     }
     let cancelled = false;
@@ -142,8 +152,20 @@ export function LiveMarkDemo() {
         }, ms),
       );
     };
+    const moveToCorrect = () => {
+      const card = cardRef.current;
+      const el = correctRef.current;
+      if (!card || !el) return;
+      const c = card.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      setCursor({ x: r.left - c.left + r.width / 2, y: r.top - c.top + r.height / 2 });
+    };
     setPhase("ask");
+    setCursorOn(true);
+    after(200, moveToCorrect); // glide onto the right answer
     after(1400, () => {
+      setClicking(true); // click it
+      after(240, () => setClicking(false));
       setPhase("chosen");
       after(750, () => {
         setPhase("marked");
@@ -197,7 +219,10 @@ export function LiveMarkDemo() {
           className="absolute inset-0 translate-x-[3px] translate-y-[5px] rounded-[1.75rem] border border-[#ECE6DC] bg-[#F8F3EA]"
         />
 
-        <div className="relative rounded-[1.75rem] border border-[#ECE6DC] bg-[#FFFDF8] p-6 shadow-[0_40px_80px_-32px_rgba(44,44,36,0.42)] sm:p-7 lg:p-8">
+        <div
+          ref={cardRef}
+          className="relative rounded-[1.75rem] border border-[#ECE6DC] bg-[#FFFDF8] p-6 shadow-[0_40px_80px_-32px_rgba(44,44,36,0.42)] sm:p-7 lg:p-8"
+        >
           {/* Header */}
           <div className="mb-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span className="rounded-md bg-[#5D7052]/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#5D7052]">
@@ -224,6 +249,7 @@ export function LiveMarkDemo() {
               return (
                 <li
                   key={i}
+                  ref={i === v.correct ? correctRef : undefined}
                   className={cn(
                     "flex items-center gap-3 rounded-xl border px-3 py-2 transition-colors duration-300",
                     isCorrect
@@ -317,6 +343,32 @@ export function LiveMarkDemo() {
                 <span className="text-[11px] font-semibold text-[#A6A192]">+ Add to notes</span>
               </div>
             </div>
+          </div>
+
+          {/* Simulated cursor — glides onto the right answer and clicks it. */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute left-0 top-0 z-20"
+            style={
+              {
+                transform: `translate(${cursor.x - 4}px, ${cursor.y - 2}px) scale(${clicking ? 0.8 : 1})`,
+                opacity: cursorOn ? 1 : 0,
+                transition: "transform 0.85s cubic-bezier(0.6, 0, 0.3, 1), opacity 0.5s ease",
+              } as CSSProperties
+            }
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" className="drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]">
+              <path
+                d="M4 2 L4 19 L9 14 L12 20.5 L15 19 L12 12.5 L19 12.5 Z"
+                fill="#2C2C24"
+                stroke="#FFFFFF"
+                strokeWidth="1.3"
+                strokeLinejoin="round"
+              />
+            </svg>
+            {clicking ? (
+              <span className="click-ripple absolute left-[5px] top-[4px] h-7 w-7 rounded-full bg-[#5D7052]/40" />
+            ) : null}
           </div>
         </div>
       </div>
