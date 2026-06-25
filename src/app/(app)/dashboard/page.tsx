@@ -89,32 +89,39 @@ export default async function DashboardPage() {
   const tr = await getTranslations("dashboard.readiness");
 
   return (
-    <>
-      <Section maxWidth="2xl" spacing="sm" className="overflow-hidden">
+    <div className="relative">
+      {/* ONE continuous warm-nature ambience spanning the whole launchpad so the
+          hero never reads as a clipped band on plain cream. The drifting blobs +
+          misty ridge live in a single full-page field (clipped only at the far
+          page edges) and dissolve into the same cream everywhere — no seams. The
+          warmth is anchored to the top so it fades calmly down the page. */}
+      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <BlobField
           animate
           blobs={[
-            { shape: 0, color: "#183F73", size: 360, top: "-120px", right: "6%", opacity: 0.12 },
-            { shape: 3, color: "#C18C5D", size: 280, bottom: "-110px", left: "-80px", opacity: 0.2 },
+            { shape: 0, color: "#183F73", size: 440, top: "-90px", right: "3%", opacity: 0.1 },
+            { shape: 3, color: "#C18C5D", size: 360, top: "90px", left: "-110px", opacity: 0.16 },
           ]}
         />
-        {/* Soft misty-ridge ambient panel bleeding off the left edge (the one
-            raster nature element — SVG can't do atmospheric mist). Feathered
-            into the cream via .decor-ridge; desktop only so it never sits under
-            the single-column mobile heading. */}
+        {/* Misty ridge: the one raster nature element (SVG can't do atmospheric
+            mist). Soft-vignetted on every inner edge via .decor-ridge so it melts
+            into the field; desktop only so it never crowds the mobile column. */}
         <div
           aria-hidden
-          className="decor-ridge pointer-events-none absolute inset-y-0 left-0 -z-10 hidden w-[clamp(240px,30%,440px)] lg:block"
+          className="decor-ridge absolute left-0 top-0 hidden h-[480px] w-[clamp(260px,34%,480px)] lg:block"
           style={{
             backgroundImage: "url(/decor/misty-ridge.webp)",
             backgroundSize: "cover",
             backgroundPosition: "left bottom",
             backgroundRepeat: "no-repeat",
-            opacity: 0.55,
+            opacity: 0.5,
           }}
         />
-        {/* Delicate sage sprig echoing the ring's organic mood (xl only, behind content). */}
-        <LeafSprig className="absolute right-[1.5%] top-1 -z-10 hidden h-44 w-28 rotate-[10deg] text-[#5D7052]/25 xl:block" />
+        {/* Delicate sage sprig near the readiness ring (xl only). */}
+        <LeafSprig className="absolute right-[2%] top-16 hidden h-44 w-28 rotate-[10deg] text-[#5D7052]/25 xl:block" />
+      </div>
+
+      <Section maxWidth="2xl" spacing="sm">
         <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
           <div className="reveal" style={{ "--reveal-delay": "0.05s" } as CSSProperties}>
             <p className="eyebrow mb-3">{t("eyebrow")}</p>
@@ -122,9 +129,10 @@ export default async function DashboardPage() {
               <h1 className="mb-3 font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
                 {t("title")}
               </h1>
-              {/* Two-point sparkle flourish at the title's upper-right. */}
-              <LeafSpark className="absolute -right-5 -top-1 h-6 w-6 text-[#C18C5D]/85 md:-right-7 md:h-7 md:w-7" />
-              <LeafSpark className="absolute -right-1 top-8 h-3 w-3 text-[#C18C5D]/55 md:top-10" />
+              {/* Two-point sparkle flourish at the title's upper-right (sm+ so it
+                  never overflows the narrow mobile column). */}
+              <LeafSpark className="absolute -right-5 -top-1 hidden h-6 w-6 text-[#C18C5D]/85 sm:block md:-right-7 md:h-7 md:w-7" />
+              <LeafSpark className="absolute -right-1 top-8 hidden h-3 w-3 text-[#C18C5D]/55 sm:block md:top-10" />
             </div>
             <p className="lede max-w-xl">{t("lede")}</p>
             {focus.attemptsToday > 0 ? (
@@ -209,6 +217,6 @@ export default async function DashboardPage() {
           />
         </div>
       </Section>
-    </>
+    </div>
   );
 }

@@ -492,15 +492,15 @@ textarea {
   animation: blob-drift var(--drift-dur, 16s) ease-in-out var(--drift-delay, 0s) infinite alternate;
 }
 
-/* Feather the misty-ridge ambient panel into the page: dissolve its top + right
-   edges so the illustration has no hard rectangle and melts into the cream. Two
-   mask layers intersected (top fade AND right fade). */
+/* Feather the misty-ridge panel into the page on ALL inner edges so it reads as
+   a soft mountain vignette (not a hard rectangle): fade top + bottom + right,
+   leave the left bleeding off the viewport. Two mask layers intersected. */
 .decor-ridge {
-  -webkit-mask-image: linear-gradient(to top, #000 42%, transparent 90%),
-    linear-gradient(to right, #000 34%, transparent 86%);
+  --decor-mask: linear-gradient(to bottom, transparent 0%, #000 10%, #000 80%, transparent 100%),
+    linear-gradient(to right, #000 30%, transparent 88%);
+  -webkit-mask-image: var(--decor-mask);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to top, #000 42%, transparent 90%),
-    linear-gradient(to right, #000 34%, transparent 86%);
+  mask-image: var(--decor-mask);
   mask-composite: intersect;
 }
 
