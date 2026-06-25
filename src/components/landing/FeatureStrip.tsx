@@ -1,51 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Lightning, Check, Lightbulb, Bookmark } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 
 // The value loop in one glance — replaces the plain skills bar. Four steps
 // (generated -> marked -> explained -> remembered), each an icon + label +
 // sublabel, cascading in (60ms stagger) when the strip scrolls into view.
 // Self-contained IntersectionObserver; reduced-motion shows them immediately.
+// Icons are Phosphor (@phosphor-icons/react), imported from /dist/ssr so the
+// bundler pulls only the four used icons, not the whole barrel.
 
-const FEATURES: { label: string; sub: string; icon: ReactNode }[] = [
-  {
-    label: "Generated in seconds",
-    sub: "A fresh paper, never a repeat",
-    icon: (
-      <>
-        <path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z" />
-      </>
-    ),
-  },
-  {
-    label: "Marked instantly",
-    sub: "The moment you finish",
-    icon: (
-      <>
-        <path d="M20 6 9 17l-5-5" />
-      </>
-    ),
-  },
-  {
-    label: "Explained clearly",
-    sub: "Why, not just what",
-    icon: (
-      <>
-        <path d="M9 18h6M10 22h4" />
-        <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z" />
-      </>
-    ),
-  },
-  {
-    label: "Mistakes remembered",
-    sub: "So you never repeat them",
-    icon: (
-      <>
-        <path d="M6 2h12a1 1 0 0 1 1 1v18l-7-4-7 4V3a1 1 0 0 1 1-1z" />
-      </>
-    ),
-  },
+const FEATURES: { label: string; sub: string; Icon: typeof Lightning }[] = [
+  { label: "Generated in seconds", sub: "A fresh paper, never a repeat", Icon: Lightning },
+  { label: "Marked instantly", sub: "The moment you finish", Icon: Check },
+  { label: "Explained clearly", sub: "Why, not just what", Icon: Lightbulb },
+  { label: "Mistakes remembered", sub: "So you never repeat them", Icon: Bookmark },
 ];
 
 export function FeatureStrip() {
@@ -80,18 +50,7 @@ export function FeatureStrip() {
           style={{ transitionDelay: `${i * 60}ms` }}
         >
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#5D7052]/10">
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#5D7052"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              {f.icon}
-            </svg>
+            <f.Icon size={20} weight="regular" color="#5D7052" />
           </span>
           <span className="font-display text-[15px] font-semibold leading-tight text-[#2C2C24]">{f.label}</span>
           <span className="text-[12.5px] leading-snug text-[#A6A192]">{f.sub}</span>
