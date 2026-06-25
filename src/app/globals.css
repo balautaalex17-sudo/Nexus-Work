@@ -674,7 +674,7 @@ textarea {
     transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translate3d(0, -11px, 0);
+    transform: translate3d(0, -7px, 0);
   }
 }
 .hero-demo {

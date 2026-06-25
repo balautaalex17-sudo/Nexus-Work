@@ -183,7 +183,7 @@ export function LiveMarkDemo() {
   const chosen = phase === "chosen" || marked;
 
   return (
-    <div className="flex w-full max-w-lg flex-col gap-3 lg:max-w-xl">
+    <div className="flex w-full max-w-lg flex-col gap-5 lg:max-w-xl">
       {/* Exam tabs — see YOUR exam. Click to switch; the demo also auto-cycles. */}
       <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Choose an exam">
         {VARIANTS.map((variant, i) => (
