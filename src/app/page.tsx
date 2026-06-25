@@ -54,7 +54,13 @@ export default async function LandingPage() {
   if (user) redirect("/dashboard");
 
   return (
-    <main className="app-page">
+    <main className="app-page relative">
+      {/* Warm top wash so the area behind the floating nav blends into the hero
+          instead of reading as a flat near-white band above the gradient. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[360px] bg-[radial-gradient(125%_85%_at_50%_-25%,rgba(93,112,82,0.09)_0%,rgba(193,140,93,0.05)_45%,transparent_70%)]"
+      />
       <ScrollTop />
       <ScrollProgress />
       <NavPill

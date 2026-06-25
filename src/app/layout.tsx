@@ -57,6 +57,14 @@ export default async function RootLayout({
   return (
     <html lang={locale} className={`${fraunces.variable} ${nunito.variable} ${mono.variable}`}>
       <body>
+        {/* Disable the browser's scroll restoration before paint so a reload
+            always starts at the top (no flash of the previously-scrolled
+            position). ScrollTop also calls scrollTo(0,0) as a belt-and-braces. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "if('scrollRestoration' in history){history.scrollRestoration='manual';}",
+          }}
+        />
         <NextIntlClientProvider>
           <ServiceWorkerRegister />
           {children}
