@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowRight, CaretLeft, CaretRight } from "@phosphor-icons/react/dist/ssr";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -129,11 +130,7 @@ const EXAM_FAMILIES: { labelKey: string; exams: Exam[] }[] = [
 ].filter((family) => family.exams.length > 0);
 
 function ChevronRight() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="9 18 15 12 9 6" />
-    </svg>
-  );
+  return <CaretRight size={18} weight="bold" aria-hidden />;
 }
 
 export function PracticeSelectorForm() {
@@ -265,9 +262,7 @@ export function PracticeSelectorForm() {
               onClick={() => setStep("exam")}
               className="flex items-center gap-2 rounded-full border border-[#DED8CF] px-4 py-2 text-sm font-bold text-[#4A4A40] transition-colors hover:border-[#5D7052]/60 hover:text-[#5D7052]"
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="15 18 9 12 15 6" />
-              </svg>
+              <CaretLeft size={16} weight="bold" aria-hidden />
               {t("selector.changeExam")}
             </button>
           </div>
@@ -384,19 +379,7 @@ export function PracticeSelectorForm() {
               </p>
               <Button onClick={begin} size="lg" disabled={!canBegin}>
                 {t("selector.beginPaper")}
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                  <polyline points="12 5 19 12 12 19" />
-                </svg>
+                <ArrowRight size={18} weight="bold" aria-hidden />
               </Button>
             </Card>
           </div>

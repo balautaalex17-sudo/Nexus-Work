@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
@@ -128,19 +129,7 @@ export function Writing(props: ExerciseProps) {
                         ? t("writeAtLeast", { min: minimumWords })
                         : t("submitForFeedback")}
                     {!submitting && !tooShort ? (
-                      <svg
-                        width="18"
-                        height="18"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <line x1="5" y1="12" x2="19" y2="12" />
-                        <polyline points="12 5 19 12 12 19" />
-                      </svg>
+                      <ArrowRight size={18} weight="bold" aria-hidden />
                     ) : null}
                   </button>
                 </div>

@@ -1,3 +1,4 @@
+import { ArrowRight, Play } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { redirect } from "next/navigation";
@@ -38,12 +39,7 @@ const STATS: { value: number | string; suffix?: string; label: string; sub: stri
 ];
 
 function ArrowIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-      <line x1="5" y1="12" x2="19" y2="12" />
-      <polyline points="12 5 19 12 12 19" />
-    </svg>
-  );
+  return <ArrowRight size={18} weight="bold" aria-hidden />;
 }
 
 export default async function LandingPage() {
@@ -126,9 +122,7 @@ export default async function LandingPage() {
                 className="group inline-flex items-center gap-2.5 text-sm font-bold text-[#5C5C50] transition-colors hover:text-[#5D7052]"
               >
                 <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#DED8CF] bg-[#FFFDF8] text-[#5D7052] transition-all duration-300 group-hover:scale-105 group-hover:border-[#5D7052]/40 group-hover:shadow-[0_8px_20px_-8px_rgba(93,112,82,0.4)]">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                    <path d="M8 5v14l11-7z" />
-                  </svg>
+                  <Play size={15} weight="fill" aria-hidden />
                 </span>
                 See how it works
               </a>

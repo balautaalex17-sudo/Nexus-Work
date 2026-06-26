@@ -1,5 +1,6 @@
 "use client";
 
+import { BookOpen, House, Target, Users } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -12,56 +13,14 @@ import type { NavLink } from "@/components/ui/NavPill";
 // Labels arrive already-localized via `links` (the same array the shell passes to
 // NavPill), so this adds no new i18n strings.
 
-const svgProps = {
-  width: 22,
-  height: 22,
-  viewBox: "0 0 24 24",
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 2,
-  strokeLinecap: "round" as const,
-  strokeLinejoin: "round" as const,
-};
-
-// Icons keyed by destination href: a house for the Dashboard, plus simple line
+// Icons keyed by destination href: a house for the Dashboard, plus simple
 // glyphs for mistakes / classes; practice falls through to the book glyph.
 function iconFor(href: string): ReactNode {
-  if (href === "/dashboard") {
-    return (
-      <svg {...svgProps}>
-        <path d="M3 10.5 12 3l9 7.5" />
-        <path d="M5 9.5V20h14V9.5" />
-        <path d="M10 20v-5h4v5" />
-      </svg>
-    );
-  }
-  if (href.startsWith("/dashboard/mistakes")) {
-    return (
-      <svg {...svgProps}>
-        <circle cx="12" cy="12" r="10" />
-        <circle cx="12" cy="12" r="6" />
-        <circle cx="12" cy="12" r="2" />
-      </svg>
-    );
-  }
-  if (href.startsWith("/classes")) {
-    // people glyph
-    return (
-      <svg {...svgProps}>
-        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-        <circle cx="9" cy="7" r="4" />
-        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-      </svg>
-    );
-  }
+  if (href === "/dashboard") return <House size={22} weight="regular" />;
+  if (href.startsWith("/dashboard/mistakes")) return <Target size={22} weight="regular" />;
+  if (href.startsWith("/classes")) return <Users size={22} weight="regular" />;
   // practice (and any other) — the book glyph
-  return (
-    <svg {...svgProps}>
-      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-    </svg>
-  );
+  return <BookOpen size={22} weight="regular" />;
 }
 
 export function BottomTabBar({ links }: { links: NavLink[] }) {

@@ -1,3 +1,4 @@
+import { Check } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/Button";
@@ -9,21 +10,7 @@ import type { DailyTriage as DailyTriageData } from "@/actions/study";
 // "Done" is inferred (review cleared, paper completed today) — see getDailyTriage.
 
 function CheckIcon() {
-  return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="#5D7052"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M20 6 9 17l-5-5" />
-    </svg>
-  );
+  return <Check size={20} weight="bold" className="text-[#5D7052]" aria-hidden="true" />;
 }
 
 function PendingDot() {

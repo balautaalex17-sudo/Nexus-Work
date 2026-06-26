@@ -1,5 +1,6 @@
 "use client";
 
+import { CaretRight } from "@phosphor-icons/react/dist/ssr";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { Exam } from "@/lib/exercises/types";
@@ -138,9 +139,7 @@ export function WritingFeedbackPanel({ feedback, exam }: WritingFeedbackPanelPro
                   className="text-[#5D7052] transition-transform duration-300 group-open:rotate-90"
                   aria-hidden
                 >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="9 18 15 12 9 6" />
-                  </svg>
+                  <CaretRight size={16} weight="bold" />
                 </span>
               </summary>
               <div className="mt-4 grid gap-3">

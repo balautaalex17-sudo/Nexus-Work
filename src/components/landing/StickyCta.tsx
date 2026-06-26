@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
@@ -55,9 +56,7 @@ export function StickyCta() {
           aria-label="Dismiss"
           className="flex h-7 w-7 flex-none items-center justify-center rounded-full text-[#A6A192] transition-colors hover:bg-[#5D7052]/10 hover:text-[#5C5C50]"
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden>
-            <path d="M18 6 6 18M6 6l12 12" />
-          </svg>
+          <X size={14} weight="bold" aria-hidden />
         </button>
       </div>
     </div>

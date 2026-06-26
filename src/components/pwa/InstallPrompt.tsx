@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "@phosphor-icons/react/dist/ssr";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 
@@ -101,10 +102,7 @@ export function InstallPrompt() {
             aria-label={t("dismiss")}
             className="flex h-11 w-11 items-center justify-center rounded-full text-[#78786C] transition-colors hover:bg-[#5D7052]/10 hover:text-[#5D7052]"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-              <line x1="6" y1="6" x2="18" y2="18" />
-              <line x1="6" y1="18" x2="18" y2="6" />
-            </svg>
+            <X size={18} weight="bold" aria-hidden />
           </button>
         </div>
       </div>

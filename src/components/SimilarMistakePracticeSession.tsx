@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleNotch } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -355,16 +356,7 @@ export function SimilarMistakePracticeSession({
             <span className="relative inline-flex h-14 w-14">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#5D7052]/40 opacity-75" />
               <span className="relative inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#5D7052] text-white shadow-soft">
-                <svg
-                  className="h-6 w-6 animate-spin"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                >
-                  <path d="M21 12a9 9 0 1 1-3-6.7" />
-                </svg>
+                <CircleNotch className="h-6 w-6 animate-spin" weight="bold" aria-hidden />
               </span>
             </span>
           </div>
@@ -392,16 +384,7 @@ export function SimilarMistakePracticeSession({
       {phase.kind === "grading" ? (
         <div className="app-card text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#5D7052]/10">
-            <svg
-              className="h-6 w-6 animate-spin text-[#5D7052]"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            >
-              <path d="M21 12a9 9 0 1 1-3-6.7" />
-            </svg>
+            <CircleNotch className="h-6 w-6 animate-spin text-[#5D7052]" weight="bold" aria-hidden />
           </div>
           <p className="eyebrow mb-1">Grading your drill</p>
           <p className="text-[#78786C]">Checking each answer...</p>

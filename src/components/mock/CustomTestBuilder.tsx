@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "@phosphor-icons/react/dist/ssr";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -190,9 +191,7 @@ export function CustomTestBuilder({ savedTests }: { savedTests: SavedCustomTest[
                       }`}
                     >
                       {isSel ? (
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F3F4F1" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
-                          <polyline points="20 6 9 17 4 12" />
-                        </svg>
+                        <Check size={12} weight="bold" className="text-[#F3F4F1]" aria-hidden />
                       ) : null}
                     </span>
                     <span>

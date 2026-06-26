@@ -1,5 +1,6 @@
 "use client";
 
+import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -47,18 +48,11 @@ export function FaqAccordion() {
               className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left sm:px-7"
             >
               <span className="font-display text-[16px] font-semibold text-[#2C2C24]">{faq.q}</span>
-              <svg
+              <CaretDown
+                weight="bold"
                 className={cn("faq-chevron h-5 w-5 flex-none text-[#5D7052]", isOpen && "open")}
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
                 aria-hidden
-              >
-                <polyline points="6 9 12 15 18 9" />
-              </svg>
+              />
             </button>
             <div className={cn("faq-answer px-5 sm:px-7", isOpen && "open")}>
               <div>
