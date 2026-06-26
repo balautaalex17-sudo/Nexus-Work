@@ -12,18 +12,19 @@ import { createClient } from "@/lib/supabase/server";
 // The target exam + exam date that drive the plan are collected here (not in
 // Settings): when no date is set, the form is the primary call to action; once a
 // plan exists it stays editable behind a small disclosure.
-async function readSavedExam(): Promise<{ exam: string; date: string }> {
+async function readSavedExam(): Promise<{ exam: string; level: string; date: string }> {
   const supabase = await createClient();
   const { data: claimsData } = await supabase.auth.getClaims();
   const userId = claimsData?.claims.sub;
-  if (!userId) return { exam: "", date: "" };
+  if (!userId) return { exam: "", level: "", date: "" };
   const { data: row } = await supabase
     .from("profiles")
-    .select("target_exam, exam_date")
+    .select("target_exam, cefr_level, exam_date")
     .eq("id", userId)
     .maybeSingle();
   return {
     exam: (row?.target_exam as string | null) ?? "",
+    level: (row?.cefr_level as string | null) ?? "",
     date: (row?.exam_date as string | null) ?? "",
   };
 }
@@ -42,7 +43,7 @@ export default async function StudyPlanPage() {
           <p className="eyebrow mb-3">{t("eyebrow")}</p>
           <h1 className="mb-3 font-display text-3xl text-[#2C2C24]">{t("noDateTitle")}</h1>
           <p className="mx-auto mb-8 max-w-xl text-[#78786C]">{t("noDateBody")}</p>
-          <PlanExamForm initialExam={saved.exam} initialDate={saved.date} />
+          <PlanExamForm initialExam={saved.exam} initialLevel={saved.level} initialDate={saved.date} />
           <div className="mt-8">
             <Link href="/dashboard/mistakes">
               <Button variant="outline">{t("todaysFocus")}</Button>
@@ -60,7 +61,7 @@ export default async function StudyPlanPage() {
           <p className="eyebrow mb-3">{t("eyebrow")}</p>
           <h1 className="mb-3 font-display text-3xl text-[#2C2C24]">{t("passedTitle")}</h1>
           <p className="mx-auto mb-8 max-w-xl text-[#78786C]">{t("passedBody")}</p>
-          <PlanExamForm initialExam={saved.exam} initialDate={saved.date} />
+          <PlanExamForm initialExam={saved.exam} initialLevel={saved.level} initialDate={saved.date} />
           <div className="mt-8">
             <Link href="/practice">
               <Button variant="outline">{t("keepPractising")}</Button>
@@ -123,7 +124,7 @@ export default async function StudyPlanPage() {
           {t("updateExamDate")}
         </summary>
         <Card shapeIndex={2} className="mt-4 p-5">
-          <PlanExamForm initialExam={saved.exam} initialDate={saved.date} />
+          <PlanExamForm initialExam={saved.exam} initialLevel={saved.level} initialDate={saved.date} />
         </Card>
       </details>
     </Section>
