@@ -1,12 +1,12 @@
 "use client";
 
 import {
-  ArrowCounterClockwise,
-  ArrowRight,
-  Barbell,
-  ListChecks,
-  Sparkle,
-  Target,
+  CaretRight,
+  ClockCounterClockwise,
+  Crosshair,
+  Info,
+  Shuffle,
+  WarningCircle,
 } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -416,14 +416,14 @@ export function DashboardMistakesHub({
             <Card shapeIndex={1} tone="sand" className="p-0">
               <details open className="p-6">
                 <summary className="flex cursor-pointer items-center gap-3 font-display text-2xl text-[#2C2C24]">
-                  <ListChecks size={26} weight="duotone" className="text-[#5D7052]" />
+                  <Info size={26} weight="duotone" className="text-[#5D7052]" />
                   How mistakes and drilling work
                 </summary>
                 <div className="mt-5 grid gap-4 md:grid-cols-2">
                   <div className="rounded-2xl border border-[#DED8CF] bg-white/60 p-5">
                     <div className="mb-3 flex items-center gap-3">
                       <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#A85448]/12 text-[#A85448]">
-                        <Target size={22} weight="duotone" />
+                        <WarningCircle size={22} weight="duotone" />
                       </span>
                       <h3 className="font-display text-xl text-[#2C2C24]">Mistakes</h3>
                     </div>
@@ -433,9 +433,9 @@ export function DashboardMistakesHub({
                     </p>
                     <div className="mt-4 flex flex-wrap items-center gap-2">
                       <span className="status-fail">Active</span>
-                      <ArrowRight size={16} className="text-[#78786C]" />
+                      <CaretRight size={16} weight="bold" className="text-[#78786C]" />
                       <span className="text-xs font-bold text-[#78786C]">answer it right again</span>
-                      <ArrowRight size={16} className="text-[#78786C]" />
+                      <CaretRight size={16} weight="bold" className="text-[#78786C]" />
                       <span className="status-pass">Resolved</span>
                     </div>
                     <p className="mt-3 text-xs leading-relaxed text-[#78786C]">
@@ -446,7 +446,7 @@ export function DashboardMistakesHub({
                   <div className="rounded-2xl border border-[#DED8CF] bg-white/60 p-5">
                     <div className="mb-3 flex items-center gap-3">
                       <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#5D7052]/12 text-[#5D7052]">
-                        <Barbell size={22} weight="duotone" />
+                        <Crosshair size={22} weight="duotone" />
                       </span>
                       <h3 className="font-display text-xl text-[#2C2C24]">Drilling</h3>
                     </div>
@@ -456,7 +456,7 @@ export function DashboardMistakesHub({
                     </p>
                     <div className="mt-4 space-y-2">
                       <div className="flex items-start gap-3 rounded-xl bg-[#5D7052]/10 p-3">
-                        <Sparkle size={18} weight="fill" className="mt-0.5 shrink-0 text-[#5D7052]" />
+                        <Shuffle size={18} weight="bold" className="mt-0.5 shrink-0 text-[#5D7052]" />
                         <p className="text-xs leading-relaxed text-[#4A4A40]">
                           <strong className="text-[#2C2C24]">Practice similar</strong> &mdash; fresh
                           exercises from the same weak spot, so you learn the skill, not the answer.
@@ -464,7 +464,7 @@ export function DashboardMistakesHub({
                         </p>
                       </div>
                       <div className="flex items-start gap-3 rounded-xl bg-[#183F73]/10 p-3">
-                        <ArrowCounterClockwise
+                        <ClockCounterClockwise
                           size={18}
                           weight="bold"
                           className="mt-0.5 shrink-0 text-[#183F73]"
