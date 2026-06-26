@@ -21,7 +21,7 @@ export async function ExamCountdown({ hasExamDate, daysUntilExam, examName, paci
   if (!hasExamDate) {
     return (
       <Link
-        href="/settings"
+        href="/dashboard/plan"
         className="mt-3 inline-block border-b-0 text-xs font-semibold text-[#5D7052] hover:underline"
       >
         {t("countdown.setDate")} →

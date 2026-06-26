@@ -11,8 +11,6 @@ import {
   type ProfileUpdateInput,
 } from "@/lib/profile/types";
 import { SUPPORTED_LOCALES, LOCALE_NATIVE_NAMES } from "@/i18n/config";
-import { type Exam } from "@/lib/exercises/types";
-import { EXAM_ORDER, EXAM_REGISTRY } from "@/lib/exams/registry";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
@@ -38,8 +36,6 @@ export function SettingsForm({ profile }: { profile: Profile }) {
   const [displayName, setDisplayName] = useState(profile.displayName ?? "");
   const [nativeLanguage, setNativeLanguage] = useState(profile.nativeLanguage ?? "");
   const [cefrLevel, setCefrLevel] = useState(profile.cefrLevel ?? "");
-  const [targetExam, setTargetExam] = useState(profile.targetExam ?? "");
-  const [examDate, setExamDate] = useState(profile.examDate ?? "");
   const [uiLanguage, setUiLanguage] = useState(profile.uiLanguage ?? "en");
   const [explainNative, setExplainNative] = useState(
     profile.preferences.language?.explanationsInNativeLanguage ?? false,
@@ -53,8 +49,6 @@ export function SettingsForm({ profile }: { profile: Profile }) {
       displayName: displayName.trim() || null,
       nativeLanguage: nativeLanguage || null,
       uiLanguage,
-      targetExam: (targetExam || null) as Exam | null,
-      examDate: examDate || null,
       cefrLevel: (cefrLevel || null) as CefrLevel | null,
       preferences: {
         language: { explanationsInNativeLanguage: explainNative },
@@ -117,38 +111,6 @@ export function SettingsForm({ profile }: { profile: Profile }) {
               </option>
             ))}
           </select>
-        </div>
-      </SectionBlock>
-
-      <SectionBlock title={t("study.title")} hint={t("study.hint")}>
-        <div>
-          <label htmlFor="targetExam" className={labelClass}>
-            {t("study.targetExam")}
-          </label>
-          <select
-            id="targetExam"
-            className={selectClass}
-            value={targetExam}
-            onChange={(e) => setTargetExam(e.target.value)}
-          >
-            <option value="">{t("notSet")}</option>
-            {EXAM_ORDER.map((code) => (
-              <option key={code} value={code}>
-                {EXAM_REGISTRY[code].display.title}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="examDate" className={labelClass}>
-            {t("study.examDate")}
-          </label>
-          <Input
-            id="examDate"
-            type="date"
-            value={examDate}
-            onChange={(e) => setExamDate(e.target.value)}
-          />
         </div>
       </SectionBlock>
 

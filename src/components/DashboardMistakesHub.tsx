@@ -4,7 +4,6 @@ import {
   CaretRight,
   ClockCounterClockwise,
   Crosshair,
-  Info,
   Shuffle,
   WarningCircle,
 } from "@phosphor-icons/react/dist/ssr";
@@ -414,9 +413,14 @@ export function DashboardMistakesHub({
         <>
           <Section maxWidth="2xl" spacing="sm">
             <Card shapeIndex={1} tone="sand" className="p-0">
-              <details open className="p-6">
-                <summary className="flex cursor-pointer items-center gap-3 font-display text-2xl text-[#2C2C24]">
-                  <Info size={26} weight="duotone" className="text-[#5D7052]" />
+              <details open className="group p-6">
+                <summary className="flex cursor-pointer list-none items-center gap-3 font-display text-2xl text-[#2C2C24] [&::-webkit-details-marker]:hidden">
+                  <CaretRight
+                    size={22}
+                    weight="bold"
+                    aria-hidden
+                    className="shrink-0 text-[#5D7052] transition-transform duration-300 group-open:rotate-90"
+                  />
                   How mistakes and drilling work
                 </summary>
                 <div className="mt-5 grid gap-4 md:grid-cols-2">
