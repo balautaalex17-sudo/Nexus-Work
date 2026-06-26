@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { getStudyFocus } from "@/actions/study";
-import { getDiagnostics, getPacing } from "@/actions/diagnostics";
+import { getDiagnostics, getPacing, resolveViewedExam } from "@/actions/diagnostics";
 import { getDashboardSummary } from "@/actions/history";
+import { examSchema, type Exam } from "@/lib/exercises/types";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
@@ -30,12 +31,25 @@ import { PatternSummary } from "@/components/study/PatternSummary";
 // analytics home. A learner with no data sees the greeting + next step + a
 // first-run empty state instead of the analytics sections.
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ exam?: string }>;
+}) {
+  // The selected exam scopes the WHOLE dashboard. It comes from `?exam=` (set by
+  // the switcher for an instant view change), else the saved profile target, else
+  // the most-attempted exam. Resolving here once keeps every section consistent.
+  const sp = await searchParams;
+  const examParam: Exam | undefined = examSchema.safeParse(sp?.exam).success
+    ? (sp.exam as Exam)
+    : undefined;
+  const viewedExam = await resolveViewedExam(examParam);
+
   const [focus, diag, summary, pacing] = await Promise.all([
-    getStudyFocus(),
-    getDiagnostics(),
-    getDashboardSummary(),
-    getPacing(),
+    getStudyFocus(viewedExam),
+    getDiagnostics(viewedExam),
+    getDashboardSummary(viewedExam),
+    getPacing(viewedExam),
   ]);
   const action = focus.top;
   const t = await getTranslations("dashboard.home");

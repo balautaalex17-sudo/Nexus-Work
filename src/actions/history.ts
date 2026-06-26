@@ -532,14 +532,14 @@ export async function getAllMistakes(limit = 200): Promise<MistakeRow[]> {
   return (data as HistoryDataRow[]).flatMap(mistakeRowsFromAttempt);
 }
 
-export async function getMistakeLog(limit = 200): Promise<MistakeRow[]> {
+export async function getMistakeLog(limit = 200, examOverride?: Exam): Promise<MistakeRow[]> {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return [];
 
-  const { data } = await supabase
+  let query = supabase
     .from("history")
     .select(
       "id, exam, part, title, topic, score, max_score, created_at, exercise, user_answers, per_item, ai_accepted, dismissed_mistakes, mistake_log, writing_feedback, genre",
@@ -547,6 +547,10 @@ export async function getMistakeLog(limit = 200): Promise<MistakeRow[]> {
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     .limit(limit);
+  // Scope to one exam so the Dashboard's mistake signals (loose end, due count)
+  // only surface mistakes that apply to the selected exam.
+  if (examOverride) query = query.eq("exam", examOverride);
+  const { data } = await query;
 
   if (!data) return [];
   return (data as HistoryDataRow[]).flatMap(loggedMistakeRowsFromAttempt);
@@ -634,7 +638,7 @@ export async function getCustomDrillSet(setId: string): Promise<CustomDrillSetDe
   };
 }
 
-export async function getDashboardSummary(): Promise<DashboardSummary> {
+export async function getDashboardSummary(examOverride?: Exam): Promise<DashboardSummary> {
   const supabase = await createClient();
   // getClaims() verifies the JWT locally (no network round-trip to Supabase),
   // unlike getUser(). We only need the user id to scope the query, and RLS
@@ -659,7 +663,7 @@ export async function getDashboardSummary(): Promise<DashboardSummary> {
     };
   }
 
-  const { data } = await supabase
+  let query = supabase
     .from("history")
     .select(
       // Dashboard only needs light fields + the mistake-count inputs. The heavy
@@ -671,6 +675,10 @@ export async function getDashboardSummary(): Promise<DashboardSummary> {
     .eq("user_id", userId)
     .order("created_at", { ascending: false })
     .limit(200);
+  // Scope the stats (totals, accuracy, trend, completed papers, per-part) to the
+  // selected exam so they read 0 / empty for an exam never practised.
+  if (examOverride) query = query.eq("exam", examOverride);
+  const { data } = await query;
 
   const rows = ((data ?? []) as HistoryDataRow[]).map((row) => ({
     ...row,

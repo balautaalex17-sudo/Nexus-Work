@@ -23,20 +23,61 @@ export type {
 } from "@/lib/diagnostics/compute";
 
 /**
- * Read-only diagnostics over the user's `history`. getClaims() for the id (RLS
- * scopes the rows), then the shared computeDiagnostics aggregation. No AI, one
- * query plus a small profile read.
+ * Read-only diagnostics over the user's `history`, SCOPED to a single exam so the
+ * dashboard reflects the chosen target (per-exam stats, empty when that exam has
+ * no attempts). getClaims() for the id (RLS scopes the rows), then the shared
+ * computeDiagnostics aggregation. No AI, one query plus a small profile read.
+ *
+ * `examOverride` (the Dashboard's selected exam) is used as the target AND the
+ * DB filter — so switching exams reads only that exam's rows. Without it (study
+ * plan / daily triage callers), the target resolves from the profile / most
+ * attempted and rows are scoped to it in memory.
  */
-export async function getDiagnostics(): Promise<Diagnostics> {
+export async function getDiagnostics(examOverride?: Exam): Promise<Diagnostics> {
   const supabase = await createClient();
   const { data: claimsData } = await supabase.auth.getClaims();
   const userId = claimsData?.claims.sub;
 
   const fallbackExam: Exam = "FCE";
-  if (!userId) return emptyDiagnostics(fallbackExam, null);
+  if (!userId) return emptyDiagnostics(examOverride ?? fallbackExam, null);
+
+  let historyQuery = supabase
+    .from("history")
+    .select("exam, part, score, max_score, created_at")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(200);
+  // With an explicit exam, filter at the DB (lighter query, and never diluted by
+  // the 200-row cap across other exams). Without it, pull all to resolve target.
+  if (examOverride) historyQuery = historyQuery.eq("exam", examOverride);
 
   const [{ data: profile }, { data }] = await Promise.all([
     supabase.from("profiles").select("target_exam, cefr_level").eq("id", userId).maybeSingle(),
+    historyQuery,
+  ]);
+
+  const cefrLevel = (profile?.cefr_level as string | null) ?? null;
+  const rows: DiagRow[] = ((data ?? []) as DiagRow[]).map(toDiagRow);
+  const targetExam = examOverride ?? resolveTargetExam(rows, (profile?.target_exam as string | null) ?? null);
+  // examOverride rows are already DB-filtered; otherwise scope to the resolved target.
+  const scopedRows = examOverride ? rows : rows.filter((r) => r.exam === targetExam);
+  return computeDiagnostics(scopedRows, targetExam, cefrLevel);
+}
+
+/**
+ * The exam the Dashboard is currently viewing: an explicit `?exam=` selection,
+ * else the saved profile target, else the most-attempted exam, else FCE. When
+ * the param is present (the common switch path) this returns immediately with no
+ * query, so switching exams stays fast.
+ */
+export async function resolveViewedExam(examParam?: Exam | null): Promise<Exam> {
+  if (examParam) return examParam;
+  const supabase = await createClient();
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const userId = claimsData?.claims.sub;
+  if (!userId) return "FCE";
+  const [{ data: profile }, { data }] = await Promise.all([
+    supabase.from("profiles").select("target_exam").eq("id", userId).maybeSingle(),
     supabase
       .from("history")
       .select("exam, part, score, max_score, created_at")
@@ -44,11 +85,8 @@ export async function getDiagnostics(): Promise<Diagnostics> {
       .order("created_at", { ascending: false })
       .limit(200),
   ]);
-
-  const cefrLevel = (profile?.cefr_level as string | null) ?? null;
   const rows: DiagRow[] = ((data ?? []) as DiagRow[]).map(toDiagRow);
-  const targetExam = resolveTargetExam(rows, (profile?.target_exam as string | null) ?? null);
-  return computeDiagnostics(rows, targetExam, cefrLevel);
+  return resolveTargetExam(rows, (profile?.target_exam as string | null) ?? null);
 }
 
 export interface PacingRow {
@@ -63,19 +101,21 @@ export interface PacingRow {
  * auto-marked reading/UoE parts record elapsed_sec; writing/speaking and
  * pre-migration rows are null and excluded.
  */
-export async function getPacing(): Promise<PacingRow[]> {
+export async function getPacing(examOverride?: Exam): Promise<PacingRow[]> {
   const supabase = await createClient();
   const { data: claimsData } = await supabase.auth.getClaims();
   const userId = claimsData?.claims.sub;
   if (!userId) return [];
 
-  const { data } = await supabase
+  let query = supabase
     .from("history")
     .select("part, exam, elapsed_sec, created_at")
     .eq("user_id", userId)
     .not("elapsed_sec", "is", null)
     .order("created_at", { ascending: false })
     .limit(60);
+  if (examOverride) query = query.eq("exam", examOverride);
+  const { data } = await query;
 
   return (data ?? [])
     .filter((r) => typeof r.elapsed_sec === "number")

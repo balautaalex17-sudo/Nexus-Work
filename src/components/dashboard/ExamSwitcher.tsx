@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { updateProfileAction } from "@/actions/profile";
@@ -35,10 +35,11 @@ const EXAM_FAMILIES: { labelKey: string; exams: Exam[] }[] = [
 ].filter((family) => family.exams.length > 0);
 
 /**
- * Lets the learner set their target exam straight from the Dashboard. Saving
- * writes profiles.target_exam via the existing updateProfileAction, then
- * router.refresh() re-renders the page so readiness, the score report, and every
- * band label retarget to the chosen exam. Same store as Settings — no new column.
+ * Lets the learner set their target exam straight from the Dashboard, scoping the
+ * WHOLE dashboard (stats, readiness, mistakes, completed papers) to that exam.
+ * Selecting one navigates to `/dashboard?exam=<code>` so the server re-renders the
+ * scoped view instantly, and fires the profile save in the background (so the
+ * choice persists as the default and Settings stays in sync). No new column.
  */
 export function ExamSwitcher({ current }: { current: Exam }) {
   const router = useRouter();
@@ -47,13 +48,22 @@ export function ExamSwitcher({ current }: { current: Exam }) {
   const [value, setValue] = useState<Exam>(current);
   const [pending, startTransition] = useTransition();
 
+  // Keep the control in sync if the viewed exam changes from elsewhere (e.g.
+  // navigating to the bare /dashboard, which reads the persisted profile target).
+  useEffect(() => {
+    setValue(current);
+  }, [current]);
+
   const onSelect = (next: Exam) => {
     if (next === value) return;
     setValue(next);
-    startTransition(async () => {
-      await updateProfileAction({ targetExam: next });
-      router.refresh();
+    // Instant view switch via the URL — the server re-renders the scoped
+    // dashboard without waiting on the DB write.
+    startTransition(() => {
+      router.push(`/dashboard?exam=${next}`, { scroll: false });
     });
+    // Persist as the default in the background (Settings + next no-param load).
+    void updateProfileAction({ targetExam: next });
   };
 
   const subtitle = EXAM_REGISTRY[value].display.subtitle;

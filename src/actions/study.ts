@@ -77,18 +77,22 @@ export interface StudyFocusResult {
   looseEnd: LooseEndView | null;
 }
 
-async function readRecentHistory(): Promise<{ created_at: string; score: number; max_score: number }[]> {
+async function readRecentHistory(
+  examOverride?: Exam,
+): Promise<{ created_at: string; score: number; max_score: number }[]> {
   const supabase = await createClient();
   const { data: claimsData } = await supabase.auth.getClaims();
   const userId = claimsData?.claims.sub;
   if (!userId) return [];
   const since = new Date(Date.now() - 28 * 86_400_000).toISOString();
-  const { data } = await supabase
+  let query = supabase
     .from("history")
     .select("created_at, score, max_score")
     .eq("user_id", userId)
     .gte("created_at", since)
     .order("created_at", { ascending: false });
+  if (examOverride) query = query.eq("exam", examOverride);
+  const { data } = await query;
   return (data ?? []).map((r) => ({
     created_at: r.created_at as string,
     score: Number(r.score ?? 0),
@@ -115,13 +119,18 @@ function formatExamName(exam: string): string {
   return exam.replace(/_/g, " ");
 }
 
-/** The single next-action authority (Dashboard card, triage, focus all use it). */
-export async function getStudyFocus(): Promise<StudyFocusResult> {
+/**
+ * The single next-action authority (Dashboard card, triage, focus all use it).
+ * `examOverride` scopes the diagnostics, mistakes, and recent-activity signals to
+ * the Dashboard's selected exam so the next step / loose end / week strip reflect
+ * that exam only.
+ */
+export async function getStudyFocus(examOverride?: Exam): Promise<StudyFocusResult> {
   const [diag, mistakes, examDate, recent] = await Promise.all([
-    getDiagnostics(),
-    getMistakeLog(),
+    getDiagnostics(examOverride),
+    getMistakeLog(200, examOverride),
     readExamDate(),
-    readRecentHistory(),
+    readRecentHistory(examOverride),
   ]);
   const dueReviewCount = countDueForReview(mistakes);
   const weakest = weakestPart(diag);
