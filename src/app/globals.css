@@ -1683,3 +1683,146 @@ textarea {
     background: #fff;
   }
 }
+
+/* =========================================================
+   Teaching Mode ("Learn") motion — the engagement surfaces.
+   Same grammar as the dashboard/landing motion (transform/opacity,
+   --ease-out). Force-enabled site-wide like the rest of the app.
+   ========================================================= */
+
+/* A new leaf on the streak plant unfurls from its base. */
+@keyframes leaf-grow {
+  from {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.leaf-grow {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: leaf-grow 0.7s var(--ease-out) both;
+}
+
+/* Streak-at-risk: a soft terracotta breathing halo (loss-aversion cue). */
+@keyframes streak-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(193, 140, 93, 0);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(193, 140, 93, 0.16);
+  }
+}
+.streak-at-risk {
+  animation: streak-pulse 2.4s var(--ease-in-out) infinite;
+}
+
+/* The post-session reward reveal rises and settles; --reveal-delay cascades rows. */
+@keyframes reward-pop {
+  from {
+    transform: translateY(12px) scale(0.97);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+.reward-pop {
+  animation: reward-pop 0.55s var(--ease-out) both;
+  animation-delay: var(--reveal-delay, 0s);
+}
+
+/* Milestone bloom — scales in once (never from scale(0), per Emil). */
+@keyframes bloom-pop {
+  0% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.bloom-pop {
+  animation: bloom-pop 0.6s var(--ease-out) both;
+}
+
+/* Milestone petals drift down once (CSS-only confetti, on-brand). */
+@keyframes petal-fall {
+  0% {
+    transform: translateY(-14px) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(150px) rotate(220deg);
+    opacity: 0;
+  }
+}
+.petal {
+  animation: petal-fall var(--petal-dur, 2.4s) var(--ease-out) var(--petal-delay, 0s) forwards;
+}
+
+/* Tap-to-gloss word in the reader. */
+.reader-word {
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 0 1px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.reader-word:hover {
+  background: var(--primary-soft);
+}
+
+/* The one-tap entry CTA breathes so the primary action draws the eye. */
+@keyframes entry-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.035);
+  }
+}
+.entry-breathe {
+  animation: entry-breathe 3.4s var(--ease-in-out) infinite;
+}
+
+/* Chat bubble entrance for the conversation block. */
+@keyframes bubble-in {
+  from {
+    transform: translateY(8px) scale(0.98);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+.bubble-in {
+  animation: bubble-in 0.4s var(--ease-out) both;
+}
+
+/* Typing dots while the partner "thinks". */
+@keyframes typing-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}

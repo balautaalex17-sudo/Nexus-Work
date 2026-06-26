@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, House, Target, Users } from "@phosphor-icons/react/dist/ssr";
+import { BookOpen, House, Plant, Target, Users } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -17,6 +17,7 @@ import type { NavLink } from "@/components/ui/NavPill";
 // glyphs for mistakes / classes; practice falls through to the book glyph.
 function iconFor(href: string): ReactNode {
   if (href === "/dashboard") return <House size={22} weight="regular" />;
+  if (href === "/learn") return <Plant size={22} weight="regular" />;
   if (href.startsWith("/dashboard/mistakes")) return <Target size={22} weight="regular" />;
   if (href.startsWith("/classes")) return <Users size={22} weight="regular" />;
   // practice (and any other) — the book glyph
