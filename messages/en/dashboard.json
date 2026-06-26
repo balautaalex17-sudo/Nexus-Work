@@ -63,7 +63,17 @@
     "finalFocus2": "Practise pacing on every part",
     "focusOn": "Focus: {skill}",
     "thenOn": "Then: {skill}",
-    "clearMistakes": "Clear due mistakes"
+    "clearMistakes": "Clear due mistakes",
+    "eyebrow": "Study plan",
+    "noDateTitle": "Set your exam date",
+    "noDateBody": "Pick your target exam and the day you'll sit it. We'll build a week-by-week plan that targets your weak spots.",
+    "todaysFocus": "Today's focus",
+    "passedTitle": "Your exam date has passed",
+    "passedBody": "Set a new exam date for a fresh plan, or keep practising at your own pace.",
+    "updateExamDate": "Update exam date",
+    "keepPractising": "Keep practising",
+    "daysToExam": "{count, plural, =0 {Exam day — {exam}} one {# day to {exam}} other {# days to {exam}}}",
+    "leadIn": "You're at {readiness}% readiness ({band}). Here's how to close the gap before the day."
   },
   "review": {
     "eyebrow": "Today's review",

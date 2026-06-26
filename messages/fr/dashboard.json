@@ -63,7 +63,17 @@
     "finalFocus2": "Travaille le rythme sur chaque partie",
     "focusOn": "Objectif : {skill}",
     "thenOn": "Ensuite : {skill}",
-    "clearMistakes": "Corrige les erreurs à revoir"
+    "clearMistakes": "Corrige les erreurs à revoir",
+    "eyebrow": "Plan d'étude",
+    "noDateTitle": "Définis la date de ton examen",
+    "noDateBody": "Choisis ton examen cible et le jour où tu le passes. Nous créerons un plan semaine par semaine axé sur tes points faibles.",
+    "todaysFocus": "Objectif du jour",
+    "passedTitle": "La date de ton examen est passée",
+    "passedBody": "Définis une nouvelle date pour un nouveau plan, ou continue à t'entraîner à ton rythme.",
+    "updateExamDate": "Mettre à jour la date de l'examen",
+    "keepPractising": "Continuer à s'entraîner",
+    "daysToExam": "{count, plural, =0 {Jour de l'examen — {exam}} one {# jour avant {exam}} other {# jours avant {exam}}}",
+    "leadIn": "Tu es à {readiness}% de préparation ({band}). Voici comment combler l'écart avant le jour J."
   },
   "review": {
     "eyebrow": "Révision du jour",

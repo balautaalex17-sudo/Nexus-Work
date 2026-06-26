@@ -6,6 +6,7 @@ import { PlanExamForm } from "@/components/study/PlanExamForm";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
+import { EXAM_REGISTRY } from "@/lib/exams/registry";
 import { createClient } from "@/lib/supabase/server";
 
 // The target exam + exam date that drive the plan are collected here (not in
@@ -76,7 +77,10 @@ export default async function StudyPlanPage() {
         <div>
           <p className="eyebrow mb-3">{t("eyebrow")}</p>
           <h1 className="mb-2 font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
-            {t("daysToExam", { count: plan.daysUntil ?? 0, exam: diag.targetExam })}
+            {t("daysToExam", {
+              count: plan.daysUntil ?? 0,
+              exam: EXAM_REGISTRY[diag.targetExam].display.title,
+            })}
           </h1>
           <p className="lede max-w-2xl">
             {t("leadIn", { readiness: diag.overallReadiness, band: diag.overallBand })}

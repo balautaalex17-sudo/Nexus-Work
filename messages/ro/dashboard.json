@@ -63,7 +63,17 @@
     "finalFocus2": "Exersează ritmul la fiecare parte",
     "focusOn": "Focus: {skill}",
     "thenOn": "Apoi: {skill}",
-    "clearMistakes": "Rezolvă greșelile scadente"
+    "clearMistakes": "Rezolvă greșelile scadente",
+    "eyebrow": "Plan de studiu",
+    "noDateTitle": "Setează data examenului",
+    "noDateBody": "Alege examenul țintă și ziua în care îl susții. Construim un plan săptămână cu săptămână care îți vizează punctele slabe.",
+    "todaysFocus": "Focusul de azi",
+    "passedTitle": "Data examenului a trecut",
+    "passedBody": "Setează o nouă dată pentru un plan nou sau continuă să exersezi în ritmul tău.",
+    "updateExamDate": "Actualizează data examenului",
+    "keepPractising": "Continuă să exersezi",
+    "daysToExam": "{count, plural, =0 {Ziua examenului — {exam}} one {# zi până la {exam}} few {# zile până la {exam}} other {# de zile până la {exam}}}",
+    "leadIn": "Ești la {readiness}% pregătire ({band}). Iată cum să recuperezi diferența până în ziua examenului."
   },
   "review": {
     "eyebrow": "Recapitularea de azi",
