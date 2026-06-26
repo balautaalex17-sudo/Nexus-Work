@@ -405,6 +405,45 @@ export function DashboardMistakesHub({
       {mode === "mistakes" ? (
         <>
           <Section maxWidth="2xl" spacing="sm">
+            <Card shapeIndex={1} tone="sand" className="p-0">
+              <details open className="p-6">
+                <summary className="cursor-pointer font-display text-2xl text-[#2C2C24]">
+                  How mistakes and drilling work
+                </summary>
+                <div className="mt-5 grid gap-6 md:grid-cols-2">
+                  <div className="space-y-3 text-sm leading-relaxed text-[#4A4A40]">
+                    <p className="eyebrow text-[#A85448]">Mistakes</p>
+                    <p>
+                      Every auto-marked question you get wrong is saved here as one mistake, grouped
+                      by level and part. Each one keeps what you wrote next to the expected answer.
+                    </p>
+                    <p>
+                      A mistake stays <strong>Active</strong> until you answer that exact question
+                      correctly again, which flips it to <strong>Resolved</strong>. Nothing is
+                      removed automatically, so they stay until you delete them. Writing feedback is
+                      tracked separately and is not drillable.
+                    </p>
+                  </div>
+                  <div className="space-y-3 text-sm leading-relaxed text-[#4A4A40]">
+                    <p className="eyebrow text-[#5D7052]">Drilling</p>
+                    <p>
+                      Tick the mistakes you want and save them as a reusable <strong>Drill Set</strong>,
+                      or use &ldquo;Practice similar for this part&rdquo; to drill a whole part at once.
+                    </p>
+                    <p>
+                      <strong>Practice similar</strong> generates fresh exercises from the same weak
+                      spot (the pattern, word, structure, or reading move) so you learn the skill,
+                      not the answer. <strong>Redo originals</strong> replays the exact questions you
+                      missed. Similar drills show an attempted/correct tally; answering the original
+                      correctly is what marks a mistake resolved.
+                    </p>
+                  </div>
+                </div>
+              </details>
+            </Card>
+          </Section>
+
+          <Section maxWidth="2xl" spacing="sm">
             <div className="grid gap-4 md:grid-cols-3">
               <Card shapeIndex={0} tone="sand" className="px-6 py-5">
                 <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#4A4A40]">
