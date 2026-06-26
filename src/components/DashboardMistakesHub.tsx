@@ -1,5 +1,13 @@
 "use client";
 
+import {
+  ArrowCounterClockwise,
+  ArrowRight,
+  Barbell,
+  ListChecks,
+  Sparkle,
+  Target,
+} from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { CustomDrillSetSummary, HistoryRow, MistakeRow } from "@/actions/history";
@@ -407,36 +415,66 @@ export function DashboardMistakesHub({
           <Section maxWidth="2xl" spacing="sm">
             <Card shapeIndex={1} tone="sand" className="p-0">
               <details open className="p-6">
-                <summary className="cursor-pointer font-display text-2xl text-[#2C2C24]">
+                <summary className="flex cursor-pointer items-center gap-3 font-display text-2xl text-[#2C2C24]">
+                  <ListChecks size={26} weight="duotone" className="text-[#5D7052]" />
                   How mistakes and drilling work
                 </summary>
-                <div className="mt-5 grid gap-6 md:grid-cols-2">
-                  <div className="space-y-3 text-sm leading-relaxed text-[#4A4A40]">
-                    <p className="eyebrow text-[#A85448]">Mistakes</p>
-                    <p>
+                <div className="mt-5 grid gap-4 md:grid-cols-2">
+                  <div className="rounded-2xl border border-[#DED8CF] bg-white/60 p-5">
+                    <div className="mb-3 flex items-center gap-3">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#A85448]/12 text-[#A85448]">
+                        <Target size={22} weight="duotone" />
+                      </span>
+                      <h3 className="font-display text-xl text-[#2C2C24]">Mistakes</h3>
+                    </div>
+                    <p className="text-sm leading-relaxed text-[#4A4A40]">
                       Every auto-marked question you get wrong is saved here as one mistake, grouped
-                      by level and part. Each one keeps what you wrote next to the expected answer.
+                      by level and part &mdash; what you wrote next to the expected answer.
                     </p>
-                    <p>
-                      A mistake stays <strong>Active</strong> until you answer that exact question
-                      correctly again, which flips it to <strong>Resolved</strong>. Nothing is
-                      removed automatically, so they stay until you delete them. Writing feedback is
-                      tracked separately and is not drillable.
+                    <div className="mt-4 flex flex-wrap items-center gap-2">
+                      <span className="status-fail">Active</span>
+                      <ArrowRight size={16} className="text-[#78786C]" />
+                      <span className="text-xs font-bold text-[#78786C]">answer it right again</span>
+                      <ArrowRight size={16} className="text-[#78786C]" />
+                      <span className="status-pass">Resolved</span>
+                    </div>
+                    <p className="mt-3 text-xs leading-relaxed text-[#78786C]">
+                      Nothing is removed automatically &mdash; they stay until you delete them.
+                      Writing feedback is tracked separately and isn&rsquo;t drillable.
                     </p>
                   </div>
-                  <div className="space-y-3 text-sm leading-relaxed text-[#4A4A40]">
-                    <p className="eyebrow text-[#5D7052]">Drilling</p>
-                    <p>
-                      Tick the mistakes you want and save them as a reusable <strong>Drill Set</strong>,
-                      or use &ldquo;Practice similar for this part&rdquo; to drill a whole part at once.
+                  <div className="rounded-2xl border border-[#DED8CF] bg-white/60 p-5">
+                    <div className="mb-3 flex items-center gap-3">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#5D7052]/12 text-[#5D7052]">
+                        <Barbell size={22} weight="duotone" />
+                      </span>
+                      <h3 className="font-display text-xl text-[#2C2C24]">Drilling</h3>
+                    </div>
+                    <p className="text-sm leading-relaxed text-[#4A4A40]">
+                      Tick mistakes into a reusable <strong>Drill Set</strong>, or use &ldquo;Practice
+                      similar for this part&rdquo; to drill a whole part at once. Two ways to drill:
                     </p>
-                    <p>
-                      <strong>Practice similar</strong> generates fresh exercises from the same weak
-                      spot (the pattern, word, structure, or reading move) so you learn the skill,
-                      not the answer. <strong>Redo originals</strong> replays the exact questions you
-                      missed. Similar drills show an attempted/correct tally; answering the original
-                      correctly is what marks a mistake resolved.
-                    </p>
+                    <div className="mt-4 space-y-2">
+                      <div className="flex items-start gap-3 rounded-xl bg-[#5D7052]/10 p-3">
+                        <Sparkle size={18} weight="fill" className="mt-0.5 shrink-0 text-[#5D7052]" />
+                        <p className="text-xs leading-relaxed text-[#4A4A40]">
+                          <strong className="text-[#2C2C24]">Practice similar</strong> &mdash; fresh
+                          exercises from the same weak spot, so you learn the skill, not the answer.
+                          Keeps an attempted/correct tally.
+                        </p>
+                      </div>
+                      <div className="flex items-start gap-3 rounded-xl bg-[#183F73]/10 p-3">
+                        <ArrowCounterClockwise
+                          size={18}
+                          weight="bold"
+                          className="mt-0.5 shrink-0 text-[#183F73]"
+                        />
+                        <p className="text-xs leading-relaxed text-[#4A4A40]">
+                          <strong className="text-[#2C2C24]">Redo originals</strong> &mdash; replay
+                          the exact questions you missed. Getting one right resolves the mistake.
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </details>
