@@ -12,6 +12,7 @@ import {
   saveArticleGlosses,
 } from "@/lib/teaching/news/feed";
 import type {
+  DueReview,
   FeedArticle,
   GlossResult,
   ReadableArticle,
@@ -19,9 +20,18 @@ import type {
   VocabularyWord,
   WordEntry,
 } from "@/lib/teaching/feedTypes";
-import { extractWords } from "@/lib/teaching/words";
+import { extractWords, normalizeWord } from "@/lib/teaching/words";
 import { languageName, translateWordEntry, translateWords } from "@/lib/teaching/translate";
-import { getVocabulary, getWordStatuses, saveWord } from "@/lib/teaching/graph/knownWords";
+import { harvestCandidates } from "@/lib/teaching/graph/harvest";
+import { lemmatize } from "@/lib/teaching/graph/lemmatize";
+import {
+  getDueReviews,
+  getVocabulary,
+  getWordStatuses,
+  gradeReview,
+  harvestWords,
+  saveWord,
+} from "@/lib/teaching/graph/knownWords";
 
 // Teaching session lifecycle (U1 of the functional plan). A "session" is the thin
 // container for a daily loop (start → read/talk → complete). RLS scopes every
@@ -282,9 +292,81 @@ export async function saveWordAction(
     const { data: claimsData } = await supabase.auth.getClaims();
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
-    return await saveWord(supabase, userId, parsed.data);
+    // Lemmatize so a saved word shares the canonical key with its harvested form.
+    const lemmaMap = await lemmatize([parsed.data.word]);
+    const lemma = lemmaMap[normalizeWord(parsed.data.word)] ?? null;
+    return await saveWord(supabase, userId, { ...parsed.data, lemma });
   } catch (error) {
     return { error: safeActionError(error, "Could not save the word.") };
+  }
+}
+
+// --- The Personal Language Graph: harvest + spaced review (Phase D / U7) ---
+
+/**
+ * Record reading: harvest the article's clean leveled words, lemmatize them
+ * (durably cached), and deposit passive exposure into the learner's graph. Called
+ * fire-and-forget when an article opens; never blocks reading.
+ */
+export async function harvestArticleAction(
+  articleId: string,
+): Promise<{ ok: true } | { error: string }> {
+  if (!z.string().min(10).max(80).safeParse(articleId).success) return { error: "Invalid article." };
+  try {
+    const supabase = await createClient();
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const userId = claimsData?.claims.sub;
+    if (!userId) return { error: "Unauthorized" };
+
+    const src = await getArticleGlossSource(articleId, "en");
+    if (!src || src.paragraphs.length === 0) return { ok: true };
+
+    const candidates = harvestCandidates(src.paragraphs).slice(0, MAX_GLOSS_WORDS);
+    if (candidates.length === 0) return { ok: true };
+
+    const lemmaMap = await lemmatize(candidates);
+    const items = candidates.map((w) => ({ lemma: lemmaMap[w] ?? w, display: w }));
+    await harvestWords(supabase, userId, items, articleId);
+    return { ok: true };
+  } catch (error) {
+    console.error("[teaching] harvestArticleAction failed", error);
+    return { error: safeActionError(error, "Could not record reading.") };
+  }
+}
+
+/** Words due for spaced-repetition review right now (warm retrieval). */
+export async function getDueReviewsAction(): Promise<{ reviews: DueReview[] } | { error: string }> {
+  try {
+    const supabase = await createClient();
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const userId = claimsData?.claims.sub;
+    if (!userId) return { error: "Unauthorized" };
+    const reviews = await getDueReviews(supabase, userId, new Date());
+    return { reviews };
+  } catch (error) {
+    return { error: safeActionError(error, "Could not load your reviews.") };
+  }
+}
+
+const gradeSchema = z.object({
+  lemma: z.string().min(1).max(80),
+  grade: z.number().int().min(0).max(5),
+});
+
+/** Grade a reviewed word (0..5); reschedules its SRS and graduates it to known. */
+export async function gradeReviewAction(
+  input: z.infer<typeof gradeSchema>,
+): Promise<{ ok: true; graduated: boolean } | { error: string }> {
+  const parsed = gradeSchema.safeParse(input);
+  if (!parsed.success) return { error: "Invalid review." };
+  try {
+    const supabase = await createClient();
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const userId = claimsData?.claims.sub;
+    if (!userId) return { error: "Unauthorized" };
+    return await gradeReview(supabase, userId, parsed.data.lemma, parsed.data.grade, new Date());
+  } catch (error) {
+    return { error: safeActionError(error, "Could not save the review.") };
   }
 }
 

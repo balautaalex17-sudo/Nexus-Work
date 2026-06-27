@@ -52,3 +52,20 @@ export interface VocabularyStats {
   learning: number;
   thisWeek: number;
 }
+
+/** A word due for spaced-repetition review (warm retrieval). */
+export interface DueReview {
+  lemma: string;
+  word: string;
+  gloss: string;
+  sentence: string;
+}
+
+/** The learner's words-known + eRVS for the vocab horizon (honest, calibratable). */
+export interface VocabHorizonData {
+  wordsKnown: number;
+  learning: number;
+  /** Estimated receptive vocab size; null while still calibrating (R10/R16). */
+  eRVS: number | null;
+  dueCount: number;
+}

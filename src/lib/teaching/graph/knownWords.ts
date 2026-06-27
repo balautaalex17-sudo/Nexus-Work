@@ -2,14 +2,22 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { normalizeWord } from "@/lib/teaching/words";
-import type { VocabularyStats, VocabularyWord, WordStatus } from "@/lib/teaching/feedTypes";
+import type { DueReview, VocabularyStats, VocabularyWord, WordStatus } from "@/lib/teaching/feedTypes";
+import { initialSrs, isDue, isGraduated, schedule, type SrsState } from "@/lib/teaching/graph/srs";
 
-// The Personal Language Graph read/write layer (U6 — the keystone table). Every
-// call uses the REQUEST-SCOPED supabase client so RLS scopes rows to the
-// authenticated user. Lemmatization is best-effort here (the normalized surface
-// form); real AI lemmatization + SRS scheduling arrive in U7 on the same row.
+// The Personal Language Graph read/write layer (U6 + U7 — the keystone table).
+// Every call uses the REQUEST-SCOPED supabase client so RLS scopes rows to the
+// authenticated user. The lemma is the canonical per-user key (real AI
+// lemmatization is computed by the caller and passed in); harvest records passive
+// exposure, save records active intent, and SRS schedules review on the same row.
 
 export type { VocabularyStats, VocabularyWord, WordStatus } from "@/lib/teaching/feedTypes";
+
+function parseSrs(raw: unknown, now: Date): SrsState {
+  return raw && typeof raw === "object" && Object.keys(raw).length > 0
+    ? (raw as SrsState)
+    : initialSrs(now);
+}
 
 interface WordRow {
   lemma: string;
@@ -22,6 +30,8 @@ interface WordRow {
 
 export interface SaveWordInput {
   word: string;
+  /** Canonical lemma (AI-lemmatized by the caller); defaults to the surface form. */
+  lemma?: string | null;
   gloss?: string | null;
   context?: string | null;
   articleId?: string | null;
@@ -37,7 +47,7 @@ export async function saveWord(
   userId: string,
   input: SaveWordInput,
 ): Promise<{ ok: true } | { error: string }> {
-  const lemma = normalizeWord(input.word);
+  const lemma = normalizeWord(input.lemma || input.word);
   if (!lemma) return { error: "Empty word." };
   const display = input.word.trim().slice(0, 80);
   const context = input.context?.trim().slice(0, 400) || null;
@@ -45,10 +55,16 @@ export async function saveWord(
 
   const { data: existing } = await supabase
     .from("word_knowledge")
-    .select("id, first_context, gloss, times_seen")
+    .select("id, first_context, gloss, times_seen, status")
     .eq("user_id", userId)
     .eq("lemma", lemma)
-    .maybeSingle<{ id: string; first_context: string | null; gloss: string | null; times_seen: number }>();
+    .maybeSingle<{
+      id: string;
+      first_context: string | null;
+      gloss: string | null;
+      times_seen: number;
+      status: WordStatus;
+    }>();
 
   if (existing) {
     const patch: Record<string, unknown> = {
@@ -57,6 +73,9 @@ export async function saveWord(
     };
     if (gloss && !existing.gloss) patch.gloss = gloss;
     if (context && !existing.first_context) patch.first_context = context;
+    // Explicitly saving a merely-harvested ('new') word is active intent → promote
+    // it to 'learning' so it enters review. Never downgrade a 'known' word.
+    if (existing.status === "new") patch.status = "learning";
     const { error } = await supabase.from("word_knowledge").update(patch).eq("id", existing.id);
     if (error) return { error: error.message };
     return { ok: true };
@@ -121,4 +140,133 @@ export async function getWordStatuses(
   const out: Record<string, WordStatus> = {};
   for (const r of data ?? []) out[r.lemma] = r.status;
   return out;
+}
+
+export interface HarvestItem {
+  lemma: string;
+  display: string;
+}
+
+/**
+ * Record passive exposure to a set of harvested (lemmatized) words: insert words
+ * the learner has never met as 'new', and bump times_seen on ones already in the
+ * graph (one round-trip via bump_word_exposure). Never downgrades a saved/known
+ * word. Clean leveled-article text only — STT words are gated out (KTD5).
+ */
+export async function harvestWords(
+  supabase: SupabaseClient,
+  userId: string,
+  items: HarvestItem[],
+  articleId: string | null,
+): Promise<void> {
+  const byLemma = new Map<string, string>();
+  for (const it of items) {
+    const l = normalizeWord(it.lemma);
+    if (l && l.length >= 3 && !byLemma.has(l)) byLemma.set(l, it.display.trim().slice(0, 80));
+  }
+  const lemmas = [...byLemma.keys()];
+  if (lemmas.length === 0) return;
+
+  const { data: existing } = await supabase
+    .from("word_knowledge")
+    .select("lemma")
+    .eq("user_id", userId)
+    .in("lemma", lemmas)
+    .returns<{ lemma: string }[]>();
+  const have = new Set((existing ?? []).map((r) => r.lemma));
+
+  const toInsert = lemmas
+    .filter((l) => !have.has(l))
+    .map((l) => ({
+      user_id: userId,
+      lemma: l,
+      display: byLemma.get(l) ?? l,
+      status: "new" as const,
+      source_article_id: articleId,
+    }));
+  if (toInsert.length > 0) await supabase.from("word_knowledge").insert(toInsert);
+
+  const toBump = lemmas.filter((l) => have.has(l));
+  if (toBump.length > 0) await supabase.rpc("bump_word_exposure", { p_lemmas: toBump });
+}
+
+interface ReviewRow {
+  lemma: string;
+  display: string | null;
+  gloss: string | null;
+  first_context: string | null;
+  srs: unknown;
+}
+
+/** Words in active review whose SRS due date has arrived (warm retrieval). */
+export async function getDueReviews(
+  supabase: SupabaseClient,
+  userId: string,
+  now: Date,
+  limit = 20,
+): Promise<DueReview[]> {
+  const { data } = await supabase
+    .from("word_knowledge")
+    .select("lemma, display, gloss, first_context, srs")
+    .eq("user_id", userId)
+    .eq("status", "learning")
+    .order("last_seen", { ascending: true })
+    .limit(200)
+    .returns<ReviewRow[]>();
+
+  const due = (data ?? [])
+    .filter((r) => isDue(parseSrs(r.srs, now), now))
+    .slice(0, limit);
+  return due.map((r) => ({
+    lemma: r.lemma,
+    word: r.display ?? r.lemma,
+    gloss: r.gloss ?? "",
+    sentence: r.first_context ?? "",
+  }));
+}
+
+/** Count of words due for review right now (for the home recap / horizon). */
+export async function getDueReviewCount(
+  supabase: SupabaseClient,
+  userId: string,
+  now: Date,
+): Promise<number> {
+  const { data } = await supabase
+    .from("word_knowledge")
+    .select("srs")
+    .eq("user_id", userId)
+    .eq("status", "learning")
+    .limit(500)
+    .returns<{ srs: unknown }[]>();
+  return (data ?? []).filter((r) => isDue(parseSrs(r.srs, now), now)).length;
+}
+
+/**
+ * Apply a review grade (0..5) to a word: reschedule its SRS and, if it has been
+ * recalled enough, graduate it to 'known'. Idempotent-safe per call.
+ */
+export async function gradeReview(
+  supabase: SupabaseClient,
+  userId: string,
+  lemma: string,
+  grade: number,
+  now: Date,
+): Promise<{ ok: true; graduated: boolean } | { error: string }> {
+  const l = normalizeWord(lemma);
+  const { data: row } = await supabase
+    .from("word_knowledge")
+    .select("id, srs, status")
+    .eq("user_id", userId)
+    .eq("lemma", l)
+    .maybeSingle<{ id: string; srs: unknown; status: WordStatus }>();
+  if (!row) return { error: "Word not found." };
+
+  const next = schedule(parseSrs(row.srs, now), grade, now);
+  const graduated = isGraduated(next);
+  const patch: Record<string, unknown> = { srs: next, last_seen: now.toISOString() };
+  if (graduated) patch.status = "known";
+
+  const { error } = await supabase.from("word_knowledge").update(patch).eq("id", row.id);
+  if (error) return { error: error.message };
+  return { ok: true, graduated };
 }

@@ -14,7 +14,12 @@ import {
 import { cn } from "@/lib/utils";
 import type { ReadableArticle, WordEntry, WordStatus } from "@/lib/teaching/feedTypes";
 import { splitSentences, tokenizeForDisplay } from "@/lib/teaching/words";
-import { glossArticleAction, saveWordAction, wordEntryAction } from "@/actions/teaching";
+import {
+  glossArticleAction,
+  harvestArticleAction,
+  saveWordAction,
+  wordEntryAction,
+} from "@/actions/teaching";
 
 // The article reader opened from a feed card: a real, AI-leveled news story at the
 // learner's CEFR level. Tap ANY word for an instant translation into your native
@@ -60,6 +65,9 @@ export function ArticleReader({
       setGlosses(res.glosses);
       setSaved(res.saved);
     });
+    // Record reading into the Personal Language Graph (passive exposure). Fire and
+    // forget — it must never block or affect the reader.
+    void harvestArticleAction(articleId);
     return () => {
       cancelled = true;
     };
