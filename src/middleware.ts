@@ -1,7 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 
-const publicPrefixes = ["/login", "/signup", "/auth", "/reset-password", "/offline"];
+const publicPrefixes = [
+  "/login",
+  "/signup",
+  "/auth",
+  "/reset-password",
+  "/offline",
+  // The Web Push dispatch Cron hits this server-to-server with no auth cookie;
+  // the route enforces CRON_SECRET itself.
+  "/api/push/dispatch",
+];
 
 function isPublicPath(pathname: string) {
   if (pathname === "/") return true;

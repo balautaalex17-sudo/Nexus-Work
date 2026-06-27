@@ -1,10 +1,13 @@
 import { Section } from "@/components/ui/Section";
 import { BlobField } from "@/components/ui/BlobField";
 import { ExploreFeed } from "@/components/learn/ExploreFeed";
+import { getEngagementAction } from "@/actions/teachingEngagement";
 
 export const metadata = { title: "Learn — Nexus Work" };
 
-export default function LearnHome() {
+export default async function LearnHome() {
+  const eng = await getEngagementAction();
+  const engagement = "engagement" in eng ? eng.engagement : null;
   return (
     <div className="relative">
       <BlobField
@@ -15,7 +18,7 @@ export default function LearnHome() {
         ]}
       />
       <Section maxWidth="lg" className="!pt-6">
-        <ExploreFeed />
+        <ExploreFeed streak={engagement?.streak ?? 0} atRisk={engagement?.atRisk ?? false} />
       </Section>
     </div>
   );

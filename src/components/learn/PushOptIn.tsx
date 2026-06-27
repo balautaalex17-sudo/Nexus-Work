@@ -1,15 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BellRinging, Check, X } from "@phosphor-icons/react/dist/ssr";
 import { Card } from "@/components/ui/Card";
+import { pushSupported, subscribeToPush } from "@/lib/teaching/push/client";
 
-// Re-engagement opt-in (L5) — surfaced at peak dopamine (after a win). In the
-// shell this just toggles a confirmation; wired to PushManager.subscribe + the
-// VAPID flow later. Honest copy (no fake urgency), one-tap dismiss.
+// Re-engagement opt-in (Phase F) — surfaced as a gentle, dismissible banner.
+// Wired to the real PushManager.subscribe + VAPID flow. Honest copy (no fake
+// urgency), one-tap dismiss. Self-hides where push isn't available (iOS Safari
+// outside the installed PWA, unsupported browsers, or already-granted/denied).
+
+type State = "prompt" | "loading" | "on" | "dismissed" | "blocked";
 
 export function PushOptIn() {
-  const [state, setState] = useState<"prompt" | "on" | "dismissed">("prompt");
+  const [state, setState] = useState<State>("dismissed");
+
+  useEffect(() => {
+    if (!pushSupported()) return; // stays dismissed (hidden)
+    // Don't re-nag once granted/denied at the browser level.
+    const perm = typeof Notification !== "undefined" ? Notification.permission : "denied";
+    if (perm === "granted") setState("on");
+    else if (perm === "denied") setState("dismissed");
+    else setState("prompt");
+  }, []);
 
   if (state === "dismissed") return null;
 
@@ -20,10 +33,18 @@ export function PushOptIn() {
           <Check size={18} weight="bold" aria-hidden />
         </span>
         <p className="text-sm font-semibold text-[#45403A]">
-          Reminders on. We’ll nudge you in the evening if your streak is about to slip.
+          Reminders on. We’ll nudge you in the evening only if your streak is about to slip.
         </p>
       </Card>
     );
+  }
+
+  async function enable() {
+    setState("loading");
+    const outcome = await subscribeToPush();
+    if (outcome === "ok") setState("on");
+    else if (outcome === "denied") setState("blocked");
+    else setState("dismissed"); // unsupported / error → quietly hide
   }
 
   return (
@@ -43,16 +64,20 @@ export function PushOptIn() {
         <div>
           <p className="font-display text-lg font-bold text-[#2C2C24]">Never lose your streak</p>
           <p className="mt-0.5 text-sm text-[#45403A]">
-            One gentle evening reminder, only when your streak is actually at risk. Off any time.
+            {state === "blocked"
+              ? "Notifications are blocked. Turn them on for this site in your browser settings, then try again."
+              : "One gentle evening reminder, only when your streak is actually at risk. Off any time."}
           </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" onClick={() => setState("on")} className="submit-btn">
-              Turn on reminders
-            </button>
-            <button type="button" onClick={() => setState("dismissed")} className="begin-button">
-              Not now
-            </button>
-          </div>
+          {state !== "blocked" && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" onClick={enable} disabled={state === "loading"} className="submit-btn">
+                {state === "loading" ? "Turning on…" : "Turn on reminders"}
+              </button>
+              <button type="button" onClick={() => setState("dismissed")} className="begin-button">
+                Not now
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </Card>

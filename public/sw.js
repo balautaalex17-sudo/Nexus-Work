@@ -91,3 +91,39 @@ self.addEventListener("fetch", (event) => {
 
   // Everything else: default network handling (no caching).
 });
+
+// ── Web Push (Teaching Mode re-engagement) ───────────────────────────────────
+// Additive: does not touch the fetch/cache strategy above.
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = {};
+  }
+  const title = data.title || "Nexus Work";
+  const options = {
+    body: data.body || "",
+    tag: data.tag || "nexus-learn",
+    icon: "/icons/icon-192.png",
+    badge: "/icons/icon-192.png",
+    data: { url: data.url || "/learn" },
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || "/learn";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const client of list) {
+        if ("focus" in client) {
+          if ("navigate" in client) client.navigate(url);
+          return client.focus();
+        }
+      }
+      return self.clients.openWindow(url);
+    }),
+  );
+});
