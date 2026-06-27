@@ -1,23 +1,36 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowRight, Check } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import { interests } from "@/lib/teaching/stub";
-import { SessionEntry } from "./SessionEntry";
+import { completeOnboardingAction } from "@/actions/teaching";
 import { GetStartedChecklist } from "./GetStartedChecklist";
 
-// First-run placement — interest + level, then a first lesson built on that
-// interest immediately (first-lesson-on-interest: the activation hook). Stub flow;
-// the live version seeds the graph + curriculum.
+// First-run placement — interest + level. Persists the level + interest, warms the
+// first feed on that interest, and routes into it (the activation hook, R15).
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 const delay = (s: number) => ({ "--reveal-delay": `${s}s` }) as CSSProperties;
 
 export function OnboardingFlow() {
+  const router = useRouter();
   const [step, setStep] = useState<0 | 1 | 2>(0);
   const [topic, setTopic] = useState<string | null>(null);
   const [level, setLevel] = useState<string | null>(null);
+  const [savedTopic, setSavedTopic] = useState<string>("your topic");
+  const [submitting, setSubmitting] = useState(false);
+
+  async function finish(chosenLevel: string) {
+    if (!topic) return;
+    setLevel(chosenLevel);
+    setSubmitting(true);
+    const res = await completeOnboardingAction({ interest: topic, level: chosenLevel as never });
+    setSubmitting(false);
+    if (!("error" in res)) setSavedTopic(res.topic);
+    setStep(2);
+  }
 
   if (step === 2) {
     return (
@@ -25,15 +38,18 @@ export function OnboardingFlow() {
         <header className="reveal" style={delay(0)}>
           <p className="eyebrow">You’re all set</p>
           <h1 className="font-display text-[var(--text-3xl)] font-bold text-[#2C2C24]">
-            Your first lesson is ready.
+            Your feed is ready.
           </h1>
           <p className="lede mx-auto mt-2">
-            Built around <strong>{topic}</strong> at level <strong>{level}</strong>. Let’s have a quick
-            chat — it takes a few minutes.
+            Built around <strong>{savedTopic}</strong> at level <strong>{level}</strong>. Read a story,
+            save a few words, then talk about it.
           </p>
         </header>
         <div className="reveal flex justify-center" style={delay(0.1)}>
-          <SessionEntry topic={topic ?? "your topic"} minutes={6} />
+          <button type="button" onClick={() => router.push("/learn")} className="submit-btn">
+            Start reading
+            <ArrowRight size={16} weight="bold" aria-hidden />
+          </button>
         </div>
         <div className="reveal mx-auto max-w-md text-left" style={delay(0.2)}>
           <GetStartedChecklist />
@@ -80,16 +96,19 @@ export function OnboardingFlow() {
           </div>
           <button
             type="button"
-            onClick={() => {
-              setLevel("B1");
-              setStep(2);
-            }}
+            onClick={() => finish("B1")}
+            disabled={submitting}
             className="mt-4 block text-sm font-bold text-[#5D7052]"
           >
-            Not sure? Take a 2-minute check →
+            Not sure? Start at B1 →
           </button>
-          <button type="button" disabled={!level} onClick={() => setStep(2)} className="submit-btn mt-5">
-            Build my first lesson
+          <button
+            type="button"
+            disabled={!level || submitting}
+            onClick={() => finish(level!)}
+            className="submit-btn mt-5"
+          >
+            {submitting ? "Setting up…" : "Build my first feed"}
             <ArrowRight size={16} weight="bold" aria-hidden />
           </button>
         </div>

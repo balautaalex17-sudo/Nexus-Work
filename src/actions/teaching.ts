@@ -37,6 +37,7 @@ import {
   promoteExposedWords,
   saveWord,
 } from "@/lib/teaching/graph/knownWords";
+import { cefrSchema } from "@/lib/profile/types";
 
 // Teaching session lifecycle (U1 of the functional plan). A "session" is the thin
 // container for a daily loop (start → read/talk → complete). RLS scopes every
@@ -374,6 +375,105 @@ export async function gradeReviewAction(
     return await gradeReview(supabase, userId, parsed.data.lemma, parsed.data.grade, new Date());
   } catch (error) {
     return { error: safeActionError(error, "Could not save the review.") };
+  }
+}
+
+// --- Onboarding / activation (Phase G / U12) ---
+
+/** A clean feed search term from an interest label ("Space & science" → "Space"). */
+function feedTopicFromInterest(interest: string): string {
+  const first = interest.split("&")[0].trim().split(/\s+/)[0];
+  return (first || interest).slice(0, 40);
+}
+
+const onboardSchema = z.object({
+  interest: z.string().min(1).max(60),
+  level: cefrSchema,
+});
+
+/**
+ * Finish Learn placement: persist the level + chosen interest, warm the first
+ * topic feed (so the first open is a cache hit), and return the seeded topic.
+ */
+export async function completeOnboardingAction(
+  input: z.infer<typeof onboardSchema>,
+): Promise<{ ok: true; topic: string } | { error: string }> {
+  const parsed = onboardSchema.safeParse(input);
+  if (!parsed.success) return { error: "Invalid placement." };
+  try {
+    const supabase = await createClient();
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const userId = claimsData?.claims.sub;
+    if (!userId) return { error: "Unauthorized" };
+
+    const topic = feedTopicFromInterest(parsed.data.interest);
+
+    const { data: prof } = await supabase
+      .from("profiles")
+      .select("preferences")
+      .eq("id", userId)
+      .maybeSingle<{ preferences: Record<string, unknown> | null }>();
+    const preferences = { ...(prof?.preferences ?? {}), learn: { onboarded: true, topic } };
+
+    const { error } = await supabase
+      .from("profiles")
+      .update({ cefr_level: parsed.data.level, preferences })
+      .eq("id", userId);
+    if (error) return { error: error.message };
+
+    // Warm the first feed so the learner's first open is instant (best-effort).
+    try {
+      await getFeed(topic, parsed.data.level);
+    } catch {
+      /* non-fatal */
+    }
+    return { ok: true, topic };
+  } catch (error) {
+    return { error: safeActionError(error, "Could not finish setup.") };
+  }
+}
+
+export interface OnboardingProgress {
+  placement: boolean;
+  firstSave: boolean;
+  firstConversation: boolean;
+  pushOn: boolean;
+}
+
+/** Derive the get-started checklist from real events (no stub). */
+export async function getOnboardingProgressAction(): Promise<
+  { progress: OnboardingProgress } | { error: string }
+> {
+  try {
+    const supabase = await createClient();
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const userId = claimsData?.claims.sub;
+    if (!userId) return { error: "Unauthorized" };
+
+    const [prof, words, convos, push] = await Promise.all([
+      supabase.from("profiles").select("preferences, cefr_level").eq("id", userId).maybeSingle<{
+        preferences: { learn?: { onboarded?: boolean } } | null;
+        cefr_level: string | null;
+      }>(),
+      supabase.from("word_knowledge").select("*", { count: "exact", head: true }).eq("user_id", userId),
+      supabase
+        .from("history")
+        .select("*", { count: "exact", head: true })
+        .eq("user_id", userId)
+        .eq("mode", "teaching"),
+      supabase.from("push_subscriptions").select("*", { count: "exact", head: true }).eq("user_id", userId),
+    ]);
+
+    return {
+      progress: {
+        placement: Boolean(prof.data?.preferences?.learn?.onboarded) || Boolean(prof.data?.cefr_level),
+        firstSave: (words.count ?? 0) > 0,
+        firstConversation: (convos.count ?? 0) > 0,
+        pushOn: (push.count ?? 0) > 0,
+      },
+    };
+  } catch (error) {
+    return { error: safeActionError(error, "Could not load your progress.") };
   }
 }
 

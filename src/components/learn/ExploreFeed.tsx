@@ -17,9 +17,17 @@ import { PushOptIn } from "./PushOptIn";
 // topic (getFeedAction levels to the learner's CEFR + caches), with a skeleton
 // while loading and a real empty state when a topic has no fresh stories.
 
-export function ExploreFeed({ streak = 0, atRisk = false }: { streak?: number; atRisk?: boolean }) {
+export function ExploreFeed({
+  streak = 0,
+  atRisk = false,
+  initialTopic,
+}: {
+  streak?: number;
+  atRisk?: boolean;
+  initialTopic?: string;
+}) {
   const [tab, setTab] = useState<"discover" | "vocab">("discover");
-  const [topic, setTopic] = useState(activeTopic);
+  const [topic, setTopic] = useState(initialTopic || activeTopic);
   const [query, setQuery] = useState("");
   const [feed, setFeed] = useState<FeedArticle[]>([]);
   const [loading, setLoading] = useState(true);

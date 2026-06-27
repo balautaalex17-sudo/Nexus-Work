@@ -94,6 +94,9 @@ export const preferencesSchema = z
   .object({
     audio: z.object({ defaultPlaybackRate: z.number().min(0.5).max(2) }).partial().optional(),
     language: z.object({ explanationsInNativeLanguage: z.boolean() }).partial().optional(),
+    // Teaching Mode ("Learn") onboarding state: whether placement is done + the
+    // chosen interest topic that seeds the first feed.
+    learn: z.object({ onboarded: z.boolean(), topic: z.string().max(60) }).partial().optional(),
   })
   .default({});
 export type ProfilePreferences = z.infer<typeof preferencesSchema>;
