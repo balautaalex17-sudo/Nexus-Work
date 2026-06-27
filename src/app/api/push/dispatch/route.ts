@@ -4,12 +4,14 @@ import { selectPushTrigger, type PushTrigger } from "@/lib/teaching/retention/pu
 import { getDueReviewCount } from "@/lib/teaching/graph/knownWords";
 import { sendPush, type PushPayload } from "@/lib/teaching/push/send";
 
-// Hourly Web Push dispatch (Phase F / U11). Vercel Cron hits this once an hour
-// (see vercel.json) and sends each opted-in subscriber the SINGLE honest
-// notification they are due, respecting the per-day cap + quiet hours in their own
-// timezone (the pure selectPushTrigger logic). Dead endpoints are pruned. The
-// route is public to middleware but enforces CRON_SECRET here. Crons only run on
-// the PRODUCTION deployment; on a preview, call it manually with the secret.
+// Web Push dispatch (Phase F / U11). Vercel Cron hits this DAILY at 17:00 UTC
+// (see vercel.json — the Hobby plan caps crons at once/day; an hourly schedule is
+// rejected at deploy). 17:00 UTC ~ evening in the target (Europe/Bucharest), so
+// the streak-at-risk evening window fires there. Sends each opted-in subscriber
+// the SINGLE honest notification they are due, respecting the per-day cap + quiet
+// hours in their own timezone (the pure selectPushTrigger logic). Dead endpoints
+// are pruned. Public to middleware but enforces CRON_SECRET here. Crons only run
+// on the PRODUCTION deployment; on a preview, call it manually with the secret.
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
