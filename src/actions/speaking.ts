@@ -389,6 +389,9 @@ const gradeSchema = z.object({
     .min(1)
     .max(40),
   audioPaths: z.array(z.string()).max(10),
+  // A Teaching-Mode "talk about this" conversation persists with mode='teaching'
+  // so it stays out of every exam analytic (the seam). Defaults to 'exam'.
+  mode: z.enum(["exam", "teaching"]).optional(),
 });
 
 // How many recorded clips to sample for the pronunciation pass. The last clips
@@ -414,6 +417,7 @@ export async function gradeSpeakingAction(
 
     const exercise = exerciseSchema.parse(parsed.data.exercise) as SpeakingExercise;
     const { transcript, audioPaths } = parsed.data;
+    const mode = parsed.data.mode ?? "exam";
 
     // Download the sampled recordings for the pronunciation pass. Only the
     // caller's own paths are accepted (defense-in-depth against forged paths).
@@ -452,6 +456,7 @@ export async function gradeSpeakingAction(
         speaking_feedback: feedback,
         score: total,
         max_score: max,
+        mode,
       })
       .select("id")
       .single();
@@ -460,9 +465,13 @@ export async function gradeSpeakingAction(
       return { error: safeActionError(error, "Could not save the speaking attempt. Try again.") };
     }
 
-    revalidatePath("/dashboard");
-    revalidatePath("/dashboard/speaking");
-    revalidatePath(`/dashboard/speaking/${row.id as string}`);
+    if (mode === "teaching") {
+      revalidatePath("/learn");
+    } else {
+      revalidatePath("/dashboard");
+      revalidatePath("/dashboard/speaking");
+      revalidatePath(`/dashboard/speaking/${row.id as string}`);
+    }
 
     return { id: row.id as string, total, max };
   } catch (error) {

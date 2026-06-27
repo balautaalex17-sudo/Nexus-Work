@@ -69,3 +69,32 @@ export interface VocabHorizonData {
   eRVS: number | null;
   dueCount: number;
 }
+
+// --- Conversation recast (Phase E, client-safe) ---
+
+export type RecastSpanType = "keep" | "wrong" | "fix";
+export interface RecastSpan {
+  text: string;
+  type: RecastSpanType;
+}
+
+/** One gentle correction of the learner's spoken English. */
+export interface Recast {
+  said: RecastSpan[];
+  natural: string;
+  note: string;
+}
+
+export interface RewardSummary {
+  wordsLearned: number;
+  wordsKnownAfter: number;
+  streakAfter: number;
+  milestone: string | null;
+  praise: string;
+}
+
+/** What the conversation surface needs after grading: the recast + the reward. */
+export interface ConversationResult {
+  recast: Recast | null;
+  reward: RewardSummary;
+}

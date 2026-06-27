@@ -1,13 +1,15 @@
 "use client";
 
-import { ArrowDown, BookOpen } from "@phosphor-icons/react/dist/ssr";
-import { recast } from "@/lib/teaching/stub";
+import { ArrowDown } from "@phosphor-icons/react/dist/ssr";
+import { recast as stubRecast } from "@/lib/teaching/stub";
+import type { Recast } from "@/lib/teaching/feedTypes";
 
 // The recast debrief [3] — the learner's output returned as a corrective recast
-// (what you said → the natural way, delta highlighted), plus a short note that
-// deep-links into the Theory Notebook. One small fix, framed kindly.
+// (what you said → the natural way, delta highlighted), plus a short kind note.
+// One small fix. Driven by a real recast when provided (the live conversation);
+// falls back to the stub for the session shell.
 
-export function RecastDiff({ onDone }: { onDone: () => void }) {
+export function RecastDiff({ recast = stubRecast, onDone }: { recast?: Recast; onDone: () => void }) {
   return (
     <div>
       <p className="eyebrow">Feedback</p>
@@ -38,12 +40,7 @@ export function RecastDiff({ onDone }: { onDone: () => void }) {
           <p className="m-0 mt-1 text-[1.05rem] font-semibold leading-snug text-[#2C2C24]">{recast.natural}</p>
         </div>
 
-        <p className="m-0 text-sm leading-snug text-[#45403A]">
-          {recast.note}{" "}
-          <button type="button" className="inline-flex items-center gap-1 align-baseline font-bold text-[#5D7052]">
-            <BookOpen size={13} weight="bold" /> Read more
-          </button>
-        </p>
+        {recast.note ? <p className="m-0 text-sm leading-snug text-[#45403A]">{recast.note}</p> : null}
       </div>
 
       <button type="button" className="submit-btn mt-6" onClick={onDone}>

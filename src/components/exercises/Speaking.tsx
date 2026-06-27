@@ -41,14 +41,27 @@ function blobToBase64(blob: Blob): Promise<string> {
   });
 }
 
+type GradeAction = (input: {
+  exercise: unknown;
+  transcript: Turn[];
+  audioPaths: string[];
+}) => Promise<{ id: string; total: number; max: number } | { error: string }>;
+
 type SpeakingExtraProps = {
   // When provided, the session reports its graded result here instead of
   // redirecting to the review page — used by the end-to-end interview to chain
   // Parts 1-4 without leaving the page.
   onSpeakingComplete?: (res: { id: string; total: number; max: number }) => void;
+  // Swap the grade/persist step. Defaults to the exam grader; Teaching Mode passes
+  // a variant that persists mode='teaching' (keeps the live loop identical).
+  gradeAction?: GradeAction;
 };
 
-export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & SpeakingExtraProps) {
+export function Speaking({
+  exercise,
+  onSpeakingComplete,
+  gradeAction = gradeSpeakingAction,
+}: ExerciseProps & SpeakingExtraProps) {
   const speaking = exercise as SpeakingExercise;
   const router = useRouter();
   const t = useTranslations("practice.speaking");
@@ -232,7 +245,7 @@ export function Speaking({ exercise, onSpeakingComplete }: ExerciseProps & Speak
     cleanup();
     setPhase("grading");
     try {
-      const res = await gradeSpeakingAction({
+      const res = await gradeAction({
         exercise,
         transcript: finalHistory,
         audioPaths: audioPathsRef.current,

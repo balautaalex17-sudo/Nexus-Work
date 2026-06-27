@@ -217,7 +217,7 @@ export function ArticleReader({
             <p className="mx-auto mt-0.5 max-w-sm text-sm text-[#45403A]">
               Have a short chat about this story to lock in the new words.
             </p>
-            <Link href="/learn/session" className="submit-btn mt-3">
+            <Link href={`/learn/talk/${articleId}`} className="submit-btn mt-3">
               <ChatCircle size={16} weight="fill" aria-hidden /> Talk about this
             </Link>
           </div>
