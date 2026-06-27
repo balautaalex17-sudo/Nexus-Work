@@ -16,6 +16,7 @@ import type {
   FeedArticle,
   GlossResult,
   ReadableArticle,
+  VocabHorizonData,
   VocabularyStats,
   VocabularyWord,
   WordEntry,
@@ -24,12 +25,16 @@ import { extractWords, normalizeWord } from "@/lib/teaching/words";
 import { languageName, translateWordEntry, translateWords } from "@/lib/teaching/translate";
 import { harvestCandidates } from "@/lib/teaching/graph/harvest";
 import { lemmatize } from "@/lib/teaching/graph/lemmatize";
+import { computeHorizon } from "@/lib/teaching/eRVS";
 import {
+  getDueReviewCount,
   getDueReviews,
+  getGraphStats,
   getVocabulary,
   getWordStatuses,
   gradeReview,
   harvestWords,
+  promoteExposedWords,
   saveWord,
 } from "@/lib/teaching/graph/knownWords";
 
@@ -327,6 +332,8 @@ export async function harvestArticleAction(
     const lemmaMap = await lemmatize(candidates);
     const items = candidates.map((w) => ({ lemma: lemmaMap[w] ?? w, display: w }));
     await harvestWords(supabase, userId, items, articleId);
+    // Promote words seen often enough to count as passively known (KTD5-gated).
+    await promoteExposedWords(supabase, userId);
     return { ok: true };
   } catch (error) {
     console.error("[teaching] harvestArticleAction failed", error);
@@ -370,16 +377,28 @@ export async function gradeReviewAction(
   }
 }
 
-/** The learner's saved words + real counts for the Vocabulary tab. */
+/** The learner's saved words + real counts + the honest vocab horizon. */
 export async function getVocabularyAction(): Promise<
-  { words: VocabularyWord[]; stats: VocabularyStats } | { error: string }
+  { words: VocabularyWord[]; stats: VocabularyStats; horizon: VocabHorizonData } | { error: string }
 > {
   try {
     const supabase = await createClient();
     const { data: claimsData } = await supabase.auth.getClaims();
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
-    return await getVocabulary(supabase, userId);
+
+    const [vocab, graph, dueCount] = await Promise.all([
+      getVocabulary(supabase, userId),
+      getGraphStats(supabase, userId),
+      getDueReviewCount(supabase, userId, new Date()),
+    ]);
+    const horizon = computeHorizon({
+      wordsKnown: graph.known,
+      learning: graph.learning,
+      exposed: graph.exposed,
+      dueCount,
+    });
+    return { words: vocab.words, stats: vocab.stats, horizon };
   } catch (error) {
     return { error: safeActionError(error, "Could not load your words.") };
   }

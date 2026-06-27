@@ -99,10 +99,14 @@ export async function getVocabulary(
   supabase: SupabaseClient,
   userId: string,
 ): Promise<{ words: VocabularyWord[]; stats: VocabularyStats }> {
+  // Show words the learner engaged with (saved → learning, or now known), not the
+  // hundreds of words passively harvested from reading (those feed the graph/
+  // horizon, not this list).
   const { data } = await supabase
     .from("word_knowledge")
     .select("lemma, display, status, gloss, first_context, created_at")
     .eq("user_id", userId)
+    .in("status", ["learning", "known"])
     .order("created_at", { ascending: false })
     .limit(500)
     .returns<WordRow[]>();
@@ -269,4 +273,43 @@ export async function gradeReview(
   const { error } = await supabase.from("word_knowledge").update(patch).eq("id", row.id);
   if (error) return { error: error.message };
   return { ok: true, graduated };
+}
+
+const EXPOSURE_KNOWN_THRESHOLD = 4;
+
+/**
+ * Promote passively-known words: a harvested ('new') word the learner has met at
+ * least EXPOSURE_KNOWN_THRESHOLD times across reading — and never needed to look
+ * up or save — is treated as known. Only safe because harvest precision was
+ * validated on clean leveled text first (KTD5). One bulk update.
+ */
+export async function promoteExposedWords(supabase: SupabaseClient, userId: string): Promise<void> {
+  await supabase
+    .from("word_knowledge")
+    .update({ status: "known" })
+    .eq("user_id", userId)
+    .eq("status", "new")
+    .gte("times_seen", EXPOSURE_KNOWN_THRESHOLD);
+}
+
+export interface GraphStats {
+  known: number;
+  learning: number;
+  /** Distinct harvested words met at least twice (likely-known passive vocab). */
+  exposed: number;
+}
+
+/** Accurate per-status counts for the vocab horizon (head-only count queries). */
+export async function getGraphStats(supabase: SupabaseClient, userId: string): Promise<GraphStats> {
+  const base = () => supabase.from("word_knowledge").select("*", { count: "exact", head: true }).eq("user_id", userId);
+  const [known, learning, exposed] = await Promise.all([
+    base().eq("status", "known"),
+    base().eq("status", "learning"),
+    base().eq("status", "new").gte("times_seen", 2),
+  ]);
+  return {
+    known: known.count ?? 0,
+    learning: learning.count ?? 0,
+    exposed: exposed.count ?? 0,
+  };
 }

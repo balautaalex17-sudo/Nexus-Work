@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowsClockwise, BookmarkSimple } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
-import type { VocabularyStats, VocabularyWord, WordStatus } from "@/lib/teaching/feedTypes";
+import type { VocabHorizonData, VocabularyStats, VocabularyWord, WordStatus } from "@/lib/teaching/feedTypes";
 import { getVocabularyAction } from "@/actions/teaching";
+
+const EMPTY_HORIZON: VocabHorizonData = { wordsKnown: 0, learning: 0, eRVS: null, dueCount: 0 };
 
 // The Vocabulary tab — every word the learner saved from articles, with its L1
 // gloss, status, and the sentence it came from, backed by the real Personal
@@ -21,6 +23,7 @@ const STATUS: Record<WordStatus, { label: string; cls: string }> = {
 export function VocabularyTab() {
   const [words, setWords] = useState<VocabularyWord[]>([]);
   const [stats, setStats] = useState<VocabularyStats>({ known: 0, learning: 0, thisWeek: 0 });
+  const [horizon, setHorizon] = useState<VocabHorizonData>(EMPTY_HORIZON);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -30,6 +33,7 @@ export function VocabularyTab() {
       if (!("error" in res)) {
         setWords(res.words);
         setStats(res.stats);
+        setHorizon(res.horizon);
       }
       setLoading(false);
     });
@@ -39,18 +43,21 @@ export function VocabularyTab() {
   }, []);
 
   if (loading) return <VocabSkeleton />;
-  if (words.length === 0) return <VocabEmpty />;
+  if (words.length === 0 && horizon.dueCount === 0) return <VocabEmpty />;
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
-        <Stat value={stats.known.toLocaleString()} label="words known" />
-        <Stat value={stats.learning} label="still learning" />
+        <Stat value={horizon.wordsKnown.toLocaleString()} label="words known" />
+        <Stat
+          value={horizon.eRVS !== null ? `~${horizon.eRVS.toLocaleString()}` : "calibrating"}
+          label="est. vocabulary"
+        />
         <Stat value={`+${stats.thisWeek}`} label="this week" accent />
-        {stats.learning > 0 && (
-          <Link href="/learn/session" className="submit-btn ml-auto">
+        {horizon.dueCount > 0 && (
+          <Link href="/learn/review" className="submit-btn ml-auto">
             <ArrowsClockwise size={16} weight="bold" aria-hidden />
-            Review {stats.learning}
+            Review {horizon.dueCount}
           </Link>
         )}
       </div>
