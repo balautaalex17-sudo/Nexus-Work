@@ -1,9 +1,12 @@
 "use server";
 
 import { z } from "zod";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { safeActionError } from "@/lib/errors";
 import type { SessionStatus } from "@/lib/teaching";
+import { getFeed, getOrLevelArticle } from "@/lib/teaching/news/feed";
+import type { FeedArticle, ReadableArticle } from "@/lib/teaching/feedTypes";
 
 // Teaching session lifecycle (U1 of the functional plan). A "session" is the thin
 // container for a daily loop (start → read/talk → complete). RLS scopes every
@@ -109,5 +112,57 @@ export async function completeSessionAction(
     return { ok: true };
   } catch (error) {
     return { error: safeActionError(error, "Could not complete the session.") };
+  }
+}
+
+// --- Feed + article (the real news pipeline; Phase B) ---
+
+const CEFR = new Set(["A1", "A2", "B1", "B2", "C1", "C2"]);
+
+async function resolveLevel(supabase: SupabaseClient, userId: string): Promise<string> {
+  const { data } = await supabase
+    .from("profiles")
+    .select("cefr_level")
+    .eq("id", userId)
+    .maybeSingle<{ cefr_level: string | null }>();
+  const lvl = data?.cefr_level;
+  return typeof lvl === "string" && CEFR.has(lvl) ? lvl : "B1";
+}
+
+const topicSchema = z.string().min(1).max(60);
+
+/** A topic feed of real, AI-leveled news at the learner's CEFR level. */
+export async function getFeedAction(topic: string): Promise<{ feed: FeedArticle[] } | { error: string }> {
+  if (!topicSchema.safeParse(topic).success) return { error: "Invalid topic." };
+  try {
+    const supabase = await createClient();
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const userId = claimsData?.claims.sub;
+    if (!userId) return { error: "Unauthorized" };
+
+    const level = await resolveLevel(supabase, userId);
+    const feed = await getFeed(topic, level);
+    return { feed };
+  } catch (error) {
+    return { error: safeActionError(error, "Could not load the feed.") };
+  }
+}
+
+/** Read one article, leveling its body on first open. */
+export async function getArticleAction(
+  id: string,
+): Promise<{ article: ReadableArticle } | { error: string }> {
+  if (!z.string().min(10).max(80).safeParse(id).success) return { error: "Invalid article." };
+  try {
+    const supabase = await createClient();
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const userId = claimsData?.claims.sub;
+    if (!userId) return { error: "Unauthorized" };
+
+    const article = await getOrLevelArticle(id);
+    if (!article) return { error: "Article not found." };
+    return { article };
+  } catch (error) {
+    return { error: safeActionError(error, "Could not load the article.") };
   }
 }

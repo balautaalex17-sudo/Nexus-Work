@@ -3,81 +3,20 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, BookmarkSimple, ChatCircle, Check, Clock } from "@phosphor-icons/react/dist/ssr";
-import { cn } from "@/lib/utils";
-import type { Article, WordStatus } from "@/lib/teaching/stub";
+import { ArrowLeft, ArrowUpRight, ChatCircle, Clock } from "@phosphor-icons/react/dist/ssr";
+import type { ReadableArticle } from "@/lib/teaching/feedTypes";
 
-// The article reader opened from a feed card: a leveled news story with tap-to-
-// gloss + save (S3 input), ending in a "Talk about this" CTA that hands off to the
-// conversation loop (S2). Stub article; the live version pulls real leveled news.
+// The article reader opened from a feed card: a real, AI-leveled news story at the
+// learner's CEFR level, ending in "Talk about this" → the conversation loop. Source
+// attribution + a link to the original (we never republish the source text — this
+// is an original leveled retelling). Tap-to-gloss + word-saving land in Phase C.
 
-const STATUS_LABEL: Record<WordStatus, string> = { new: "New word", learning: "Learning", known: "Known" };
-
-export function ArticleReader({ article }: { article: Article }) {
+export function ArticleReader({ article }: { article: ReadableArticle }) {
   const router = useRouter();
-  const [active, setActive] = useState<string | null>(null);
-  const [saved, setSaved] = useState<Set<string>>(new Set());
   const [imgFailed, setImgFailed] = useState(false);
 
-  const tokenize = (para: string, pi: number) =>
-    para.split(/(\s+)/).map((tok, i) => {
-      const key = tok.toLowerCase().replace(/[^a-z']/g, "");
-      const entry = article.glossary[key];
-      if (!entry) return <span key={i}>{tok}</span>;
-
-      const id = `${pi}-${i}`;
-      const isSaved = saved.has(key);
-      const open = active === id;
-
-      return (
-        <span key={i} className="relative inline-block">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setActive(open ? null : id);
-            }}
-            className={cn(
-              "reader-word",
-              entry.status === "new" && "border-b-2 border-[#C18C5D]/70",
-              entry.status === "learning" && "border-b-2 border-dotted border-[#5D7052]/80",
-              isSaved && "bg-[#5D7052]/12",
-            )}
-          >
-            {tok}
-          </button>
-          {open && (
-            <span className="bubble-in absolute left-1/2 top-full z-20 mt-1.5 w-44 -translate-x-1/2 rounded-2xl border border-[#DED8CF] bg-[#FEFEFA] p-3 text-left shadow-float">
-              <span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-[#A6A192]">
-                {STATUS_LABEL[entry.status]}
-              </span>
-              <span className="block font-display text-base font-bold text-[#2C2C24]">{entry.gloss}</span>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSaved((s) => new Set(s).add(key));
-                }}
-                className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#5D7052]"
-              >
-                {isSaved ? (
-                  <>
-                    <Check size={13} weight="bold" /> Saved
-                  </>
-                ) : (
-                  <>
-                    <BookmarkSimple size={13} weight="bold" /> Save word
-                  </>
-                )}
-              </button>
-            </span>
-          )}
-        </span>
-      );
-    });
-
   return (
-    <div onClick={() => setActive(null)}>
+    <div>
       <div className="relative h-56 w-full overflow-hidden sm:h-72">
         {article.image && !imgFailed ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -117,14 +56,24 @@ export function ArticleReader({ article }: { article: Article }) {
           </h1>
 
           <div className="mt-4 space-y-4 font-display text-[1.12rem] leading-[1.85] text-[#2C2C24]">
-            {article.paragraphs.map((p, pi) => (
-              <p key={pi} className="m-0">
-                {tokenize(p, pi)}
+            {article.paragraphs.map((p, i) => (
+              <p key={i} className="m-0">
+                {p}
               </p>
             ))}
           </div>
 
-          <p className="mt-4 text-sm text-[#78786C]">Tap any underlined word for a translation.</p>
+          {article.sourceUrl && (
+            <a
+              href={article.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[#5D7052]"
+            >
+              Read the original at {article.source}
+              <ArrowUpRight size={14} weight="bold" aria-hidden />
+            </a>
+          )}
 
           <div className="mt-6 rounded-[1.25rem] bg-[#5D7052]/8 p-4 text-center">
             <p className="font-display text-lg font-bold text-[#2C2C24]">Now talk about it</p>

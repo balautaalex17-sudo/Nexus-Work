@@ -1,30 +1,44 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import Link from "next/link";
+import { useEffect, useState, type FormEvent } from "react";
 import { MagnifyingGlass, Plant } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
-import { activeTopic, feed, learnHome, topics } from "@/lib/teaching/stub";
+import { activeTopic, learnHome, topics } from "@/lib/teaching/stub";
+import type { FeedArticle } from "@/lib/teaching/feedTypes";
+import { getFeedAction } from "@/actions/teaching";
 import { NewsCard } from "./NewsCard";
 import { VocabularyTab } from "./VocabularyTab";
 
-// The explore surface: type a topic up top, a visual news feed fills in, tap a
-// card to read it. A Vocabulary tab holds saved words. Topic search + chips are
-// interactive; the preview ships live stories for Space (other topics show a real
-// empty state instead of mislabeled content).
+// The explore surface: type a topic, a feed of real AI-leveled news fills in, tap
+// a card to read it. A Vocabulary tab holds saved words. The feed is fetched per
+// topic (getFeedAction levels to the learner's CEFR + caches), with a skeleton
+// while loading and a real empty state when a topic has no fresh stories.
 
 export function ExploreFeed() {
   const [tab, setTab] = useState<"discover" | "vocab">("discover");
   const [topic, setTopic] = useState(activeTopic);
   const [query, setQuery] = useState("");
+  const [feed, setFeed] = useState<FeedArticle[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    getFeedAction(topic).then((res) => {
+      if (cancelled) return;
+      setFeed("feed" in res ? res.feed : []);
+      setLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [topic]);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const q = query.trim();
     if (q) setTopic(q);
   };
-
-  const hasFeed = topic.toLowerCase() === "space";
 
   return (
     <div className="space-y-5">
@@ -94,21 +108,30 @@ export function ExploreFeed() {
 
       {tab === "vocab" ? (
         <VocabularyTab />
-      ) : hasFeed ? (
+      ) : loading ? (
+        <FeedSkeleton />
+      ) : feed.length === 0 ? (
+        <EmptyTopic topic={topic} onBrowse={() => setTopic("Space")} />
+      ) : (
         <div className="grid auto-rows-[150px] grid-flow-row-dense grid-cols-2 gap-3 sm:auto-rows-[180px] md:grid-cols-3">
           {feed.map((item) => (
             <NewsCard key={item.id} item={item} />
           ))}
         </div>
-      ) : (
-        <EmptyTopic
-          topic={topic}
-          onBrowse={() => {
-            setTopic("Space");
-            setQuery("");
-          }}
-        />
       )}
+    </div>
+  );
+}
+
+function FeedSkeleton() {
+  return (
+    <div className="grid auto-rows-[150px] grid-cols-2 gap-3 sm:auto-rows-[180px] md:grid-cols-3">
+      {Array.from({ length: 6 }).map((_, i) => (
+        <div
+          key={i}
+          className={cn("animate-pulse rounded-[1.5rem] bg-[#E6DCCD]/60", i % 3 === 0 && "row-span-2")}
+        />
+      ))}
     </div>
   );
 }
@@ -131,9 +154,9 @@ function TabBtn({ label, active, onClick }: { label: string; active: boolean; on
 function EmptyTopic({ topic, onBrowse }: { topic: string; onBrowse: () => void }) {
   return (
     <div className="rounded-[1.5rem] border border-dashed border-[#DED8CF] bg-[#FEFEFA] px-6 py-12 text-center">
-      <p className="font-display text-xl font-bold text-[#2C2C24]">Building your {topic} feed…</p>
+      <p className="font-display text-xl font-bold text-[#2C2C24]">No fresh stories for “{topic}” right now</p>
       <p className="mx-auto mt-1 max-w-sm text-sm text-[#78786C]">
-        This preview has live stories for Space. Your other topics fill in as you read.
+        Try a different topic, or check back later — the feed updates through the day.
       </p>
       <button type="button" onClick={onBrowse} className="submit-btn mt-5">
         Browse Space stories

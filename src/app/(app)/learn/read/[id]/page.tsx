@@ -1,16 +1,14 @@
 import { notFound } from "next/navigation";
-import { getArticle } from "@/lib/teaching/stub";
+import { getArticleAction } from "@/actions/teaching";
 import { ArticleReader } from "@/components/learn/ArticleReader";
 
-export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const article = getArticle(id);
-  return { title: article ? `${article.title} — Learn` : "Learn" };
-}
+export const metadata = { title: "Reading — Learn" };
+// First open of an article levels its body via the model; cached after that.
+export const maxDuration = 60;
 
 export default async function ReadPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const article = getArticle(id);
-  if (!article) notFound();
-  return <ArticleReader article={article} />;
+  const res = await getArticleAction(id);
+  if ("error" in res) notFound();
+  return <ArticleReader article={res.article} />;
 }

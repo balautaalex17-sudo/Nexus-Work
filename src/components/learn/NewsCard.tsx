@@ -2,40 +2,16 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Clock } from "@phosphor-icons/react/dist/ssr";
+import { Clock } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
-import type { FeedItem } from "@/lib/teaching/stub";
+import type { FeedArticle } from "@/lib/teaching/feedTypes";
 
-// One explore tile. Image cards open the article; tinted "trending" tiles are
-// soft CTAs (bento background diversity — not every cell is an image). A gradient
-// scrim keeps the headline legible over any photo, with an SVG-gradient fallback
-// if the generated image is missing.
+// One explore tile — a real AI-leveled news story. A gradient scrim keeps the
+// headline legible over any photo; a gradient fallback covers a missing/failed
+// image (news images are proxied to our CDN, so they're CSP-safe).
 
-const TINT = {
-  moss: "bg-[#5D7052]",
-  clay: "bg-[#C18C5D]",
-  navy: "bg-[#183F73]",
-};
-
-export function NewsCard({ item }: { item: FeedItem }) {
+export function NewsCard({ item }: { item: FeedArticle }) {
   const [imgFailed, setImgFailed] = useState(false);
-
-  if (item.tint) {
-    return (
-      <Link
-        href="/learn"
-        className={cn(
-          "hover-lift group relative flex h-full flex-col justify-end overflow-hidden rounded-[1.5rem] p-4 text-white",
-          TINT[item.tint],
-          item.tall && "row-span-2",
-        )}
-      >
-        <ArrowUpRight size={20} weight="bold" className="absolute right-3 top-3 opacity-70" aria-hidden />
-        <p className="text-[11px] font-bold uppercase tracking-wider text-white/80">{item.source}</p>
-        <p className="font-display text-lg font-bold leading-tight">{item.title}</p>
-      </Link>
-    );
-  }
 
   return (
     <Link
@@ -51,6 +27,7 @@ export function NewsCard({ item }: { item: FeedItem }) {
           src={item.image}
           alt=""
           aria-hidden
+          loading="lazy"
           onError={() => setImgFailed(true)}
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06]"
         />
