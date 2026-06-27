@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { revalidatePath } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { safeActionError } from "@/lib/errors";
@@ -427,6 +428,10 @@ export async function completeOnboardingAction(
     } catch {
       /* non-fatal */
     }
+    // Invalidate the cached /learn route: it conditionally redirects to onboarding,
+    // and a prefetch from the nav captured that redirect BEFORE this write. Without
+    // this, "Start reading" replays the stale redirect → an onboarding loop.
+    revalidatePath("/learn");
     return { ok: true, topic };
   } catch (error) {
     return { error: safeActionError(error, "Could not finish setup.") };

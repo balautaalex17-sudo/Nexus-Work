@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import { useRouter } from "next/navigation";
 import { ArrowRight, Check } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import { interests } from "@/lib/teaching/stub";
@@ -15,7 +14,6 @@ const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 const delay = (s: number) => ({ "--reveal-delay": `${s}s` }) as CSSProperties;
 
 export function OnboardingFlow() {
-  const router = useRouter();
   const [step, setStep] = useState<0 | 1 | 2>(0);
   const [topic, setTopic] = useState<string | null>(null);
   const [level, setLevel] = useState<string | null>(null);
@@ -46,7 +44,10 @@ export function OnboardingFlow() {
           </p>
         </header>
         <div className="reveal flex justify-center" style={delay(0.1)}>
-          <button type="button" onClick={() => router.push("/learn")} className="submit-btn">
+          {/* Hard navigation (not router.push): a full load bypasses the client
+              Router Cache, so a stale prefetched "/learn → onboarding" redirect
+              can never replay here. */}
+          <button type="button" onClick={() => window.location.assign("/learn")} className="submit-btn">
             Start reading
             <ArrowRight size={16} weight="bold" aria-hidden />
           </button>
