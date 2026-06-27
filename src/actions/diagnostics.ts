@@ -45,6 +45,7 @@ export async function getDiagnostics(examOverride?: Exam): Promise<Diagnostics> 
     .from("history")
     .select("exam, part, score, max_score, created_at")
     .eq("user_id", userId)
+    .eq("mode", "exam") // exam analytics never include teaching-mode attempts
     .order("created_at", { ascending: false })
     .limit(200);
   // With an explicit exam, filter at the DB (lighter query, and never diluted by
@@ -82,6 +83,7 @@ export async function resolveViewedExam(examParam?: Exam | null): Promise<Exam> 
       .from("history")
       .select("exam, part, score, max_score, created_at")
       .eq("user_id", userId)
+      .eq("mode", "exam")
       .order("created_at", { ascending: false })
       .limit(200),
   ]);
@@ -111,6 +113,7 @@ export async function getPacing(examOverride?: Exam): Promise<PacingRow[]> {
     .from("history")
     .select("part, exam, elapsed_sec, created_at")
     .eq("user_id", userId)
+    .eq("mode", "exam")
     .not("elapsed_sec", "is", null)
     .order("created_at", { ascending: false })
     .limit(60);

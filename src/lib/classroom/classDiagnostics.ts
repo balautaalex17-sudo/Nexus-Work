@@ -50,6 +50,7 @@ export async function getClassDiagnostics(classId: string): Promise<ClassDiagnos
     .from("history")
     .select("exam, part, score, max_score, created_at")
     .in("user_id", memberIds)
+    .eq("mode", "exam") // class analytics never include teaching-mode attempts
     .order("created_at", { ascending: false })
     .limit(2000);
 

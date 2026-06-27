@@ -456,6 +456,7 @@ export async function getRecentHistory(limit?: number): Promise<HistoryRow[]> {
     .from("history")
     .select("id, exam, part, title, topic, score, max_score, created_at")
     .eq("user_id", user.id)
+    .eq("mode", "exam") // exam history never includes teaching-mode attempts
     .order("created_at", { ascending: false });
 
   if (limit) query = query.limit(limit);
@@ -525,6 +526,7 @@ export async function getAllMistakes(limit = 200): Promise<MistakeRow[]> {
       "id, exam, part, title, topic, score, max_score, created_at, exercise, user_answers, per_item, ai_accepted, dismissed_mistakes, writing_feedback, genre",
     )
     .eq("user_id", user.id)
+    .eq("mode", "exam")
     .order("created_at", { ascending: false })
     .limit(limit);
 
@@ -545,6 +547,7 @@ export async function getMistakeLog(limit = 200, examOverride?: Exam): Promise<M
       "id, exam, part, title, topic, score, max_score, created_at, exercise, user_answers, per_item, ai_accepted, dismissed_mistakes, mistake_log, writing_feedback, genre",
     )
     .eq("user_id", user.id)
+    .eq("mode", "exam")
     .order("created_at", { ascending: false })
     .limit(limit);
   // Scope to one exam so the Dashboard's mistake signals (loose end, due count)
@@ -673,6 +676,7 @@ export async function getDashboardSummary(examOverride?: Exam): Promise<Dashboar
       "id, exam, part, title, topic, score, max_score, created_at, per_item, dismissed_mistakes, mistake_log, writing_feedback",
     )
     .eq("user_id", userId)
+    .eq("mode", "exam")
     .order("created_at", { ascending: false })
     .limit(200);
   // Scope the stats (totals, accuracy, trend, completed papers, per-part) to the
