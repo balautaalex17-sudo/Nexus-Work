@@ -10,5 +10,5 @@ export default async function ReadPage({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const res = await getArticleAction(id);
   if ("error" in res) notFound();
-  return <ArticleReader article={res.article} />;
+  return <ArticleReader article={res.article} articleId={id} />;
 }

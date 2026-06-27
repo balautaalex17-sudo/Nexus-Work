@@ -22,3 +22,33 @@ export interface ReadableArticle {
   image: string | null;
   paragraphs: string[];
 }
+
+// --- Reading: translation + the Personal Language Graph (client-safe shapes) ---
+
+export type WordStatus = "new" | "learning" | "known";
+
+/** Pre-glossed words for an article + the learner's already-saved statuses. */
+export interface GlossResult {
+  glosses: Record<string, string>;
+  saved: Record<string, WordStatus>;
+}
+
+/** The fuller second-tap entry for one word. */
+export interface WordEntry {
+  gloss: string;
+  partOfSpeech?: string;
+  example?: string;
+}
+
+export interface VocabularyWord {
+  word: string;
+  gloss: string;
+  status: WordStatus;
+  sentence: string;
+}
+
+export interface VocabularyStats {
+  known: number;
+  learning: number;
+  thisWeek: number;
+}

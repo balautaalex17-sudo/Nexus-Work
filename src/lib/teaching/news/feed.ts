@@ -29,6 +29,9 @@ interface ArticleBody {
   raw_title?: string;
   raw_description?: string;
   leveled?: LeveledBody | null;
+  // Per-L1 pre-glossed word maps, keyed by language code (e.g. "ro" -> { word -> gloss }).
+  // Shared across all learners with the same native language (U5).
+  glosses?: Record<string, Record<string, string>>;
 }
 
 interface ArticleRow {
@@ -146,4 +149,52 @@ export async function getOrLevelArticle(id: string): Promise<ReadableArticle | n
     image: data.image_url,
     paragraphs: leveled.paragraphs ?? [],
   };
+}
+
+export interface ArticleGlossSource {
+  paragraphs: string[];
+  /** Cached gloss map for the requested L1, or {} if not yet generated. */
+  cached: Record<string, string>;
+}
+
+/**
+ * The leveled paragraphs + any cached gloss map for one L1 (by language code).
+ * Used by the gloss action to decide which words still need translating.
+ */
+export async function getArticleGlossSource(
+  id: string,
+  langCode: string,
+): Promise<ArticleGlossSource | null> {
+  const admin = createAdminClient();
+  const { data } = await admin
+    .from("leveled_articles")
+    .select("body")
+    .eq("id", id)
+    .maybeSingle<{ body: ArticleBody }>();
+  if (!data) return null;
+  const body = data.body ?? {};
+  const paragraphs = body.leveled?.paragraphs ?? [];
+  const cached = body.glosses?.[langCode] ?? {};
+  return { paragraphs, cached };
+}
+
+/** Persist a generated gloss map for one L1 onto the shared article row. */
+export async function saveArticleGlosses(
+  id: string,
+  langCode: string,
+  map: Record<string, string>,
+): Promise<void> {
+  const admin = createAdminClient();
+  const { data } = await admin
+    .from("leveled_articles")
+    .select("body")
+    .eq("id", id)
+    .maybeSingle<{ body: ArticleBody }>();
+  if (!data) return;
+  const body = data.body ?? {};
+  const glosses = { ...(body.glosses ?? {}), [langCode]: map };
+  await admin
+    .from("leveled_articles")
+    .update({ body: { ...body, glosses }, last_used_at: new Date().toISOString() })
+    .eq("id", id);
 }

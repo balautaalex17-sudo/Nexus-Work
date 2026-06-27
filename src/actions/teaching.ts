@@ -5,8 +5,23 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { safeActionError } from "@/lib/errors";
 import type { SessionStatus } from "@/lib/teaching";
-import { getFeed, getOrLevelArticle } from "@/lib/teaching/news/feed";
-import type { FeedArticle, ReadableArticle } from "@/lib/teaching/feedTypes";
+import {
+  getArticleGlossSource,
+  getFeed,
+  getOrLevelArticle,
+  saveArticleGlosses,
+} from "@/lib/teaching/news/feed";
+import type {
+  FeedArticle,
+  GlossResult,
+  ReadableArticle,
+  VocabularyStats,
+  VocabularyWord,
+  WordEntry,
+} from "@/lib/teaching/feedTypes";
+import { extractWords } from "@/lib/teaching/words";
+import { languageName, translateWordEntry, translateWords } from "@/lib/teaching/translate";
+import { getVocabulary, getWordStatuses, saveWord } from "@/lib/teaching/graph/knownWords";
 
 // Teaching session lifecycle (U1 of the functional plan). A "session" is the thin
 // container for a daily loop (start → read/talk → complete). RLS scopes every
@@ -164,5 +179,126 @@ export async function getArticleAction(
     return { article };
   } catch (error) {
     return { error: safeActionError(error, "Could not load the article.") };
+  }
+}
+
+// --- Reading: real translation + word saving (Phase C) ---
+
+async function resolveNativeLang(supabase: SupabaseClient, userId: string): Promise<string | null> {
+  const { data } = await supabase
+    .from("profiles")
+    .select("native_language")
+    .eq("id", userId)
+    .maybeSingle<{ native_language: string | null }>();
+  const code = data?.native_language;
+  return typeof code === "string" && code.trim() ? code.trim() : null;
+}
+
+const MAX_GLOSS_WORDS = 160;
+
+/**
+ * Pre-gloss an article's content words into the learner's L1 (one batched call,
+ * cached on the shared article row) and return the learner's already-saved
+ * statuses, so taps are instant. Never throws — an empty map degrades to
+ * on-demand lookups in the reader.
+ */
+export async function glossArticleAction(articleId: string): Promise<GlossResult> {
+  const empty: GlossResult = { glosses: {}, saved: {} };
+  if (!z.string().min(10).max(80).safeParse(articleId).success) return empty;
+  try {
+    const supabase = await createClient();
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const userId = claimsData?.claims.sub;
+    if (!userId) return empty;
+
+    const nativeCode = await resolveNativeLang(supabase, userId);
+    const langKey = nativeCode ?? "en";
+    const toLang = languageName(nativeCode);
+
+    const src = await getArticleGlossSource(articleId, langKey);
+    if (!src) return empty;
+
+    const words = extractWords(src.paragraphs.join("\n")).slice(0, MAX_GLOSS_WORDS);
+    const missing = words.filter((w) => !(w in src.cached));
+
+    let glosses = src.cached;
+    if (missing.length > 0) {
+      const fresh = await translateWords(missing, "English", toLang);
+      if (Object.keys(fresh).length > 0) {
+        glosses = { ...src.cached, ...fresh };
+        await saveArticleGlosses(articleId, langKey, glosses);
+      }
+    }
+
+    const saved = await getWordStatuses(supabase, userId, words);
+    return { glosses, saved };
+  } catch (error) {
+    console.error("[teaching] glossArticleAction failed", error);
+    return empty;
+  }
+}
+
+const entrySchema = z.object({
+  word: z.string().min(1).max(80),
+  sentence: z.string().max(500).optional(),
+});
+
+/** The fuller second-tap entry for one word in its sentence (sense + POS + example). */
+export async function wordEntryAction(
+  input: z.infer<typeof entrySchema>,
+): Promise<{ entry: WordEntry } | { error: string }> {
+  const parsed = entrySchema.safeParse(input);
+  if (!parsed.success) return { error: "Invalid word." };
+  try {
+    const supabase = await createClient();
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const userId = claimsData?.claims.sub;
+    if (!userId) return { error: "Unauthorized" };
+
+    const toLang = languageName(await resolveNativeLang(supabase, userId));
+    const entry = await translateWordEntry(parsed.data.word, parsed.data.sentence ?? "", "English", toLang);
+    if (!entry) return { error: "No entry." };
+    return { entry };
+  } catch (error) {
+    return { error: safeActionError(error, "Could not look up the word.") };
+  }
+}
+
+const saveWordSchema = z.object({
+  word: z.string().min(1).max(80),
+  gloss: z.string().max(200).nullish(),
+  context: z.string().max(500).nullish(),
+  articleId: z.string().max(80).nullish(),
+});
+
+/** Save a word into the learner's Personal Language Graph (idempotent per lemma). */
+export async function saveWordAction(
+  input: z.infer<typeof saveWordSchema>,
+): Promise<{ ok: true } | { error: string }> {
+  const parsed = saveWordSchema.safeParse(input);
+  if (!parsed.success) return { error: "Invalid word." };
+  try {
+    const supabase = await createClient();
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const userId = claimsData?.claims.sub;
+    if (!userId) return { error: "Unauthorized" };
+    return await saveWord(supabase, userId, parsed.data);
+  } catch (error) {
+    return { error: safeActionError(error, "Could not save the word.") };
+  }
+}
+
+/** The learner's saved words + real counts for the Vocabulary tab. */
+export async function getVocabularyAction(): Promise<
+  { words: VocabularyWord[]; stats: VocabularyStats } | { error: string }
+> {
+  try {
+    const supabase = await createClient();
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const userId = claimsData?.claims.sub;
+    if (!userId) return { error: "Unauthorized" };
+    return await getVocabulary(supabase, userId);
+  } catch (error) {
+    return { error: safeActionError(error, "Could not load your words.") };
   }
 }

@@ -1,0 +1,86 @@
+// Shared, CLIENT-SAFE word tokenization. The reader (client) and the gloss
+// pipeline (server) must derive the SAME key for a word, or a tap would miss the
+// pre-glossed map. Keep this pure and free of server-only imports.
+
+// A compact English function-word set. We skip these when pre-glossing an article
+// (cheap, common words a learner rarely needs translated); they stay tappable in
+// the reader (an on-demand lookup covers the rare tap).
+const STOPWORDS = new Set([
+  "the", "a", "an", "and", "or", "but", "of", "to", "in", "on", "at", "for",
+  "with", "by", "is", "are", "was", "were", "be", "been", "being", "am", "it",
+  "its", "this", "that", "these", "those", "i", "you", "he", "she", "we", "they",
+  "them", "his", "her", "their", "our", "your", "my", "me", "us", "him", "as",
+  "from", "up", "out", "so", "if", "then", "than", "too", "very", "can", "will",
+  "would", "could", "should", "may", "might", "must", "do", "does", "did", "not",
+  "no", "yes", "there", "here", "when", "what", "which", "who", "whom", "how",
+  "why", "all", "any", "some", "more", "most", "one", "two", "also", "about",
+  "into", "over", "after", "before", "again", "just", "only", "now", "like",
+  "have", "has", "had", "get", "got", "their", "they're",
+]);
+
+/** Lowercase + normalize curly/back apostrophes so server and client keys match. */
+export function normalizeWord(s: string): string {
+  return s.toLowerCase().replace(/[`'‘’]/g, "'").trim();
+}
+
+// A "word" = a letter run that may contain internal apostrophes/hyphens.
+const WORD_RE = /[\p{L}][\p{L}'‘’-]*/gu;
+
+/**
+ * Extract content words worth pre-glossing from a block of text: alphabetic,
+ * length >= 3, not a stopword. Lowercased + deduped, in first-seen order.
+ */
+export function extractWords(text: string): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const m of text.matchAll(WORD_RE)) {
+    const w = normalizeWord(m[0]);
+    if (w.length < 3 || STOPWORDS.has(w) || seen.has(w)) continue;
+    seen.add(w);
+    out.push(w);
+  }
+  return out;
+}
+
+export interface DisplayToken {
+  /** Literal text to render (may include leading/trailing punctuation + spaces). */
+  text: string;
+  /** The tappable word core, normalized (the gloss/status lookup key), or null. */
+  word: string | null;
+}
+
+/**
+ * Split a sentence into display tokens, preserving spacing and punctuation, while
+ * exposing each word's normalized lookup key. The reader renders `text`; a token
+ * with a non-null `word` is tappable.
+ */
+export function tokenizeForDisplay(sentence: string): DisplayToken[] {
+  const tokens: DisplayToken[] = [];
+  for (const chunk of sentence.split(/(\s+)/)) {
+    if (chunk.length === 0) continue;
+    if (/^\s+$/.test(chunk)) {
+      tokens.push({ text: chunk, word: null });
+      continue;
+    }
+    // Split a chunk like "Mars," into prefix / word / suffix so punctuation stays
+    // outside the tappable span.
+    const m = chunk.match(/^([^\p{L}]*)([\p{L}][\p{L}'‘’-]*)?([^\p{L}]*)$/u);
+    if (!m || !m[2]) {
+      tokens.push({ text: chunk, word: null });
+      continue;
+    }
+    const [, prefix, core, suffix] = m;
+    if (prefix) tokens.push({ text: prefix, word: null });
+    tokens.push({ text: core, word: normalizeWord(core) });
+    if (suffix) tokens.push({ text: suffix, word: null });
+  }
+  return tokens;
+}
+
+/** Split a paragraph into sentences (each carries its terminal punctuation). */
+export function splitSentences(paragraph: string): string[] {
+  return paragraph
+    .split(/(?<=[.!?…])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}

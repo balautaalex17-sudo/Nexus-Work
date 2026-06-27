@@ -1,22 +1,111 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, ChatCircle, Clock } from "@phosphor-icons/react/dist/ssr";
-import type { ReadableArticle } from "@/lib/teaching/feedTypes";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  BookmarkSimple,
+  ChatCircle,
+  Check,
+  Clock,
+} from "@phosphor-icons/react/dist/ssr";
+import { cn } from "@/lib/utils";
+import type { ReadableArticle, WordEntry, WordStatus } from "@/lib/teaching/feedTypes";
+import { splitSentences, tokenizeForDisplay } from "@/lib/teaching/words";
+import { glossArticleAction, saveWordAction, wordEntryAction } from "@/actions/teaching";
 
 // The article reader opened from a feed card: a real, AI-leveled news story at the
-// learner's CEFR level, ending in "Talk about this" → the conversation loop. Source
-// attribution + a link to the original (we never republish the source text — this
-// is an original leveled retelling). Tap-to-gloss + word-saving land in Phase C.
+// learner's CEFR level. Tap ANY word for an instant translation into your native
+// language (pre-glossed in one batched call on open; a rare miss fetches on
+// demand), tap again for a fuller entry, and save words into your Personal
+// Language Graph. Ends in "Talk about this" → the conversation loop. Source
+// attribution + a link to the original (we never republish the source text).
 
-export function ArticleReader({ article }: { article: ReadableArticle }) {
+const STATUS_LABEL: Record<WordStatus, string> = {
+  new: "New word",
+  learning: "Learning",
+  known: "Known",
+};
+
+interface ActiveWord {
+  id: string;
+  word: string;
+  sentence: string;
+}
+
+export function ArticleReader({
+  article,
+  articleId,
+}: {
+  article: ReadableArticle;
+  articleId: string;
+}) {
   const router = useRouter();
   const [imgFailed, setImgFailed] = useState(false);
 
+  // Pre-glossed words + saved statuses (loaded once on open; taps work before it
+  // arrives via the on-demand fetch fallback).
+  const [glosses, setGlosses] = useState<Record<string, string>>({});
+  const [saved, setSaved] = useState<Record<string, WordStatus>>({});
+  const [active, setActive] = useState<ActiveWord | null>(null);
+  // On-demand fuller entries, keyed by word ("loading" while in flight).
+  const [entries, setEntries] = useState<Record<string, WordEntry | "loading" | null>>({});
+
+  useEffect(() => {
+    let cancelled = false;
+    glossArticleAction(articleId).then((res) => {
+      if (cancelled) return;
+      setGlosses(res.glosses);
+      setSaved(res.saved);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [articleId]);
+
+  // Paragraphs → sentences → display tokens (memoized; the lookup key per word
+  // matches the server's pre-gloss key).
+  const blocks = useMemo(
+    () => article.paragraphs.map((p) => splitSentences(p).map((s) => ({ sentence: s, tokens: tokenizeForDisplay(s) }))),
+    [article.paragraphs],
+  );
+
+  const lookupEntry = useCallback(
+    (word: string, sentence: string) => {
+      setEntries((prev) => (prev[word] ? prev : { ...prev, [word]: "loading" }));
+      wordEntryAction({ word, sentence }).then((res) => {
+        setEntries((prev) => ({ ...prev, [word]: "error" in res ? null : res.entry }));
+      });
+    },
+    [],
+  );
+
+  const openWord = useCallback(
+    (id: string, word: string, sentence: string) => {
+      if (active?.id === id) {
+        setActive(null);
+        return;
+      }
+      setActive({ id, word, sentence });
+      // No pre-gloss yet (rare miss / still loading) → fetch the entry for a gloss.
+      if (!glosses[word]) lookupEntry(word, sentence);
+    },
+    [active, glosses, lookupEntry],
+  );
+
+  const save = useCallback(
+    (word: string, sentence: string) => {
+      const gloss = glosses[word] ?? (typeof entries[word] === "object" && entries[word] ? (entries[word] as WordEntry).gloss : "");
+      setSaved((prev) => ({ ...prev, [word]: prev[word] ?? "learning" }));
+      void saveWordAction({ word, gloss: gloss || null, context: sentence, articleId });
+    },
+    [glosses, entries, articleId],
+  );
+
   return (
-    <div>
+    <div onClick={() => setActive(null)}>
       <div className="relative h-56 w-full overflow-hidden sm:h-72">
         {article.image && !imgFailed ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -55,13 +144,53 @@ export function ArticleReader({ article }: { article: ReadableArticle }) {
             {article.title}
           </h1>
 
-          <div className="mt-4 space-y-4 font-display text-[1.12rem] leading-[1.85] text-[#2C2C24]">
-            {article.paragraphs.map((p, i) => (
-              <p key={i} className="m-0">
-                {p}
+          <div className="mt-4 space-y-4 font-display text-[1.12rem] leading-[1.9] text-[#2C2C24]">
+            {blocks.map((sentences, pi) => (
+              <p key={pi} className="m-0">
+                {sentences.map((s, si) =>
+                  s.tokens.map((tok, ti) => {
+                    if (!tok.word) return <span key={`${si}-${ti}`}>{tok.text}</span>;
+                    const word = tok.word;
+                    const id = `${pi}-${si}-${ti}`;
+                    const status = saved[word];
+                    const open = active?.id === id;
+                    return (
+                      <span key={`${si}-${ti}`} className="relative inline-block">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openWord(id, word, s.sentence);
+                          }}
+                          className={cn(
+                            "reader-word",
+                            status === "new" && "border-b-2 border-[#C18C5D]/70",
+                            status === "learning" && "border-b-2 border-dotted border-[#5D7052]/80",
+                            open && "bg-[#5D7052]/12",
+                          )}
+                        >
+                          {tok.text}
+                        </button>
+                        {open && (
+                          <WordBubble
+                            word={word}
+                            quickGloss={glosses[word]}
+                            entry={entries[word]}
+                            saved={Boolean(status)}
+                            status={status}
+                            onMore={() => lookupEntry(word, s.sentence)}
+                            onSave={() => save(word, s.sentence)}
+                          />
+                        )}
+                      </span>
+                    );
+                  }),
+                )}
               </p>
             ))}
           </div>
+
+          <p className="mt-4 text-sm text-[#78786C]">Tap any word for a translation. Tap again for more.</p>
 
           {article.sourceUrl && (
             <a
@@ -93,5 +222,79 @@ export function ArticleReader({ article }: { article: ReadableArticle }) {
         </div>
       </div>
     </div>
+  );
+}
+
+function WordBubble({
+  word,
+  quickGloss,
+  entry,
+  saved,
+  status,
+  onMore,
+  onSave,
+}: {
+  word: string;
+  quickGloss?: string;
+  entry: WordEntry | "loading" | null | undefined;
+  saved: boolean;
+  status?: WordStatus;
+  onMore: () => void;
+  onSave: () => void;
+}) {
+  const entryObj = entry && entry !== "loading" ? entry : null;
+  const gloss = quickGloss ?? entryObj?.gloss ?? (entry === "loading" ? "…" : "—");
+  const hasMore = Boolean(entryObj?.example || entryObj?.partOfSpeech);
+
+  return (
+    <span
+      onClick={(e) => e.stopPropagation()}
+      className="bubble-in absolute left-1/2 top-full z-20 mt-1.5 w-[min(17rem,78vw)] -translate-x-1/2 rounded-2xl border border-[#DED8CF] bg-[#FEFEFA] p-3 text-left shadow-float"
+    >
+      <span className="flex items-center justify-between gap-2">
+        <span className="block font-display text-base font-bold text-[#2C2C24]">{word}</span>
+        {status && (
+          <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-[#A6A192]">
+            {STATUS_LABEL[status]}
+          </span>
+        )}
+      </span>
+
+      <span className="mt-0.5 block font-semibold text-[#5D7052]">{gloss}</span>
+
+      {entryObj?.partOfSpeech && (
+        <span className="mt-1 block text-[11px] italic text-[#A6A192]">{entryObj.partOfSpeech}</span>
+      )}
+      {entryObj?.example && (
+        <span className="mt-1 block text-sm italic leading-snug text-[#78786C]">“{entryObj.example}”</span>
+      )}
+
+      <span className="mt-2 flex items-center gap-3">
+        <button
+          type="button"
+          onClick={onSave}
+          className="inline-flex items-center gap-1 text-xs font-bold text-[#5D7052]"
+        >
+          {saved ? (
+            <>
+              <Check size={13} weight="bold" /> Saved
+            </>
+          ) : (
+            <>
+              <BookmarkSimple size={13} weight="bold" /> Save word
+            </>
+          )}
+        </button>
+        {!hasMore && entry !== "loading" && (
+          <button
+            type="button"
+            onClick={onMore}
+            className="text-xs font-bold text-[#A6A192] transition-colors hover:text-[#45403A]"
+          >
+            More
+          </button>
+        )}
+      </span>
+    </span>
   );
 }

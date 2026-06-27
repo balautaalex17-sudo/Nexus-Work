@@ -1,11 +1,16 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowsClockwise } from "@phosphor-icons/react/dist/ssr";
+import { ArrowsClockwise, BookmarkSimple } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
-import { vocabulary, vocabularyStats, type WordStatus } from "@/lib/teaching/stub";
+import type { VocabularyStats, VocabularyWord, WordStatus } from "@/lib/teaching/feedTypes";
+import { getVocabularyAction } from "@/actions/teaching";
 
 // The Vocabulary tab — every word the learner saved from articles, with its L1
-// gloss, status, and the sentence it came from. A lookup never dead-ends: saved
-// words feed review (and become speaking targets in the live version).
+// gloss, status, and the sentence it came from, backed by the real Personal
+// Language Graph. Counts are honest (no fabricated "words known"). A lookup never
+// dead-ends: saved words feed review (and become speaking targets).
 
 const STATUS: Record<WordStatus, { label: string; cls: string }> = {
   new: { label: "New", cls: "bg-[#C18C5D]/15 text-[#C18C5D]" },
@@ -14,22 +19,44 @@ const STATUS: Record<WordStatus, { label: string; cls: string }> = {
 };
 
 export function VocabularyTab() {
-  const learningCount = vocabulary.filter((w) => w.status !== "known").length;
+  const [words, setWords] = useState<VocabularyWord[]>([]);
+  const [stats, setStats] = useState<VocabularyStats>({ known: 0, learning: 0, thisWeek: 0 });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    getVocabularyAction().then((res) => {
+      if (cancelled) return;
+      if (!("error" in res)) {
+        setWords(res.words);
+        setStats(res.stats);
+      }
+      setLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (loading) return <VocabSkeleton />;
+  if (words.length === 0) return <VocabEmpty />;
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
-        <Stat value={vocabularyStats.known.toLocaleString()} label="words known" />
-        <Stat value={vocabularyStats.learning} label="still learning" />
-        <Stat value={`+${vocabularyStats.thisWeek}`} label="this week" accent />
-        <Link href="/learn/session" className="submit-btn ml-auto">
-          <ArrowsClockwise size={16} weight="bold" aria-hidden />
-          Review {learningCount}
-        </Link>
+        <Stat value={stats.known.toLocaleString()} label="words known" />
+        <Stat value={stats.learning} label="still learning" />
+        <Stat value={`+${stats.thisWeek}`} label="this week" accent />
+        {stats.learning > 0 && (
+          <Link href="/learn/session" className="submit-btn ml-auto">
+            <ArrowsClockwise size={16} weight="bold" aria-hidden />
+            Review {stats.learning}
+          </Link>
+        )}
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        {vocabulary.map((w) => {
+        {words.map((w) => {
           const s = STATUS[w.status];
           return (
             <div key={w.word} className="rounded-[1.25rem] border border-[#DED8CF]/70 bg-[#FEFEFA] p-4">
@@ -37,8 +64,8 @@ export function VocabularyTab() {
                 <p className="font-display text-lg font-bold text-[#2C2C24]">{w.word}</p>
                 <span className={cn("rounded-full px-2.5 py-0.5 text-[11px] font-bold", s.cls)}>{s.label}</span>
               </div>
-              <p className="mt-0.5 text-sm font-semibold text-[#5D7052]">{w.gloss}</p>
-              <p className="mt-2 text-sm italic leading-snug text-[#78786C]">“{w.sentence}”</p>
+              {w.gloss && <p className="mt-0.5 text-sm font-semibold text-[#5D7052]">{w.gloss}</p>}
+              {w.sentence && <p className="mt-2 text-sm italic leading-snug text-[#78786C]">“{w.sentence}”</p>}
             </div>
           );
         })}
@@ -54,6 +81,37 @@ function Stat({ value, label, accent = false }: { value: string | number; label:
         {value}
       </p>
       <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-[#A6A192]">{label}</p>
+    </div>
+  );
+}
+
+function VocabSkeleton() {
+  return (
+    <div className="space-y-5">
+      <div className="flex gap-3">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div key={i} className="h-14 w-28 animate-pulse rounded-[1.25rem] bg-[#E6DCCD]/60" />
+        ))}
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="h-24 animate-pulse rounded-[1.25rem] bg-[#E6DCCD]/50" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function VocabEmpty() {
+  return (
+    <div className="rounded-[1.5rem] border border-dashed border-[#DED8CF] bg-[#FEFEFA] px-6 py-12 text-center">
+      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#5D7052]/12 text-[#5D7052]">
+        <BookmarkSimple size={22} weight="bold" aria-hidden />
+      </span>
+      <p className="mt-3 font-display text-xl font-bold text-[#2C2C24]">No saved words yet</p>
+      <p className="mx-auto mt-1 max-w-sm text-sm text-[#78786C]">
+        Read a story and tap any word to translate it — save the ones you want to remember and they’ll appear here.
+      </p>
     </div>
   );
 }
