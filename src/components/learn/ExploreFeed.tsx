@@ -186,9 +186,11 @@ export function ExploreFeed({
             <div className="-mx-4 sm:mx-0">
               <div className="space-y-3 px-3 sm:space-y-4 sm:px-0">
                 {feed.map((item, i) => (
-                  // Hero only when the top story actually has a photo (~half the
-                  // keyless feed is photoless → a giant gradient hero reads broken).
-                  <NewsCard key={item.id} item={item} hero={i === 0 && Boolean(item.image)} />
+                  // Discover-style rhythm: featured (large) cards punctuate the feed
+                  // (the lead + every 4th), but only when the story has a photo
+                  // (~half the keyless feed is photoless → a giant gradient hero
+                  // reads broken, so those stay standard).
+                  <NewsCard key={item.id} item={item} hero={i % 4 === 0 && Boolean(item.image)} />
                 ))}
               </div>
             </div>
