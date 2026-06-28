@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { logoutAction } from "@/app/(auth)/actions";
 import { PaperShell } from "@/components/PaperShell";
-import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import { Button } from "@/components/ui/Button";
 import { SettingsNavButton } from "@/components/ui/SettingsNavButton";
 import { createClient } from "@/lib/supabase/server";
@@ -52,7 +51,6 @@ export default async function AppLayout({
         </form>
       }
     >
-      <InstallPrompt />
       {children}
     </PaperShell>
   );

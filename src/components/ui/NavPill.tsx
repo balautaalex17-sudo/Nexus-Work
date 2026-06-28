@@ -60,14 +60,14 @@ export function NavPill({
     >
       <nav
         className={cn(
-          "flex items-center justify-between gap-2 sm:gap-4 rounded-full border border-[#DED8CF]/60 px-3 py-3 sm:px-5 md:grid md:grid-cols-[1fr_auto_1fr]",
+          "flex items-center justify-between gap-2 sm:gap-4 rounded-full border border-[#DED8CF]/60 px-3 py-2 sm:px-5 md:grid md:grid-cols-[1fr_auto_1fr] md:py-3",
           "bg-white/70 backdrop-blur-md shadow-soft",
         )}
       >
         <div className="flex items-center gap-2 justify-self-start">
           <Link
             href={brandHref}
-            className="flex items-center gap-2 sm:gap-3 font-display text-base sm:text-lg font-bold text-[#2C2C24] hover:text-[#5D7052] transition-colors border-b-0"
+            className="flex items-center gap-2 sm:gap-3 font-display text-base sm:text-lg font-bold text-[#2C2C24] hover:text-[#5D7052] transition-colors border-b-0 active:scale-[0.96]"
           >
             <LogoMark size={36} />
             <span className="whitespace-nowrap">{brandLabel}</span>
