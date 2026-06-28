@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { MagnifyingGlass, Plant } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
+import { useHideOnScroll } from "@/lib/useHideOnScroll";
 import { activeTopic, topics } from "@/lib/teaching/stub";
 import type { FeedArticle } from "@/lib/teaching/feedTypes";
 import { getFeedAction } from "@/actions/teaching";
@@ -34,6 +35,8 @@ export function ExploreFeed({
   const [query, setQuery] = useState("");
   const [feed, setFeed] = useState<FeedArticle[]>([]);
   const [loading, setLoading] = useState(true);
+  // Slide the sticky search away in sync with the top nav on scroll-down (phone).
+  const hidden = useHideOnScroll();
 
   useEffect(() => {
     let cancelled = false;
@@ -83,7 +86,12 @@ export function ExploreFeed({
       {/* Sticky on mobile so search stays reachable while scrolling; the
           backdrop blur keeps cream cards from showing through. Offset clears the
           floating NavPill (sticky top-4). Static on desktop. */}
-      <div className="sticky top-[calc(env(safe-area-inset-top)+4.25rem)] z-20 -mx-4 bg-[#fdfcf8]/85 px-4 py-2 backdrop-blur-md sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:py-0 sm:backdrop-blur-none">
+      <div
+        className={cn(
+          "sticky top-[calc(env(safe-area-inset-top)+4.25rem)] z-20 -mx-4 bg-[#fdfcf8]/85 px-4 py-2 backdrop-blur-md transition-transform duration-300 ease-out sm:static sm:mx-0 sm:translate-y-0 sm:bg-transparent sm:px-0 sm:py-0 sm:backdrop-blur-none",
+          hidden && "max-md:-translate-y-[250%]",
+        )}
+      >
         <form onSubmit={submit} className="relative">
           <MagnifyingGlass
             size={20}

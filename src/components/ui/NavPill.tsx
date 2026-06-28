@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { useHideOnScroll } from "@/lib/useHideOnScroll";
 import { LogoMark } from "@/components/ui/Logo";
 
 export interface NavLink {
@@ -36,6 +37,9 @@ export function NavPill({
   const router = useRouter();
   const [optimisticHref, setOptimisticHref] = useState<string | null>(null);
   const pathname = usePathname();
+  // On phones, slide the top bar away on scroll-down and bring it back on
+  // scroll-up (native pattern). Desktop keeps it pinned (md: below).
+  const hidden = useHideOnScroll();
   const routeActiveHref =
     links
       .filter((l) => pathname === l.href || pathname?.startsWith(l.href + "/"))
@@ -54,8 +58,9 @@ export function NavPill({
   return (
     <div
       className={cn(
-        "sticky z-40 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-[env(safe-area-inset-top)]",
+        "sticky z-40 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-[env(safe-area-inset-top)] transition-transform duration-300 ease-out",
         flushTop ? "top-0" : "top-4",
+        hidden && "max-md:-translate-y-[250%]",
       )}
     >
       <nav
