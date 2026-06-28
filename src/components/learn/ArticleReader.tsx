@@ -38,6 +38,8 @@ interface ActiveWord {
   id: string;
   word: string;
   sentence: string;
+  /** Open the gloss bubble ABOVE the word (it sits low in the viewport). */
+  flip: boolean;
 }
 
 export function ArticleReader({
@@ -91,12 +93,12 @@ export function ArticleReader({
   );
 
   const openWord = useCallback(
-    (id: string, word: string, sentence: string) => {
+    (id: string, word: string, sentence: string, flip: boolean) => {
       if (active?.id === id) {
         setActive(null);
         return;
       }
-      setActive({ id, word, sentence });
+      setActive({ id, word, sentence, flip });
       // No pre-gloss yet (rare miss / still loading) → fetch the entry for a gloss.
       if (!glosses[word]) lookupEntry(word, sentence);
     },
@@ -168,10 +170,13 @@ export function ArticleReader({
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            openWord(id, word, s.sentence);
+                            const r = e.currentTarget.getBoundingClientRect();
+                            const flip = r.bottom > window.innerHeight * 0.62;
+                            openWord(id, word, s.sentence, flip);
                           }}
                           className={cn(
                             "reader-word",
+                            !status && "reader-word--plain",
                             status === "new" && "border-b-2 border-[#C18C5D]/70",
                             status === "learning" && "border-b-2 border-dotted border-[#5D7052]/80",
                             open && "bg-[#5D7052]/12",
@@ -186,6 +191,7 @@ export function ArticleReader({
                             entry={entries[word]}
                             saved={Boolean(status)}
                             status={status}
+                            flip={Boolean(active?.flip)}
                             onMore={() => lookupEntry(word, s.sentence)}
                             onSave={() => save(word, s.sentence)}
                           />
@@ -239,6 +245,7 @@ function WordBubble({
   entry,
   saved,
   status,
+  flip,
   onMore,
   onSave,
 }: {
@@ -247,6 +254,7 @@ function WordBubble({
   entry: WordEntry | "loading" | null | undefined;
   saved: boolean;
   status?: WordStatus;
+  flip?: boolean;
   onMore: () => void;
   onSave: () => void;
 }) {
@@ -257,7 +265,10 @@ function WordBubble({
   return (
     <span
       onClick={(e) => e.stopPropagation()}
-      className="bubble-in absolute left-1/2 top-full z-20 mt-1.5 w-[min(17rem,78vw)] -translate-x-1/2 rounded-2xl border border-[#DED8CF] bg-[#FEFEFA] p-3 text-left shadow-float"
+      className={cn(
+        "bubble-in absolute left-1/2 z-20 w-[min(17rem,78vw)] -translate-x-1/2 rounded-2xl border border-[#DED8CF] bg-[#FEFEFA] p-3 text-left shadow-float",
+        flip ? "bottom-full mb-1.5" : "top-full mt-1.5",
+      )}
     >
       <span className="flex items-center justify-between gap-2">
         <span className="block font-display text-base font-bold text-[#2C2C24]">{word}</span>

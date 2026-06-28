@@ -57,9 +57,13 @@ export async function translateWords(
 
   const sameLang = fromLang === toLang;
   const list = need.map((w, i) => `${i + 1}. ${w}`).join("\n");
+  // Function words (articles, prepositions, conjunctions, pronouns, auxiliaries)
+  // often have no clean translation; ask for a short grammatical role instead so a
+  // tap on "the"/"of" always yields something useful rather than a blank.
+  const funcRule = `For function words with no real ${toLang} translation (articles, prepositions, conjunctions, pronouns, auxiliary/"be" verbs), give a SHORT grammatical role in ${toLang} instead (e.g. "definite article", "preposition") — never leave one blank.`;
   const prompt = sameLang
-    ? `Give a SHORT, simple ${toLang} definition (2-6 words, no example sentence) for each word below — a language learner's quick gloss. Return JSON exactly: {"glosses": {"<word>": "<short definition>", ...}} using the EXACT lowercase words below as keys.\n\n${list}`
-    : `Translate each ${fromLang} word into ${toLang}. Give the single most common everyday meaning (1-3 words), the gloss a reader wants at a glance — not a full dictionary entry. Return JSON exactly: {"glosses": {"<word>": "<${toLang} translation>", ...}} using the EXACT lowercase ${fromLang} words below as keys.\n\n${list}`;
+    ? `Give a SHORT, simple ${toLang} definition (2-6 words, no example sentence) for each word below — a language learner's quick gloss. ${funcRule} Return JSON exactly: {"glosses": {"<word>": "<short definition>", ...}} using the EXACT lowercase words below as keys.\n\n${list}`
+    : `Translate each ${fromLang} word into ${toLang}. Give the single most common everyday meaning (1-3 words), the gloss a reader wants at a glance — not a full dictionary entry. ${funcRule} Return JSON exactly: {"glosses": {"<word>": "<${toLang} translation>", ...}} using the EXACT lowercase ${fromLang} words below as keys.\n\n${list}`;
 
   try {
     const parsed = await chatJson<{ glosses?: Record<string, unknown> }>({
@@ -101,7 +105,7 @@ export async function translateWordEntry(
     `The ${fromLang} word "${w}" appears in this sentence: ${JSON.stringify(sentence)}.`,
     sameLang
       ? `Give a short ${toLang} definition for the sense used here.`
-      : `Give its ${toLang} translation for the sense used in THIS sentence (not other meanings).`,
+      : `Give its ${toLang} translation for the sense used in THIS sentence (not other meanings). If it is a function word with no real translation (article, preposition, conjunction, pronoun, auxiliary), give a short grammatical role in ${toLang} instead — never leave the gloss blank.`,
     `Also give its part of speech and ONE very short ${fromLang} example sentence using the word.`,
     `Return JSON exactly: {"gloss": "<short ${toLang} ${sameLang ? "definition" : "translation"}>", "partOfSpeech": "<noun/verb/adjective/...>", "example": "<short ${fromLang} sentence>"}.`,
   ].join(" ");

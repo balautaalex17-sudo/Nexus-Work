@@ -1789,14 +1789,27 @@ textarea {
   animation: petal-fall var(--petal-dur, 2.4s) var(--ease-out) var(--petal-delay, 0s) forwards;
 }
 
-/* Tap-to-gloss word in the reader. */
+/* Tap-to-gloss word in the reader. Every word is tappable; the faint resting cue
+   lives on .reader-word--plain (unsaved words only) so it never collides with the
+   stronger saved/learning bottom-border underlines. :active gives touch devices
+   instant in-tap feedback (there is no :hover on touch). */
 .reader-word {
   cursor: pointer;
   border-radius: 4px;
   padding: 0 1px;
   transition: background 0.15s ease, color 0.15s ease;
 }
+.reader-word--plain {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: rgba(166, 161, 146, 0.4);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
 .reader-word:hover {
+  background: var(--primary-soft);
+}
+.reader-word:active {
   background: var(--primary-soft);
 }
 
