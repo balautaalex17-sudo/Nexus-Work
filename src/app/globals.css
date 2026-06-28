@@ -176,15 +176,22 @@ textarea {
   color: inherit;
 }
 
-/* iOS Safari zooms the whole viewport when a form control with a font-size
-   below 16px receives focus. The shared input classes already inherit the
-   16px body size; this is a backstop so any bare control on a small screen
-   stays at >=16px and never triggers the focus-zoom. */
-@media (max-width: 640px) {
+/* iOS Safari zooms the whole viewport when a focused form control has a
+   font-size below 16px. Forced (!important) and at the mobile breakpoint so a
+   utility class like `text-sm` (0,1,0 specificity, which beats the bare element
+   selector) can't reintroduce the focus-zoom on a phone. Desktop is untouched
+   (the rule is gated to <=767px). */
+@media (max-width: 767px) {
   input:not([type="checkbox"]):not([type="radio"]),
   select,
   textarea {
-    font-size: max(16px, 1em);
+    font-size: 16px !important;
+  }
+
+  /* Native-feel scrolling: keep an overscroll bounce from chaining to the page
+     behind fixed chrome (the bottom tab bar / sticky bars). Mobile-only. */
+  body {
+    overscroll-behavior-y: contain;
   }
 }
 
