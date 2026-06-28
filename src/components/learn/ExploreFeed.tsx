@@ -125,6 +125,7 @@ export function ExploreFeed({
           {!loading && feed.length > 0 && (
             <p className="text-sm font-semibold text-[#78786C]">
               Latest on <span className="text-[#2C2C24]">“{topic}”</span>
+              <span className="text-[#A6A192]"> · {feed[0].level} level</span>
             </p>
           )}
           {loading ? (
@@ -132,7 +133,7 @@ export function ExploreFeed({
           ) : feed.length === 0 ? (
             <EmptyTopic topic={topic} onBrowse={() => setTopic("Space")} />
           ) : (
-            <div className="grid auto-rows-[150px] grid-flow-row-dense grid-cols-2 gap-3 sm:auto-rows-[180px] md:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
               {feed.map((item) => (
                 <NewsCard key={item.id} item={item} />
               ))}
@@ -146,12 +147,9 @@ export function ExploreFeed({
 
 function FeedSkeleton() {
   return (
-    <div className="grid auto-rows-[150px] grid-cols-2 gap-3 sm:auto-rows-[180px] md:grid-cols-3">
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
       {Array.from({ length: 6 }).map((_, i) => (
-        <div
-          key={i}
-          className={cn("animate-pulse rounded-[1.5rem] bg-[#E6DCCD]/60", i % 3 === 0 && "row-span-2")}
-        />
+        <div key={i} className="aspect-[4/5] animate-pulse rounded-[1.25rem] bg-[#E6DCCD]/60" />
       ))}
     </div>
   );
