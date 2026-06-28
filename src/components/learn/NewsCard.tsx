@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Clock } from "@phosphor-icons/react/dist/ssr";
+import { cn } from "@/lib/utils";
 import type { FeedArticle } from "@/lib/teaching/feedTypes";
 
 // One explore card — light/cream so it blends with the app (not a dark widget).
@@ -11,10 +12,10 @@ import type { FeedArticle } from "@/lib/teaching/feedTypes";
 // ring bounds white-background logo images so they don't vanish into the cream.
 // Single column, big tap target with an :active press state (.hover-lift is
 // pointer-gated, so it gives no touch feedback). CEFR level shows once in the
-// feed header. The surface is one bg+border+text cluster — a cream↔dark flip is
-// a 3-line change.
+// feed header. `hero` makes the top story bigger (taller image + larger headline).
+// `reason` is the optional "why you're seeing this" chip (For-you feed only).
 
-export function NewsCard({ item }: { item: FeedArticle }) {
+export function NewsCard({ item, hero = false }: { item: FeedArticle; hero?: boolean }) {
   const [imgFailed, setImgFailed] = useState(false);
   const showImg = item.image && !imgFailed;
   const initial = (item.source || "N").trim().charAt(0).toUpperCase();
@@ -24,7 +25,12 @@ export function NewsCard({ item }: { item: FeedArticle }) {
       href={`/learn/read/${item.id}`}
       className="hover-lift group block overflow-hidden rounded-[1.25rem] border-0 bg-[#FEFEFA] shadow-soft transition-[transform,opacity] duration-100 active:scale-[0.98] active:opacity-90 sm:border sm:border-[#DED8CF]"
     >
-      <div className="relative aspect-[16/10] w-full bg-[#EDE8E1] ring-1 ring-inset ring-black/[0.06]">
+      <div
+        className={cn(
+          "relative w-full bg-[#EDE8E1] ring-1 ring-inset ring-black/[0.06]",
+          hero ? "aspect-[4/3]" : "aspect-[16/10]",
+        )}
+      >
         {showImg ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -41,7 +47,17 @@ export function NewsCard({ item }: { item: FeedArticle }) {
       </div>
 
       <div className="p-4">
-        <h3 className="font-display text-[1.15rem] font-bold leading-snug text-[#2C2C24] line-clamp-3">
+        {item.reason && (
+          <span className="mb-2 inline-flex max-w-full items-center truncate rounded-full bg-[#5D7052]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#5D7052]">
+            {item.reason}
+          </span>
+        )}
+        <h3
+          className={cn(
+            "font-display font-bold leading-snug text-[#2C2C24] line-clamp-3",
+            hero ? "text-2xl" : "text-[1.15rem]",
+          )}
+        >
           {item.title}
         </h3>
         <div className="mt-3 flex items-center gap-2 text-[13px] font-medium text-[#65645C]">
