@@ -5,48 +5,50 @@ import Link from "next/link";
 import { Clock } from "@phosphor-icons/react/dist/ssr";
 import type { FeedArticle } from "@/lib/teaching/feedTypes";
 
-// One explore tile in a Pinterest-style masonry: the tile's HEIGHT follows its
-// own image's natural aspect (bounded 150–440px), so the shape fits the photo
-// instead of cropping every image to one box. A strong bottom scrim keeps the
-// white headline legible over any photo; a portrait gradient covers a missing
-// image. CEFR level is shown once in the feed header, not per tile.
+// One explore card — Google-Discover style: a full-width image on top, then the
+// headline on its OWN solid panel below (never overlaid on the photo, so it's
+// always legible regardless of the picture). Single column, big tap target —
+// mobile-native, not a shrunk desktop grid. CEFR level shows once in the header.
 
 export function NewsCard({ item }: { item: FeedArticle }) {
   const [imgFailed, setImgFailed] = useState(false);
   const showImg = item.image && !imgFailed;
+  const initial = (item.source || "N").trim().charAt(0).toUpperCase();
 
   return (
     <Link
       href={`/learn/read/${item.id}`}
-      className="hover-lift group relative mb-3 block break-inside-avoid overflow-hidden rounded-[1.25rem] bg-[#23231f]"
+      className="hover-lift group block overflow-hidden rounded-[1.5rem] bg-[#1d1d1a]"
     >
-      {showImg ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={item.image!}
-          alt=""
-          aria-hidden
-          loading="lazy"
-          onError={() => setImgFailed(true)}
-          className="block h-auto max-h-[440px] min-h-[150px] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
-        />
-      ) : (
-        <div className="aspect-[4/5] w-full bg-gradient-to-br from-[#5D7052] via-[#3f5a6e] to-[#183F73]" />
-      )}
+      <div className="relative aspect-[16/10] w-full bg-[#23231f]">
+        {showImg ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={item.image!}
+            alt=""
+            aria-hidden
+            loading="lazy"
+            onError={() => setImgFailed(true)}
+            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+          />
+        ) : (
+          <div className="absolute inset-0 bg-gradient-to-br from-[#5D7052] via-[#3f5a6e] to-[#183F73]" />
+        )}
+      </div>
 
-      {/* Strong bottom scrim so the white headline stays legible over any photo. */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-transparent" />
-
-      <div className="absolute inset-x-0 bottom-0 p-3 text-white">
-        <h3 className="font-display text-[0.98rem] font-bold leading-snug text-white line-clamp-3 [text-shadow:0_1px_6px_rgba(0,0,0,0.9)]">
+      <div className="p-4">
+        <h3 className="font-display text-[1.18rem] font-bold leading-snug text-white line-clamp-3">
           {item.title}
         </h3>
-        <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-white/85">
+        <div className="mt-3 flex items-center gap-2 text-[13px] font-medium text-white/65">
+          <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-white/12 text-[11px] font-bold text-white/90">
+            {initial}
+          </span>
           <span className="truncate">{item.source}</span>
           <span aria-hidden>·</span>
-          <Clock size={11} weight="bold" aria-hidden className="shrink-0" />
+          <Clock size={13} weight="bold" aria-hidden className="flex-none" />
           <span className="whitespace-nowrap">{item.minutes} min</span>
-        </p>
+        </div>
       </div>
     </Link>
   );
