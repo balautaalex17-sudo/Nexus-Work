@@ -21,8 +21,9 @@ export interface RawNewsItem {
 }
 
 const MAX_ITEMS = 9;
-const CANDIDATES = 14; // discover a few extra; some enrich/dedup away
-const ENRICH_CONCURRENCY = 8;
+const CANDIDATES = 14; // Bing News RSS returns ~12 max regardless; this covers it
+const ENRICH_CONCURRENCY = 12; // ~12 candidates → one wave (~1-1.5s)
+const PER_HOST_CAP = 2; // soft cap per source label; relaxes to keep the feed full
 
 function decodeEntities(s: string): string {
   return s
@@ -105,9 +106,40 @@ export async function fetchNewsItems(topic: string): Promise<RawNewsItem[]> {
     };
   });
 
-  // Photo-bearing tiles first so the masonry reads visually rich; the rest are
-  // headline-only reads with a gradient tile. Stable within each group.
-  const withPhoto = items.filter((it) => it.imageUrl);
-  const withoutPhoto = items.filter((it) => !it.imageUrl);
-  return [...withPhoto, ...withoutPhoto].slice(0, MAX_ITEMS);
+  return selectDiverse(items);
+}
+
+// Pick up to MAX_ITEMS, photo-first, with a per-host cap so no single source label
+// dominates — but as a COUNT-PRESERVING backfill: the cap relaxes (2 → 3 → …) until
+// we reach min(MAX_ITEMS, items). Invariant: result.length === min(MAX_ITEMS, items)
+// — capping only reorders toward source diversity, it never thins the feed. Photo
+// presence is the higher-priority key, so unknown-host items ("News", enrich failed
+// → no photo/summary) only ever backfill at the end; label diversity never costs a
+// photo. (Some topics — e.g. "Space" — return a single host from Bing; there the cap
+// is a harmless no-op and the feed stays full.)
+function selectDiverse(items: RawNewsItem[]): RawNewsItem[] {
+  const tier = (it: RawNewsItem) => (it.imageUrl && it.description ? 0 : it.imageUrl ? 1 : 2);
+  const ordered = items
+    .map((it, i) => ({ it, i }))
+    .sort((a, b) => tier(a.it) - tier(b.it) || a.i - b.i)
+    .map((x) => x.it);
+
+  const target = Math.min(MAX_ITEMS, ordered.length);
+  const chosen: RawNewsItem[] = [];
+  const perHost = new Map<string, number>();
+
+  for (let cap = PER_HOST_CAP; chosen.length < target && cap <= ordered.length; cap++) {
+    for (const it of ordered) {
+      if (chosen.length >= target) break;
+      if (chosen.includes(it)) continue;
+      // Only resolved hosts are capped; "News" (unresolved) is never collapsed.
+      if (it.source !== "News") {
+        const n = perHost.get(it.source) ?? 0;
+        if (n >= cap) continue;
+        perHost.set(it.source, n + 1);
+      }
+      chosen.push(it);
+    }
+  }
+  return chosen;
 }

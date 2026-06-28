@@ -90,7 +90,12 @@ export function ExploreFeed({
         />
       </form>
 
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+      <div
+        className={cn(
+          "-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 transition-opacity",
+          loading && "pointer-events-none opacity-60",
+        )}
+      >
         {topics.map((t) => (
           <button
             key={t}
@@ -123,7 +128,7 @@ export function ExploreFeed({
         <div className="space-y-4">
           <PushOptIn />
           {!loading && feed.length > 0 && (
-            <p className="text-sm font-semibold text-[#78786C]">
+            <p className="reveal text-sm font-semibold text-[#78786C]">
               Latest on <span className="text-[#2C2C24]">“{topic}”</span>
               <span className="text-[#A6A192]"> · {feed[0].level} level</span>
             </p>
@@ -149,11 +154,11 @@ function FeedSkeleton() {
   return (
     <div className="space-y-4">
       {Array.from({ length: 4 }).map((_, i) => (
-        <div key={i} className="overflow-hidden rounded-[1.5rem] bg-[#1d1d1a]">
-          <div className="aspect-[16/10] w-full animate-pulse bg-white/5" />
+        <div key={i} className="overflow-hidden rounded-[1.25rem] border border-[#DED8CF] bg-[#FEFEFA]">
+          <div className="aspect-[16/10] w-full animate-pulse bg-[#EDE8E1]" />
           <div className="space-y-2 p-4">
-            <div className="h-4 w-3/4 animate-pulse rounded bg-white/10" />
-            <div className="h-4 w-1/2 animate-pulse rounded bg-white/10" />
+            <div className="h-4 w-3/4 animate-pulse rounded bg-[#E6DCCD]" />
+            <div className="h-4 w-1/2 animate-pulse rounded bg-[#E6DCCD]" />
           </div>
         </div>
       ))}

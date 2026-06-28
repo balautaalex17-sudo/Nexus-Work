@@ -5,10 +5,14 @@ import Link from "next/link";
 import { Clock } from "@phosphor-icons/react/dist/ssr";
 import type { FeedArticle } from "@/lib/teaching/feedTypes";
 
-// One explore card — Google-Discover style: a full-width image on top, then the
-// headline on its OWN solid panel below (never overlaid on the photo, so it's
-// always legible regardless of the picture). Single column, big tap target —
-// mobile-native, not a shrunk desktop grid. CEFR level shows once in the header.
+// One explore card — light/cream so it blends with the app (not a dark widget).
+// Google-Discover structure: full-width image on top, then the headline on the
+// card's own surface BELOW the image (never overlaid, always legible). An inset
+// ring bounds white-background logo images so they don't vanish into the cream.
+// Single column, big tap target with an :active press state (.hover-lift is
+// pointer-gated, so it gives no touch feedback). CEFR level shows once in the
+// feed header. The surface is one bg+border+text cluster — a cream↔dark flip is
+// a 3-line change.
 
 export function NewsCard({ item }: { item: FeedArticle }) {
   const [imgFailed, setImgFailed] = useState(false);
@@ -18,9 +22,9 @@ export function NewsCard({ item }: { item: FeedArticle }) {
   return (
     <Link
       href={`/learn/read/${item.id}`}
-      className="hover-lift group block overflow-hidden rounded-[1.5rem] bg-[#1d1d1a]"
+      className="hover-lift group block overflow-hidden rounded-[1.25rem] border border-[#DED8CF] bg-[#FEFEFA] shadow-soft transition-[transform,opacity] duration-100 active:scale-[0.98] active:opacity-90"
     >
-      <div className="relative aspect-[16/10] w-full bg-[#23231f]">
+      <div className="relative aspect-[16/10] w-full bg-[#EDE8E1] ring-1 ring-inset ring-black/[0.06]">
         {showImg ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -37,11 +41,11 @@ export function NewsCard({ item }: { item: FeedArticle }) {
       </div>
 
       <div className="p-4">
-        <h3 className="font-display text-[1.18rem] font-bold leading-snug text-white line-clamp-3">
+        <h3 className="font-display text-[1.15rem] font-bold leading-snug text-[#2C2C24] line-clamp-3">
           {item.title}
         </h3>
-        <div className="mt-3 flex items-center gap-2 text-[13px] font-medium text-white/65">
-          <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-white/12 text-[11px] font-bold text-white/90">
+        <div className="mt-3 flex items-center gap-2 text-[13px] font-medium text-[#65645C]">
+          <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-[#5D7052]/12 text-[11px] font-bold text-[#5D7052]">
             {initial}
           </span>
           <span className="truncate">{item.source}</span>
