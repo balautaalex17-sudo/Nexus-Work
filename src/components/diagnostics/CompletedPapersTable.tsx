@@ -39,9 +39,33 @@ export async function CompletedPapersTable({ history }: { history: HistoryRow[] 
 
   return (
     <Card shapeIndex={0} className="overflow-hidden p-0">
-      <div className="overflow-x-auto">
-        {/* min-width forces a horizontal scroll on a narrow phone instead of
-            squishing six columns; on desktop width:100% (>= 640px) wins. */}
+      {/* Mobile: a tappable card per paper (the whole row opens the review) —
+          native, no horizontal scroll. Desktop (>= md): the full table. */}
+      <div className="space-y-2.5 p-4 md:hidden">
+        {history.map((row) => (
+          <Link
+            key={row.id}
+            href={attemptHref(row)}
+            className="block rounded-2xl border border-[#E6DCCD] bg-[#FFFCF4] p-4 transition-transform active:scale-[0.99]"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex rounded-full bg-[#E6DCCD] px-2.5 py-0.5 text-xs font-bold text-[#4A4A40]">
+                {row.exam}
+              </span>
+              <span className="font-display font-bold text-[#2C2C24]">
+                {row.score}
+                <span className="text-[#DED8CF]"> / {row.max_score}</span>
+              </span>
+            </div>
+            <p className="mt-2 font-semibold text-[#2C2C24]">{partLabel(row)}</p>
+            <p className="line-clamp-1 text-sm text-[#78786C]">{row.title}</p>
+            <p className="mt-1 text-xs text-[#A6A192]">
+              {new Date(row.created_at).toLocaleDateString()}
+            </p>
+          </Link>
+        ))}
+      </div>
+      <div className="hidden overflow-x-auto md:block">
         <table className="paper-table min-w-[640px]">
           <thead>
             <tr>
