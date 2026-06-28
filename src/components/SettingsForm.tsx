@@ -143,7 +143,9 @@ export function SettingsForm({ profile }: { profile: Profile }) {
         </label>
       </SectionBlock>
 
-      <div className="flex items-center gap-4">
+      {/* Sticky on mobile so Save is always reachable above the bottom tab bar
+          (same offset+z-order as PracticeSelectorForm); static on desktop. */}
+      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 -mx-4 -mb-4 mt-2 flex items-center gap-4 border-t border-[#E6DCCD] bg-[#fdfcf8]/90 px-4 py-3 backdrop-blur-md md:static md:mx-0 md:mb-0 md:mt-0 md:border-0 md:bg-transparent md:px-0 md:py-0 md:backdrop-blur-none">
         <Button type="button" onClick={save} disabled={pending}>
           {pending ? t("saving") : t("save")}
         </Button>
