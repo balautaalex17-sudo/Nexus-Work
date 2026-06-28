@@ -107,7 +107,7 @@ export function Writing(props: ExerciseProps) {
                   }
                   disabled={submitting}
                   spellCheck
-                  className="min-h-[380px] w-full rounded-[1.5rem] border border-[#DED8CF] bg-white/70 px-5 py-4 font-display text-base leading-relaxed text-[#2C2C24] outline-none transition-all duration-200 focus-visible:border-[#5D7052] focus-visible:ring-2 focus-visible:ring-[#5D7052]/25 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FDFCF8] disabled:opacity-60"
+                  className="min-h-[180px] max-md:resize-y md:min-h-[380px] w-full rounded-[1.5rem] border border-[#DED8CF] bg-white/70 px-5 py-4 font-display text-base leading-relaxed text-[#2C2C24] outline-none transition-all duration-200 focus-visible:border-[#5D7052] focus-visible:ring-2 focus-visible:ring-[#5D7052]/25 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FDFCF8] disabled:opacity-60"
                 />
                 <div className="flex flex-wrap items-center justify-center gap-4 text-center">
                   <p className="text-xs text-[#78786C]">

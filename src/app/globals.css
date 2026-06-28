@@ -1011,6 +1011,15 @@ textarea {
   transition: background 0.18s ease, color 0.18s ease;
 }
 
+/* Mobile: each option is a comfortable 44px tap row (touch-target floor). */
+@media (max-width: 767px) {
+  .reading-option {
+    min-height: 44px;
+    align-items: center;
+    padding: 10px 11px;
+  }
+}
+
 .reading-option:hover {
   background: var(--paper-soft);
   color: var(--foreground);
