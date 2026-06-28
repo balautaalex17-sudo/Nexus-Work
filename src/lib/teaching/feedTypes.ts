@@ -11,6 +11,12 @@ export interface FeedArticle {
   image: string | null;
   /** Taller tile in the masonry grid (assigned by the UI for rhythm). */
   tall?: boolean;
+  /** Source article URL — used by the For-you blend to dedup across topics. */
+  sourceUrl?: string | null;
+  /** The blended topic this item came from (For-you feed only). */
+  sourceTopic?: string;
+  /** "Why you're seeing this" chip text (For-you feed only). */
+  reason?: string;
 }
 
 export interface ReadableArticle {

@@ -3,6 +3,8 @@ import "server-only";
 import crypto from "crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { FeedArticle, ReadableArticle } from "@/lib/teaching/feedTypes";
+import type { DerivedTopic } from "@/lib/teaching/forYouTopics";
+import { runWithConcurrency } from "@/lib/concurrency";
 import { fetchNewsItems } from "./provider";
 import { cacheNewsImage } from "./imageCache";
 import { levelArticleBody, levelHeadlines, type LeveledBody } from "./leveling";
@@ -53,7 +55,7 @@ export async function getFeed(topic: string, level: string): Promise<FeedArticle
   // Cache hit: recent leveled rows for this topic + level.
   const { data: cached } = await admin
     .from("leveled_articles")
-    .select("id, title, source_name, image_url, level")
+    .select("id, title, source_name, image_url, source_url, level")
     .eq("topic", topicNorm)
     .eq("level", level)
     .gte("created_at", since)
@@ -61,7 +63,7 @@ export async function getFeed(topic: string, level: string): Promise<FeedArticle
     .limit(9);
 
   if (cached && cached.length >= FEED_MIN_CACHED) {
-    return cached.map((r, i) => toFeedArticle(r.id, r.title, r.source_name, r.image_url, level, i));
+    return cached.map((r, i) => toFeedArticle(r.id, r.title, r.source_name, r.image_url, r.source_url, level, i));
   }
 
   // Cold / stale: fetch real news, level the headlines, proxy the images, store.
@@ -88,7 +90,7 @@ export async function getFeed(topic: string, level: string): Promise<FeedArticle
 
   await admin.from("leveled_articles").upsert(rows, { onConflict: "id" });
 
-  return rows.map((r, i) => toFeedArticle(r.id, r.title, r.source_name, r.image_url, level, i));
+  return rows.map((r, i) => toFeedArticle(r.id, r.title, r.source_name, r.image_url, r.source_url, level, i));
 }
 
 function toFeedArticle(
@@ -96,6 +98,7 @@ function toFeedArticle(
   title: string,
   source: string | null,
   image: string | null,
+  sourceUrl: string | null,
   level: string,
   index: number,
 ): FeedArticle {
@@ -106,8 +109,83 @@ function toFeedArticle(
     level,
     minutes: readMinutes(level),
     image,
+    sourceUrl: sourceUrl ?? null,
     tall: index % 3 === 0, // every third tile taller for masonry rhythm
   };
+}
+
+// --- "For you" blended feed (U3) ---
+
+const FORYOU_MAX = 9; // total items in the blended stream
+const FORYOU_TOPIC_CONCURRENCY = 2; // a cold getFeed is heavy; cap parallel topics
+const FORYOU_TOPIC_TIMEOUT_MS = 12000; // drop a slow topic, ship what resolved
+
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([
+    p,
+    new Promise<T>((_, reject) => setTimeout(() => reject(new Error("topic timeout")), ms)),
+  ]);
+}
+
+/**
+ * Blend the learner's derived topics into ONE coherence-anchored stream: the
+ * interest (topics[0]) supplies the dominant share, the rest are interleaved.
+ * Each topic is fetched via the existing getFeed (1h cached) with capped
+ * concurrency + a per-topic time budget; deduped across topics by source URL
+ * (a story's id/leveled-title differs per topic, so only URL catches cross-topic
+ * dupes); each item is tagged with its sourceTopic + reason chip.
+ */
+export async function getForYouFeed(level: string, topics: DerivedTopic[]): Promise<FeedArticle[]> {
+  if (topics.length === 0) return [];
+
+  const lists = await runWithConcurrency(topics, FORYOU_TOPIC_CONCURRENCY, async (t) => {
+    try {
+      const feed = await withTimeout(getFeed(t.topic, level), FORYOU_TOPIC_TIMEOUT_MS);
+      return feed.map((a) => ({ ...a, sourceTopic: t.topic, reason: t.reason }));
+    } catch {
+      return [] as FeedArticle[];
+    }
+  });
+
+  return interleaveCoherent(lists, FORYOU_MAX);
+}
+
+/**
+ * Coherence-anchored interleave: dedup by URL (then title), then pull from the
+ * anchor (list 0) twice per cycle and once from each other topic — so the anchor
+ * is ~60% of the stream but the topics visibly mix. Exhausted lists are skipped;
+ * leftovers backfill to keep the count up.
+ */
+function interleaveCoherent(lists: FeedArticle[][], max: number): FeedArticle[] {
+  const seen = new Set<string>();
+  const queues = lists.map((list) =>
+    list.filter((a) => {
+      const key = (a.sourceUrl || a.title || "").toLowerCase().trim();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }),
+  );
+  const idx = queues.map(() => 0);
+  const out: FeedArticle[] = [];
+
+  // Pull order: each cycle = anchor, anchor, then one of each other topic.
+  const order: number[] = [];
+  const cycleLen = 2 + Math.max(0, queues.length - 1);
+  const cycles = Math.ceil(max / Math.max(1, cycleLen)) + 1;
+  for (let c = 0; c < cycles; c++) {
+    order.push(0, 0);
+    for (let t = 1; t < queues.length; t++) order.push(t);
+  }
+  for (const t of order) {
+    if (out.length >= max) break;
+    if (idx[t] < queues[t].length) out.push(queues[t][idx[t]++]);
+  }
+  // Backfill from any list with items left (handles short/exhausted lists).
+  for (let t = 0; t < queues.length && out.length < max; t++) {
+    while (idx[t] < queues[t].length && out.length < max) out.push(queues[t][idx[t]++]);
+  }
+  return out.slice(0, max);
 }
 
 /** Read an article, leveling its body on first open (then cached on the row). */

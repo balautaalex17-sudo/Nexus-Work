@@ -9,9 +9,11 @@ import type { SessionStatus } from "@/lib/teaching";
 import {
   getArticleGlossSource,
   getFeed,
+  getForYouFeed,
   getOrLevelArticle,
   saveArticleGlosses,
 } from "@/lib/teaching/news/feed";
+import { deriveForYouTopics } from "@/lib/teaching/forYou";
 import type {
   DueReview,
   FeedArticle,
@@ -177,6 +179,27 @@ export async function getFeedAction(topic: string): Promise<{ feed: FeedArticle[
     return { feed };
   } catch (error) {
     return { error: safeActionError(error, "Could not load the feed.") };
+  }
+}
+
+/**
+ * The "For you" feed: a coherence-anchored blend of the learner's interest +
+ * the topics of articles they read/saved (U2/U3). Deterministic topic derivation
+ * (no extra AI call); each topic fetched via the same keyless, cached pipeline.
+ */
+export async function getForYouFeedAction(): Promise<{ feed: FeedArticle[] } | { error: string }> {
+  try {
+    const supabase = await createClient();
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const userId = claimsData?.claims.sub;
+    if (!userId) return { error: "Unauthorized" };
+
+    const level = await resolveLevel(supabase, userId);
+    const topics = await deriveForYouTopics(supabase, userId);
+    const feed = await getForYouFeed(level, topics);
+    return { feed };
+  } catch (error) {
+    return { error: safeActionError(error, "Could not load your feed.") };
   }
 }
 

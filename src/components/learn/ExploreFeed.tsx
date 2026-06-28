@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { useHideOnScroll } from "@/lib/useHideOnScroll";
 import { activeTopic, topics } from "@/lib/teaching/stub";
 import type { FeedArticle } from "@/lib/teaching/feedTypes";
-import { getFeedAction } from "@/actions/teaching";
+import { getFeedAction, getForYouFeedAction } from "@/actions/teaching";
 import { NewsCard } from "./NewsCard";
 import { VocabularyTab } from "./VocabularyTab";
 import { PushOptIn } from "./PushOptIn";
@@ -28,10 +28,10 @@ export function ExploreFeed({
   initialTopic?: string;
 }) {
   const [tab, setTab] = useState<"discover" | "vocab">("discover");
+  // "foryou" = the coherence-anchored blend (default); "topic" = an explicit
+  // search or chip tap on a single subject.
+  const [mode, setMode] = useState<"foryou" | "topic">("foryou");
   const [topic, setTopic] = useState(initialTopic || activeTopic);
-  // The opening feed is the learner's stored interest → a "For you" label; any
-  // explicit search or chip tap switches it to the neutral "Latest on" label.
-  const [personalized, setPersonalized] = useState(Boolean(initialTopic));
   const [query, setQuery] = useState("");
   const [feed, setFeed] = useState<FeedArticle[]>([]);
   const [loading, setLoading] = useState(true);
@@ -41,7 +41,8 @@ export function ExploreFeed({
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    getFeedAction(topic).then((res) => {
+    const load = mode === "foryou" ? getForYouFeedAction() : getFeedAction(topic);
+    load.then((res) => {
       if (cancelled) return;
       setFeed("feed" in res ? res.feed : []);
       setLoading(false);
@@ -49,15 +50,21 @@ export function ExploreFeed({
     return () => {
       cancelled = true;
     };
-  }, [topic]);
+  }, [mode, topic]);
 
+  const openForYou = () => {
+    setQuery("");
+    setMode("foryou");
+  };
+  const openTopic = (t: string) => {
+    setTopic(t);
+    setQuery("");
+    setMode("topic");
+  };
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const q = query.trim();
-    if (q) {
-      setTopic(q);
-      setPersonalized(false);
-    }
+    if (q) openTopic(q);
   };
 
   return (
@@ -115,26 +122,38 @@ export function ExploreFeed({
           loading && "pointer-events-none opacity-60",
         )}
       >
-        {topics.map((t) => (
-          <button
-            key={t}
-            type="button"
-            onClick={() => {
-              setTopic(t);
-              setQuery("");
-              setPersonalized(false);
-            }}
-            aria-pressed={topic === t}
-            className={cn(
-              "whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
-              topic === t
-                ? "border-[#5D7052] bg-[#5D7052] text-white"
-                : "border-[#DED8CF] bg-[#FEFEFA] text-[#45403A] hover:border-[#5D7052]/50",
-            )}
-          >
-            {t}
-          </button>
-        ))}
+        <button
+          type="button"
+          onClick={openForYou}
+          aria-pressed={mode === "foryou"}
+          className={cn(
+            "whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
+            mode === "foryou"
+              ? "border-[#5D7052] bg-[#5D7052] text-white"
+              : "border-[#DED8CF] bg-[#FEFEFA] text-[#45403A] hover:border-[#5D7052]/50",
+          )}
+        >
+          For you
+        </button>
+        {topics.map((t) => {
+          const selected = mode === "topic" && topic === t;
+          return (
+            <button
+              key={t}
+              type="button"
+              onClick={() => openTopic(t)}
+              aria-pressed={selected}
+              className={cn(
+                "whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
+                selected
+                  ? "border-[#5D7052] bg-[#5D7052] text-white"
+                  : "border-[#DED8CF] bg-[#FEFEFA] text-[#45403A] hover:border-[#5D7052]/50",
+              )}
+            >
+              {t}
+            </button>
+          );
+        })}
       </div>
 
       <div className="flex gap-5 border-b border-[#E6DCCD]">
@@ -149,10 +168,8 @@ export function ExploreFeed({
           <PushOptIn />
           {!loading && feed.length > 0 && (
             <p className="reveal text-sm font-semibold text-[#78786C]">
-              {personalized ? (
-                <>
-                  For you · <span className="text-[#2C2C24]">{topic}</span>
-                </>
+              {mode === "foryou" ? (
+                <span className="text-[#2C2C24]">For you</span>
               ) : (
                 <>
                   Latest on <span className="text-[#2C2C24]">“{topic}”</span>
@@ -164,7 +181,7 @@ export function ExploreFeed({
           {loading ? (
             <FeedSkeleton />
           ) : feed.length === 0 ? (
-            <EmptyTopic topic={topic} onBrowse={() => setTopic("Space")} />
+            <EmptyTopic topic={mode === "foryou" ? "your topics" : topic} onBrowse={() => openTopic("Space")} />
           ) : (
             <div className="-mx-4 sm:mx-0">
               <div className="space-y-3 px-3 sm:space-y-4 sm:px-0">
