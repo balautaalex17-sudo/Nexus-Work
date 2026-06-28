@@ -48,7 +48,7 @@ export default async function PracticeSelectorPage() {
       <Section maxWidth="2xl" spacing="default">
         <div className="mb-6">
           <p className="eyebrow mb-2">{t("sections.examRealismEyebrow")}</p>
-          <h2 className="font-display text-3xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
             {t("sections.examRealismHeading")}
           </h2>
         </div>
@@ -59,7 +59,7 @@ export default async function PracticeSelectorPage() {
       <Section maxWidth="2xl" spacing="default">
         <div className="mb-6">
           <p className="eyebrow mb-2">{t("sections.yourContentEyebrow")}</p>
-          <h2 className="font-display text-3xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
             {t("sections.yourContentHeading")}
           </h2>
         </div>
@@ -70,7 +70,7 @@ export default async function PracticeSelectorPage() {
       <Section maxWidth="2xl" tone="stone" spacing="default">
         <div className="mb-6">
           <p className="eyebrow mb-2">{t("sections.speakingLabEyebrow")}</p>
-          <h2 className="font-display text-3xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
             {t("sections.speakingLabHeading")}
           </h2>
         </div>

@@ -68,7 +68,7 @@ export default async function DashboardPage({
       {/* Welcoming greeting */}
       <Section maxWidth="2xl" spacing="sm">
         <p className="eyebrow mb-3">{t("eyebrow")}</p>
-        <h1 className="mb-3 font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
+        <h1 className="mb-3 font-display text-3xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
           {t("title")}
         </h1>
         <p className="lede max-w-xl">{t("lede")}</p>
