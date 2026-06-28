@@ -1,5 +1,5 @@
 ---
-status: active
+status: completed
 date: 2026-06-27
 slug: keyless-topic-search-feed
 title: Keyless any-topic news feed (search bar), fast-first
