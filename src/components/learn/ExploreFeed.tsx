@@ -133,7 +133,7 @@ export function ExploreFeed({
           ) : feed.length === 0 ? (
             <EmptyTopic topic={topic} onBrowse={() => setTopic("Space")} />
           ) : (
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+            <div className="columns-2 gap-3 md:columns-3">
               {feed.map((item) => (
                 <NewsCard key={item.id} item={item} />
               ))}
@@ -146,10 +146,14 @@ export function ExploreFeed({
 }
 
 function FeedSkeleton() {
+  const heights = ["h-52", "h-72", "h-60", "h-44", "h-64", "h-56"];
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-      {Array.from({ length: 6 }).map((_, i) => (
-        <div key={i} className="aspect-[4/5] animate-pulse rounded-[1.25rem] bg-[#E6DCCD]/60" />
+    <div className="columns-2 gap-3 md:columns-3">
+      {heights.map((h, i) => (
+        <div
+          key={i}
+          className={cn("mb-3 break-inside-avoid animate-pulse rounded-[1.25rem] bg-[#E6DCCD]/60", h)}
+        />
       ))}
     </div>
   );
