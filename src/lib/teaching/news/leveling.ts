@@ -50,7 +50,10 @@ export async function levelArticleBody(
   item: { title: string; description: string },
   level: string,
 ): Promise<LeveledBody> {
-  const prompt = `You are writing a SHORT original news article for an English learner at CEFR level ${level} (${guidance(level)}). Base it ONLY on the facts in the headline and summary below, but write a NEW article in your own words — do NOT copy the summary's wording. 2 to 3 short paragraphs. Keep it accurate and neutral. Return JSON exactly: {"title": "a clear leveled headline", "paragraphs": ["...", "..."]}.\n\nHeadline: ${item.title}\nSummary: ${item.description}`;
+  const hasSummary = item.description.trim().length >= 30;
+  const prompt = hasSummary
+    ? `You are writing a SHORT original news article for an English learner at CEFR level ${level} (${guidance(level)}). Base it ONLY on the facts in the headline and summary below, but write a NEW article in your own words — do NOT copy the summary's wording. 2 to 3 short paragraphs. Keep it accurate and neutral. Return JSON exactly: {"title": "a clear leveled headline", "paragraphs": ["...", "..."]}.\n\nHeadline: ${item.title}\nSummary: ${item.description}`
+    : `You are writing a SHORT original news article for an English learner at CEFR level ${level} (${guidance(level)}). You only have the real headline below — no summary. Write a NEW 2 to 3 short paragraph article based on it. Stay GENERAL and accurate: explain what the headline is about and why it matters, but do NOT invent specific facts, numbers, quotes, names, or dates you are not certain of. Keep it neutral. Return JSON exactly: {"title": "a clear leveled headline", "paragraphs": ["...", "..."]}.\n\nHeadline: ${item.title}`;
 
   const out = await chatJson<{ title?: string; paragraphs?: string[] }>({
     prompt,

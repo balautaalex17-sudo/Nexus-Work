@@ -84,7 +84,7 @@ export function ExploreFeed({
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={`Show me news about ${topic.toLowerCase()}…`}
+          placeholder="Search any topic — electric cars, climate, K-pop…"
           aria-label="Search a topic"
           className="w-full rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-3.5 pl-12 pr-4 text-[#2C2C24] outline-none transition-shadow placeholder:text-[#A6A192] focus:border-[#5D7052] focus:shadow-[0_0_0_3px_rgba(93,112,82,0.12)]"
         />
@@ -122,6 +122,11 @@ export function ExploreFeed({
       ) : (
         <div className="space-y-4">
           <PushOptIn />
+          {!loading && feed.length > 0 && (
+            <p className="text-sm font-semibold text-[#78786C]">
+              Latest on <span className="text-[#2C2C24]">“{topic}”</span>
+            </p>
+          )}
           {loading ? (
             <FeedSkeleton />
           ) : feed.length === 0 ? (
