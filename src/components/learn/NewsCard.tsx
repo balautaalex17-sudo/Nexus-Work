@@ -22,7 +22,7 @@ export function NewsCard({ item }: { item: FeedArticle }) {
   return (
     <Link
       href={`/learn/read/${item.id}`}
-      className="hover-lift group block overflow-hidden rounded-[1.25rem] border border-[#DED8CF] bg-[#FEFEFA] shadow-soft transition-[transform,opacity] duration-100 active:scale-[0.98] active:opacity-90"
+      className="hover-lift group block overflow-hidden rounded-[1.25rem] border-0 bg-[#FEFEFA] shadow-soft transition-[transform,opacity] duration-100 active:scale-[0.98] active:opacity-90 sm:border sm:border-[#DED8CF]"
     >
       <div className="relative aspect-[16/10] w-full bg-[#EDE8E1] ring-1 ring-inset ring-black/[0.06]">
         {showImg ? (

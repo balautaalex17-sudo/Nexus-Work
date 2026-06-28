@@ -33,7 +33,7 @@ export default async function LearnHome() {
   const engagement = "engagement" in eng ? eng.engagement : null;
 
   return (
-    <div className="relative">
+    <div className="relative overflow-x-clip">
       <BlobField
         animate
         blobs={[

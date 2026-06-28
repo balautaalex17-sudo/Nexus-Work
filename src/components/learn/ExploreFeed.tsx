@@ -28,6 +28,9 @@ export function ExploreFeed({
 }) {
   const [tab, setTab] = useState<"discover" | "vocab">("discover");
   const [topic, setTopic] = useState(initialTopic || activeTopic);
+  // The opening feed is the learner's stored interest → a "For you" label; any
+  // explicit search or chip tap switches it to the neutral "Latest on" label.
+  const [personalized, setPersonalized] = useState(Boolean(initialTopic));
   const [query, setQuery] = useState("");
   const [feed, setFeed] = useState<FeedArticle[]>([]);
   const [loading, setLoading] = useState(true);
@@ -48,7 +51,10 @@ export function ExploreFeed({
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const q = query.trim();
-    if (q) setTopic(q);
+    if (q) {
+      setTopic(q);
+      setPersonalized(false);
+    }
   };
 
   return (
@@ -56,7 +62,7 @@ export function ExploreFeed({
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="eyebrow">Learn</p>
-          <h1 className="font-display text-[var(--text-2xl)] font-bold leading-tight text-[#2C2C24]">
+          <h1 className="font-display text-xl sm:text-[var(--text-2xl)] font-bold leading-tight text-[#2C2C24]">
             Read what you love
           </h1>
         </div>
@@ -74,21 +80,26 @@ export function ExploreFeed({
         </span>
       </div>
 
-      <form onSubmit={submit} className="relative">
-        <MagnifyingGlass
-          size={20}
-          weight="bold"
-          className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#A6A192]"
-          aria-hidden
-        />
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search any topic — electric cars, climate, K-pop…"
-          aria-label="Search a topic"
-          className="w-full rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-3.5 pl-12 pr-4 text-[#2C2C24] outline-none transition-shadow placeholder:text-[#A6A192] focus:border-[#5D7052] focus:shadow-[0_0_0_3px_rgba(93,112,82,0.12)]"
-        />
-      </form>
+      {/* Sticky on mobile so search stays reachable while scrolling; the
+          backdrop blur keeps cream cards from showing through. Offset clears the
+          floating NavPill (sticky top-4). Static on desktop. */}
+      <div className="sticky top-[calc(env(safe-area-inset-top)+4.25rem)] z-20 -mx-4 bg-[#fdfcf8]/85 px-4 py-2 backdrop-blur-md sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:py-0 sm:backdrop-blur-none">
+        <form onSubmit={submit} className="relative">
+          <MagnifyingGlass
+            size={20}
+            weight="bold"
+            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#A6A192]"
+            aria-hidden
+          />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search any topic — electric cars, climate, K-pop…"
+            aria-label="Search a topic"
+            className="w-full rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-3.5 pl-12 pr-4 text-[#2C2C24] outline-none transition-shadow placeholder:text-[#A6A192] focus:border-[#5D7052] focus:shadow-[0_0_0_3px_rgba(93,112,82,0.12)]"
+          />
+        </form>
+      </div>
 
       <div
         className={cn(
@@ -103,6 +114,7 @@ export function ExploreFeed({
             onClick={() => {
               setTopic(t);
               setQuery("");
+              setPersonalized(false);
             }}
             aria-pressed={topic === t}
             className={cn(
@@ -129,8 +141,16 @@ export function ExploreFeed({
           <PushOptIn />
           {!loading && feed.length > 0 && (
             <p className="reveal text-sm font-semibold text-[#78786C]">
-              Latest on <span className="text-[#2C2C24]">“{topic}”</span>
-              <span className="text-[#A6A192]"> · {feed[0].level} level</span>
+              {personalized ? (
+                <>
+                  For you · <span className="text-[#2C2C24]">{topic}</span>
+                </>
+              ) : (
+                <>
+                  Latest on <span className="text-[#2C2C24]">“{topic}”</span>
+                  <span className="text-[#A6A192]"> · {feed[0].level} level</span>
+                </>
+              )}
             </p>
           )}
           {loading ? (
@@ -138,10 +158,12 @@ export function ExploreFeed({
           ) : feed.length === 0 ? (
             <EmptyTopic topic={topic} onBrowse={() => setTopic("Space")} />
           ) : (
-            <div className="space-y-4">
-              {feed.map((item) => (
-                <NewsCard key={item.id} item={item} />
-              ))}
+            <div className="-mx-4 sm:mx-0">
+              <div className="space-y-3 px-3 sm:space-y-4 sm:px-0">
+                {feed.map((item) => (
+                  <NewsCard key={item.id} item={item} />
+                ))}
+              </div>
             </div>
           )}
         </div>
@@ -152,16 +174,21 @@ export function ExploreFeed({
 
 function FeedSkeleton() {
   return (
-    <div className="space-y-4">
-      {Array.from({ length: 4 }).map((_, i) => (
-        <div key={i} className="overflow-hidden rounded-[1.25rem] border border-[#DED8CF] bg-[#FEFEFA]">
-          <div className="aspect-[16/10] w-full animate-pulse bg-[#EDE8E1]" />
-          <div className="space-y-2 p-4">
-            <div className="h-4 w-3/4 animate-pulse rounded bg-[#E6DCCD]" />
-            <div className="h-4 w-1/2 animate-pulse rounded bg-[#E6DCCD]" />
+    <div className="-mx-4 sm:mx-0">
+      <div className="space-y-3 px-3 sm:space-y-4 sm:px-0">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div
+            key={i}
+            className="overflow-hidden rounded-[1.25rem] border-0 bg-[#FEFEFA] shadow-soft sm:border sm:border-[#DED8CF]"
+          >
+            <div className="aspect-[16/10] w-full animate-pulse bg-[#EDE8E1]" />
+            <div className="space-y-2 p-4">
+              <div className="h-4 w-3/4 animate-pulse rounded bg-[#E6DCCD]" />
+              <div className="h-4 w-1/2 animate-pulse rounded bg-[#E6DCCD]" />
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }

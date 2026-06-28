@@ -113,7 +113,7 @@ export function ArticleReader({
   );
 
   return (
-    <div onClick={() => setActive(null)}>
+    <div className="reveal" onClick={() => setActive(null)}>
       <div className="relative h-56 w-full overflow-hidden sm:h-72">
         {article.image && !imgFailed ? (
           // eslint-disable-next-line @next/next/no-img-element
