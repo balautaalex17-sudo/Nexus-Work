@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { ArrowClockwise, MagnifyingGlass, Plant, X } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import { useHideOnScroll } from "@/lib/useHideOnScroll";
@@ -286,6 +287,13 @@ export function ExploreFeed({
       <div className="flex gap-5 border-b border-[#E6DCCD]">
         <TabBtn label="Discover" active={tab === "discover"} onClick={() => setTab("discover")} />
         <TabBtn label="Vocabulary" active={tab === "vocab"} onClick={() => setTab("vocab")} />
+        {/* Theory is its own route (a grammar reference), not an in-page panel. */}
+        <Link
+          href="/learn/theory"
+          className="relative -mb-px border-b-2 border-transparent pb-2.5 text-sm font-bold text-[#A6A192] transition-colors hover:text-[#45403A]"
+        >
+          Theory
+        </Link>
       </div>
 
       {tab === "vocab" ? (
