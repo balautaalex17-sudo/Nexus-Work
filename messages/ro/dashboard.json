@@ -73,7 +73,11 @@
     "updateExamDate": "Actualizează data examenului",
     "keepPractising": "Continuă să exersezi",
     "daysToExam": "{count, plural, =0 {Ziua examenului — {exam}} one {# zi până la {exam}} few {# zile până la {exam}} other {# de zile până la {exam}}}",
-    "leadIn": "Ești la {readiness}% pregătire ({band}). Iată cum să recuperezi diferența până în ziua examenului."
+    "leadIn": "Ești la {readiness}% pregătire ({band}). Iată cum să recuperezi diferența până în ziua examenului.",
+    "why": "De ce acest plan",
+    "provenanceHistory": "{skill} este prioritizat — este punctul tău cel mai slab, la {pct}% în exercițiile recente.",
+    "provenancePlacement": "{skill} este prioritizat — testul de plasare l-a evaluat la {pct}%.",
+    "provenanceNone": "Vom personaliza planul după ce faci câteva teste sau testul de plasare."
   },
   "review": {
     "eyebrow": "Recapitularea de azi",
@@ -279,7 +283,13 @@
       "title": "Termină un test astăzi",
       "detailDone": "{count, plural, one {# test făcut azi} few {# teste făcute azi} other {# de teste făcute azi}}",
       "detailKeep": "Menține-ți seria",
-      "cta": "Începe un test"
+      "cta": "Începe un test",
+      "detailPush": "Examenul e aproape — încearcă două azi."
+    },
+    "theory": {
+      "title": "Învață regula",
+      "detail": "Recapitulează gramatica din spatele greșelilor tale.",
+      "cta": "Deschide Teoria"
     }
   }
 }

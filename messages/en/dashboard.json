@@ -73,7 +73,11 @@
     "updateExamDate": "Update exam date",
     "keepPractising": "Keep practising",
     "daysToExam": "{count, plural, =0 {Exam day — {exam}} one {# day to {exam}} other {# days to {exam}}}",
-    "leadIn": "You're at {readiness}% readiness ({band}). Here's how to close the gap before the day."
+    "leadIn": "You're at {readiness}% readiness ({band}). Here's how to close the gap before the day.",
+    "why": "Why this plan",
+    "provenanceHistory": "{skill} is front-loaded — it's your weakest skill at {pct}% in recent practice.",
+    "provenancePlacement": "{skill} is front-loaded — your placement assessment put it at {pct}%.",
+    "provenanceNone": "We'll tailor this once you've done a few papers or the placement test."
   },
   "review": {
     "eyebrow": "Today's review",
@@ -279,7 +283,13 @@
       "title": "Complete a paper today",
       "detailDone": "{count, plural, one {# paper done today} other {# papers done today}}",
       "detailKeep": "Keep your streak going",
-      "cta": "Start a paper"
+      "cta": "Start a paper",
+      "detailPush": "Your exam is close — aim for two today."
+    },
+    "theory": {
+      "title": "Read the rule",
+      "detail": "Brush up the grammar behind your mistakes.",
+      "cta": "Open Theory"
     }
   }
 }

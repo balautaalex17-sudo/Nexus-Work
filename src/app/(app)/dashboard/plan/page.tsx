@@ -86,6 +86,11 @@ export default async function StudyPlanPage() {
           <p className="lede max-w-2xl">
             {t("leadIn", { readiness: diag.overallReadiness, band: diag.overallBand })}
           </p>
+          {plan.provenance && (
+            <p className="mt-3 max-w-2xl rounded-xl border border-[#5D7052]/25 bg-[#5D7052]/8 px-4 py-2.5 text-sm font-semibold text-[#3f5a4a]">
+              <span className="font-bold text-[#2C2C24]">{t("why")}:</span> {plan.provenance}
+            </p>
+          )}
         </div>
         <Link href="/dashboard/mistakes">
           <Button variant="outline" size="sm">{t("todaysFocus")}</Button>

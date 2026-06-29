@@ -73,7 +73,11 @@
     "updateExamDate": "Mettre à jour la date de l'examen",
     "keepPractising": "Continuer à s'entraîner",
     "daysToExam": "{count, plural, =0 {Jour de l'examen — {exam}} one {# jour avant {exam}} other {# jours avant {exam}}}",
-    "leadIn": "Tu es à {readiness}% de préparation ({band}). Voici comment combler l'écart avant le jour J."
+    "leadIn": "Tu es à {readiness}% de préparation ({band}). Voici comment combler l'écart avant le jour J.",
+    "why": "Pourquoi ce plan",
+    "provenanceHistory": "{skill} est priorisé — c'est votre point le plus faible, à {pct}% lors des exercices récents.",
+    "provenancePlacement": "{skill} est priorisé — votre test de niveau l'a évalué à {pct}%.",
+    "provenanceNone": "Nous personnaliserons ce plan une fois que vous aurez fait quelques épreuves ou le test de niveau."
   },
   "review": {
     "eyebrow": "Révision du jour",
@@ -279,7 +283,13 @@
       "title": "Termine une épreuve aujourd'hui",
       "detailDone": "{count, plural, one {# épreuve faite aujourd'hui} other {# épreuves faites aujourd'hui}}",
       "detailKeep": "Entretiens ta série",
-      "cta": "Commencer une épreuve"
+      "cta": "Commencer une épreuve",
+      "detailPush": "Votre examen approche — visez-en deux aujourd'hui."
+    },
+    "theory": {
+      "title": "Apprendre la règle",
+      "detail": "Révisez la grammaire derrière vos erreurs.",
+      "cta": "Ouvrir la Théorie"
     }
   }
 }
