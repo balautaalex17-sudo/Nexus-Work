@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { MagnifyingGlass, Plant, X } from "@phosphor-icons/react/dist/ssr";
+import { ArrowClockwise, MagnifyingGlass, Plant, X } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import { useHideOnScroll } from "@/lib/useHideOnScroll";
 import { activeTopic, topics } from "@/lib/teaching/stub";
@@ -48,6 +48,11 @@ export function ExploreFeed({
   const [feed, setFeed] = useState<FeedArticle[]>([]);
   const [loading, setLoading] = useState(true);
   const [nudgeOpen, setNudgeOpen] = useState(false);
+  // Refresh: re-fetch fresher news (force-skips the cache) while keeping the
+  // current cards visible; a 3s cooldown stops rapid taps from re-spending calls.
+  const [refreshing, setRefreshing] = useState(false);
+  const [cooling, setCooling] = useState(false);
+  const [refreshNote, setRefreshNote] = useState<string | null>(null);
   // Slide the sticky search away in sync with the top nav on scroll-down (phone).
   const hidden = useHideOnScroll();
 
@@ -72,6 +77,7 @@ export function ExploreFeed({
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    setRefreshNote(null);
     const load = mode === "foryou" ? getForYouFeedAction(level) : getFeedAction(topic, level);
     load.then((res) => {
       if (cancelled) return;
@@ -82,6 +88,25 @@ export function ExploreFeed({
       cancelled = true;
     };
   }, [mode, topic, level]);
+
+  // Force a fresher set, excluding what's already shown so the feed visibly
+  // varies. Keeps current cards on screen; degrades softly when nothing is newer.
+  const refresh = () => {
+    if (refreshing || cooling) return;
+    setRefreshing(true);
+    setRefreshNote(null);
+    setCooling(true);
+    setTimeout(() => setCooling(false), 3000);
+    const excludeIds = feed.map((f) => f.id).slice(0, 20);
+    const opts = { force: true, excludeIds };
+    const load = mode === "foryou" ? getForYouFeedAction(level, opts) : getFeedAction(topic, level, opts);
+    load.then((res) => {
+      const next = "feed" in res ? res.feed : [];
+      if (next.length > 0) setFeed(next);
+      else setRefreshNote("No newer stories right now — check back later.");
+      setRefreshing(false);
+    });
+  };
 
   const openForYou = () => {
     setQuery("");
@@ -207,6 +232,16 @@ export function ExploreFeed({
             </option>
           ))}
         </select>
+        <button
+          type="button"
+          onClick={refresh}
+          disabled={refreshing || cooling}
+          aria-label="Refresh — get fresher stories"
+          title="Get fresher stories"
+          className="flex-none rounded-full border border-[#DED8CF] bg-[#FEFEFA] p-2.5 text-[#5D7052] transition-colors hover:border-[#5D7052]/50 disabled:opacity-50"
+        >
+          <ArrowClockwise size={18} weight="bold" className={cn(refreshing && "animate-spin")} aria-hidden />
+        </button>
         <div
           className={cn(
             "-mx-1 flex flex-1 gap-2 overflow-x-auto px-1 pb-1 transition-opacity",
@@ -268,6 +303,7 @@ export function ExploreFeed({
                   <span className="text-[#A6A192]"> · {feed[0].level} level</span>
                 </>
               )}
+              {refreshNote && <span className="text-[#A6A192]"> · {refreshNote}</span>}
             </p>
           )}
           {loading ? (
