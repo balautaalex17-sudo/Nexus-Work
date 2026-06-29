@@ -1,8 +1,10 @@
 "use client";
 
-import { ArrowDown } from "@phosphor-icons/react/dist/ssr";
+import Link from "next/link";
+import { ArrowDown, BookOpen } from "@phosphor-icons/react/dist/ssr";
 import { recast as stubRecast } from "@/lib/teaching/stub";
 import type { Recast } from "@/lib/teaching/feedTypes";
+import { matchTheoryEntry } from "@/lib/teaching/theory/match";
 
 // The recast debrief [3] — the learner's output returned as a corrective recast
 // (what you said → the natural way, delta highlighted), plus a short kind note.
@@ -10,6 +12,9 @@ import type { Recast } from "@/lib/teaching/feedTypes";
 // falls back to the stub for the session shell.
 
 export function RecastDiff({ recast = stubRecast, onDone }: { recast?: Recast; onDone: () => void }) {
+  // Deep-link into the matching grammar rule, but ONLY on a confident taxonomy hit
+  // (omitted otherwise — never a broken link; old recasts have no topic).
+  const theoryId = matchTheoryEntry(recast.topic);
   return (
     <div>
       <p className="eyebrow">Feedback</p>
@@ -41,6 +46,15 @@ export function RecastDiff({ recast = stubRecast, onDone }: { recast?: Recast; o
         </div>
 
         {recast.note ? <p className="m-0 text-sm leading-snug text-[#45403A]">{recast.note}</p> : null}
+
+        {theoryId && (
+          <Link
+            href={`/learn/theory/${theoryId}`}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#5D7052]/40 bg-[#5D7052]/8 px-4 py-2 text-sm font-bold text-[#5D7052] transition-colors hover:bg-[#5D7052]/12"
+          >
+            <BookOpen size={15} weight="bold" aria-hidden /> Learn the rule
+          </Link>
+        )}
       </div>
 
       <button type="button" className="submit-btn mt-6" onClick={onDone}>

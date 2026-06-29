@@ -89,6 +89,9 @@ export interface Recast {
   said: RecastSpan[];
   natural: string;
   note: string;
+  /** Theory topic id of the correction (taxonomy), for a "Learn the rule" deep-link.
+   *  Optional — absent when no taxonomy topic fits or on an old recast. */
+  topic?: string;
 }
 
 export interface RewardSummary {
