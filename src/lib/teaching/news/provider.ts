@@ -4,17 +4,18 @@ import { chatJson } from "@/lib/gemini/client";
 import { runWithConcurrency } from "@/lib/concurrency";
 import { enrichArticle } from "./enrich";
 
-// News provider seam — KEYLESS, multi-query for source variety. Discovery uses
-// Bing News RSS (no API key, any topic). A bare brand-name topic ("Space")
-// returns a single publisher (space.com), so we first AI-expand the topic into a
-// few related search angles ("space exploration NASA", "astronomy discoveries")
-// and merge their results — the expanded queries surface DIFFERENT publishers
-// that still carry OG photos (probe-confirmed: "astronomy"→7 hosts, "NASA"→10).
-// (Bing News RSS IGNORES the `-site:` operator, so dominant-host exclusion was a
-// dead end — query expansion is the working lever.) Each item is enriched once
-// from the publisher's OpenGraph tags for a real photo + factual summary
-// (enrich.ts). We keep ONLY title + url + source + image + summary — never the
-// provider's article body (copyright; the body is an original AI retelling).
+// News provider seam — KEYLESS, multi-source for real variety + non-mainstream
+// reach (A2). Discovery combines:
+//   • Bing News RSS (no key, any topic) — AI-expanded into specific/niche search
+//     angles so a bare brand topic ("Space") surfaces many publishers + angles.
+//   • A small curated set of NICHE_FEEDS (independent/quality outlets with plain
+//     RSS) filtered to the topic — a rerank alone can't make a mainstream index
+//     non-mainstream, so we add genuinely non-mainstream sources to the pool.
+// Each item is enriched once from the publisher's OpenGraph tags for a real photo
+// + factual summary (enrich.ts). We keep ONLY title + url + source + image +
+// summary — never the provider's article body (copyright; the body is an original
+// AI retelling). This module returns the enriched CANDIDATE POOL; interest-first
+// selection happens in the feed (rank.ts) once headlines are scored.
 
 export interface RawNewsItem {
   title: string;
@@ -24,10 +25,21 @@ export interface RawNewsItem {
   imageUrl: string | null;
 }
 
-const MAX_ITEMS = 9;
-const CANDIDATES = 18; // merged pool across queries; bounded to one enrich wave
-const ENRICH_CONCURRENCY = 18; // pool size → a single enrich wave (~1.5-2s)
-const PER_HOST_CAP = 2; // soft cap per source label; relaxes to keep the feed full
+const CANDIDATES = 20; // merged pool across sources; feed levels + ranks → 9
+const ENRICH_CONCURRENCY = 20; // pool size → a single enrich wave (~1.5-2s)
+
+// Curated keyless RSS from independent / specialist / non-mainstream outlets.
+// Whole-publication feeds, filtered to the topic by title-term overlap before
+// merging (an off-topic niche story never pollutes a topic feed). All graceful:
+// a dead/slow feed simply contributes nothing.
+const NICHE_FEEDS: string[] = [
+  "https://www.quantamagazine.org/feed/", // deep science & math
+  "https://restofworld.org/feed/latest/", // tech & society outside the West
+  "https://aeon.co/feed.rss", // ideas, science & culture essays
+  "https://feeds.arstechnica.com/arstechnica/index", // in-depth tech
+  "https://undark.org/feed/", // independent science journalism
+  "https://www.themarkup.org/feeds/rss.xml", // tech accountability
+];
 
 function decodeEntities(s: string): string {
   return s
@@ -39,6 +51,10 @@ function decodeEntities(s: string): string {
     .replace(/&nbsp;/g, " ")
     .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
     .trim();
+}
+
+function stripCdata(s: string): string {
+  return s.replace(/^<!\[CDATA\[/, "").replace(/\]\]>$/, "").trim();
 }
 
 // Drop titles that are mostly non-Latin (Bing occasionally leaks a localized item).
@@ -54,13 +70,30 @@ interface Candidate {
   rssImg: string | null;
 }
 
-// AI-expand a topic into a few related search queries that surface different
-// publishers + angles on the SAME subject. Always includes the original topic.
-// Graceful: on any failure, returns just the topic (today's single-query behavior).
+// Parse RSS 2.0 <item> blocks → candidates (title/link/image). Handles CDATA and
+// pulls an image from media:content / enclosure / any url="...jpg" attribute.
+function parseRssItems(xml: string): Candidate[] {
+  const blocks = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]);
+  const out: Candidate[] = [];
+  for (const it of blocks) {
+    const title = decodeEntities(stripCdata((it.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || ""));
+    let link = decodeEntities(stripCdata((it.match(/<link>([\s\S]*?)<\/link>/) || [])[1] || ""));
+    // Some feeds put the URL in <link href="..."/> (atom-in-rss); fall back to that.
+    if (!link) link = decodeEntities((it.match(/<link[^>]*href=["']([^"']+)["']/) || [])[1] || "");
+    const rssImg = (it.match(/url=["']([^"']+\.(?:jpg|jpeg|png|webp)[^"']*)["']/i) || [])[1] || null;
+    if (!title || !link) continue;
+    out.push({ title, link, rssImg });
+  }
+  return out;
+}
+
+// AI-expand a topic into a few SPECIFIC / niche search angles that surface
+// different publishers (incl. specialist outlets) on the SAME subject. Always
+// includes the original topic. Graceful: on failure, returns just the topic.
 async function expandQueries(topic: string): Promise<string[]> {
   try {
-    const prompt = `A learner wants news about "${topic}". Give 2 alternative news SEARCH QUERIES that surface DIFFERENT publishers and angles on the SAME subject — use key entities, synonyms, or closely related terms. Do NOT change the subject, and do NOT return a single brand or website name. Return JSON exactly: {"queries":["...","..."]}.`;
-    const out = await chatJson<{ queries?: string[] }>({ prompt, temperature: 0.5, maxTokens: 200 });
+    const prompt = `A curious learner wants news about "${topic}". Give 2 alternative news SEARCH QUERIES that surface DIFFERENT and more SPECIFIC angles on the SAME subject — use concrete named entities, sub-topics, specialist or technical terms a niche outlet would use (not generic words). Do NOT change the subject, and do NOT return a single brand or website name. Return JSON exactly: {"queries":["...","..."]}.`;
+    const out = await chatJson<{ queries?: string[] }>({ prompt, temperature: 0.6, maxTokens: 200 });
     const extra = Array.isArray(out.queries)
       ? out.queries.map((q) => String(q ?? "").trim()).filter(Boolean).slice(0, 2)
       : [];
@@ -85,19 +118,14 @@ async function bingCandidates(query: string): Promise<Candidate[]> {
       signal: AbortSignal.timeout(6000),
     });
     if (!res.ok) return [];
-    const xml = await res.text();
-    const blocks = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]);
     const seen = new Set<string>();
     const out: Candidate[] = [];
-    for (const it of blocks) {
-      const title = decodeEntities((it.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || "");
-      const link = decodeEntities((it.match(/<link>([\s\S]*?)<\/link>/) || [])[1] || "");
-      const rssImg = (it.match(/url=["']([^"']+\.(?:jpg|jpeg|png|webp)[^"']*)["']/i) || [])[1] || null;
-      if (!title || !link || !isEnglishish(title)) continue;
-      const norm = title.toLowerCase().replace(/\s+/g, " ");
+    for (const c of parseRssItems(await res.text())) {
+      if (!isEnglishish(c.title)) continue;
+      const norm = c.title.toLowerCase().replace(/\s+/g, " ");
       if (seen.has(norm)) continue;
       seen.add(norm);
-      out.push({ title, link, rssImg });
+      out.push(c);
     }
     return out;
   } catch {
@@ -105,17 +133,64 @@ async function bingCandidates(query: string): Promise<Candidate[]> {
   }
 }
 
+function topicTerms(topic: string): string[] {
+  return topic
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length >= 3);
+}
+
+// Pull recent items from the curated niche feeds and keep only those whose title
+// matches the topic (term overlap). Off-topic niche stories never enter a topic
+// feed; a topic with no niche match simply gets none. All graceful.
+async function nicheCandidates(topic: string): Promise<Candidate[]> {
+  const terms = topicTerms(topic);
+  if (terms.length === 0) return [];
+  const lists = await runWithConcurrency(NICHE_FEEDS, NICHE_FEEDS.length, async (url) => {
+    try {
+      const res = await fetch(url, {
+        headers: { "user-agent": "Mozilla/5.0 (compatible; NexusLearn/1.0)", accept: "application/rss+xml, application/xml, text/xml" },
+        cache: "no-store",
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!res.ok) return [] as Candidate[];
+      return parseRssItems(await res.text());
+    } catch {
+      return [] as Candidate[];
+    }
+  });
+  const seen = new Set<string>();
+  const out: Candidate[] = [];
+  for (const list of lists) {
+    for (const c of list) {
+      const lower = c.title.toLowerCase();
+      if (!terms.some((t) => lower.includes(t))) continue;
+      const norm = lower.replace(/\s+/g, " ");
+      if (seen.has(norm)) continue;
+      seen.add(norm);
+      out.push(c);
+    }
+  }
+  return out;
+}
+
+/**
+ * Fetch the enriched CANDIDATE POOL for a topic from Bing (base + expanded
+ * angles) + the niche feeds, round-robin-merged so every source is represented,
+ * deduped by title. The feed (rank.ts) levels + interest-ranks this pool down to
+ * the final stories. Returns up to CANDIDATES items.
+ */
 export async function fetchNewsItems(topic: string): Promise<RawNewsItem[]> {
   const t = topic.trim();
 
-  // Expand the topic + fetch the base query concurrently (hide the AI latency).
-  const [queries, baseList] = await Promise.all([expandQueries(t), bingCandidates(t)]);
+  // Expand + fetch the base query + niche feeds concurrently (hide AI latency).
+  const [queries, baseList, nicheList] = await Promise.all([expandQueries(t), bingCandidates(t), nicheCandidates(t)]);
   const extraQueries = queries.filter((q) => q && q !== t);
   const extraLists = await Promise.all(extraQueries.map((q) => bingCandidates(q)));
-  const lists = [baseList, ...extraLists];
+  // Niche first in the round-robin so non-mainstream stories are represented even
+  // when Bing returns a full pool; interest ranking decides final inclusion.
+  const lists = [nicheList, baseList, ...extraLists];
 
-  // Round-robin merge so every query (incl. the expansions) is represented in the
-  // pool; dedup by normalized title across queries.
   const seen = new Set<string>();
   const candidates: Candidate[] = [];
   const maxLen = lists.reduce((m, l) => Math.max(m, l.length), 0);
@@ -135,7 +210,7 @@ export async function fetchNewsItems(topic: string): Promise<RawNewsItem[]> {
   // Enrich in one wave: real photo + factual summary from each publisher page.
   const enriched = await runWithConcurrency(candidates, ENRICH_CONCURRENCY, (c) => enrichArticle(c.link));
 
-  const items: RawNewsItem[] = candidates.map((c, i) => {
+  return candidates.map((c, i) => {
     const e = enriched[i];
     return {
       title: c.title,
@@ -145,40 +220,4 @@ export async function fetchNewsItems(topic: string): Promise<RawNewsItem[]> {
       imageUrl: e.imageUrl ?? c.rssImg ?? null,
     };
   });
-
-  return selectDiverse(items);
-}
-
-// Pick up to MAX_ITEMS, photo-first, with a per-host cap so no single source label
-// dominates — but as a COUNT-PRESERVING backfill: the cap relaxes (2 → 3 → …) until
-// we reach min(MAX_ITEMS, items). Invariant: result.length === min(MAX_ITEMS, items)
-// — capping only reorders toward source diversity, it never thins the feed. Photo
-// presence is the higher-priority key, so unknown-host items ("News", enrich failed
-// → no photo/summary) only ever backfill at the end; label diversity never costs a
-// photo.
-function selectDiverse(items: RawNewsItem[]): RawNewsItem[] {
-  const tier = (it: RawNewsItem) => (it.imageUrl && it.description ? 0 : it.imageUrl ? 1 : 2);
-  const ordered = items
-    .map((it, i) => ({ it, i }))
-    .sort((a, b) => tier(a.it) - tier(b.it) || a.i - b.i)
-    .map((x) => x.it);
-
-  const target = Math.min(MAX_ITEMS, ordered.length);
-  const chosen: RawNewsItem[] = [];
-  const perHost = new Map<string, number>();
-
-  for (let cap = PER_HOST_CAP; chosen.length < target && cap <= ordered.length; cap++) {
-    for (const it of ordered) {
-      if (chosen.length >= target) break;
-      if (chosen.includes(it)) continue;
-      // Only resolved hosts are capped; "News" (unresolved) is never collapsed.
-      if (it.source !== "News") {
-        const n = perHost.get(it.source) ?? 0;
-        if (n >= cap) continue;
-        perHost.set(it.source, n + 1);
-      }
-      chosen.push(it);
-    }
-  }
-  return chosen;
 }

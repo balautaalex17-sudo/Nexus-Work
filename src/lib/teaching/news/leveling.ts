@@ -21,23 +21,55 @@ function guidance(level: string): string {
   return LEVEL_GUIDANCE[level] ?? LEVEL_GUIDANCE.B1;
 }
 
-/** Level a batch of headlines in ONE call. Returns leveled titles in input order. */
-export async function levelHeadlines(items: RawNewsItem[], level: string): Promise<string[]> {
+export interface LeveledHeadline {
+  headline: string;
+  /** 0..1 interestingness (specific + substantive + fresh; anti-sensational). */
+  interest: number;
+}
+
+function clamp01(n: unknown): number {
+  const x = typeof n === "number" ? n : Number(n);
+  if (!Number.isFinite(x)) return 0.5;
+  return Math.min(1, Math.max(0, x));
+}
+
+/**
+ * Level a batch of headlines AND score how interesting each story is in ONE call
+ * (A2 — no extra round-trip). Returns leveled titles + interest in input order.
+ * On any failure, degrades to the original headlines at a neutral 0.5 interest
+ * (ranking then falls back to photo-first via the bounded photo penalty).
+ */
+export async function levelHeadlines(items: RawNewsItem[], level: string): Promise<LeveledHeadline[]> {
   if (items.length === 0) return [];
-  const list = items.map((it, i) => `${i + 1}. ${it.title}`).join("\n");
-  const prompt = `Rewrite each news HEADLINE in clear English at CEFR level ${level} (${guidance(level)}). Make it SPECIFIC and curiosity-sparking, like a great news feed: KEEP the single most interesting concrete detail — the name, place, number, or surprising fact that makes the story worth reading — and lead with it. Simplify the WORDS to the level, but NEVER flatten a headline into something generic (e.g. do not turn "NASA rover finds strange rock on Mars" into "Scientists study space"). Keep it short and punchy. CRITICAL: keep the claim EXACTLY as strong as the original — never overstate or sensationalize it (e.g. "organic molecules" is NOT "signs of life"; "may" stays "may"). Do not add facts. Return JSON exactly: {"headlines": ["...", "..."]} with exactly ${items.length} items in the same order as the input.\n\n${list}`;
+  const list = items
+    .map((it, i) => `${i + 1}. ${it.title}${it.description ? `\n   (summary: ${it.description.slice(0, 200)})` : ""}`)
+    .join("\n");
+  const prompt = `For each news item below: (1) rewrite the HEADLINE in clear English at CEFR level ${level} (${guidance(level)}), and (2) rate how INTERESTING and worth-reading the story is for a curious learner.
+
+HEADLINE rules: KEEP the single most interesting concrete detail — the name, place, number, or surprising fact that makes the story worth reading — and lead with it. Simplify the WORDS to the level, but NEVER flatten a headline into something generic (do not turn "NASA rover finds strange rock on Mars" into "Scientists study space"). Short and punchy. CRITICAL: keep the claim EXACTLY as strong as the original — never overstate or sensationalize it ("organic molecules" is NOT "signs of life"; "may" stays "may"). Do not add facts.
+
+INTEREST score (0.0-1.0) is based ONLY on: SPECIFICITY (concrete named people/places/numbers/events → higher; vague/generic → lower), SUBSTANCE (a real development, finding, or consequence → higher; fluff, promo, listicle, opinion roundup → lower), and FRESHNESS (a current concrete event → higher). A SENSATIONAL, clickbait, or overstated framing is a STRONG NEGATIVE signal — score it LOW even if it sounds exciting. Routine wire copy and generic roundups score low; a specific, substantive, fresh story scores high.
+
+Return JSON exactly: {"items": [{"headline": "...", "interest": 0.0}, ...]} with exactly ${items.length} entries in the same order as the input.\n\n${list}`;
 
   try {
-    const out = await chatJson<{ headlines?: string[] }>({ prompt, temperature: 0.4, maxTokens: 800 });
-    const h = out.headlines;
-    if (Array.isArray(h) && h.length === items.length) {
-      return h.map((x, i) => String(x ?? items[i].title).trim() || items[i].title);
+    const out = await chatJson<{ items?: { headline?: string; interest?: number }[] }>({
+      prompt,
+      temperature: 0.4,
+      maxTokens: 1200,
+    });
+    const arr = out.items;
+    if (Array.isArray(arr) && arr.length === items.length) {
+      return arr.map((x, i) => ({
+        headline: String(x?.headline ?? items[i].title).trim() || items[i].title,
+        interest: clamp01(x?.interest),
+      }));
     }
   } catch (error) {
     console.error("[leveling] levelHeadlines failed", error);
   }
-  // Graceful: fall back to the original headlines.
-  return items.map((it) => it.title);
+  // Graceful: original headlines at neutral interest → photo-first ranking.
+  return items.map((it) => ({ headline: it.title, interest: 0.5 }));
 }
 
 export interface LeveledBody {

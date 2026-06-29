@@ -8,6 +8,7 @@ import { runWithConcurrency } from "@/lib/concurrency";
 import { fetchNewsItems } from "./provider";
 import { cacheNewsImage } from "./imageCache";
 import { levelArticleBody, levelHeadlines, type LeveledBody } from "./leveling";
+import { rankAndSelect } from "./rank";
 
 // The feed orchestrator. A topic's leveled feed is generated once and reused for
 // an hour (across all learners at that level). Headlines are leveled at feed
@@ -79,34 +80,47 @@ export async function getFeed(topic: string, level: string, opts?: FeedOpts): Pr
     }
   }
 
-  // Cold / stale / forced: fetch real news, level the headlines, proxy images, store.
-  const items = await fetchNewsItems(topic);
-  if (items.length === 0) return [];
+  // Cold / stale / forced: fetch the candidate pool, drop already-shown stories
+  // (so a forced refresh varies the set), level + interest-score the headlines in
+  // ONE call, rank interest-first (bounded photo penalty), then proxy images for
+  // only the chosen stories and store.
+  const pool = await fetchNewsItems(topic);
+  const candidates =
+    exclude.size > 0 ? pool.filter((it) => !exclude.has(articleId(topicNorm, level, it.url))) : pool;
+  if (candidates.length === 0) return [];
 
-  const [headlines, images] = await Promise.all([
-    levelHeadlines(items, level),
-    Promise.all(items.map((it) => cacheNewsImage(it.imageUrl))),
-  ]);
+  const leveled = await levelHeadlines(candidates, level);
+  const chosen = rankAndSelect(
+    candidates.map((it, i) => ({
+      hasPhoto: Boolean(it.imageUrl),
+      hasSummary: Boolean(it.description),
+      source: it.source,
+      interest: leveled[i]?.interest ?? 0.5,
+    })),
+  );
+  const selected = chosen.map((i) => ({
+    item: candidates[i],
+    headline: leveled[i]?.headline ?? candidates[i].title,
+  }));
+
+  const images = await Promise.all(selected.map((s) => cacheNewsImage(s.item.imageUrl)));
 
   const nowIso = new Date().toISOString();
-  const rows = items.map((it, i) => ({
-    id: articleId(topicNorm, level, it.url),
+  const rows = selected.map((s, i) => ({
+    id: articleId(topicNorm, level, s.item.url),
     topic: topicNorm,
     level,
-    title: headlines[i] ?? it.title,
-    source_name: it.source,
-    source_url: it.url,
+    title: s.headline,
+    source_name: s.item.source,
+    source_url: s.item.url,
     image_url: images[i],
-    body: { raw_title: it.title, raw_description: it.description, leveled: null } as ArticleBody,
+    body: { raw_title: s.item.title, raw_description: s.item.description, leveled: null } as ArticleBody,
     created_at: nowIso,
   }));
 
   await admin.from("leveled_articles").upsert(rows, { onConflict: "id" });
 
-  // On a forced refresh, drop already-shown stories so the set visibly varies
-  // (the cache stays fresh — we upsert all rows, just return the new ones).
-  const shown = exclude.size > 0 ? rows.filter((r) => !exclude.has(r.id)) : rows;
-  return shown.map((r, i) => toFeedArticle(r.id, r.title, r.source_name, r.image_url, r.source_url, level, i));
+  return rows.map((r, i) => toFeedArticle(r.id, r.title, r.source_name, r.image_url, r.source_url, level, i));
 }
 
 function toFeedArticle(
