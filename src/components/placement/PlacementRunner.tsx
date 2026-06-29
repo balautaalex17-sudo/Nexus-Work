@@ -1,124 +1,206 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { submitPlacementAction } from "@/actions/placement";
-import { PLACEMENT_ITEMS } from "@/lib/placement/bank";
-import type { PlacementResult } from "@/lib/placement/scoring";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
+import {
+  answerPlacementAction,
+  retakePlacementAction,
+  startOrResumePlacementAction,
+  type PlacementStep,
+} from "@/actions/placement";
+import type { PlacementQuestion } from "@/lib/placement/adaptive";
+import type { PlacementResult } from "@/lib/placement/scoring";
+
+// Adaptive placement runner: ONE question per screen, the level steps to the
+// learner's edge, and the result shows per-measurable-skill readiness (reading +
+// Use of English) — the honest scores. State is server-backed so a refresh
+// resumes. Writing/Speaking/Listening readiness is NOT shown here (it comes from
+// graded practice history, never from MCQs).
+
+const SKILL_LABEL: Record<string, string> = {
+  reading: "Reading",
+  "use-of-english": "Use of English",
+};
 
 export function PlacementRunner() {
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [question, setQuestion] = useState<PlacementQuestion | null>(null);
   const [result, setResult] = useState<PlacementResult | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
 
-  const answeredCount = Object.keys(answers).length;
-  const allAnswered = answeredCount === PLACEMENT_ITEMS.length;
-
-  const select = (id: string, value: string) => {
-    setAnswers((prev) => ({ ...prev, [id]: value }));
+  const apply = (step: PlacementStep) => {
+    setSessionId(step.sessionId);
+    setQuestion(step.question);
+    setResult(step.result);
   };
 
-  const submit = () => {
+  useEffect(() => {
+    let cancelled = false;
+    startOrResumePlacementAction().then((res) => {
+      if (cancelled) return;
+      if ("error" in res) setError(res.error);
+      else apply(res);
+      setLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const answer = (choice: string) => {
+    if (!question || !sessionId || submitting) return;
+    setSubmitting(true);
     setError(null);
-    startTransition(async () => {
-      const res = await submitPlacementAction({ answers });
-      if ("error" in res) {
-        setError(res.error);
-        return;
-      }
-      setResult(res.result);
+    answerPlacementAction({ sessionId, itemId: question.id, choice }).then((res) => {
+      setSubmitting(false);
+      if ("error" in res) setError(res.error);
+      else apply(res);
     });
   };
 
-  const orderedBreakdown = useMemo(() => result?.breakdown ?? [], [result]);
+  const retake = () => {
+    setSubmitting(true);
+    setError(null);
+    retakePlacementAction().then((res) => {
+      setSubmitting(false);
+      if ("error" in res) setError(res.error);
+      else {
+        setResult(null);
+        apply(res);
+      }
+    });
+  };
 
-  if (result) {
+  if (loading) {
     return (
-      <div className="rounded-2xl border border-[#DED8CF] bg-[#FFFCF4] p-6 md:p-8">
-        <p className="eyebrow mb-2">Your estimated level</p>
-        <p className="font-display text-6xl font-bold text-[#183F73]">{result.level}</p>
-        <p className="mt-2 text-[#78786C]">
-          {result.correctCount} of {result.total} correct. This is a quick starting estimate — you
-          can change it any time in Settings.
-        </p>
+      <div className="rounded-2xl border border-[#DED8CF] bg-[#FFFCF4] p-8 text-center text-[#78786C]">Loading…</div>
+    );
+  }
 
-        <div className="mt-6 grid gap-2 sm:grid-cols-2">
-          {orderedBreakdown.map((b) => (
-            <div
-              key={b.level}
-              className="flex items-center justify-between rounded-md border border-[#DED8CF] bg-white/70 px-4 py-2"
-            >
-              <span className="font-bold text-[#2C2C24]">{b.level}</span>
-              <span className="font-display font-bold text-[#4A4A40]">
-                {b.correct}/{b.total}
-              </span>
-            </div>
-          ))}
-        </div>
+  if (result) return <ResultView result={result} onRetake={retake} retaking={submitting} />;
 
-        <div className="mt-7 flex flex-wrap gap-3">
-          <Link href="/dashboard">
-            <Button>See your diagnostics</Button>
-          </Link>
-          <Link href="/practice">
-            <Button variant="outline">Start practising</Button>
-          </Link>
-        </div>
+  if (!question) {
+    return (
+      <div className="rounded-2xl border border-[#DED8CF] bg-[#FFFCF4] p-8">
+        <p className="text-[#78786C]">{error ?? "The assessment is unavailable right now. Please try again later."}</p>
       </div>
     );
   }
 
+  const progress = Math.min(100, Math.round((question.number / question.maxQuestions) * 100));
+
   return (
-    <div>
-      <div className="space-y-5">
-        {PLACEMENT_ITEMS.map((item, i) => (
+    <div className="mx-auto w-full max-w-xl">
+      <div className="mb-5">
+        <div className="mb-2 flex items-center justify-between text-sm font-semibold text-[#78786C]">
+          <span>Question {question.number}</span>
+          <span className="rounded-full bg-[#183F73]/8 px-2.5 py-0.5 text-xs font-bold text-[#183F73]">
+            {question.level} · {SKILL_LABEL[question.skill] ?? question.skill}
+          </span>
+        </div>
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E6DCCD]">
+          <div className="h-full rounded-full bg-[#183F73] transition-[width] duration-300" style={{ width: `${progress}%` }} />
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-[#DED8CF] bg-[#FFFCF4] p-6 sm:p-7">
+        <p className="font-display text-xl font-bold leading-snug text-[#2C2C24]">{question.prompt}</p>
+        <div className="mt-5 grid gap-2.5">
+          {question.options.map((option) => (
+            <button
+              key={option}
+              type="button"
+              disabled={submitting}
+              onClick={() => answer(option)}
+              className={cn(
+                "w-full rounded-xl border px-4 py-3.5 text-left text-[1.02rem] transition-colors",
+                "border-[#DED8CF] bg-white text-[#2C2C24] hover:border-[#183F73]/60 hover:bg-[#183F73]/5",
+                "active:scale-[0.99] disabled:opacity-60",
+              )}
+            >
+              {option}
+            </button>
+          ))}
+        </div>
+        {submitting && <p className="mt-4 text-center text-sm font-semibold text-[#78786C]">Checking your level…</p>}
+        {error && <p className="mt-4 text-sm font-bold text-[#A85448]">{error}</p>}
+      </div>
+    </div>
+  );
+}
+
+function ResultView({
+  result,
+  onRetake,
+  retaking,
+}: {
+  result: PlacementResult;
+  onRetake: () => void;
+  retaking: boolean;
+}) {
+  return (
+    <div className="rounded-2xl border border-[#DED8CF] bg-[#FFFCF4] p-6 md:p-8">
+      <p className="eyebrow mb-2">Your estimated level</p>
+      <p className="font-display text-6xl font-bold text-[#183F73]">{result.level}</p>
+      <p className="mt-2 max-w-prose text-[#78786C]">
+        Based on {result.correctCount} of {result.total} correct across an adaptive set. You can change it any
+        time in Settings.
+      </p>
+
+      {result.perSkillReadiness.length > 0 && (
+        <div className="mt-7">
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#A6A192]">Measured readiness</p>
+          <div className="mt-3 space-y-4">
+            {result.perSkillReadiness.map((s) => (
+              <div key={s.skill}>
+                <div className="mb-1 flex items-center justify-between text-sm font-semibold text-[#2C2C24]">
+                  <span>{SKILL_LABEL[s.skill] ?? s.skill}</span>
+                  <span className="font-display font-bold">{s.accuracyPct}%</span>
+                </div>
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#E6DCCD]">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#5D7052] to-[#183F73] transition-[width] duration-500"
+                    style={{ width: `${s.accuracyPct}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-xs leading-snug text-[#A6A192]">
+            Only Reading and Use of English are measured here. Writing, Speaking, and Listening readiness come
+            from your graded practice — see your diagnostics.
+          </p>
+        </div>
+      )}
+
+      <div className="mt-6 grid gap-2 sm:grid-cols-2">
+        {result.breakdown.map((b) => (
           <div
-            key={item.id}
-            className="rounded-2xl border border-[#DED8CF] bg-white/60 p-5"
+            key={b.level}
+            className="flex items-center justify-between rounded-md border border-[#DED8CF] bg-white/70 px-4 py-2"
           >
-            <p className="mb-3 font-bold text-[#2C2C24]">
-              <span className="mr-2 text-[#78786C]">{i + 1}.</span>
-              {item.prompt}
-            </p>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {item.options.map((option) => {
-                const selected = answers[item.id] === option;
-                return (
-                  <button
-                    key={option}
-                    type="button"
-                    onClick={() => select(item.id, option)}
-                    aria-pressed={selected}
-                    className={`rounded-md border px-4 py-2.5 text-left text-sm transition-colors ${
-                      selected
-                        ? "border-[#183F73] bg-[#183F73]/8 font-bold text-[#183F73]"
-                        : "border-[#DED8CF] bg-white text-[#4A4A40] hover:border-[#183F73]/50"
-                    }`}
-                  >
-                    {option}
-                  </button>
-                );
-              })}
-            </div>
+            <span className="font-bold text-[#2C2C24]">{b.level}</span>
+            <span className="font-display font-bold text-[#4A4A40]">
+              {b.correct}/{b.total}
+            </span>
           </div>
         ))}
       </div>
 
-      {error ? (
-        <p className="mt-4 rounded-md border border-[#A85448]/30 bg-[#A85448]/10 px-4 py-3 text-sm font-bold text-[#A85448]">
-          {error}
-        </p>
-      ) : null}
-
-      <div className="mt-6 flex flex-wrap items-center gap-4">
-        <Button type="button" onClick={submit} disabled={!allAnswered || pending}>
-          {pending ? "Scoring..." : "Get my level"}
+      <div className="mt-7 flex flex-wrap gap-3">
+        <Link href="/dashboard">
+          <Button>See your diagnostics</Button>
+        </Link>
+        <Link href="/practice">
+          <Button variant="outline">Start practising</Button>
+        </Link>
+        <Button variant="ghost" onClick={onRetake} disabled={retaking}>
+          {retaking ? "Starting…" : "Retake"}
         </Button>
-        <span className="text-sm text-[#78786C]">
-          {answeredCount} of {PLACEMENT_ITEMS.length} answered
-        </span>
       </div>
     </div>
   );
