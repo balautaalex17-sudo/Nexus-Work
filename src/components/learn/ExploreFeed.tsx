@@ -1,31 +1,42 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { MagnifyingGlass, Plant } from "@phosphor-icons/react/dist/ssr";
+import { MagnifyingGlass, Plant, X } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import { useHideOnScroll } from "@/lib/useHideOnScroll";
 import { activeTopic, topics } from "@/lib/teaching/stub";
 import type { FeedArticle } from "@/lib/teaching/feedTypes";
-import { getFeedAction, getForYouFeedAction } from "@/actions/teaching";
+import { getFeedAction, getForYouFeedAction, setLearnLevelAction } from "@/actions/teaching";
 import { NewsCard } from "./NewsCard";
 import { VocabularyTab } from "./VocabularyTab";
 import { PushOptIn } from "./PushOptIn";
 
 // streak/atRisk come from the real teaching_engagement row (fetched by the page).
 
-// The explore surface: type a topic, a feed of real AI-leveled news fills in, tap
-// a card to read it. A Vocabulary tab holds saved words. The feed is fetched per
-// topic (getFeedAction levels to the learner's CEFR + caches), with a skeleton
-// while loading and a real empty state when a topic has no fresh stories.
+const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
+const DEFAULT_LEVEL = "B1";
+const NUDGE_KEY = "learn-nudge-dismissed";
+
+function normalizeLevel(v: string | undefined): string {
+  return v && (LEVELS as readonly string[]).includes(v) ? v : DEFAULT_LEVEL;
+}
+
+// The explore surface: land straight here (no onboarding gate), type a topic, a
+// feed of real AI-leveled news fills in, tap a card to read it. A CEFR level
+// control re-levels the feed (persisted); a Vocabulary tab holds saved words. The
+// feed is fetched per topic (getFeedAction levels to the chosen CEFR + caches),
+// with a skeleton while loading and a real empty state when there are no stories.
 
 export function ExploreFeed({
   streak = 0,
   atRisk = false,
   initialTopic,
+  initialLevel,
 }: {
   streak?: number;
   atRisk?: boolean;
   initialTopic?: string;
+  initialLevel?: string;
 }) {
   const [tab, setTab] = useState<"discover" | "vocab">("discover");
   // "foryou" = the coherence-anchored blend (default); "topic" = an explicit
@@ -33,15 +44,35 @@ export function ExploreFeed({
   const [mode, setMode] = useState<"foryou" | "topic">("foryou");
   const [topic, setTopic] = useState(initialTopic || activeTopic);
   const [query, setQuery] = useState("");
+  const [level, setLevel] = useState(normalizeLevel(initialLevel));
   const [feed, setFeed] = useState<FeedArticle[]>([]);
   const [loading, setLoading] = useState(true);
+  const [nudgeOpen, setNudgeOpen] = useState(false);
   // Slide the sticky search away in sync with the top nav on scroll-down (phone).
   const hidden = useHideOnScroll();
+
+  // First-load nudge (replaces what the onboarding gate used to force): invite a
+  // new learner to set a level / pick a topic. Shown once, dismissal persisted.
+  useEffect(() => {
+    try {
+      if (!localStorage.getItem(NUDGE_KEY)) setNudgeOpen(true);
+    } catch {
+      /* localStorage unavailable — skip the nudge */
+    }
+  }, []);
+  const dismissNudge = () => {
+    setNudgeOpen(false);
+    try {
+      localStorage.setItem(NUDGE_KEY, "1");
+    } catch {
+      /* ignore */
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    const load = mode === "foryou" ? getForYouFeedAction() : getFeedAction(topic);
+    const load = mode === "foryou" ? getForYouFeedAction(level) : getFeedAction(topic, level);
     load.then((res) => {
       if (cancelled) return;
       setFeed("feed" in res ? res.feed : []);
@@ -50,7 +81,7 @@ export function ExploreFeed({
     return () => {
       cancelled = true;
     };
-  }, [mode, topic]);
+  }, [mode, topic, level]);
 
   const openForYou = () => {
     setQuery("");
@@ -65,6 +96,11 @@ export function ExploreFeed({
     e.preventDefault();
     const q = query.trim();
     if (q) openTopic(q);
+  };
+  // Re-level immediately (the new level is passed to the fetch) + persist it.
+  const changeLevel = (lvl: string) => {
+    setLevel(lvl);
+    void setLearnLevelAction(lvl);
   };
 
   return (
@@ -99,61 +135,117 @@ export function ExploreFeed({
           hidden && "max-md:-translate-y-[250%]",
         )}
       >
-        <form onSubmit={submit} className="relative">
-          <MagnifyingGlass
-            size={20}
-            weight="bold"
-            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#A6A192]"
-            aria-hidden
-          />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search any topic — electric cars, climate, K-pop…"
-            aria-label="Search a topic"
-            className="w-full rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-3.5 pl-12 pr-4 text-[#2C2C24] outline-none transition-shadow placeholder:text-[#A6A192] focus:border-[#5D7052] focus:shadow-[0_0_0_3px_rgba(93,112,82,0.12)]"
-          />
+        <form onSubmit={submit} className="flex gap-2">
+          <div className="relative flex-1">
+            <MagnifyingGlass
+              size={20}
+              weight="bold"
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#A6A192]"
+              aria-hidden
+            />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search any topic — electric cars, climate, K-pop…"
+              aria-label="Search a topic"
+              className="w-full rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-3.5 pl-12 pr-10 text-[#2C2C24] outline-none transition-shadow placeholder:text-[#A6A192] focus:border-[#5D7052] focus:shadow-[0_0_0_3px_rgba(93,112,82,0.12)]"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#A6A192] transition-colors hover:text-[#45403A]"
+              >
+                <X size={16} weight="bold" aria-hidden />
+              </button>
+            )}
+          </div>
+          <button
+            type="submit"
+            className="flex-none rounded-full bg-[#5D7052] px-5 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#4A5A41] active:scale-[0.98]"
+          >
+            Search
+          </button>
         </form>
       </div>
 
-      <div
-        className={cn(
-          "-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 transition-opacity",
-          loading && "pointer-events-none opacity-60",
-        )}
-      >
-        <button
-          type="button"
-          onClick={openForYou}
-          aria-pressed={mode === "foryou"}
+      {nudgeOpen && (
+        <div className="flex items-start justify-between gap-3 rounded-[1.25rem] border border-[#DED8CF] bg-[#FEFEFA] px-4 py-3 shadow-soft">
+          <p className="text-sm text-[#45403A]">
+            <span className="font-bold text-[#2C2C24]">Welcome.</span> Set your English level and pick a
+            topic to tailor your feed — or just start reading what we picked for you.
+          </p>
+          <button
+            type="button"
+            onClick={dismissNudge}
+            aria-label="Dismiss"
+            className="flex-none rounded-full p-1 text-[#A6A192] transition-colors hover:text-[#45403A]"
+          >
+            <X size={16} weight="bold" aria-hidden />
+          </button>
+        </div>
+      )}
+
+      {/* Controls + topic chips on one row: the level select stays pinned left,
+          the For-you + topic chips scroll horizontally in the remaining space. */}
+      <div className="flex items-center gap-2">
+        <label className="sr-only" htmlFor="learn-level">
+          English level
+        </label>
+        <select
+          id="learn-level"
+          value={level}
+          onChange={(e) => changeLevel(e.target.value)}
+          className="flex-none rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-2 pl-3 pr-7 text-sm font-semibold text-[#45403A] outline-none transition-colors focus:border-[#5D7052]"
+          aria-label="English level"
+          title="Your English level — stories are rewritten to match"
+        >
+          {LEVELS.map((l) => (
+            <option key={l} value={l}>
+              {l}
+            </option>
+          ))}
+        </select>
+        <div
           className={cn(
-            "whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
-            mode === "foryou"
-              ? "border-[#5D7052] bg-[#5D7052] text-white"
-              : "border-[#DED8CF] bg-[#FEFEFA] text-[#45403A] hover:border-[#5D7052]/50",
+            "-mx-1 flex flex-1 gap-2 overflow-x-auto px-1 pb-1 transition-opacity",
+            loading && "pointer-events-none opacity-60",
           )}
         >
-          For you
-        </button>
-        {topics.map((t) => {
-          const selected = mode === "topic" && topic === t;
-          return (
-            <button
-              key={t}
-              type="button"
-              onClick={() => openTopic(t)}
-              aria-pressed={selected}
-              className={cn(
-                "whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
-                selected
-                  ? "border-[#5D7052] bg-[#5D7052] text-white"
-                  : "border-[#DED8CF] bg-[#FEFEFA] text-[#45403A] hover:border-[#5D7052]/50",
-              )}
-            >
-              {t}
-            </button>
-          );
-        })}
+          <button
+            type="button"
+            onClick={openForYou}
+            aria-pressed={mode === "foryou"}
+            className={cn(
+              "whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
+              mode === "foryou"
+                ? "border-[#5D7052] bg-[#5D7052] text-white"
+                : "border-[#DED8CF] bg-[#FEFEFA] text-[#45403A] hover:border-[#5D7052]/50",
+            )}
+          >
+            For you
+          </button>
+          {topics.map((t) => {
+            const selected = mode === "topic" && topic === t;
+            return (
+              <button
+                key={t}
+                type="button"
+                onClick={() => openTopic(t)}
+                aria-pressed={selected}
+                className={cn(
+                  "whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
+                  selected
+                    ? "border-[#5D7052] bg-[#5D7052] text-white"
+                    : "border-[#DED8CF] bg-[#FEFEFA] text-[#45403A] hover:border-[#5D7052]/50",
+                )}
+              >
+                {t}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="flex gap-5 border-b border-[#E6DCCD]">

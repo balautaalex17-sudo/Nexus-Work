@@ -47,26 +47,39 @@ interface ArticleRow {
   body: ArticleBody;
 }
 
-export async function getFeed(topic: string, level: string): Promise<FeedArticle[]> {
+/** Refresh options (A3): `force` skips the warm-cache early return; `excludeIds`
+ *  drops already-shown stories so a re-fetch actually varies the set. */
+export interface FeedOpts {
+  force?: boolean;
+  excludeIds?: string[];
+}
+
+export async function getFeed(topic: string, level: string, opts?: FeedOpts): Promise<FeedArticle[]> {
   const admin = createAdminClient();
   const topicNorm = topic.toLowerCase().trim();
   const since = new Date(Date.now() - FEED_TTL_MS).toISOString();
+  const exclude = new Set(opts?.excludeIds ?? []);
 
-  // Cache hit: recent leveled rows for this topic + level.
-  const { data: cached } = await admin
-    .from("leveled_articles")
-    .select("id, title, source_name, image_url, source_url, level")
-    .eq("topic", topicNorm)
-    .eq("level", level)
-    .gte("created_at", since)
-    .order("created_at", { ascending: false })
-    .limit(9);
+  // Cache hit: recent leveled rows for this topic + level. A forced refresh skips
+  // this so we re-fetch the latest from the source.
+  if (!opts?.force) {
+    const { data: cached } = await admin
+      .from("leveled_articles")
+      .select("id, title, source_name, image_url, source_url, level")
+      .eq("topic", topicNorm)
+      .eq("level", level)
+      .gte("created_at", since)
+      .order("created_at", { ascending: false })
+      .limit(9);
 
-  if (cached && cached.length >= FEED_MIN_CACHED) {
-    return cached.map((r, i) => toFeedArticle(r.id, r.title, r.source_name, r.image_url, r.source_url, level, i));
+    if (cached && cached.length >= FEED_MIN_CACHED) {
+      return cached.map((r, i) =>
+        toFeedArticle(r.id, r.title, r.source_name, r.image_url, r.source_url, level, i),
+      );
+    }
   }
 
-  // Cold / stale: fetch real news, level the headlines, proxy the images, store.
+  // Cold / stale / forced: fetch real news, level the headlines, proxy images, store.
   const items = await fetchNewsItems(topic);
   if (items.length === 0) return [];
 
@@ -90,7 +103,10 @@ export async function getFeed(topic: string, level: string): Promise<FeedArticle
 
   await admin.from("leveled_articles").upsert(rows, { onConflict: "id" });
 
-  return rows.map((r, i) => toFeedArticle(r.id, r.title, r.source_name, r.image_url, r.source_url, level, i));
+  // On a forced refresh, drop already-shown stories so the set visibly varies
+  // (the cache stays fresh — we upsert all rows, just return the new ones).
+  const shown = exclude.size > 0 ? rows.filter((r) => !exclude.has(r.id)) : rows;
+  return shown.map((r, i) => toFeedArticle(r.id, r.title, r.source_name, r.image_url, r.source_url, level, i));
 }
 
 function toFeedArticle(
@@ -135,12 +151,22 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
  * (a story's id/leveled-title differs per topic, so only URL catches cross-topic
  * dupes); each item is tagged with its sourceTopic + reason chip.
  */
-export async function getForYouFeed(level: string, topics: DerivedTopic[]): Promise<FeedArticle[]> {
+export async function getForYouFeed(
+  level: string,
+  topics: DerivedTopic[],
+  opts?: FeedOpts,
+): Promise<FeedArticle[]> {
   if (topics.length === 0) return [];
 
-  const lists = await runWithConcurrency(topics, FORYOU_TOPIC_CONCURRENCY, async (t) => {
+  const lists = await runWithConcurrency(topics, FORYOU_TOPIC_CONCURRENCY, async (t, i) => {
     try {
-      const feed = await withTimeout(getFeed(t.topic, level), FORYOU_TOPIC_TIMEOUT_MS);
+      // Forcing every topic cold on each refresh is heavy (N cold pipelines); only
+      // force the anchor (topics[0], ~60% of the stream) so refresh stays fast and
+      // still visibly varies. excludeIds applies to every topic.
+      const topicOpts: FeedOpts | undefined = opts
+        ? { force: opts.force && i === 0, excludeIds: opts.excludeIds }
+        : undefined;
+      const feed = await withTimeout(getFeed(t.topic, level, topicOpts), FORYOU_TOPIC_TIMEOUT_MS);
       return feed.map((a) => ({ ...a, sourceTopic: t.topic, reason: t.reason }));
     } catch {
       return [] as FeedArticle[];

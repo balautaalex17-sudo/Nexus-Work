@@ -165,17 +165,58 @@ async function resolveLevel(supabase: SupabaseClient, userId: string): Promise<s
 
 const topicSchema = z.string().min(1).max(60);
 
+// A bounded list of already-shown ids the Refresh control excludes so the set
+// actually varies (A3). Ids are sha256 hex (64 chars); cap the array length.
+const feedOptsSchema = z
+  .object({
+    force: z.boolean().optional(),
+    excludeIds: z.array(z.string().max(80)).max(20).optional(),
+  })
+  .optional();
+type FeedOptsInput = z.infer<typeof feedOptsSchema>;
+
+/** Resolve the effective level: a valid client override wins, else the profile, else B1. */
+function effectiveLevel(supabase: SupabaseClient, userId: string, override?: string): Promise<string> | string {
+  if (override && cefrSchema.safeParse(override).success) return override;
+  return resolveLevel(supabase, userId);
+}
+
+/**
+ * Persist the learner's CEFR level from the feed's level control. Thin,
+ * cefrSchema-validated (the cefr_level column has no DB check); RLS scopes the
+ * write to the authenticated user (the signup trigger guarantees the row).
+ */
+export async function setLearnLevelAction(level: string): Promise<{ ok: true } | { error: string }> {
+  if (!cefrSchema.safeParse(level).success) return { error: "Invalid level." };
+  try {
+    const supabase = await createClient();
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const userId = claimsData?.claims.sub;
+    if (!userId) return { error: "Unauthorized" };
+    const { error } = await supabase.from("profiles").update({ cefr_level: level }).eq("id", userId);
+    if (error) return { error: safeActionError(error, "Could not save your level.") };
+    return { ok: true };
+  } catch (error) {
+    return { error: safeActionError(error, "Could not save your level.") };
+  }
+}
+
 /** A topic feed of real, AI-leveled news at the learner's CEFR level. */
-export async function getFeedAction(topic: string): Promise<{ feed: FeedArticle[] } | { error: string }> {
+export async function getFeedAction(
+  topic: string,
+  level?: string,
+  opts?: FeedOptsInput,
+): Promise<{ feed: FeedArticle[] } | { error: string }> {
   if (!topicSchema.safeParse(topic).success) return { error: "Invalid topic." };
+  const parsedOpts = feedOptsSchema.safeParse(opts);
   try {
     const supabase = await createClient();
     const { data: claimsData } = await supabase.auth.getClaims();
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
 
-    const level = await resolveLevel(supabase, userId);
-    const feed = await getFeed(topic, level);
+    const resolved = await effectiveLevel(supabase, userId, level);
+    const feed = await getFeed(topic, resolved, parsedOpts.success ? parsedOpts.data : undefined);
     return { feed };
   } catch (error) {
     return { error: safeActionError(error, "Could not load the feed.") };
@@ -187,16 +228,20 @@ export async function getFeedAction(topic: string): Promise<{ feed: FeedArticle[
  * the topics of articles they read/saved (U2/U3). Deterministic topic derivation
  * (no extra AI call); each topic fetched via the same keyless, cached pipeline.
  */
-export async function getForYouFeedAction(): Promise<{ feed: FeedArticle[] } | { error: string }> {
+export async function getForYouFeedAction(
+  level?: string,
+  opts?: FeedOptsInput,
+): Promise<{ feed: FeedArticle[] } | { error: string }> {
+  const parsedOpts = feedOptsSchema.safeParse(opts);
   try {
     const supabase = await createClient();
     const { data: claimsData } = await supabase.auth.getClaims();
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
 
-    const level = await resolveLevel(supabase, userId);
+    const resolved = await effectiveLevel(supabase, userId, level);
     const topics = await deriveForYouTopics(supabase, userId);
-    const feed = await getForYouFeed(level, topics);
+    const feed = await getForYouFeed(resolved, topics, parsedOpts.success ? parsedOpts.data : undefined);
     return { feed };
   } catch (error) {
     return { error: safeActionError(error, "Could not load your feed.") };

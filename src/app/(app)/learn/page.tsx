@@ -1,4 +1,3 @@
-import { redirect } from "next/navigation";
 import { Section } from "@/components/ui/Section";
 import { BlobField } from "@/components/ui/BlobField";
 import { ExploreFeed } from "@/components/learn/ExploreFeed";
@@ -12,7 +11,12 @@ export default async function LearnHome() {
   const { data: claimsData } = await supabase.auth.getClaims();
   const userId = claimsData?.claims.sub;
 
+  // Search-first: every learner lands directly on the feed (no onboarding gate).
+  // We read the saved topic + level only to seed the controls; an unset level
+  // defaults to B1 in the feed (resolveLevel), and the first-load nudge invites
+  // new learners to set a level / pick a topic (replacing what the gate forced).
   let initialTopic: string | undefined;
+  let initialLevel: string | undefined;
   if (userId) {
     const { data: prof } = await supabase
       .from("profiles")
@@ -22,11 +26,8 @@ export default async function LearnHome() {
         preferences: { learn?: { onboarded?: boolean; topic?: string } } | null;
         cefr_level: string | null;
       }>();
-    const learn = prof?.preferences?.learn;
-    // A truly-new learner (no Learn placement AND no level signal at all) is sent
-    // to onboarding first (R15). Existing users (with a CEFR level) skip it.
-    if (!learn?.onboarded && !prof?.cefr_level) redirect("/learn/onboarding");
-    initialTopic = learn?.topic;
+    initialTopic = prof?.preferences?.learn?.topic;
+    initialLevel = prof?.cefr_level ?? undefined;
   }
 
   const eng = await getEngagementAction();
@@ -46,6 +47,7 @@ export default async function LearnHome() {
           streak={engagement?.streak ?? 0}
           atRisk={engagement?.atRisk ?? false}
           initialTopic={initialTopic}
+          initialLevel={initialLevel}
         />
       </Section>
     </div>
