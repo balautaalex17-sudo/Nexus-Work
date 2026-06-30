@@ -6,20 +6,23 @@ import { ArrowRight, MagnifyingGlass, X } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import { theoryTopicLabel, type CefrLevel, type TheoryEntry, type TheoryTopicId } from "@/lib/teaching/theory/types";
 
-// The browsable Theory notebook. Two modes:
-//  • Browse (default): entries grouped under topic headers — a scannable table of
-//    contents, so the structure of the whole notebook is visible at a glance.
-//  • Search: a flat result list across every topic.
-// The only filter is a slim level row, and it shows ONLY levels that actually have
-// entries (no dead A1/C1/C2 chips that 404 to an empty state).
+// The browsable Theory notebook — same chrome as the Learn feed (ExploreFeed):
+// header → search → ONE controls row (a level <select> pinned left + horizontal
+// topic chips) → cards.
+//   • "All topics" selected: entries grouped under topic headers (a scannable
+//     table of contents).
+//   • A topic chip selected: just that topic's entries.
+//   • Searching: a flat result list across every topic (search is its own lens).
+// The level <select> only lists levels that actually have entries.
 
 const LEVEL_ORDER: CefrLevel[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
 export function TheoryList({ entries, topics }: { entries: TheoryEntry[]; topics: TheoryTopicId[] }) {
   const [level, setLevel] = useState<CefrLevel | "all">("all");
+  const [topic, setTopic] = useState<TheoryTopicId | "all">("all");
   const [query, setQuery] = useState("");
 
-  // Levels that actually have content, in CEFR order — no broken empty chips.
+  // Levels that actually have content, in CEFR order — no broken empty options.
   const levels = useMemo(() => {
     const present = new Set(entries.map((e) => e.level));
     return LEVEL_ORDER.filter((l) => present.has(l));
@@ -28,12 +31,13 @@ export function TheoryList({ entries, topics }: { entries: TheoryEntry[]; topics
   const q = query.trim().toLowerCase();
   const searching = q.length > 0;
 
+  // Level filter applies to every view.
   const byLevel = useMemo(
     () => entries.filter((e) => (level === "all" ? true : e.level === level)),
     [entries, level],
   );
 
-  // Search mode: flat results across all topics.
+  // Search is its own lens: it spans all topics (ignores the topic chip).
   const results = useMemo(() => {
     if (!searching) return [];
     return byLevel.filter(
@@ -44,10 +48,17 @@ export function TheoryList({ entries, topics }: { entries: TheoryEntry[]; topics
     );
   }, [byLevel, q, searching]);
 
-  // Browse mode: group the level-filtered entries by topic (in the given topic
-  // order), each group sorted A1→C2. Empty groups are dropped.
+  // A single topic selected → just that topic's entries, sorted A1→C2.
+  const single = useMemo(() => {
+    if (searching || topic === "all") return [];
+    return byLevel
+      .filter((e) => e.topic === topic)
+      .sort((a, b) => LEVEL_ORDER.indexOf(a.level) - LEVEL_ORDER.indexOf(b.level));
+  }, [byLevel, topic, searching]);
+
+  // "All topics" → group by topic (in the given topic order), each group A1→C2.
   const groups = useMemo(() => {
-    if (searching) return [];
+    if (searching || topic !== "all") return [];
     return topics
       .map((t) => ({
         topic: t,
@@ -56,7 +67,7 @@ export function TheoryList({ entries, topics }: { entries: TheoryEntry[]; topics
           .sort((a, b) => LEVEL_ORDER.indexOf(a.level) - LEVEL_ORDER.indexOf(b.level)),
       }))
       .filter((g) => g.entries.length > 0);
-  }, [byLevel, topics, searching]);
+  }, [byLevel, topics, topic, searching]);
 
   return (
     <div className="space-y-5">
@@ -65,7 +76,7 @@ export function TheoryList({ entries, topics }: { entries: TheoryEntry[]; topics
         <h1 className="font-display text-xl font-bold leading-tight text-[#2C2C24] sm:text-[var(--text-2xl)]">
           Grammar &amp; usage
         </h1>
-        <p className="mt-1 text-sm text-[#78786C]">Browse by topic, or search for a specific point.</p>
+        <p className="mt-1 text-sm text-[#78786C]">Pick a topic, or search for a specific point.</p>
       </div>
 
       <div className="relative">
@@ -80,27 +91,45 @@ export function TheoryList({ entries, topics }: { entries: TheoryEntry[]; topics
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search grammar — present perfect, conditionals…"
           aria-label="Search theory"
-          className="w-full rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-3 pl-12 pr-10 text-[#2C2C24] outline-none transition-shadow placeholder:text-[#A6A192] focus:border-[#5D7052] focus:shadow-[0_0_0_3px_rgba(93,112,82,0.12)]"
+          className="w-full rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-3.5 pl-12 pr-10 text-[#2C2C24] outline-none transition-shadow placeholder:text-[#A6A192] focus:border-[#5D7052] focus:shadow-[0_0_0_3px_rgba(93,112,82,0.12)]"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery("")}
             aria-label="Clear search"
-            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#A6A192] hover:text-[#45403A]"
+            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#A6A192] transition-colors hover:text-[#45403A]"
           >
             <X size={16} weight="bold" aria-hidden />
           </button>
         )}
       </div>
 
-      {/* One slim filter row — level only, populated levels only. */}
+      {/* One controls row — level <select> pinned left, topic chips scroll in the
+          remaining space (matches the Learn feed). */}
       <div className="flex items-center gap-2">
-        <span className="flex-none text-[11px] font-bold uppercase tracking-[0.12em] text-[#A6A192]">Level</span>
-        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-0.5">
-          <Chip label="All" active={level === "all"} onClick={() => setLevel("all")} />
+        <label className="sr-only" htmlFor="theory-level">
+          Level
+        </label>
+        <select
+          id="theory-level"
+          value={level}
+          onChange={(e) => setLevel(e.target.value as CefrLevel | "all")}
+          className="flex-none rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-2 pl-3 pr-7 text-sm font-semibold text-[#45403A] outline-none transition-colors focus:border-[#5D7052]"
+          aria-label="Level"
+          title="Filter by CEFR level"
+        >
+          <option value="all">All levels</option>
           {levels.map((l) => (
-            <Chip key={l} label={l} active={level === l} onClick={() => setLevel(l)} />
+            <option key={l} value={l}>
+              {l}
+            </option>
+          ))}
+        </select>
+        <div className="-mx-1 flex flex-1 gap-2 overflow-x-auto px-1 pb-1">
+          <Chip label="All topics" active={topic === "all"} onClick={() => setTopic("all")} />
+          {topics.map((t) => (
+            <Chip key={t} label={theoryTopicLabel(t)} active={topic === t} onClick={() => setTopic(t)} />
           ))}
         </div>
       </div>
@@ -118,16 +147,24 @@ export function TheoryList({ entries, topics }: { entries: TheoryEntry[]; topics
             ))}
           </div>
         )
+      ) : topic !== "all" ? (
+        single.length === 0 ? (
+          <EmptyState />
+        ) : (
+          <section className="space-y-3">
+            <SectionHeader label={theoryTopicLabel(topic)} count={single.length} />
+            {single.map((e) => (
+              <EntryCard key={e.id} entry={e} />
+            ))}
+          </section>
+        )
       ) : groups.length === 0 ? (
         <EmptyState />
       ) : (
         <div className="space-y-8">
           {groups.map((g) => (
             <section key={g.topic} className="space-y-3">
-              <div className="flex items-baseline justify-between gap-3 border-b border-[#DED8CF] pb-2">
-                <h2 className="font-display text-base font-bold text-[#45403A]">{theoryTopicLabel(g.topic)}</h2>
-                <span className="flex-none text-xs font-semibold text-[#A6A192]">{g.entries.length}</span>
-              </div>
+              <SectionHeader label={theoryTopicLabel(g.topic)} count={g.entries.length} />
               <div className="space-y-3">
                 {g.entries.map((e) => (
                   <EntryCard key={e.id} entry={e} />
@@ -137,6 +174,15 @@ export function TheoryList({ entries, topics }: { entries: TheoryEntry[]; topics
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+function SectionHeader({ label, count }: { label: string; count: number }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3 border-b border-[#DED8CF] pb-2">
+      <h2 className="font-display text-base font-bold text-[#45403A]">{label}</h2>
+      <span className="flex-none text-xs font-semibold text-[#A6A192]">{count}</span>
     </div>
   );
 }
@@ -164,7 +210,7 @@ function EmptyState() {
   return (
     <div className="rounded-[1.5rem] border border-dashed border-[#DED8CF] bg-[#FEFEFA] px-6 py-12 text-center">
       <p className="font-display text-xl font-bold text-[#2C2C24]">No matching topics</p>
-      <p className="mx-auto mt-1 max-w-sm text-sm text-[#78786C]">Try a different level or search term.</p>
+      <p className="mx-auto mt-1 max-w-sm text-sm text-[#78786C]">Try a different level, topic, or search term.</p>
     </div>
   );
 }
