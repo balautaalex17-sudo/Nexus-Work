@@ -10,7 +10,6 @@ import type { FeedArticle } from "@/lib/teaching/feedTypes";
 import { getFeedAction, getForYouFeedAction, setLearnLevelAction } from "@/actions/teaching";
 import { NewsCard } from "./NewsCard";
 import { VocabularyTab } from "./VocabularyTab";
-import { PushOptIn } from "./PushOptIn";
 
 // streak/atRisk come from the real teaching_engagement row (fetched by the page).
 
@@ -300,7 +299,6 @@ export function ExploreFeed({
         <VocabularyTab />
       ) : (
         <div className="space-y-4">
-          <PushOptIn />
           {!loading && feed.length > 0 && (
             <p className="reveal text-sm font-semibold text-[#78786C]">
               {mode === "foryou" ? (
