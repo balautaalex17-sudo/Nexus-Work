@@ -67,11 +67,52 @@ function isEnglishish(title: string): boolean {
 interface Candidate {
   title: string;
   link: string;
-  rssImg: string | null;
+  /** Real lead image from the feed itself: Bing's <News:Image> thumbnail (sized)
+   *  or a niche feed's media tag. Guarantees a photo without a publisher fetch. */
+  thumb: string | null;
+  /** Source name from Bing's <News:Source> (e.g. "Space.com") — survives an
+   *  enrich failure so the item is never demoted to the "News" backfill tier. */
+  sourceName: string | null;
+  /** The feed's own <description> snippet — a factual seed for leveling that does
+   *  not depend on enrich succeeding. */
+  description: string | null;
 }
 
-// Parse RSS 2.0 <item> blocks → candidates (title/link/image). Handles CDATA and
-// pulls an image from media:content / enclosure / any url="...jpg" attribute.
+// Bing News RSS hands every item a <News:Image> thumbnail (a th?id=… URL). The
+// raw URL is a tiny (~4KB) preview; appending w/h/c yields a card-quality JPEG
+// from Bing's own CDN (no publisher fetch, no bot-block). Force https.
+function sizeBingThumb(raw: string): string {
+  let u = raw.trim().replace(/^http:/i, "https:");
+  if (/\/th\?/i.test(u) && !/[?&]w=/i.test(u)) u += "&w=1280&h=720&c=7";
+  return u;
+}
+
+// Pull a real image from an <item>: Bing's <News:Image> first (present on ~every
+// Bing item), then a niche feed's media:content / media:thumbnail / enclosure,
+// then any legacy url="...jpg" attribute. Returns null when the feed carries none.
+function extractImage(it: string): string | null {
+  const bing = (it.match(/<News:Image>([\s\S]*?)<\/News:Image>/i) || [])[1];
+  if (bing) {
+    const url = decodeEntities(stripCdata(bing));
+    if (url) return sizeBingThumb(url);
+  }
+  const mediaTags = it.match(/<(?:media:content|media:thumbnail|enclosure)\b[^>]*>/gi) || [];
+  for (const tag of mediaTags) {
+    const url = (tag.match(/url=["']([^"']+)["']/i) || [])[1];
+    if (!url) continue;
+    const isImage =
+      /type=["']image\//i.test(tag) ||
+      /\.(?:jpg|jpeg|png|webp)(?:[?#]|$)/i.test(url) ||
+      /<media:thumbnail/i.test(tag);
+    if (isImage) return decodeEntities(url);
+  }
+  const ext = (it.match(/url=["']([^"']+\.(?:jpg|jpeg|png|webp)[^"']*)["']/i) || [])[1];
+  return ext ? decodeEntities(ext) : null;
+}
+
+// Parse RSS 2.0 <item> blocks → candidates (title/link/image/source/description).
+// Handles CDATA; captures Bing's News:Image + News:Source so the feed has a photo
+// and a source name even when the per-publisher enrich fetch fails.
 function parseRssItems(xml: string): Candidate[] {
   const blocks = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]);
   const out: Candidate[] = [];
@@ -80,9 +121,12 @@ function parseRssItems(xml: string): Candidate[] {
     let link = decodeEntities(stripCdata((it.match(/<link>([\s\S]*?)<\/link>/) || [])[1] || ""));
     // Some feeds put the URL in <link href="..."/> (atom-in-rss); fall back to that.
     if (!link) link = decodeEntities((it.match(/<link[^>]*href=["']([^"']+)["']/) || [])[1] || "");
-    const rssImg = (it.match(/url=["']([^"']+\.(?:jpg|jpeg|png|webp)[^"']*)["']/i) || [])[1] || null;
     if (!title || !link) continue;
-    out.push({ title, link, rssImg });
+    const sourceName =
+      decodeEntities(stripCdata((it.match(/<News:Source>([\s\S]*?)<\/News:Source>/i) || [])[1] || "")) || null;
+    const description =
+      decodeEntities(stripCdata((it.match(/<description>([\s\S]*?)<\/description>/) || [])[1] || "")) || null;
+    out.push({ title, link, thumb: extractImage(it), sourceName, description });
   }
   return out;
 }
@@ -213,11 +257,13 @@ export async function fetchNewsItems(topic: string): Promise<RawNewsItem[]> {
   return candidates.map((c, i) => {
     const e = enriched[i];
     return {
+      // enrich UPGRADES; the Bing-provided values are the guaranteed floor so a
+      // bot-blocked enrich never costs the card its photo, source, or seed.
       title: c.title,
-      description: e.summary ?? "",
-      source: e.host ?? "News",
+      description: e.summary ?? c.description ?? "",
+      source: e.host ?? c.sourceName ?? "News",
       url: e.finalUrl ?? c.link,
-      imageUrl: e.imageUrl ?? c.rssImg ?? null,
+      imageUrl: e.imageUrl ?? c.thumb ?? null,
     };
   });
 }
