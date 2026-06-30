@@ -5,49 +5,78 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { updateProfileAction } from "@/actions/profile";
+import { commitStudyPlan } from "@/actions/studyPlan";
 import { type Exam } from "@/lib/exercises/types";
 import { CEFR_LEVELS, type CefrLevel } from "@/lib/profile/types";
 import { EXAM_ORDER, EXAM_REGISTRY } from "@/lib/exams/registry";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 
-// The target exam, current level, and exam date drive the study plan, so they're
-// collected here on the Plan page (not in Settings). If the learner doesn't know
-// their level, they can take the placement test. Saving refreshes the page so the
-// backward schedule rebuilds. Reuses the `settings` + `dashboard.diagnostics`
-// namespaces so no new i18n keys are needed.
+// Setup + commit flow for the committed study plan. Captures the commitment —
+// target exam, exam date, and availability (days/week + minutes/day) — then calls
+// commitStudyPlan, which generates the weighted weekly schedule and persists it
+// (and syncs target_exam/exam_date to the profile). CEFR level is saved separately
+// (it isn't part of the commitment). Reuses the `settings` + `dashboard.diagnostics`
+// namespaces for shared labels; `dashboard.plan` for the availability + commit copy.
+
 const labelClass = "mb-2 ml-5 block text-xs font-bold uppercase tracking-wider text-[#78786C]";
 const selectClass =
   "h-12 w-full rounded-full border border-[#DED8CF] bg-white/60 px-5 text-sm text-[#2C2C24] outline-none transition-all duration-200 focus-visible:border-[#5D7052] focus-visible:ring-2 focus-visible:ring-[#5D7052]/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FDFCF8]";
 
-export function PlanExamForm({
+const DAYS_OPTIONS = [2, 3, 4, 5, 6, 7];
+const MINUTES_OPTIONS = [15, 30, 45, 60];
+
+export function PlanSetupForm({
   initialExam,
   initialLevel,
   initialDate,
+  initialDaysPerWeek = 5,
+  initialMinutesPerDay = 30,
+  ctaLabel,
 }: {
   initialExam: string;
   initialLevel: string;
   initialDate: string;
+  initialDaysPerWeek?: number;
+  initialMinutesPerDay?: number;
+  /** Override the commit button label (e.g. "Refresh my plan" when re-committing). */
+  ctaLabel?: string;
 }) {
   const t = useTranslations("settings");
   const td = useTranslations("dashboard.diagnostics");
+  const tp = useTranslations("dashboard.plan");
   const router = useRouter();
   const [targetExam, setTargetExam] = useState(initialExam);
   const [cefrLevel, setCefrLevel] = useState(initialLevel);
   const [examDate, setExamDate] = useState(initialDate);
+  const [daysPerWeek, setDaysPerWeek] = useState(initialDaysPerWeek);
+  const [minutesPerDay, setMinutesPerDay] = useState(initialMinutesPerDay);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
-  const save = () => {
+  const commit = () => {
     setError(null);
+    if (!targetExam) {
+      setError(tp("errorNoExam"));
+      return;
+    }
+    if (!examDate) {
+      setError(tp("errorNoDate"));
+      return;
+    }
     startTransition(async () => {
-      const result = await updateProfileAction({
-        targetExam: (targetExam || null) as Exam | null,
-        cefrLevel: (cefrLevel || null) as CefrLevel | null,
-        examDate: examDate || null,
+      // Save the level separately if it changed (not part of the commitment).
+      if (cefrLevel && cefrLevel !== initialLevel) {
+        await updateProfileAction({ cefrLevel: cefrLevel as CefrLevel });
+      }
+      const result = await commitStudyPlan({
+        exam: targetExam as Exam,
+        examDate,
+        daysPerWeek,
+        minutesPerDay,
       });
-      if ("error" in result) {
-        setError(result.error);
+      if (!result.ok) {
+        setError(result.error ?? tp("errorGeneric"));
         return;
       }
       router.refresh();
@@ -110,10 +139,44 @@ export function PlanExamForm({
             onChange={(e) => setExamDate(e.target.value)}
           />
         </div>
+        <div>
+          <label htmlFor="planDaysPerWeek" className={labelClass}>
+            {tp("daysPerWeekLabel")}
+          </label>
+          <select
+            id="planDaysPerWeek"
+            className={selectClass}
+            value={daysPerWeek}
+            onChange={(e) => setDaysPerWeek(Number(e.target.value))}
+          >
+            {DAYS_OPTIONS.map((n) => (
+              <option key={n} value={n}>
+                {tp("daysPerWeekValue", { count: n })}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="planMinutesPerDay" className={labelClass}>
+            {tp("minutesPerDayLabel")}
+          </label>
+          <select
+            id="planMinutesPerDay"
+            className={selectClass}
+            value={minutesPerDay}
+            onChange={(e) => setMinutesPerDay(Number(e.target.value))}
+          >
+            {MINUTES_OPTIONS.map((n) => (
+              <option key={n} value={n}>
+                {tp("minutesValue", { count: n })}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
-      <div className="mt-5 flex items-center justify-center gap-4 sm:justify-start">
-        <Button type="button" onClick={save} disabled={pending}>
-          {pending ? t("saving") : t("save")}
+      <div className="mt-6 flex items-center justify-center gap-4 sm:justify-start">
+        <Button type="button" onClick={commit} disabled={pending}>
+          {pending ? t("saving") : (ctaLabel ?? tp("commitCta"))}
         </Button>
         {error ? <span className="text-sm font-bold text-[#A85448]">{error}</span> : null}
       </div>

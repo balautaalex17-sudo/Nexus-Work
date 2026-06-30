@@ -1,6 +1,6 @@
 "use server";
 
-import { getTranslations, getLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { getDiagnostics, type Diagnostics } from "@/actions/diagnostics";
 import { getMistakeLog, type MistakeRow } from "@/actions/history";
@@ -14,9 +14,6 @@ import {
 } from "@/lib/exercises/aiClassify";
 import { rankStudyActions, type StudyAction, type StudyFocusInput } from "@/lib/study/nextUp";
 import { selectReviewQueue, countDueForReview, selectLooseEnd } from "@/lib/study/reviewQueue";
-import { buildStudyPlan, type PlanWeakArea, type StudyPlan } from "@/lib/study/planner";
-import { diagnosticSkillLabels } from "@/lib/diagnostics/skills";
-import type { PlacementResult } from "@/lib/placement/scoring";
 import {
   deriveWeekActivity,
   pacingVerdict,
@@ -24,7 +21,6 @@ import {
   type PacingVerdict,
 } from "@/lib/study/homeSignals";
 import { estimateSessionMinutes } from "@/lib/study/sessionLength";
-import { allEntries } from "@/lib/teaching/theory";
 
 // Weakest attempted part across all skills, with its exam — used to send the
 // learner to a fresh paper targeting their weakest area.
@@ -216,198 +212,6 @@ async function readExamDate(): Promise<string | null> {
     .eq("id", userId)
     .maybeSingle();
   return (data?.exam_date as string | null) ?? null;
-}
-
-/** The learner's latest completed adaptive placement result (reading/UoE only). */
-async function readPlacementResult(): Promise<PlacementResult | null> {
-  const supabase = await createClient();
-  const { data: claimsData } = await supabase.auth.getClaims();
-  const userId = claimsData?.claims.sub;
-  if (!userId) return null;
-  const { data } = await supabase
-    .from("placement_sessions")
-    .select("result")
-    .eq("user_id", userId)
-    .eq("status", "completed")
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle<{ result: PlacementResult | null }>();
-  return data?.result ?? null;
-}
-
-/**
- * Merge graded-history weakness with the placement estimate. HISTORY WINS: a
- * skill with graded attempts uses its real accuracy; placement (reading/UoE only)
- * fills a measurable skill ONLY when it has no history yet. So an existing user is
- * never regressed by a stale placement, and a fresh learner still gets a tailored
- * plan from their assessment.
- */
-function mergeWeakAreas(diag: Diagnostics, placement: PlacementResult | null): PlanWeakArea[] {
-  const fromHistory = diag.skills.filter((s) => s.hasData);
-  const haveHistory = new Set(fromHistory.map((s) => s.skill));
-  const areas: PlanWeakArea[] = fromHistory.map((s) => ({
-    skill: s.skill,
-    label: s.label,
-    accuracyPct: s.accuracyPct,
-    source: "history" as const,
-  }));
-  if (placement) {
-    for (const ps of placement.perSkillReadiness) {
-      if (haveHistory.has(ps.skill)) continue; // history wins
-      areas.push({
-        skill: ps.skill,
-        label: diagnosticSkillLabels[ps.skill] ?? ps.skill,
-        accuracyPct: ps.accuracyPct,
-        source: "placement",
-      });
-    }
-  }
-  return areas;
-}
-
-/** Backward-scheduled study plan to the exam date, weighted by weak skills
- *  (graded history > placement estimate) with a "why this plan" provenance line. */
-export async function getStudyPlan(): Promise<{ plan: StudyPlan; diag: Diagnostics }> {
-  const [diag, examDate, placement, t, locale] = await Promise.all([
-    getDiagnostics(),
-    readExamDate(),
-    readPlacementResult(),
-    getTranslations("dashboard"),
-    getLocale(),
-  ]);
-  const plan = buildStudyPlan({ examDate, weakAreas: mergeWeakAreas(diag, placement) }, t, locale);
-  return { plan, diag };
-}
-
-export interface TriageItem {
-  kind: "review" | "weak-area" | "paper" | "theory";
-  title: string;
-  detail: string;
-  href: string;
-  cta: string;
-  done: boolean;
-}
-
-export interface DailyTriage {
-  hasData: boolean;
-  readiness: number;
-  readinessBand: string;
-  cefrLevel: string | null;
-  daysUntilExam: number | null;
-  items: TriageItem[];
-}
-
-async function countAttemptsToday(): Promise<number> {
-  const supabase = await createClient();
-  const { data: claimsData } = await supabase.auth.getClaims();
-  const userId = claimsData?.claims.sub;
-  if (!userId) return 0;
-  const startOfTodayIso = new Date(new Date().toISOString().slice(0, 10) + "T00:00:00.000Z").toISOString();
-  const { data } = await supabase
-    .from("history")
-    .select("id")
-    .eq("user_id", userId)
-    .gte("created_at", startOfTodayIso);
-  return (data ?? []).length;
-}
-
-/**
- * Composes today's plan: review + the highest-leverage weak-area drill (merged
- * source — a precise history part, else the weakest measurable skill from
- * placement) + a paper, paced to readiness + days-until-exam, plus an optional
- * "read the rule" theory nudge when grammar is the weak spot. Done-state inferred.
- */
-export async function getDailyTriage(): Promise<DailyTriage> {
-  const [diag, mistakes, examDate, attemptsToday, placement, t] = await Promise.all([
-    getDiagnostics(),
-    getMistakeLog(),
-    readExamDate(),
-    countAttemptsToday(),
-    readPlacementResult(),
-    getTranslations("dashboard"),
-  ]);
-
-  const dueReviewCount = countDueForReview(mistakes);
-  const weakAreas = mergeWeakAreas(diag, placement);
-  const weakPart = weakestPart(diag); // a precise part link from graded history
-  const plan = buildStudyPlan({ examDate, weakAreas }, t);
-
-  const readiness = diag.overallReadiness;
-  const daysUntil = plan.daysUntil;
-  // Pace up when the exam is close and readiness is still low.
-  const pacedUp = daysUntil != null && daysUntil <= 7 && readiness < 65;
-
-  const items: TriageItem[] = [];
-
-  items.push({
-    kind: "review",
-    title: t("triage.review.title"),
-    detail:
-      dueReviewCount > 0
-        ? t("triage.review.detailDue", { count: dueReviewCount })
-        : t("triage.review.detailClear"),
-    href: "/dashboard/review",
-    cta: dueReviewCount > 0 ? t("triage.review.ctaStart") : t("triage.review.ctaBrowse"),
-    done: dueReviewCount === 0,
-  });
-
-  if (weakPart) {
-    items.push({
-      kind: "weak-area",
-      title: t("triage.weakArea.title", { partName: weakPart.partName }),
-      detail: t("triage.weakArea.detail", { pct: weakPart.accuracyPct }),
-      href: `/practice/${weakPart.exam}/${weakPart.part}`,
-      cta: t("triage.weakArea.cta"),
-      done: false,
-    });
-  } else if (weakAreas.length > 0) {
-    // No graded part yet → steer to the weakest measurable skill from placement.
-    const w = [...weakAreas].sort((a, b) => a.accuracyPct - b.accuracyPct)[0];
-    items.push({
-      kind: "weak-area",
-      title: t("triage.weakArea.title", { partName: w.label }),
-      detail: t("triage.weakArea.detail", { pct: Math.round(w.accuracyPct) }),
-      href: "/practice",
-      cta: t("triage.weakArea.cta"),
-      done: false,
-    });
-  }
-
-  // Theory nudge (gated on the Theory section existing + a grammar weakness).
-  const grammarWeak = weakAreas.some((w) => w.skill === "use-of-english");
-  if (grammarWeak && allEntries().length > 0) {
-    items.push({
-      kind: "theory",
-      title: t("triage.theory.title"),
-      detail: t("triage.theory.detail"),
-      href: "/learn/theory",
-      cta: t("triage.theory.cta"),
-      done: false,
-    });
-  }
-
-  items.push({
-    kind: "paper",
-    title: t("triage.paper.title"),
-    detail:
-      attemptsToday > 0
-        ? t("triage.paper.detailDone", { count: attemptsToday })
-        : pacedUp
-          ? t("triage.paper.detailPush")
-          : t("triage.paper.detailKeep"),
-    href: "/practice",
-    cta: t("triage.paper.cta"),
-    done: attemptsToday > 0,
-  });
-
-  return {
-    hasData: diag.hasData,
-    readiness,
-    readinessBand: diag.overallBand,
-    cefrLevel: diag.cefrLevel,
-    daysUntilExam: daysUntil,
-    items,
-  };
 }
 
 // ---- Mistake-pattern classifier (U3/U4/U5) ----

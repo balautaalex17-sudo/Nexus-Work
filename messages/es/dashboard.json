@@ -77,7 +77,63 @@
     "why": "Por qué este plan",
     "provenanceHistory": "{skill} tiene prioridad: es tu punto más débil, con un {pct}% en la práctica reciente.",
     "provenancePlacement": "{skill} tiene prioridad: tu prueba de nivel lo situó en un {pct}%.",
-    "provenanceNone": "Personalizaremos el plan cuando hagas algunas pruebas o el test de nivel."
+    "provenanceNone": "Personalizaremos el plan cuando hagas algunas pruebas o el test de nivel.",
+    "todayHeading": "Plan de hoy",
+    "progressHeading": "Tu progreso",
+    "roadHeading": "Camino al día del examen",
+    "updatePlan": "Editar plan o disponibilidad",
+    "refreshPlan": "Actualizar mi plan",
+    "refreshing": "Actualizando…",
+    "commitCta": "Empezar mi plan",
+    "daysPerWeekLabel": "Días por semana",
+    "daysPerWeekValue": "{count, plural, one {# día por semana} other {# días por semana}}",
+    "minutesPerDayLabel": "Minutos por día",
+    "minutesValue": "{count} min al día",
+    "errorNoExam": "Elige primero un examen objetivo.",
+    "errorNoDate": "Indica el día en que harás el examen.",
+    "errorGeneric": "Algo salió mal. Inténtalo de nuevo.",
+    "streakValue": "{count, plural, =0 {Aún sin racha} one {racha de # día} other {racha de # días}}",
+    "verdictAhead": "Por delante del ritmo",
+    "verdictOnTrack": "En camino",
+    "verdictBehind": "Un poco atrasado",
+    "weekSessionsLabel": "Esta semana",
+    "weekSessionsValue": "{done} de {target} sesiones",
+    "adherenceLabel": "{pct}% de tus días planificados cumplidos hasta ahora.",
+    "taperFocus": "Repaso mixto + simulacro cronometrado",
+    "weekActiveDays": "{count, plural, one {# día activo} other {# días activos}}",
+    "driftMessage": "Tu plan prioriza {committed}, pero ahora {current} es tu punto más débil. Actualiza para reenfocar.",
+    "todayEmptyTitle": "Nada más por hoy.",
+    "todayEmptyBody": "Estás al día: vuelve mañana o adelántate con una prueba.",
+    "markDone": "Marcar como hecho",
+    "markUndone": "Marcar como no hecho",
+    "estMinutes": "~{count} min",
+    "task": {
+      "review": {
+        "title": "Vacía tu cola de repaso",
+        "detail": "{count, plural, one {# error por corregir} other {# errores por corregir}}",
+        "cta": "Repasar"
+      },
+      "drill": {
+        "title": "Practica {partName}",
+        "detail": "Tu parte más débil, al {pct}%.",
+        "cta": "Practicar"
+      },
+      "theory": {
+        "title": "Lee la regla",
+        "detail": "Un repaso rápido de gramática para el enfoque de esta semana.",
+        "cta": "Leer"
+      },
+      "paper": {
+        "title": "Haz una prueba de práctica",
+        "detail": "Mantén tu ritmo diario.",
+        "cta": "Empezar"
+      },
+      "mock": {
+        "title": "Haz un simulacro cronometrado",
+        "detail": "Práctica en condiciones de examen a medida que se acerca el día.",
+        "cta": "Empezar simulacro"
+      }
+    }
   },
   "review": {
     "eyebrow": "El repaso de hoy",

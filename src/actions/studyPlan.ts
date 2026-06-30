@@ -229,6 +229,7 @@ export async function getCommittedPlan(): Promise<CommittedPlanResult> {
     examPassed: daysUntilExam !== null && daysUntilExam <= 0,
     weeklyFocus,
     currentWeekIndex: weekIdx,
+    dueReviewCount,
     weekDateRanges: weeklyFocus.map((_, i) => weekDateRange(plan.committed_at, i, plan.exam_date, locale)),
     weekActiveCounts: weeklyFocus.map((_, i) => weekActiveCount(plan.committed_at, i, [...activeDays])),
     todayTasks,

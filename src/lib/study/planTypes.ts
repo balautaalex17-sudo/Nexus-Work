@@ -81,6 +81,8 @@ export interface CommittedPlanView {
   examPassed: boolean;
   weeklyFocus: WeeklyFocus[];
   currentWeekIndex: number;
+  /** Mistakes due for review today (drives the review task copy). */
+  dueReviewCount: number;
   /** Date ranges per week (derived live from committed_at), index-aligned to weeklyFocus. */
   weekDateRanges: string[];
   /** Active-day counts per week (completions ∪ history), index-aligned. */

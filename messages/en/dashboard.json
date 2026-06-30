@@ -77,7 +77,63 @@
     "why": "Why this plan",
     "provenanceHistory": "{skill} is front-loaded — it's your weakest skill at {pct}% in recent practice.",
     "provenancePlacement": "{skill} is front-loaded — your placement assessment put it at {pct}%.",
-    "provenanceNone": "We'll tailor this once you've done a few papers or the placement test."
+    "provenanceNone": "We'll tailor this once you've done a few papers or the placement test.",
+    "todayHeading": "Today's plan",
+    "progressHeading": "Your progress",
+    "roadHeading": "Road to exam day",
+    "updatePlan": "Edit plan or availability",
+    "refreshPlan": "Refresh my plan",
+    "refreshing": "Refreshing…",
+    "commitCta": "Start my plan",
+    "daysPerWeekLabel": "Days per week",
+    "daysPerWeekValue": "{count, plural, one {# day a week} other {# days a week}}",
+    "minutesPerDayLabel": "Minutes per day",
+    "minutesValue": "{count} min a day",
+    "errorNoExam": "Pick a target exam first.",
+    "errorNoDate": "Set the day you'll sit the exam.",
+    "errorGeneric": "Something went wrong. Try again.",
+    "streakValue": "{count, plural, =0 {No streak yet} one {# day streak} other {# day streak}}",
+    "verdictAhead": "Ahead of pace",
+    "verdictOnTrack": "On track",
+    "verdictBehind": "A little behind",
+    "weekSessionsLabel": "This week",
+    "weekSessionsValue": "{done} of {target} sessions",
+    "adherenceLabel": "{pct}% of your planned days met so far.",
+    "taperFocus": "Mixed review + timed mock",
+    "weekActiveDays": "{count, plural, one {# active day} other {# active days}}",
+    "driftMessage": "Your plan front-loads {committed}, but {current} is now your weakest. Refresh to refocus.",
+    "todayEmptyTitle": "Nothing left for today.",
+    "todayEmptyBody": "You're clear — come back tomorrow, or get ahead with a paper.",
+    "markDone": "Mark done",
+    "markUndone": "Mark not done",
+    "estMinutes": "~{count} min",
+    "task": {
+      "review": {
+        "title": "Clear your review queue",
+        "detail": "{count, plural, one {# mistake to clear} other {# mistakes to clear}}",
+        "cta": "Review"
+      },
+      "drill": {
+        "title": "Drill {partName}",
+        "detail": "Your weakest part at {pct}%.",
+        "cta": "Practise"
+      },
+      "theory": {
+        "title": "Read the rule",
+        "detail": "A quick grammar refresher for this week's focus.",
+        "cta": "Read"
+      },
+      "paper": {
+        "title": "Do a practice paper",
+        "detail": "Keep your daily reps up.",
+        "cta": "Start"
+      },
+      "mock": {
+        "title": "Sit a timed mock",
+        "detail": "Exam-condition practice as the day nears.",
+        "cta": "Start mock"
+      }
+    }
   },
   "review": {
     "eyebrow": "Today's review",
