@@ -133,7 +133,8 @@
         "detail": "Exam-condition practice as the day nears.",
         "cta": "Start mock"
       }
-    }
+    },
+    "errorPastDate": "Pick a future date."
   },
   "review": {
     "eyebrow": "Today's review",

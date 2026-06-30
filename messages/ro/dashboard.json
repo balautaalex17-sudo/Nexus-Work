@@ -133,7 +133,8 @@
         "detail": "Exersare în condiții de examen pe măsură ce se apropie ziua.",
         "cta": "Începe simularea"
       }
-    }
+    },
+    "errorPastDate": "Alege o dată din viitor."
   },
   "review": {
     "eyebrow": "Recapitularea de azi",

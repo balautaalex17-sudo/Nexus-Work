@@ -53,6 +53,7 @@ export function PlanSetupForm({
   const [minutesPerDay, setMinutesPerDay] = useState(initialMinutesPerDay);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const today = new Date().toISOString().slice(0, 10);
 
   const commit = () => {
     setError(null);
@@ -62,6 +63,10 @@ export function PlanSetupForm({
     }
     if (!examDate) {
       setError(tp("errorNoDate"));
+      return;
+    }
+    if (examDate < today) {
+      setError(tp("errorPastDate"));
       return;
     }
     startTransition(async () => {
@@ -135,6 +140,7 @@ export function PlanSetupForm({
           <Input
             id="planExamDate"
             type="date"
+            min={today}
             value={examDate}
             onChange={(e) => setExamDate(e.target.value)}
           />

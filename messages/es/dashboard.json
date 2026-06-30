@@ -133,7 +133,8 @@
         "detail": "Práctica en condiciones de examen a medida que se acerca el día.",
         "cta": "Empezar simulacro"
       }
-    }
+    },
+    "errorPastDate": "Elige una fecha futura."
   },
   "review": {
     "eyebrow": "El repaso de hoy",

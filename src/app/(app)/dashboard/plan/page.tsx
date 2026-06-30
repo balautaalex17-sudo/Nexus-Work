@@ -42,6 +42,11 @@ export default async function StudyPlanPage() {
     getTranslations("dashboard.plan"),
   ]);
 
+  const todayKey = new Date().toISOString().slice(0, 10);
+  // A profile can carry a stale past exam date — don't pre-fill it (committing a
+  // past date is meaningless and would bounce straight to the "passed" state).
+  const setupDate = saved.date && saved.date >= todayKey ? saved.date : "";
+
   // No committed plan yet → setup + commit flow.
   if (!view) {
     return (
@@ -50,7 +55,7 @@ export default async function StudyPlanPage() {
           <p className="eyebrow mb-3">{t("eyebrow")}</p>
           <h1 className="mb-3 font-display text-3xl text-[#2C2C24]">{t("noDateTitle")}</h1>
           <p className="mx-auto mb-8 max-w-xl text-[#78786C]">{t("noDateBody")}</p>
-          <PlanSetupForm initialExam={saved.exam} initialLevel={saved.level} initialDate={saved.date} />
+          <PlanSetupForm initialExam={saved.exam} initialLevel={saved.level} initialDate={setupDate} />
           <div className="mt-8">
             <Link href="/dashboard/mistakes">
               <Button variant="outline">{t("todaysFocus")}</Button>
@@ -94,7 +99,6 @@ export default async function StudyPlanPage() {
         { skill: view.provenanceSkill.label, pct: view.provenanceSkill.accuracyPct },
       )
     : t("provenanceNone");
-  const todayKey = new Date().toISOString().slice(0, 10);
 
   return (
     <Section maxWidth="2xl" spacing="default">

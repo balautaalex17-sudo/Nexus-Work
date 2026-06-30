@@ -267,6 +267,11 @@ async function doCommit(input: CommitPlanInput): Promise<CommitResult> {
   }
   const { exam, examDate, daysPerWeek, minutesPerDay } = parsed.data;
 
+  // Defensive: a plan to a past date is meaningless (the client validates too).
+  if (examDate < new Date().toISOString().slice(0, 10)) {
+    return { ok: false, error: "Exam date is in the past" };
+  }
+
   const supabase = await createClient();
   const userId = await authUserId();
   if (!userId) return { ok: false, error: "Not signed in" };

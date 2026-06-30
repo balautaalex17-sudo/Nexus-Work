@@ -133,7 +133,8 @@
         "detail": "Entraînement en conditions d'examen à l'approche du jour J.",
         "cta": "Commencer l'examen blanc"
       }
-    }
+    },
+    "errorPastDate": "Choisis une date future."
   },
   "review": {
     "eyebrow": "Révision du jour",
