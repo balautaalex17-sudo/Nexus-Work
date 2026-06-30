@@ -6,27 +6,57 @@ import { ArrowRight, MagnifyingGlass, X } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import { theoryTopicLabel, type CefrLevel, type TheoryEntry, type TheoryTopicId } from "@/lib/teaching/theory/types";
 
-// The browsable Theory list: filter by CEFR level + topic chips + text search.
-// Pure client-side filtering over the entries passed by the server route. A real
-// empty state when nothing matches.
+// The browsable Theory notebook. Two modes:
+//  • Browse (default): entries grouped under topic headers — a scannable table of
+//    contents, so the structure of the whole notebook is visible at a glance.
+//  • Search: a flat result list across every topic.
+// The only filter is a slim level row, and it shows ONLY levels that actually have
+// entries (no dead A1/C1/C2 chips that 404 to an empty state).
 
-const LEVELS: CefrLevel[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
+const LEVEL_ORDER: CefrLevel[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
 export function TheoryList({ entries, topics }: { entries: TheoryEntry[]; topics: TheoryTopicId[] }) {
   const [level, setLevel] = useState<CefrLevel | "all">("all");
-  const [topic, setTopic] = useState<TheoryTopicId | "all">("all");
   const [query, setQuery] = useState("");
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return entries.filter((e) => {
-      if (level !== "all" && e.level !== level) return false;
-      if (topic !== "all" && e.topic !== topic) return false;
-      if (q && !(e.title.toLowerCase().includes(q) || e.summary.toLowerCase().includes(q) || e.topic.includes(q)))
-        return false;
-      return true;
-    });
-  }, [entries, level, topic, query]);
+  // Levels that actually have content, in CEFR order — no broken empty chips.
+  const levels = useMemo(() => {
+    const present = new Set(entries.map((e) => e.level));
+    return LEVEL_ORDER.filter((l) => present.has(l));
+  }, [entries]);
+
+  const q = query.trim().toLowerCase();
+  const searching = q.length > 0;
+
+  const byLevel = useMemo(
+    () => entries.filter((e) => (level === "all" ? true : e.level === level)),
+    [entries, level],
+  );
+
+  // Search mode: flat results across all topics.
+  const results = useMemo(() => {
+    if (!searching) return [];
+    return byLevel.filter(
+      (e) =>
+        e.title.toLowerCase().includes(q) ||
+        e.summary.toLowerCase().includes(q) ||
+        theoryTopicLabel(e.topic).toLowerCase().includes(q),
+    );
+  }, [byLevel, q, searching]);
+
+  // Browse mode: group the level-filtered entries by topic (in the given topic
+  // order), each group sorted A1→C2. Empty groups are dropped.
+  const groups = useMemo(() => {
+    if (searching) return [];
+    return topics
+      .map((t) => ({
+        topic: t,
+        entries: byLevel
+          .filter((e) => e.topic === t)
+          .sort((a, b) => LEVEL_ORDER.indexOf(a.level) - LEVEL_ORDER.indexOf(b.level)),
+      }))
+      .filter((g) => g.entries.length > 0);
+  }, [byLevel, topics, searching]);
 
   return (
     <div className="space-y-5">
@@ -35,7 +65,7 @@ export function TheoryList({ entries, topics }: { entries: TheoryEntry[]; topics
         <h1 className="font-display text-xl font-bold leading-tight text-[#2C2C24] sm:text-[var(--text-2xl)]">
           Grammar &amp; usage
         </h1>
-        <p className="mt-1 text-sm text-[#78786C]">Clear, leveled explanations with examples. Browse by level or topic.</p>
+        <p className="mt-1 text-sm text-[#78786C]">Browse by topic, or search for a specific point.</p>
       </div>
 
       <div className="relative">
@@ -64,46 +94,77 @@ export function TheoryList({ entries, topics }: { entries: TheoryEntry[]; topics
         )}
       </div>
 
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-        <Chip label="All levels" active={level === "all"} onClick={() => setLevel("all")} />
-        {LEVELS.map((l) => (
-          <Chip key={l} label={l} active={level === l} onClick={() => setLevel(l)} />
-        ))}
-      </div>
-
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-        <Chip label="All topics" active={topic === "all"} onClick={() => setTopic("all")} />
-        {topics.map((t) => (
-          <Chip key={t} label={theoryTopicLabel(t)} active={topic === t} onClick={() => setTopic(t)} />
-        ))}
-      </div>
-
-      {filtered.length === 0 ? (
-        <div className="rounded-[1.5rem] border border-dashed border-[#DED8CF] bg-[#FEFEFA] px-6 py-12 text-center">
-          <p className="font-display text-xl font-bold text-[#2C2C24]">No matching topics</p>
-          <p className="mx-auto mt-1 max-w-sm text-sm text-[#78786C]">Try a different level, topic, or search term.</p>
+      {/* One slim filter row — level only, populated levels only. */}
+      <div className="flex items-center gap-2">
+        <span className="flex-none text-[11px] font-bold uppercase tracking-[0.12em] text-[#A6A192]">Level</span>
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-0.5">
+          <Chip label="All" active={level === "all"} onClick={() => setLevel("all")} />
+          {levels.map((l) => (
+            <Chip key={l} label={l} active={level === l} onClick={() => setLevel(l)} />
+          ))}
         </div>
+      </div>
+
+      {searching ? (
+        results.length === 0 ? (
+          <EmptyState />
+        ) : (
+          <div className="space-y-3">
+            <p className="text-sm text-[#78786C]">
+              {results.length} result{results.length === 1 ? "" : "s"}
+            </p>
+            {results.map((e) => (
+              <EntryCard key={e.id} entry={e} showTopic />
+            ))}
+          </div>
+        )
+      ) : groups.length === 0 ? (
+        <EmptyState />
       ) : (
-        <div className="space-y-3">
-          {filtered.map((e) => (
-            <Link
-              key={e.id}
-              href={`/learn/theory/${e.id}`}
-              className="group flex items-center justify-between gap-3 rounded-[1.25rem] border border-[#DED8CF] bg-[#FEFEFA] px-4 py-4 shadow-soft transition-colors hover:border-[#5D7052]/50 active:scale-[0.99]"
-            >
-              <span className="min-w-0">
-                <span className="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-[0.1em] text-[#A6A192]">
-                  <span className="rounded-full bg-[#5D7052]/12 px-2 py-0.5 text-[#5D7052]">{e.level}</span>
-                  {theoryTopicLabel(e.topic)}
-                </span>
-                <span className="mt-1 block font-display text-lg font-bold leading-tight text-[#2C2C24]">{e.title}</span>
-                <span className="mt-0.5 block text-sm leading-snug text-[#78786C]">{e.summary}</span>
-              </span>
-              <ArrowRight size={18} weight="bold" className="flex-none text-[#5D7052]" aria-hidden />
-            </Link>
+        <div className="space-y-8">
+          {groups.map((g) => (
+            <section key={g.topic} className="space-y-3">
+              <div className="flex items-baseline justify-between gap-3 border-b border-[#DED8CF] pb-2">
+                <h2 className="font-display text-base font-bold text-[#45403A]">{theoryTopicLabel(g.topic)}</h2>
+                <span className="flex-none text-xs font-semibold text-[#A6A192]">{g.entries.length}</span>
+              </div>
+              <div className="space-y-3">
+                {g.entries.map((e) => (
+                  <EntryCard key={e.id} entry={e} />
+                ))}
+              </div>
+            </section>
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+function EntryCard({ entry, showTopic }: { entry: TheoryEntry; showTopic?: boolean }) {
+  return (
+    <Link
+      href={`/learn/theory/${entry.id}`}
+      className="group flex items-center justify-between gap-3 rounded-[1.25rem] border border-[#DED8CF] bg-[#FEFEFA] px-4 py-4 shadow-soft transition-colors hover:border-[#5D7052]/50 active:scale-[0.99]"
+    >
+      <span className="min-w-0">
+        <span className="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-[0.1em] text-[#A6A192]">
+          <span className="rounded-full bg-[#5D7052]/12 px-2 py-0.5 text-[#5D7052]">{entry.level}</span>
+          {showTopic && theoryTopicLabel(entry.topic)}
+        </span>
+        <span className="mt-1 block font-display text-lg font-bold leading-tight text-[#2C2C24]">{entry.title}</span>
+        <span className="mt-0.5 block line-clamp-2 text-sm leading-snug text-[#78786C]">{entry.summary}</span>
+      </span>
+      <ArrowRight size={18} weight="bold" className="flex-none text-[#5D7052]" aria-hidden />
+    </Link>
+  );
+}
+
+function EmptyState() {
+  return (
+    <div className="rounded-[1.5rem] border border-dashed border-[#DED8CF] bg-[#FEFEFA] px-6 py-12 text-center">
+      <p className="font-display text-xl font-bold text-[#2C2C24]">No matching topics</p>
+      <p className="mx-auto mt-1 max-w-sm text-sm text-[#78786C]">Try a different level or search term.</p>
     </div>
   );
 }
