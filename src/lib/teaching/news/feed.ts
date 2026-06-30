@@ -5,7 +5,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import type { FeedArticle, ReadableArticle } from "@/lib/teaching/feedTypes";
 import type { DerivedTopic } from "@/lib/teaching/forYouTopics";
 import { runWithConcurrency } from "@/lib/concurrency";
-import { fetchNewsItems } from "./provider";
+import { fetchCandidates, type RawNewsItem } from "./provider";
+import { enrichArticle } from "./enrich";
 import { cacheNewsImage } from "./imageCache";
 import { levelArticleBody, levelHeadlines, type LeveledBody } from "./leveling";
 import { rankAndSelect } from "./rank";
@@ -18,6 +19,7 @@ import { rankAndSelect } from "./rank";
 
 const FEED_TTL_MS = 60 * 60 * 1000; // reuse a topic+level feed within the hour
 const FEED_MIN_CACHED = 6; // a "warm" feed needs at least this many recent rows
+const ENRICH_CONCURRENCY = 14; // ≥ candidate pool → a single best-effort enrich wave
 
 const READ_MINUTES: Record<string, number> = { A1: 2, A2: 2, B1: 3, B2: 3, C1: 4, C2: 4 };
 function readMinutes(level: string): number {
@@ -80,28 +82,58 @@ export async function getFeed(topic: string, level: string, opts?: FeedOpts): Pr
     }
   }
 
-  // Cold / stale / forced: fetch the candidate pool, drop already-shown stories
-  // (so a forced refresh varies the set), level + interest-score the headlines in
-  // ONE call, rank interest-first (bounded photo penalty), then proxy images for
-  // only the chosen stories and store.
-  const pool = await fetchNewsItems(topic);
-  const candidates =
-    exclude.size > 0 ? pool.filter((it) => !exclude.has(articleId(topicNorm, level, it.url))) : pool;
-  if (candidates.length === 0) return [];
+  // Cold / stale / forced: fetch the candidate pool (fast — no publisher fetch),
+  // then level headlines and enrich photos IN PARALLEL (independent: leveling
+  // needs only the title + Bing's description seed; enrich UPGRADES image/summary
+  // /source). Merge with the Bing-provided floor, drop already-shown stories,
+  // rank interest-first, proxy images for the chosen stories, and store.
+  const pool = await fetchCandidates(topic);
+  if (pool.length === 0) return [];
 
-  const leveled = await levelHeadlines(candidates, level);
-  const chosen = rankAndSelect(
-    candidates.map((it, i) => ({
-      hasPhoto: Boolean(it.imageUrl),
-      hasSummary: Boolean(it.description),
-      source: it.source,
+  const preItems: RawNewsItem[] = pool.map((c) => ({
+    title: c.title,
+    description: c.description ?? "",
+    source: c.sourceName ?? "News",
+    url: c.link,
+    imageUrl: c.thumb,
+  }));
+  const [leveled, enriched] = await Promise.all([
+    levelHeadlines(preItems, level),
+    runWithConcurrency(pool, ENRICH_CONCURRENCY, (c) => enrichArticle(c.link)),
+  ]);
+
+  // Merge: enrich UPGRADES; the Bing-provided values are the guaranteed floor so a
+  // bot-blocked/slow enrich never costs the card its photo, source, or seed.
+  const merged = pool.map((c, i) => {
+    const e = enriched[i];
+    return {
+      item: {
+        title: c.title,
+        description: e.summary ?? c.description ?? "",
+        source: e.host ?? c.sourceName ?? "News",
+        url: e.finalUrl ?? c.link,
+        imageUrl: e.imageUrl ?? c.thumb ?? null,
+      } as RawNewsItem,
+      headline: leveled[i]?.headline ?? c.title,
       interest: leveled[i]?.interest ?? 0.5,
+    };
+  });
+
+  // Drop already-shown stories (a forced refresh varies the set). The id basis is
+  // the final (merged) url — same as before, so client excludeIds still match.
+  const kept =
+    exclude.size > 0 ? merged.filter((m) => !exclude.has(articleId(topicNorm, level, m.item.url))) : merged;
+  if (kept.length === 0) return [];
+
+  const chosen = rankAndSelect(
+    kept.map((m) => ({
+      hasPhoto: Boolean(m.item.imageUrl),
+      hasSummary: Boolean(m.item.description),
+      source: m.item.source,
+      interest: m.interest,
     })),
   );
-  const selected = chosen.map((i) => ({
-    item: candidates[i],
-    headline: leveled[i]?.headline ?? candidates[i].title,
-  }));
+  const selected = chosen.map((i) => ({ item: kept[i].item, headline: kept[i].headline }));
 
   const images = await Promise.all(selected.map((s) => cacheNewsImage(s.item.imageUrl)));
 

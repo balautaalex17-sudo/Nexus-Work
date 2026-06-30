@@ -2,7 +2,6 @@ import "server-only";
 
 import { chatJson } from "@/lib/gemini/client";
 import { runWithConcurrency } from "@/lib/concurrency";
-import { enrichArticle } from "./enrich";
 
 // News provider seam — KEYLESS, multi-source for real variety + non-mainstream
 // reach (A2). Discovery combines:
@@ -25,8 +24,7 @@ export interface RawNewsItem {
   imageUrl: string | null;
 }
 
-const CANDIDATES = 20; // merged pool across sources; feed levels + ranks → 9
-const ENRICH_CONCURRENCY = 20; // pool size → a single enrich wave (~1.5-2s)
+const CANDIDATES = 14; // merged pool across sources; feed levels + ranks → 9
 
 // Curated keyless RSS from independent / specialist / non-mainstream outlets.
 // Whole-publication feeds, filtered to the topic by title-term overlap before
@@ -64,7 +62,7 @@ function isEnglishish(title: string): boolean {
   return nonAscii / title.length < 0.2;
 }
 
-interface Candidate {
+export interface Candidate {
   title: string;
   link: string;
   /** Real lead image from the feed itself: Bing's <News:Image> thumbnail (sized)
@@ -219,12 +217,13 @@ async function nicheCandidates(topic: string): Promise<Candidate[]> {
 }
 
 /**
- * Fetch the enriched CANDIDATE POOL for a topic from Bing (base + expanded
- * angles) + the niche feeds, round-robin-merged so every source is represented,
- * deduped by title. The feed (rank.ts) levels + interest-ranks this pool down to
- * the final stories. Returns up to CANDIDATES items.
+ * Fetch the CANDIDATE POOL for a topic from Bing (base + expanded angles) + the
+ * niche feeds, round-robin-merged so every source is represented, deduped by
+ * title. FAST: no per-publisher enrich here — each candidate already carries a
+ * Bing thumbnail + source + description, so the feed can level headlines and
+ * enrich photos in parallel (feed.ts). Returns up to CANDIDATES items.
  */
-export async function fetchNewsItems(topic: string): Promise<RawNewsItem[]> {
+export async function fetchCandidates(topic: string): Promise<Candidate[]> {
   const t = topic.trim();
 
   // Expand + fetch the base query + niche feeds concurrently (hide AI latency).
@@ -249,21 +248,5 @@ export async function fetchNewsItems(topic: string): Promise<RawNewsItem[]> {
       if (candidates.length >= CANDIDATES) break;
     }
   }
-  if (candidates.length === 0) return [];
-
-  // Enrich in one wave: real photo + factual summary from each publisher page.
-  const enriched = await runWithConcurrency(candidates, ENRICH_CONCURRENCY, (c) => enrichArticle(c.link));
-
-  return candidates.map((c, i) => {
-    const e = enriched[i];
-    return {
-      // enrich UPGRADES; the Bing-provided values are the guaranteed floor so a
-      // bot-blocked enrich never costs the card its photo, source, or seed.
-      title: c.title,
-      description: e.summary ?? c.description ?? "",
-      source: e.host ?? c.sourceName ?? "News",
-      url: e.finalUrl ?? c.link,
-      imageUrl: e.imageUrl ?? c.thumb ?? null,
-    };
-  });
+  return candidates;
 }

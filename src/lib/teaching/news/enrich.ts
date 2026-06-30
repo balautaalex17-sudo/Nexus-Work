@@ -1,11 +1,13 @@
 import "server-only";
 
 // Keyless per-article enrichment: fetch the article page once and read the
-// publisher's own OpenGraph/meta tags for a real lead photo + a short factual
-// summary. The summary is used ONLY as a factual seed for an original AI
-// retelling (KTD1) — we never store or display the source's body text. Bounded
-// by a timeout; returns nulls on any failure so the feed degrades to a gradient
-// tile + headline-only leveling.
+// publisher's own OpenGraph/meta tags to UPGRADE a feed item — a higher-res
+// publisher og:image and a fuller og:description. The photo + source + a seed
+// description already come from the feed itself (Bing News:Image/News:Source,
+// niche media tags), so enrich is best-effort: a miss only forgoes the upgrade,
+// never the photo. The summary is used ONLY as a factual seed for an original AI
+// retelling (KTD1) — we never store or display the source's body text. Bounded by
+// a short timeout (the Bing floor covers a slow/blocked publisher).
 
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36";
@@ -58,7 +60,7 @@ export async function enrichArticle(url: string): Promise<Enriched> {
     const res = await fetch(url, {
       redirect: "follow",
       headers: { "user-agent": UA, "accept-language": "en-US,en;q=0.9" },
-      signal: AbortSignal.timeout(4500),
+      signal: AbortSignal.timeout(2500),
     });
     const host = (() => {
       try {
