@@ -11,12 +11,19 @@ import { theoryTopicLabel, type TheoryEntry } from "@/lib/teaching/theory/types"
 
 function renderInline(text: string): ReactNode[] {
   // Split keeping **bold** and `code` delimiters; everything else is plain text.
-  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, i) => {
+  return text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g).map((part, i) => {
     if (/^\*\*[^*]+\*\*$/.test(part)) {
       return (
         <strong key={i} className="font-bold text-[#2C2C24]">
           {part.slice(2, -2)}
         </strong>
+      );
+    }
+    if (/^\*[^*]+\*$/.test(part)) {
+      return (
+        <em key={i} className="italic">
+          {part.slice(1, -1)}
+        </em>
       );
     }
     if (/^`[^`]+`$/.test(part)) {
