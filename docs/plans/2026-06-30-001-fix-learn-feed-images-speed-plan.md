@@ -1,6 +1,6 @@
 ---
 title: "fix: Learn feed image coverage + cold-load speed"
-status: active
+status: completed
 date: 2026-06-30
 type: fix
 branch: feat/teaching-mode
