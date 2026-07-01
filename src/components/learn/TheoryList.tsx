@@ -84,12 +84,14 @@ export function TheoryList({ entries, topics }: { entries: TheoryEntry[]; topics
 
   return (
     <div className="space-y-5">
+      {/* Header matches the feed's shape (eyebrow + h1, no lede) so the section
+          tab control below sits at the same Y — switching in feels like a tab
+          swap, not a page jump. */}
       <div>
         <p className="eyebrow">{t("theory.eyebrow")}</p>
         <h1 className="font-display text-xl font-bold leading-tight text-[#2C2C24] sm:text-[var(--text-2xl)]">
           {t("theory.title")}
         </h1>
-        <p className="mt-1 text-sm text-[#78786C]">{t("theory.lede")}</p>
       </div>
 
       {/* Section nav (shared with the feed) — a left-aligned segmented control so
@@ -157,9 +159,11 @@ export function TheoryList({ entries, topics }: { entries: TheoryEntry[]; topics
         ) : (
           <div className="space-y-3">
             <p className="text-sm text-[#78786C]">{t("theory.results", { count: results.length })}</p>
-            {results.map((e) => (
-              <EntryCard key={e.id} entry={e} showLevel />
-            ))}
+            <div className="grid gap-3 md:grid-cols-2">
+              {results.map((e) => (
+                <EntryCard key={e.id} entry={e} showLevel />
+              ))}
+            </div>
           </div>
         )
       ) : groups.length === 0 ? (
@@ -175,7 +179,7 @@ export function TheoryList({ entries, topics }: { entries: TheoryEntry[]; topics
                 </h2>
                 <span className="flex-none text-xs font-semibold text-[#A6A192]">{g.entries.length}</span>
               </div>
-              <div className="space-y-3">
+              <div className="grid gap-3 md:grid-cols-2">
                 {g.entries.map((e) => (
                   <EntryCard key={e.id} entry={e} />
                 ))}
