@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "i18n:check": "node scripts/check-i18n-parity.mjs",
+    "ui:audit": "node scripts/check-hardcoded-ui.mjs",
     "theory:check": "node scripts/check-theory.mjs"
   },
   "dependencies": {
