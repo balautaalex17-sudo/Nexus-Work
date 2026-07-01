@@ -155,7 +155,7 @@ function LevelFilter({
           )}
           onClick={() => onChange(exam)}
         >
-          {exam}
+          {exam.replace(/_/g, " ")}
         </button>
       ))}
     </div>
@@ -495,7 +495,7 @@ export function DashboardMistakesHub({
                   {visibleMistakes.length}
                 </p>
                 <p className="mt-2 text-sm text-[#4A4A40]">
-                  {level ? `${level} only.` : "All levels."}
+                  {level ? `${level.replace(/_/g, " ")} only.` : "All levels."}
                 </p>
               </Card>
               <Card shapeIndex={2} className="px-6 py-5">
@@ -629,7 +629,7 @@ export function DashboardMistakesHub({
                         <td className="pl-8 whitespace-nowrap">{formatDate(paper.created_at)}</td>
                         <td>
                           <span className="inline-flex rounded-full bg-[#E6DCCD] px-2.5 py-0.5 text-xs font-bold text-[#4A4A40]">
-                            {paper.exam}
+                            {paper.exam.replace(/_/g, " ")}
                           </span>
                         </td>
                         <td>
