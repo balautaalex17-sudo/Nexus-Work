@@ -26,5 +26,8 @@
   },
   "footer": {
     "tagline": "Práctica de exámenes estilo Cambridge, independiente, para aprender y repasar"
+  },
+  "meta": {
+    "description": "Práctica de Cambridge KET, PET, FCE, CAE y CPE, corregida en cuanto terminas."
   }
 }

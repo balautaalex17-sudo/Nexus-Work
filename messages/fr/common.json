@@ -26,5 +26,8 @@
   },
   "footer": {
     "tagline": "Entraînement indépendant aux examens de type Cambridge pour apprendre et réviser"
+  },
+  "meta": {
+    "description": "Entraînement Cambridge KET, PET, FCE, CAE et CPE, corrigé dès que vous terminez."
   }
 }
