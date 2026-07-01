@@ -1,7 +1,6 @@
 import { Section } from "@/components/ui/Section";
 import { BlobField } from "@/components/ui/BlobField";
 import { ExploreFeed } from "@/components/learn/ExploreFeed";
-import { getEngagementAction } from "@/actions/teachingEngagement";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Learn — Nexus Work" };
@@ -30,9 +29,6 @@ export default async function LearnHome() {
     initialLevel = prof?.cefr_level ?? undefined;
   }
 
-  const eng = await getEngagementAction();
-  const engagement = "engagement" in eng ? eng.engagement : null;
-
   return (
     <div className="relative overflow-x-clip">
       <BlobField
@@ -43,12 +39,7 @@ export default async function LearnHome() {
         ]}
       />
       <Section maxWidth="lg" className="!pt-6">
-        <ExploreFeed
-          streak={engagement?.streak ?? 0}
-          atRisk={engagement?.atRisk ?? false}
-          initialTopic={initialTopic}
-          initialLevel={initialLevel}
-        />
+        <ExploreFeed initialTopic={initialTopic} initialLevel={initialLevel} />
       </Section>
     </div>
   );

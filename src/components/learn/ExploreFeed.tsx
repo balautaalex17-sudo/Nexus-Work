@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowClockwise, MagnifyingGlass, Plant, X } from "@phosphor-icons/react/dist/ssr";
+import { ArrowClockwise, MagnifyingGlass, X } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import { useHideOnScroll } from "@/lib/useHideOnScroll";
 import { activeTopic, topics } from "@/lib/teaching/stub";
@@ -10,8 +10,6 @@ import type { FeedArticle } from "@/lib/teaching/feedTypes";
 import { getFeedAction, getForYouFeedAction, setLearnLevelAction } from "@/actions/teaching";
 import { NewsCard } from "./NewsCard";
 import { VocabularyTab } from "./VocabularyTab";
-
-// streak/atRisk come from the real teaching_engagement row (fetched by the page).
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 const DEFAULT_LEVEL = "B1";
@@ -28,13 +26,9 @@ function normalizeLevel(v: string | undefined): string {
 // with a skeleton while loading and a real empty state when there are no stories.
 
 export function ExploreFeed({
-  streak = 0,
-  atRisk = false,
   initialTopic,
   initialLevel,
 }: {
-  streak?: number;
-  atRisk?: boolean;
   initialTopic?: string;
   initialLevel?: string;
 }) {
@@ -130,25 +124,11 @@ export function ExploreFeed({
 
   return (
     <div className="space-y-5">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="eyebrow">Learn</p>
-          <h1 className="font-display text-xl sm:text-[var(--text-2xl)] font-bold leading-tight text-[#2C2C24]">
-            Read what you love
-          </h1>
-        </div>
-        <span
-          className={cn(
-            "inline-flex flex-none items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-bold",
-            atRisk
-              ? "streak-at-risk border-[#C18C5D]/50 bg-[#C18C5D]/10 text-[#A85448]"
-              : "border-[#DED8CF] bg-[#FEFEFA] text-[#2C2C24]",
-          )}
-          title={atRisk ? "Streak at risk — read something today" : `${streak}-day streak`}
-        >
-          <Plant size={16} weight="fill" className="text-[#5D7052]" aria-hidden />
-          {streak}
-        </span>
+      <div>
+        <p className="eyebrow">Learn</p>
+        <h1 className="font-display text-xl sm:text-[var(--text-2xl)] font-bold leading-tight text-[#2C2C24]">
+          Read what you love
+        </h1>
       </div>
 
       {/* Sticky on mobile so search stays reachable while scrolling; the
