@@ -1,3 +1,229 @@
 {
-  "title": "Erreurs"
+  "title": "Erreurs",
+  "tab": {
+    "mistakes": "Erreurs",
+    "drill": "Séries d’entraînement",
+    "papers": "Épreuves terminées"
+  },
+  "filter": {
+    "allLevels": "Tous les niveaux"
+  },
+  "hero": {
+    "eyebrow": {
+      "papers": "Épreuves terminées",
+      "drill": "Séries d’entraînement",
+      "mistakes": "Erreurs"
+    },
+    "heading": {
+      "papers": "Toutes les épreuves complètes que vous avez soumises.",
+      "drill": "Vos entraînements personnalisés créés à partir d’erreurs sélectionnées.",
+      "mistakes": "Erreurs regroupées par niveau et par partie."
+    },
+    "lede": "Les erreurs sont des questions individuelles enregistrées. Les épreuves terminées sont des exercices complets soumis. Les séries d’entraînement sont des jeux de pratique réutilisables que vous créez à partir de vos erreurs."
+  },
+  "explainer": {
+    "summary": "Comment fonctionnent les erreurs et l’entraînement",
+    "mistakes": {
+      "heading": "Erreurs",
+      "body": "Chaque question corrigée automatiquement que vous ratez est enregistrée ici comme une erreur, regroupée par niveau et par partie — ce que vous avez écrit à côté de la réponse attendue.",
+      "active": "Actives",
+      "arrow": "répondez-y correctement à nouveau",
+      "resolved": "Résolues",
+      "note": "Rien n’est supprimé automatiquement — les erreurs restent jusqu’à ce que vous les supprimiez. Les retours sur les productions écrites sont suivis séparément et ne peuvent pas servir d’entraînement."
+    },
+    "drilling": {
+      "heading": "Entraînement",
+      "intro": "Cochez des erreurs pour créer une <b>série d’entraînement</b> réutilisable, ou utilisez « S’entraîner sur des questions similaires pour cette partie » pour travailler toute une partie d’un coup. Deux façons de s’entraîner :",
+      "similar": "<b>S’entraîner sur des questions similaires</b> — de nouveaux exercices sur le même point faible, pour apprendre la compétence, pas la réponse. Conserve un compte des tentatives et des réussites.",
+      "redo": "<b>Refaire les originales</b> — rejouez exactement les questions que vous avez ratées. En réussir une résout l’erreur."
+    }
+  },
+  "stats": {
+    "stored": "Erreurs enregistrées",
+    "storedLevel": "{level} uniquement.",
+    "storedAll": "Tous les niveaux.",
+    "active": "Actives",
+    "activeNote": "Encore utiles à travailler.",
+    "resolved": "Résolues",
+    "resolvedNote": "Conservées jusqu’à ce que vous les supprimiez."
+  },
+  "drillHome": {
+    "eyebrow": "Séries d’entraînement",
+    "heading": "Entraînement réutilisable à partir des erreurs.",
+    "note": "Créez de nouvelles séries depuis l’onglet Erreurs en sélectionnant des erreurs individuelles.",
+    "practiceMore": "S’entraîner davantage",
+    "chooseMistakes": "Choisir des erreurs",
+    "empty": {
+      "eyebrow": "Aucune série d’entraînement pour l’instant",
+      "heading": "Créez-en une à partir des Erreurs.",
+      "body": "Choisissez les erreurs individuelles de votre choix, nommez la série, puis entraînez-vous quand vous le souhaitez.",
+      "cta": "Créer une série d’entraînement"
+    },
+    "customSet": "Série personnalisée",
+    "itemCount": "{count, plural, one {# erreur sélectionnée} other {# erreurs sélectionnées}} - mis à jour {date}",
+    "practiceSimilar": "S’entraîner sur des questions similaires",
+    "redoOriginals": "Refaire les originales"
+  },
+  "drillChoice": {
+    "lede": "Choisissez de travailler les mêmes points faibles dans de nouveaux contextes ou de refaire les questions originales ratées.",
+    "similar": {
+      "eyebrow": "Recommandé",
+      "heading": "S’entraîner sur des questions similaires",
+      "body": "De nouveaux mini-exercices fondés sur le même schéma d’erreur, mot, structure ou stratégie de lecture.",
+      "cta": "S’entraîner sur des questions similaires"
+    },
+    "redo": {
+      "eyebrow": "Mode révision",
+      "heading": "Refaire les originales",
+      "body": "Répondez à nouveau exactement aux questions que vous avez ratées dans les épreuves terminées.",
+      "cta": "Refaire les originales"
+    }
+  },
+  "unavailable": "{count, plural, one {# élément enregistré n’est plus disponible} other {# éléments enregistrés ne sont plus disponibles}} car l’erreur ou l’épreuve terminée a été supprimée.",
+  "group": {
+    "levelPart": "{level} {partName}",
+    "level": "Erreurs {level}",
+    "selected": "Erreurs sélectionnées"
+  },
+  "papers": {
+    "empty": {
+      "heading": "Aucune épreuve terminée ici.",
+      "body": "Terminez une épreuve et elle apparaîtra ici pour la révision.",
+      "cta": "Choisir une épreuve"
+    },
+    "table": {
+      "date": "Date",
+      "level": "Niveau",
+      "part": "Partie",
+      "title": "Titre",
+      "score": "Score",
+      "actions": "Actions"
+    },
+    "openFeedback": "Ouvrir le retour",
+    "reviewPaper": "Réviser l’épreuve",
+    "viewMistakes": "Voir les erreurs"
+  },
+  "library": {
+    "emptyHeading": "Aucune erreur ici.",
+    "emptyBody": "Choisissez un autre niveau ou terminez une épreuve. Les erreurs individuelles apparaîtront ici, regroupées par partie.",
+    "deleteTitle": "Supprimer la question {number} ?",
+    "deleteTitleFallback": "Supprimer l’erreur ?",
+    "deleteDescription": "L’épreuve terminée restera dans votre historique, mais cette erreur sera retirée de la bibliothèque d’erreurs et de toutes les séries d’entraînement qui l’utilisent.",
+    "deleteConfirm": "Supprimer l’erreur",
+    "createSet": "Créer une série d’entraînement",
+    "selectedCount": "{count} sélectionnée(s)",
+    "pickBelow": "Choisissez des erreurs ci-dessous.",
+    "pickBody": "Enregistrez les questions corrigées automatiquement sélectionnées dans un entraînement réutilisable. Les retours sur les productions écrites sont suivis ici séparément.",
+    "addTo": "Ajouter à",
+    "newSet": "Nouvelle série d’entraînement",
+    "setName": "Nom de la série",
+    "setNamePlaceholder": "ex. Corrections CAE Part 3",
+    "appendNote": "Les erreurs sélectionnées seront ajoutées à la série existante.",
+    "saving": "Enregistrement...",
+    "createSetCta": "Créer la série",
+    "addToSet": "Ajouter à la série",
+    "created": "Série d’entraînement créée.",
+    "added": "Erreurs ajoutées à la série d’entraînement.",
+    "deleted": "Erreur supprimée.",
+    "partSummary": "{mistakes, plural, one {# erreur enregistrée} other {# erreurs enregistrées}} provenant de {papers, plural, one {# épreuve terminée} other {# épreuves terminées}}.",
+    "activeCount": "{count} actives",
+    "resolvedCount": "{count} résolues",
+    "collapse": "Réduire la partie",
+    "expand": "Développer la partie",
+    "practiceSimilarPart": "S’entraîner sur des questions similaires pour cette partie",
+    "trackedOnly": "Suivies uniquement",
+    "selectPart": "Sélectionner la partie",
+    "clearPart": "Désélectionner la partie",
+    "viewPapers": "Voir les épreuves terminées pour cette partie",
+    "openWritingFeedback": "Ouvrir le retour sur la production écrite",
+    "openPaperFull": "Ouvrir l’épreuve terminée",
+    "add": "Ajouter",
+    "resolved": "Résolue",
+    "active": "Active",
+    "criterion": "Critère",
+    "question": "Question {number}",
+    "writingFeedback": "Retour sur la production écrite",
+    "similarTally": "{attempted} similaires - {correct} correctes",
+    "fromPaper": "Extrait de {title} - {date}",
+    "yourBand": "Votre note",
+    "youWrote": "Vous avez écrit",
+    "goal": "Objectif",
+    "expected": "Attendu",
+    "openPaper": "Ouvrir l’épreuve",
+    "deleteMistake": "Supprimer l’erreur"
+  },
+  "deletePaper": {
+    "title": "Supprimer l’épreuve terminée ?",
+    "description": "Cela supprimera « {title} », son journal d’erreurs et toutes les questions de séries d’entraînement qui en proviennent.",
+    "confirm": "Supprimer l’épreuve"
+  },
+  "deleteSet": {
+    "title": "Supprimer la série d’entraînement ?",
+    "description": "Cela supprimera « {name} ». Vos erreurs et vos épreuves terminées resteront enregistrées.",
+    "confirm": "Supprimer la série"
+  },
+  "miniDrill": {
+    "practicePrompt": "Entraînez-vous sur « {word} » dans une nouvelle phrase →",
+    "generating": "Génération d’un nouvel entraînement…",
+    "tryAgain": "Réessayer",
+    "newContext": "Nouveau contexte pour « {word} »",
+    "correct": "Correct",
+    "yourPick": "Votre choix",
+    "check": "Vérifier",
+    "tryAnother": "Essayer une autre phrase",
+    "hide": "Masquer"
+  },
+  "why": "Pourquoi :",
+  "session": {
+    "currentDrill": "Entraînement en cours",
+    "mistakeCount": "{count, plural, one {# erreur} other {# erreurs}}",
+    "questionCount": "{count, plural, one {# question} other {# questions}}",
+    "answered": "Répondues",
+    "checkedThisRound": "{count, plural, one {# élément vérifié ce tour-ci.} other {# éléments vérifiés ce tour-ci.}}",
+    "question": "Question {number}",
+    "fromExam": "Extrait de {title} - {exam}",
+    "correct": "Correct",
+    "stillWrong": "Toujours faux",
+    "showSource": "Afficher le texte source",
+    "typeAnswer": "Saisissez votre réponse",
+    "expected": "Attendu :",
+    "answeredOf": "{answered} sur {total} répondues",
+    "latestScore": "Dernier score : {score}/{max}",
+    "practiceElse": "S’entraîner sur autre chose",
+    "checking": "Vérification...",
+    "gradeDrill": "Corriger cet entraînement",
+    "gapMissed": "Espace {number}, la question que vous avez ratée",
+    "gapOther": "autre espace"
+  },
+  "similar": {
+    "title": "Entraînement similaire",
+    "noneAvailable": "Aucune erreur disponible.",
+    "backToMistakes": "Retour aux erreurs",
+    "freshCount": "{count, plural, one {# nouvel exercice} other {# nouveaux exercices}}",
+    "generating": "Génération de nouveaux exercices",
+    "generatingBody": "Création d’une toute nouvelle série d’exercices similaires à partir de vos erreurs...",
+    "grading": "Correction de votre entraînement",
+    "gradingBody": "Vérification de chaque réponse...",
+    "noneSelected": "Aucune erreur sélectionnée.",
+    "gradeAnswered": "Corriger {count} répondues",
+    "qShort": "Q{number}",
+    "basedOn": "D’après : {title}",
+    "missingParagraph": "Paragraphe manquant",
+    "answer": "Réponse",
+    "needsWork": "À retravailler",
+    "youWrote": "Vous avez écrit",
+    "blank": "(vide)",
+    "correctionReview": "Révision des corrections",
+    "whatChanged": "Ce qui a changé ce tour-ci.",
+    "scoreCorrect": "{score}/{max} correctes",
+    "correctGroup": "Correctes ({count})",
+    "noneRound": "Aucune ce tour-ci.",
+    "needsWorkGroup": "À retravailler ({count})",
+    "perfectSet": "Rien à réviser. Série parfaite.",
+    "whatNext": "Et ensuite ?",
+    "doAnother": "Faire un autre test",
+    "redoThis": "Refaire celle-ci",
+    "createSimilar": "En créer une similaire",
+    "backToDrillSets": "Retour aux séries d’entraînement"
+  }
 }

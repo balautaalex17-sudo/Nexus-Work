@@ -12,5 +12,9 @@
   "next": "Suivant",
   "close": "Fermer",
   "continue": "Continuer",
-  "done": "Terminé"
+  "done": "Terminé",
+  "delete": "Supprimer",
+  "deleting": "Suppression…",
+  "remove": "Retirer",
+  "removing": "Retrait…"
 }

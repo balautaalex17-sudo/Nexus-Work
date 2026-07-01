@@ -12,5 +12,9 @@
   "next": "Next",
   "close": "Close",
   "continue": "Continue",
-  "done": "Done"
+  "done": "Done",
+  "delete": "Delete",
+  "deleting": "Deleting…",
+  "remove": "Remove",
+  "removing": "Removing…"
 }

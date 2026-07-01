@@ -1,3 +1,229 @@
 {
-  "title": "Errores"
+  "title": "Errores",
+  "tab": {
+    "mistakes": "Errores",
+    "drill": "Series de práctica",
+    "papers": "Exámenes completados"
+  },
+  "filter": {
+    "allLevels": "Todos los niveles"
+  },
+  "hero": {
+    "eyebrow": {
+      "papers": "Exámenes completados",
+      "drill": "Series de práctica",
+      "mistakes": "Errores"
+    },
+    "heading": {
+      "papers": "Todos los exámenes completos que has enviado.",
+      "drill": "Tus series personalizadas a partir de errores seleccionados.",
+      "mistakes": "Errores agrupados por nivel y parte."
+    },
+    "lede": "Los errores son preguntas guardadas de forma individual. Los exámenes completados son ejercicios completos ya enviados. Las series de práctica son conjuntos reutilizables que creas a partir de tus errores."
+  },
+  "explainer": {
+    "summary": "Cómo funcionan los errores y la práctica",
+    "mistakes": {
+      "heading": "Errores",
+      "body": "Cada pregunta corregida automáticamente que fallas se guarda aquí como un error, agrupado por nivel y parte: lo que escribiste junto a la respuesta esperada.",
+      "active": "Activo",
+      "arrow": "vuelve a acertarla",
+      "resolved": "Resuelto",
+      "note": "No se elimina nada automáticamente: se conservan hasta que los borres. Los comentarios de escritura se registran por separado y no se pueden practicar."
+    },
+    "drilling": {
+      "heading": "Práctica",
+      "intro": "Marca errores para crear una <b>serie de práctica</b> reutilizable, o usa «Practicar similar en esta parte» para practicar una parte entera de una vez. Dos formas de practicar:",
+      "similar": "<b>Practicar similar</b>: ejercicios nuevos sobre el mismo punto débil, para que aprendas la destreza, no la respuesta. Lleva un recuento de intentos y aciertos.",
+      "redo": "<b>Rehacer originales</b>: vuelve a hacer las preguntas exactas que fallaste. Al acertar una, el error queda resuelto."
+    }
+  },
+  "stats": {
+    "stored": "Errores guardados",
+    "storedLevel": "Solo {level}.",
+    "storedAll": "Todos los niveles.",
+    "active": "Activos",
+    "activeNote": "Aún merece la pena practicarlos.",
+    "resolved": "Resueltos",
+    "resolvedNote": "Se conservan hasta que los borres."
+  },
+  "drillHome": {
+    "eyebrow": "Series de práctica",
+    "heading": "Práctica reutilizable de errores.",
+    "note": "Crea series nuevas desde la pestaña Errores seleccionando errores individuales.",
+    "practiceMore": "Practicar más",
+    "chooseMistakes": "Elegir errores",
+    "empty": {
+      "eyebrow": "Aún no hay series de práctica",
+      "heading": "Crea una a partir de tus errores.",
+      "body": "Elige los errores que quieras, ponle nombre a la serie y practícala cuando te apetezca.",
+      "cta": "Crear una serie de práctica"
+    },
+    "customSet": "Serie personalizada",
+    "itemCount": "{count, plural, one {# error seleccionado} other {# errores seleccionados}} - actualizado {date}",
+    "practiceSimilar": "Practicar similar",
+    "redoOriginals": "Rehacer originales"
+  },
+  "drillChoice": {
+    "lede": "Elige si prefieres practicar los mismos puntos débiles en contextos nuevos o rehacer las preguntas originales que fallaste.",
+    "similar": {
+      "eyebrow": "Recomendado",
+      "heading": "Practicar similar",
+      "body": "Miniejercicios nuevos basados en el mismo patrón de error, palabra, estructura o estrategia de lectura.",
+      "cta": "Practicar similar"
+    },
+    "redo": {
+      "eyebrow": "Modo repaso",
+      "heading": "Rehacer originales",
+      "body": "Vuelve a responder las preguntas exactas que fallaste en los exámenes completados.",
+      "cta": "Rehacer originales"
+    }
+  },
+  "unavailable": "{count, plural, one {# elemento guardado ya no está disponible} other {# elementos guardados ya no están disponibles}} porque se eliminó el error o el examen completado.",
+  "group": {
+    "levelPart": "{level} {partName}",
+    "level": "Errores de {level}",
+    "selected": "Errores seleccionados"
+  },
+  "papers": {
+    "empty": {
+      "heading": "Aquí no hay exámenes completados.",
+      "body": "Completa un examen y aparecerá aquí para repasarlo.",
+      "cta": "Elegir un examen"
+    },
+    "table": {
+      "date": "Fecha",
+      "level": "Nivel",
+      "part": "Parte",
+      "title": "Título",
+      "score": "Puntuación",
+      "actions": "Acciones"
+    },
+    "openFeedback": "Abrir comentarios",
+    "reviewPaper": "Repasar examen",
+    "viewMistakes": "Ver errores"
+  },
+  "library": {
+    "emptyHeading": "Aquí no hay errores.",
+    "emptyBody": "Elige otro nivel o completa un examen. Los errores individuales aparecerán aquí agrupados por parte.",
+    "deleteTitle": "¿Eliminar la pregunta {number}?",
+    "deleteTitleFallback": "¿Eliminar el error?",
+    "deleteDescription": "El examen completado permanecerá en tu historial, pero este error se eliminará de la biblioteca de errores y de las series de práctica que lo usen.",
+    "deleteConfirm": "Eliminar error",
+    "createSet": "Crear serie de práctica",
+    "selectedCount": "{count} seleccionados",
+    "pickBelow": "Elige errores abajo.",
+    "pickBody": "Guarda las preguntas corregidas automáticamente que selecciones en una serie de práctica reutilizable. Los comentarios de escritura se registran aquí por separado.",
+    "addTo": "Añadir a",
+    "newSet": "Nueva serie de práctica",
+    "setName": "Nombre de la serie",
+    "setNamePlaceholder": "p. ej. Correcciones de CAE Part 3",
+    "appendNote": "Los errores seleccionados se añadirán a la serie existente.",
+    "saving": "Guardando...",
+    "createSetCta": "Crear serie",
+    "addToSet": "Añadir a la serie",
+    "created": "Serie de práctica creada.",
+    "added": "Errores añadidos a la serie de práctica.",
+    "deleted": "Error eliminado.",
+    "partSummary": "{mistakes, plural, one {# error guardado} other {# errores guardados}} de {papers, plural, one {# examen completado} other {# exámenes completados}}.",
+    "activeCount": "{count} activos",
+    "resolvedCount": "{count} resueltos",
+    "collapse": "Contraer parte",
+    "expand": "Expandir parte",
+    "practiceSimilarPart": "Practicar similar en esta parte",
+    "trackedOnly": "Solo registrados",
+    "selectPart": "Seleccionar parte",
+    "clearPart": "Deseleccionar parte",
+    "viewPapers": "Ver exámenes completados de esta parte",
+    "openWritingFeedback": "Abrir comentarios de escritura",
+    "openPaperFull": "Abrir examen completado",
+    "add": "Añadir",
+    "resolved": "Resuelto",
+    "active": "Activo",
+    "criterion": "Criterio",
+    "question": "Pregunta {number}",
+    "writingFeedback": "Comentarios de escritura",
+    "similarTally": "{attempted} similares - {correct} correctas",
+    "fromPaper": "De {title} - {date}",
+    "yourBand": "Tu banda",
+    "youWrote": "Escribiste",
+    "goal": "Objetivo",
+    "expected": "Esperado",
+    "openPaper": "Abrir examen",
+    "deleteMistake": "Eliminar error"
+  },
+  "deletePaper": {
+    "title": "¿Eliminar el examen completado?",
+    "description": "Esto eliminará «{title}», su registro de errores y las preguntas de series de práctica que provengan de él.",
+    "confirm": "Eliminar examen"
+  },
+  "deleteSet": {
+    "title": "¿Eliminar la serie de práctica?",
+    "description": "Esto eliminará «{name}». Tus errores y exámenes completados se conservarán.",
+    "confirm": "Eliminar serie"
+  },
+  "miniDrill": {
+    "practicePrompt": "Practica «{word}» en una frase nueva →",
+    "generating": "Generando práctica nueva…",
+    "tryAgain": "Intentar de nuevo",
+    "newContext": "Nuevo contexto para «{word}»",
+    "correct": "Correcto",
+    "yourPick": "Tu elección",
+    "check": "Comprobar",
+    "tryAnother": "Probar otra frase",
+    "hide": "Ocultar"
+  },
+  "why": "Por qué:",
+  "session": {
+    "currentDrill": "Práctica actual",
+    "mistakeCount": "{count, plural, one {# error} other {# errores}}",
+    "questionCount": "{count, plural, one {# pregunta} other {# preguntas}}",
+    "answered": "Respondidas",
+    "checkedThisRound": "{count, plural, one {# elemento comprobado en esta ronda.} other {# elementos comprobados en esta ronda.}}",
+    "question": "Pregunta {number}",
+    "fromExam": "De {title} - {exam}",
+    "correct": "Correcto",
+    "stillWrong": "Sigue mal",
+    "showSource": "Mostrar el texto de origen",
+    "typeAnswer": "Escribe tu respuesta",
+    "expected": "Esperado:",
+    "answeredOf": "Respondidas {answered} de {total}",
+    "latestScore": "Última puntuación: {score}/{max}",
+    "practiceElse": "Practicar otra cosa",
+    "checking": "Comprobando...",
+    "gradeDrill": "Corregir esta práctica",
+    "gapMissed": "Hueco {number}, la pregunta que fallaste",
+    "gapOther": "otro hueco"
+  },
+  "similar": {
+    "title": "Práctica similar",
+    "noneAvailable": "No hay errores disponibles.",
+    "backToMistakes": "Volver a los errores",
+    "freshCount": "{count, plural, one {# ejercicio nuevo} other {# ejercicios nuevos}}",
+    "generating": "Generando ejercicios nuevos",
+    "generatingBody": "Creando una serie totalmente nueva de ejercicios similares basados en tus errores...",
+    "grading": "Corrigiendo tu práctica",
+    "gradingBody": "Comprobando cada respuesta...",
+    "noneSelected": "No hay errores seleccionados.",
+    "gradeAnswered": "Corregir {count} respondidas",
+    "qShort": "P{number}",
+    "basedOn": "Basado en: {title}",
+    "missingParagraph": "Párrafo que falta",
+    "answer": "Respuesta",
+    "needsWork": "Necesita trabajo",
+    "youWrote": "Escribiste",
+    "blank": "(en blanco)",
+    "correctionReview": "Repaso de correcciones",
+    "whatChanged": "Qué ha cambiado en esta ronda.",
+    "scoreCorrect": "{score}/{max} correctas",
+    "correctGroup": "Correctas ({count})",
+    "noneRound": "Ninguna en esta ronda.",
+    "needsWorkGroup": "Necesitan trabajo ({count})",
+    "perfectSet": "Nada que repasar. Serie perfecta.",
+    "whatNext": "¿Qué sigue?",
+    "doAnother": "Hacer otra prueba",
+    "redoThis": "Rehacer esta",
+    "createSimilar": "Crear una similar",
+    "backToDrillSets": "Volver a las series de práctica"
+  }
 }

@@ -1,3 +1,229 @@
 {
-  "title": "Greșeli"
+  "title": "Greșeli",
+  "tab": {
+    "mistakes": "Greșeli",
+    "drill": "Seturi de exersare",
+    "papers": "Teste finalizate"
+  },
+  "filter": {
+    "allLevels": "Toate nivelurile"
+  },
+  "hero": {
+    "eyebrow": {
+      "papers": "Teste finalizate",
+      "drill": "Seturi de exersare",
+      "mistakes": "Greșeli"
+    },
+    "heading": {
+      "papers": "Fiecare test complet pe care l-ai trimis.",
+      "drill": "Exersările tale personalizate din greșelile selectate.",
+      "mistakes": "Greșeli grupate pe nivel și parte."
+    },
+    "lede": "Greșelile sunt întrebări individuale salvate. Testele finalizate sunt exerciții complete trimise. Seturile de exersare sunt seturi reutilizabile pe care le construiești din greșeli."
+  },
+  "explainer": {
+    "summary": "Cum funcționează greșelile și exersarea",
+    "mistakes": {
+      "heading": "Greșeli",
+      "body": "Fiecare întrebare corectată automat la care greșești este salvată aici ca o greșeală, grupată pe nivel și parte — ce ai scris alături de răspunsul așteptat.",
+      "active": "Active",
+      "arrow": "răspunde din nou corect",
+      "resolved": "Rezolvate",
+      "note": "Nimic nu se șterge automat — rămân până le ștergi tu. Feedbackul la scriere este urmărit separat și nu poate fi exersat."
+    },
+    "drilling": {
+      "heading": "Exersare",
+      "intro": "Bifează greșelile într-un <b>Set de exersare</b> reutilizabil sau folosește „Exersează similar pentru această parte” ca să exersezi o parte întreagă dintr-o dată. Două moduri de a exersa:",
+      "similar": "<b>Exersează similar</b> — exerciții noi pornind de la același punct slab, ca să înveți competența, nu răspunsul. Ține evidența încercărilor și a răspunsurilor corecte.",
+      "redo": "<b>Reia originalele</b> — reia exact întrebările pe care le-ai greșit. Un răspuns corect rezolvă greșeala."
+    }
+  },
+  "stats": {
+    "stored": "Greșeli salvate",
+    "storedLevel": "Doar {level}.",
+    "storedAll": "Toate nivelurile.",
+    "active": "Active",
+    "activeNote": "Merită încă exersate.",
+    "resolved": "Rezolvate",
+    "resolvedNote": "Păstrate până le ștergi."
+  },
+  "drillHome": {
+    "eyebrow": "Seturi de exersare",
+    "heading": "Exersare reutilizabilă a greșelilor.",
+    "note": "Creează seturi noi din fila Greșeli, selectând greșeli individuale.",
+    "practiceMore": "Exersează mai mult",
+    "chooseMistakes": "Alege greșeli",
+    "empty": {
+      "eyebrow": "Încă niciun set de exersare",
+      "heading": "Construiește unul din Greșeli.",
+      "body": "Alege orice greșeli individuale, dă un nume setului, apoi exersează-l oricând vrei.",
+      "cta": "Creează un set de exersare"
+    },
+    "customSet": "Set personalizat",
+    "itemCount": "{count, plural, one {# greșeală selectată} few {# greșeli selectate} other {# de greșeli selectate}} - actualizat {date}",
+    "practiceSimilar": "Exersează similar",
+    "redoOriginals": "Reia originalele"
+  },
+  "drillChoice": {
+    "lede": "Alege dacă vrei să exersezi aceleași puncte slabe în contexte noi sau să reiei întrebările originale greșite.",
+    "similar": {
+      "eyebrow": "Recomandat",
+      "heading": "Exersează similar",
+      "body": "Mini-exerciții noi bazate pe același tipar de greșeală, cuvânt, structură sau tehnică de citire.",
+      "cta": "Exersează similar"
+    },
+    "redo": {
+      "eyebrow": "Mod recapitulare",
+      "heading": "Reia originalele",
+      "body": "Răspunde din nou exact la întrebările pe care le-ai greșit în testele finalizate.",
+      "cta": "Reia originalele"
+    }
+  },
+  "unavailable": "{count, plural, one {# element salvat nu mai este disponibil} few {# elemente salvate nu mai sunt disponibile} other {# de elemente salvate nu mai sunt disponibile}} deoarece greșeala sau testul finalizat a fost șters.",
+  "group": {
+    "levelPart": "{level} {partName}",
+    "level": "Greșeli {level}",
+    "selected": "Greșeli selectate"
+  },
+  "papers": {
+    "empty": {
+      "heading": "Niciun test finalizat aici.",
+      "body": "Finalizează un test și va apărea aici pentru recapitulare.",
+      "cta": "Alege un test"
+    },
+    "table": {
+      "date": "Data",
+      "level": "Nivel",
+      "part": "Parte",
+      "title": "Titlu",
+      "score": "Scor",
+      "actions": "Acțiuni"
+    },
+    "openFeedback": "Deschide feedbackul",
+    "reviewPaper": "Recapitulează testul",
+    "viewMistakes": "Vezi greșelile"
+  },
+  "library": {
+    "emptyHeading": "Nicio greșeală aici.",
+    "emptyBody": "Alege alt nivel sau finalizează un test. Greșelile individuale vor apărea aici grupate pe parte.",
+    "deleteTitle": "Ștergi întrebarea {number}?",
+    "deleteTitleFallback": "Ștergi greșeala?",
+    "deleteDescription": "Testul finalizat va rămâne în istoricul tău, dar această greșeală va fi eliminată din biblioteca de greșeli și din orice set de exersare care o folosește.",
+    "deleteConfirm": "Șterge greșeala",
+    "createSet": "Creează un set de exersare",
+    "selectedCount": "{count} selectate",
+    "pickBelow": "Alege greșeli mai jos.",
+    "pickBody": "Salvează într-un set de exersare reutilizabil întrebările corectate automat pe care le-ai selectat. Feedbackul la scriere este urmărit aici separat.",
+    "addTo": "Adaugă la",
+    "newSet": "Set nou de exersare",
+    "setName": "Numele setului",
+    "setNamePlaceholder": "ex. Corectări CAE Part 3",
+    "appendNote": "Greșelile selectate vor fi adăugate la setul existent.",
+    "saving": "Se salvează...",
+    "createSetCta": "Creează setul",
+    "addToSet": "Adaugă la set",
+    "created": "Set de exersare creat.",
+    "added": "Greșeli adăugate la setul de exersare.",
+    "deleted": "Greșeală ștearsă.",
+    "partSummary": "{mistakes, plural, one {# greșeală salvată} few {# greșeli salvate} other {# de greșeli salvate}} din {papers, plural, one {# test finalizat} few {# teste finalizate} other {# de teste finalizate}}.",
+    "activeCount": "{count} active",
+    "resolvedCount": "{count} rezolvate",
+    "collapse": "Restrânge partea",
+    "expand": "Extinde partea",
+    "practiceSimilarPart": "Exersează similar pentru această parte",
+    "trackedOnly": "Doar cele urmărite",
+    "selectPart": "Selectează partea",
+    "clearPart": "Deselectează partea",
+    "viewPapers": "Vezi testele finalizate pentru această parte",
+    "openWritingFeedback": "Deschide feedbackul la scriere",
+    "openPaperFull": "Deschide testul finalizat",
+    "add": "Adaugă",
+    "resolved": "Rezolvate",
+    "active": "Active",
+    "criterion": "Criteriu",
+    "question": "Întrebarea {number}",
+    "writingFeedback": "Feedback la scriere",
+    "similarTally": "{attempted} similare - {correct} corecte",
+    "fromPaper": "Din {title} - {date}",
+    "yourBand": "Banda ta",
+    "youWrote": "Ai scris",
+    "goal": "Obiectiv",
+    "expected": "Așteptat",
+    "openPaper": "Deschide testul",
+    "deleteMistake": "Șterge greșeala"
+  },
+  "deletePaper": {
+    "title": "Ștergi testul finalizat?",
+    "description": "Aceasta va șterge „{title}”, jurnalul său de greșeli și orice întrebări din seturile de exersare provenite din el.",
+    "confirm": "Șterge testul"
+  },
+  "deleteSet": {
+    "title": "Ștergi setul de exersare?",
+    "description": "Aceasta va șterge „{name}”. Greșelile și testele tale finalizate vor rămâne salvate.",
+    "confirm": "Șterge setul"
+  },
+  "miniDrill": {
+    "practicePrompt": "Exersează „{word}” într-o propoziție nouă →",
+    "generating": "Se generează o exersare nouă…",
+    "tryAgain": "Încearcă din nou",
+    "newContext": "Context nou pentru „{word}”",
+    "correct": "Corect",
+    "yourPick": "Alegerea ta",
+    "check": "Verifică",
+    "tryAnother": "Încearcă altă propoziție",
+    "hide": "Ascunde"
+  },
+  "why": "De ce:",
+  "session": {
+    "currentDrill": "Exersarea curentă",
+    "mistakeCount": "{count, plural, one {# greșeală} few {# greșeli} other {# de greșeli}}",
+    "questionCount": "{count, plural, one {# întrebare} few {# întrebări} other {# de întrebări}}",
+    "answered": "Răspuns",
+    "checkedThisRound": "{count, plural, one {Ai verificat # element în această rundă.} few {Ai verificat # elemente în această rundă.} other {Ai verificat # de elemente în această rundă.}}",
+    "question": "Întrebarea {number}",
+    "fromExam": "Din {title} - {exam}",
+    "correct": "Corect",
+    "stillWrong": "Încă greșit",
+    "showSource": "Arată textul sursă",
+    "typeAnswer": "Scrie răspunsul tău",
+    "expected": "Așteptat:",
+    "answeredOf": "Ai răspuns la {answered} din {total}",
+    "latestScore": "Ultimul scor: {score}/{max}",
+    "practiceElse": "Exersează altceva",
+    "checking": "Se verifică...",
+    "gradeDrill": "Notează această exersare",
+    "gapMissed": "Spațiul {number}, întrebarea pe care ai greșit-o",
+    "gapOther": "alt spațiu"
+  },
+  "similar": {
+    "title": "Exersare similară",
+    "noneAvailable": "Nicio greșeală disponibilă.",
+    "backToMistakes": "Înapoi la greșeli",
+    "freshCount": "{count, plural, one {# exercițiu nou} few {# exerciții noi} other {# de exerciții noi}}",
+    "generating": "Se generează exerciții noi",
+    "generatingBody": "Se construiește un set complet nou de exerciții similare pornind de la greșelile tale...",
+    "grading": "Se notează exersarea ta",
+    "gradingBody": "Se verifică fiecare răspuns...",
+    "noneSelected": "Nicio greșeală selectată.",
+    "gradeAnswered": "Notează {count} cu răspuns",
+    "qShort": "Î{number}",
+    "basedOn": "Bazat pe: {title}",
+    "missingParagraph": "Paragraf lipsă",
+    "answer": "Răspuns",
+    "needsWork": "Necesită lucru",
+    "youWrote": "Ai scris",
+    "blank": "(gol)",
+    "correctionReview": "Recapitulare corecții",
+    "whatChanged": "Ce s-a schimbat în această rundă.",
+    "scoreCorrect": "{score}/{max} corecte",
+    "correctGroup": "Corecte ({count})",
+    "noneRound": "Niciunul în această rundă.",
+    "needsWorkGroup": "Necesită lucru ({count})",
+    "perfectSet": "Nimic de recapitulat. Set perfect.",
+    "whatNext": "Ce urmează?",
+    "doAnother": "Fă alt test",
+    "redoThis": "Reia acesta",
+    "createSimilar": "Creează unul similar",
+    "backToDrillSets": "Înapoi la seturile de exersare"
+  }
 }

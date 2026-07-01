@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { submitMistakePracticeAction } from "@/actions/practice";
@@ -15,7 +16,7 @@ interface MistakePracticeSessionProps {
   mistakes: MistakeRow[];
   drillTitle?: string;
   drillDescription?: string;
-  itemLabel?: string;
+  itemKind?: "mistake" | "question";
   onOpenDrillSets?: () => void;
   onOpenMistakes?: () => void;
 }
@@ -29,10 +30,11 @@ export function MistakePracticeSession({
   mistakes,
   drillTitle,
   drillDescription,
-  itemLabel = "mistake",
+  itemKind = "mistake",
   onOpenDrillSets,
   onOpenMistakes,
 }: MistakePracticeSessionProps) {
+  const t = useTranslations("mistakes");
   const router = useRouter();
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [results, setResults] = useState<Record<string, boolean>>({});
@@ -54,7 +56,6 @@ export function MistakePracticeSession({
   const progressPercent =
     keyedMistakes.length > 0 ? Math.round((answeredCount / keyedMistakes.length) * 100) : 0;
   const checkedCount = Object.keys(results).length;
-  const pluralItemLabel = itemLabel === "question" ? "questions" : `${itemLabel}s`;
 
   const submit = () => {
     setError(null);
@@ -86,7 +87,7 @@ export function MistakePracticeSession({
     <div className="mx-auto w-full max-w-5xl">
       {drillTitle ? (
         <div className="app-card mb-5">
-          <p className="eyebrow mb-2">Current drill</p>
+          <p className="eyebrow mb-2">{t("session.currentDrill")}</p>
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="font-display text-3xl text-[#2C2C24]">{drillTitle}</h2>
@@ -95,12 +96,14 @@ export function MistakePracticeSession({
               ) : null}
             </div>
             <span className="rounded-full bg-[#A85448]/10 px-4 py-1.5 text-xs font-bold text-[#A85448]">
-              {keyedMistakes.length} {keyedMistakes.length === 1 ? itemLabel : pluralItemLabel}
+              {itemKind === "question"
+                ? t("session.questionCount", { count: keyedMistakes.length })
+                : t("session.mistakeCount", { count: keyedMistakes.length })}
             </span>
           </div>
           <div className="mt-5">
             <div className="mb-2 flex items-center justify-between gap-3 text-xs font-bold uppercase tracking-widest text-[#78786C]">
-              <span>Answered</span>
+              <span>{t("session.answered")}</span>
               <span>
                 {answeredCount} / {keyedMistakes.length}
               </span>
@@ -113,7 +116,7 @@ export function MistakePracticeSession({
             </div>
             {checkedCount > 0 ? (
               <p className="mt-3 text-sm text-[#78786C]">
-                Checked {checkedCount} item{checkedCount === 1 ? "" : "s"} this round.
+                {t("session.checkedThisRound", { count: checkedCount })}
               </p>
             ) : null}
           </div>
@@ -139,16 +142,16 @@ export function MistakePracticeSession({
                     {mistake.part === "listening_part1"
                       ? "Listening Part 1"
                       : mistake.part.replace("part", "Part ")}{" "}
-                    - Question {mistake.questionNumber}
+                    - {t("session.question", { number: mistake.questionNumber })}
                   </p>
                   <h2 className="font-display text-2xl text-[#2C2C24]">{mistake.prompt}</h2>
                   <p className="mt-1 text-sm text-[#78786C]">
-                    From {mistake.title} - {mistake.exam}
+                    {t("session.fromExam", { title: mistake.title, exam: mistake.exam })}
                   </p>
                 </div>
                 {status !== undefined ? (
                   <span className={status ? "status-pass" : "status-fail"}>
-                    {status ? "Correct" : "Still wrong"}
+                    {status ? t("session.correct") : t("session.stillWrong")}
                   </span>
                 ) : (
                   <span className="rounded-full bg-[#E6DCCD] px-3 py-1 text-xs font-bold text-[#4A4A40]">
@@ -160,7 +163,7 @@ export function MistakePracticeSession({
               {mistake.context ? (
                 <details className="mb-4 rounded-md border border-[#DED8CF] bg-[#FFFCF4] p-4">
                   <summary className="cursor-pointer font-bold text-[#183F73]">
-                    Show source text
+                    {t("session.showSource")}
                   </summary>
                   {hasGapTokens(mistake.context) ? (
                     <DrillSourceText
@@ -209,7 +212,7 @@ export function MistakePracticeSession({
                   className="answer-input mb-4"
                   value={value}
                   disabled={pending}
-                  placeholder="Type your answer"
+                  placeholder={t("session.typeAnswer")}
                   spellCheck={false}
                   onChange={(event) =>
                     setAnswers((prev) => ({ ...prev, [mistake.drillKey]: event.target.value }))
@@ -220,7 +223,8 @@ export function MistakePracticeSession({
 
               {status === false ? (
                 <p className="text-sm text-[#78786C]">
-                  Expected: <span className="font-mono font-bold text-[#5D7052]">{mistake.correctAnswer}</span>
+                  {t("session.expected")}{" "}
+                  <span className="font-mono font-bold text-[#5D7052]">{mistake.correctAnswer}</span>
                 </p>
               ) : null}
 
@@ -244,11 +248,11 @@ export function MistakePracticeSession({
       <div className="sticky bottom-4 mt-8 rounded-[2rem] border border-[#DED8CF] bg-[#FFFCF4]/95 p-3 shadow-soft backdrop-blur">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3 px-2 text-sm font-bold text-[#4A4A40]">
           <span>
-            Answered {answeredCount} of {keyedMistakes.length}
+            {t("session.answeredOf", { answered: answeredCount, total: keyedMistakes.length })}
           </span>
           {score ? (
             <span className="text-[#5D7052]">
-              Latest score: {score.score}/{score.maxScore}
+              {t("session.latestScore", { score: score.score, max: score.maxScore })}
             </span>
           ) : null}
         </div>
@@ -267,7 +271,7 @@ export function MistakePracticeSession({
             ) : (
               <Link href="/dashboard/mistakes?mode=drill">
                 <Button type="button" variant="ghost" size="sm">
-                  &larr; Drill Sets
+                  &larr; {t("tab.drill")}
                 </Button>
               </Link>
             )}
@@ -278,7 +282,7 @@ export function MistakePracticeSession({
             ) : (
               <Link href="/dashboard/mistakes">
                 <Button type="button" variant="ghost" size="sm">
-                  &larr; Mistakes
+                  &larr; {t("title")}
                 </Button>
               </Link>
             )}
@@ -286,11 +290,11 @@ export function MistakePracticeSession({
           <div className="flex flex-wrap justify-end gap-2">
             <Link href="/practice">
               <Button type="button" variant="outline" size="sm">
-                Practice something else
+                {t("session.practiceElse")}
               </Button>
             </Link>
             <button type="button" className="submit-btn" disabled={pending} onClick={submit}>
-              {pending ? "Checking..." : "Grade this drill"}
+              {pending ? t("session.checking") : t("session.gradeDrill")}
             </button>
           </div>
         </div>

@@ -12,5 +12,9 @@
   "next": "Înainte",
   "close": "Închide",
   "continue": "Continuă",
-  "done": "Gata"
+  "done": "Gata",
+  "delete": "Șterge",
+  "deleting": "Se șterge…",
+  "remove": "Elimină",
+  "removing": "Se elimină…"
 }
