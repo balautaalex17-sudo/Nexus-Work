@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight, MagnifyingGlass, X } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import { theoryTopicLabel, type CefrLevel, type TheoryEntry, type TheoryTopicId } from "@/lib/teaching/theory/types";
-import { LearnSectionTabsDesktop, LearnSectionTabsMobile, type SectionItem } from "./LearnSectionTabs";
+import { LearnSectionTabs, type SectionItem } from "./LearnSectionTabs";
 
 // The Theory notebook, organized the way the curriculum is — by CEFR LEVEL
 // (A1 → C2), matching the grammar syllabus. Default view: a section per level,
@@ -81,21 +81,17 @@ export function TheoryList({ entries, topics }: { entries: TheoryEntry[]; topics
 
   return (
     <div className="space-y-5">
-      {/* Header row: title on the left; the section nav sits top-right on desktop
-          (a bordered row below the header on phones) so Discover / Vocabulary /
-          Theory stay reachable from here. */}
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="eyebrow">Learn · Theory</p>
-          <h1 className="font-display text-xl font-bold leading-tight text-[#2C2C24] sm:text-[var(--text-2xl)]">
-            Grammar &amp; usage
-          </h1>
-          <p className="mt-1 text-sm text-[#78786C]">The full grammar syllabus, A1 to C2. Pick a level, or search.</p>
-        </div>
-        <LearnSectionTabsDesktop active="theory" items={SECTION_ITEMS} />
+      <div>
+        <p className="eyebrow">Learn · Theory</p>
+        <h1 className="font-display text-xl font-bold leading-tight text-[#2C2C24] sm:text-[var(--text-2xl)]">
+          Grammar &amp; usage
+        </h1>
+        <p className="mt-1 text-sm text-[#78786C]">The full grammar syllabus, A1 to C2. Pick a level, or search.</p>
       </div>
 
-      <LearnSectionTabsMobile active="theory" items={SECTION_ITEMS} />
+      {/* Section nav (shared with the feed) — a left-aligned segmented control so
+          Discover / Vocabulary / Theory stay reachable from here. */}
+      <LearnSectionTabs active="theory" items={SECTION_ITEMS} />
 
       <div className="relative">
         <MagnifyingGlass

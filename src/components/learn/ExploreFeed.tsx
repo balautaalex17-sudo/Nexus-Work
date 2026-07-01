@@ -9,7 +9,7 @@ import type { FeedArticle } from "@/lib/teaching/feedTypes";
 import { getFeedAction, getForYouFeedAction, setLearnLevelAction } from "@/actions/teaching";
 import { NewsCard } from "./NewsCard";
 import { VocabularyTab } from "./VocabularyTab";
-import { LearnSectionTabsDesktop, LearnSectionTabsMobile, type SectionItem } from "./LearnSectionTabs";
+import { LearnSectionTabs, type SectionItem } from "./LearnSectionTabs";
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 const DEFAULT_LEVEL = "B1";
@@ -142,17 +142,16 @@ export function ExploreFeed({
 
   return (
     <div className="space-y-5">
-      {/* Header row: title on the left; section tabs move up to the right on
-          desktop (on phones the tabs stay in their own bordered row below). */}
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <p className="eyebrow">Learn</p>
-          <h1 className="font-display text-xl sm:text-[var(--text-2xl)] font-bold leading-tight text-[#2C2C24]">
-            Read what you love
-          </h1>
-        </div>
-        <LearnSectionTabsDesktop active={tab} items={sectionItems} />
+      <div>
+        <p className="eyebrow">Learn</p>
+        <h1 className="font-display text-xl sm:text-[var(--text-2xl)] font-bold leading-tight text-[#2C2C24]">
+          Read what you love
+        </h1>
       </div>
+
+      {/* Section nav — a left-aligned segmented control, shared with the Theory
+          route so it's consistent and never disappears when you move between them. */}
+      <LearnSectionTabs active={tab} items={sectionItems} />
 
       {/* Sticky on mobile so search stays reachable while scrolling; the
           backdrop blur keeps cream cards from showing through. Offset clears the
@@ -246,9 +245,6 @@ export function ExploreFeed({
           <RefreshButton onClick={refresh} disabled={refreshing || cooling} spinning={refreshing} />
         </div>
       </div>
-
-      {/* MOBILE section tabs (lg:hidden): desktop shows them in the header row. */}
-      <LearnSectionTabsMobile active={tab} items={sectionItems} />
 
       {tab === "vocab" ? (
         <VocabularyTab />

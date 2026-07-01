@@ -14,71 +14,53 @@ export interface SectionItem {
   onClick?: () => void;
 }
 
-// The Discover / Vocabulary / Theory section nav, shared by the Learn feed and the
-// Theory route so it never disappears when you move between them. On the feed,
-// Discover/Vocabulary are in-page toggles (onClick) and Theory is a link; on the
-// Theory route all three are links. Desktop = text tabs with a green underline on
-// the active one (sits in the header row); mobile = a bordered tab row. Each item
-// renders a <button> when it has onClick, otherwise a <Link>.
+// The Discover / Vocabulary / Theory section nav — a single left-aligned segmented
+// control (outlined pill group, active segment filled green), shared by the Learn
+// feed and the Theory route so the nav is consistent and never disappears when you
+// move between them. On the feed, Discover/Vocabulary are in-page toggles (onClick)
+// and Theory is a link; on the Theory route all three are links. Each segment
+// renders a <button> when it has onClick, otherwise a <Link>. Sizes to its content
+// (w-fit) and scrolls only if a very narrow screen can't hold it.
 
-export function LearnSectionTabsDesktop({ active, items }: { active: LearnSection; items: SectionItem[] }) {
+export function LearnSectionTabs({
+  active,
+  items,
+  className,
+}: {
+  active: LearnSection;
+  items: SectionItem[];
+  className?: string;
+}) {
   return (
-    <nav className="hidden items-center gap-6 lg:flex" aria-label="Sections">
+    <div
+      role="tablist"
+      aria-label="Sections"
+      className={cn(
+        "flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#DED8CF] bg-[#FEFEFA] p-1 shadow-soft",
+        className,
+      )}
+    >
       {items.map((it) => (
-        <DesktopTab key={it.key} item={it} active={it.key === active} />
-      ))}
-    </nav>
-  );
-}
-
-export function LearnSectionTabsMobile({ active, items }: { active: LearnSection; items: SectionItem[] }) {
-  return (
-    <div className="flex gap-5 border-b border-[#E6DCCD] lg:hidden">
-      {items.map((it) => (
-        <MobileTab key={it.key} item={it} active={it.key === active} />
+        <Segment key={it.key} item={it} active={it.key === active} />
       ))}
     </div>
   );
 }
 
-function DesktopTab({ item, active }: { item: SectionItem; active: boolean }) {
+function Segment({ item, active }: { item: SectionItem; active: boolean }) {
   const cls = cn(
-    "relative pb-1 text-sm font-bold transition-colors",
-    active ? "text-[#2C2C24]" : "text-[#A6A192] hover:text-[#45403A]",
-  );
-  const underline = active ? (
-    <span className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-[#5D7052]" aria-hidden />
-  ) : null;
-  if (item.onClick) {
-    return (
-      <button type="button" onClick={item.onClick} aria-pressed={active} className={cls}>
-        {item.label}
-        {underline}
-      </button>
-    );
-  }
-  return (
-    <Link href={item.href ?? "#"} aria-current={active ? "page" : undefined} className={cls}>
-      {item.label}
-      {underline}
-    </Link>
-  );
-}
-
-function MobileTab({ item, active }: { item: SectionItem; active: boolean }) {
-  const cls = cn(
-    "relative -mb-px border-b-2 pb-2.5 text-sm font-bold transition-colors",
-    active ? "border-[#5D7052] text-[#2C2C24]" : "border-transparent text-[#A6A192] hover:text-[#45403A]",
+    "whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold transition-colors",
+    active ? "bg-[#5D7052] text-white" : "text-[#45403A] hover:text-[#2C2C24]",
   );
   if (item.onClick) {
     return (
-      <button type="button" onClick={item.onClick} className={cls}>
+      <button type="button" role="tab" aria-selected={active} onClick={item.onClick} className={cls}>
         {item.label}
       </button>
     );
   }
   return (
-    <Link href={item.href ?? "#"} aria-current={active ? "page" : undefined} className={cls}>
+    <Link href={item.href ?? "#"} role="tab" aria-selected={active} className={cls}>
       {item.label}
     </Link>
   );
