@@ -2,20 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import {
-  AirplaneTilt,
-  ArrowClockwise,
-  Briefcase,
-  FilmSlate,
-  GameController,
-  MagnifyingGlass,
-  MusicNotes,
-  Newspaper,
-  Planet,
-  SoccerBall,
-  Sparkle,
-  X,
-} from "@phosphor-icons/react/dist/ssr";
+import { ArrowClockwise, MagnifyingGlass, X } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import { useHideOnScroll } from "@/lib/useHideOnScroll";
 import { activeTopic, topics } from "@/lib/teaching/stub";
@@ -28,17 +15,6 @@ const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 const DEFAULT_LEVEL = "B1";
 const NUDGE_KEY = "learn-nudge-dismissed";
 
-// Icon per topic for the desktop category rail (the Bing-News-style left nav).
-const TOPIC_ICON: Record<string, typeof Planet> = {
-  Space: Planet,
-  Football: SoccerBall,
-  Music: MusicNotes,
-  Travel: AirplaneTilt,
-  Gaming: GameController,
-  Business: Briefcase,
-  Films: FilmSlate,
-};
-
 function normalizeLevel(v: string | undefined): string {
   return v && (LEVELS as readonly string[]).includes(v) ? v : DEFAULT_LEVEL;
 }
@@ -49,10 +25,11 @@ function normalizeLevel(v: string | undefined): string {
 // feed is fetched per topic (getFeedAction levels to the chosen CEFR + caches),
 // with a skeleton while loading and a real empty state when there are no stories.
 //
-// Layout: mobile is a single-column stack (search on top, horizontal topic chips,
-// full-width cards). Desktop (lg+) becomes a Bing-News-style portal — a left
-// category rail + a multi-column card grid — while the mobile layout is unchanged
-// (every desktop rule is lg:-gated).
+// Layout: a top toolbar (section tabs beside the header, then search, then a
+// horizontal topics bar with the level + refresh controls) sits above the feed.
+// On phones the feed is a single-column stack; on md+ it becomes a full-width
+// multi-column card grid (2/3/4 columns). The mobile stack is preserved — the
+// grid rules are md:-gated.
 
 export function ExploreFeed({
   initialTopic,
@@ -153,11 +130,25 @@ export function ExploreFeed({
 
   return (
     <div className="space-y-5">
-      <div>
-        <p className="eyebrow">Learn</p>
-        <h1 className="font-display text-xl sm:text-[var(--text-2xl)] font-bold leading-tight text-[#2C2C24]">
-          Read what you love
-        </h1>
+      {/* Header row: title on the left; section tabs move up to the right on
+          desktop (on phones the tabs stay in their own bordered row below). */}
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <p className="eyebrow">Learn</p>
+          <h1 className="font-display text-xl sm:text-[var(--text-2xl)] font-bold leading-tight text-[#2C2C24]">
+            Read what you love
+          </h1>
+        </div>
+        <nav className="hidden items-center gap-6 lg:flex" aria-label="Sections">
+          <HeaderTab label="Discover" active={tab === "discover"} onClick={() => setTab("discover")} />
+          <HeaderTab label="Vocabulary" active={tab === "vocab"} onClick={() => setTab("vocab")} />
+          <Link
+            href="/learn/theory"
+            className="pb-1 text-sm font-bold text-[#A6A192] transition-colors hover:text-[#45403A]"
+          >
+            Theory
+          </Link>
+        </nav>
       </div>
 
       {/* Sticky on mobile so search stays reachable while scrolling; the
@@ -221,25 +212,40 @@ export function ExploreFeed({
         </div>
       )}
 
-      {/* MOBILE controls (lg:hidden): level select + refresh, then the horizontal
-          topic chips. On desktop these move into the rail + the feed toolbar. */}
+      {/* MOBILE topics + controls (lg:hidden): level select + refresh pinned
+          left, then the horizontal topic chips. Unchanged from the phone layout. */}
       <div className="flex items-center gap-2 lg:hidden">
         <LevelSelect level={level} onChange={changeLevel} />
         <RefreshButton onClick={refresh} disabled={refreshing || cooling} spinning={refreshing} />
-        <div
-          className={cn(
-            "-mx-1 flex flex-1 gap-2 overflow-x-auto px-1 pb-1 transition-opacity",
-            loading && "pointer-events-none opacity-60",
-          )}
-        >
-          <Chip label="For you" active={mode === "foryou"} onClick={openForYou} />
-          {topics.map((t) => (
-            <Chip key={t} label={t} active={mode === "topic" && topic === t} onClick={() => openTopic(t)} />
-          ))}
+        <TopicChips
+          className="flex-1"
+          loading={loading}
+          mode={mode}
+          topic={topic}
+          onForYou={openForYou}
+          onTopic={openTopic}
+        />
+      </div>
+
+      {/* DESKTOP topics bar (hidden lg:flex): the horizontal topic chips fill the
+          row, with the level + refresh controls at the right end. */}
+      <div className="hidden items-center gap-3 lg:flex">
+        <TopicChips
+          className="flex-1"
+          loading={loading}
+          mode={mode}
+          topic={topic}
+          onForYou={openForYou}
+          onTopic={openTopic}
+        />
+        <div className="flex flex-none items-center gap-2">
+          <LevelSelect level={level} onChange={changeLevel} />
+          <RefreshButton onClick={refresh} disabled={refreshing || cooling} spinning={refreshing} />
         </div>
       </div>
 
-      <div className="flex gap-5 border-b border-[#E6DCCD]">
+      {/* MOBILE section tabs (lg:hidden): desktop shows them in the header row. */}
+      <div className="flex gap-5 border-b border-[#E6DCCD] lg:hidden">
         <TabBtn label="Discover" active={tab === "discover"} onClick={() => setTab("discover")} />
         <TabBtn label="Vocabulary" active={tab === "vocab"} onClick={() => setTab("vocab")} />
         {/* Theory is its own route (a grammar reference), not an in-page panel. */}
@@ -254,63 +260,39 @@ export function ExploreFeed({
       {tab === "vocab" ? (
         <VocabularyTab />
       ) : (
-        // Desktop: category rail + main feed column. Mobile: single column (every
-        // grid class below is lg:-gated, so the phone stack is unchanged).
-        <div className="lg:grid lg:grid-cols-[13rem_1fr] lg:items-start lg:gap-8">
-          <CategoryRail mode={mode} topic={topic} onForYou={openForYou} onTopic={openTopic} />
-
-          <div className="space-y-4 lg:min-w-0">
-            {/* DESKTOP toolbar: feed label on the left, level + refresh on the
-                right (always present so the controls stay reachable). */}
-            <div className="hidden items-center justify-between gap-3 lg:flex">
-              <p className="text-sm font-semibold text-[#78786C]">
-                {!loading && feed.length > 0 && <FeedInfo mode={mode} topic={topic} level={feed[0].level} />}
-                {refreshNote && <span className="text-[#A6A192]"> · {refreshNote}</span>}
-              </p>
-              <div className="flex flex-none items-center gap-2">
-                <LevelSelect level={level} onChange={changeLevel} />
-                <RefreshButton onClick={refresh} disabled={refreshing || cooling} spinning={refreshing} />
+        <div className="space-y-4">
+          {!loading && feed.length > 0 && (
+            <p className="reveal text-sm font-semibold text-[#78786C]">
+              <FeedInfo mode={mode} topic={topic} level={feed[0].level} />
+              {refreshNote && <span className="text-[#A6A192]"> · {refreshNote}</span>}
+            </p>
+          )}
+          {loading ? (
+            <FeedSkeleton />
+          ) : feed.length === 0 ? (
+            <EmptyTopic topic={mode === "foryou" ? "your topics" : topic} onBrowse={() => openTopic("Space")} />
+          ) : (
+            <div className="-mx-4 sm:mx-0">
+              {/* Phone: single-column stack. md+: full-width grid (2/3/4 cols). */}
+              <div className="space-y-3 px-3 sm:space-y-4 sm:px-0 md:grid md:grid-cols-2 md:gap-5 md:space-y-0 md:px-0 lg:grid-cols-3 xl:grid-cols-4">
+                {feed.map((item, i) => (
+                  // Discover-style rhythm: featured (large) cards punctuate the
+                  // mobile stack (the lead + every 4th), but only when the story
+                  // has a photo (~half the keyless feed is photoless → a giant
+                  // gradient hero reads broken, so those stay standard). On the
+                  // grid the enlargement normalizes to a uniform tile.
+                  <NewsCard key={item.id} item={item} hero={i % 4 === 0 && Boolean(item.image)} />
+                ))}
               </div>
             </div>
-
-            {/* MOBILE feed label (desktop uses the toolbar above). */}
-            {!loading && feed.length > 0 && (
-              <p className="reveal text-sm font-semibold text-[#78786C] lg:hidden">
-                <FeedInfo mode={mode} topic={topic} level={feed[0].level} />
-                {refreshNote && <span className="text-[#A6A192]"> · {refreshNote}</span>}
-              </p>
-            )}
-
-            {loading ? (
-              <FeedSkeleton />
-            ) : feed.length === 0 ? (
-              <EmptyTopic
-                topic={mode === "foryou" ? "your topics" : topic}
-                onBrowse={() => openTopic("Space")}
-              />
-            ) : (
-              <div className="-mx-4 sm:mx-0">
-                <div className="space-y-3 px-3 sm:space-y-4 sm:px-0 lg:grid lg:grid-cols-2 lg:gap-5 lg:space-y-0 lg:px-0 xl:grid-cols-3">
-                  {feed.map((item, i) => (
-                    // Discover-style rhythm: featured (large) cards punctuate the
-                    // mobile feed (the lead + every 4th), but only when the story
-                    // has a photo (~half the keyless feed is photoless → a giant
-                    // gradient hero reads broken, so those stay standard). On the
-                    // desktop grid the enlargement normalizes to a uniform tile.
-                    <NewsCard key={item.id} item={item} hero={i % 4 === 0 && Boolean(item.image)} />
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
+          )}
         </div>
       )}
     </div>
   );
 }
 
-// The feed label text ("For you" / "Latest on …"), shared by the mobile line and
-// the desktop toolbar.
+// The feed label text ("For you" / "Latest on …"), above the grid.
 function FeedInfo({ mode, topic, level }: { mode: "foryou" | "topic"; topic: string; level: string }) {
   if (mode === "foryou") return <span className="text-[#2C2C24]">For you</span>;
   return (
@@ -362,6 +344,39 @@ function RefreshButton({
   );
 }
 
+// The horizontal topic chips (For you + the fixed topics). Scrolls sideways when
+// it runs out of room; shared by the mobile controls row and the desktop bar.
+function TopicChips({
+  className,
+  loading,
+  mode,
+  topic,
+  onForYou,
+  onTopic,
+}: {
+  className?: string;
+  loading: boolean;
+  mode: "foryou" | "topic";
+  topic: string;
+  onForYou: () => void;
+  onTopic: (t: string) => void;
+}) {
+  return (
+    <div
+      className={cn(
+        "-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 transition-opacity",
+        loading && "pointer-events-none opacity-60",
+        className,
+      )}
+    >
+      <Chip label="For you" active={mode === "foryou"} onClick={onForYou} />
+      {topics.map((t) => (
+        <Chip key={t} label={t} active={mode === "topic" && topic === t} onClick={() => onTopic(t)} />
+      ))}
+    </div>
+  );
+}
+
 function Chip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
   return (
     <button
@@ -380,85 +395,18 @@ function Chip({ label, active, onClick }: { label: string; active: boolean; onCl
   );
 }
 
-// The desktop-only left category rail (Bing-News style). Sticky so it stays put
-// while the grid scrolls. A searched topic that isn't one of the fixed chips is
-// shown as a transient active row at the top.
-function CategoryRail({
-  mode,
-  topic,
-  onForYou,
-  onTopic,
-}: {
-  mode: "foryou" | "topic";
-  topic: string;
-  onForYou: () => void;
-  onTopic: (t: string) => void;
-}) {
-  const custom = mode === "topic" && !topics.includes(topic) ? topic : null;
-  return (
-    <nav aria-label="Topics" className="hidden lg:block">
-      <div className="sticky top-24 space-y-1">
-        <p className="px-3 pb-1 text-[11px] font-bold uppercase tracking-wide text-[#A6A192]">Topics</p>
-        <RailItem icon={Sparkle} label="For you" active={mode === "foryou"} onClick={onForYou} />
-        {custom && <RailItem icon={MagnifyingGlass} label={custom} active onClick={() => onTopic(custom)} />}
-        {topics.map((t) => (
-          <RailItem
-            key={t}
-            icon={TOPIC_ICON[t] ?? Newspaper}
-            label={t}
-            active={mode === "topic" && topic === t}
-            onClick={() => onTopic(t)}
-          />
-        ))}
-      </div>
-    </nav>
-  );
-}
-
-function RailItem({
-  icon: Icon,
-  label,
-  active,
-  onClick,
-}: {
-  icon: typeof Planet;
-  label: string;
-  active: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn(
-        "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition-colors",
-        active ? "bg-[#5D7052] text-white" : "text-[#45403A] hover:bg-[#5D7052]/10",
-      )}
-    >
-      <Icon
-        size={18}
-        weight={active ? "fill" : "regular"}
-        className={cn("flex-none", active ? "text-white" : "text-[#5D7052]")}
-        aria-hidden
-      />
-      <span className="truncate">{label}</span>
-    </button>
-  );
-}
-
 function FeedSkeleton() {
   return (
     <div className="-mx-4 sm:mx-0">
-      <div className="space-y-3 px-3 sm:space-y-4 sm:px-0 lg:grid lg:grid-cols-2 lg:gap-5 lg:space-y-0 lg:px-0 xl:grid-cols-3">
-        {Array.from({ length: 6 }).map((_, i) => (
+      <div className="space-y-3 px-3 sm:space-y-4 sm:px-0 md:grid md:grid-cols-2 md:gap-5 md:space-y-0 md:px-0 lg:grid-cols-3 xl:grid-cols-4">
+        {Array.from({ length: 8 }).map((_, i) => (
           <div
             key={i}
             className={cn(
               "overflow-hidden rounded-[1.25rem] border-0 bg-[#FEFEFA] shadow-soft sm:border sm:border-[#DED8CF]",
-              // Only the first 4 skeletons show on the mobile stack; all 6 fill
-              // the desktop grid (2–3 columns).
-              i >= 4 && "hidden lg:block",
+              // Only the first 4 skeletons show on the mobile stack; the rest fill
+              // the desktop grid.
+              i >= 4 && "hidden md:block",
             )}
           >
             <div className="aspect-[16/10] w-full animate-pulse bg-[#EDE8E1]" />
@@ -470,6 +418,27 @@ function FeedSkeleton() {
         ))}
       </div>
     </div>
+  );
+}
+
+// The desktop section tabs (in the header row): text with a green underline on
+// the active tab. The phone layout keeps the bordered TabBtn row instead.
+function HeaderTab({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={cn(
+        "relative pb-1 text-sm font-bold transition-colors",
+        active ? "text-[#2C2C24]" : "text-[#A6A192] hover:text-[#45403A]",
+      )}
+    >
+      {label}
+      {active && (
+        <span className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-[#5D7052]" aria-hidden />
+      )}
+    </button>
   );
 }
 
