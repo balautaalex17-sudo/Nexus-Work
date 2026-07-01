@@ -38,7 +38,10 @@ export default async function LearnHome() {
           { color: "#C18C5D", size: 300, bottom: "10%", right: "-8%", opacity: 0.07, shape: 2 },
         ]}
       />
-      <Section maxWidth="lg" className="!pt-6">
+      {/* Wider on desktop so the Bing-style category rail + multi-column grid
+          have room; on phones the container is narrower than the cap, so the
+          mobile layout is unchanged. */}
+      <Section maxWidth="xl" className="!pt-6">
         <ExploreFeed initialTopic={initialTopic} initialLevel={initialLevel} />
       </Section>
     </div>

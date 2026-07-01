@@ -2,7 +2,20 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowClockwise, MagnifyingGlass, X } from "@phosphor-icons/react/dist/ssr";
+import {
+  AirplaneTilt,
+  ArrowClockwise,
+  Briefcase,
+  FilmSlate,
+  GameController,
+  MagnifyingGlass,
+  MusicNotes,
+  Newspaper,
+  Planet,
+  SoccerBall,
+  Sparkle,
+  X,
+} from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import { useHideOnScroll } from "@/lib/useHideOnScroll";
 import { activeTopic, topics } from "@/lib/teaching/stub";
@@ -15,6 +28,17 @@ const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 const DEFAULT_LEVEL = "B1";
 const NUDGE_KEY = "learn-nudge-dismissed";
 
+// Icon per topic for the desktop category rail (the Bing-News-style left nav).
+const TOPIC_ICON: Record<string, typeof Planet> = {
+  Space: Planet,
+  Football: SoccerBall,
+  Music: MusicNotes,
+  Travel: AirplaneTilt,
+  Gaming: GameController,
+  Business: Briefcase,
+  Films: FilmSlate,
+};
+
 function normalizeLevel(v: string | undefined): string {
   return v && (LEVELS as readonly string[]).includes(v) ? v : DEFAULT_LEVEL;
 }
@@ -24,6 +48,11 @@ function normalizeLevel(v: string | undefined): string {
 // control re-levels the feed (persisted); a Vocabulary tab holds saved words. The
 // feed is fetched per topic (getFeedAction levels to the chosen CEFR + caches),
 // with a skeleton while loading and a real empty state when there are no stories.
+//
+// Layout: mobile is a single-column stack (search on top, horizontal topic chips,
+// full-width cards). Desktop (lg+) becomes a Bing-News-style portal — a left
+// category rail + a multi-column card grid — while the mobile layout is unchanged
+// (every desktop rule is lg:-gated).
 
 export function ExploreFeed({
   initialTopic,
@@ -192,74 +221,21 @@ export function ExploreFeed({
         </div>
       )}
 
-      {/* Controls + topic chips on one row: the level select stays pinned left,
-          the For-you + topic chips scroll horizontally in the remaining space. */}
-      <div className="flex items-center gap-2">
-        <label className="sr-only" htmlFor="learn-level">
-          English level
-        </label>
-        <select
-          id="learn-level"
-          value={level}
-          onChange={(e) => changeLevel(e.target.value)}
-          className="flex-none rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-2 pl-3 pr-7 text-sm font-semibold text-[#45403A] outline-none transition-colors focus:border-[#5D7052]"
-          aria-label="English level"
-          title="Your English level — stories are rewritten to match"
-        >
-          {LEVELS.map((l) => (
-            <option key={l} value={l}>
-              {l}
-            </option>
-          ))}
-        </select>
-        <button
-          type="button"
-          onClick={refresh}
-          disabled={refreshing || cooling}
-          aria-label="Refresh — get fresher stories"
-          title="Get fresher stories"
-          className="flex-none rounded-full border border-[#DED8CF] bg-[#FEFEFA] p-2.5 text-[#5D7052] transition-colors hover:border-[#5D7052]/50 disabled:opacity-50"
-        >
-          <ArrowClockwise size={18} weight="bold" className={cn(refreshing && "animate-spin")} aria-hidden />
-        </button>
+      {/* MOBILE controls (lg:hidden): level select + refresh, then the horizontal
+          topic chips. On desktop these move into the rail + the feed toolbar. */}
+      <div className="flex items-center gap-2 lg:hidden">
+        <LevelSelect level={level} onChange={changeLevel} />
+        <RefreshButton onClick={refresh} disabled={refreshing || cooling} spinning={refreshing} />
         <div
           className={cn(
             "-mx-1 flex flex-1 gap-2 overflow-x-auto px-1 pb-1 transition-opacity",
             loading && "pointer-events-none opacity-60",
           )}
         >
-          <button
-            type="button"
-            onClick={openForYou}
-            aria-pressed={mode === "foryou"}
-            className={cn(
-              "whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
-              mode === "foryou"
-                ? "border-[#5D7052] bg-[#5D7052] text-white"
-                : "border-[#DED8CF] bg-[#FEFEFA] text-[#45403A] hover:border-[#5D7052]/50",
-            )}
-          >
-            For you
-          </button>
-          {topics.map((t) => {
-            const selected = mode === "topic" && topic === t;
-            return (
-              <button
-                key={t}
-                type="button"
-                onClick={() => openTopic(t)}
-                aria-pressed={selected}
-                className={cn(
-                  "whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
-                  selected
-                    ? "border-[#5D7052] bg-[#5D7052] text-white"
-                    : "border-[#DED8CF] bg-[#FEFEFA] text-[#45403A] hover:border-[#5D7052]/50",
-                )}
-              >
-                {t}
-              </button>
-            );
-          })}
+          <Chip label="For you" active={mode === "foryou"} onClick={openForYou} />
+          {topics.map((t) => (
+            <Chip key={t} label={t} active={mode === "topic" && topic === t} onClick={() => openTopic(t)} />
+          ))}
         </div>
       </div>
 
@@ -278,51 +254,212 @@ export function ExploreFeed({
       {tab === "vocab" ? (
         <VocabularyTab />
       ) : (
-        <div className="space-y-4">
-          {!loading && feed.length > 0 && (
-            <p className="reveal text-sm font-semibold text-[#78786C]">
-              {mode === "foryou" ? (
-                <span className="text-[#2C2C24]">For you</span>
-              ) : (
-                <>
-                  Latest on <span className="text-[#2C2C24]">“{topic}”</span>
-                  <span className="text-[#A6A192]"> · {feed[0].level} level</span>
-                </>
-              )}
-              {refreshNote && <span className="text-[#A6A192]"> · {refreshNote}</span>}
-            </p>
-          )}
-          {loading ? (
-            <FeedSkeleton />
-          ) : feed.length === 0 ? (
-            <EmptyTopic topic={mode === "foryou" ? "your topics" : topic} onBrowse={() => openTopic("Space")} />
-          ) : (
-            <div className="-mx-4 sm:mx-0">
-              <div className="space-y-3 px-3 sm:space-y-4 sm:px-0">
-                {feed.map((item, i) => (
-                  // Discover-style rhythm: featured (large) cards punctuate the feed
-                  // (the lead + every 4th), but only when the story has a photo
-                  // (~half the keyless feed is photoless → a giant gradient hero
-                  // reads broken, so those stay standard).
-                  <NewsCard key={item.id} item={item} hero={i % 4 === 0 && Boolean(item.image)} />
-                ))}
+        // Desktop: category rail + main feed column. Mobile: single column (every
+        // grid class below is lg:-gated, so the phone stack is unchanged).
+        <div className="lg:grid lg:grid-cols-[13rem_1fr] lg:items-start lg:gap-8">
+          <CategoryRail mode={mode} topic={topic} onForYou={openForYou} onTopic={openTopic} />
+
+          <div className="space-y-4 lg:min-w-0">
+            {/* DESKTOP toolbar: feed label on the left, level + refresh on the
+                right (always present so the controls stay reachable). */}
+            <div className="hidden items-center justify-between gap-3 lg:flex">
+              <p className="text-sm font-semibold text-[#78786C]">
+                {!loading && feed.length > 0 && <FeedInfo mode={mode} topic={topic} level={feed[0].level} />}
+                {refreshNote && <span className="text-[#A6A192]"> · {refreshNote}</span>}
+              </p>
+              <div className="flex flex-none items-center gap-2">
+                <LevelSelect level={level} onChange={changeLevel} />
+                <RefreshButton onClick={refresh} disabled={refreshing || cooling} spinning={refreshing} />
               </div>
             </div>
-          )}
+
+            {/* MOBILE feed label (desktop uses the toolbar above). */}
+            {!loading && feed.length > 0 && (
+              <p className="reveal text-sm font-semibold text-[#78786C] lg:hidden">
+                <FeedInfo mode={mode} topic={topic} level={feed[0].level} />
+                {refreshNote && <span className="text-[#A6A192]"> · {refreshNote}</span>}
+              </p>
+            )}
+
+            {loading ? (
+              <FeedSkeleton />
+            ) : feed.length === 0 ? (
+              <EmptyTopic
+                topic={mode === "foryou" ? "your topics" : topic}
+                onBrowse={() => openTopic("Space")}
+              />
+            ) : (
+              <div className="-mx-4 sm:mx-0">
+                <div className="space-y-3 px-3 sm:space-y-4 sm:px-0 lg:grid lg:grid-cols-2 lg:gap-5 lg:space-y-0 lg:px-0 xl:grid-cols-3">
+                  {feed.map((item, i) => (
+                    // Discover-style rhythm: featured (large) cards punctuate the
+                    // mobile feed (the lead + every 4th), but only when the story
+                    // has a photo (~half the keyless feed is photoless → a giant
+                    // gradient hero reads broken, so those stay standard). On the
+                    // desktop grid the enlargement normalizes to a uniform tile.
+                    <NewsCard key={item.id} item={item} hero={i % 4 === 0 && Boolean(item.image)} />
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>
   );
 }
 
+// The feed label text ("For you" / "Latest on …"), shared by the mobile line and
+// the desktop toolbar.
+function FeedInfo({ mode, topic, level }: { mode: "foryou" | "topic"; topic: string; level: string }) {
+  if (mode === "foryou") return <span className="text-[#2C2C24]">For you</span>;
+  return (
+    <>
+      Latest on <span className="text-[#2C2C24]">“{topic}”</span>
+      <span className="text-[#A6A192]"> · {level} level</span>
+    </>
+  );
+}
+
+function LevelSelect({ level, onChange }: { level: string; onChange: (l: string) => void }) {
+  return (
+    <select
+      value={level}
+      onChange={(e) => onChange(e.target.value)}
+      className="flex-none rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-2 pl-3 pr-7 text-sm font-semibold text-[#45403A] outline-none transition-colors focus:border-[#5D7052]"
+      aria-label="English level"
+      title="Your English level — stories are rewritten to match"
+    >
+      {LEVELS.map((l) => (
+        <option key={l} value={l}>
+          {l}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+function RefreshButton({
+  onClick,
+  disabled,
+  spinning,
+}: {
+  onClick: () => void;
+  disabled: boolean;
+  spinning: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label="Refresh — get fresher stories"
+      title="Get fresher stories"
+      className="flex-none rounded-full border border-[#DED8CF] bg-[#FEFEFA] p-2.5 text-[#5D7052] transition-colors hover:border-[#5D7052]/50 disabled:opacity-50"
+    >
+      <ArrowClockwise size={18} weight="bold" className={cn(spinning && "animate-spin")} aria-hidden />
+    </button>
+  );
+}
+
+function Chip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={cn(
+        "whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
+        active
+          ? "border-[#5D7052] bg-[#5D7052] text-white"
+          : "border-[#DED8CF] bg-[#FEFEFA] text-[#45403A] hover:border-[#5D7052]/50",
+      )}
+    >
+      {label}
+    </button>
+  );
+}
+
+// The desktop-only left category rail (Bing-News style). Sticky so it stays put
+// while the grid scrolls. A searched topic that isn't one of the fixed chips is
+// shown as a transient active row at the top.
+function CategoryRail({
+  mode,
+  topic,
+  onForYou,
+  onTopic,
+}: {
+  mode: "foryou" | "topic";
+  topic: string;
+  onForYou: () => void;
+  onTopic: (t: string) => void;
+}) {
+  const custom = mode === "topic" && !topics.includes(topic) ? topic : null;
+  return (
+    <nav aria-label="Topics" className="hidden lg:block">
+      <div className="sticky top-24 space-y-1">
+        <p className="px-3 pb-1 text-[11px] font-bold uppercase tracking-wide text-[#A6A192]">Topics</p>
+        <RailItem icon={Sparkle} label="For you" active={mode === "foryou"} onClick={onForYou} />
+        {custom && <RailItem icon={MagnifyingGlass} label={custom} active onClick={() => onTopic(custom)} />}
+        {topics.map((t) => (
+          <RailItem
+            key={t}
+            icon={TOPIC_ICON[t] ?? Newspaper}
+            label={t}
+            active={mode === "topic" && topic === t}
+            onClick={() => onTopic(t)}
+          />
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+function RailItem({
+  icon: Icon,
+  label,
+  active,
+  onClick,
+}: {
+  icon: typeof Planet;
+  label: string;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={cn(
+        "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition-colors",
+        active ? "bg-[#5D7052] text-white" : "text-[#45403A] hover:bg-[#5D7052]/10",
+      )}
+    >
+      <Icon
+        size={18}
+        weight={active ? "fill" : "regular"}
+        className={cn("flex-none", active ? "text-white" : "text-[#5D7052]")}
+        aria-hidden
+      />
+      <span className="truncate">{label}</span>
+    </button>
+  );
+}
+
 function FeedSkeleton() {
   return (
     <div className="-mx-4 sm:mx-0">
-      <div className="space-y-3 px-3 sm:space-y-4 sm:px-0">
-        {Array.from({ length: 4 }).map((_, i) => (
+      <div className="space-y-3 px-3 sm:space-y-4 sm:px-0 lg:grid lg:grid-cols-2 lg:gap-5 lg:space-y-0 lg:px-0 xl:grid-cols-3">
+        {Array.from({ length: 6 }).map((_, i) => (
           <div
             key={i}
-            className="overflow-hidden rounded-[1.25rem] border-0 bg-[#FEFEFA] shadow-soft sm:border sm:border-[#DED8CF]"
+            className={cn(
+              "overflow-hidden rounded-[1.25rem] border-0 bg-[#FEFEFA] shadow-soft sm:border sm:border-[#DED8CF]",
+              // Only the first 4 skeletons show on the mobile stack; all 6 fill
+              // the desktop grid (2–3 columns).
+              i >= 4 && "hidden lg:block",
+            )}
           >
             <div className="aspect-[16/10] w-full animate-pulse bg-[#EDE8E1]" />
             <div className="space-y-2 p-4">

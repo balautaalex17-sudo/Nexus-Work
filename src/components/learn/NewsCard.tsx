@@ -28,7 +28,9 @@ export function NewsCard({ item, hero = false }: { item: FeedArticle; hero?: boo
       <div
         className={cn(
           "relative w-full bg-[#EDE8E1] ring-1 ring-inset ring-black/[0.06]",
-          hero ? "aspect-[4/3]" : "aspect-[16/10]",
+          // `hero` enlarges the lead/every-4th story on the mobile stack; on the
+          // desktop grid (lg+) all cards are uniform, so it normalizes back.
+          hero ? "aspect-[4/3] lg:aspect-[16/10]" : "aspect-[16/10]",
         )}
       >
         {showImg ? (
@@ -55,7 +57,7 @@ export function NewsCard({ item, hero = false }: { item: FeedArticle; hero?: boo
         <h3
           className={cn(
             "font-display font-bold leading-snug text-[#2C2C24] line-clamp-3",
-            hero ? "text-2xl" : "text-[1.15rem]",
+            hero ? "text-2xl lg:text-[1.15rem]" : "text-[1.15rem]",
           )}
         >
           {item.title}
