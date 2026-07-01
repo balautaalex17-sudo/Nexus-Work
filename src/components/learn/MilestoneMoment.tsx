@@ -1,4 +1,7 @@
+"use client";
+
 import type { CSSProperties } from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 // A one-time celebration beat at a REAL milestone (first conversation, words-known
@@ -23,6 +26,7 @@ export function MilestoneMoment({
   className?: string;
   style?: CSSProperties;
 }) {
+  const t = useTranslations("learn.milestone");
   return (
     <div
       className={cn("relative overflow-hidden rounded-[1.5rem] bg-[#5D7052]/8 px-6 py-5 text-center", className)}
@@ -46,7 +50,7 @@ export function MilestoneMoment({
         ))}
       </div>
       <div className="bloom-pop relative">
-        <p className="eyebrow !text-[#C18C5D]">Milestone</p>
+        <p className="eyebrow !text-[#C18C5D]">{t("eyebrow")}</p>
         <p className="font-display text-xl font-bold text-[#2C2C24]">{label}</p>
       </div>
     </div>

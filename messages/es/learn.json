@@ -1,5 +1,211 @@
 {
   "feed": {
-    "searchPlaceholder": "Busca cualquier tema"
+    "searchPlaceholder": "Busca cualquier tema — coches eléctricos, clima, K-pop…",
+    "metaTitle": "Aprende — Nexus Work",
+    "eyebrow": "Aprende",
+    "heading": "Lee lo que te gusta",
+    "tabDiscover": "Descubre",
+    "tabVocabulary": "Vocabulario",
+    "tabTheory": "Teoría",
+    "searchAriaLabel": "Buscar un tema",
+    "searchButton": "Buscar",
+    "clearSearch": "Borrar la búsqueda",
+    "dismiss": "Descartar",
+    "nudge": "<b>Bienvenido.</b> Elige tu nivel de inglés y un tema para adaptar tu feed — o simplemente empieza a leer lo que hemos elegido para ti.",
+    "forYou": "Para ti",
+    "latestOn": "Lo último sobre <strong>«{topic}»</strong>",
+    "levelSuffix": "nivel {level}",
+    "levelAriaLabel": "Nivel de inglés",
+    "levelTitle": "Tu nivel de inglés — las historias se reescriben para ajustarse a él",
+    "refreshAriaLabel": "Actualizar — busca historias más recientes",
+    "refreshTitle": "Buscar historias más recientes",
+    "noNewerStories": "No hay historias más recientes por ahora — vuelve más tarde.",
+    "yourTopics": "tus temas",
+    "emptyTitle": "No hay historias nuevas sobre «{topic}» por ahora",
+    "emptyBody": "Prueba con otro tema o vuelve más tarde — el feed se actualiza a lo largo del día.",
+    "browseSpace": "Explora historias sobre {topic}",
+    "readMinutes": "{minutes} min",
+    "contentLangAria": "Idioma del contenido",
+    "contentLangTitle": "El idioma de las noticias que lees"
+  },
+  "checklist": {
+    "eyebrow": "Empezar",
+    "progress": "{done} de {total}",
+    "placement": "Cuéntanos tu nivel e intereses",
+    "firstSave": "Guarda tu primera palabra",
+    "firstConversation": "Termina tu primera conversación",
+    "pushOn": "Activa un recordatorio diario"
+  },
+  "sinceGone": {
+    "eyebrow": "Desde tu última visita"
+  },
+  "vocabHorizon": {
+    "calibrating": "calibrando",
+    "wordsYouKnow": "palabras que conoces"
+  },
+  "goal": {
+    "done": "Objetivo cumplido",
+    "today": "Objetivo de hoy"
+  },
+  "streak": {
+    "dayUnit": "{count, plural, one {día} other {días}}",
+    "label": "días seguidos",
+    "saveBeforeMidnight": "Consíguelo antes de medianoche",
+    "freeze": "{count, plural, one {# congelación} other {# congelaciones}}"
+  },
+  "sessionEntry": {
+    "resume": "Retoma tu lección",
+    "start": "Empieza la sesión de hoy",
+    "meta": "~{minutes} min · {topic}"
+  },
+  "reader": {
+    "metaTitle": "Lectura — Aprende",
+    "eyebrow": "Lee",
+    "listen": "Escuchar",
+    "backToFeed": "Volver al feed",
+    "backToFeedLink": "Volver al feed",
+    "minRead": "{count, plural, one {# min de lectura} other {# min de lectura}}",
+    "statusNew": "Palabra nueva",
+    "statusLearning": "Aprendiendo",
+    "statusKnown": "Conocida",
+    "saved": "Guardada",
+    "saveWord": "Guardar palabra",
+    "more": "Más",
+    "tapHint": "Toca cualquier palabra para ver su traducción. Toca de nuevo para más.",
+    "tapHintUnderlined": "Toca cualquier palabra subrayada para ver su traducción.",
+    "readOriginal": "Lee el original en {source}",
+    "nowTalkTitle": "Ahora habla sobre ello",
+    "nowTalkBody": "Charla un rato sobre esta historia para afianzar las palabras nuevas.",
+    "talkAbout": "Habla sobre esto",
+    "continue": "Continuar",
+    "play": "Reproducir",
+    "pause": "Pausar",
+    "showTranscript": "Mostrar transcripción",
+    "hideTranscript": "Ocultar transcripción"
+  },
+  "vocab": {
+    "statusNew": "Nueva",
+    "statusLearning": "Aprendiendo",
+    "statusKnown": "Conocida",
+    "wordsKnown": "palabras conocidas",
+    "calibrating": "calibrando",
+    "estVocabulary": "vocabulario est.",
+    "thisWeek": "esta semana",
+    "review": "Repasar {count, number}",
+    "emptyTitle": "Aún no hay palabras guardadas",
+    "emptyBody": "Lee una historia y toca cualquier palabra para traducirla — guarda las que quieras recordar y aparecerán aquí."
+  },
+  "theory": {
+    "metaTitle": "Teoría — Aprende",
+    "eyebrow": "Aprende · Teoría",
+    "title": "Gramática y uso",
+    "lede": "El temario completo de gramática, de A1 a C2. Elige un nivel o busca.",
+    "levelBeginner": "Principiante",
+    "levelElementary": "Elemental",
+    "levelIntermediate": "Intermedio",
+    "levelUpperIntermediate": "Intermedio alto",
+    "levelAdvanced": "Avanzado",
+    "levelProficient": "Competente",
+    "tabDiscover": "Descubre",
+    "tabVocabulary": "Vocabulario",
+    "tabTheory": "Teoría",
+    "searchPlaceholder": "Busca gramática — present perfect, condicionales…",
+    "searchAria": "Buscar teoría",
+    "clearSearch": "Borrar la búsqueda",
+    "allLevels": "Todos los niveles",
+    "grammarArea": "Área gramatical",
+    "grammarAreaTitle": "Filtrar por área gramatical",
+    "allTopics": "Todos los temas",
+    "results": "{count, plural, one {# resultado} other {# resultados}}",
+    "emptyTitle": "No hay temas que coincidan",
+    "emptyBody": "Prueba con otro nivel, tema o término de búsqueda.",
+    "backLink": "Teoría",
+    "examples": "Ejemplos",
+    "related": "Relacionados"
+  },
+  "conversation": {
+    "eyebrow": "Habla",
+    "title": "Charla con tu compañero",
+    "endAndFeedback": "Terminar y ver comentarios",
+    "holdToSpeak": "Mantén pulsado para hablar",
+    "listening": "Escuchando…",
+    "tapToSpeak": "Toca para hablar",
+    "lookingAtHowYouDid": "Revisando cómo lo has hecho…",
+    "pageTitle": "Habla sobre ello — Aprende"
+  },
+  "recast": {
+    "eyebrow": "Comentarios",
+    "title": "Un pequeño ajuste",
+    "youSaid": "Dijiste",
+    "naturalWay": "La forma natural",
+    "learnTheRule": "Aprende la regla",
+    "seeYourProgress": "Ver tu progreso"
+  },
+  "reward": {
+    "sessionComplete": "Sesión completada",
+    "niceWork": "Buen trabajo.",
+    "wordsLearned": "{count, plural, one {palabra aprendida} other {palabras aprendidas}}",
+    "wordsYouKnow": "{count, plural, one {palabra que conoces} other {palabras que conoces}}",
+    "keepGoing": "Sigue así"
+  },
+  "milestone": {
+    "eyebrow": "Hito"
+  },
+  "review": {
+    "pageTitle": "Repaso — Aprende",
+    "eyebrow": "Repaso",
+    "pageHeading": "Recupera tus palabras",
+    "nothingDue": "Nada pendiente por ahora",
+    "nothingDueBody": "Estás al día. Lee una historia y guarda algunas palabras — volverán aquí justo cuando estés a punto de olvidarlas.",
+    "backToReading": "Volver a la lectura",
+    "wordsReviewed": "{count, plural, one {# palabra repasada} other {# palabras repasadas}}",
+    "doneBody": "Muy bien. Las que recordaste volverán más tarde; las difíciles, antes.",
+    "warmUpCounter": "Calentamiento · {current}/{total}",
+    "warmUpSubtitle": "Unas cuantas palabras de antes, para recuperarlas.",
+    "tapToReveal": "Toca para revelar",
+    "again": "Otra vez",
+    "gotIt": "Lo tengo"
+  },
+  "session": {
+    "pageTitle": "Sesión — Aprende",
+    "exitSession": "Salir de la sesión",
+    "shortOnTime": "¿Poco tiempo?"
+  },
+  "onboarding": {
+    "metaTitle": "Empezar — Aprende",
+    "continue": "Continuar",
+    "interest": {
+      "step": "Paso 1 de 2",
+      "title": "¿De qué te gustaría hablar?",
+      "prompt": "Elige un tema — tus lecturas y conversaciones girarán en torno a él."
+    },
+    "level": {
+      "step": "Paso 2 de 2",
+      "title": "¿En qué punto estás?",
+      "prompt": "Con una idea aproximada basta — lo afinaremos sobre la marcha.",
+      "notSure": "¿No estás seguro? Empieza en B1 →",
+      "submit": "Crear mi primer feed",
+      "submitting": "Preparando…"
+    },
+    "done": {
+      "eyebrow": "Todo listo",
+      "title": "Tu feed está listo.",
+      "summary": "Creado en torno a <strong>{topic}</strong> con nivel <strong>{level}</strong>. Lee una historia, guarda unas palabras y luego habla sobre ella.",
+      "start": "Empezar a leer"
+    }
+  },
+  "push": {
+    "streak-at-risk": {
+      "title": "Tu racha está a punto de romperse",
+      "body": "Una lectura de 2 minutos la mantiene viva."
+    },
+    "reviews-due": {
+      "title": "Unas palabras están listas para fijarse",
+      "body": "Un repaso rápido las recupera antes de que las olvides."
+    },
+    "win-back": {
+      "title": "Tu próxima historia está lista",
+      "body": "Retoma donde lo dejaste — solo un par de minutos."
+    }
   }
 }

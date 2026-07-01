@@ -1,12 +1,19 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
 import { ArrowClockwise, MagnifyingGlass, X } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import { useHideOnScroll } from "@/lib/useHideOnScroll";
 import { activeTopic, topics } from "@/lib/teaching/stub";
 import type { FeedArticle } from "@/lib/teaching/feedTypes";
-import { getFeedAction, getForYouFeedAction, setLearnLevelAction } from "@/actions/teaching";
+import {
+  getFeedAction,
+  getForYouFeedAction,
+  setLearnLanguageAction,
+  setLearnLevelAction,
+} from "@/actions/teaching";
+import { LEARN_LANGUAGES, normalizeLearnLang } from "@/lib/teaching/language";
 import { NewsCard } from "./NewsCard";
 import { VocabularyTab } from "./VocabularyTab";
 import { LearnSectionTabs, type SectionItem } from "./LearnSectionTabs";
@@ -35,12 +42,17 @@ export function ExploreFeed({
   initialTopic,
   initialLevel,
   initialTab,
+  initialLanguage,
 }: {
   initialTopic?: string;
   initialLevel?: string;
   // Deep-link from the Theory route's "Vocabulary" tab (/learn?tab=vocab).
   initialTab?: "discover" | "vocab";
+  // The CONTENT language the feed is in (en/es/fr) — seeded from the profile /
+  // target exam; the language control changes + persists it.
+  initialLanguage?: string;
 }) {
+  const t = useTranslations("learn");
   const [tab, setTab] = useState<"discover" | "vocab">(initialTab ?? "discover");
   // "foryou" = the coherence-anchored blend (default); "topic" = an explicit
   // search or chip tap on a single subject.
@@ -48,6 +60,7 @@ export function ExploreFeed({
   const [topic, setTopic] = useState(initialTopic || activeTopic);
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState(normalizeLevel(initialLevel));
+  const [language, setLanguage] = useState(normalizeLearnLang(initialLanguage));
   const [feed, setFeed] = useState<FeedArticle[]>([]);
   const [loading, setLoading] = useState(true);
   const [nudgeOpen, setNudgeOpen] = useState(false);
@@ -81,7 +94,8 @@ export function ExploreFeed({
     let cancelled = false;
     setLoading(true);
     setRefreshNote(null);
-    const load = mode === "foryou" ? getForYouFeedAction(level) : getFeedAction(topic, level);
+    const load =
+      mode === "foryou" ? getForYouFeedAction(level, language) : getFeedAction(topic, level, language);
     load.then((res) => {
       if (cancelled) return;
       setFeed("feed" in res ? res.feed : []);
@@ -90,7 +104,7 @@ export function ExploreFeed({
     return () => {
       cancelled = true;
     };
-  }, [mode, topic, level]);
+  }, [mode, topic, level, language]);
 
   // Force a fresher set, excluding what's already shown so the feed visibly
   // varies. Keeps current cards on screen; degrades softly when nothing is newer.
@@ -102,11 +116,14 @@ export function ExploreFeed({
     setTimeout(() => setCooling(false), 3000);
     const excludeIds = feed.map((f) => f.id).slice(0, 20);
     const opts = { force: true, excludeIds };
-    const load = mode === "foryou" ? getForYouFeedAction(level, opts) : getFeedAction(topic, level, opts);
+    const load =
+      mode === "foryou"
+        ? getForYouFeedAction(level, language, opts)
+        : getFeedAction(topic, level, language, opts);
     load.then((res) => {
       const next = "feed" in res ? res.feed : [];
       if (next.length > 0) setFeed(next);
-      else setRefreshNote("No newer stories right now — check back later.");
+      else setRefreshNote(t("feed.noNewerStories"));
       setRefreshing(false);
     });
   };
@@ -130,22 +147,27 @@ export function ExploreFeed({
     setLevel(lvl);
     void setLearnLevelAction(lvl);
   };
+  // Switch the content language (the feed re-fetches in it) + persist the choice.
+  const changeLanguage = (code: string) => {
+    setLanguage(normalizeLearnLang(code));
+    void setLearnLanguageAction(code);
+  };
 
   // The shared section nav. Discover/Vocabulary are in-page toggles here; Theory
   // is a link to its own route. The Theory route renders the same nav (all links)
   // so the tabs never disappear when you move between the two.
   const sectionItems: SectionItem[] = [
-    { key: "discover", label: "Discover", onClick: () => setTab("discover") },
-    { key: "vocab", label: "Vocabulary", onClick: () => setTab("vocab") },
-    { key: "theory", label: "Theory", href: "/learn/theory" },
+    { key: "discover", label: t("feed.tabDiscover"), onClick: () => setTab("discover") },
+    { key: "vocab", label: t("feed.tabVocabulary"), onClick: () => setTab("vocab") },
+    { key: "theory", label: t("feed.tabTheory"), href: "/learn/theory" },
   ];
 
   return (
     <div className="space-y-5">
       <div>
-        <p className="eyebrow">Learn</p>
+        <p className="eyebrow">{t("feed.eyebrow")}</p>
         <h1 className="font-display text-xl sm:text-[var(--text-2xl)] font-bold leading-tight text-[#2C2C24]">
-          Read what you love
+          {t("feed.heading")}
         </h1>
       </div>
 
@@ -173,15 +195,15 @@ export function ExploreFeed({
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search any topic — electric cars, climate, K-pop…"
-              aria-label="Search a topic"
+              placeholder={t("feed.searchPlaceholder")}
+              aria-label={t("feed.searchAriaLabel")}
               className="w-full rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-3.5 pl-12 pr-10 text-[#2C2C24] outline-none transition-shadow placeholder:text-[#A6A192] focus:border-[#5D7052] focus:shadow-[0_0_0_3px_rgba(93,112,82,0.12)]"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                aria-label="Clear search"
+                aria-label={t("feed.clearSearch")}
                 className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#A6A192] transition-colors hover:text-[#45403A]"
               >
                 <X size={16} weight="bold" aria-hidden />
@@ -192,7 +214,7 @@ export function ExploreFeed({
             type="submit"
             className="flex-none rounded-full bg-[#5D7052] px-5 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#4A5A41] active:scale-[0.98]"
           >
-            Search
+            {t("feed.searchButton")}
           </button>
         </form>
       </div>
@@ -200,13 +222,14 @@ export function ExploreFeed({
       {nudgeOpen && (
         <div className="flex items-start justify-between gap-3 rounded-[1.25rem] border border-[#DED8CF] bg-[#FEFEFA] px-4 py-3 shadow-soft">
           <p className="text-sm text-[#45403A]">
-            <span className="font-bold text-[#2C2C24]">Welcome.</span> Set your English level and pick a
-            topic to tailor your feed — or just start reading what we picked for you.
+            {t.rich("feed.nudge", {
+              b: (chunks) => <span className="font-bold text-[#2C2C24]">{chunks}</span>,
+            })}
           </p>
           <button
             type="button"
             onClick={dismissNudge}
-            aria-label="Dismiss"
+            aria-label={t("feed.dismiss")}
             className="flex-none rounded-full p-1 text-[#A6A192] transition-colors hover:text-[#45403A]"
           >
             <X size={16} weight="bold" aria-hidden />
@@ -214,9 +237,10 @@ export function ExploreFeed({
         </div>
       )}
 
-      {/* MOBILE topics + controls (lg:hidden): level select + refresh pinned
-          left, then the horizontal topic chips. Unchanged from the phone layout. */}
+      {/* MOBILE topics + controls (lg:hidden): language + level select + refresh
+          pinned left, then the horizontal topic chips. */}
       <div className="flex items-center gap-2 lg:hidden">
+        <LanguageSelect language={language} onChange={changeLanguage} />
         <LevelSelect level={level} onChange={changeLevel} />
         <RefreshButton onClick={refresh} disabled={refreshing || cooling} spinning={refreshing} />
         <TopicChips
@@ -241,6 +265,7 @@ export function ExploreFeed({
           onTopic={openTopic}
         />
         <div className="flex flex-none items-center gap-2">
+          <LanguageSelect language={language} onChange={changeLanguage} />
           <LevelSelect level={level} onChange={changeLevel} />
           <RefreshButton onClick={refresh} disabled={refreshing || cooling} spinning={refreshing} />
         </div>
@@ -259,7 +284,10 @@ export function ExploreFeed({
           {loading ? (
             <FeedSkeleton />
           ) : feed.length === 0 ? (
-            <EmptyTopic topic={mode === "foryou" ? "your topics" : topic} onBrowse={() => openTopic("Space")} />
+            <EmptyTopic
+              topic={mode === "foryou" ? t("feed.yourTopics") : topic}
+              onBrowse={() => openTopic("Space")}
+            />
           ) : (
             <div className="-mx-4 sm:mx-0">
               {/* Phone: single-column stack. md+: full-width grid (2/3/4 cols). */}
@@ -283,27 +311,53 @@ export function ExploreFeed({
 
 // The feed label text ("For you" / "Latest on …"), above the grid.
 function FeedInfo({ mode, topic, level }: { mode: "foryou" | "topic"; topic: string; level: string }) {
-  if (mode === "foryou") return <span className="text-[#2C2C24]">For you</span>;
+  const t = useTranslations("learn");
+  if (mode === "foryou") return <span className="text-[#2C2C24]">{t("feed.forYou")}</span>;
   return (
     <>
-      Latest on <span className="text-[#2C2C24]">“{topic}”</span>
-      <span className="text-[#A6A192]"> · {level} level</span>
+      {t.rich("feed.latestOn", {
+        topic,
+        strong: (chunks) => <span className="text-[#2C2C24]">{chunks}</span>,
+      })}
+      <span className="text-[#A6A192]"> · {t("feed.levelSuffix", { level })}</span>
     </>
   );
 }
 
 function LevelSelect({ level, onChange }: { level: string; onChange: (l: string) => void }) {
+  const t = useTranslations("learn");
   return (
     <select
       value={level}
       onChange={(e) => onChange(e.target.value)}
       className="flex-none rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-2 pl-3 pr-7 text-sm font-semibold text-[#45403A] outline-none transition-colors focus:border-[#5D7052]"
-      aria-label="English level"
-      title="Your English level — stories are rewritten to match"
+      aria-label={t("feed.levelAriaLabel")}
+      title={t("feed.levelTitle")}
     >
       {LEVELS.map((l) => (
         <option key={l} value={l}>
           {l}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+// The CONTENT language of the feed (English / Español / Français). Options are the
+// languages' own native names (proper nouns — not translated).
+function LanguageSelect({ language, onChange }: { language: string; onChange: (c: string) => void }) {
+  const t = useTranslations("learn");
+  return (
+    <select
+      value={language}
+      onChange={(e) => onChange(e.target.value)}
+      className="flex-none rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-2 pl-3 pr-7 text-sm font-semibold text-[#45403A] outline-none transition-colors focus:border-[#5D7052]"
+      aria-label={t("feed.contentLangAria")}
+      title={t("feed.contentLangTitle")}
+    >
+      {LEARN_LANGUAGES.map((l) => (
+        <option key={l.code} value={l.code}>
+          {l.label}
         </option>
       ))}
     </select>
@@ -319,13 +373,14 @@ function RefreshButton({
   disabled: boolean;
   spinning: boolean;
 }) {
+  const t = useTranslations("learn");
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
-      aria-label="Refresh — get fresher stories"
-      title="Get fresher stories"
+      aria-label={t("feed.refreshAriaLabel")}
+      title={t("feed.refreshTitle")}
       className="flex-none rounded-full border border-[#DED8CF] bg-[#FEFEFA] p-2.5 text-[#5D7052] transition-colors hover:border-[#5D7052]/50 disabled:opacity-50"
     >
       <ArrowClockwise size={18} weight="bold" className={cn(spinning && "animate-spin")} aria-hidden />
@@ -350,6 +405,7 @@ function TopicChips({
   onForYou: () => void;
   onTopic: (t: string) => void;
 }) {
+  const t = useTranslations("learn");
   return (
     <div
       className={cn(
@@ -358,9 +414,14 @@ function TopicChips({
         className,
       )}
     >
-      <Chip label="For you" active={mode === "foryou"} onClick={onForYou} />
-      {topics.map((t) => (
-        <Chip key={t} label={t} active={mode === "topic" && topic === t} onClick={() => onTopic(t)} />
+      <Chip label={t("feed.forYou")} active={mode === "foryou"} onClick={onForYou} />
+      {topics.map((topicName) => (
+        <Chip
+          key={topicName}
+          label={topicName}
+          active={mode === "topic" && topic === topicName}
+          onClick={() => onTopic(topicName)}
+        />
       ))}
     </div>
   );
@@ -411,14 +472,13 @@ function FeedSkeleton() {
 }
 
 function EmptyTopic({ topic, onBrowse }: { topic: string; onBrowse: () => void }) {
+  const t = useTranslations("learn");
   return (
     <div className="rounded-[1.5rem] border border-dashed border-[#DED8CF] bg-[#FEFEFA] px-6 py-12 text-center">
-      <p className="font-display text-xl font-bold text-[#2C2C24]">No fresh stories for “{topic}” right now</p>
-      <p className="mx-auto mt-1 max-w-sm text-sm text-[#78786C]">
-        Try a different topic, or check back later — the feed updates through the day.
-      </p>
+      <p className="font-display text-xl font-bold text-[#2C2C24]">{t("feed.emptyTitle", { topic })}</p>
+      <p className="mx-auto mt-1 max-w-sm text-sm text-[#78786C]">{t("feed.emptyBody")}</p>
       <button type="button" onClick={onBrowse} className="submit-btn mt-5">
-        Browse Space stories
+        {t("feed.browseSpace", { topic: "Space" })}
       </button>
     </div>
   );

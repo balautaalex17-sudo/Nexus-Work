@@ -1,8 +1,12 @@
+import { getTranslations } from "next-intl/server";
 import { Section } from "@/components/ui/Section";
 import { BlobField } from "@/components/ui/BlobField";
 import { OnboardingFlow } from "@/components/learn/OnboardingFlow";
 
-export const metadata = { title: "Get started — Learn" };
+export async function generateMetadata() {
+  const t = await getTranslations("learn.onboarding");
+  return { title: t("metaTitle") };
+}
 
 export default function OnboardingPage() {
   return (

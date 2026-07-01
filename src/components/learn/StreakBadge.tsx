@@ -1,3 +1,6 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 // The streak as a GROWING BOTANICAL MOTIF in moss green, never a flame (KTD3).
@@ -19,6 +22,7 @@ const LEAVES: { y: number; side: -1 | 1 }[] = [
 ];
 
 export function StreakBadge({ streak, atRisk = false, freezeTokens = 0, className }: StreakBadgeProps) {
+  const t = useTranslations("learn");
   const extra = streak >= 7; // a 4th leaf
   const bloom = streak >= 14; // a bloom crowns the top
 
@@ -57,13 +61,16 @@ export function StreakBadge({ streak, atRisk = false, freezeTokens = 0, classNam
       <div className="leading-tight">
         <p className="font-display text-2xl font-bold text-[#2C2C24]">
           {streak}
-          <span className="ml-1 text-sm font-semibold text-[#78786C]">{streak === 1 ? "day" : "days"}</span>
+          <span className="ml-1 text-sm font-semibold text-[#78786C]">
+            {t("streak.dayUnit", { count: streak })}
+          </span>
         </p>
         {atRisk ? (
-          <p className="text-xs font-bold text-[#A85448]">Save it before midnight</p>
+          <p className="text-xs font-bold text-[#A85448]">{t("streak.saveBeforeMidnight")}</p>
         ) : (
           <p className="text-xs font-semibold text-[#78786C]">
-            day streak{freezeTokens > 0 ? ` · ${freezeTokens} freeze` : ""}
+            {t("streak.label")}
+            {freezeTokens > 0 ? ` · ${t("streak.freeze", { count: freezeTokens })}` : ""}
           </p>
         )}
       </div>

@@ -1,5 +1,211 @@
 {
   "feed": {
-    "searchPlaceholder": "Rechercher un sujet"
+    "searchPlaceholder": "Cherchez un sujet — voitures électriques, climat, K-pop…",
+    "metaTitle": "Apprendre — Nexus Work",
+    "eyebrow": "Apprendre",
+    "heading": "Lisez ce que vous aimez",
+    "tabDiscover": "Découvrir",
+    "tabVocabulary": "Vocabulaire",
+    "tabTheory": "Théorie",
+    "searchAriaLabel": "Chercher un sujet",
+    "searchButton": "Chercher",
+    "clearSearch": "Effacer la recherche",
+    "dismiss": "Fermer",
+    "nudge": "<b>Bienvenue.</b> Indiquez votre niveau d’anglais et choisissez un sujet pour personnaliser votre fil — ou commencez simplement à lire ce que nous avons choisi pour vous.",
+    "forYou": "Pour vous",
+    "latestOn": "Dernières actus sur <strong>« {topic} »</strong>",
+    "levelSuffix": "niveau {level}",
+    "levelAriaLabel": "Niveau d’anglais",
+    "levelTitle": "Votre niveau d’anglais — les articles sont réécrits pour s’y adapter",
+    "refreshAriaLabel": "Actualiser — voir des articles plus récents",
+    "refreshTitle": "Voir des articles plus récents",
+    "noNewerStories": "Aucun article plus récent pour l’instant — revenez plus tard.",
+    "yourTopics": "vos sujets",
+    "emptyTitle": "Aucun article récent sur « {topic} » pour l’instant",
+    "emptyBody": "Essayez un autre sujet, ou revenez plus tard — le fil se met à jour tout au long de la journée.",
+    "browseSpace": "Parcourir les articles sur {topic}",
+    "readMinutes": "{minutes} min",
+    "contentLangAria": "Langue du contenu",
+    "contentLangTitle": "La langue des actualités que vous lisez"
+  },
+  "checklist": {
+    "eyebrow": "Pour commencer",
+    "progress": "{done} sur {total}",
+    "placement": "Indiquez votre niveau et vos centres d’intérêt",
+    "firstSave": "Enregistrez votre premier mot",
+    "firstConversation": "Terminez votre première conversation",
+    "pushOn": "Activez un rappel quotidien"
+  },
+  "sinceGone": {
+    "eyebrow": "Depuis votre dernière visite"
+  },
+  "vocabHorizon": {
+    "calibrating": "calibrage en cours",
+    "wordsYouKnow": "mots que vous connaissez"
+  },
+  "goal": {
+    "done": "Objectif atteint",
+    "today": "Objectif du jour"
+  },
+  "streak": {
+    "dayUnit": "{count, plural, one {jour} other {jours}}",
+    "label": "jours d’affilée",
+    "saveBeforeMidnight": "Sauvez-la avant minuit",
+    "freeze": "{count, plural, one {# gel} other {# gels}}"
+  },
+  "sessionEntry": {
+    "resume": "Reprendre votre leçon",
+    "start": "Commencer la séance du jour",
+    "meta": "~{minutes} min · {topic}"
+  },
+  "reader": {
+    "metaTitle": "Lecture — Apprendre",
+    "eyebrow": "Lire",
+    "listen": "Écouter",
+    "backToFeed": "Retour au fil",
+    "backToFeedLink": "Retour au fil",
+    "minRead": "{count, plural, one {# min de lecture} other {# min de lecture}}",
+    "statusNew": "Nouveau mot",
+    "statusLearning": "En cours",
+    "statusKnown": "Acquis",
+    "saved": "Enregistré",
+    "saveWord": "Enregistrer le mot",
+    "more": "Plus",
+    "tapHint": "Touchez un mot pour le traduire. Touchez à nouveau pour en savoir plus.",
+    "tapHintUnderlined": "Touchez un mot souligné pour le traduire.",
+    "readOriginal": "Lire l’original sur {source}",
+    "nowTalkTitle": "Parlez-en maintenant",
+    "nowTalkBody": "Discutez brièvement de cet article pour ancrer les nouveaux mots.",
+    "talkAbout": "En parler",
+    "continue": "Continuer",
+    "play": "Lire",
+    "pause": "Pause",
+    "showTranscript": "Afficher la transcription",
+    "hideTranscript": "Masquer la transcription"
+  },
+  "vocab": {
+    "statusNew": "Nouveau",
+    "statusLearning": "En cours",
+    "statusKnown": "Acquis",
+    "wordsKnown": "mots connus",
+    "calibrating": "calibrage en cours",
+    "estVocabulary": "vocabulaire estimé",
+    "thisWeek": "cette semaine",
+    "review": "Réviser {count, number}",
+    "emptyTitle": "Aucun mot enregistré pour l’instant",
+    "emptyBody": "Lisez un article et touchez un mot pour le traduire — enregistrez ceux que vous voulez retenir et ils apparaîtront ici."
+  },
+  "theory": {
+    "metaTitle": "Théorie — Apprendre",
+    "eyebrow": "Apprendre · Théorie",
+    "title": "Grammaire et usage",
+    "lede": "Tout le programme de grammaire, de A1 à C2. Choisissez un niveau, ou cherchez.",
+    "levelBeginner": "Débutant",
+    "levelElementary": "Élémentaire",
+    "levelIntermediate": "Intermédiaire",
+    "levelUpperIntermediate": "Intermédiaire supérieur",
+    "levelAdvanced": "Avancé",
+    "levelProficient": "Maîtrise",
+    "tabDiscover": "Découvrir",
+    "tabVocabulary": "Vocabulaire",
+    "tabTheory": "Théorie",
+    "searchPlaceholder": "Cherchez un point de grammaire — present perfect, conditionnels…",
+    "searchAria": "Chercher dans la théorie",
+    "clearSearch": "Effacer la recherche",
+    "allLevels": "Tous les niveaux",
+    "grammarArea": "Domaine grammatical",
+    "grammarAreaTitle": "Filtrer par domaine grammatical",
+    "allTopics": "Tous les thèmes",
+    "results": "{count, plural, one {# résultat} other {# résultats}}",
+    "emptyTitle": "Aucun thème correspondant",
+    "emptyBody": "Essayez un autre niveau, un autre thème ou un autre terme de recherche.",
+    "backLink": "Théorie",
+    "examples": "Exemples",
+    "related": "À voir aussi"
+  },
+  "conversation": {
+    "eyebrow": "Parler",
+    "title": "Discutez avec votre partenaire",
+    "endAndFeedback": "Terminer et voir le bilan",
+    "holdToSpeak": "Maintenez pour parler",
+    "listening": "Écoute…",
+    "tapToSpeak": "Touchez pour parler",
+    "lookingAtHowYouDid": "Analyse de votre prestation…",
+    "pageTitle": "En parler — Apprendre"
+  },
+  "recast": {
+    "eyebrow": "Bilan",
+    "title": "Une petite correction",
+    "youSaid": "Vous avez dit",
+    "naturalWay": "La façon naturelle",
+    "learnTheRule": "Apprendre la règle",
+    "seeYourProgress": "Voir vos progrès"
+  },
+  "reward": {
+    "sessionComplete": "Séance terminée",
+    "niceWork": "Beau travail.",
+    "wordsLearned": "{count, plural, one {mot appris} other {mots appris}}",
+    "wordsYouKnow": "{count, plural, one {mot que vous connaissez} other {mots que vous connaissez}}",
+    "keepGoing": "Continuer"
+  },
+  "milestone": {
+    "eyebrow": "Étape franchie"
+  },
+  "review": {
+    "pageTitle": "Révision — Apprendre",
+    "eyebrow": "Révision",
+    "pageHeading": "Faites revenir vos mots",
+    "nothingDue": "Rien à réviser pour l’instant",
+    "nothingDueBody": "Vous êtes à jour. Lisez un article et enregistrez quelques mots — ils reviendront ici juste au moment où vous seriez sur le point de les oublier.",
+    "backToReading": "Retour à la lecture",
+    "wordsReviewed": "{count, plural, one {# mot révisé} other {# mots révisés}}",
+    "doneBody": "Bien joué. Ceux que vous avez retenus reviendront plus tard ; les plus coriaces, plus tôt.",
+    "warmUpCounter": "Échauffement · {current}/{total}",
+    "warmUpSubtitle": "Quelques mots d’avant, pour les faire revenir.",
+    "tapToReveal": "Touchez pour révéler",
+    "again": "À revoir",
+    "gotIt": "Compris"
+  },
+  "session": {
+    "pageTitle": "Séance — Apprendre",
+    "exitSession": "Quitter la séance",
+    "shortOnTime": "Pas beaucoup de temps ?"
+  },
+  "onboarding": {
+    "metaTitle": "Pour commencer — Apprendre",
+    "continue": "Continuer",
+    "interest": {
+      "step": "Étape 1 sur 2",
+      "title": "De quoi voulez-vous parler ?",
+      "prompt": "Choisissez un thème — vos lectures et vos conversations seront construites autour."
+    },
+    "level": {
+      "step": "Étape 2 sur 2",
+      "title": "Où en êtes-vous ?",
+      "prompt": "Une idée approximative suffit — nous ajusterons au fil du temps.",
+      "notSure": "Pas sûr ? Commencez à B1 →",
+      "submit": "Créer mon premier fil",
+      "submitting": "Configuration…"
+    },
+    "done": {
+      "eyebrow": "Tout est prêt",
+      "title": "Votre fil est prêt.",
+      "summary": "Construit autour de <strong>{topic}</strong> au niveau <strong>{level}</strong>. Lisez un article, enregistrez quelques mots, puis parlez-en.",
+      "start": "Commencer à lire"
+    }
+  },
+  "push": {
+    "streak-at-risk": {
+      "title": "Votre série est sur le point de s’interrompre",
+      "body": "Une lecture de 2 minutes la maintient en vie."
+    },
+    "reviews-due": {
+      "title": "Quelques mots sont prêts à s’ancrer",
+      "body": "Une révision rapide les fait revenir avant que vous ne les oubliiez."
+    },
+    "win-back": {
+      "title": "Votre prochain article est prêt",
+      "body": "Reprenez là où vous vous êtes arrêté — juste deux ou trois minutes."
+    }
   }
 }

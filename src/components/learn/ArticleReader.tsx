@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -28,12 +29,6 @@ import {
 // Language Graph. Ends in "Talk about this" → the conversation loop. Source
 // attribution + a link to the original (we never republish the source text).
 
-const STATUS_LABEL: Record<WordStatus, string> = {
-  new: "New word",
-  learning: "Learning",
-  known: "Known",
-};
-
 interface ActiveWord {
   id: string;
   word: string;
@@ -49,8 +44,15 @@ export function ArticleReader({
   article: ReadableArticle;
   articleId: string;
 }) {
+  const t = useTranslations("learn");
   const router = useRouter();
   const [imgFailed, setImgFailed] = useState(false);
+
+  const statusLabel: Record<WordStatus, string> = {
+    new: t("reader.statusNew"),
+    learning: t("reader.statusLearning"),
+    known: t("reader.statusKnown"),
+  };
 
   // Pre-glossed words + saved statuses (loaded once on open; taps work before it
   // arrives via the on-demand fetch fallback).
@@ -133,7 +135,7 @@ export function ArticleReader({
         <button
           type="button"
           onClick={() => router.push("/learn")}
-          aria-label="Back to feed"
+          aria-label={t("reader.backToFeed")}
           className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm transition-colors hover:bg-black/55"
         >
           <ArrowLeft size={18} weight="bold" aria-hidden />
@@ -147,7 +149,7 @@ export function ArticleReader({
             <span>{article.source}</span>
             <span aria-hidden>·</span>
             <Clock size={12} weight="bold" aria-hidden />
-            <span>{article.minutes} min read</span>
+            <span>{t("reader.minRead", { count: article.minutes })}</span>
           </div>
 
           <h1 className="mt-3 font-display text-[var(--text-3xl)] font-bold leading-[1.1] text-[#2C2C24]">
@@ -191,9 +193,13 @@ export function ArticleReader({
                             entry={entries[word]}
                             saved={Boolean(status)}
                             status={status}
+                            statusLabel={status ? statusLabel[status] : undefined}
                             flip={Boolean(active?.flip)}
                             onMore={() => lookupEntry(word, s.sentence)}
                             onSave={() => save(word, s.sentence)}
+                            savedLabel={t("reader.saved")}
+                            saveLabel={t("reader.saveWord")}
+                            moreLabel={t("reader.more")}
                           />
                         )}
                       </span>
@@ -204,7 +210,7 @@ export function ArticleReader({
             ))}
           </div>
 
-          <p className="mt-4 text-sm text-[#78786C]">Tap any word for a translation. Tap again for more.</p>
+          <p className="mt-4 text-sm text-[#78786C]">{t("reader.tapHint")}</p>
 
           {article.sourceUrl && (
             <a
@@ -213,25 +219,25 @@ export function ArticleReader({
               rel="noopener noreferrer nofollow"
               className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[#5D7052]"
             >
-              Read the original at {article.source}
+              {t("reader.readOriginal", { source: article.source })}
               <ArrowUpRight size={14} weight="bold" aria-hidden />
             </a>
           )}
 
           <div className="mt-6 rounded-[1.25rem] bg-[#5D7052]/8 p-4 text-center">
-            <p className="font-display text-lg font-bold text-[#2C2C24]">Now talk about it</p>
+            <p className="font-display text-lg font-bold text-[#2C2C24]">{t("reader.nowTalkTitle")}</p>
             <p className="mx-auto mt-0.5 max-w-sm text-sm text-[#45403A]">
-              Have a short chat about this story to lock in the new words.
+              {t("reader.nowTalkBody")}
             </p>
             <Link href={`/learn/talk/${articleId}`} className="submit-btn mt-3">
-              <ChatCircle size={16} weight="fill" aria-hidden /> Talk about this
+              <ChatCircle size={16} weight="fill" aria-hidden /> {t("reader.talkAbout")}
             </Link>
           </div>
         </div>
 
         <div className="mt-5 text-center">
           <Link href="/learn" className="begin-button">
-            Back to feed
+            {t("reader.backToFeedLink")}
           </Link>
         </div>
       </div>
@@ -245,18 +251,26 @@ function WordBubble({
   entry,
   saved,
   status,
+  statusLabel,
   flip,
   onMore,
   onSave,
+  savedLabel,
+  saveLabel,
+  moreLabel,
 }: {
   word: string;
   quickGloss?: string;
   entry: WordEntry | "loading" | null | undefined;
   saved: boolean;
   status?: WordStatus;
+  statusLabel?: string;
   flip?: boolean;
   onMore: () => void;
   onSave: () => void;
+  savedLabel: string;
+  saveLabel: string;
+  moreLabel: string;
 }) {
   const entryObj = entry && entry !== "loading" ? entry : null;
   const gloss = quickGloss ?? entryObj?.gloss ?? (entry === "loading" ? "…" : "—");
@@ -272,9 +286,9 @@ function WordBubble({
     >
       <span className="flex items-center justify-between gap-2">
         <span className="block font-display text-base font-bold text-[#2C2C24]">{word}</span>
-        {status && (
+        {status && statusLabel && (
           <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-[#A6A192]">
-            {STATUS_LABEL[status]}
+            {statusLabel}
           </span>
         )}
       </span>
@@ -296,11 +310,11 @@ function WordBubble({
         >
           {saved ? (
             <>
-              <Check size={13} weight="bold" /> Saved
+              <Check size={13} weight="bold" /> {savedLabel}
             </>
           ) : (
             <>
-              <BookmarkSimple size={13} weight="bold" /> Save word
+              <BookmarkSimple size={13} weight="bold" /> {saveLabel}
             </>
           )}
         </button>
@@ -310,7 +324,7 @@ function WordBubble({
             onClick={onMore}
             className="text-xs font-bold text-[#A6A192] transition-colors hover:text-[#45403A]"
           >
-            More
+            {moreLabel}
           </button>
         )}
       </span>

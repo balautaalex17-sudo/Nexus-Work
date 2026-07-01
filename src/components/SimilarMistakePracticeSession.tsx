@@ -484,7 +484,7 @@ export function SimilarMistakePracticeSession({
                     className="answer-input mb-4"
                     value={value}
                     disabled={disabled}
-                    placeholder="Type your answer"
+                    placeholder={t("session.typeAnswer")}
                     spellCheck={false}
                     onChange={(event) =>
                       setAnswers((prev) => ({ ...prev, [key]: event.target.value }))

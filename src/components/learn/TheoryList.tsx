@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { ArrowRight, MagnifyingGlass, X } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
@@ -14,24 +15,26 @@ import { LearnSectionTabs, type SectionItem } from "./LearnSectionTabs";
 // across everything. Only levels/topics that actually have entries are shown.
 
 const LEVELS: CefrLevel[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
-const LEVEL_NAME: Record<CefrLevel, string> = {
-  A1: "Beginner",
-  A2: "Elementary",
-  B1: "Intermediate",
-  B2: "Upper-intermediate",
-  C1: "Advanced",
-  C2: "Proficient",
-};
-
-// The section nav (shared with the feed). On the Theory route all three are links
-// so you can jump straight back to the feed's Discover / Vocabulary tabs.
-const SECTION_ITEMS: SectionItem[] = [
-  { key: "discover", label: "Discover", href: "/learn" },
-  { key: "vocab", label: "Vocabulary", href: "/learn?tab=vocab" },
-  { key: "theory", label: "Theory", href: "/learn/theory" },
-];
 
 export function TheoryList({ entries, topics }: { entries: TheoryEntry[]; topics: TheoryTopicId[] }) {
+  const t = useTranslations("learn");
+  const levelName: Record<CefrLevel, string> = {
+    A1: t("theory.levelBeginner"),
+    A2: t("theory.levelElementary"),
+    B1: t("theory.levelIntermediate"),
+    B2: t("theory.levelUpperIntermediate"),
+    C1: t("theory.levelAdvanced"),
+    C2: t("theory.levelProficient"),
+  };
+
+  // The section nav (shared with the feed). On the Theory route all three are
+  // links so you can jump straight back to the feed's Discover / Vocabulary tabs.
+  const sectionItems: SectionItem[] = [
+    { key: "discover", label: t("theory.tabDiscover"), href: "/learn" },
+    { key: "vocab", label: t("theory.tabVocabulary"), href: "/learn?tab=vocab" },
+    { key: "theory", label: t("theory.tabTheory"), href: "/learn/theory" },
+  ];
+
   const [level, setLevel] = useState<CefrLevel | "all">("all");
   const [topic, setTopic] = useState<TheoryTopicId | "all">("all");
   const [query, setQuery] = useState("");
@@ -82,16 +85,16 @@ export function TheoryList({ entries, topics }: { entries: TheoryEntry[]; topics
   return (
     <div className="space-y-5">
       <div>
-        <p className="eyebrow">Learn · Theory</p>
+        <p className="eyebrow">{t("theory.eyebrow")}</p>
         <h1 className="font-display text-xl font-bold leading-tight text-[#2C2C24] sm:text-[var(--text-2xl)]">
-          Grammar &amp; usage
+          {t("theory.title")}
         </h1>
-        <p className="mt-1 text-sm text-[#78786C]">The full grammar syllabus, A1 to C2. Pick a level, or search.</p>
+        <p className="mt-1 text-sm text-[#78786C]">{t("theory.lede")}</p>
       </div>
 
       {/* Section nav (shared with the feed) — a left-aligned segmented control so
           Discover / Vocabulary / Theory stay reachable from here. */}
-      <LearnSectionTabs active="theory" items={SECTION_ITEMS} />
+      <LearnSectionTabs active="theory" items={sectionItems} />
 
       <div className="relative">
         <MagnifyingGlass
@@ -103,15 +106,15 @@ export function TheoryList({ entries, topics }: { entries: TheoryEntry[]; topics
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search grammar — present perfect, conditionals…"
-          aria-label="Search theory"
+          placeholder={t("theory.searchPlaceholder")}
+          aria-label={t("theory.searchAria")}
           className="w-full rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-3.5 pl-12 pr-10 text-[#2C2C24] outline-none transition-shadow placeholder:text-[#A6A192] focus:border-[#5D7052] focus:shadow-[0_0_0_3px_rgba(93,112,82,0.12)]"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery("")}
-            aria-label="Clear search"
+            aria-label={t("theory.clearSearch")}
             className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#A6A192] transition-colors hover:text-[#45403A]"
           >
             <X size={16} weight="bold" aria-hidden />
@@ -123,23 +126,23 @@ export function TheoryList({ entries, topics }: { entries: TheoryEntry[]; topics
           a topic <select> to narrow a grammar area. */}
       <div className="flex items-center gap-2">
         <div className="-mx-1 flex flex-1 gap-2 overflow-x-auto px-1 pb-1">
-          <Chip label="All levels" active={level === "all"} onClick={() => setLevel("all")} />
+          <Chip label={t("theory.allLevels")} active={level === "all"} onClick={() => setLevel("all")} />
           {levels.map((l) => (
             <Chip key={l} label={l} active={level === l} onClick={() => setLevel(l)} />
           ))}
         </div>
         <label className="sr-only" htmlFor="theory-topic">
-          Grammar area
+          {t("theory.grammarArea")}
         </label>
         <select
           id="theory-topic"
           value={topic}
           onChange={(e) => setTopic(e.target.value as TheoryTopicId | "all")}
           className="flex-none rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-2 pl-3 pr-7 text-sm font-semibold text-[#45403A] outline-none transition-colors focus:border-[#5D7052]"
-          aria-label="Grammar area"
-          title="Filter by grammar area"
+          aria-label={t("theory.grammarArea")}
+          title={t("theory.grammarAreaTitle")}
         >
-          <option value="all">All topics</option>
+          <option value="all">{t("theory.allTopics")}</option>
           {topics.map((t) => (
             <option key={t} value={t}>
               {theoryTopicLabel(t)}
@@ -153,9 +156,7 @@ export function TheoryList({ entries, topics }: { entries: TheoryEntry[]; topics
           <EmptyState />
         ) : (
           <div className="space-y-3">
-            <p className="text-sm text-[#78786C]">
-              {results.length} result{results.length === 1 ? "" : "s"}
-            </p>
+            <p className="text-sm text-[#78786C]">{t("theory.results", { count: results.length })}</p>
             {results.map((e) => (
               <EntryCard key={e.id} entry={e} showLevel />
             ))}
@@ -170,7 +171,7 @@ export function TheoryList({ entries, topics }: { entries: TheoryEntry[]; topics
               <div className="flex items-baseline justify-between gap-3 border-b border-[#DED8CF] pb-2">
                 <h2 className="flex items-baseline gap-2.5 font-display text-lg font-bold text-[#2C2C24]">
                   {g.level}
-                  <span className="text-sm font-semibold text-[#A6A192]">{LEVEL_NAME[g.level]}</span>
+                  <span className="text-sm font-semibold text-[#A6A192]">{levelName[g.level]}</span>
                 </h2>
                 <span className="flex-none text-xs font-semibold text-[#A6A192]">{g.entries.length}</span>
               </div>
@@ -207,10 +208,11 @@ function EntryCard({ entry, showLevel }: { entry: TheoryEntry; showLevel?: boole
 }
 
 function EmptyState() {
+  const t = useTranslations("learn");
   return (
     <div className="rounded-[1.5rem] border border-dashed border-[#DED8CF] bg-[#FEFEFA] px-6 py-12 text-center">
-      <p className="font-display text-xl font-bold text-[#2C2C24]">No matching topics</p>
-      <p className="mx-auto mt-1 max-w-sm text-sm text-[#78786C]">Try a different level, topic, or search term.</p>
+      <p className="font-display text-xl font-bold text-[#2C2C24]">{t("theory.emptyTitle")}</p>
+      <p className="mx-auto mt-1 max-w-sm text-sm text-[#78786C]">{t("theory.emptyBody")}</p>
     </div>
   );
 }

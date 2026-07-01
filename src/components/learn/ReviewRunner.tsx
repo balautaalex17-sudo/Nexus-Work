@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { CheckCircle, Sparkle } from "@phosphor-icons/react/dist/ssr";
 import type { DueReview } from "@/lib/teaching/feedTypes";
 import { getDueReviewsAction, gradeReviewAction } from "@/actions/teaching";
@@ -12,6 +13,7 @@ import { WarmRetrieval, type RetrievalCard } from "./WarmRetrieval";
 // back into the SRS. Honest empty state when nothing is due.
 
 export function ReviewRunner() {
+  const t = useTranslations("learn.review");
   const [items, setItems] = useState<DueReview[] | null>(null);
   const [done, setDone] = useState(false);
   const [reviewed, setReviewed] = useState(0);
@@ -37,12 +39,12 @@ export function ReviewRunner() {
         <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#5D7052]/12 text-[#5D7052]">
           <CheckCircle size={24} weight="fill" aria-hidden />
         </span>
-        <p className="mt-3 font-display text-xl font-bold text-[#2C2C24]">Nothing due right now</p>
+        <p className="mt-3 font-display text-xl font-bold text-[#2C2C24]">{t("nothingDue")}</p>
         <p className="mx-auto mt-1 max-w-sm text-sm text-[#78786C]">
-          You’re all caught up. Read a story and save a few words — they’ll come back here exactly when you’re about to forget them.
+          {t("nothingDueBody")}
         </p>
         <Link href="/learn" className="submit-btn mt-5">
-          Back to reading
+          {t("backToReading")}
         </Link>
       </div>
     );
@@ -55,13 +57,13 @@ export function ReviewRunner() {
           <Sparkle size={24} weight="fill" aria-hidden />
         </span>
         <p className="mt-3 font-display text-2xl font-bold text-[#2C2C24]">
-          {reviewed} {reviewed === 1 ? "word" : "words"} reviewed
+          {t("wordsReviewed", { count: reviewed })}
         </p>
         <p className="mx-auto mt-1 max-w-sm text-sm text-[#78786C]">
-          Nicely done. The ones you recalled will come back later; the tricky ones, sooner.
+          {t("doneBody")}
         </p>
         <Link href="/learn" className="submit-btn mt-5">
-          Back to reading
+          {t("backToReading")}
         </Link>
       </div>
     );

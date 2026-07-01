@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { ArrowsClockwise, BookmarkSimple } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
@@ -14,13 +15,19 @@ const EMPTY_HORIZON: VocabHorizonData = { wordsKnown: 0, learning: 0, eRVS: null
 // Language Graph. Counts are honest (no fabricated "words known"). A lookup never
 // dead-ends: saved words feed review (and become speaking targets).
 
-const STATUS: Record<WordStatus, { label: string; cls: string }> = {
-  new: { label: "New", cls: "bg-[#C18C5D]/15 text-[#C18C5D]" },
-  learning: { label: "Learning", cls: "bg-[#5D7052]/15 text-[#5D7052]" },
-  known: { label: "Known", cls: "bg-[#183F73]/12 text-[#183F73]" },
+const STATUS_CLS: Record<WordStatus, string> = {
+  new: "bg-[#C18C5D]/15 text-[#C18C5D]",
+  learning: "bg-[#5D7052]/15 text-[#5D7052]",
+  known: "bg-[#183F73]/12 text-[#183F73]",
 };
 
 export function VocabularyTab() {
+  const t = useTranslations("learn");
+  const statusLabel: Record<WordStatus, string> = {
+    new: t("vocab.statusNew"),
+    learning: t("vocab.statusLearning"),
+    known: t("vocab.statusKnown"),
+  };
   const [words, setWords] = useState<VocabularyWord[]>([]);
   const [stats, setStats] = useState<VocabularyStats>({ known: 0, learning: 0, thisWeek: 0 });
   const [horizon, setHorizon] = useState<VocabHorizonData>(EMPTY_HORIZON);
@@ -48,28 +55,29 @@ export function VocabularyTab() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
-        <Stat value={horizon.wordsKnown.toLocaleString()} label="words known" />
+        <Stat value={horizon.wordsKnown.toLocaleString()} label={t("vocab.wordsKnown")} />
         <Stat
-          value={horizon.eRVS !== null ? `~${horizon.eRVS.toLocaleString()}` : "calibrating"}
-          label="est. vocabulary"
+          value={horizon.eRVS !== null ? `~${horizon.eRVS.toLocaleString()}` : t("vocab.calibrating")}
+          label={t("vocab.estVocabulary")}
         />
-        <Stat value={`+${stats.thisWeek}`} label="this week" accent />
+        <Stat value={`+${stats.thisWeek}`} label={t("vocab.thisWeek")} accent />
         {horizon.dueCount > 0 && (
           <Link href="/learn/review" className="submit-btn ml-auto">
             <ArrowsClockwise size={16} weight="bold" aria-hidden />
-            Review {horizon.dueCount}
+            {t("vocab.review", { count: horizon.dueCount })}
           </Link>
         )}
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
         {words.map((w) => {
-          const s = STATUS[w.status];
           return (
             <div key={w.word} className="rounded-[1.25rem] border border-[#DED8CF]/70 bg-[#FEFEFA] p-4">
               <div className="flex items-center justify-between gap-2">
                 <p className="font-display text-lg font-bold text-[#2C2C24]">{w.word}</p>
-                <span className={cn("rounded-full px-2.5 py-0.5 text-[11px] font-bold", s.cls)}>{s.label}</span>
+                <span className={cn("rounded-full px-2.5 py-0.5 text-[11px] font-bold", STATUS_CLS[w.status])}>
+                  {statusLabel[w.status]}
+                </span>
               </div>
               {w.gloss && <p className="mt-0.5 text-sm font-semibold text-[#5D7052]">{w.gloss}</p>}
               {w.sentence && <p className="mt-2 text-sm italic leading-snug text-[#78786C]">“{w.sentence}”</p>}
@@ -110,14 +118,15 @@ function VocabSkeleton() {
 }
 
 function VocabEmpty() {
+  const t = useTranslations("learn");
   return (
     <div className="rounded-[1.5rem] border border-dashed border-[#DED8CF] bg-[#FEFEFA] px-6 py-12 text-center">
       <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#5D7052]/12 text-[#5D7052]">
         <BookmarkSimple size={22} weight="bold" aria-hidden />
       </span>
-      <p className="mt-3 font-display text-xl font-bold text-[#2C2C24]">No saved words yet</p>
+      <p className="mt-3 font-display text-xl font-bold text-[#2C2C24]">{t("vocab.emptyTitle")}</p>
       <p className="mx-auto mt-1 max-w-sm text-sm text-[#78786C]">
-        Read a story and tap any word to translate it — save the ones you want to remember and they’ll appear here.
+        {t("vocab.emptyBody")}
       </p>
     </div>
   );

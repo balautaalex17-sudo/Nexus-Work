@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { isSupportedLocale } from "@/i18n/config";
 import { selectPushTrigger, type PushTrigger } from "@/lib/teaching/retention/pushTriggers";
 import { getDueReviewCount } from "@/lib/teaching/graph/knownWords";
 import { sendPush, type PushPayload } from "@/lib/teaching/push/send";
@@ -29,23 +30,27 @@ function hourInTimezone(tz: string | null): number {
   }
 }
 
-const PAYLOADS: Record<PushTrigger, PushPayload> = {
-  "streak-at-risk": {
-    title: "Your streak is about to slip",
-    body: "A 2-minute read keeps it alive.",
-    url: "/learn",
-  },
-  "reviews-due": {
-    title: "A few words are ready to stick",
-    body: "A quick review brings them back before you forget.",
-    url: "/learn/review",
-  },
-  "win-back": {
-    title: "Your next story is ready",
-    body: "Pick up where you left off — just a couple of minutes.",
-    url: "/learn",
-  },
+const URL_BY_TRIGGER: Record<PushTrigger, string> = {
+  "streak-at-risk": "/learn",
+  "reviews-due": "/learn/review",
+  "win-back": "/learn",
 };
+
+type PushCopy = Record<PushTrigger, { title: string; body: string }>;
+
+// Notifications are localized to each subscriber's stored interface language
+// (profiles.ui_language), NOT the request context (a cron has no cookie). The
+// getRequestConfig resolver ignores an explicit locale, so read the catalog
+// directly (same dynamic-import pattern as src/i18n/request.ts), falling back to
+// English for missing/unsupported locales. Module imports are cached per path.
+async function pushCopyFor(locale: string | null | undefined): Promise<PushCopy> {
+  const loc = isSupportedLocale(locale) ? locale : "en";
+  try {
+    return (await import(`../../../../../messages/${loc}/learn.json`)).default.push as PushCopy;
+  } catch {
+    return (await import(`../../../../../messages/en/learn.json`)).default.push as PushCopy;
+  }
+}
 
 interface SubRow {
   id: string;
@@ -81,13 +86,18 @@ export async function GET(req: Request) {
   let sent = 0;
   let expired = 0;
   for (const s of subs ?? []) {
-    const [{ data: eng }, due] = await Promise.all([
+    const [{ data: eng }, due, { data: prof }] = await Promise.all([
       admin
         .from("teaching_engagement")
         .select("streak_current, last_active_day")
         .eq("user_id", s.user_id)
         .maybeSingle<EngRow>(),
       getDueReviewCount(admin, s.user_id, new Date()),
+      admin
+        .from("profiles")
+        .select("ui_language")
+        .eq("id", s.user_id)
+        .maybeSingle<{ ui_language: string | null }>(),
     ]);
 
     const sentToday = s.sent_day === today ? s.sent_today_count : 0;
@@ -106,7 +116,13 @@ export async function GET(req: Request) {
     });
     if (!trigger) continue;
 
-    const result = await sendPush(s.subscription, PAYLOADS[trigger]);
+    const copy = await pushCopyFor(prof?.ui_language);
+    const payload: PushPayload = {
+      title: copy[trigger].title,
+      body: copy[trigger].body,
+      url: URL_BY_TRIGGER[trigger],
+    };
+    const result = await sendPush(s.subscription, payload);
     if (result === "expired") {
       await admin.from("push_subscriptions").delete().eq("id", s.id);
       expired++;

@@ -1,5 +1,211 @@
 {
   "feed": {
-    "searchPlaceholder": "Search any topic"
+    "searchPlaceholder": "Search any topic — electric cars, climate, K-pop…",
+    "metaTitle": "Learn — Nexus Work",
+    "eyebrow": "Learn",
+    "heading": "Read what you love",
+    "tabDiscover": "Discover",
+    "tabVocabulary": "Vocabulary",
+    "tabTheory": "Theory",
+    "searchAriaLabel": "Search a topic",
+    "searchButton": "Search",
+    "clearSearch": "Clear search",
+    "dismiss": "Dismiss",
+    "nudge": "<b>Welcome.</b> Set your English level and pick a topic to tailor your feed — or just start reading what we picked for you.",
+    "forYou": "For you",
+    "latestOn": "Latest on <strong>“{topic}”</strong>",
+    "levelSuffix": "{level} level",
+    "levelAriaLabel": "English level",
+    "levelTitle": "Your English level — stories are rewritten to match",
+    "refreshAriaLabel": "Refresh — get fresher stories",
+    "refreshTitle": "Get fresher stories",
+    "noNewerStories": "No newer stories right now — check back later.",
+    "yourTopics": "your topics",
+    "emptyTitle": "No fresh stories for “{topic}” right now",
+    "emptyBody": "Try a different topic, or check back later — the feed updates through the day.",
+    "browseSpace": "Browse {topic} stories",
+    "readMinutes": "{minutes} min",
+    "contentLangAria": "Content language",
+    "contentLangTitle": "The language of the news you read"
+  },
+  "checklist": {
+    "eyebrow": "Get started",
+    "progress": "{done} of {total}",
+    "placement": "Tell us your level & interest",
+    "firstSave": "Save your first word",
+    "firstConversation": "Finish your first conversation",
+    "pushOn": "Turn on a daily reminder"
+  },
+  "sinceGone": {
+    "eyebrow": "Since you were gone"
+  },
+  "vocabHorizon": {
+    "calibrating": "calibrating",
+    "wordsYouKnow": "words you know"
+  },
+  "goal": {
+    "done": "Goal done",
+    "today": "Today’s goal"
+  },
+  "streak": {
+    "dayUnit": "{count, plural, one {day} other {days}}",
+    "label": "day streak",
+    "saveBeforeMidnight": "Save it before midnight",
+    "freeze": "{count, plural, one {# freeze} other {# freezes}}"
+  },
+  "sessionEntry": {
+    "resume": "Resume your lesson",
+    "start": "Start today’s session",
+    "meta": "~{minutes} min · {topic}"
+  },
+  "reader": {
+    "metaTitle": "Reading — Learn",
+    "eyebrow": "Read",
+    "listen": "Listen",
+    "backToFeed": "Back to feed",
+    "backToFeedLink": "Back to feed",
+    "minRead": "{count, plural, one {# min read} other {# min read}}",
+    "statusNew": "New word",
+    "statusLearning": "Learning",
+    "statusKnown": "Known",
+    "saved": "Saved",
+    "saveWord": "Save word",
+    "more": "More",
+    "tapHint": "Tap any word for a translation. Tap again for more.",
+    "tapHintUnderlined": "Tap any underlined word for a translation.",
+    "readOriginal": "Read the original at {source}",
+    "nowTalkTitle": "Now talk about it",
+    "nowTalkBody": "Have a short chat about this story to lock in the new words.",
+    "talkAbout": "Talk about this",
+    "continue": "Continue",
+    "play": "Play",
+    "pause": "Pause",
+    "showTranscript": "Show transcript",
+    "hideTranscript": "Hide transcript"
+  },
+  "vocab": {
+    "statusNew": "New",
+    "statusLearning": "Learning",
+    "statusKnown": "Known",
+    "wordsKnown": "words known",
+    "calibrating": "calibrating",
+    "estVocabulary": "est. vocabulary",
+    "thisWeek": "this week",
+    "review": "Review {count, number}",
+    "emptyTitle": "No saved words yet",
+    "emptyBody": "Read a story and tap any word to translate it — save the ones you want to remember and they’ll appear here."
+  },
+  "theory": {
+    "metaTitle": "Theory — Learn",
+    "eyebrow": "Learn · Theory",
+    "title": "Grammar & usage",
+    "lede": "The full grammar syllabus, A1 to C2. Pick a level, or search.",
+    "levelBeginner": "Beginner",
+    "levelElementary": "Elementary",
+    "levelIntermediate": "Intermediate",
+    "levelUpperIntermediate": "Upper-intermediate",
+    "levelAdvanced": "Advanced",
+    "levelProficient": "Proficient",
+    "tabDiscover": "Discover",
+    "tabVocabulary": "Vocabulary",
+    "tabTheory": "Theory",
+    "searchPlaceholder": "Search grammar — present perfect, conditionals…",
+    "searchAria": "Search theory",
+    "clearSearch": "Clear search",
+    "allLevels": "All levels",
+    "grammarArea": "Grammar area",
+    "grammarAreaTitle": "Filter by grammar area",
+    "allTopics": "All topics",
+    "results": "{count, plural, one {# result} other {# results}}",
+    "emptyTitle": "No matching topics",
+    "emptyBody": "Try a different level, topic, or search term.",
+    "backLink": "Theory",
+    "examples": "Examples",
+    "related": "Related"
+  },
+  "conversation": {
+    "eyebrow": "Speak",
+    "title": "Chat with your partner",
+    "endAndFeedback": "End & see feedback",
+    "holdToSpeak": "Hold to speak",
+    "listening": "Listening…",
+    "tapToSpeak": "Tap to speak",
+    "lookingAtHowYouDid": "Looking at how you did…",
+    "pageTitle": "Talk about it — Learn"
+  },
+  "recast": {
+    "eyebrow": "Feedback",
+    "title": "One small fix",
+    "youSaid": "You said",
+    "naturalWay": "The natural way",
+    "learnTheRule": "Learn the rule",
+    "seeYourProgress": "See your progress"
+  },
+  "reward": {
+    "sessionComplete": "Session complete",
+    "niceWork": "Nice work.",
+    "wordsLearned": "{count, plural, one {word learned} other {words learned}}",
+    "wordsYouKnow": "{count, plural, one {word you know} other {words you know}}",
+    "keepGoing": "Keep going"
+  },
+  "milestone": {
+    "eyebrow": "Milestone"
+  },
+  "review": {
+    "pageTitle": "Review — Learn",
+    "eyebrow": "Review",
+    "pageHeading": "Bring your words back",
+    "nothingDue": "Nothing due right now",
+    "nothingDueBody": "You’re all caught up. Read a story and save a few words — they’ll come back here exactly when you’re about to forget them.",
+    "backToReading": "Back to reading",
+    "wordsReviewed": "{count, plural, one {# word reviewed} other {# words reviewed}}",
+    "doneBody": "Nicely done. The ones you recalled will come back later; the tricky ones, sooner.",
+    "warmUpCounter": "Warm-up · {current}/{total}",
+    "warmUpSubtitle": "A few words from before, to bring them back.",
+    "tapToReveal": "Tap to reveal",
+    "again": "Again",
+    "gotIt": "Got it"
+  },
+  "session": {
+    "pageTitle": "Session — Learn",
+    "exitSession": "Exit session",
+    "shortOnTime": "Short on time?"
+  },
+  "onboarding": {
+    "metaTitle": "Get started — Learn",
+    "continue": "Continue",
+    "interest": {
+      "step": "Step 1 of 2",
+      "title": "What do you want to talk about?",
+      "prompt": "Pick a theme — your reading and conversations will be built around it."
+    },
+    "level": {
+      "step": "Step 2 of 2",
+      "title": "Where are you now?",
+      "prompt": "A rough idea is fine — we’ll fine-tune as you go.",
+      "notSure": "Not sure? Start at B1 →",
+      "submit": "Build my first feed",
+      "submitting": "Setting up…"
+    },
+    "done": {
+      "eyebrow": "You’re all set",
+      "title": "Your feed is ready.",
+      "summary": "Built around <strong>{topic}</strong> at level <strong>{level}</strong>. Read a story, save a few words, then talk about it.",
+      "start": "Start reading"
+    }
+  },
+  "push": {
+    "streak-at-risk": {
+      "title": "Your streak is about to slip",
+      "body": "A 2-minute read keeps it alive."
+    },
+    "reviews-due": {
+      "title": "A few words are ready to stick",
+      "body": "A quick review brings them back before you forget."
+    },
+    "win-back": {
+      "title": "Your next story is ready",
+      "body": "Pick up where you left off — just a couple of minutes."
+    }
   }
 }

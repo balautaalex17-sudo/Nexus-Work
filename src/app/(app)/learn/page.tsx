@@ -1,9 +1,14 @@
+import { getTranslations } from "next-intl/server";
 import { Section } from "@/components/ui/Section";
 import { BlobField } from "@/components/ui/BlobField";
 import { ExploreFeed } from "@/components/learn/ExploreFeed";
 import { createClient } from "@/lib/supabase/server";
+import { contentLanguageForExam, isLearnLang } from "@/lib/teaching/language";
 
-export const metadata = { title: "Learn — Nexus Work" };
+export async function generateMetadata() {
+  const t = await getTranslations("learn");
+  return { title: t("feed.metaTitle") };
+}
 
 export default async function LearnHome({
   searchParams,
@@ -25,17 +30,23 @@ export default async function LearnHome({
   // new learners to set a level / pick a topic (replacing what the gate forced).
   let initialTopic: string | undefined;
   let initialLevel: string | undefined;
+  // The content language of the feed: the saved choice wins, else it defaults from
+  // the target exam (DELE→es, DELF/DALF→fr, else English).
+  let initialLanguage: string | undefined;
   if (userId) {
     const { data: prof } = await supabase
       .from("profiles")
-      .select("preferences, cefr_level")
+      .select("preferences, cefr_level, target_exam")
       .eq("id", userId)
       .maybeSingle<{
-        preferences: { learn?: { onboarded?: boolean; topic?: string } } | null;
+        preferences: { learn?: { onboarded?: boolean; topic?: string; contentLanguage?: string } } | null;
         cefr_level: string | null;
+        target_exam: string | null;
       }>();
     initialTopic = prof?.preferences?.learn?.topic;
     initialLevel = prof?.cefr_level ?? undefined;
+    const savedLang = prof?.preferences?.learn?.contentLanguage;
+    initialLanguage = isLearnLang(savedLang) ? savedLang : contentLanguageForExam(prof?.target_exam ?? null);
   }
 
   return (
@@ -50,7 +61,12 @@ export default async function LearnHome({
       {/* Wider on desktop so the full-width feed grid has room; on phones the
           container is narrower than the cap, so the mobile layout is unchanged. */}
       <Section maxWidth="xl" className="!pt-6">
-        <ExploreFeed initialTopic={initialTopic} initialLevel={initialLevel} initialTab={initialTab} />
+        <ExploreFeed
+          initialTopic={initialTopic}
+          initialLevel={initialLevel}
+          initialTab={initialTab}
+          initialLanguage={initialLanguage}
+        />
       </Section>
     </div>
   );

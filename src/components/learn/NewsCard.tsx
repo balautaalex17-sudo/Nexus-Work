@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Clock } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import type { FeedArticle } from "@/lib/teaching/feedTypes";
@@ -16,6 +17,7 @@ import type { FeedArticle } from "@/lib/teaching/feedTypes";
 // `reason` is the optional "why you're seeing this" chip (For-you feed only).
 
 export function NewsCard({ item, hero = false }: { item: FeedArticle; hero?: boolean }) {
+  const t = useTranslations("learn");
   const [imgFailed, setImgFailed] = useState(false);
   const showImg = item.image && !imgFailed;
   const initial = (item.source || "N").trim().charAt(0).toUpperCase();
@@ -69,7 +71,7 @@ export function NewsCard({ item, hero = false }: { item: FeedArticle; hero?: boo
           <span className="truncate">{item.source}</span>
           <span aria-hidden>·</span>
           <Clock size={13} weight="bold" aria-hidden className="flex-none" />
-          <span className="whitespace-nowrap">{item.minutes} min</span>
+          <span className="whitespace-nowrap">{t("feed.readMinutes", { minutes: item.minutes })}</span>
         </div>
       </div>
     </Link>

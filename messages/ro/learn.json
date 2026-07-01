@@ -1,5 +1,211 @@
 {
   "feed": {
-    "searchPlaceholder": "Caută orice subiect"
+    "searchPlaceholder": "Caută orice subiect — mașini electrice, climă, K-pop…",
+    "metaTitle": "Învață — Nexus Work",
+    "eyebrow": "Învață",
+    "heading": "Citește ce îți place",
+    "tabDiscover": "Descoperă",
+    "tabVocabulary": "Vocabular",
+    "tabTheory": "Teorie",
+    "searchAriaLabel": "Caută un subiect",
+    "searchButton": "Caută",
+    "clearSearch": "Șterge căutarea",
+    "dismiss": "Închide",
+    "nudge": "<b>Bine ai venit.</b> Alege-ți nivelul de engleză și un subiect ca să-ți personalizezi fluxul — sau începe pur și simplu să citești ce am ales pentru tine.",
+    "forYou": "Pentru tine",
+    "latestOn": "Cele mai noi despre <strong>„{topic}”</strong>",
+    "levelSuffix": "nivel {level}",
+    "levelAriaLabel": "Nivel de engleză",
+    "levelTitle": "Nivelul tău de engleză — poveștile sunt rescrise ca să se potrivească",
+    "refreshAriaLabel": "Reîmprospătează — obține povești mai proaspete",
+    "refreshTitle": "Obține povești mai proaspete",
+    "noNewerStories": "Nu există povești mai noi acum — revino mai târziu.",
+    "yourTopics": "subiectele tale",
+    "emptyTitle": "Nicio poveste proaspătă despre „{topic}” acum",
+    "emptyBody": "Încearcă un alt subiect sau revino mai târziu — fluxul se actualizează pe parcursul zilei.",
+    "browseSpace": "Răsfoiește poveștile despre {topic}",
+    "readMinutes": "{minutes} min",
+    "contentLangAria": "Limba conținutului",
+    "contentLangTitle": "Limba știrilor pe care le citești"
+  },
+  "checklist": {
+    "eyebrow": "Începe",
+    "progress": "{done} din {total}",
+    "placement": "Spune-ne nivelul și interesul tău",
+    "firstSave": "Salvează primul tău cuvânt",
+    "firstConversation": "Termină prima ta conversație",
+    "pushOn": "Activează un memento zilnic"
+  },
+  "sinceGone": {
+    "eyebrow": "De când ai lipsit"
+  },
+  "vocabHorizon": {
+    "calibrating": "se calibrează",
+    "wordsYouKnow": "cuvinte pe care le știi"
+  },
+  "goal": {
+    "done": "Obiectiv atins",
+    "today": "Obiectivul de azi"
+  },
+  "streak": {
+    "dayUnit": "{count, plural, one {zi} few {zile} other {de zile}}",
+    "label": "zile la rând",
+    "saveBeforeMidnight": "Salveaz-o înainte de miezul nopții",
+    "freeze": "{count, plural, one {# înghețare} few {# înghețări} other {# de înghețări}}"
+  },
+  "sessionEntry": {
+    "resume": "Reia lecția",
+    "start": "Începe sesiunea de azi",
+    "meta": "~{minutes} min · {topic}"
+  },
+  "reader": {
+    "metaTitle": "Lectură — Învață",
+    "eyebrow": "Citește",
+    "listen": "Ascultă",
+    "backToFeed": "Înapoi la flux",
+    "backToFeedLink": "Înapoi la flux",
+    "minRead": "{count, plural, one {# min de citit} few {# min de citit} other {# min de citit}}",
+    "statusNew": "Cuvânt nou",
+    "statusLearning": "În învățare",
+    "statusKnown": "Cunoscut",
+    "saved": "Salvat",
+    "saveWord": "Salvează cuvântul",
+    "more": "Mai mult",
+    "tapHint": "Atinge orice cuvânt pentru o traducere. Atinge din nou pentru mai multe.",
+    "tapHintUnderlined": "Atinge orice cuvânt subliniat pentru o traducere.",
+    "readOriginal": "Citește originalul pe {source}",
+    "nowTalkTitle": "Acum vorbește despre asta",
+    "nowTalkBody": "Poartă o scurtă conversație despre această poveste ca să fixezi cuvintele noi.",
+    "talkAbout": "Vorbește despre asta",
+    "continue": "Continuă",
+    "play": "Redă",
+    "pause": "Pauză",
+    "showTranscript": "Arată transcrierea",
+    "hideTranscript": "Ascunde transcrierea"
+  },
+  "vocab": {
+    "statusNew": "Nou",
+    "statusLearning": "În învățare",
+    "statusKnown": "Cunoscut",
+    "wordsKnown": "cuvinte cunoscute",
+    "calibrating": "se calibrează",
+    "estVocabulary": "vocabular estimat",
+    "thisWeek": "săptămâna aceasta",
+    "review": "Recapitulează {count, number}",
+    "emptyTitle": "Niciun cuvânt salvat încă",
+    "emptyBody": "Citește o poveste și atinge orice cuvânt ca să-l traduci — salvează-le pe cele pe care vrei să ți le amintești și vor apărea aici."
+  },
+  "theory": {
+    "metaTitle": "Teorie — Învață",
+    "eyebrow": "Învață · Teorie",
+    "title": "Gramatică și utilizare",
+    "lede": "Întreaga programă de gramatică, de la A1 la C2. Alege un nivel sau caută.",
+    "levelBeginner": "Începător",
+    "levelElementary": "Elementar",
+    "levelIntermediate": "Intermediar",
+    "levelUpperIntermediate": "Intermediar-avansat",
+    "levelAdvanced": "Avansat",
+    "levelProficient": "Experimentat",
+    "tabDiscover": "Descoperă",
+    "tabVocabulary": "Vocabular",
+    "tabTheory": "Teorie",
+    "searchPlaceholder": "Caută gramatică — present perfect, condiționale…",
+    "searchAria": "Caută în teorie",
+    "clearSearch": "Șterge căutarea",
+    "allLevels": "Toate nivelurile",
+    "grammarArea": "Domeniu gramatical",
+    "grammarAreaTitle": "Filtrează după domeniu gramatical",
+    "allTopics": "Toate subiectele",
+    "results": "{count, plural, one {# rezultat} few {# rezultate} other {# de rezultate}}",
+    "emptyTitle": "Niciun subiect potrivit",
+    "emptyBody": "Încearcă un alt nivel, subiect sau termen de căutare.",
+    "backLink": "Teorie",
+    "examples": "Exemple",
+    "related": "Similare"
+  },
+  "conversation": {
+    "eyebrow": "Vorbește",
+    "title": "Discută cu partenerul tău",
+    "endAndFeedback": "Încheie și vezi feedbackul",
+    "holdToSpeak": "Ține apăsat ca să vorbești",
+    "listening": "Ascult…",
+    "tapToSpeak": "Atinge ca să vorbești",
+    "lookingAtHowYouDid": "Analizez cum te-ai descurcat…",
+    "pageTitle": "Vorbește despre asta — Învață"
+  },
+  "recast": {
+    "eyebrow": "Feedback",
+    "title": "O mică corectură",
+    "youSaid": "Ai spus",
+    "naturalWay": "Varianta naturală",
+    "learnTheRule": "Învață regula",
+    "seeYourProgress": "Vezi-ți progresul"
+  },
+  "reward": {
+    "sessionComplete": "Sesiune finalizată",
+    "niceWork": "Bravo.",
+    "wordsLearned": "{count, plural, one {cuvânt învățat} few {cuvinte învățate} other {de cuvinte învățate}}",
+    "wordsYouKnow": "{count, plural, one {cuvânt pe care îl știi} few {cuvinte pe care le știi} other {de cuvinte pe care le știi}}",
+    "keepGoing": "Continuă tot așa"
+  },
+  "milestone": {
+    "eyebrow": "Etapă atinsă"
+  },
+  "review": {
+    "pageTitle": "Recapitulare — Învață",
+    "eyebrow": "Recapitulare",
+    "pageHeading": "Readu-ți cuvintele în minte",
+    "nothingDue": "Nimic de recapitulat acum",
+    "nothingDueBody": "Ești la zi. Citește o poveste și salvează câteva cuvinte — vor reveni aici exact când ești pe punctul de a le uita.",
+    "backToReading": "Înapoi la lectură",
+    "wordsReviewed": "{count, plural, one {# cuvânt recapitulat} few {# cuvinte recapitulate} other {# de cuvinte recapitulate}}",
+    "doneBody": "Frumos. Cele pe care ți le-ai amintit vor reveni mai târziu; cele dificile, mai curând.",
+    "warmUpCounter": "Încălzire · {current}/{total}",
+    "warmUpSubtitle": "Câteva cuvinte de dinainte, ca să le readuci în minte.",
+    "tapToReveal": "Atinge ca să dezvălui",
+    "again": "Din nou",
+    "gotIt": "Am înțeles"
+  },
+  "session": {
+    "pageTitle": "Sesiune — Învață",
+    "exitSession": "Ieși din sesiune",
+    "shortOnTime": "Ești pe grabă?"
+  },
+  "onboarding": {
+    "metaTitle": "Începe — Învață",
+    "continue": "Continuă",
+    "interest": {
+      "step": "Pasul 1 din 2",
+      "title": "Despre ce vrei să vorbești?",
+      "prompt": "Alege o temă — lecturile și conversațiile tale vor fi construite în jurul ei."
+    },
+    "level": {
+      "step": "Pasul 2 din 2",
+      "title": "Unde te afli acum?",
+      "prompt": "O idee aproximativă e suficientă — ajustăm pe parcurs.",
+      "notSure": "Nu ești sigur? Începe de la B1 →",
+      "submit": "Construiește-mi primul flux",
+      "submitting": "Se pregătește…"
+    },
+    "done": {
+      "eyebrow": "Ești gata",
+      "title": "Fluxul tău e pregătit.",
+      "summary": "Construit în jurul <strong>{topic}</strong> la nivelul <strong>{level}</strong>. Citește o poveste, salvează câteva cuvinte, apoi vorbește despre ea.",
+      "start": "Începe să citești"
+    }
+  },
+  "push": {
+    "streak-at-risk": {
+      "title": "Seria ta e pe cale să se rupă",
+      "body": "O lectură de 2 minute o menține vie."
+    },
+    "reviews-due": {
+      "title": "Câteva cuvinte sunt gata să ți se întipărească",
+      "body": "O scurtă recapitulare le readuce în minte înainte să le uiți."
+    },
+    "win-back": {
+      "title": "Următoarea ta poveste e pregătită",
+      "body": "Reia de unde ai rămas — doar câteva minute."
+    }
   }
 }

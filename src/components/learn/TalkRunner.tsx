@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/Card";
 import { Speaking } from "@/components/exercises/Speaking";
 import { RecastDiff } from "./RecastDiff";
@@ -19,6 +20,7 @@ type Phase = "talk" | "loading" | "recast" | "reward";
 
 export function TalkRunner({ seed }: { seed: SpeakingExercise }) {
   const router = useRouter();
+  const t = useTranslations("learn.conversation");
   const [phase, setPhase] = useState<Phase>("talk");
   const [result, setResult] = useState<ConversationResult | null>(null);
 
@@ -49,7 +51,7 @@ export function TalkRunner({ seed }: { seed: SpeakingExercise }) {
     return (
       <Card className="mx-auto max-w-md px-6 py-12 text-center">
         <p className="inline-flex items-center gap-2 text-sm font-semibold text-[#5D7052]">
-          <span className="audio-spinner" /> Looking at how you did…
+          <span className="audio-spinner" /> {t("lookingAtHowYouDid")}
         </p>
       </Card>
     );
