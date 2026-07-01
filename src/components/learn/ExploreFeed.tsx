@@ -14,8 +14,10 @@ import {
   setLearnLevelAction,
 } from "@/actions/teaching";
 import { LEARN_LANGUAGES, normalizeLearnLang } from "@/lib/teaching/language";
+import type { TheoryListItem, TheoryTopicId } from "@/lib/teaching/theory/types";
 import { NewsCard } from "./NewsCard";
 import { VocabularyTab } from "./VocabularyTab";
+import { TheoryBody } from "./TheoryBody";
 import { LearnSectionTabs, type SectionItem } from "./LearnSectionTabs";
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
@@ -43,17 +45,23 @@ export function ExploreFeed({
   initialLevel,
   initialTab,
   initialLanguage,
+  theoryItems,
+  theoryTopics,
 }: {
   initialTopic?: string;
   initialLevel?: string;
-  // Deep-link from the Theory route's "Vocabulary" tab (/learn?tab=vocab).
-  initialTab?: "discover" | "vocab";
+  // Deep-link to a specific section (/learn?tab=vocab, /learn?tab=theory).
+  initialTab?: "discover" | "vocab" | "theory";
   // The CONTENT language the feed is in (en/es/fr) — seeded from the profile /
   // target exam; the language control changes + persists it.
   initialLanguage?: string;
+  // The Theory notebook list (light items, no markdown body) — rendered in-page
+  // as the "Theory" tab so switching to it is instant, like Discover/Vocabulary.
+  theoryItems: TheoryListItem[];
+  theoryTopics: TheoryTopicId[];
 }) {
   const t = useTranslations("learn");
-  const [tab, setTab] = useState<"discover" | "vocab">(initialTab ?? "discover");
+  const [tab, setTab] = useState<"discover" | "vocab" | "theory">(initialTab ?? "discover");
   // "foryou" = the coherence-anchored blend (default); "topic" = an explicit
   // search or chip tap on a single subject.
   const [mode, setMode] = useState<"foryou" | "topic">("foryou");
@@ -153,13 +161,14 @@ export function ExploreFeed({
     void setLearnLanguageAction(code);
   };
 
-  // The shared section nav. Discover/Vocabulary are in-page toggles here; Theory
-  // is a link to its own route. The Theory route renders the same nav (all links)
-  // so the tabs never disappear when you move between the two.
+  // The shared section nav. All three are in-page toggles here (no navigation) so
+  // switching — including to Theory — is instant. Theory renders the shared
+  // TheoryBody below. The standalone /learn/theory route (deep links, back from an
+  // entry) renders the same nav as links + the same TheoryBody.
   const sectionItems: SectionItem[] = [
     { key: "discover", label: t("feed.tabDiscover"), onClick: () => setTab("discover") },
     { key: "vocab", label: t("feed.tabVocabulary"), onClick: () => setTab("vocab") },
-    { key: "theory", label: t("feed.tabTheory"), href: "/learn/theory" },
+    { key: "theory", label: t("feed.tabTheory"), onClick: () => setTab("theory") },
   ];
 
   return (
@@ -175,6 +184,11 @@ export function ExploreFeed({
           route so it's consistent and never disappears when you move between them. */}
       <LearnSectionTabs active={tab} items={sectionItems} />
 
+      {/* News controls (search + topics + level/refresh/language) — only on the
+          news tabs. The Theory tab renders its own search + level/topic controls
+          inside TheoryBody, so these are hidden when it's active. */}
+      {tab !== "theory" && (
+        <>
       {/* Sticky on mobile so search stays reachable while scrolling; the
           backdrop blur keeps cream cards from showing through. Offset clears the
           floating NavPill (sticky top-4). Static on desktop. */}
@@ -270,9 +284,13 @@ export function ExploreFeed({
           <RefreshButton onClick={refresh} disabled={refreshing || cooling} spinning={refreshing} />
         </div>
       </div>
+        </>
+      )}
 
       {tab === "vocab" ? (
         <VocabularyTab />
+      ) : tab === "theory" ? (
+        <TheoryBody items={theoryItems} topics={theoryTopics} />
       ) : (
         <div className="space-y-4">
           {!loading && feed.length > 0 && (

@@ -4,6 +4,7 @@ import { BlobField } from "@/components/ui/BlobField";
 import { ExploreFeed } from "@/components/learn/ExploreFeed";
 import { createClient } from "@/lib/supabase/server";
 import { contentLanguageForExam, isLearnLang } from "@/lib/teaching/language";
+import { availableTopics, theoryListItems } from "@/lib/teaching/theory";
 
 export async function generateMetadata() {
   const t = await getTranslations("learn");
@@ -15,10 +16,11 @@ export default async function LearnHome({
 }: {
   searchParams: Promise<{ tab?: string }>;
 }) {
-  // ?tab=vocab deep-links straight to the Vocabulary tab (used by the section nav
-  // on the Theory route so "Vocabulary" opens the feed on that tab).
+  // ?tab=vocab / ?tab=theory deep-link straight to that section (used by the
+  // section nav on the standalone Theory route, and by a redirect from
+  // /learn/theory, so those surfaces open the feed on the right in-page tab).
   const { tab } = await searchParams;
-  const initialTab = tab === "vocab" ? "vocab" : "discover";
+  const initialTab = tab === "vocab" ? "vocab" : tab === "theory" ? "theory" : "discover";
 
   const supabase = await createClient();
   const { data: claimsData } = await supabase.auth.getClaims();
@@ -66,6 +68,8 @@ export default async function LearnHome({
           initialLevel={initialLevel}
           initialTab={initialTab}
           initialLanguage={initialLanguage}
+          theoryItems={theoryListItems()}
+          theoryTopics={availableTopics()}
         />
       </Section>
     </div>

@@ -68,6 +68,14 @@ export interface TheoryEntry {
   related: string[];
 }
 
+/**
+ * The fields the notebook LIST needs to render, search, and group entries —
+ * everything except the markdown `body`/`examples`. Passing these (instead of
+ * full entries) into the Learn feed's in-page Theory tab keeps the feed's client
+ * bundle small; the full body loads only on the /learn/theory/[id] route.
+ */
+export type TheoryListItem = Pick<TheoryEntry, "id" | "title" | "summary" | "level" | "topic">;
+
 const CEFR = new Set(["A1", "A2", "B1", "B2", "C1", "C2"]);
 // Matches an HTML tag opener (e.g. <p, <script, </div). Used to reject any entry
 // text that carries markup — defense-in-depth against scraped content.

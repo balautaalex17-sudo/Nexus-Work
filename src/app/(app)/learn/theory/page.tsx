@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Section } from "@/components/ui/Section";
 import { BlobField } from "@/components/ui/BlobField";
 import { TheoryList } from "@/components/learn/TheoryList";
-import { allEntries, availableTopics } from "@/lib/teaching/theory";
+import { availableTopics, theoryListItems } from "@/lib/teaching/theory";
 
 export async function generateMetadata() {
   const t = await getTranslations("learn");
@@ -25,7 +25,7 @@ export default function TheoryPage() {
         ]}
       />
       <Section maxWidth="xl" className="!pt-6">
-        <TheoryList entries={allEntries()} topics={availableTopics()} />
+        <TheoryList items={theoryListItems()} topics={availableTopics()} />
       </Section>
     </div>
   );
