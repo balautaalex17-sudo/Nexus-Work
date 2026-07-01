@@ -10,6 +10,19 @@
     "answer": "Răspuns:",
     "youWrote": "ai scris „{answer}”"
   },
+  "placement": {
+    "unavailable": "Evaluarea nu este disponibilă acum. Încearcă din nou mai târziu.",
+    "question": "Întrebarea {number}",
+    "checking": "Îți evaluăm nivelul…",
+    "estimatedLevel": "Nivelul tău estimat",
+    "basedOn": "Pe baza a {correct} din {total} răspunsuri corecte dintr-un set adaptiv. Îl poți schimba oricând în Setări.",
+    "measuredReadiness": "Pregătire măsurată",
+    "measuredNote": "Aici se măsoară doar Reading și Use of English. Pregătirea la Writing, Speaking și Listening vine din exersarea ta evaluată — vezi diagnosticul.",
+    "seeDiagnostics": "Vezi diagnosticul",
+    "startPractising": "Începe să exersezi",
+    "retake": "Reia",
+    "starting": "Se pornește…"
+  },
   "selector": {
     "eyebrow": "Selector de exerciții",
     "heading": "Pregătește-ți proba.",

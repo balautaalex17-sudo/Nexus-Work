@@ -23,5 +23,8 @@
     "working": "Working…",
     "closeAria": "Close confirmation",
     "confirm": "Confirm"
+  },
+  "footer": {
+    "tagline": "Independent Cambridge-style exam practice for learning and review"
   }
 }

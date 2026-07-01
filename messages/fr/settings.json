@@ -23,6 +23,28 @@
     "hint": "La langue de l'interface et l'endroit où apparaissent les explications.",
     "explanationsInNative": "Afficher les explications dans ma langue maternelle"
   },
+  "account": {
+    "data": {
+      "heading": "Données et confidentialité",
+      "body": "Exportez tout ce que nous stockons à votre sujet ou supprimez définitivement votre compte.",
+      "export": "Exporter mes données (JSON)",
+      "preparing": "Préparation…",
+      "deleteHeading": "Supprimer le compte",
+      "deleteBody": "Cela supprime définitivement votre compte et tout votre historique d'entraînement. Cette action est irréversible.",
+      "confirmLabel": "Saisissez <email></email> pour confirmer",
+      "deleteButton": "Supprimer mon compte"
+    },
+    "security": {
+      "heading": "Sécurité",
+      "body": "Modifiez votre mot de passe ou déconnectez-vous de tous les appareils.",
+      "current": "Mot de passe actuel",
+      "new": "Nouveau mot de passe",
+      "confirm": "Confirmer le nouveau mot de passe",
+      "update": "Mettre à jour le mot de passe",
+      "updating": "Mise à jour…",
+      "signOutAll": "Se déconnecter de toutes les sessions"
+    }
+  },
   "save": "Enregistrer les paramètres",
   "saving": "Enregistrement...",
   "saved": "Paramètres enregistrés."

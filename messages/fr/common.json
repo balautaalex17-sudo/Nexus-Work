@@ -23,5 +23,8 @@
     "working": "Traitement…",
     "closeAria": "Fermer la confirmation",
     "confirm": "Confirmer"
+  },
+  "footer": {
+    "tagline": "Entraînement indépendant aux examens de type Cambridge pour apprendre et réviser"
   }
 }

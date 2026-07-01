@@ -23,6 +23,28 @@
     "hint": "El idioma de la interfaz y dónde aparecen las explicaciones.",
     "explanationsInNative": "Mostrar las explicaciones en mi lengua materna"
   },
+  "account": {
+    "data": {
+      "heading": "Datos y privacidad",
+      "body": "Exporta todo lo que almacenamos sobre ti o elimina tu cuenta de forma permanente.",
+      "export": "Exportar mis datos (JSON)",
+      "preparing": "Preparando…",
+      "deleteHeading": "Eliminar cuenta",
+      "deleteBody": "Esto elimina de forma permanente tu cuenta y todo tu historial de práctica. No se puede deshacer.",
+      "confirmLabel": "Escribe <email></email> para confirmar",
+      "deleteButton": "Eliminar mi cuenta"
+    },
+    "security": {
+      "heading": "Seguridad",
+      "body": "Cambia tu contraseña o cierra sesión en todos los dispositivos.",
+      "current": "Contraseña actual",
+      "new": "Contraseña nueva",
+      "confirm": "Confirmar la contraseña nueva",
+      "update": "Actualizar contraseña",
+      "updating": "Actualizando…",
+      "signOutAll": "Cerrar sesión en todos los dispositivos"
+    }
+  },
   "save": "Guardar ajustes",
   "saving": "Guardando...",
   "saved": "Ajustes guardados."

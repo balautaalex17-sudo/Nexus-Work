@@ -10,6 +10,19 @@
     "answer": "Respuesta:",
     "youWrote": "escribiste «{answer}»"
   },
+  "placement": {
+    "unavailable": "La evaluación no está disponible ahora mismo. Inténtalo de nuevo más tarde.",
+    "question": "Pregunta {number}",
+    "checking": "Evaluando tu nivel…",
+    "estimatedLevel": "Tu nivel estimado",
+    "basedOn": "Según {correct} de {total} respuestas correctas en un conjunto adaptativo. Puedes cambiarlo cuando quieras en Ajustes.",
+    "measuredReadiness": "Preparación medida",
+    "measuredNote": "Aquí solo se miden Reading y Use of English. La preparación en Writing, Speaking y Listening proviene de tu práctica calificada: consulta tu diagnóstico.",
+    "seeDiagnostics": "Ver tu diagnóstico",
+    "startPractising": "Empezar a practicar",
+    "retake": "Repetir",
+    "starting": "Iniciando…"
+  },
   "selector": {
     "eyebrow": "Selector de práctica",
     "heading": "Prepara tu prueba.",

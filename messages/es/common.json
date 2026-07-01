@@ -23,5 +23,8 @@
     "working": "Procesando…",
     "closeAria": "Cerrar confirmación",
     "confirm": "Confirmar"
+  },
+  "footer": {
+    "tagline": "Práctica de exámenes estilo Cambridge, independiente, para aprender y repasar"
   }
 }

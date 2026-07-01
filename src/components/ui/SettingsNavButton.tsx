@@ -1,6 +1,7 @@
 "use client";
 
 import { GearSix } from "@phosphor-icons/react/dist/ssr";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -11,6 +12,7 @@ import { cn } from "@/lib/utils";
  * button beside the brand rather than among Dashboard/Practice/Mistakes.
  */
 export function SettingsNavButton({ href = "/settings" }: { href?: string }) {
+  const t = useTranslations("nav");
   const pathname = usePathname();
   const router = useRouter();
   const active = pathname === href || (pathname?.startsWith(href + "/") ?? false);
@@ -23,8 +25,8 @@ export function SettingsNavButton({ href = "/settings" }: { href?: string }) {
     <Link
       href={href}
       prefetch
-      aria-label="Settings"
-      title="Settings"
+      aria-label={t("settings")}
+      title={t("settings")}
       onMouseEnter={() => router.prefetch(href)}
       onFocus={() => router.prefetch(href)}
       className={cn(

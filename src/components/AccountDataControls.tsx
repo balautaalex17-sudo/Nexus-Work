@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useActionState, useState, useTransition } from "react";
 import { exportDataAction, deleteAccountAction } from "@/actions/account";
 import { type AuthState } from "@/app/(auth)/actions";
@@ -11,6 +12,8 @@ const initialState: AuthState = {};
 const labelClass = "mb-2 ml-5 block text-xs font-bold uppercase tracking-wider text-[#78786C]";
 
 export function AccountDataControls({ email }: { email: string }) {
+  const t = useTranslations("settings");
+  const tc = useTranslations("common");
   const [exporting, startExport] = useTransition();
   const [exportError, setExportError] = useState<string | null>(null);
   const [confirmEmail, setConfirmEmail] = useState("");
@@ -41,10 +44,8 @@ export function AccountDataControls({ email }: { email: string }) {
   return (
     <Card shapeIndex={3} tone="sand" className="flex flex-col gap-6">
       <div>
-        <h2 className="font-display text-xl text-[#2C2C24]">Data &amp; privacy</h2>
-        <p className="text-sm text-[#78786C]">
-          Export everything we store about you, or permanently delete your account.
-        </p>
+        <h2 className="font-display text-xl text-[#2C2C24]">{t("account.data.heading")}</h2>
+        <p className="text-sm text-[#78786C]">{t("account.data.body")}</p>
       </div>
 
       <div className="flex flex-col gap-2">
@@ -56,22 +57,21 @@ export function AccountDataControls({ email }: { email: string }) {
           disabled={exporting}
           className="self-start"
         >
-          {exporting ? "Preparing..." : "Export my data (JSON)"}
+          {exporting ? t("account.data.preparing") : t("account.data.export")}
         </Button>
         {exportError ? <span className="text-sm font-bold text-[#A85448]">{exportError}</span> : null}
       </div>
 
       <div className="flex flex-col gap-4 rounded-3xl border border-[#A85448]/30 bg-[#A85448]/5 p-5">
         <div>
-          <h3 className="font-bold text-[#A85448]">Delete account</h3>
-          <p className="text-sm text-[#78786C]">
-            This permanently deletes your account and all your practice history. This cannot be
-            undone.
-          </p>
+          <h3 className="font-bold text-[#A85448]">{t("account.data.deleteHeading")}</h3>
+          <p className="text-sm text-[#78786C]">{t("account.data.deleteBody")}</p>
         </div>
         <form action={delAction} className="flex flex-col gap-3">
           <label htmlFor="confirmEmail" className={labelClass}>
-            Type <span className="font-mono normal-case">{email}</span> to confirm
+            {t.rich("account.data.confirmLabel", {
+              email: () => <span className="font-mono normal-case">{email}</span>,
+            })}
           </label>
           <Input
             id="confirmEmail"
@@ -91,7 +91,7 @@ export function AccountDataControls({ email }: { email: string }) {
             disabled={!canDelete || delPending}
             className="self-start border-[#A85448] text-[#A85448] hover:bg-[#A85448]/10"
           >
-            {delPending ? "Deleting..." : "Delete my account"}
+            {delPending ? tc("deleting") : t("account.data.deleteButton")}
           </Button>
         </form>
       </div>

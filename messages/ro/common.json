@@ -23,5 +23,8 @@
     "working": "Se procesează…",
     "closeAria": "Închide confirmarea",
     "confirm": "Confirmă"
+  },
+  "footer": {
+    "tagline": "Exersare independentă în stil Cambridge pentru învățare și recapitulare"
   }
 }
