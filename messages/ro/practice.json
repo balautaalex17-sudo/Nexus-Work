@@ -1,4 +1,15 @@
 {
+  "result": "Rezultat",
+  "unsupported": "Tip de exercițiu neacceptat.",
+  "answers": {
+    "title": "De ce aceste răspunsuri",
+    "subtitle": "O scurtă explicație pentru fiecare întrebare.",
+    "q": "Î{number}",
+    "correct": "Corect",
+    "incorrect": "Incorect",
+    "answer": "Răspuns:",
+    "youWrote": "ai scris „{answer}”"
+  },
   "selector": {
     "eyebrow": "Selector de exerciții",
     "heading": "Pregătește-ți proba.",

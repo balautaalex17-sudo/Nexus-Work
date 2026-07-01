@@ -16,5 +16,12 @@
   "delete": "Eliminar",
   "deleting": "Eliminando…",
   "remove": "Quitar",
-  "removing": "Quitando…"
+  "removing": "Quitando…",
+  "dialog": {
+    "confirmDeletion": "Confirmar eliminación",
+    "pleaseConfirm": "Confirma",
+    "working": "Procesando…",
+    "closeAria": "Cerrar confirmación",
+    "confirm": "Confirmar"
+  }
 }

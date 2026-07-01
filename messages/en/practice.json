@@ -1,4 +1,15 @@
 {
+  "result": "Result",
+  "unsupported": "Unsupported exercise type.",
+  "answers": {
+    "title": "Why these answers",
+    "subtitle": "A short explanation for each question.",
+    "q": "Q{number}",
+    "correct": "Correct",
+    "incorrect": "Incorrect",
+    "answer": "Answer:",
+    "youWrote": "you wrote “{answer}”"
+  },
   "selector": {
     "eyebrow": "Practice selector",
     "heading": "Set up your paper.",

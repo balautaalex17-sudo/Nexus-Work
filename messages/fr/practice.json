@@ -1,4 +1,15 @@
 {
+  "result": "Résultat",
+  "unsupported": "Type d'exercice non pris en charge.",
+  "answers": {
+    "title": "Pourquoi ces réponses",
+    "subtitle": "Une courte explication pour chaque question.",
+    "q": "Q{number}",
+    "correct": "Correct",
+    "incorrect": "Incorrect",
+    "answer": "Réponse :",
+    "youWrote": "tu as écrit « {answer} »"
+  },
   "selector": {
     "eyebrow": "Sélecteur d'entraînement",
     "heading": "Préparez votre épreuve.",

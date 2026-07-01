@@ -1,4 +1,15 @@
 {
+  "result": "Resultado",
+  "unsupported": "Tipo de ejercicio no compatible.",
+  "answers": {
+    "title": "Por qué estas respuestas",
+    "subtitle": "Una breve explicación para cada pregunta.",
+    "q": "P{number}",
+    "correct": "Correcto",
+    "incorrect": "Incorrecto",
+    "answer": "Respuesta:",
+    "youWrote": "escribiste «{answer}»"
+  },
   "selector": {
     "eyebrow": "Selector de práctica",
     "heading": "Prepara tu prueba.",

@@ -16,5 +16,12 @@
   "delete": "Supprimer",
   "deleting": "Suppression…",
   "remove": "Retirer",
-  "removing": "Retrait…"
+  "removing": "Retrait…",
+  "dialog": {
+    "confirmDeletion": "Confirmer la suppression",
+    "pleaseConfirm": "Confirmer",
+    "working": "Traitement…",
+    "closeAria": "Fermer la confirmation",
+    "confirm": "Confirmer"
+  }
 }
