@@ -95,8 +95,12 @@ export const preferencesSchema = z
     audio: z.object({ defaultPlaybackRate: z.number().min(0.5).max(2) }).partial().optional(),
     language: z.object({ explanationsInNativeLanguage: z.boolean() }).partial().optional(),
     // Teaching Mode ("Learn") onboarding state: whether placement is done + the
-    // chosen interest topic that seeds the first feed.
-    learn: z.object({ onboarded: z.boolean(), topic: z.string().max(60) }).partial().optional(),
+    // chosen interest topic that seeds the first feed + the chosen CONTENT language
+    // (the language the news/lessons are in — en/es/fr; defaults from the exam).
+    learn: z
+      .object({ onboarded: z.boolean(), topic: z.string().max(60), contentLanguage: z.string().max(8) })
+      .partial()
+      .optional(),
   })
   .default({});
 export type ProfilePreferences = z.infer<typeof preferencesSchema>;

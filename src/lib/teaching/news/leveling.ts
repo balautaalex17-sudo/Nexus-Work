@@ -39,12 +39,16 @@ function clamp01(n: unknown): number {
  * On any failure, degrades to the original headlines at a neutral 0.5 interest
  * (ranking then falls back to photo-first via the bounded photo penalty).
  */
-export async function levelHeadlines(items: RawNewsItem[], level: string): Promise<LeveledHeadline[]> {
+export async function levelHeadlines(
+  items: RawNewsItem[],
+  level: string,
+  language = "English",
+): Promise<LeveledHeadline[]> {
   if (items.length === 0) return [];
   const list = items
     .map((it, i) => `${i + 1}. ${it.title}${it.description ? `\n   (summary: ${it.description.slice(0, 200)})` : ""}`)
     .join("\n");
-  const prompt = `For each news item below: (1) rewrite the HEADLINE in clear English at CEFR level ${level} (${guidance(level)}), and (2) rate how INTERESTING and worth-reading the story is for a curious learner.
+  const prompt = `For each news item below: (1) rewrite the HEADLINE in clear ${language} at CEFR level ${level} (${guidance(level)}), and (2) rate how INTERESTING and worth-reading the story is for a curious learner.
 
 HEADLINE rules: KEEP the single most interesting concrete detail — the name, place, number, or surprising fact that makes the story worth reading — and lead with it. Simplify the WORDS to the level, but NEVER flatten a headline into something generic (do not turn "NASA rover finds strange rock on Mars" into "Scientists study space"). Short and punchy. CRITICAL: keep the claim EXACTLY as strong as the original — never overstate or sensationalize it ("organic molecules" is NOT "signs of life"; "may" stays "may"). Do not add facts.
 
@@ -81,11 +85,12 @@ export interface LeveledBody {
 export async function levelArticleBody(
   item: { title: string; description: string },
   level: string,
+  language = "English",
 ): Promise<LeveledBody> {
   const hasSummary = item.description.trim().length >= 30;
   const prompt = hasSummary
-    ? `You are writing a SHORT, engaging news article for an English learner at CEFR level ${level} (${guidance(level)}). Base it ONLY on the facts in the headline and summary below, but write a NEW article in your own words — do NOT copy the summary's wording. OPEN with the most interesting or surprising fact to hook the reader (a strong first line), then give the key details and why it matters. 2 to 3 short paragraphs. Accurate and neutral — engaging, never sensational or invented. Return JSON exactly: {"title": "a clear, specific leveled headline that keeps the hook", "paragraphs": ["...", "..."]}.\n\nHeadline: ${item.title}\nSummary: ${item.description}`
-    : `You are writing a SHORT, engaging news article for an English learner at CEFR level ${level} (${guidance(level)}). You only have the real headline below — no summary. Write a NEW 2 to 3 short paragraph article based on it. OPEN with what makes this interesting or why it matters (a strong first line), then explain. Stay GENERAL and accurate: do NOT invent specific facts, numbers, quotes, names, or dates you are not certain of. Engaging but neutral. Return JSON exactly: {"title": "a clear, specific leveled headline that keeps the hook", "paragraphs": ["...", "..."]}.\n\nHeadline: ${item.title}`;
+    ? `You are writing a SHORT, engaging news article IN ${language} for a learner at CEFR level ${level} (${guidance(level)}). Base it ONLY on the facts in the headline and summary below, but write a NEW article in your own words — do NOT copy the summary's wording. OPEN with the most interesting or surprising fact to hook the reader (a strong first line), then give the key details and why it matters. 2 to 3 short paragraphs. Write everything in ${language}. Accurate and neutral — engaging, never sensational or invented. Return JSON exactly: {"title": "a clear, specific leveled headline (in ${language}) that keeps the hook", "paragraphs": ["...", "..."]}.\n\nHeadline: ${item.title}\nSummary: ${item.description}`
+    : `You are writing a SHORT, engaging news article IN ${language} for a learner at CEFR level ${level} (${guidance(level)}). You only have the real headline below — no summary. Write a NEW 2 to 3 short paragraph article based on it. OPEN with what makes this interesting or why it matters (a strong first line), then explain. Write everything in ${language}. Stay GENERAL and accurate: do NOT invent specific facts, numbers, quotes, names, or dates you are not certain of. Engaging but neutral. Return JSON exactly: {"title": "a clear, specific leveled headline (in ${language}) that keeps the hook", "paragraphs": ["...", "..."]}.\n\nHeadline: ${item.title}`;
 
   const out = await chatJson<{ title?: string; paragraphs?: string[] }>({
     prompt,

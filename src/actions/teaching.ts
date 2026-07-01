@@ -26,6 +26,7 @@ import type {
 } from "@/lib/teaching/feedTypes";
 import { extractWords, normalizeWord } from "@/lib/teaching/words";
 import { languageName, translateWordEntry, translateWords } from "@/lib/teaching/translate";
+import { contentLanguageForExam, isLearnLang } from "@/lib/teaching/language";
 import { harvestCandidates } from "@/lib/teaching/graph/harvest";
 import { lemmatize } from "@/lib/teaching/graph/lemmatize";
 import { computeHorizon } from "@/lib/teaching/eRVS";
@@ -181,6 +182,32 @@ function effectiveLevel(supabase: SupabaseClient, userId: string, override?: str
   return resolveLevel(supabase, userId);
 }
 
+/** The learner's chosen Learn CONTENT language: preference wins, else derived from
+ *  the target exam (DELE→es, DELF/DALF→fr), else English. */
+async function resolveContentLanguage(supabase: SupabaseClient, userId: string): Promise<string> {
+  const { data } = await supabase
+    .from("profiles")
+    .select("preferences, target_exam")
+    .eq("id", userId)
+    .maybeSingle<{
+      preferences: { learn?: { contentLanguage?: string } } | null;
+      target_exam: string | null;
+    }>();
+  const pref = data?.preferences?.learn?.contentLanguage;
+  if (isLearnLang(pref)) return pref;
+  return contentLanguageForExam(data?.target_exam ?? null);
+}
+
+/** Effective content language: a valid client override wins, else the resolved default. */
+function effectiveContentLanguage(
+  supabase: SupabaseClient,
+  userId: string,
+  override?: string,
+): Promise<string> | string {
+  if (override && isLearnLang(override)) return override;
+  return resolveContentLanguage(supabase, userId);
+}
+
 /**
  * Persist the learner's CEFR level from the feed's level control. Thin,
  * cefrSchema-validated (the cefr_level column has no DB check); RLS scopes the
@@ -201,10 +228,39 @@ export async function setLearnLevelAction(level: string): Promise<{ ok: true } |
   }
 }
 
+/**
+ * Persist the learner's Learn CONTENT language (the language the feed is in) from
+ * the feed's language control, into preferences.learn.contentLanguage. Merges into
+ * the existing preferences bag; RLS scopes the write to the authenticated user.
+ */
+export async function setLearnLanguageAction(code: string): Promise<{ ok: true } | { error: string }> {
+  if (!isLearnLang(code)) return { error: "Invalid language." };
+  try {
+    const supabase = await createClient();
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const userId = claimsData?.claims.sub;
+    if (!userId) return { error: "Unauthorized" };
+    const { data: prof } = await supabase
+      .from("profiles")
+      .select("preferences")
+      .eq("id", userId)
+      .maybeSingle<{ preferences: Record<string, unknown> | null }>();
+    const prev = (prof?.preferences ?? {}) as Record<string, unknown>;
+    const prevLearn = (prev.learn ?? {}) as Record<string, unknown>;
+    const preferences = { ...prev, learn: { ...prevLearn, contentLanguage: code } };
+    const { error } = await supabase.from("profiles").update({ preferences }).eq("id", userId);
+    if (error) return { error: safeActionError(error, "Could not save your language.") };
+    return { ok: true };
+  } catch (error) {
+    return { error: safeActionError(error, "Could not save your language.") };
+  }
+}
+
 /** A topic feed of real, AI-leveled news at the learner's CEFR level. */
 export async function getFeedAction(
   topic: string,
   level?: string,
+  language?: string,
   opts?: FeedOptsInput,
 ): Promise<{ feed: FeedArticle[] } | { error: string }> {
   if (!topicSchema.safeParse(topic).success) return { error: "Invalid topic." };
@@ -215,8 +271,9 @@ export async function getFeedAction(
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
 
-    const resolved = await effectiveLevel(supabase, userId, level);
-    const feed = await getFeed(topic, resolved, parsedOpts.success ? parsedOpts.data : undefined);
+    const resolvedLevel = await effectiveLevel(supabase, userId, level);
+    const resolvedLang = await effectiveContentLanguage(supabase, userId, language);
+    const feed = await getFeed(topic, resolvedLevel, resolvedLang, parsedOpts.success ? parsedOpts.data : undefined);
     return { feed };
   } catch (error) {
     return { error: safeActionError(error, "Could not load the feed.") };
@@ -230,6 +287,7 @@ export async function getFeedAction(
  */
 export async function getForYouFeedAction(
   level?: string,
+  language?: string,
   opts?: FeedOptsInput,
 ): Promise<{ feed: FeedArticle[] } | { error: string }> {
   const parsedOpts = feedOptsSchema.safeParse(opts);
@@ -239,9 +297,15 @@ export async function getForYouFeedAction(
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
 
-    const resolved = await effectiveLevel(supabase, userId, level);
+    const resolvedLevel = await effectiveLevel(supabase, userId, level);
+    const resolvedLang = await effectiveContentLanguage(supabase, userId, language);
     const topics = await deriveForYouTopics(supabase, userId);
-    const feed = await getForYouFeed(resolved, topics, parsedOpts.success ? parsedOpts.data : undefined);
+    const feed = await getForYouFeed(
+      resolvedLevel,
+      resolvedLang,
+      topics,
+      parsedOpts.success ? parsedOpts.data : undefined,
+    );
     return { feed };
   } catch (error) {
     return { error: safeActionError(error, "Could not load your feed.") };
@@ -308,7 +372,8 @@ export async function glossArticleAction(articleId: string): Promise<GlossResult
 
     let glosses = src.cached;
     if (missing.length > 0) {
-      const fresh = await translateWords(missing, "English", toLang);
+      // Translate FROM the article's content language (en/es/fr) TO the learner's L1.
+      const fresh = await translateWords(missing, src.sourceLangName, toLang);
       if (Object.keys(fresh).length > 0) {
         glosses = { ...src.cached, ...fresh };
         await saveArticleGlosses(articleId, langKey, glosses);
@@ -492,7 +557,7 @@ export async function completeOnboardingAction(
 
     // Warm the first feed so the learner's first open is instant (best-effort).
     try {
-      await getFeed(topic, parsed.data.level);
+      await getFeed(topic, parsed.data.level, "en");
     } catch {
       /* non-fatal */
     }

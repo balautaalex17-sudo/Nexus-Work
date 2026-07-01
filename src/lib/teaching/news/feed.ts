@@ -10,6 +10,7 @@ import { enrichArticle } from "./enrich";
 import { cacheNewsImage } from "./imageCache";
 import { levelArticleBody, levelHeadlines, type LeveledBody } from "./leveling";
 import { rankAndSelect } from "./rank";
+import { learnLangName } from "@/lib/teaching/language";
 
 // The feed orchestrator. A topic's leveled feed is generated once and reused for
 // an hour (across all learners at that level). Headlines are leveled at feed
@@ -26,14 +27,17 @@ function readMinutes(level: string): number {
   return READ_MINUTES[level] ?? 3;
 }
 
-function articleId(topicNorm: string, level: string, url: string): string {
-  return crypto.createHash("sha256").update(`${topicNorm}|${level}|${url}`).digest("hex");
+function articleId(topicNorm: string, level: string, language: string, url: string): string {
+  return crypto.createHash("sha256").update(`${topicNorm}|${level}|${language}|${url}`).digest("hex");
 }
 
 interface ArticleBody {
   raw_title?: string;
   raw_description?: string;
   leveled?: LeveledBody | null;
+  // The CONTENT language the article is written in (en/es/fr). Drives body leveling
+  // and the gloss source language. Absent on old (English) rows → treated as "en".
+  language?: string;
   // Per-L1 pre-glossed word maps, keyed by language code (e.g. "ro" -> { word -> gloss }).
   // Shared across all learners with the same native language (U5).
   glosses?: Record<string, Record<string, string>>;
@@ -57,20 +61,29 @@ export interface FeedOpts {
   excludeIds?: string[];
 }
 
-export async function getFeed(topic: string, level: string, opts?: FeedOpts): Promise<FeedArticle[]> {
+export async function getFeed(
+  topic: string,
+  level: string,
+  language: string,
+  opts?: FeedOpts,
+): Promise<FeedArticle[]> {
   const admin = createAdminClient();
   const topicNorm = topic.toLowerCase().trim();
+  const langName = learnLangName(language);
   const since = new Date(Date.now() - FEED_TTL_MS).toISOString();
   const exclude = new Set(opts?.excludeIds ?? []);
 
-  // Cache hit: recent leveled rows for this topic + level. A forced refresh skips
-  // this so we re-fetch the latest from the source.
+  // Cache hit: recent leveled rows for this topic + level + CONTENT language. The
+  // topic column stays clean (For-you derivation reads it); language partitions via
+  // the body JSONB (no migration). A forced refresh skips this. Old English rows
+  // have no body.language → they don't match "en" and re-level once (1h TTL).
   if (!opts?.force) {
     const { data: cached } = await admin
       .from("leveled_articles")
       .select("id, title, source_name, image_url, source_url, level")
       .eq("topic", topicNorm)
       .eq("level", level)
+      .eq("body->>language", language)
       .gte("created_at", since)
       .order("created_at", { ascending: false })
       .limit(9);
@@ -87,7 +100,7 @@ export async function getFeed(topic: string, level: string, opts?: FeedOpts): Pr
   // needs only the title + Bing's description seed; enrich UPGRADES image/summary
   // /source). Merge with the Bing-provided floor, drop already-shown stories,
   // rank interest-first, proxy images for the chosen stories, and store.
-  const pool = await fetchCandidates(topic);
+  const pool = await fetchCandidates(topic, language);
   if (pool.length === 0) return [];
 
   const preItems: RawNewsItem[] = pool.map((c) => ({
@@ -98,7 +111,7 @@ export async function getFeed(topic: string, level: string, opts?: FeedOpts): Pr
     imageUrl: c.thumb,
   }));
   const [leveled, enriched] = await Promise.all([
-    levelHeadlines(preItems, level),
+    levelHeadlines(preItems, level, langName),
     runWithConcurrency(pool, ENRICH_CONCURRENCY, (c) => enrichArticle(c.link)),
   ]);
 
@@ -122,7 +135,9 @@ export async function getFeed(topic: string, level: string, opts?: FeedOpts): Pr
   // Drop already-shown stories (a forced refresh varies the set). The id basis is
   // the final (merged) url — same as before, so client excludeIds still match.
   const kept =
-    exclude.size > 0 ? merged.filter((m) => !exclude.has(articleId(topicNorm, level, m.item.url))) : merged;
+    exclude.size > 0
+      ? merged.filter((m) => !exclude.has(articleId(topicNorm, level, language, m.item.url)))
+      : merged;
   if (kept.length === 0) return [];
 
   const chosen = rankAndSelect(
@@ -139,14 +154,19 @@ export async function getFeed(topic: string, level: string, opts?: FeedOpts): Pr
 
   const nowIso = new Date().toISOString();
   const rows = selected.map((s, i) => ({
-    id: articleId(topicNorm, level, s.item.url),
+    id: articleId(topicNorm, level, language, s.item.url),
     topic: topicNorm,
     level,
     title: s.headline,
     source_name: s.item.source,
     source_url: s.item.url,
     image_url: images[i],
-    body: { raw_title: s.item.title, raw_description: s.item.description, leveled: null } as ArticleBody,
+    body: {
+      raw_title: s.item.title,
+      raw_description: s.item.description,
+      leveled: null,
+      language,
+    } as ArticleBody,
     created_at: nowIso,
   }));
 
@@ -199,6 +219,7 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
  */
 export async function getForYouFeed(
   level: string,
+  language: string,
   topics: DerivedTopic[],
   opts?: FeedOpts,
 ): Promise<FeedArticle[]> {
@@ -212,7 +233,7 @@ export async function getForYouFeed(
       const topicOpts: FeedOpts | undefined = opts
         ? { force: opts.force && i === 0, excludeIds: opts.excludeIds }
         : undefined;
-      const feed = await withTimeout(getFeed(t.topic, level, topicOpts), FORYOU_TOPIC_TIMEOUT_MS);
+      const feed = await withTimeout(getFeed(t.topic, level, language, topicOpts), FORYOU_TOPIC_TIMEOUT_MS);
       return feed.map((a) => ({ ...a, sourceTopic: t.topic, reason: t.reason }));
     } catch {
       return [] as FeedArticle[];
@@ -279,6 +300,7 @@ export async function getOrLevelArticle(id: string): Promise<ReadableArticle | n
       leveled = await levelArticleBody(
         { title: body.raw_title ?? data.title, description: body.raw_description ?? "" },
         data.level,
+        learnLangName(body.language ?? "en"),
       );
       await admin
         .from("leveled_articles")
@@ -305,11 +327,14 @@ export interface ArticleGlossSource {
   paragraphs: string[];
   /** Cached gloss map for the requested L1, or {} if not yet generated. */
   cached: Record<string, string>;
+  /** The article's CONTENT language NAME (translate FROM this), e.g. "Spanish". */
+  sourceLangName: string;
 }
 
 /**
- * The leveled paragraphs + any cached gloss map for one L1 (by language code).
- * Used by the gloss action to decide which words still need translating.
+ * The leveled paragraphs + any cached gloss map for one L1 (by language code) +
+ * the article's content language. Used by the gloss action to decide which words
+ * still need translating and which language to translate from.
  */
 export async function getArticleGlossSource(
   id: string,
@@ -325,7 +350,7 @@ export async function getArticleGlossSource(
   const body = data.body ?? {};
   const paragraphs = body.leveled?.paragraphs ?? [];
   const cached = body.glosses?.[langCode] ?? {};
-  return { paragraphs, cached };
+  return { paragraphs, cached, sourceLangName: learnLangName(body.language ?? "en") };
 }
 
 /** Persist a generated gloss map for one L1 onto the shared article row. */
