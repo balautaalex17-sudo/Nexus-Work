@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import Link from "next/link";
 import { ArrowClockwise, MagnifyingGlass, X } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import { useHideOnScroll } from "@/lib/useHideOnScroll";
@@ -10,6 +9,7 @@ import type { FeedArticle } from "@/lib/teaching/feedTypes";
 import { getFeedAction, getForYouFeedAction, setLearnLevelAction } from "@/actions/teaching";
 import { NewsCard } from "./NewsCard";
 import { VocabularyTab } from "./VocabularyTab";
+import { LearnSectionTabsDesktop, LearnSectionTabsMobile, type SectionItem } from "./LearnSectionTabs";
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 const DEFAULT_LEVEL = "B1";
@@ -34,11 +34,14 @@ function normalizeLevel(v: string | undefined): string {
 export function ExploreFeed({
   initialTopic,
   initialLevel,
+  initialTab,
 }: {
   initialTopic?: string;
   initialLevel?: string;
+  // Deep-link from the Theory route's "Vocabulary" tab (/learn?tab=vocab).
+  initialTab?: "discover" | "vocab";
 }) {
-  const [tab, setTab] = useState<"discover" | "vocab">("discover");
+  const [tab, setTab] = useState<"discover" | "vocab">(initialTab ?? "discover");
   // "foryou" = the coherence-anchored blend (default); "topic" = an explicit
   // search or chip tap on a single subject.
   const [mode, setMode] = useState<"foryou" | "topic">("foryou");
@@ -128,6 +131,15 @@ export function ExploreFeed({
     void setLearnLevelAction(lvl);
   };
 
+  // The shared section nav. Discover/Vocabulary are in-page toggles here; Theory
+  // is a link to its own route. The Theory route renders the same nav (all links)
+  // so the tabs never disappear when you move between the two.
+  const sectionItems: SectionItem[] = [
+    { key: "discover", label: "Discover", onClick: () => setTab("discover") },
+    { key: "vocab", label: "Vocabulary", onClick: () => setTab("vocab") },
+    { key: "theory", label: "Theory", href: "/learn/theory" },
+  ];
+
   return (
     <div className="space-y-5">
       {/* Header row: title on the left; section tabs move up to the right on
@@ -139,16 +151,7 @@ export function ExploreFeed({
             Read what you love
           </h1>
         </div>
-        <nav className="hidden items-center gap-6 lg:flex" aria-label="Sections">
-          <HeaderTab label="Discover" active={tab === "discover"} onClick={() => setTab("discover")} />
-          <HeaderTab label="Vocabulary" active={tab === "vocab"} onClick={() => setTab("vocab")} />
-          <Link
-            href="/learn/theory"
-            className="pb-1 text-sm font-bold text-[#A6A192] transition-colors hover:text-[#45403A]"
-          >
-            Theory
-          </Link>
-        </nav>
+        <LearnSectionTabsDesktop active={tab} items={sectionItems} />
       </div>
 
       {/* Sticky on mobile so search stays reachable while scrolling; the
@@ -245,17 +248,7 @@ export function ExploreFeed({
       </div>
 
       {/* MOBILE section tabs (lg:hidden): desktop shows them in the header row. */}
-      <div className="flex gap-5 border-b border-[#E6DCCD] lg:hidden">
-        <TabBtn label="Discover" active={tab === "discover"} onClick={() => setTab("discover")} />
-        <TabBtn label="Vocabulary" active={tab === "vocab"} onClick={() => setTab("vocab")} />
-        {/* Theory is its own route (a grammar reference), not an in-page panel. */}
-        <Link
-          href="/learn/theory"
-          className="relative -mb-px border-b-2 border-transparent pb-2.5 text-sm font-bold text-[#A6A192] transition-colors hover:text-[#45403A]"
-        >
-          Theory
-        </Link>
-      </div>
+      <LearnSectionTabsMobile active={tab} items={sectionItems} />
 
       {tab === "vocab" ? (
         <VocabularyTab />
@@ -418,42 +411,6 @@ function FeedSkeleton() {
         ))}
       </div>
     </div>
-  );
-}
-
-// The desktop section tabs (in the header row): text with a green underline on
-// the active tab. The phone layout keeps the bordered TabBtn row instead.
-function HeaderTab({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn(
-        "relative pb-1 text-sm font-bold transition-colors",
-        active ? "text-[#2C2C24]" : "text-[#A6A192] hover:text-[#45403A]",
-      )}
-    >
-      {label}
-      {active && (
-        <span className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-[#5D7052]" aria-hidden />
-      )}
-    </button>
-  );
-}
-
-function TabBtn({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        "relative -mb-px border-b-2 pb-2.5 text-sm font-bold transition-colors",
-        active ? "border-[#5D7052] text-[#2C2C24]" : "border-transparent text-[#A6A192] hover:text-[#45403A]",
-      )}
-    >
-      {label}
-    </button>
   );
 }
 

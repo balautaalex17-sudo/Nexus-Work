@@ -5,7 +5,16 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Learn — Nexus Work" };
 
-export default async function LearnHome() {
+export default async function LearnHome({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  // ?tab=vocab deep-links straight to the Vocabulary tab (used by the section nav
+  // on the Theory route so "Vocabulary" opens the feed on that tab).
+  const { tab } = await searchParams;
+  const initialTab = tab === "vocab" ? "vocab" : "discover";
+
   const supabase = await createClient();
   const { data: claimsData } = await supabase.auth.getClaims();
   const userId = claimsData?.claims.sub;
@@ -38,11 +47,10 @@ export default async function LearnHome() {
           { color: "#C18C5D", size: 300, bottom: "10%", right: "-8%", opacity: 0.07, shape: 2 },
         ]}
       />
-      {/* Wider on desktop so the Bing-style category rail + multi-column grid
-          have room; on phones the container is narrower than the cap, so the
-          mobile layout is unchanged. */}
+      {/* Wider on desktop so the full-width feed grid has room; on phones the
+          container is narrower than the cap, so the mobile layout is unchanged. */}
       <Section maxWidth="xl" className="!pt-6">
-        <ExploreFeed initialTopic={initialTopic} initialLevel={initialLevel} />
+        <ExploreFeed initialTopic={initialTopic} initialLevel={initialLevel} initialTab={initialTab} />
       </Section>
     </div>
   );
