@@ -3,25 +3,28 @@
 // illustrative passage TOPICS (true to what the generator produces — not fake
 // quotes or stats). The track is the list duplicated and shifted -50% in a
 // seamless linear loop (CSS), paused on hover; reduced-motion freezes it to a
-// static row. Server-rendered; no client JS.
+// static row. Server-rendered; no client JS. Topics are localized marketing
+// chrome (translate the illustrative titles per interface language).
 
-const TITLES = [
-  "The renewed interest in fermentation",
-  "A short history of cartography",
-  "Why cities are getting quieter",
-  "The economics of second-hand fashion",
-  "How coral reefs rebuild themselves",
-  "The lost art of letter writing",
-  "Mapping the deep ocean floor",
-  "The science of perfect sourdough",
-  "When did we start measuring time?",
-  "The comeback of the night train",
-];
+import { getTranslations } from "next-intl/server";
 
-function Row() {
+const TITLE_KEYS = [
+  "marquee.title1",
+  "marquee.title2",
+  "marquee.title3",
+  "marquee.title4",
+  "marquee.title5",
+  "marquee.title6",
+  "marquee.title7",
+  "marquee.title8",
+  "marquee.title9",
+  "marquee.title10",
+] as const;
+
+function Row({ titles }: { titles: string[] }) {
   return (
     <>
-      {TITLES.map((t, i) => (
+      {titles.map((t, i) => (
         <span
           key={i}
           className="mx-3 inline-flex items-center gap-3 whitespace-nowrap rounded-full border border-[#E6DCCD] bg-[#FFFDF8] px-5 py-2.5 text-[14px] font-medium text-[#5C5C50]"
@@ -34,7 +37,9 @@ function Row() {
   );
 }
 
-export function FreshMarquee() {
+export async function FreshMarquee() {
+  const t = await getTranslations("landing");
+  const titles = TITLE_KEYS.map((k) => t(k));
   return (
     <div
       className="marquee-mask relative overflow-hidden py-1"
@@ -45,8 +50,8 @@ export function FreshMarquee() {
     >
       <div className="marquee-track" aria-hidden>
         {/* Two identical copies so the -50% shift loops seamlessly. */}
-        <Row />
-        <Row />
+        <Row titles={titles} />
+        <Row titles={titles} />
       </div>
     </div>
   );

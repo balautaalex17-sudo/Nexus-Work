@@ -2,6 +2,7 @@ import { ArrowRight, Play } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Section";
 import { BlobField } from "@/components/ui/BlobField";
@@ -31,11 +32,12 @@ import { createClient } from "@/lib/supabase/server";
 // transform/opacity only, and degrades under prefers-reduced-motion. No
 // fabricated metrics. Logged-in users are redirected to /dashboard below.
 
-const STATS: { value: number | string; suffix?: string; label: string; sub: string; color: string }[] = [
-  { value: 9, label: "Exams", sub: "and counting", color: "#5D7052" },
-  { value: 3, label: "Languages", sub: "EN · ES · FR", color: "#C18C5D" },
-  { value: 4, label: "Skills", sub: "All covered", color: "#183F73" },
-  { value: "A1–C2", label: "Levels", sub: "One platform", color: "#5D7052" },
+// value + color are static facts; label/sub are localized (via the `key`).
+const STATS: { value: number | string; suffix?: string; key: string; color: string }[] = [
+  { value: 9, key: "exams", color: "#5D7052" },
+  { value: 3, key: "languages", color: "#C18C5D" },
+  { value: 4, key: "skills", color: "#183F73" },
+  { value: "A1–C2", key: "levels", color: "#5D7052" },
 ];
 
 function ArrowIcon() {
@@ -48,6 +50,8 @@ export default async function LandingPage() {
     data: { user },
   } = await supabase.auth.getUser();
   if (user) redirect("/dashboard");
+
+  const t = await getTranslations("landing");
 
   return (
     <main className="app-page relative">
@@ -72,17 +76,17 @@ export default async function LandingPage() {
       <ScrollProgress />
       <NavPill
         flushTop
-        links={[{ href: "/", label: "Home" }]}
+        links={[{ href: "/", label: t("nav.home") }]}
         rightSlot={
           <>
             <Link
               href="/login"
               className="border-b-0 whitespace-nowrap px-2 text-sm font-bold text-[#2C2C24]/80 hover:text-[#5D7052] sm:px-3"
             >
-              Log in
+              {t("nav.logIn")}
             </Link>
             <Link href="/signup">
-              <Button size="sm">Sign up</Button>
+              <Button size="sm">{t("nav.signUp")}</Button>
             </Link>
           </>
         }
@@ -97,22 +101,21 @@ export default async function LandingPage() {
         <div className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.25fr] lg:gap-20">
           {/* Left — the promise, explained */}
           <div className="reveal" style={{ "--reveal-delay": "0.05s" } as CSSProperties}>
-            <p className="eyebrow mb-5">Live paper</p>
+            <p className="eyebrow mb-5">{t("hero.eyebrow")}</p>
             <h1 className="mb-6 font-display text-5xl font-bold leading-[1.04] tracking-tight text-[#2C2C24] md:text-6xl lg:text-7xl">
-              Watch it <span className="text-[#5D7052]">teach</span> you.
+              {t.rich("hero.headline", {
+                accent: (chunks) => <span className="text-[#5D7052]">{chunks}</span>,
+              })}
             </h1>
-            <p className="lede mb-5 max-w-md">It marks. It explains. You improve.</p>
-            <p className="mb-7 max-w-md text-sm text-[#78786C]">
-              Full exam papers for 9 exams across English, Spanish, and French — generated fresh, marked the
-              moment you finish, and explained so the lesson sticks.
-            </p>
+            <p className="lede mb-5 max-w-md">{t("hero.lede")}</p>
+            <p className="mb-7 max-w-md text-sm text-[#78786C]">{t("hero.subcopy")}</p>
             <div className="mb-8">
               <ScopeChips />
             </div>
             <div className="flex flex-wrap items-center gap-4">
               <Link href="/signup">
                 <Button size="lg">
-                  Start practising
+                  {t("hero.startPractising")}
                   <ArrowIcon />
                 </Button>
               </Link>
@@ -124,7 +127,7 @@ export default async function LandingPage() {
                 <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#DED8CF] bg-[#FFFDF8] text-[#5D7052] transition-all duration-300 group-hover:scale-105 group-hover:border-[#5D7052]/40 group-hover:shadow-[0_8px_20px_-8px_rgba(93,112,82,0.4)]">
                   <Play size={15} weight="fill" aria-hidden />
                 </span>
-                See how it works
+                {t("hero.seeHowItWorks")}
               </a>
             </div>
 
@@ -134,22 +137,22 @@ export default async function LandingPage() {
               <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
                 <div>
                   <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#A6A192]">
-                    Every skill
+                    {t("hero.everySkill")}
                   </p>
                   <div className="flex flex-wrap gap-2">
-                    {["Reading", "Writing", "Listening", "Speaking"].map((skill) => (
+                    {["reading", "writing", "listening", "speaking"].map((skill) => (
                       <span
                         key={skill}
                         className="rounded-full border border-[#E6DCCD] bg-[#FEFEFA] px-3 py-1 text-[12px] font-semibold text-[#5C5C50]"
                       >
-                        {skill}
+                        {t(`hero.skills.${skill}`)}
                       </span>
                     ))}
                   </div>
                 </div>
                 <div>
                   <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#A6A192]">
-                    Three languages
+                    {t("hero.threeLanguages")}
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-[15px] font-semibold text-[#5C5C50]">
                     <span>English</span>
@@ -163,9 +166,9 @@ export default async function LandingPage() {
             </div>
 
             <p className="mt-7 text-[13px] text-[#A6A192]">
-              Already practising?{" "}
+              {t("hero.alreadyPractising")}{" "}
               <Link href="/login" className="font-semibold text-[#5D7052] hover:text-[#486040]">
-                Log in
+                {t("nav.logIn")}
               </Link>
             </p>
           </div>
@@ -184,7 +187,7 @@ export default async function LandingPage() {
       {/* ───────────────── Built for real exams ───────────────── */}
       <Section maxWidth="2xl" spacing="default">
         <Reveal className="mb-8 text-center">
-          <p className="eyebrow">Built for real exams</p>
+          <p className="eyebrow">{t("exams.eyebrow")}</p>
         </Reveal>
         <ExamConstellation />
       </Section>
@@ -197,7 +200,7 @@ export default async function LandingPage() {
       {/* ───────────────── Fresh every time (marquee) ───────────────── */}
       <Section maxWidth="3xl" spacing="sm">
         <Reveal className="mb-6 text-center">
-          <p className="eyebrow">Fresh every time — nothing to memorize</p>
+          <p className="eyebrow">{t("marquee.eyebrow")}</p>
         </Reveal>
         <FreshMarquee />
       </Section>
@@ -205,9 +208,9 @@ export default async function LandingPage() {
       {/* ───────────────── How it works ───────────────── */}
       <Section maxWidth="2xl" spacing="default" id="how-it-works" className="scroll-mt-24">
         <Reveal className="mb-10 text-center">
-          <p className="eyebrow mb-3">How it works</p>
+          <p className="eyebrow mb-3">{t("how.eyebrow")}</p>
           <h2 className="mx-auto max-w-2xl font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
-            Three steps, then again.
+            {t("how.heading")}
           </h2>
         </Reveal>
         <HowItWorks />
@@ -216,9 +219,9 @@ export default async function LandingPage() {
       {/* ───────────────── Your journey, one paper ───────────────── */}
       <Section maxWidth="2xl" spacing="default">
         <Reveal className="mb-10">
-          <p className="eyebrow mb-3">Your journey, one paper</p>
+          <p className="eyebrow mb-3">{t("journey.eyebrow")}</p>
           <h2 className="max-w-2xl font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
-            Every paper turns into progress.
+            {t("journey.heading")}
           </h2>
         </Reveal>
         <JourneyShowcase />
@@ -227,9 +230,9 @@ export default async function LandingPage() {
       {/* ───────────────── Speaking that speaks back ───────────────── */}
       <Section maxWidth="2xl" tone="stone" spacing="default">
         <Reveal className="mb-10">
-          <p className="eyebrow mb-3">Speaking that speaks back</p>
+          <p className="eyebrow mb-3">{t("speaking.eyebrow")}</p>
           <h2 className="max-w-2xl font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
-            A live examiner, scoring every sound.
+            {t("speaking.heading")}
           </h2>
         </Reveal>
         <Reveal delay={0.1}>
@@ -241,7 +244,7 @@ export default async function LandingPage() {
       <Section maxWidth="xl" tone="moss" spacing="lg">
         <Reveal className="text-center">
           <p className="mx-auto max-w-3xl font-display text-2xl font-semibold leading-snug tracking-tight md:text-[2rem]">
-            Not a question bank. Every paper is written fresh and marked to the real scheme.
+            {t("differentiator.text")}
           </p>
         </Reveal>
       </Section>
@@ -251,12 +254,12 @@ export default async function LandingPage() {
         <Reveal>
           <div className="grid grid-cols-2 gap-6 rounded-[2rem] border border-[#E6DCCD] bg-[#FEFEFA] px-6 py-10 md:grid-cols-4 md:px-10">
             {STATS.map((stat) => (
-              <div key={stat.label} className="text-center">
+              <div key={stat.key} className="text-center">
                 <p className="font-display text-4xl font-bold md:text-5xl" style={{ color: stat.color }}>
                   {typeof stat.value === "number" ? <CountUp value={stat.value} suffix={stat.suffix} /> : stat.value}
                 </p>
-                <p className="mt-2 text-sm font-bold text-[#2C2C24]">{stat.label}</p>
-                <p className="text-xs text-[#A6A192]">{stat.sub}</p>
+                <p className="mt-2 text-sm font-bold text-[#2C2C24]">{t(`stats.${stat.key}.label`)}</p>
+                <p className="text-xs text-[#A6A192]">{t(`stats.${stat.key}.sub`)}</p>
               </div>
             ))}
           </div>
@@ -266,9 +269,9 @@ export default async function LandingPage() {
       {/* ───────────────── FAQ ───────────────── */}
       <Section maxWidth="xl" spacing="default">
         <Reveal className="mb-10 text-center">
-          <p className="eyebrow mb-3">Questions, answered</p>
+          <p className="eyebrow mb-3">{t("faq.eyebrow")}</p>
           <h2 className="mx-auto max-w-2xl font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
-            Everything you might ask.
+            {t("faq.heading")}
           </h2>
         </Reveal>
         <Reveal delay={0.08}>
@@ -286,23 +289,24 @@ export default async function LandingPage() {
           ]}
         />
         <Reveal className="text-center">
-          <p className="eyebrow mb-3">Ready when you are</p>
+          <p className="eyebrow mb-3">{t("cta.eyebrow")}</p>
           <h2 className="mx-auto mb-5 max-w-2xl font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
-            Practice with purpose.
-            <br />
-            Progress you can <span className="text-[#5D7052]">feel</span>.
+            {t.rich("cta.heading", {
+              br: () => <br />,
+              accent: (chunks) => <span className="text-[#5D7052]">{chunks}</span>,
+            })}
           </h2>
-          <p className="lede mx-auto mb-8 max-w-xl">Every exam. Every level. Marked the moment you finish.</p>
+          <p className="lede mx-auto mb-8 max-w-xl">{t("cta.lede")}</p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <Link href="/signup">
               <Button size="lg">
-                Start your first paper — free
+                {t("cta.startFirstPaper")}
                 <ArrowIcon />
               </Button>
             </Link>
             <Link href="/login">
               <Button variant="ghost" size="lg">
-                I already have an account
+                {t("cta.haveAccount")}
               </Button>
             </Link>
           </div>
@@ -319,7 +323,7 @@ export default async function LandingPage() {
       <footer className="px-4 sm:px-6 lg:px-8">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 border-t border-dashed border-[#DED8CF] py-10 text-xs text-[#78786C]">
           <span className="font-display text-base italic text-[#2C2C24]">Nexus Work</span>
-          <span>Independent exam practice for Cambridge, IELTS, TOEFL, DELE &amp; DELF</span>
+          <span>{t("footer.tagline")}</span>
         </div>
       </footer>
 

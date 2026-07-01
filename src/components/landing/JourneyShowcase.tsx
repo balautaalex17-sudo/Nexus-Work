@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { prefersReducedMotion } from "@/lib/motion";
 import { JourneyPaperCard } from "./JourneyPaperCard";
@@ -12,15 +13,15 @@ import { JourneyPaperCard } from "./JourneyPaperCard";
 // number 1..5). Reduced-motion shows the final states, no loops. (It owns its
 // entrance, so the page must NOT wrap it in <Reveal>.)
 
-const STEPS: { n: string; title: string; body: string }[] = [
-  { n: "1", title: "Generated for you", body: "Adaptive to your level, goals, and weak spots." },
-  { n: "2", title: "Marked with explanation", body: "Instant, clear, and genuinely helpful." },
-  { n: "3", title: "Mistake captured", body: "We remember so you don't repeat." },
-  { n: "4", title: "Drilled smart", body: "Targeted practice that sticks." },
-  { n: "5", title: "Readiness climbs", body: "You see it. You feel it." },
-];
+const STEP_KEYS = ["generated", "marked", "captured", "drilled", "readiness"] as const;
 
 export function JourneyShowcase() {
+  const t = useTranslations("landing");
+  const STEPS = STEP_KEYS.map((k, i) => ({
+    n: String(i + 1),
+    title: t(`journey.${k}.title`),
+    body: t(`journey.${k}.body`),
+  }));
   const ref = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(false);
   // -1 = reset beat (none lit); 0..4 = progress has climbed to that step.

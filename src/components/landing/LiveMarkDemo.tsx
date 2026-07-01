@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { prefersReducedMotion } from "@/lib/motion";
 
@@ -118,6 +119,7 @@ const VARIANTS: Variant[] = [
 const LETTERS = ["A", "B", "C", "D"];
 
 export function LiveMarkDemo() {
+  const t = useTranslations("landing");
   const [vi, setVi] = useState(0);
   const [phase, setPhase] = useState<Phase>("ask");
   const [reduce, setReduce] = useState(false);
@@ -185,7 +187,7 @@ export function LiveMarkDemo() {
   return (
     <div className="flex w-full max-w-lg flex-col gap-5 lg:max-w-xl">
       {/* Exam tabs — see YOUR exam. Click to switch; the demo also auto-cycles. */}
-      <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Choose an exam">
+      <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label={t("demo.chooseExam")}>
         {VARIANTS.map((variant, i) => (
           <button
             key={variant.tab}
@@ -304,7 +306,7 @@ export function LiveMarkDemo() {
               )}
             >
               <span key={marked ? "marked" : "submit"} className="lm-label inline-block">
-                {marked ? "Marked ✓" : "Submit"}
+                {marked ? `${t("demo.marked")} ✓` : t("demo.submit")}
               </span>
             </span>
           </div>
@@ -340,7 +342,7 @@ export function LiveMarkDemo() {
                 <span className="rounded-full border border-[#DED8CF] bg-white px-3 py-1 text-[11px] font-semibold text-[#78786C]">
                   {v.tag}
                 </span>
-                <span className="text-[11px] font-semibold text-[#A6A192]">+ Add to notes</span>
+                <span className="text-[11px] font-semibold text-[#A6A192]">{t("demo.addToNotes")}</span>
               </div>
             </div>
           </div>

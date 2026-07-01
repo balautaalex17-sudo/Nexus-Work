@@ -1,6 +1,187 @@
 {
   "nav": {
     "logIn": "Log in",
-    "signUp": "Sign up"
+    "signUp": "Sign up",
+    "home": "Home"
+  },
+  "hero": {
+    "eyebrow": "Live paper",
+    "headline": "Watch it <accent>teach</accent> you.",
+    "lede": "It marks. It explains. You improve.",
+    "subcopy": "Full exam papers for 9 exams across English, Spanish, and French — generated fresh, marked the moment you finish, and explained so the lesson sticks.",
+    "startPractising": "Start practising",
+    "seeHowItWorks": "See how it works",
+    "everySkill": "Every skill",
+    "skills": {
+      "reading": "Reading",
+      "writing": "Writing",
+      "listening": "Listening",
+      "speaking": "Speaking"
+    },
+    "threeLanguages": "Three languages",
+    "alreadyPractising": "Already practising?"
+  },
+  "scope": {
+    "exams": "9 exams",
+    "levels": "A1–C2",
+    "markedInstantly": "Marked instantly",
+    "freeToStart": "Free to start"
+  },
+  "demo": {
+    "chooseExam": "Choose an exam",
+    "submit": "Submit",
+    "marked": "Marked",
+    "addToNotes": "+ Add to notes"
+  },
+  "exams": {
+    "eyebrow": "Built for real exams"
+  },
+  "features": {
+    "generated": {
+      "label": "Generated in seconds",
+      "sub": "A fresh paper, never a repeat"
+    },
+    "marked": {
+      "label": "Marked instantly",
+      "sub": "The moment you finish"
+    },
+    "explained": {
+      "label": "Explained clearly",
+      "sub": "Why, not just what"
+    },
+    "remembered": {
+      "label": "Mistakes remembered",
+      "sub": "So you never repeat them"
+    }
+  },
+  "marquee": {
+    "eyebrow": "Fresh every time — nothing to memorize",
+    "title1": "The renewed interest in fermentation",
+    "title2": "A short history of cartography",
+    "title3": "Why cities are getting quieter",
+    "title4": "The economics of second-hand fashion",
+    "title5": "How coral reefs rebuild themselves",
+    "title6": "The lost art of letter writing",
+    "title7": "Mapping the deep ocean floor",
+    "title8": "The science of perfect sourdough",
+    "title9": "When did we start measuring time?",
+    "title10": "The comeback of the night train"
+  },
+  "how": {
+    "eyebrow": "How it works",
+    "heading": "Three steps, then again.",
+    "pick": {
+      "title": "Pick a paper",
+      "body": "Choose your exam, skill, and level — we generate a fresh one, never a repeat."
+    },
+    "sit": {
+      "title": "Sit it",
+      "body": "Real format, real timing. Answer it the way you would on the day itself."
+    },
+    "review": {
+      "title": "Review & retry",
+      "body": "Marked instantly, explained clearly, and every mistake saved to drill later."
+    }
+  },
+  "journey": {
+    "eyebrow": "Your journey, one paper",
+    "heading": "Every paper turns into progress.",
+    "generated": {
+      "title": "Generated for you",
+      "body": "Adaptive to your level, goals, and weak spots."
+    },
+    "marked": {
+      "title": "Marked with explanation",
+      "body": "Instant, clear, and genuinely helpful."
+    },
+    "captured": {
+      "title": "Mistake captured",
+      "body": "We remember so you don't repeat."
+    },
+    "drilled": {
+      "title": "Drilled smart",
+      "body": "Targeted practice that sticks."
+    },
+    "readiness": {
+      "title": "Readiness climbs",
+      "body": "You see it. You feel it."
+    }
+  },
+  "journeyCard": {
+    "part": "Part {n}",
+    "questions": "Questions {range}",
+    "nextQuestion": "Next question",
+    "whyCorrect": "Why this is correct",
+    "tag": "Grammar · Verb patterns",
+    "yourMistake": "Your mistake",
+    "learnThis": "Learn this"
+  },
+  "speaking": {
+    "eyebrow": "Speaking that speaks back",
+    "heading": "A live examiner, scoring every sound.",
+    "examiner": "Examiner",
+    "pronunciation": "Pronunciation",
+    "scoreLabel": "Good {pct}%",
+    "focusSound": "Focus sound:",
+    "inWord": "in",
+    "playMyAnswer": "Play my answer"
+  },
+  "differentiator": {
+    "text": "Not a question bank. Every paper is written fresh and marked to the real scheme."
+  },
+  "stats": {
+    "exams": {
+      "label": "Exams",
+      "sub": "and counting"
+    },
+    "languages": {
+      "label": "Languages",
+      "sub": "EN · ES · FR"
+    },
+    "skills": {
+      "label": "Skills",
+      "sub": "All covered"
+    },
+    "levels": {
+      "label": "Levels",
+      "sub": "One platform"
+    }
+  },
+  "faq": {
+    "eyebrow": "Questions, answered",
+    "heading": "Everything you might ask.",
+    "exams": {
+      "q": "Which exams does it cover?",
+      "a": "Cambridge (KET, PET, FCE, CAE, CPE), IELTS Academic & General, TOEFL iBT, Spanish DELE, and French DELF/DALF — across all four skills, A1 to C2."
+    },
+    "free": {
+      "q": "Is it free?",
+      "a": "Yes — you can start practising for free, no card needed. Create an account to save your history, track readiness, and drill your past mistakes."
+    },
+    "accuracy": {
+      "q": "How accurate is the marking?",
+      "a": "Objective questions are marked exactly. Writing and speaking are graded against the real exam's official mark scheme and band descriptors, with feedback that explains each score."
+    },
+    "account": {
+      "q": "Do I need an account?",
+      "a": "You need a free account to save attempts, see your progress, and have your mistakes remembered for targeted practice. Everything stays tied to your account only."
+    },
+    "levels": {
+      "q": "Which levels can I practise?",
+      "a": "Every level from A1 to C2. Papers are generated to match your exam and target level, so the difficulty is right whether you're starting out or sitting an advanced exam."
+    }
+  },
+  "cta": {
+    "eyebrow": "Ready when you are",
+    "heading": "Practice with purpose.<br></br>Progress you can <accent>feel</accent>.",
+    "lede": "Every exam. Every level. Marked the moment you finish.",
+    "startFirstPaper": "Start your first paper — free",
+    "haveAccount": "I already have an account",
+    "stickyPrompt": "Ready to try a real paper?",
+    "startFree": "Start free",
+    "dismiss": "Dismiss"
+  },
+  "footer": {
+    "tagline": "Independent exam practice for Cambridge, IELTS, TOEFL, DELE & DELF"
   }
 }

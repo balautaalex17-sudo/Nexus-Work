@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { prefersReducedMotion } from "@/lib/motion";
 
@@ -21,6 +22,7 @@ const WORDS = "I think technology has made our lives better because it saves tim
 );
 
 export function SpeakingShowcase() {
+  const t = useTranslations("landing");
   const ref = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(false);
 
@@ -77,7 +79,9 @@ export function SpeakingShowcase() {
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#183F73]/10 text-[11px]">
               🎓
             </span>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#A6A192]">Examiner</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#A6A192]">
+              {t("speaking.examiner")}
+            </span>
           </div>
           <p className="mt-2 text-[13px] leading-relaxed text-[#5C5C50]">
             Do you think technology has made our lives better or more complicated?
@@ -104,8 +108,8 @@ export function SpeakingShowcase() {
 
         <div className="mt-6">
           <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-[#A6A192]">
-            <span>Pronunciation</span>
-            <span className="text-[#5D7052]">Good 78%</span>
+            <span>{t("speaking.pronunciation")}</span>
+            <span className="text-[#5D7052]">{t("speaking.scoreLabel", { pct: 78 })}</span>
           </div>
           <div className="relative mt-2 h-2.5 rounded-full bg-gradient-to-r from-[#A85448] via-[#C18C5D] to-[#5D7052]">
             <span
@@ -116,10 +120,11 @@ export function SpeakingShowcase() {
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <span className="text-[12px] text-[#78786C]">
-              Focus sound: <span className="font-mono font-semibold text-[#2C2C24]">/tek/</span> in technology
+              {t("speaking.focusSound")} <span className="font-mono font-semibold text-[#2C2C24]">/tek/</span>{" "}
+              {t("speaking.inWord")} technology
             </span>
             <span className="inline-flex items-center gap-2 rounded-full border border-[#DED8CF] bg-white px-4 py-1.5 text-[12px] font-semibold text-[#5C5C50]">
-              <span className="text-[#5D7052]">▶</span> Play my answer
+              <span className="text-[#5D7052]">▶</span> {t("speaking.playMyAnswer")}
             </span>
           </div>
         </div>

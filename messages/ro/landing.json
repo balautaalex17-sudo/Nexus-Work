@@ -1,6 +1,187 @@
 {
   "nav": {
     "logIn": "Autentificare",
-    "signUp": "Creează cont"
+    "signUp": "Creează cont",
+    "home": "Acasă"
+  },
+  "hero": {
+    "eyebrow": "Test în timp real",
+    "headline": "Privește-l cum te <accent>învață</accent>.",
+    "lede": "Corectează. Explică. Tu progresezi.",
+    "subcopy": "Teste de examen complete pentru 9 examene în engleză, spaniolă și franceză — generate proaspăt, corectate în clipa în care termini și explicate ca lecția să rămână.",
+    "startPractising": "Începe să exersezi",
+    "seeHowItWorks": "Vezi cum funcționează",
+    "everySkill": "Toate competențele",
+    "skills": {
+      "reading": "Citire",
+      "writing": "Scriere",
+      "listening": "Ascultare",
+      "speaking": "Vorbire"
+    },
+    "threeLanguages": "Trei limbi",
+    "alreadyPractising": "Exersezi deja?"
+  },
+  "scope": {
+    "exams": "9 examene",
+    "levels": "A1–C2",
+    "markedInstantly": "Corectat instantaneu",
+    "freeToStart": "Gratuit la început"
+  },
+  "demo": {
+    "chooseExam": "Alege un examen",
+    "submit": "Trimite",
+    "marked": "Corectat",
+    "addToNotes": "+ Adaugă la notițe"
+  },
+  "exams": {
+    "eyebrow": "Creat pentru examene reale"
+  },
+  "features": {
+    "generated": {
+      "label": "Generat în câteva secunde",
+      "sub": "Un test proaspăt, niciodată repetat"
+    },
+    "marked": {
+      "label": "Corectat instantaneu",
+      "sub": "În clipa în care termini"
+    },
+    "explained": {
+      "label": "Explicat clar",
+      "sub": "De ce, nu doar ce"
+    },
+    "remembered": {
+      "label": "Greșeli reținute",
+      "sub": "Ca să nu le mai repeți niciodată"
+    }
+  },
+  "marquee": {
+    "eyebrow": "Proaspăt de fiecare dată — nimic de memorat",
+    "title1": "Interesul reînnoit pentru fermentație",
+    "title2": "O scurtă istorie a cartografiei",
+    "title3": "De ce orașele devin mai liniștite",
+    "title4": "Economia modei second-hand",
+    "title5": "Cum se reconstruiesc recifele de corali",
+    "title6": "Arta pierdută a scrisului de scrisori",
+    "title7": "Cartografierea adâncurilor oceanului",
+    "title8": "Știința pâinii cu maia perfecte",
+    "title9": "Când am început să măsurăm timpul?",
+    "title10": "Revenirea trenului de noapte"
+  },
+  "how": {
+    "eyebrow": "Cum funcționează",
+    "heading": "Trei pași, apoi din nou.",
+    "pick": {
+      "title": "Alege un test",
+      "body": "Alege-ți examenul, competența și nivelul — generăm unul proaspăt, niciodată repetat."
+    },
+    "sit": {
+      "title": "Dă-l",
+      "body": "Format real, cronometrare reală. Rezolvă-l așa cum ai face-o chiar în ziua examenului."
+    },
+    "review": {
+      "title": "Analizează și reia",
+      "body": "Corectat instantaneu, explicat clar și fiecare greșeală salvată ca s-o exersezi mai târziu."
+    }
+  },
+  "journey": {
+    "eyebrow": "Parcursul tău, un singur test",
+    "heading": "Fiecare test se transformă în progres.",
+    "generated": {
+      "title": "Generat pentru tine",
+      "body": "Adaptat la nivelul, obiectivele și punctele tale slabe."
+    },
+    "marked": {
+      "title": "Corectat cu explicații",
+      "body": "Instant, clar și cu adevărat util."
+    },
+    "captured": {
+      "title": "Greșeală reținută",
+      "body": "Ne amintim ca tu să nu repeți."
+    },
+    "drilled": {
+      "title": "Exersat inteligent",
+      "body": "Practică țintită care rămâne."
+    },
+    "readiness": {
+      "title": "Pregătirea crește",
+      "body": "O vezi. O simți."
+    }
+  },
+  "journeyCard": {
+    "part": "Partea {n}",
+    "questions": "Întrebările {range}",
+    "nextQuestion": "Întrebarea următoare",
+    "whyCorrect": "De ce este corect",
+    "tag": "Gramatică · Tipare verbale",
+    "yourMistake": "Greșeala ta",
+    "learnThis": "Învață asta"
+  },
+  "speaking": {
+    "eyebrow": "Vorbire care îți răspunde",
+    "heading": "Un examinator în timp real, care punctează fiecare sunet.",
+    "examiner": "Examinator",
+    "pronunciation": "Pronunție",
+    "scoreLabel": "Bun {pct}%",
+    "focusSound": "Sunet de urmărit:",
+    "inWord": "în",
+    "playMyAnswer": "Redă răspunsul meu"
+  },
+  "differentiator": {
+    "text": "Nu o bancă de întrebări. Fiecare test este scris proaspăt și corectat după schema reală."
+  },
+  "stats": {
+    "exams": {
+      "label": "Examene",
+      "sub": "și tot mai multe"
+    },
+    "languages": {
+      "label": "Limbi",
+      "sub": "EN · ES · FR"
+    },
+    "skills": {
+      "label": "Competențe",
+      "sub": "Toate acoperite"
+    },
+    "levels": {
+      "label": "Niveluri",
+      "sub": "O singură platformă"
+    }
+  },
+  "faq": {
+    "eyebrow": "Întrebări, cu răspuns",
+    "heading": "Tot ce ai putea întreba.",
+    "exams": {
+      "q": "Ce examene acoperă?",
+      "a": "Cambridge (KET, PET, FCE, CAE, CPE), IELTS Academic și General, TOEFL iBT, DELE (spaniolă) și DELF/DALF (franceză) — pentru toate cele patru competențe, de la A1 la C2."
+    },
+    "free": {
+      "q": "Este gratuit?",
+      "a": "Da — poți începe să exersezi gratuit, fără card. Creează un cont ca să-ți salvezi istoricul, să-ți urmărești pregătirea și să-ți exersezi greșelile trecute."
+    },
+    "accuracy": {
+      "q": "Cât de precisă este corectarea?",
+      "a": "Întrebările obiective sunt corectate exact. Scrierea și vorbirea sunt notate după schema oficială de punctare și descriptorii de nivel ai examenului real, cu feedback care explică fiecare notă."
+    },
+    "account": {
+      "q": "Am nevoie de un cont?",
+      "a": "Ai nevoie de un cont gratuit ca să-ți salvezi încercările, să-ți vezi progresul și ca greșelile tale să fie reținute pentru practică țintită. Totul rămâne legat doar de contul tău."
+    },
+    "levels": {
+      "q": "Ce niveluri pot exersa?",
+      "a": "Toate nivelurile, de la A1 la C2. Testele sunt generate ca să se potrivească examenului și nivelului tău țintă, așa că dificultatea este mereu corectă, fie că abia începi, fie că dai un examen avansat."
+    }
+  },
+  "cta": {
+    "eyebrow": "Gata când ești tu",
+    "heading": "Exersează cu un scop.<br></br>Progres pe care îl <accent>simți</accent>.",
+    "lede": "Orice examen. Orice nivel. Corectat în clipa în care termini.",
+    "startFirstPaper": "Începe primul tău test — gratuit",
+    "haveAccount": "Am deja un cont",
+    "stickyPrompt": "Gata să încerci un test real?",
+    "startFree": "Începe gratuit",
+    "dismiss": "Închide"
+  },
+  "footer": {
+    "tagline": "Practică independentă de examen pentru Cambridge, IELTS, TOEFL, DELE și DELF"
   }
 }

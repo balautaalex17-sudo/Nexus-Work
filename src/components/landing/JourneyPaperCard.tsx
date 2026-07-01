@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { prefersReducedMotion } from "@/lib/motion";
 
@@ -30,6 +31,7 @@ const OPTIONS = [
 const ARRIVE = 1150;
 
 export function JourneyPaperCard({ shown, step }: { shown: boolean; step: number }) {
+  const t = useTranslations("landing");
   const cardRef = useRef<HTMLDivElement>(null);
   const optionBRef = useRef<HTMLLIElement>(null);
   const mistakeRef = useRef<HTMLDivElement>(null);
@@ -150,11 +152,11 @@ export function JourneyPaperCard({ shown, step }: { shown: boolean; step: number
         <div>
           <div className="mb-1 flex items-baseline gap-2">
             <span className="rounded-md bg-[#5D7052]/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#5D7052]">
-              Part 1
+              {t("journeyCard.part", { n: 1 })}
             </span>
             <span className="font-display text-[15px] font-semibold text-[#2C2C24]">Reading &amp; Use of English</span>
           </div>
-          <p className="text-xs text-[#A6A192]">Questions 1–8</p>
+          <p className="text-xs text-[#A6A192]">{t("journeyCard.questions", { range: "1–8" })}</p>
           <p className="mt-4 text-[15px] leading-relaxed text-[#2C2C24]">
             <span className="mr-2 font-bold text-[#78786C]">1</span>
             The new policy aims to{" "}
@@ -233,7 +235,7 @@ export function JourneyPaperCard({ shown, step }: { shown: boolean; step: number
                 step === 4 ? "bg-[#5D7052]/10 text-[#5D7052]" : "text-[#78786C]",
               )}
             >
-              Next question →
+              {t("journeyCard.nextQuestion")} →
             </span>
           </div>
         </div>
@@ -245,13 +247,13 @@ export function JourneyPaperCard({ shown, step }: { shown: boolean; step: number
           aria-hidden={!marked}
         >
           <div>
-            <p className="text-[13px] font-bold text-[#2C2C24]">Why this is correct</p>
+            <p className="text-[13px] font-bold text-[#2C2C24]">{t("journeyCard.whyCorrect")}</p>
             <p className="mt-1 text-[13px] leading-relaxed text-[#5C5C50]">
               After verbs like <span className="font-semibold">aim</span>, we use the{" "}
               <span className="font-semibold">-ing</span> form (gerund) of the verb.
             </p>
             <span className="mt-3 inline-block rounded-full border border-[#DED8CF] bg-white px-3 py-1 text-[11px] font-semibold text-[#78786C]">
-              Grammar · Verb patterns
+              {t("journeyCard.tag")}
             </span>
           </div>
           <div
@@ -261,7 +263,7 @@ export function JourneyPaperCard({ shown, step }: { shown: boolean; step: number
               mistakeFocus && "bg-[#A85448]/[0.04] ring-1 ring-[#A85448]/30 ring-offset-4 ring-offset-[#FFFDF8]",
             )}
           >
-            <p className="text-[13px] font-bold text-[#A85448]">Your mistake</p>
+            <p className="text-[13px] font-bold text-[#A85448]">{t("journeyCard.yourMistake")}</p>
             <p className="mt-1 text-[13px] leading-relaxed text-[#5C5C50]">
               You chose <span className="font-semibold">B</span> — “aims” needs a verb in the{" "}
               <span className="font-semibold">-ing</span> form.
@@ -273,7 +275,7 @@ export function JourneyPaperCard({ shown, step }: { shown: boolean; step: number
                 drillFocus && "scale-105 ring-1 ring-[#A85448]/40",
               )}
             >
-              Learn this →
+              {t("journeyCard.learnThis")} →
             </span>
           </div>
         </div>

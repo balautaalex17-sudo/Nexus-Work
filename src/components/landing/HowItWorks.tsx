@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 // "How it works" — the explanatory flow in three steps (pick -> sit -> review),
@@ -9,25 +10,15 @@ import { cn } from "@/lib/utils";
 // the path drawn and the cards in place immediately. The play button in the hero
 // links here (#how-it-works).
 
-const STEPS: { n: string; title: string; body: string }[] = [
-  {
-    n: "1",
-    title: "Pick a paper",
-    body: "Choose your exam, skill, and level — we generate a fresh one, never a repeat.",
-  },
-  {
-    n: "2",
-    title: "Sit it",
-    body: "Real format, real timing. Answer it the way you would on the day itself.",
-  },
-  {
-    n: "3",
-    title: "Review & retry",
-    body: "Marked instantly, explained clearly, and every mistake saved to drill later.",
-  },
-];
+const STEP_KEYS = ["pick", "sit", "review"] as const;
 
 export function HowItWorks() {
+  const t = useTranslations("landing");
+  const steps = STEP_KEYS.map((k, i) => ({
+    n: String(i + 1),
+    title: t(`how.${k}.title`),
+    body: t(`how.${k}.body`),
+  }));
   const ref = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(false);
 
@@ -69,7 +60,7 @@ export function HowItWorks() {
       </svg>
 
       <div className="relative grid gap-6 lg:grid-cols-3 lg:gap-8">
-        {STEPS.map((step, i) => (
+        {steps.map((step, i) => (
           <div
             key={step.n}
             className={cn(

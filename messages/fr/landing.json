@@ -1,6 +1,187 @@
 {
   "nav": {
     "logIn": "Se connecter",
-    "signUp": "S'inscrire"
+    "signUp": "S’inscrire",
+    "home": "Accueil"
+  },
+  "hero": {
+    "eyebrow": "Épreuve en direct",
+    "headline": "Regardez-le vous <accent>enseigner</accent>.",
+    "lede": "Il corrige. Il explique. Vous progressez.",
+    "subcopy": "Des épreuves complètes pour 9 examens en anglais, en espagnol et en français — générées à la volée, corrigées dès que vous terminez, et expliquées pour que la leçon reste.",
+    "startPractising": "Commencer à s’entraîner",
+    "seeHowItWorks": "Voir comment ça marche",
+    "everySkill": "Toutes les compétences",
+    "skills": {
+      "reading": "Compréhension écrite",
+      "writing": "Expression écrite",
+      "listening": "Compréhension orale",
+      "speaking": "Expression orale"
+    },
+    "threeLanguages": "Trois langues",
+    "alreadyPractising": "Vous vous entraînez déjà ?"
+  },
+  "scope": {
+    "exams": "9 examens",
+    "levels": "A1–C2",
+    "markedInstantly": "Corrigé instantanément",
+    "freeToStart": "Gratuit pour commencer"
+  },
+  "demo": {
+    "chooseExam": "Choisissez un examen",
+    "submit": "Valider",
+    "marked": "Corrigé",
+    "addToNotes": "+ Ajouter aux notes"
+  },
+  "exams": {
+    "eyebrow": "Conçu pour de vrais examens"
+  },
+  "features": {
+    "generated": {
+      "label": "Généré en quelques secondes",
+      "sub": "Une épreuve inédite, jamais la même"
+    },
+    "marked": {
+      "label": "Corrigé instantanément",
+      "sub": "Dès que vous terminez"
+    },
+    "explained": {
+      "label": "Expliqué clairement",
+      "sub": "Le pourquoi, pas seulement le quoi"
+    },
+    "remembered": {
+      "label": "Erreurs mémorisées",
+      "sub": "Pour ne jamais les répéter"
+    }
+  },
+  "marquee": {
+    "eyebrow": "Inédit à chaque fois — rien à mémoriser",
+    "title1": "Le regain d’intérêt pour la fermentation",
+    "title2": "Une brève histoire de la cartographie",
+    "title3": "Pourquoi les villes deviennent plus silencieuses",
+    "title4": "L’économie de la mode de seconde main",
+    "title5": "Comment les récifs coralliens se reconstruisent",
+    "title6": "L’art perdu de la correspondance",
+    "title7": "Cartographier les grands fonds marins",
+    "title8": "La science du pain au levain parfait",
+    "title9": "Quand avons-nous commencé à mesurer le temps ?",
+    "title10": "Le retour du train de nuit"
+  },
+  "how": {
+    "eyebrow": "Comment ça marche",
+    "heading": "Trois étapes, puis on recommence.",
+    "pick": {
+      "title": "Choisissez une épreuve",
+      "body": "Choisissez votre examen, votre compétence et votre niveau — nous en générons une inédite, jamais la même."
+    },
+    "sit": {
+      "title": "Passez-la",
+      "body": "Format réel, minutage réel. Répondez comme vous le feriez le jour J."
+    },
+    "review": {
+      "title": "Corrigez et recommencez",
+      "body": "Corrigé instantanément, expliqué clairement, et chaque erreur enregistrée pour un entraînement ciblé ensuite."
+    }
+  },
+  "journey": {
+    "eyebrow": "Votre parcours, une épreuve",
+    "heading": "Chaque épreuve se transforme en progrès.",
+    "generated": {
+      "title": "Générée pour vous",
+      "body": "Adaptée à votre niveau, à vos objectifs et à vos points faibles."
+    },
+    "marked": {
+      "title": "Corrigée avec explication",
+      "body": "Immédiate, claire et vraiment utile."
+    },
+    "captured": {
+      "title": "Erreur enregistrée",
+      "body": "Nous nous en souvenons pour que vous ne la répétiez pas."
+    },
+    "drilled": {
+      "title": "Travaillée intelligemment",
+      "body": "Un entraînement ciblé qui reste."
+    },
+    "readiness": {
+      "title": "Votre préparation monte",
+      "body": "Vous le voyez. Vous le sentez."
+    }
+  },
+  "journeyCard": {
+    "part": "Partie {n}",
+    "questions": "Questions {range}",
+    "nextQuestion": "Question suivante",
+    "whyCorrect": "Pourquoi c’est correct",
+    "tag": "Grammaire · Constructions verbales",
+    "yourMistake": "Votre erreur",
+    "learnThis": "Apprendre ceci"
+  },
+  "speaking": {
+    "eyebrow": "L’oral qui vous répond",
+    "heading": "Un examinateur en direct, qui évalue chaque son.",
+    "examiner": "Examinateur",
+    "pronunciation": "Prononciation",
+    "scoreLabel": "Bien {pct}%",
+    "focusSound": "Son à travailler :",
+    "inWord": "dans",
+    "playMyAnswer": "Écouter ma réponse"
+  },
+  "differentiator": {
+    "text": "Pas une banque de questions. Chaque épreuve est rédigée à neuf et corrigée selon le vrai barème."
+  },
+  "stats": {
+    "exams": {
+      "label": "Examens",
+      "sub": "et ça continue"
+    },
+    "languages": {
+      "label": "Langues",
+      "sub": "EN · ES · FR"
+    },
+    "skills": {
+      "label": "Compétences",
+      "sub": "Toutes couvertes"
+    },
+    "levels": {
+      "label": "Niveaux",
+      "sub": "Une seule plateforme"
+    }
+  },
+  "faq": {
+    "eyebrow": "Vos questions, nos réponses",
+    "heading": "Tout ce que vous pourriez demander.",
+    "exams": {
+      "q": "Quels examens sont couverts ?",
+      "a": "Cambridge (KET, PET, FCE, CAE, CPE), IELTS Academic et General, TOEFL iBT, le DELE espagnol et le DELF/DALF français — pour les quatre compétences, de A1 à C2."
+    },
+    "free": {
+      "q": "Est-ce gratuit ?",
+      "a": "Oui — vous pouvez commencer à vous entraîner gratuitement, sans carte bancaire. Créez un compte pour enregistrer votre historique, suivre votre préparation et retravailler vos erreurs passées."
+    },
+    "accuracy": {
+      "q": "Quelle est la précision de la correction ?",
+      "a": "Les questions objectives sont corrigées à l’exactitude près. L’expression écrite et orale est évaluée selon le barème officiel et les descripteurs de niveau du vrai examen, avec un retour qui explique chaque note."
+    },
+    "account": {
+      "q": "Ai-je besoin d’un compte ?",
+      "a": "Un compte gratuit est nécessaire pour enregistrer vos tentatives, suivre vos progrès et faire mémoriser vos erreurs en vue d’un entraînement ciblé. Tout reste lié uniquement à votre compte."
+    },
+    "levels": {
+      "q": "Quels niveaux puis-je travailler ?",
+      "a": "Tous les niveaux, de A1 à C2. Les épreuves sont générées pour correspondre à votre examen et à votre niveau cible, afin que la difficulté soit adaptée, que vous débutiez ou que vous prépariez un examen avancé."
+    }
+  },
+  "cta": {
+    "eyebrow": "Prêt quand vous l’êtes",
+    "heading": "Entraînez-vous avec un but.<br></br>Des progrès que vous pouvez <accent>ressentir</accent>.",
+    "lede": "Tous les examens. Tous les niveaux. Corrigés dès que vous terminez.",
+    "startFirstPaper": "Commencez votre première épreuve — gratuit",
+    "haveAccount": "J’ai déjà un compte",
+    "stickyPrompt": "Prêt à essayer une vraie épreuve ?",
+    "startFree": "Commencer gratuitement",
+    "dismiss": "Fermer"
+  },
+  "footer": {
+    "tagline": "Entraînement indépendant aux examens Cambridge, IELTS, TOEFL, DELE et DELF"
   }
 }
