@@ -98,11 +98,11 @@ export default async function LandingPage() {
           generous bottom padding. `!` because cn() is a plain join, not merge. */}
       <Section maxWidth="2xl" spacing="lg" className="overflow-hidden !pt-4 md:!pt-6">
         <HeroOrbs />
-        <div className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.25fr] lg:gap-20">
+        <div className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.25fr] lg:gap-24">
           {/* Left — the promise, explained */}
           <div className="reveal" style={{ "--reveal-delay": "0.05s" } as CSSProperties}>
             <p className="eyebrow mb-5">{t("hero.eyebrow")}</p>
-            <h1 className="mb-6 font-display text-5xl font-bold leading-[1.04] tracking-tight text-[#2C2C24] md:text-6xl lg:text-7xl">
+            <h1 className="mb-6 font-display text-4xl font-bold leading-[1.06] tracking-tight text-[#2C2C24] md:text-5xl lg:text-6xl">
               {t.rich("hero.headline", {
                 accent: (chunks) => <span className="text-[#5D7052]">{chunks}</span>,
               })}
@@ -186,14 +186,14 @@ export default async function LandingPage() {
 
       {/* ───────────────── Built for real exams ───────────────── */}
       <Section maxWidth="2xl" spacing="default">
-        <Reveal className="mb-8 text-center">
+        <Reveal className="mb-8 text-center md:mb-10">
           <p className="eyebrow">{t("exams.eyebrow")}</p>
         </Reveal>
         <ExamConstellation />
       </Section>
 
       {/* ───────────────── The value loop ───────────────── */}
-      <Section maxWidth="xl" spacing="sm">
+      <Section maxWidth="2xl" spacing="sm">
         <FeatureStrip />
       </Section>
 
@@ -207,9 +207,9 @@ export default async function LandingPage() {
 
       {/* ───────────────── How it works ───────────────── */}
       <Section maxWidth="2xl" spacing="default" id="how-it-works" className="scroll-mt-24">
-        <Reveal className="mb-10 text-center">
-          <p className="eyebrow mb-3">{t("how.eyebrow")}</p>
-          <h2 className="mx-auto max-w-2xl font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
+        <Reveal className="mb-10 text-center md:mb-14">
+          <p className="eyebrow mb-3 md:mb-4">{t("how.eyebrow")}</p>
+          <h2 className="mx-auto max-w-2xl font-display text-3xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
             {t("how.heading")}
           </h2>
         </Reveal>
@@ -218,9 +218,9 @@ export default async function LandingPage() {
 
       {/* ───────────────── Your journey, one paper ───────────────── */}
       <Section maxWidth="2xl" spacing="default">
-        <Reveal className="mb-10">
-          <p className="eyebrow mb-3">{t("journey.eyebrow")}</p>
-          <h2 className="max-w-2xl font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
+        <Reveal className="mb-10 md:mb-14">
+          <p className="eyebrow mb-3 md:mb-4">{t("journey.eyebrow")}</p>
+          <h2 className="max-w-2xl font-display text-3xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
             {t("journey.heading")}
           </h2>
         </Reveal>
@@ -229,9 +229,9 @@ export default async function LandingPage() {
 
       {/* ───────────────── Speaking that speaks back ───────────────── */}
       <Section maxWidth="2xl" tone="stone" spacing="default">
-        <Reveal className="mb-10">
-          <p className="eyebrow mb-3">{t("speaking.eyebrow")}</p>
-          <h2 className="max-w-2xl font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
+        <Reveal className="mb-10 md:mb-14">
+          <p className="eyebrow mb-3 md:mb-4">{t("speaking.eyebrow")}</p>
+          <h2 className="max-w-2xl font-display text-3xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
             {t("speaking.heading")}
           </h2>
         </Reveal>
@@ -243,7 +243,7 @@ export default async function LandingPage() {
       {/* ───────────────── Differentiator band ───────────────── */}
       <Section maxWidth="xl" tone="moss" spacing="lg">
         <Reveal className="text-center">
-          <p className="mx-auto max-w-3xl font-display text-2xl font-semibold leading-snug tracking-tight md:text-[2rem]">
+          <p className="mx-auto max-w-3xl font-display text-xl font-semibold leading-snug tracking-tight md:text-[1.75rem]">
             {t("differentiator.text")}
           </p>
         </Reveal>
@@ -252,10 +252,10 @@ export default async function LandingPage() {
       {/* ───────────────── Scope stats ───────────────── */}
       <Section maxWidth="xl" spacing="default">
         <Reveal>
-          <div className="grid grid-cols-2 gap-6 rounded-[2rem] border border-[#E6DCCD] bg-[#FEFEFA] px-6 py-10 md:grid-cols-4 md:px-10">
+          <div className="grid grid-cols-2 gap-6 rounded-[2rem] border border-[#E6DCCD] bg-[#FEFEFA] px-6 py-10 md:grid-cols-4 md:gap-8 md:px-12 md:py-12">
             {STATS.map((stat) => (
               <div key={stat.key} className="text-center">
-                <p className="font-display text-4xl font-bold md:text-5xl" style={{ color: stat.color }}>
+                <p className="font-display text-3xl font-bold md:text-4xl" style={{ color: stat.color }}>
                   {typeof stat.value === "number" ? <CountUp value={stat.value} suffix={stat.suffix} /> : stat.value}
                 </p>
                 <p className="mt-2 text-sm font-bold text-[#2C2C24]">{t(`stats.${stat.key}.label`)}</p>
@@ -268,9 +268,9 @@ export default async function LandingPage() {
 
       {/* ───────────────── FAQ ───────────────── */}
       <Section maxWidth="xl" spacing="default">
-        <Reveal className="mb-10 text-center">
-          <p className="eyebrow mb-3">{t("faq.eyebrow")}</p>
-          <h2 className="mx-auto max-w-2xl font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
+        <Reveal className="mb-10 text-center md:mb-14">
+          <p className="eyebrow mb-3 md:mb-4">{t("faq.eyebrow")}</p>
+          <h2 className="mx-auto max-w-2xl font-display text-3xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
             {t("faq.heading")}
           </h2>
         </Reveal>
@@ -280,7 +280,7 @@ export default async function LandingPage() {
       </Section>
 
       {/* ───────────────── Close (conversion) ───────────────── */}
-      <Section maxWidth="xl" spacing="lg" className="overflow-hidden">
+      <Section maxWidth="2xl" spacing="lg" className="overflow-hidden">
         <BlobField
           animate
           blobs={[
@@ -289,14 +289,14 @@ export default async function LandingPage() {
           ]}
         />
         <Reveal className="text-center">
-          <p className="eyebrow mb-3">{t("cta.eyebrow")}</p>
-          <h2 className="mx-auto mb-5 max-w-2xl font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
+          <p className="eyebrow mb-3 md:mb-4">{t("cta.eyebrow")}</p>
+          <h2 className="mx-auto mb-5 max-w-2xl font-display text-3xl font-bold tracking-tight text-[#2C2C24] md:mb-6 md:text-4xl">
             {t.rich("cta.heading", {
               br: () => <br />,
               accent: (chunks) => <span className="text-[#5D7052]">{chunks}</span>,
             })}
           </h2>
-          <p className="lede mx-auto mb-8 max-w-xl">{t("cta.lede")}</p>
+          <p className="lede mx-auto mb-8 max-w-xl md:mb-10">{t("cta.lede")}</p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <Link href="/signup">
               <Button size="lg">

@@ -147,8 +147,8 @@ export function JourneyPaperCard({ shown, step }: { shown: boolean; step: number
   }, [shown, step]);
 
   return (
-    <div ref={cardRef} className="journey-card relative rounded-[1.75rem] border border-[#ECE6DC] bg-[#FFFDF8] p-6 shadow-[0_30px_60px_-30px_rgba(44,44,36,0.3)] sm:p-8">
-      <div className="grid gap-6 md:grid-cols-[1.2fr_1fr]">
+    <div ref={cardRef} className="journey-card relative rounded-[1.75rem] border border-[#ECE6DC] bg-[#FFFDF8] p-6 shadow-[0_30px_60px_-30px_rgba(44,44,36,0.3)] sm:p-8 lg:p-9">
+      <div className="grid gap-6 md:grid-cols-[1.2fr_1fr] lg:gap-8">
         <div>
           <div className="mb-1 flex items-baseline gap-2">
             <span className="rounded-md bg-[#5D7052]/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#5D7052]">

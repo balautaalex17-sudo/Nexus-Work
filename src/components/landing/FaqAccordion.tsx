@@ -26,7 +26,7 @@ export function FaqAccordion() {
               type="button"
               onClick={() => setOpen(isOpen ? null : i)}
               aria-expanded={isOpen}
-              className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left sm:px-7"
+              className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left sm:px-7 md:py-6"
             >
               <span className="font-display text-[16px] font-semibold text-[#2C2C24]">{t(`faq.${key}.q`)}</span>
               <CaretDown

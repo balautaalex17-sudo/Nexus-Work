@@ -43,7 +43,7 @@ export function FeatureStrip() {
   return (
     <div
       ref={ref}
-      className="grid grid-cols-2 gap-x-6 gap-y-7 rounded-[1.75rem] border border-[#E6DCCD] bg-[#F0EBE5]/50 px-6 py-8 sm:px-8 lg:grid-cols-4"
+      className="grid grid-cols-2 gap-x-6 gap-y-7 rounded-[1.75rem] border border-[#E6DCCD] bg-[#F0EBE5]/50 px-6 py-8 sm:px-8 md:gap-x-8 md:gap-y-9 md:px-10 md:py-10 lg:grid-cols-4"
     >
       {FEATURES.map((f, i) => (
         <div

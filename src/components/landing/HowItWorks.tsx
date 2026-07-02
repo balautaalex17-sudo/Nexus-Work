@@ -59,12 +59,12 @@ export function HowItWorks() {
         />
       </svg>
 
-      <div className="relative grid gap-6 lg:grid-cols-3 lg:gap-8">
+      <div className="relative grid gap-6 lg:grid-cols-3 lg:gap-10">
         {steps.map((step, i) => (
           <div
             key={step.n}
             className={cn(
-              "flow-card hover-lift rounded-[1.75rem] border border-[#ECE6DC] bg-[#FFFDF8] p-7 shadow-[0_24px_50px_-34px_rgba(44,44,36,0.3)]",
+              "flow-card hover-lift rounded-[1.75rem] border border-[#ECE6DC] bg-[#FFFDF8] p-7 shadow-[0_24px_50px_-34px_rgba(44,44,36,0.3)] lg:p-8",
               shown && "in",
             )}
             style={{ transitionDelay: `${i * 110}ms` }}

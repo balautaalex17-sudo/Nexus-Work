@@ -48,10 +48,10 @@ export function SpeakingShowcase() {
   }, []);
 
   return (
-    <div ref={ref} className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-12">
+    <div ref={ref} className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-16">
       {/* Waveform + examiner */}
       <div className="space-y-4">
-        <div className="rounded-2xl border border-[#ECE6DC] bg-[#FFFDF8] px-5 py-6 shadow-[0_20px_40px_-28px_rgba(44,44,36,0.3)]">
+        <div className="rounded-2xl border border-[#ECE6DC] bg-[#FFFDF8] px-5 py-6 shadow-[0_20px_40px_-28px_rgba(44,44,36,0.3)] lg:px-6 lg:py-7">
           <div className="flex h-16 items-center justify-center gap-[3px]" aria-hidden>
             {BARS.map((h, i) => (
               <span
@@ -74,7 +74,7 @@ export function SpeakingShowcase() {
           </div>
           <p className="mt-2 text-right text-[11px] font-semibold tabular-nums text-[#A6A192]">0:12</p>
         </div>
-        <div className="rounded-2xl border border-[#ECE6DC] bg-white/70 p-4">
+        <div className="rounded-2xl border border-[#ECE6DC] bg-white/70 p-4 lg:p-5">
           <div className="flex items-center gap-2">
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#183F73]/10 text-[11px]">
               🎓

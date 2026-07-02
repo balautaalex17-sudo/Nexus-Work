@@ -48,7 +48,7 @@ export function ExamConstellation() {
         aria-hidden
         className="absolute left-0 right-0 top-1/2 hidden -translate-y-1/2 border-t border-dashed border-[#DED8CF] xl:block"
       />
-      <ul className="relative flex flex-wrap items-start justify-center gap-x-6 gap-y-6 sm:gap-x-8 xl:flex-nowrap xl:justify-between">
+      <ul className="relative flex flex-wrap items-start justify-center gap-x-6 gap-y-6 sm:gap-x-8 md:gap-x-10 md:gap-y-8 xl:flex-nowrap xl:justify-between">
         {EXAMS.map((exam, i) => (
           <li
             key={exam.code}

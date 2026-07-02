@@ -223,7 +223,7 @@ export function LiveMarkDemo() {
 
         <div
           ref={cardRef}
-          className="relative rounded-[1.75rem] border border-[#ECE6DC] bg-[#FFFDF8] p-6 shadow-[0_40px_80px_-32px_rgba(44,44,36,0.42)] sm:p-7 lg:p-8"
+          className="relative rounded-[1.75rem] border border-[#ECE6DC] bg-[#FFFDF8] p-6 shadow-[0_40px_80px_-32px_rgba(44,44,36,0.42)] sm:p-7 lg:p-9"
         >
           {/* Header */}
           <div className="mb-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">

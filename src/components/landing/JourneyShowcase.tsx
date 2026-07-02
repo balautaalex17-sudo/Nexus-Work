@@ -72,7 +72,7 @@ export function JourneyShowcase() {
   }, [shown]);
 
   return (
-    <div ref={ref} className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
+    <div ref={ref} className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
       {/* The stepper — progress climbs through 1..5 */}
       <ol className={cn("reveal-up space-y-6", shown && "in")}>
         {STEPS.map((step, i) => {
