@@ -98,11 +98,9 @@ export async function TheoryEntryView({ entry, related }: { entry: TheoryEntry; 
   const lang = entry.language ?? "en";
   return (
     <div className="reveal mx-auto w-full max-w-2xl space-y-6">
-      <Link
-        href="/learn/theory"
-        className="inline-flex items-center gap-1.5 text-sm font-bold text-[#5D7052] transition-colors hover:text-[#45403A]"
-      >
-        <ArrowLeft size={16} weight="bold" aria-hidden /> {t("theory.backLink")}
+      <Link href="/learn/theory" className="begin-button !px-5 !py-2 !text-xs">
+        <ArrowLeft size={14} weight="bold" aria-hidden />
+        {t("theory.backLink")}
       </Link>
 
       <div>

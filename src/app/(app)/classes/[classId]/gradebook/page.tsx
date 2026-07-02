@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 import { getGradebook, type GradebookCell } from "@/lib/classroom/gradebook";
 import { PART_NAMES } from "@/lib/exercises/itemDetails";
 import { Card } from "@/components/ui/Card";
@@ -30,8 +31,9 @@ export default async function GradebookPage({ params }: GradebookPageProps) {
 
   return (
     <Section maxWidth="2xl" spacing="sm">
-      <Link href={`/classes/${classId}`} className="mb-4 inline-block text-sm font-bold text-[#5D7052]">
-        ← {t("backToRoster")}
+      <Link href={`/classes/${classId}`} className="begin-button !px-5 !py-2 !text-xs mb-4">
+        <ArrowLeft size={14} weight="bold" aria-hidden />
+        {t("backToRoster")}
       </Link>
       <h1 className="mb-1 font-display text-4xl font-bold tracking-tight text-[#2C2C24]">
         {t("gradebookTitle")}
