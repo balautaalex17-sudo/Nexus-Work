@@ -3,13 +3,7 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { updateProfileAction } from "@/actions/profile";
-import {
-  LANGUAGES,
-  CEFR_LEVELS,
-  type CefrLevel,
-  type Profile,
-  type ProfileUpdateInput,
-} from "@/lib/profile/types";
+import { type Profile, type ProfileUpdateInput } from "@/lib/profile/types";
 import { SUPPORTED_LOCALES, LOCALE_NATIVE_NAMES } from "@/i18n/config";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -34,8 +28,6 @@ function SectionBlock({ title, hint, children }: { title: string; hint?: string;
 export function SettingsForm({ profile }: { profile: Profile }) {
   const t = useTranslations("settings");
   const [displayName, setDisplayName] = useState(profile.displayName ?? "");
-  const [nativeLanguage, setNativeLanguage] = useState(profile.nativeLanguage ?? "");
-  const [cefrLevel, setCefrLevel] = useState(profile.cefrLevel ?? "");
   const [uiLanguage, setUiLanguage] = useState(profile.uiLanguage ?? "en");
   const [explainNative, setExplainNative] = useState(
     profile.preferences.language?.explanationsInNativeLanguage ?? false,
@@ -47,9 +39,7 @@ export function SettingsForm({ profile }: { profile: Profile }) {
     setFeedback(null);
     const input: ProfileUpdateInput = {
       displayName: displayName.trim() || null,
-      nativeLanguage: nativeLanguage || null,
       uiLanguage,
-      cefrLevel: (cefrLevel || null) as CefrLevel | null,
       preferences: {
         language: { explanationsInNativeLanguage: explainNative },
       },
@@ -75,42 +65,6 @@ export function SettingsForm({ profile }: { profile: Profile }) {
             maxLength={80}
             placeholder={t("profile.displayNamePlaceholder")}
           />
-        </div>
-        <div>
-          <label htmlFor="nativeLanguage" className={labelClass}>
-            {t("profile.nativeLanguage")}
-          </label>
-          <select
-            id="nativeLanguage"
-            className={selectClass}
-            value={nativeLanguage}
-            onChange={(e) => setNativeLanguage(e.target.value)}
-          >
-            <option value="">{t("notSet")}</option>
-            {LANGUAGES.map((lang) => (
-              <option key={lang.code} value={lang.code}>
-                {lang.label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="cefrLevel" className={labelClass}>
-            {t("profile.cefrLevel")}
-          </label>
-          <select
-            id="cefrLevel"
-            className={selectClass}
-            value={cefrLevel}
-            onChange={(e) => setCefrLevel(e.target.value)}
-          >
-            <option value="">{t("notSet")}</option>
-            {CEFR_LEVELS.map((level) => (
-              <option key={level} value={level}>
-                {level}
-              </option>
-            ))}
-          </select>
         </div>
       </SectionBlock>
 
