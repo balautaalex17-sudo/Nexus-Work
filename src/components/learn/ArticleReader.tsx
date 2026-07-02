@@ -80,12 +80,15 @@ export function ArticleReader({
     };
   }, [articleId]);
 
-  const lookupEntry = useCallback((word: string, sentence: string) => {
-    setEntries((prev) => (prev[word] ? prev : { ...prev, [word]: "loading" }));
-    wordEntryAction({ word, sentence }).then((res) => {
-      setEntries((prev) => ({ ...prev, [word]: "error" in res ? null : res.entry }));
-    });
-  }, []);
+  const lookupEntry = useCallback(
+    (word: string, sentence: string) => {
+      setEntries((prev) => (prev[word] ? prev : { ...prev, [word]: "loading" }));
+      wordEntryAction({ word, sentence, sourceLang: article.language }).then((res) => {
+        setEntries((prev) => ({ ...prev, [word]: "error" in res ? null : res.entry }));
+      });
+    },
+    [article.language],
+  );
 
   const openWord = useCallback(
     (id: string, word: string, sentence: string, flip: boolean) => {

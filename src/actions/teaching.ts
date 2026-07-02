@@ -559,14 +559,24 @@ export async function getArticleAction(
 
 // --- Reading: real translation + word saving (Phase C) ---
 
+/**
+ * The language to gloss/translate words INTO. Most learners never separately
+ * visit Settings to pick a distinct "native language" — they only set the
+ * interface language, and expect tap-to-translate to land there. So: an
+ * explicit native_language wins if set, otherwise fall back to ui_language
+ * (when it's not the English default), otherwise English.
+ */
 async function resolveNativeLang(supabase: SupabaseClient, userId: string): Promise<string | null> {
   const { data } = await supabase
     .from("profiles")
-    .select("native_language")
+    .select("native_language, ui_language")
     .eq("id", userId)
-    .maybeSingle<{ native_language: string | null }>();
-  const code = data?.native_language;
-  return typeof code === "string" && code.trim() ? code.trim() : null;
+    .maybeSingle<{ native_language: string | null; ui_language: string | null }>();
+  const native = data?.native_language;
+  if (typeof native === "string" && native.trim()) return native.trim();
+  const ui = data?.ui_language;
+  if (typeof ui === "string" && ui.trim() && ui.trim() !== "en") return ui.trim();
+  return null;
 }
 
 const MAX_GLOSS_WORDS = 160;
@@ -617,6 +627,10 @@ export async function glossArticleAction(articleId: string): Promise<GlossResult
 const entrySchema = z.object({
   word: z.string().min(1).max(80),
   sentence: z.string().max(500).optional(),
+  // Content language the article/word is actually written in (en/es/fr) — used
+  // to be hardcoded "English", which garbled second-tap lookups on Spanish/French
+  // Learn content. Optional + defaults to English so older callers still work.
+  sourceLang: z.string().max(8).optional(),
 });
 
 /** The fuller second-tap entry for one word in its sentence (sense + POS + example). */
@@ -632,7 +646,8 @@ export async function wordEntryAction(
     if (!userId) return { error: "Unauthorized" };
 
     const toLang = languageName(await resolveNativeLang(supabase, userId));
-    const entry = await translateWordEntry(parsed.data.word, parsed.data.sentence ?? "", "English", toLang);
+    const fromLang = languageName(parsed.data.sourceLang ?? "en");
+    const entry = await translateWordEntry(parsed.data.word, parsed.data.sentence ?? "", fromLang, toLang);
     if (!entry) return { error: "No entry." };
     return { entry };
   } catch (error) {

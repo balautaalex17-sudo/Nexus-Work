@@ -83,7 +83,7 @@ export async function chatCompletion({
   return text;
 }
 
-function stripJsonFence(text: string): string {
+export function stripJsonFence(text: string): string {
   const trimmed = text.trim();
   if (trimmed.startsWith("```")) {
     return trimmed.replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "").trim();
@@ -91,7 +91,7 @@ function stripJsonFence(text: string): string {
   return trimmed;
 }
 
-function extractFirstJsonObject(text: string): string | null {
+export function extractFirstJsonObject(text: string): string | null {
   let depth = 0;
   let start = -1;
   let inString = false;

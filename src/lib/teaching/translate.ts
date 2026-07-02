@@ -1,6 +1,7 @@
 import "server-only";
 
-import { chatJson } from "@/lib/gemini/client";
+import { chatCompletion, chatJson, extractFirstJsonObject, stripJsonFence } from "@/lib/gemini/client";
+import { runWithConcurrency } from "@/lib/concurrency";
 import { LANGUAGES } from "@/lib/profile/types";
 import type { WordEntry } from "@/lib/teaching/feedTypes";
 
@@ -30,6 +31,72 @@ function translateSignal(): AbortSignal {
   return AbortSignal.timeout(Number.isFinite(ms) ? ms : 9000);
 }
 
+// A single request for all ~160 pre-gloss words used to ask for up to ~2400
+// completion tokens at maxTokens:1400 — the model reliably hit finish_reason
+// "length" mid-object, and chatJson's parser only accepts a FULLY-closed JSON
+// object, so one truncated response silently discarded the ENTIRE batch (every
+// word in the article showed no gloss). Splitting into small chunks keeps each
+// request's token need well under budget, so truncation is now rare; the
+// salvage parser below is the safety net for when it still happens.
+const GLOSS_CHUNK_SIZE = 40;
+const GLOSS_CHUNK_MAX_TOKENS = 900;
+const GLOSS_CHUNK_CONCURRENCY = 3;
+
+function chunk<T>(items: T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  return out;
+}
+
+/**
+ * Regex-recover complete "word": "gloss" pairs from a raw model response that
+ * failed to parse as JSON — almost always because it was cut off mid-object at
+ * the max_tokens budget. Keeps whatever the model fully emitted before the
+ * cutoff instead of losing the whole chunk over one incomplete trailing pair.
+ */
+function salvagePairs(text: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  const re = /"([a-z][a-z'’-]{0,79})"\s*:\s*("(?:[^"\\]|\\.)*")/gi;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text))) {
+    const key = m[1].toLowerCase();
+    if (key === "glosses") continue;
+    try {
+      const value = (JSON.parse(m[2]) as string).trim();
+      if (value) out[key] = value;
+    } catch {
+      // Malformed escape in the salvaged fragment — skip this one pair only.
+    }
+  }
+  return out;
+}
+
+async function callGlossBatch(prompt: string): Promise<Record<string, unknown>> {
+  const raw = await chatCompletion({
+    prompt,
+    json: true,
+    temperature: 0.2,
+    maxTokens: GLOSS_CHUNK_MAX_TOKENS,
+    signal: translateSignal(),
+  });
+  const stripped = stripJsonFence(raw);
+  try {
+    const parsed = JSON.parse(stripped) as { glosses?: Record<string, unknown> };
+    return parsed.glosses ?? {};
+  } catch {
+    const candidate = extractFirstJsonObject(stripped);
+    if (candidate) {
+      try {
+        const parsed = JSON.parse(candidate) as { glosses?: Record<string, unknown> };
+        return parsed.glosses ?? {};
+      } catch {
+        // Fall through to salvage.
+      }
+    }
+    return salvagePairs(stripped);
+  }
+}
+
 /**
  * Translate a batch of single words from `fromLang` to `toLang` (language NAMES,
  * e.g. "English" -> "Romanian"). Returns a lowercased-word -> gloss map. Only
@@ -56,34 +123,32 @@ export async function translateWords(
   if (need.length === 0) return out;
 
   const sameLang = fromLang === toLang;
-  const list = need.map((w, i) => `${i + 1}. ${w}`).join("\n");
   // Function words (articles, prepositions, conjunctions, pronouns, auxiliaries)
   // often have no clean translation; ask for a short grammatical role instead so a
   // tap on "the"/"of" always yields something useful rather than a blank.
   const funcRule = `For function words with no real ${toLang} translation (articles, prepositions, conjunctions, pronouns, auxiliary/"be" verbs), give a SHORT grammatical role in ${toLang} instead (e.g. "definite article", "preposition") — never leave one blank.`;
-  const prompt = sameLang
-    ? `Give a SHORT, simple ${toLang} definition (2-6 words, no example sentence) for each word below — a language learner's quick gloss. ${funcRule} Return JSON exactly: {"glosses": {"<word>": "<short definition>", ...}} using the EXACT lowercase words below as keys.\n\n${list}`
-    : `Translate each ${fromLang} word into ${toLang}. Give the single most common everyday meaning (1-3 words), the gloss a reader wants at a glance — not a full dictionary entry. ${funcRule} Return JSON exactly: {"glosses": {"<word>": "<${toLang} translation>", ...}} using the EXACT lowercase ${fromLang} words below as keys.\n\n${list}`;
 
-  try {
-    const parsed = await chatJson<{ glosses?: Record<string, unknown> }>({
-      prompt,
-      temperature: 0.2,
-      maxTokens: 1400,
-      signal: translateSignal(),
-    });
-    const g = parsed.glosses ?? {};
-    for (const w of need) {
-      const v = g[w] ?? g[w.toLowerCase()];
-      if (typeof v === "string" && v.trim()) {
-        const gloss = v.trim();
-        out[w] = gloss;
-        if (glossCache.size < MAX_CACHE) glossCache.set(cacheKey(w, fromLang, toLang), gloss);
+  await runWithConcurrency(chunk(need, GLOSS_CHUNK_SIZE), GLOSS_CHUNK_CONCURRENCY, async (batch) => {
+    const list = batch.map((w, i) => `${i + 1}. ${w}`).join("\n");
+    const prompt = sameLang
+      ? `Give a SHORT, simple ${toLang} definition (2-6 words, no example sentence) for each word below — a language learner's quick gloss. ${funcRule} Return JSON exactly: {"glosses": {"<word>": "<short definition>", ...}} using the EXACT lowercase words below as keys.\n\n${list}`
+      : `Translate each ${fromLang} word into ${toLang}. Give the single most common everyday meaning (1-3 words), the gloss a reader wants at a glance — not a full dictionary entry. ${funcRule} Return JSON exactly: {"glosses": {"<word>": "<${toLang} translation>", ...}} using the EXACT lowercase ${fromLang} words below as keys.\n\n${list}`;
+
+    try {
+      const g = await callGlossBatch(prompt);
+      for (const w of batch) {
+        const v = g[w] ?? g[w.toLowerCase()];
+        if (typeof v === "string" && v.trim()) {
+          const gloss = v.trim();
+          out[w] = gloss;
+          if (glossCache.size < MAX_CACHE) glossCache.set(cacheKey(w, fromLang, toLang), gloss);
+        }
       }
+    } catch (error) {
+      console.error("[translate] translateWords batch failed", error);
     }
-  } catch (error) {
-    console.error("[translate] translateWords failed", error);
-  }
+  });
+
   return out;
 }
 
