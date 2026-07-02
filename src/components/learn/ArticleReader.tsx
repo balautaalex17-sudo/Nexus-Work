@@ -13,7 +13,6 @@ import {
   toggleSavedArticleAction,
   wordEntryAction,
 } from "@/actions/teaching";
-import { Breadcrumbs } from "@/components/learn/reader/Breadcrumbs";
 import { BylineRow } from "@/components/learn/reader/BylineRow";
 import { GlossedText, type ActiveWord, type GlossContext } from "@/components/learn/reader/GlossedText";
 import { InBriefCard } from "@/components/learn/reader/InBriefCard";
@@ -146,16 +145,10 @@ export function ArticleReader({
 
   return (
     <div onClick={() => setActive(null)}>
-      <Link
-        href="/learn"
-        className="inline-flex items-center gap-1.5 text-sm font-bold text-[#5D7052] transition-colors hover:text-[#45403A]"
-      >
-        <ArrowLeft size={16} weight="bold" aria-hidden /> {t("reader.backToFeedLink")}
+      <Link href="/learn" className="begin-button !px-5 !py-2 !text-xs">
+        <ArrowLeft size={14} weight="bold" aria-hidden />
+        {t("reader.backToFeedLink")}
       </Link>
-
-      <div className="mt-2">
-        <Breadcrumbs topic={article.topic} title={article.title} />
-      </div>
 
       <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8">
         <div className="max-w-[720px]">
