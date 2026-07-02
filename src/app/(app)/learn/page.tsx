@@ -3,7 +3,7 @@ import { Section } from "@/components/ui/Section";
 import { BlobField } from "@/components/ui/BlobField";
 import { ExploreFeed } from "@/components/learn/ExploreFeed";
 import { createClient } from "@/lib/supabase/server";
-import { contentLanguageForExam, isLearnLang } from "@/lib/teaching/language";
+import { contentLanguageForExam, isLearnLang, normalizeLearnLang } from "@/lib/teaching/language";
 import { availableTopics, theoryListItems } from "@/lib/teaching/theory";
 
 export async function generateMetadata() {
@@ -51,6 +51,11 @@ export default async function LearnHome({
     initialLanguage = isLearnLang(savedLang) ? savedLang : contentLanguageForExam(prof?.target_exam ?? null);
   }
 
+  // The Theory notebook is shown in the learner's content language (French learners
+  // get the French grammar notebook, English learners the English one). Filtered
+  // server-side so only that language's light items reach the client.
+  const learnLang = normalizeLearnLang(initialLanguage);
+
   return (
     <div className="relative overflow-x-clip">
       <BlobField
@@ -68,8 +73,8 @@ export default async function LearnHome({
           initialLevel={initialLevel}
           initialTab={initialTab}
           initialLanguage={initialLanguage}
-          theoryItems={theoryListItems()}
-          theoryTopics={availableTopics()}
+          theoryItems={theoryListItems(learnLang)}
+          theoryTopics={availableTopics(learnLang)}
         />
       </Section>
     </div>

@@ -11,6 +11,7 @@ import {
   type TheoryListItem,
   type TheoryTopicId,
 } from "@/lib/teaching/theory/types";
+import type { LearnLangCode } from "@/lib/teaching/language";
 
 // The Theory notebook BODY — search + level/topic controls + the grouped (or
 // searched) list of entries. Rendered BOTH as the Learn feed's in-page "Theory"
@@ -23,7 +24,17 @@ import {
 
 const LEVELS: CefrLevel[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
-export function TheoryBody({ items, topics }: { items: TheoryListItem[]; topics: TheoryTopicId[] }) {
+export function TheoryBody({
+  items,
+  topics,
+  lang = "en",
+}: {
+  items: TheoryListItem[];
+  topics: TheoryTopicId[];
+  // The notebook's CONTENT language — labels the grammar topics in it (a French
+  // notebook reads as French). Defaults to English.
+  lang?: LearnLangCode;
+}) {
   const t = useTranslations("learn");
   const levelName: Record<CefrLevel, string> = {
     A1: t("theory.levelBeginner"),
@@ -61,10 +72,10 @@ export function TheoryBody({ items, topics }: { items: TheoryListItem[]; topics:
         (e) =>
           e.title.toLowerCase().includes(q) ||
           e.summary.toLowerCase().includes(q) ||
-          theoryTopicLabel(e.topic).toLowerCase().includes(q),
+          theoryTopicLabel(e.topic, lang).toLowerCase().includes(q),
       )
       .sort((a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level));
-  }, [byTopic, q, searching]);
+  }, [byTopic, q, searching, lang]);
 
   // Browse mode: a section per level (A1 → C2), each grouped/sorted by topic so
   // related grammar points sit together. Empty levels are dropped.
@@ -132,7 +143,7 @@ export function TheoryBody({ items, topics }: { items: TheoryListItem[]; topics:
           <option value="all">{t("theory.allTopics")}</option>
           {topics.map((tp) => (
             <option key={tp} value={tp}>
-              {theoryTopicLabel(tp)}
+              {theoryTopicLabel(tp, lang)}
             </option>
           ))}
         </select>
@@ -146,7 +157,7 @@ export function TheoryBody({ items, topics }: { items: TheoryListItem[]; topics:
             <p className="text-sm text-[#78786C]">{t("theory.results", { count: results.length })}</p>
             <div className="grid gap-3 md:grid-cols-2">
               {results.map((e) => (
-                <EntryCard key={e.id} entry={e} showLevel />
+                <EntryCard key={e.id} entry={e} lang={lang} showLevel />
               ))}
             </div>
           </div>
@@ -166,7 +177,7 @@ export function TheoryBody({ items, topics }: { items: TheoryListItem[]; topics:
               </div>
               <div className="grid gap-3 md:grid-cols-2">
                 {g.entries.map((e) => (
-                  <EntryCard key={e.id} entry={e} />
+                  <EntryCard key={e.id} entry={e} lang={lang} />
                 ))}
               </div>
             </section>
@@ -177,7 +188,15 @@ export function TheoryBody({ items, topics }: { items: TheoryListItem[]; topics:
   );
 }
 
-function EntryCard({ entry, showLevel }: { entry: TheoryListItem; showLevel?: boolean }) {
+function EntryCard({
+  entry,
+  lang,
+  showLevel,
+}: {
+  entry: TheoryListItem;
+  lang: LearnLangCode;
+  showLevel?: boolean;
+}) {
   return (
     <Link
       href={`/learn/theory/${entry.id}`}
@@ -186,7 +205,7 @@ function EntryCard({ entry, showLevel }: { entry: TheoryListItem; showLevel?: bo
       <span className="min-w-0">
         <span className="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-[0.1em] text-[#A6A192]">
           {showLevel && <span className="rounded-full bg-[#5D7052]/12 px-2 py-0.5 text-[#5D7052]">{entry.level}</span>}
-          {theoryTopicLabel(entry.topic)}
+          {theoryTopicLabel(entry.topic, lang)}
         </span>
         <span className="mt-1 block font-display text-lg font-bold leading-tight text-[#2C2C24]">{entry.title}</span>
         <span className="mt-0.5 block line-clamp-2 text-sm leading-snug text-[#78786C]">{entry.summary}</span>

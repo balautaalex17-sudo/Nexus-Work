@@ -1,9 +1,14 @@
 import type { TheoryEntry } from "../types";
 
-// The full A1–C2 grammar syllabus (Learn · Theory). Each entry is original
+// The full A1–C2 ENGLISH grammar syllabus (Learn · Theory). Each entry is original
 // reference content with its OWN examples — light markdown only (paragraphs,
 // **bold**, *italic*, `code`, and "- " lists), NEVER raw HTML (isSafeEntry /
 // scripts/check-theory.mjs enforce this). Organised A1 → C2.
+//
+// The FRENCH set lives in ./fr.ts (FR_THEORY_ENTRIES); the registry (../index.ts)
+// concatenates both and filters by each entry's `language` (absent ⇒ "en"). Kept
+// import-free (only `import type`, erased at runtime) so scripts/check-theory.mjs
+// can load it via Node type-stripping in a bare worktree.
 //
 // NOTE: the A1/A2 basics + the C1/C2 advanced entries were authored to cover the
 // standard CEFR grammar syllabus and are flagged for a human proofread pass

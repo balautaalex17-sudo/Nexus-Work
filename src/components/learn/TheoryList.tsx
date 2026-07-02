@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import type { TheoryListItem, TheoryTopicId } from "@/lib/teaching/theory/types";
+import type { LearnLangCode } from "@/lib/teaching/language";
 import { LearnSectionTabs, type SectionItem } from "./LearnSectionTabs";
 import { TheoryBody } from "./TheoryBody";
 
@@ -12,7 +13,15 @@ import { TheoryBody } from "./TheoryBody";
 // deep-link / back-from-an-entry surface. Header shape matches the feed (eyebrow +
 // h1, no lede) so the tab control sits at the same spot across both.
 
-export function TheoryList({ items, topics }: { items: TheoryListItem[]; topics: TheoryTopicId[] }) {
+export function TheoryList({
+  items,
+  topics,
+  lang = "en",
+}: {
+  items: TheoryListItem[];
+  topics: TheoryTopicId[];
+  lang?: LearnLangCode;
+}) {
   const t = useTranslations("learn");
 
   const sectionItems: SectionItem[] = [
@@ -32,7 +41,7 @@ export function TheoryList({ items, topics }: { items: TheoryListItem[]; topics:
 
       <LearnSectionTabs active="theory" items={sectionItems} />
 
-      <TheoryBody items={items} topics={topics} />
+      <TheoryBody items={items} topics={topics} lang={lang} />
     </div>
   );
 }

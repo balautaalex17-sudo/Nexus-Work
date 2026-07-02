@@ -290,7 +290,9 @@ export function ExploreFeed({
       {tab === "vocab" ? (
         <VocabularyTab />
       ) : tab === "theory" ? (
-        <TheoryBody items={theoryItems} topics={theoryTopics} />
+        // The notebook shows the CONTENT language's grammar (seeded server-side to
+        // match the initial language); topic labels use the same language.
+        <TheoryBody items={theoryItems} topics={theoryTopics} lang={normalizeLearnLang(initialLanguage)} />
       ) : (
         <div className="space-y-4">
           {!loading && feed.length > 0 && (

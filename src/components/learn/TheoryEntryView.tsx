@@ -93,6 +93,9 @@ function renderBody(body: string): ReactNode[] {
 
 export async function TheoryEntryView({ entry, related }: { entry: TheoryEntry; related: TheoryEntry[] }) {
   const t = await getTranslations("learn");
+  // Label the grammar topic in the entry's OWN language (a French entry reads as
+  // French); related entries share the entry's language.
+  const lang = entry.language ?? "en";
   return (
     <div className="reveal mx-auto w-full max-w-2xl space-y-6">
       <Link
@@ -105,7 +108,7 @@ export async function TheoryEntryView({ entry, related }: { entry: TheoryEntry; 
       <div>
         <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#78786C]">
           <span className="rounded-full bg-[#5D7052]/12 px-2.5 py-0.5 font-bold text-[#5D7052]">{entry.level}</span>
-          <span>{theoryTopicLabel(entry.topic)}</span>
+          <span>{theoryTopicLabel(entry.topic, lang)}</span>
         </div>
         <h1 className="mt-3 font-display text-[var(--text-3xl)] font-bold leading-[1.15] text-[#2C2C24]">
           {entry.title}
@@ -138,7 +141,7 @@ export async function TheoryEntryView({ entry, related }: { entry: TheoryEntry; 
               >
                 <span>
                   <span className="block text-[10px] font-bold uppercase tracking-[0.1em] text-[#A6A192]">
-                    {r.level} · {theoryTopicLabel(r.topic)}
+                    {r.level} · {theoryTopicLabel(r.topic, lang)}
                   </span>
                   <span className="block font-display font-bold text-[#2C2C24]">{r.title}</span>
                 </span>

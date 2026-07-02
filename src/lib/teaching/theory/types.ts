@@ -3,11 +3,16 @@
 // and the recast deep-link can all share them.
 
 import type { CefrLevel } from "@/lib/profile/types";
+import type { LearnLangCode } from "@/lib/teaching/language";
 
 export type { CefrLevel };
 
 // The grammar topic taxonomy. Stable ids (used in entry ids, the recast deep-link
-// map, and `related` cross-links). Labels are display strings.
+// map, and `related` cross-links). Labels are display strings. Ids are shared
+// across the taxonomy for every taught language; the trailing three (verbs /
+// subjunctive / negation) are grammar areas the French syllabus needs that English
+// folds elsewhere — additive, so English keeps its ids and never shows the empty
+// French-only topics (availableTopics is language-filtered).
 export const THEORY_TOPICS = [
   { id: "tenses", label: "Tenses" },
   { id: "pronouns", label: "Pronouns" },
@@ -35,13 +40,53 @@ export const THEORY_TOPICS = [
   { id: "discourse", label: "Discourse & cohesion" },
   { id: "idioms", label: "Idioms & figurative language" },
   { id: "style", label: "Register & style" },
+  { id: "verbs", label: "Verbs & conjugation" },
+  { id: "subjunctive", label: "Subjunctive" },
+  { id: "negation", label: "Negation" },
 ] as const;
 
 export type TheoryTopicId = (typeof THEORY_TOPICS)[number]["id"];
 
 export const THEORY_TOPIC_IDS = THEORY_TOPICS.map((t) => t.id) as readonly TheoryTopicId[];
 
-export function theoryTopicLabel(id: string): string {
+// French display labels for the topic ids (a French grammar notebook reads as
+// French — the same reasoning as keeping DELF rubrics in French). Falls back to the
+// English label for any id not listed. Threaded via the optional `lang` arg below.
+const FR_TOPIC_LABELS: Record<string, string> = {
+  tenses: "Temps verbaux",
+  pronouns: "Pronoms",
+  nouns: "Noms",
+  articles: "Articles",
+  determiners: "Déterminants",
+  quantifiers: "Quantité & déterminants",
+  adjectives: "Adjectifs",
+  comparatives: "Comparatif & superlatif",
+  adverbs: "Adverbes",
+  prepositions: "Prépositions",
+  conjunctions: "Conjonctions & liaison",
+  questions: "Interrogation",
+  conditionals: "Conditionnel & hypothèse",
+  modals: "Verbes de modalité",
+  passive: "Voix passive",
+  "reported-speech": "Discours indirect",
+  "relative-clauses": "Propositions relatives",
+  clauses: "Structure de la phrase",
+  inversion: "Inversion & mise en relief",
+  "gerunds-infinitives": "Gérondif & infinitif",
+  "word-formation": "Formation des mots",
+  collocations: "Collocations",
+  "phrasal-verbs": "Verbes à particule",
+  discourse: "Connecteurs & cohésion",
+  idioms: "Expressions idiomatiques",
+  style: "Registre & style",
+  verbs: "Verbes & conjugaison",
+  subjunctive: "Subjonctif",
+  negation: "Négation",
+};
+
+/** Display label for a topic id, in the notebook's content language (default en). */
+export function theoryTopicLabel(id: string, lang?: LearnLangCode | string): string {
+  if (lang === "fr" && FR_TOPIC_LABELS[id]) return FR_TOPIC_LABELS[id];
   return THEORY_TOPICS.find((t) => t.id === id)?.label ?? id;
 }
 
@@ -53,10 +98,14 @@ export function theoryTopicLabel(id: string): string {
  * inject markup.
  */
 export interface TheoryEntry {
-  /** stable kebab-case slug, e.g. "present-perfect" or "first-conditional" */
+  /** stable kebab-case slug, e.g. "present-perfect" or "fr-passe-compose" */
   id: string;
   topic: TheoryTopicId;
   level: CefrLevel;
+  /** The language this grammar entry TEACHES. Absent ⇒ "en" (all existing English
+   *  entries). French entries set "fr"; the registry filters by it so a learner
+   *  only ever sees the notebook for the language they are studying. */
+  language?: LearnLangCode;
   title: string;
   /** one or two plain sentences shown in the list + at the top of the entry */
   summary: string;
