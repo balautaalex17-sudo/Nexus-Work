@@ -124,9 +124,14 @@ export async function translateWords(
 
   const sameLang = fromLang === toLang;
   // Function words (articles, prepositions, conjunctions, pronouns, auxiliaries)
-  // often have no clean translation; ask for a short grammatical role instead so a
-  // tap on "the"/"of" always yields something useful rather than a blank.
-  const funcRule = `For function words with no real ${toLang} translation (articles, prepositions, conjunctions, pronouns, auxiliary/"be" verbs), give a SHORT grammatical role in ${toLang} instead (e.g. "definite article", "preposition") — never leave one blank.`;
+  // still carry real meaning in context — always translate them contextually
+  // (e.g. "how" in "how these computers work" -> the actual ${toLang} word for
+  // "how" there), never substitute a grammar-role label like "preposition". Only
+  // for a truly closed-class word with nothing to cross (bare "the", infinitive
+  // "to", dummy "it" in "it is raining") give the closest natural equivalent
+  // ${toLang} speakers would actually say in that spot — still a real word/particle,
+  // not a label — and only as an honest last resort, never a confident invention.
+  const funcRule = `Function words (articles, prepositions, conjunctions, pronouns, auxiliary/"be" verbs) must ALSO get a real ${toLang} translation for how they're used in that exact context — never a grammatical role label like "preposition" or "definite article". Only when a word truly has no crossable meaning in ${toLang} (e.g. a bare article, a dummy "it", the infinitive "to"), give the closest natural ${toLang} word or particle a ${toLang} speaker would use in that same spot instead of inventing a meaning — still never a bare grammar-term label.`;
 
   await runWithConcurrency(chunk(need, GLOSS_CHUNK_SIZE), GLOSS_CHUNK_CONCURRENCY, async (batch) => {
     const list = batch.map((w, i) => `${i + 1}. ${w}`).join("\n");
@@ -170,7 +175,7 @@ export async function translateWordEntry(
     `The ${fromLang} word "${w}" appears in this sentence: ${JSON.stringify(sentence)}.`,
     sameLang
       ? `Give a short ${toLang} definition for the sense used here.`
-      : `Give its ${toLang} translation for the sense used in THIS sentence (not other meanings). If it is a function word with no real translation (article, preposition, conjunction, pronoun, auxiliary), give a short grammatical role in ${toLang} instead — never leave the gloss blank.`,
+      : `Give its ${toLang} translation for the sense used in THIS sentence (not other meanings) — including if it's a function word (article, preposition, conjunction, pronoun, auxiliary): translate what it actually means in this context, never a grammatical role label. Only if it truly has no crossable meaning in ${toLang}, give the closest natural ${toLang} word/particle instead of inventing one — never a bare label like "preposition".`,
     `Also give its part of speech and ONE very short ${fromLang} example sentence using the word.`,
     `Return JSON exactly: {"gloss": "<short ${toLang} ${sameLang ? "definition" : "translation"}>", "partOfSpeech": "<noun/verb/adjective/...>", "example": "<short ${fromLang} sentence>"}.`,
   ].join(" ");

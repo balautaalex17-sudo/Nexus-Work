@@ -31,7 +31,7 @@ import type {
   VocabularyWord,
   WordEntry,
 } from "@/lib/teaching/feedTypes";
-import { extractWords, normalizeWord } from "@/lib/teaching/words";
+import { extractAllWords, normalizeWord } from "@/lib/teaching/words";
 import { languageName, translateWordEntry, translateWords } from "@/lib/teaching/translate";
 import { contentLanguageForExam, isLearnLang } from "@/lib/teaching/language";
 import { harvestCandidates } from "@/lib/teaching/graph/harvest";
@@ -584,13 +584,23 @@ async function resolveNativeLang(supabase: SupabaseClient, userId: string): Prom
   return null;
 }
 
-const MAX_GLOSS_WORDS = 160;
+// Personal Language Graph harvest cap — unchanged. Deliberately excludes function
+// words (harvestCandidates filters them), so this stays untouched by U2's wider
+// pre-gloss word set.
+const MAX_HARVEST_WORDS = 160;
+// Pre-gloss cap — now includes function words (extractAllWords, no stopword
+// filter), so it's sized wider than the harvest cap. Measured on a ~400-word
+// sample article: extractWords found 124 content words, extractAllWords found 172
+// (~1.4x) once function words are included; sized with headroom above that ratio
+// so later-appearing content words in a longer real article aren't silently
+// pushed past the cutoff by earlier function-word slots in the same ordered list.
+const MAX_PREGLOSS_WORDS = 240;
 
 /**
- * Pre-gloss an article's content words into the learner's L1 (one batched call,
- * cached on the shared article row) and return the learner's already-saved
- * statuses, so taps are instant. Never throws — an empty map degrades to
- * on-demand lookups in the reader.
+ * Pre-gloss an article's content AND function words into the learner's L1 (one
+ * batched call, cached on the shared article row) and return the learner's
+ * already-saved statuses, so taps are instant. Never throws — an empty map
+ * degrades to on-demand lookups in the reader.
  */
 export async function glossArticleAction(articleId: string): Promise<GlossResult> {
   const empty: GlossResult = { glosses: {}, saved: {} };
@@ -608,7 +618,7 @@ export async function glossArticleAction(articleId: string): Promise<GlossResult
     const src = await getArticleGlossSource(articleId, langKey);
     if (!src) return empty;
 
-    const words = extractWords(src.paragraphs.join("\n")).slice(0, MAX_GLOSS_WORDS);
+    const words = extractAllWords(src.paragraphs.join("\n")).slice(0, MAX_PREGLOSS_WORDS);
     const missing = words.filter((w) => !(w in src.cached));
 
     let glosses = src.cached;
@@ -707,7 +717,7 @@ export async function harvestArticleAction(
     const src = await getArticleGlossSource(articleId, "en");
     if (!src || src.paragraphs.length === 0) return { ok: true };
 
-    const candidates = harvestCandidates(src.paragraphs).slice(0, MAX_GLOSS_WORDS);
+    const candidates = harvestCandidates(src.paragraphs).slice(0, MAX_HARVEST_WORDS);
     if (candidates.length === 0) return { ok: true };
 
     const lemmaMap = await lemmatize(candidates);

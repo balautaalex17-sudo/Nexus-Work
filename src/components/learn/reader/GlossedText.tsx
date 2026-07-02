@@ -74,6 +74,7 @@ export function GlossedText({
                   !status && "reader-word--plain",
                   status === "new" && "border-b-2 border-[#C18C5D]/70",
                   status === "learning" && "border-b-2 border-dotted border-[#5D7052]/80",
+                  status === "known" && "border-b-2 border-[#183F73]/50",
                   open && "bg-[#5D7052]/12",
                 )}
               >

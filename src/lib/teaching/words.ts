@@ -42,6 +42,25 @@ export function extractWords(text: string): string[] {
   return out;
 }
 
+/**
+ * Same tokenize/dedup rules as `extractWords`, but WITHOUT the stopword filter —
+ * used only for the pre-gloss batch, so function words ("how", "of", "because")
+ * get pre-translated too. Deliberately separate from `extractWords`/`STOPWORDS`,
+ * which also feeds Personal Language Graph harvesting and must keep excluding
+ * function words there.
+ */
+export function extractAllWords(text: string): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const m of text.matchAll(WORD_RE)) {
+    const w = normalizeWord(m[0]);
+    if (seen.has(w)) continue;
+    seen.add(w);
+    out.push(w);
+  }
+  return out;
+}
+
 export interface DisplayToken {
   /** Literal text to render (may include leading/trailing punctuation + spaces). */
   text: string;
