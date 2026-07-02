@@ -23,9 +23,13 @@ export interface RawNewsItem {
   source: string;
   url: string;
   imageUrl: string | null;
+  /** RSS <pubDate> as ISO, when the item carried one. */
+  publishedAt?: string | null;
 }
 
-const CANDIDATES = 14; // merged pool across sources; feed levels + ranks → 9
+// Pool > the feed's selection max (14) so rankAndSelect keeps slack to prefer
+// per-host diversity + interest over mere availability.
+const CANDIDATES = 18;
 
 // Curated keyless RSS from independent / specialist / non-mainstream outlets.
 // Whole-publication feeds, filtered to the topic by title-term overlap before
@@ -75,6 +79,16 @@ export interface Candidate {
   /** The feed's own <description> snippet — a factual seed for leveling that does
    *  not depend on enrich succeeding. */
   description: string | null;
+  /** RSS <pubDate> as ISO, or null when absent/unparseable (never fabricated). */
+  pubDate: string | null;
+}
+
+// RFC-822 <pubDate> → ISO; null on absence or an unparseable value.
+function parsePubDate(it: string): string | null {
+  const raw = decodeEntities(stripCdata((it.match(/<pubDate>([\s\S]*?)<\/pubDate>/i) || [])[1] || ""));
+  if (!raw) return null;
+  const d = new Date(raw);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
 }
 
 // Bing News RSS hands every item a <News:Image> thumbnail (a th?id=… URL). The
@@ -125,7 +139,7 @@ function parseRssItems(xml: string): Candidate[] {
       decodeEntities(stripCdata((it.match(/<News:Source>([\s\S]*?)<\/News:Source>/i) || [])[1] || "")) || null;
     const description =
       decodeEntities(stripCdata((it.match(/<description>([\s\S]*?)<\/description>/) || [])[1] || "")) || null;
-    out.push({ title, link, thumb: extractImage(it), sourceName, description });
+    out.push({ title, link, thumb: extractImage(it), sourceName, description, pubDate: parsePubDate(it) });
   }
   return out;
 }
