@@ -67,7 +67,10 @@ export function ArticleReader({
     glossArticleAction(articleId).then((res) => {
       if (cancelled) return;
       setGlosses(res.glosses);
-      setWordSaved(res.saved);
+      // Passive-exposure ("new") words are harvested silently in the background for
+      // spaced-repetition scheduling, but were never explicitly saved by the learner
+      // — never show them as saved in the reader.
+      setWordSaved(Object.fromEntries(Object.entries(res.saved).filter(([, s]) => s !== "new")));
     });
     // Record reading into the Personal Language Graph (passive exposure) and the
     // "Most read" opens counter — both fire and forget from the client mount so a

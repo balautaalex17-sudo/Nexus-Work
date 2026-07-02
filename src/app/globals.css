@@ -1789,10 +1789,12 @@ textarea {
   animation: petal-fall var(--petal-dur, 2.4s) var(--ease-out) var(--petal-delay, 0s) forwards;
 }
 
-/* Tap-to-gloss word in the reader. Every word is tappable; the faint resting cue
-   lives on .reader-word--plain (unsaved words only) so it never collides with the
-   stronger saved/learning bottom-border underlines. :active gives touch devices
-   instant in-tap feedback (there is no :hover on touch). */
+/* Tap-to-gloss word in the reader. Every word gets the SAME faint dotted cue
+   (.reader-word--plain) regardless of save status — no word is ever singled out
+   with a status-colored underline, so the running text never implies a word was
+   saved unless the learner actually tapped Save (that confirmation lives only
+   inside the gloss bubble). :active gives touch devices instant in-tap feedback
+   (there is no :hover on touch). */
 .reader-word {
   cursor: pointer;
   border-radius: 4px;
