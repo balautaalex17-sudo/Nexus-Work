@@ -1,89 +1,90 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowClockwise, MagnifyingGlass, X } from "@phosphor-icons/react/dist/ssr";
+import { ArrowClockwise, ArrowRight, MagnifyingGlass, X } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import { useHideOnScroll } from "@/lib/useHideOnScroll";
 import { activeTopic, topics } from "@/lib/teaching/stub";
-import type { FeedArticle } from "@/lib/teaching/feedTypes";
+import type { FeedArticle, FeedBundle, SavedArticle } from "@/lib/teaching/feedTypes";
 import {
-  getFeedAction,
-  getForYouFeedAction,
+  getFeedBundleAction,
+  getForYouBundleAction,
   setLearnLanguageAction,
   setLearnLevelAction,
+  toggleSavedArticleAction,
 } from "@/actions/teaching";
 import { LEARN_LANGUAGES, normalizeLearnLang } from "@/lib/teaching/language";
 import type { TheoryListItem, TheoryTopicId } from "@/lib/teaching/theory/types";
-import { NewsCard } from "./NewsCard";
 import { VocabularyTab } from "./VocabularyTab";
 import { TheoryBody } from "./TheoryBody";
 import { LearnSectionTabs, type SectionItem } from "./LearnSectionTabs";
+import { HeroCard } from "./portal/HeroCard";
+import { CompactStoryRow, ListRow, StoryCard } from "./portal/StoryTiles";
+import { MostReadCard, SavedCard, TrendingCard } from "./portal/Sidebar";
+import { StayInformedCard } from "./portal/StayInformedCard";
+import { CategoryColumns, SubtopicBand } from "./portal/Bands";
+import { SectionHeader } from "./portal/SectionHeader";
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 const DEFAULT_LEVEL = "B1";
 const NUDGE_KEY = "learn-nudge-dismissed";
+const LATEST_STEP = 5; // rows revealed per "Load more"
 
 function normalizeLevel(v: string | undefined): string {
   return v && (LEVELS as readonly string[]).includes(v) ? v : DEFAULT_LEVEL;
 }
 
-// The explore surface: land straight here (no onboarding gate), type a topic, a
-// feed of real AI-leveled news fills in, tap a card to read it. A CEFR level
-// control re-levels the feed (persisted); a Vocabulary tab holds saved words. The
-// feed is fetched per topic (getFeedAction levels to the chosen CEFR + caches),
-// with a skeleton while loading and a real empty state when there are no stories.
-//
-// Layout: a top toolbar (section tabs beside the header, then search, then a
-// horizontal topics bar with the level + refresh controls) sits above the feed.
-// The feed itself lives in a dark warm-ink "media well" (editorial-portal look):
-// the first photo story becomes a big featured hero, the next few a quick-scan
-// rail beside it (lg+) or under it (phones), and the rest a cream card grid.
-// The mobile single-column stack is preserved — all multi-column rules are
-// lg:/md:-gated.
+function cap(s: string): string {
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+}
+
+// The explore surface as a NEWS PORTAL (reference-mockup redesign): a For You
+// landing (hero band + quick-scan rail, top recommendations, a latest-news list,
+// and a sidebar of Most read / Saved / Stay informed / Trending, plus an
+// explore-by-category band) and a topic view ("Everything about {topic}") with
+// the same chrome. One bundle action per mode returns everything in one round
+// trip. Mobile stacks the sections single-column (all multi-column rules are
+// sm:/lg:-gated); the Vocabulary/Theory tabs and every control (search, chips,
+// level, content language, refresh) are unchanged from before.
 
 export function ExploreFeed({
   initialTopic,
   initialLevel,
   initialTab,
+  initialMode,
   initialLanguage,
   theoryItems,
   theoryTopics,
 }: {
   initialTopic?: string;
   initialLevel?: string;
-  // Deep-link to a specific section (/learn?tab=vocab, /learn?tab=theory).
+  /** Deep-link to a specific section (/learn?tab=vocab, /learn?tab=theory). */
   initialTab?: "discover" | "vocab" | "theory";
-  // The CONTENT language the feed is in (en/es/fr) — seeded from the profile /
-  // target exam; the language control changes + persists it.
+  /** "topic" opens the topic portal directly (/learn?topic=X deep link). */
+  initialMode?: "foryou" | "topic";
+  /** The CONTENT language the feed is in (en/es/fr). */
   initialLanguage?: string;
-  // The Theory notebook list (light items, no markdown body) — rendered in-page
-  // as the "Theory" tab so switching to it is instant, like Discover/Vocabulary.
   theoryItems: TheoryListItem[];
   theoryTopics: TheoryTopicId[];
 }) {
   const t = useTranslations("learn");
   const [tab, setTab] = useState<"discover" | "vocab" | "theory">(initialTab ?? "discover");
-  // "foryou" = the coherence-anchored blend (default); "topic" = an explicit
-  // search or chip tap on a single subject.
-  const [mode, setMode] = useState<"foryou" | "topic">("foryou");
+  const [mode, setMode] = useState<"foryou" | "topic">(initialMode ?? "foryou");
   const [topic, setTopic] = useState(initialTopic || activeTopic);
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState(normalizeLevel(initialLevel));
   const [language, setLanguage] = useState(normalizeLearnLang(initialLanguage));
-  const [feed, setFeed] = useState<FeedArticle[]>([]);
+  const [bundle, setBundle] = useState<FeedBundle | null>(null);
+  const [saved, setSaved] = useState<SavedArticle[]>([]);
+  const [visibleLatest, setVisibleLatest] = useState(LATEST_STEP);
   const [loading, setLoading] = useState(true);
   const [nudgeOpen, setNudgeOpen] = useState(false);
-  // Refresh: re-fetch fresher news (force-skips the cache) while keeping the
-  // current cards visible; a 3s cooldown stops rapid taps from re-spending calls.
   const [refreshing, setRefreshing] = useState(false);
   const [cooling, setCooling] = useState(false);
   const [refreshNote, setRefreshNote] = useState<string | null>(null);
-  // Slide the sticky search away in sync with the top nav on scroll-down (phone).
   const hidden = useHideOnScroll();
 
-  // First-load nudge (replaces what the onboarding gate used to force): invite a
-  // new learner to set a level / pick a topic. Shown once, dismissal persisted.
   useEffect(() => {
     try {
       if (!localStorage.getItem(NUDGE_KEY)) setNudgeOpen(true);
@@ -105,10 +106,18 @@ export function ExploreFeed({
     setLoading(true);
     setRefreshNote(null);
     const load =
-      mode === "foryou" ? getForYouFeedAction(level, language) : getFeedAction(topic, level, language);
+      mode === "foryou"
+        ? getForYouBundleAction(level, language)
+        : getFeedBundleAction(topic, level, language);
     load.then((res) => {
       if (cancelled) return;
-      setFeed("feed" in res ? res.feed : []);
+      if ("bundle" in res) {
+        setBundle(res.bundle);
+        setSaved(res.bundle.saved);
+      } else {
+        setBundle(null);
+      }
+      setVisibleLatest(LATEST_STEP);
       setLoading(false);
     });
     return () => {
@@ -124,16 +133,20 @@ export function ExploreFeed({
     setRefreshNote(null);
     setCooling(true);
     setTimeout(() => setCooling(false), 3000);
-    const excludeIds = feed.map((f) => f.id).slice(0, 20);
+    const excludeIds = (bundle?.feed ?? []).map((f) => f.id).slice(0, 20);
     const opts = { force: true, excludeIds };
     const load =
       mode === "foryou"
-        ? getForYouFeedAction(level, language, opts)
-        : getFeedAction(topic, level, language, opts);
+        ? getForYouBundleAction(level, language, opts)
+        : getFeedBundleAction(topic, level, language, opts);
     load.then((res) => {
-      const next = "feed" in res ? res.feed : [];
-      if (next.length > 0) setFeed(next);
-      else setRefreshNote(t("feed.noNewerStories"));
+      if ("bundle" in res && res.bundle.feed.length > 0) {
+        setBundle(res.bundle);
+        setSaved(res.bundle.saved);
+        setVisibleLatest(LATEST_STEP);
+      } else {
+        setRefreshNote(t("feed.noNewerStories"));
+      }
       setRefreshing(false);
     });
   };
@@ -142,31 +155,75 @@ export function ExploreFeed({
     setQuery("");
     setMode("foryou");
   };
-  const openTopic = (t: string) => {
-    setTopic(t);
+  const openTopic = (next: string) => {
+    setTopic(next);
     setQuery("");
     setMode("topic");
+    // A chip/tag tap re-fires the effect even for the same topic string.
+    if (mode !== "topic" || next !== topic) window.scrollTo({ top: 0 });
   };
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const q = query.trim();
     if (q) openTopic(q);
   };
-  // Re-level immediately (the new level is passed to the fetch) + persist it.
   const changeLevel = (lvl: string) => {
     setLevel(lvl);
     void setLearnLevelAction(lvl);
   };
-  // Switch the content language (the feed re-fetches in it) + persist the choice.
   const changeLanguage = (code: string) => {
     setLanguage(normalizeLearnLang(code));
     void setLearnLanguageAction(code);
   };
 
-  // The shared section nav. All three are in-page toggles here (no navigation) so
-  // switching — including to Theory — is instant. Theory renders the shared
-  // TheoryBody below. The standalone /learn/theory route (deep links, back from an
-  // entry) renders the same nav as links + the same TheoryBody.
+  // Optimistic bookmark toggle; the snapshot rides preferences.learn (cap 50).
+  const savedIds = useMemo(() => new Set(saved.map((a) => a.id)), [saved]);
+  const toggleSave = (item: FeedArticle) => {
+    const snapshotTopic = item.sourceTopic ?? (mode === "topic" ? topic : "");
+    const wasSaved = savedIds.has(item.id);
+    setSaved((prev) =>
+      wasSaved
+        ? prev.filter((a) => a.id !== item.id)
+        : [
+            {
+              id: item.id,
+              title: item.title,
+              source: item.source,
+              image: item.image ?? null,
+              topic: snapshotTopic,
+              savedAt: new Date().toISOString(),
+            },
+            ...prev,
+          ].slice(0, 50),
+    );
+    void toggleSavedArticleAction({
+      id: item.id,
+      title: item.title,
+      source: item.source,
+      image: item.image ?? null,
+      topic: snapshotTopic,
+    }).then((res) => {
+      if ("error" in res) {
+        // Revert the optimistic flip on failure.
+        setSaved((prev) =>
+          wasSaved
+            ? [
+                {
+                  id: item.id,
+                  title: item.title,
+                  source: item.source,
+                  image: item.image ?? null,
+                  topic: snapshotTopic,
+                  savedAt: new Date().toISOString(),
+                },
+                ...prev,
+              ].slice(0, 50)
+            : prev.filter((a) => a.id !== item.id),
+        );
+      }
+    });
+  };
+
   const sectionItems: SectionItem[] = [
     { key: "discover", label: t("feed.tabDiscover"), onClick: () => setTab("discover") },
     { key: "vocab", label: t("feed.tabVocabulary"), onClick: () => setTab("vocab") },
@@ -176,218 +233,355 @@ export function ExploreFeed({
   return (
     <div className="space-y-5">
       <div>
-        <p className="eyebrow">{t("feed.eyebrow")}</p>
+        <p className="eyebrow">{tab !== "theory" && mode === "topic" ? topic : t("feed.eyebrow")}</p>
         <h1 className="font-display text-xl sm:text-[var(--text-2xl)] font-bold leading-tight text-[#2C2C24]">
-          {t("feed.heading")}
+          {tab !== "theory" && mode === "topic"
+            ? t("portal.everythingAbout", { topic: cap(topic) })
+            : t("feed.heading")}
         </h1>
       </div>
 
-      {/* Section nav — a left-aligned segmented control, shared with the Theory
-          route so it's consistent and never disappears when you move between them. */}
       <LearnSectionTabs active={tab} items={sectionItems} />
 
-      {/* News controls (search + topics + level/refresh/language) — only on the
-          news tabs. The Theory tab renders its own search + level/topic controls
-          inside TheoryBody, so these are hidden when it's active. */}
       {tab !== "theory" && (
         <>
-      {/* Sticky on mobile so search stays reachable while scrolling; the
-          backdrop blur keeps cream cards from showing through. Offset clears the
-          floating NavPill (sticky top-4). Static on desktop. */}
-      <div
-        className={cn(
-          "sticky top-[calc(env(safe-area-inset-top)+4.25rem)] z-20 -mx-4 bg-[#fdfcf8]/85 px-4 py-2 backdrop-blur-md transition-transform duration-300 ease-out sm:static sm:mx-0 sm:translate-y-0 sm:bg-transparent sm:px-0 sm:py-0 sm:backdrop-blur-none",
-          hidden && "max-md:-translate-y-[250%]",
-        )}
-      >
-        <form onSubmit={submit} className="flex gap-2">
-          <div className="relative flex-1">
-            <MagnifyingGlass
-              size={20}
-              weight="bold"
-              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#A6A192]"
-              aria-hidden
-            />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t("feed.searchPlaceholder")}
-              aria-label={t("feed.searchAriaLabel")}
-              className="w-full rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-3.5 pl-12 pr-10 text-[#2C2C24] outline-none transition-shadow placeholder:text-[#A6A192] focus:border-[#5D7052] focus:shadow-[0_0_0_3px_rgba(93,112,82,0.12)]"
-            />
-            {query && (
+          {/* Sticky on mobile so search stays reachable while scrolling; offset
+              clears the floating NavPill. Static on desktop. */}
+          <div
+            className={cn(
+              "sticky top-[calc(env(safe-area-inset-top)+4.25rem)] z-20 -mx-4 bg-[#fdfcf8]/85 px-4 py-2 backdrop-blur-md transition-transform duration-300 ease-out sm:static sm:mx-0 sm:translate-y-0 sm:bg-transparent sm:px-0 sm:py-0 sm:backdrop-blur-none",
+              hidden && "max-md:-translate-y-[250%]",
+            )}
+          >
+            <form onSubmit={submit} className="flex gap-2">
+              <div className="relative flex-1">
+                <MagnifyingGlass
+                  size={20}
+                  weight="bold"
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#A6A192]"
+                  aria-hidden
+                />
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={t("feed.searchPlaceholder")}
+                  aria-label={t("feed.searchAriaLabel")}
+                  className="w-full rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-3.5 pl-12 pr-10 text-[#2C2C24] outline-none transition-shadow placeholder:text-[#A6A192] focus:border-[#5D7052] focus:shadow-[0_0_0_3px_rgba(93,112,82,0.12)]"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => setQuery("")}
+                    aria-label={t("feed.clearSearch")}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#A6A192] transition-colors hover:text-[#45403A]"
+                  >
+                    <X size={16} weight="bold" aria-hidden />
+                  </button>
+                )}
+              </div>
+              <button
+                type="submit"
+                className="flex-none rounded-full bg-[#5D7052] px-5 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#4A5A41] active:scale-[0.98]"
+              >
+                {t("feed.searchButton")}
+              </button>
+            </form>
+          </div>
+
+          {nudgeOpen && (
+            <div className="flex items-start justify-between gap-3 rounded-[1.25rem] border border-[#DED8CF] bg-[#FEFEFA] px-4 py-3 shadow-soft">
+              <p className="text-sm text-[#45403A]">
+                {t.rich("feed.nudge", {
+                  b: (chunks) => <span className="font-bold text-[#2C2C24]">{chunks}</span>,
+                })}
+              </p>
               <button
                 type="button"
-                onClick={() => setQuery("")}
-                aria-label={t("feed.clearSearch")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#A6A192] transition-colors hover:text-[#45403A]"
+                onClick={dismissNudge}
+                aria-label={t("feed.dismiss")}
+                className="flex-none rounded-full p-1 text-[#A6A192] transition-colors hover:text-[#45403A]"
               >
                 <X size={16} weight="bold" aria-hidden />
               </button>
-            )}
+            </div>
+          )}
+
+          {/* MOBILE controls row, then the DESKTOP bar — same handlers. */}
+          <div className="flex items-center gap-2 lg:hidden">
+            <LanguageSelect language={language} onChange={changeLanguage} />
+            <LevelSelect level={level} onChange={changeLevel} />
+            <RefreshButton onClick={refresh} disabled={refreshing || cooling} spinning={refreshing} />
+            <TopicChips
+              className="flex-1"
+              loading={loading}
+              mode={mode}
+              topic={topic}
+              onForYou={openForYou}
+              onTopic={openTopic}
+            />
           </div>
-          <button
-            type="submit"
-            className="flex-none rounded-full bg-[#5D7052] px-5 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#4A5A41] active:scale-[0.98]"
-          >
-            {t("feed.searchButton")}
-          </button>
-        </form>
-      </div>
-
-      {nudgeOpen && (
-        <div className="flex items-start justify-between gap-3 rounded-[1.25rem] border border-[#DED8CF] bg-[#FEFEFA] px-4 py-3 shadow-soft">
-          <p className="text-sm text-[#45403A]">
-            {t.rich("feed.nudge", {
-              b: (chunks) => <span className="font-bold text-[#2C2C24]">{chunks}</span>,
-            })}
-          </p>
-          <button
-            type="button"
-            onClick={dismissNudge}
-            aria-label={t("feed.dismiss")}
-            className="flex-none rounded-full p-1 text-[#A6A192] transition-colors hover:text-[#45403A]"
-          >
-            <X size={16} weight="bold" aria-hidden />
-          </button>
-        </div>
-      )}
-
-      {/* MOBILE topics + controls (lg:hidden): language + level select + refresh
-          pinned left, then the horizontal topic chips. */}
-      <div className="flex items-center gap-2 lg:hidden">
-        <LanguageSelect language={language} onChange={changeLanguage} />
-        <LevelSelect level={level} onChange={changeLevel} />
-        <RefreshButton onClick={refresh} disabled={refreshing || cooling} spinning={refreshing} />
-        <TopicChips
-          className="flex-1"
-          loading={loading}
-          mode={mode}
-          topic={topic}
-          onForYou={openForYou}
-          onTopic={openTopic}
-        />
-      </div>
-
-      {/* DESKTOP topics bar (hidden lg:flex): the horizontal topic chips fill the
-          row, with the level + refresh controls at the right end. */}
-      <div className="hidden items-center gap-3 lg:flex">
-        <TopicChips
-          className="flex-1"
-          loading={loading}
-          mode={mode}
-          topic={topic}
-          onForYou={openForYou}
-          onTopic={openTopic}
-        />
-        <div className="flex flex-none items-center gap-2">
-          <LanguageSelect language={language} onChange={changeLanguage} />
-          <LevelSelect level={level} onChange={changeLevel} />
-          <RefreshButton onClick={refresh} disabled={refreshing || cooling} spinning={refreshing} />
-        </div>
-      </div>
+          <div className="hidden items-center gap-3 lg:flex">
+            <TopicChips
+              className="flex-1"
+              loading={loading}
+              mode={mode}
+              topic={topic}
+              onForYou={openForYou}
+              onTopic={openTopic}
+            />
+            <div className="flex flex-none items-center gap-2">
+              <LanguageSelect language={language} onChange={changeLanguage} />
+              <LevelSelect level={level} onChange={changeLevel} />
+              <RefreshButton onClick={refresh} disabled={refreshing || cooling} spinning={refreshing} />
+            </div>
+          </div>
+          {refreshNote && <p className="text-xs font-semibold text-[#A6A192]">{refreshNote}</p>}
         </>
       )}
 
       {tab === "vocab" ? (
         <VocabularyTab />
       ) : tab === "theory" ? (
-        // The notebook shows the CONTENT language's grammar (seeded server-side to
-        // match the initial language); topic labels use the same language.
         <TheoryBody items={theoryItems} topics={theoryTopics} lang={normalizeLearnLang(initialLanguage)} />
+      ) : loading ? (
+        <PortalSkeleton />
+      ) : !bundle || bundle.feed.length === 0 ? (
+        <EmptyTopic
+          topic={mode === "foryou" ? t("feed.yourTopics") : topic}
+          onBrowse={() => openTopic("Space")}
+        />
+      ) : mode === "foryou" ? (
+        <ForYouPortal
+          bundle={bundle}
+          savedList={saved}
+          savedIds={savedIds}
+          onToggleSave={toggleSave}
+          onTopic={openTopic}
+          visibleLatest={visibleLatest}
+          onMoreLatest={() => setVisibleLatest((v) => v + LATEST_STEP)}
+          onRefresh={refresh}
+          refreshDisabled={refreshing || cooling}
+        />
       ) : (
-        // The media well: the whole feed sits on a deep warm-ink panel — full-
-        // bleed on phones (-mx-4 exactly cancels the Section's px-4), a rounded
-        // editorial block on sm+. Cream cards pop against it; the hero card is
-        // ink-on-ink with a cream headline. Chrome above stays on the page cream.
-        // No .reveal on this wrapper: it rests at opacity 0, and wrapping the
-        // page's main content in it is the documented blank-page failure mode.
-        <div className="-mx-4 space-y-4 bg-[#24211B] px-4 py-5 sm:mx-0 sm:rounded-[2rem] sm:px-5 sm:py-6 sm:shadow-[0_28px_60px_-34px_rgba(44,44,36,0.55)] lg:px-6">
-          {!loading && feed.length > 0 && (
-            <p className="text-sm font-semibold text-[#A8A395]">
-              <FeedInfo mode={mode} topic={topic} level={feed[0].level} />
-              {refreshNote && <span className="text-[#99938A]"> · {refreshNote}</span>}
-            </p>
-          )}
-          {loading ? (
-            <FeedSkeleton />
-          ) : feed.length === 0 ? (
-            <EmptyTopic
-              topic={mode === "foryou" ? t("feed.yourTopics") : topic}
-              onBrowse={() => openTopic("Space")}
-            />
-          ) : (
-            <FeedGrid feed={feed} />
-          )}
-        </div>
+        <TopicPortal
+          topic={topic}
+          bundle={bundle}
+          savedIds={savedIds}
+          onToggleSave={toggleSave}
+          onTopic={openTopic}
+          visibleLatest={visibleLatest}
+          onMoreLatest={() => setVisibleLatest((v) => v + LATEST_STEP)}
+          onRefresh={refresh}
+          refreshDisabled={refreshing || cooling}
+        />
       )}
     </div>
   );
 }
 
-// The editorial layout inside the well: the first photo-bearing story becomes
-// the featured hero (2 columns wide on lg+, image flexing to match the rail's
-// height), the next four become the quick-scan rail beside it (a stacked list
-// under it on phones), and the rest fill the cream card grid under a "More
-// stories" break. A photoless feed (no hero candidate) falls back to the plain
-// grid — a giant gradient hero would read broken.
-function FeedGrid({ feed }: { feed: FeedArticle[] }) {
-  const t = useTranslations("learn");
+// --- Portal layouts -------------------------------------------------------
+
+interface PortalCommon {
+  bundle: FeedBundle;
+  savedIds: Set<string>;
+  onToggleSave: (item: FeedArticle) => void;
+  onTopic: (t: string) => void;
+  visibleLatest: number;
+  onMoreLatest: () => void;
+  onRefresh: () => void;
+  refreshDisabled: boolean;
+}
+
+function splitFeed(feed: FeedArticle[], mode: "foryou" | "topic") {
   const heroIdx = feed.findIndex((f) => Boolean(f.image));
   const hero = heroIdx >= 0 ? feed[heroIdx] : null;
   const rest = hero ? feed.filter((_, i) => i !== heroIdx) : feed;
-  const rail = hero ? rest.slice(0, 4) : [];
-  const gridItems = hero ? rest.slice(4) : rest;
+  // A photoless feed gets no hero band — a giant gradient hero reads broken.
+  if (!hero) return { hero: null, rail: [] as FeedArticle[], top: rest.slice(0, 3), latest: rest.slice(3) };
+  if (mode === "foryou") return { hero, rail: rest.slice(0, 3), top: rest.slice(3, 6), latest: rest.slice(6) };
+  return { hero, rail: [] as FeedArticle[], top: rest.slice(0, 3), latest: rest.slice(3) };
+}
+
+function ForYouPortal({
+  bundle,
+  savedList,
+  savedIds,
+  onToggleSave,
+  onTopic,
+  visibleLatest,
+  onMoreLatest,
+  onRefresh,
+  refreshDisabled,
+}: PortalCommon & { savedList: SavedArticle[] }) {
+  const t = useTranslations("learn");
+  const { hero, rail, top, latest } = splitFeed(bundle.feed, "foryou");
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-7">
       {hero && (
-        <div className="space-y-3 lg:grid lg:grid-cols-3 lg:gap-4 lg:space-y-0">
+        <div className="grid gap-3 lg:grid-cols-3 lg:gap-4">
           <div className="lg:col-span-2">
-            <NewsCard item={hero} variant="hero" />
+            <HeroCard item={hero} fill saved={savedIds.has(hero.id)} onToggleSave={onToggleSave} />
           </div>
           {rail.length > 0 && (
             <div className="flex flex-col gap-3">
               {rail.map((item) => (
-                <NewsCard key={item.id} item={item} variant="compact" />
+                <CompactStoryRow key={item.id} item={item} />
               ))}
+              <a
+                href="#latest-news"
+                className="inline-flex items-center gap-1 self-end pr-1 text-sm font-bold text-[#5D7052] transition-colors hover:text-[#4A5A41]"
+              >
+                {t("portal.seeMore")} <ArrowRight size={14} weight="bold" aria-hidden />
+              </a>
             </div>
           )}
         </div>
       )}
-      {gridItems.length > 0 && (
-        <div className="space-y-3">
-          {hero && (
-            <p className="pt-1 text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#99938A]">
-              {t("feed.moreStories")}
-            </p>
+
+      <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0 space-y-7">
+          {top.length > 0 && (
+            <section>
+              <SectionHeader title={t("portal.topRecommendations")} />
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {top.map((item) => (
+                  <StoryCard key={item.id} item={item} />
+                ))}
+              </div>
+            </section>
           )}
-          <div className="grid gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {gridItems.map((item) => (
-              <NewsCard key={item.id} item={item} />
-            ))}
-          </div>
+          <LatestSection
+            title={t("portal.latestNews")}
+            items={latest}
+            visible={visibleLatest}
+            onMore={onMoreLatest}
+            onRefresh={onRefresh}
+            refreshDisabled={refreshDisabled}
+            savedIds={savedIds}
+            onToggleSave={onToggleSave}
+          />
         </div>
+        <aside className="space-y-4">
+          <MostReadCard items={bundle.mostRead} />
+          <SavedCard items={savedList} />
+          <StayInformedCard />
+          <TrendingCard tags={bundle.trending} onTag={onTopic} />
+        </aside>
+      </div>
+
+      <CategoryColumns groups={bundle.categories} onTopic={onTopic} />
+    </div>
+  );
+}
+
+function TopicPortal({
+  topic,
+  bundle,
+  savedIds,
+  onToggleSave,
+  onTopic,
+  visibleLatest,
+  onMoreLatest,
+  onRefresh,
+  refreshDisabled,
+}: PortalCommon & { topic: string }) {
+  const t = useTranslations("learn");
+  const { hero, top, latest } = splitFeed(bundle.feed, "topic");
+
+  return (
+    <div className="space-y-7">
+      <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0 space-y-7">
+          {hero && <HeroCard item={hero} saved={savedIds.has(hero.id)} onToggleSave={onToggleSave} />}
+          {top.length > 0 && (
+            <section>
+              <SectionHeader title={t("portal.topTopicStories", { topic: cap(topic) })} />
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {top.map((item) => (
+                  <StoryCard key={item.id} item={item} />
+                ))}
+              </div>
+            </section>
+          )}
+          <LatestSection
+            title={t("portal.latestFrom", { topic: cap(topic) })}
+            items={latest}
+            visible={visibleLatest}
+            onMore={onMoreLatest}
+            onRefresh={onRefresh}
+            refreshDisabled={refreshDisabled}
+            savedIds={savedIds}
+            onToggleSave={onToggleSave}
+          />
+        </div>
+        <aside className="space-y-4">
+          <MostReadCard items={bundle.mostRead} />
+          <StayInformedCard />
+          <TrendingCard tags={bundle.trending} onTag={onTopic} />
+        </aside>
+      </div>
+
+      {bundle.subtopics && (
+        <SubtopicBand topic={topic} subtopics={bundle.subtopics} feed={bundle.feed} onTopic={onTopic} />
       )}
     </div>
   );
 }
 
-// The feed label text ("For you" / "Latest on …") — the well's header line, so
-// its strong spans are cream against the dark panel.
-function FeedInfo({ mode, topic, level }: { mode: "foryou" | "topic"; topic: string; level: string }) {
+// The "Latest news" list: one bordered container, hairline-divided rows, and a
+// footer button that first REVEALS the remaining ranked items (no second fetch)
+// and, once exhausted, becomes the refresh (fetch a fresher set).
+function LatestSection({
+  title,
+  items,
+  visible,
+  onMore,
+  onRefresh,
+  refreshDisabled,
+  savedIds,
+  onToggleSave,
+}: {
+  title: string;
+  items: FeedArticle[];
+  visible: number;
+  onMore: () => void;
+  onRefresh: () => void;
+  refreshDisabled: boolean;
+  savedIds: Set<string>;
+  onToggleSave: (item: FeedArticle) => void;
+}) {
   const t = useTranslations("learn");
-  if (mode === "foryou") return <span className="text-[#F5F1E6]">{t("feed.forYou")}</span>;
+  if (items.length === 0) return null;
+  const shown = items.slice(0, visible);
+  const remaining = items.length - shown.length;
+
   return (
-    <>
-      {t.rich("feed.latestOn", {
-        topic,
-        strong: (chunks) => <span className="text-[#F5F1E6]">{chunks}</span>,
-      })}
-      <span className="text-[#99938A]"> · {t("feed.levelSuffix", { level })}</span>
-    </>
+    <section id="latest-news" className="scroll-mt-24">
+      <SectionHeader title={title} />
+      <div className="overflow-hidden rounded-[1.5rem] border border-[#DED8CF] bg-[#FEFEFA] shadow-soft">
+        <div className="divide-y divide-[#EDE8E1]">
+          {shown.map((item) => (
+            <ListRow key={item.id} item={item} saved={savedIds.has(item.id)} onToggleSave={onToggleSave} />
+          ))}
+        </div>
+        <div className="border-t border-[#EDE8E1] p-3 text-center">
+          <button
+            type="button"
+            onClick={remaining > 0 ? onMore : onRefresh}
+            disabled={remaining > 0 ? false : refreshDisabled}
+            className="inline-flex items-center gap-2 rounded-full border border-[#DED8CF] bg-[#FBFAF4] px-5 py-2.5 text-sm font-bold text-[#45403A] transition-colors hover:border-[#5D7052]/50 hover:text-[#5D7052] active:scale-[0.98] disabled:opacity-50"
+          >
+            <ArrowClockwise size={15} weight="bold" aria-hidden />
+            {remaining > 0 ? t("portal.loadMore") : t("feed.refreshTitle")}
+          </button>
+        </div>
+      </div>
+    </section>
   );
 }
+
+// --- Controls (unchanged behavior, light chrome) ---------------------------
 
 function LevelSelect({ level, onChange }: { level: string; onChange: (l: string) => void }) {
   const t = useTranslations("learn");
@@ -408,8 +602,6 @@ function LevelSelect({ level, onChange }: { level: string; onChange: (l: string)
   );
 }
 
-// The CONTENT language of the feed (English / Español / Français). Options are the
-// languages' own native names (proper nouns — not translated).
 function LanguageSelect({ language, onChange }: { language: string; onChange: (c: string) => void }) {
   const t = useTranslations("learn");
   return (
@@ -453,8 +645,6 @@ function RefreshButton({
   );
 }
 
-// The horizontal topic chips (For you + the fixed topics). Scrolls sideways when
-// it runs out of room; shared by the mobile controls row and the desktop bar.
 function TopicChips({
   className,
   loading,
@@ -510,43 +700,45 @@ function Chip({ label, active, onClick }: { label: string; active: boolean; onCl
   );
 }
 
-// Loading placeholder shaped like the real layout (hero + rail + grid) so the
-// content doesn't jump when it lands. Tokens are dark-aware: white/α blocks —
-// the old cream skeleton would be invisible on the ink well.
-function FeedSkeleton() {
+// --- Loading / empty (light chrome, portal-shaped) --------------------------
+
+function PortalSkeleton() {
   return (
-    <div className="space-y-4">
-      <div className="space-y-3 lg:grid lg:grid-cols-3 lg:gap-4 lg:space-y-0">
-        <div className="overflow-hidden rounded-[1.5rem] bg-white/[0.04] lg:col-span-2">
-          <div className="aspect-[16/9] w-full animate-pulse bg-white/[0.06]" />
-          <div className="space-y-2.5 p-5">
-            <div className="h-5 w-4/5 animate-pulse rounded bg-white/[0.08]" />
-            <div className="h-5 w-3/5 animate-pulse rounded bg-white/[0.08]" />
-          </div>
-        </div>
+    <div className="space-y-7">
+      <div className="grid gap-3 lg:grid-cols-3 lg:gap-4">
+        <div className="aspect-[16/10] animate-pulse rounded-[1.5rem] bg-[#EDE8E1] sm:aspect-[16/9] lg:col-span-2 lg:aspect-auto lg:min-h-[380px]" />
         <div className="flex flex-col gap-3">
-          {Array.from({ length: 4 }).map((_, i) => (
+          {Array.from({ length: 3 }).map((_, i) => (
             <div
               key={i}
               className={cn(
-                "h-[104px] animate-pulse rounded-[1.25rem] bg-white/[0.05] lg:flex-1",
-                // Phones show the hero + two rows; the rest fill the lg rail.
+                "h-[104px] animate-pulse rounded-[1.25rem] bg-[#F0EBE2] lg:flex-1",
                 i >= 2 && "max-lg:hidden",
               )}
             />
           ))}
         </div>
       </div>
-      <div className="hidden gap-4 md:grid md:grid-cols-2 xl:grid-cols-3">
-        {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="overflow-hidden rounded-[1.25rem] bg-white/[0.04]">
-            <div className="aspect-[16/10] w-full animate-pulse bg-white/[0.06]" />
-            <div className="space-y-2 p-4">
-              <div className="h-4 w-3/4 animate-pulse rounded bg-white/[0.08]" />
-              <div className="h-4 w-1/2 animate-pulse rounded bg-white/[0.08]" />
-            </div>
+      <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="space-y-4">
+          <div className="h-6 w-56 animate-pulse rounded bg-[#EDE8E1]" />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="overflow-hidden rounded-[1.25rem] bg-[#FEFEFA] shadow-soft">
+                <div className="aspect-[16/10] w-full animate-pulse bg-[#EDE8E1]" />
+                <div className="space-y-2 p-4">
+                  <div className="h-4 w-3/4 animate-pulse rounded bg-[#EDE8E1]" />
+                  <div className="h-4 w-1/2 animate-pulse rounded bg-[#EDE8E1]" />
+                </div>
+              </div>
+            ))}
           </div>
-        ))}
+          <div className="h-64 animate-pulse rounded-[1.5rem] bg-[#F0EBE2]" />
+        </div>
+        <div className="hidden space-y-4 lg:block">
+          <div className="h-72 animate-pulse rounded-[1.5rem] bg-[#F0EBE2]" />
+          <div className="h-40 animate-pulse rounded-[1.5rem] bg-[#F0EBE2]" />
+        </div>
       </div>
     </div>
   );
@@ -555,9 +747,9 @@ function FeedSkeleton() {
 function EmptyTopic({ topic, onBrowse }: { topic: string; onBrowse: () => void }) {
   const t = useTranslations("learn");
   return (
-    <div className="rounded-[1.5rem] border border-dashed border-white/15 px-6 py-12 text-center">
-      <p className="font-display text-xl font-bold text-[#F5F1E6]">{t("feed.emptyTitle", { topic })}</p>
-      <p className="mx-auto mt-1 max-w-sm text-sm text-[#A8A395]">{t("feed.emptyBody")}</p>
+    <div className="rounded-[1.5rem] border border-dashed border-[#DED8CF] bg-[#FEFEFA]/60 px-6 py-12 text-center">
+      <p className="font-display text-xl font-bold text-[#2C2C24]">{t("feed.emptyTitle", { topic })}</p>
+      <p className="mx-auto mt-1 max-w-sm text-sm text-[#65645C]">{t("feed.emptyBody")}</p>
       <button type="button" onClick={onBrowse} className="submit-btn mt-5">
         {t("feed.browseSpace", { topic: "Space" })}
       </button>

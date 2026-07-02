@@ -340,6 +340,7 @@ export async function getOrLevelArticle(id: string): Promise<ReadableArticle | n
     source: data.source_name ?? "News",
     sourceUrl: data.source_url ?? null,
     topic: data.topic,
+    language: body.language ?? "en",
     level: data.level,
     minutes,
     image: data.image_url,

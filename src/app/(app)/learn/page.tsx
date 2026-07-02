@@ -14,13 +14,17 @@ export async function generateMetadata() {
 export default async function LearnHome({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; topic?: string }>;
 }) {
   // ?tab=vocab / ?tab=theory deep-link straight to that section (used by the
   // section nav on the standalone Theory route, and by a redirect from
   // /learn/theory, so those surfaces open the feed on the right in-page tab).
-  const { tab } = await searchParams;
+  // ?topic=X deep-links straight into the TOPIC portal (reader breadcrumbs and
+  // tag chips address topic views by URL).
+  const { tab, topic } = await searchParams;
   const initialTab = tab === "vocab" ? "vocab" : tab === "theory" ? "theory" : "discover";
+  const linkedTopic =
+    typeof topic === "string" && topic.trim() ? topic.trim().slice(0, 60) : undefined;
 
   const supabase = await createClient();
   const { data: claimsData } = await supabase.auth.getClaims();
@@ -69,9 +73,10 @@ export default async function LearnHome({
           container is narrower than the cap, so the mobile layout is unchanged. */}
       <Section maxWidth="xl" className="!pt-6">
         <ExploreFeed
-          initialTopic={initialTopic}
+          initialTopic={linkedTopic ?? initialTopic}
           initialLevel={initialLevel}
           initialTab={initialTab}
+          initialMode={linkedTopic ? "topic" : undefined}
           initialLanguage={initialLanguage}
           theoryItems={theoryListItems(learnLang)}
           theoryTopics={availableTopics(learnLang)}

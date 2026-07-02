@@ -36,6 +36,8 @@ export interface ReadableArticle {
   sourceUrl: string | null;
   /** The feed topic partition this article belongs to (breadcrumbs, related). */
   topic: string;
+  /** Content language code (en/es/fr) — drives the related-articles partition. */
+  language: string;
   level: string;
   minutes: number;
   image: string | null;
