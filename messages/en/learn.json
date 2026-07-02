@@ -26,7 +26,8 @@
     "browseSpace": "Browse {topic} stories",
     "readMinutes": "{minutes} min",
     "contentLangAria": "Content language",
-    "contentLangTitle": "The language of the news you read"
+    "contentLangTitle": "The language of the news you read",
+    "moreStories": "More stories"
   },
   "checklist": {
     "eyebrow": "Get started",

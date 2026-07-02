@@ -26,7 +26,8 @@
     "browseSpace": "Parcourir les articles sur {topic}",
     "readMinutes": "{minutes} min",
     "contentLangAria": "Langue du contenu",
-    "contentLangTitle": "La langue des actualités que vous lisez"
+    "contentLangTitle": "La langue des actualités que vous lisez",
+    "moreStories": "Plus d'articles"
   },
   "checklist": {
     "eyebrow": "Pour commencer",

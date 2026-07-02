@@ -36,9 +36,11 @@ function normalizeLevel(v: string | undefined): string {
 //
 // Layout: a top toolbar (section tabs beside the header, then search, then a
 // horizontal topics bar with the level + refresh controls) sits above the feed.
-// On phones the feed is a single-column stack; on md+ it becomes a full-width
-// multi-column card grid (2/3/4 columns). The mobile stack is preserved — the
-// grid rules are md:-gated.
+// The feed itself lives in a dark warm-ink "media well" (editorial-portal look):
+// the first photo story becomes a big featured hero, the next few a quick-scan
+// rail beside it (lg+) or under it (phones), and the rest a cream card grid.
+// The mobile single-column stack is preserved — all multi-column rules are
+// lg:/md:-gated.
 
 export function ExploreFeed({
   initialTopic,
@@ -294,11 +296,17 @@ export function ExploreFeed({
         // match the initial language); topic labels use the same language.
         <TheoryBody items={theoryItems} topics={theoryTopics} lang={normalizeLearnLang(initialLanguage)} />
       ) : (
-        <div className="space-y-4">
+        // The media well: the whole feed sits on a deep warm-ink panel — full-
+        // bleed on phones (-mx-4 exactly cancels the Section's px-4), a rounded
+        // editorial block on sm+. Cream cards pop against it; the hero card is
+        // ink-on-ink with a cream headline. Chrome above stays on the page cream.
+        // No .reveal on this wrapper: it rests at opacity 0, and wrapping the
+        // page's main content in it is the documented blank-page failure mode.
+        <div className="-mx-4 space-y-4 bg-[#24211B] px-4 py-5 sm:mx-0 sm:rounded-[2rem] sm:px-5 sm:py-6 sm:shadow-[0_28px_60px_-34px_rgba(44,44,36,0.55)] lg:px-6">
           {!loading && feed.length > 0 && (
-            <p className="reveal text-sm font-semibold text-[#78786C]">
+            <p className="text-sm font-semibold text-[#A8A395]">
               <FeedInfo mode={mode} topic={topic} level={feed[0].level} />
-              {refreshNote && <span className="text-[#A6A192]"> · {refreshNote}</span>}
+              {refreshNote && <span className="text-[#99938A]"> · {refreshNote}</span>}
             </p>
           )}
           {loading ? (
@@ -309,19 +317,7 @@ export function ExploreFeed({
               onBrowse={() => openTopic("Space")}
             />
           ) : (
-            <div className="-mx-4 sm:mx-0">
-              {/* Phone: single-column stack. md+: full-width grid (2/3/4 cols). */}
-              <div className="space-y-3 px-3 sm:space-y-4 sm:px-0 md:grid md:grid-cols-2 md:gap-5 md:space-y-0 md:px-0 lg:grid-cols-3 xl:grid-cols-4">
-                {feed.map((item, i) => (
-                  // Discover-style rhythm: featured (large) cards punctuate the
-                  // mobile stack (the lead + every 4th), but only when the story
-                  // has a photo (~half the keyless feed is photoless → a giant
-                  // gradient hero reads broken, so those stay standard). On the
-                  // grid the enlargement normalizes to a uniform tile.
-                  <NewsCard key={item.id} item={item} hero={i % 4 === 0 && Boolean(item.image)} />
-                ))}
-              </div>
-            </div>
+            <FeedGrid feed={feed} />
           )}
         </div>
       )}
@@ -329,17 +325,66 @@ export function ExploreFeed({
   );
 }
 
-// The feed label text ("For you" / "Latest on …"), above the grid.
+// The editorial layout inside the well: the first photo-bearing story becomes
+// the featured hero (2 columns wide on lg+, image flexing to match the rail's
+// height), the next four become the quick-scan rail beside it (a stacked list
+// under it on phones), and the rest fill the cream card grid under a "More
+// stories" break. A photoless feed (no hero candidate) falls back to the plain
+// grid — a giant gradient hero would read broken.
+function FeedGrid({ feed }: { feed: FeedArticle[] }) {
+  const t = useTranslations("learn");
+  const heroIdx = feed.findIndex((f) => Boolean(f.image));
+  const hero = heroIdx >= 0 ? feed[heroIdx] : null;
+  const rest = hero ? feed.filter((_, i) => i !== heroIdx) : feed;
+  const rail = hero ? rest.slice(0, 4) : [];
+  const gridItems = hero ? rest.slice(4) : rest;
+
+  return (
+    <div className="space-y-4">
+      {hero && (
+        <div className="space-y-3 lg:grid lg:grid-cols-3 lg:gap-4 lg:space-y-0">
+          <div className="lg:col-span-2">
+            <NewsCard item={hero} variant="hero" />
+          </div>
+          {rail.length > 0 && (
+            <div className="flex flex-col gap-3">
+              {rail.map((item) => (
+                <NewsCard key={item.id} item={item} variant="compact" />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      {gridItems.length > 0 && (
+        <div className="space-y-3">
+          {hero && (
+            <p className="pt-1 text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#99938A]">
+              {t("feed.moreStories")}
+            </p>
+          )}
+          <div className="grid gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {gridItems.map((item) => (
+              <NewsCard key={item.id} item={item} />
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// The feed label text ("For you" / "Latest on …") — the well's header line, so
+// its strong spans are cream against the dark panel.
 function FeedInfo({ mode, topic, level }: { mode: "foryou" | "topic"; topic: string; level: string }) {
   const t = useTranslations("learn");
-  if (mode === "foryou") return <span className="text-[#2C2C24]">{t("feed.forYou")}</span>;
+  if (mode === "foryou") return <span className="text-[#F5F1E6]">{t("feed.forYou")}</span>;
   return (
     <>
       {t.rich("feed.latestOn", {
         topic,
-        strong: (chunks) => <span className="text-[#2C2C24]">{chunks}</span>,
+        strong: (chunks) => <span className="text-[#F5F1E6]">{chunks}</span>,
       })}
-      <span className="text-[#A6A192]"> · {t("feed.levelSuffix", { level })}</span>
+      <span className="text-[#99938A]"> · {t("feed.levelSuffix", { level })}</span>
     </>
   );
 }
@@ -465,24 +510,40 @@ function Chip({ label, active, onClick }: { label: string; active: boolean; onCl
   );
 }
 
+// Loading placeholder shaped like the real layout (hero + rail + grid) so the
+// content doesn't jump when it lands. Tokens are dark-aware: white/α blocks —
+// the old cream skeleton would be invisible on the ink well.
 function FeedSkeleton() {
   return (
-    <div className="-mx-4 sm:mx-0">
-      <div className="space-y-3 px-3 sm:space-y-4 sm:px-0 md:grid md:grid-cols-2 md:gap-5 md:space-y-0 md:px-0 lg:grid-cols-3 xl:grid-cols-4">
-        {Array.from({ length: 8 }).map((_, i) => (
-          <div
-            key={i}
-            className={cn(
-              "overflow-hidden rounded-[1.25rem] border-0 bg-[#FEFEFA] shadow-soft sm:border sm:border-[#DED8CF]",
-              // Only the first 4 skeletons show on the mobile stack; the rest fill
-              // the desktop grid.
-              i >= 4 && "hidden md:block",
-            )}
-          >
-            <div className="aspect-[16/10] w-full animate-pulse bg-[#EDE8E1]" />
+    <div className="space-y-4">
+      <div className="space-y-3 lg:grid lg:grid-cols-3 lg:gap-4 lg:space-y-0">
+        <div className="overflow-hidden rounded-[1.5rem] bg-white/[0.04] lg:col-span-2">
+          <div className="aspect-[16/9] w-full animate-pulse bg-white/[0.06]" />
+          <div className="space-y-2.5 p-5">
+            <div className="h-5 w-4/5 animate-pulse rounded bg-white/[0.08]" />
+            <div className="h-5 w-3/5 animate-pulse rounded bg-white/[0.08]" />
+          </div>
+        </div>
+        <div className="flex flex-col gap-3">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div
+              key={i}
+              className={cn(
+                "h-[104px] animate-pulse rounded-[1.25rem] bg-white/[0.05] lg:flex-1",
+                // Phones show the hero + two rows; the rest fill the lg rail.
+                i >= 2 && "max-lg:hidden",
+              )}
+            />
+          ))}
+        </div>
+      </div>
+      <div className="hidden gap-4 md:grid md:grid-cols-2 xl:grid-cols-3">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div key={i} className="overflow-hidden rounded-[1.25rem] bg-white/[0.04]">
+            <div className="aspect-[16/10] w-full animate-pulse bg-white/[0.06]" />
             <div className="space-y-2 p-4">
-              <div className="h-4 w-3/4 animate-pulse rounded bg-[#E6DCCD]" />
-              <div className="h-4 w-1/2 animate-pulse rounded bg-[#E6DCCD]" />
+              <div className="h-4 w-3/4 animate-pulse rounded bg-white/[0.08]" />
+              <div className="h-4 w-1/2 animate-pulse rounded bg-white/[0.08]" />
             </div>
           </div>
         ))}
@@ -494,9 +555,9 @@ function FeedSkeleton() {
 function EmptyTopic({ topic, onBrowse }: { topic: string; onBrowse: () => void }) {
   const t = useTranslations("learn");
   return (
-    <div className="rounded-[1.5rem] border border-dashed border-[#DED8CF] bg-[#FEFEFA] px-6 py-12 text-center">
-      <p className="font-display text-xl font-bold text-[#2C2C24]">{t("feed.emptyTitle", { topic })}</p>
-      <p className="mx-auto mt-1 max-w-sm text-sm text-[#78786C]">{t("feed.emptyBody")}</p>
+    <div className="rounded-[1.5rem] border border-dashed border-white/15 px-6 py-12 text-center">
+      <p className="font-display text-xl font-bold text-[#F5F1E6]">{t("feed.emptyTitle", { topic })}</p>
+      <p className="mx-auto mt-1 max-w-sm text-sm text-[#A8A395]">{t("feed.emptyBody")}</p>
       <button type="button" onClick={onBrowse} className="submit-btn mt-5">
         {t("feed.browseSpace", { topic: "Space" })}
       </button>

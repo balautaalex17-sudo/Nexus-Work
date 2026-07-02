@@ -26,7 +26,8 @@
     "browseSpace": "Explora historias sobre {topic}",
     "readMinutes": "{minutes} min",
     "contentLangAria": "Idioma del contenido",
-    "contentLangTitle": "El idioma de las noticias que lees"
+    "contentLangTitle": "El idioma de las noticias que lees",
+    "moreStories": "Más historias"
   },
   "checklist": {
     "eyebrow": "Empezar",
