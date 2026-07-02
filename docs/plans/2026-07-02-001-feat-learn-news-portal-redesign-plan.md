@@ -1,7 +1,7 @@
 ---
 title: "feat: Learn news-portal redesign (For You, Topic, Reader)"
 type: feat
-status: active
+status: completed
 date: 2026-07-02
 ---
 
