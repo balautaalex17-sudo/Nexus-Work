@@ -152,16 +152,16 @@ export function ArticleReader({
 
       <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8">
         <div className="max-w-[720px]">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-[#5D7052]/12 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#5D7052]">
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-[#5D7052]/12 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.08em] text-[#5D7052]">
               {article.topic}
             </span>
-            <span className="rounded-full bg-[#5D7052]/12 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#5D7052]">
+            <span className="rounded-full border border-[#DED8CF] bg-[#fdfcf8] px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.08em] text-[#45403A]">
               {article.level}
             </span>
           </div>
 
-          <h1 className="mt-3 font-display text-3xl font-bold leading-[1.1] text-[#2C2C24] sm:text-[var(--text-3xl)]">
+          <h1 className="mt-4 font-display text-3xl font-bold leading-[1.1] text-[#2C2C24] sm:text-[var(--text-3xl)]">
             {article.title}
           </h1>
 
