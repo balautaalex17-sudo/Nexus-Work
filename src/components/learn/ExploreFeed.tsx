@@ -293,6 +293,7 @@ export function ExploreFeed({
               <p className="text-sm text-[#45403A]">
                 {t.rich("feed.nudge", {
                   b: (chunks) => <span className="font-bold text-[#2C2C24]">{chunks}</span>,
+                  lang: t(`feed.langName.${language}`),
                 })}
               </p>
               <button
@@ -309,7 +310,7 @@ export function ExploreFeed({
           {/* MOBILE controls row, then the DESKTOP bar — same handlers. */}
           <div className="flex items-center gap-2 lg:hidden">
             <LanguageSelect language={language} onChange={changeLanguage} />
-            <LevelSelect level={level} onChange={changeLevel} />
+            <LevelSelect level={level} language={language} onChange={changeLevel} />
             <RefreshButton onClick={refresh} disabled={refreshing || cooling} spinning={refreshing} />
             <TopicChips
               className="flex-1"
@@ -331,7 +332,7 @@ export function ExploreFeed({
             />
             <div className="flex flex-none items-center gap-2">
               <LanguageSelect language={language} onChange={changeLanguage} />
-              <LevelSelect level={level} onChange={changeLevel} />
+              <LevelSelect level={level} language={language} onChange={changeLevel} />
               <RefreshButton onClick={refresh} disabled={refreshing || cooling} spinning={refreshing} />
             </div>
           </div>
@@ -583,15 +584,24 @@ function LatestSection({
 
 // --- Controls (unchanged behavior, light chrome) ---------------------------
 
-function LevelSelect({ level, onChange }: { level: string; onChange: (l: string) => void }) {
+function LevelSelect({
+  level,
+  language,
+  onChange,
+}: {
+  level: string;
+  language: string;
+  onChange: (l: string) => void;
+}) {
   const t = useTranslations("learn");
+  const lang = t(`feed.langName.${language}`);
   return (
     <select
       value={level}
       onChange={(e) => onChange(e.target.value)}
       className="flex-none rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-2 pl-3 pr-7 text-sm font-semibold text-[#45403A] outline-none transition-colors focus:border-[#5D7052]"
-      aria-label={t("feed.levelAriaLabel")}
-      title={t("feed.levelTitle")}
+      aria-label={t("feed.levelAriaLabel", { lang })}
+      title={t("feed.levelTitle", { lang })}
     >
       {LEVELS.map((l) => (
         <option key={l} value={l}>
