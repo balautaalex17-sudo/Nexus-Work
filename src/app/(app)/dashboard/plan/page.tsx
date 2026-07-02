@@ -101,7 +101,7 @@ export default async function StudyPlanPage() {
     : t("provenanceNone");
 
   return (
-    <Section maxWidth="2xl" spacing="default">
+    <Section maxWidth="2xl" spacing="sm">
       <Link href="/dashboard" className="begin-button !px-5 !py-2 !text-xs mb-4">
         <ArrowLeft size={14} weight="bold" aria-hidden />
         {t("backToDashboard")}
