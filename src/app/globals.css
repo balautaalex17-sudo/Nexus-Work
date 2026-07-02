@@ -909,7 +909,7 @@ textarea {
     animation: none;
   }
   .roo-hopper {
-    transform: translateX(70%);
+    transform: translateX(95%);
     opacity: 1;
   }
 }
@@ -1884,9 +1884,10 @@ textarea {
    transparent strip). The continuous motion — left-to-right travel and the
    hop arc — runs as smooth 60fps transforms on wrapper elements; the stepped
    sprite only switches leg poses, so the whole thing never reads choppy.
-   Travel (3.2s) is exactly 4 hop cycles (0.8s), so every crossing starts on
-   a grounded crouch and fades out right after a landing. The hand-drawn SVG
-   below remains the graceful fallback if the image fails to load. */
+   Travel (5.4s) is exactly 6 hop cycles (0.9s) so it stays phase-locked, and
+   the off-screen loop reset is hidden by edge grass + a positional edge mask
+   so the kangaroo never visibly "disappears." The hand-drawn SVG below remains
+   the graceful fallback if the image fails to load. */
 .roo-loader {
   display: inline-flex;
   flex-direction: column;
@@ -1894,24 +1895,34 @@ textarea {
   gap: 10px;
 }
 
-/* scene: the run the kangaroo crosses; sized inline (width ≈ 2.3× the roo). */
+/* scene: the little meadow the kangaroo crosses; clips at its own edges. */
 .roo-scene {
   position: relative;
+  overflow: hidden;
 }
-/* hopper: travels across the scene; % keyframes are of its own width, so the
-   same keyframes work at any rendered size. Fades at the ends to avoid pop-in. */
+/* run: the moving layer, masked so the kangaroo dissolves by position toward
+   the edges (not a whole-sprite opacity fade) — combined with overflow:hidden
+   the wrap-around happens fully off-screen. */
+.roo-run {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 19%, #000 81%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 19%, #000 81%, transparent 100%);
+}
+/* hopper: travels across the run; % keyframes are of its own width, so the
+   same keyframes work at any rendered size. `bottom` (inline) lifts it a
+   little off the ground so it sits higher. */
 .roo-hopper {
   position: absolute;
   left: 0;
-  bottom: 0;
-  animation: roo-travel 3.2s linear infinite;
+  animation: roo-travel 5.4s linear infinite;
   will-change: transform;
 }
 /* arc: the vertical hop parabola — decelerating up, accelerating down. */
 .roo-arc {
   width: 100%;
   height: 100%;
-  animation: roo-arc 0.8s infinite;
+  animation: roo-arc 0.9s infinite;
   will-change: transform;
 }
 /* sprite: viewport clips to one frame; the track is 4 frames wide and
@@ -1928,7 +1939,7 @@ textarea {
   background-image: url("/mascot/kangaroo-side-hop.webp");
   background-size: 100% 100%;
   background-repeat: no-repeat;
-  animation: roo-pose 0.8s steps(4) infinite;
+  animation: roo-pose 0.9s steps(4) infinite;
 }
 /* subtle details: a ground shadow that shrinks at the apex, and two dust
    specks kicked back at push-off. Both live on the hopper (ground level),
@@ -1943,7 +1954,7 @@ textarea {
   background: #2c2c24;
   opacity: 0.11;
   transform-origin: center;
-  animation: roo-shadow-s 0.8s infinite;
+  animation: roo-shadow-s 0.9s infinite;
 }
 .roo-dust {
   position: absolute;
@@ -1956,44 +1967,65 @@ textarea {
   left: 14%;
   width: 7px;
   height: 7px;
-  animation: roo-dust-a 0.8s ease-out infinite;
+  animation: roo-dust-a 0.9s ease-out infinite;
 }
 .roo-dust-b {
   left: 26%;
   width: 5px;
   height: 5px;
-  animation: roo-dust-b 0.8s ease-out infinite;
+  animation: roo-dust-b 0.9s ease-out infinite;
+}
+/* crisp foreground scenery (not masked, not moving): a soft grassy rise and a
+   grass tuft at each edge that the kangaroo hops behind. */
+.roo-scenery {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.roo-ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22%;
+  background: radial-gradient(130% 120% at 50% 100%, rgba(93, 112, 82, 0.18), rgba(93, 112, 82, 0) 72%);
+}
+.roo-tuft {
+  position: absolute;
+  bottom: 0;
+  display: block;
+}
+.roo-tuft-l {
+  left: -2%;
+}
+.roo-tuft-r {
+  right: -2%;
+  transform: scaleX(-1);
 }
 
 @keyframes roo-travel {
+  /* constant-speed crossing; both ends are fully off-screen (clipped), so the
+     wrap is invisible and the edge mask softens entry/exit. No opacity fade. */
   0% {
-    transform: translateX(-115%);
-    opacity: 0;
-  }
-  8% {
-    opacity: 1;
-  }
-  92% {
-    opacity: 1;
+    transform: translateX(-105%);
   }
   100% {
-    transform: translateX(235%);
-    opacity: 0;
+    transform: translateX(262%);
   }
 }
 @keyframes roo-arc {
   0% {
     transform: translateY(0);
   }
-  20% {
+  14% {
     transform: translateY(0);
-    animation-timing-function: cubic-bezier(0.16, 0.5, 0.4, 1);
+    animation-timing-function: cubic-bezier(0.22, 0.7, 0.36, 1);
   }
   58% {
-    transform: translateY(-58%);
-    animation-timing-function: cubic-bezier(0.6, 0, 0.82, 0.5);
+    transform: translateY(-46%);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.76, 0.42);
   }
-  95%,
+  96%,
   100% {
     transform: translateY(0);
   }
@@ -2005,7 +2037,7 @@ textarea {
 }
 @keyframes roo-shadow-s {
   0%,
-  20% {
+  14% {
     transform: scaleX(1);
     opacity: 0.12;
   }
@@ -2013,7 +2045,7 @@ textarea {
     transform: scaleX(0.5);
     opacity: 0.04;
   }
-  95%,
+  96%,
   100% {
     transform: scaleX(1);
     opacity: 0.12;
