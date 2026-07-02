@@ -307,13 +307,17 @@ export function ExploreFeed({
             </div>
           )}
 
-          {/* MOBILE controls row, then the DESKTOP bar — same handlers. */}
-          <div className="flex items-center gap-2 lg:hidden">
-            <LanguageSelect language={language} onChange={changeLanguage} />
-            <LevelSelect level={level} language={language} onChange={changeLevel} />
-            <RefreshButton onClick={refresh} disabled={refreshing || cooling} spinning={refreshing} />
+          {/* MOBILE controls: language/level/refresh on their own row, then a
+              FULL-WIDTH chip row below — squeezing chips onto the same line as
+              three fixed-width controls left them a ~135px scroll window with
+              labels cut off mid-word. Then the DESKTOP bar — same handlers. */}
+          <div className="flex flex-col gap-2 lg:hidden">
+            <div className="flex items-center gap-2">
+              <LanguageSelect language={language} onChange={changeLanguage} />
+              <LevelSelect level={level} language={language} onChange={changeLevel} />
+              <RefreshButton onClick={refresh} disabled={refreshing || cooling} spinning={refreshing} />
+            </div>
             <TopicChips
-              className="flex-1"
               loading={loading}
               mode={mode}
               topic={topic}
