@@ -62,10 +62,14 @@ export default async function LearnHome({
 
   return (
     <div className="relative overflow-x-clip">
+      {/* Pixel-based top (not %) so the blob's core sits BELOW the container's
+          top edge and its 64px blur feathers to ~zero exactly at that edge.
+          A percentage top scales with the very tall page and lands the solid
+          core on the clip line, which `overflow-hidden` cuts into a hard seam. */}
       <BlobField
         animate
         blobs={[
-          { color: "#5D7052", size: 360, top: "-8%", left: "-10%", opacity: 0.07, shape: 0 },
+          { color: "#5D7052", size: 440, top: "56px", left: "-170px", opacity: 0.06, shape: 0 },
           { color: "#C18C5D", size: 300, bottom: "10%", right: "-8%", opacity: 0.07, shape: 2 },
         ]}
       />
