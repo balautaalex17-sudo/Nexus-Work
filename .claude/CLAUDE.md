@@ -345,6 +345,7 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Never do
 
+- **Never run review/parallel subagents (workflows, code reviews, verify panels, doc reviews) on Fable or Opus — always set `model: "sonnet"` explicitly on every agent/workflow call, unless the user explicitly asks for a bigger model (user rule, 2026-07-02).** Subagents inherit the session model by default, so a Fable/Opus session silently burns the scarce model across the whole fan-out — a 9-agent review ran entirely on Fable this way. The orchestrator stays on the session model; the fan-out is Sonnet.
 - Invent Supabase columns — check schema and migrations first.
 - Add `"use client"` without a reason.
 - Put database writes inside client components.
