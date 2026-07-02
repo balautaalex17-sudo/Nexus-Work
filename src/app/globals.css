@@ -893,6 +893,11 @@ textarea {
   }
   /* Kangaroo loader: freeze the hop sprite on frame 0 and the SVG fallback. */
   .roo-track,
+  .roo-hopper,
+  .roo-arc,
+  .roo-shadow-s,
+  .roo-dust-a,
+  .roo-dust-b,
   .roo-body-group,
   .roo-ear-l,
   .roo-ear-r,
@@ -902,6 +907,10 @@ textarea {
   .roo-dust-l,
   .roo-dust-r {
     animation: none;
+  }
+  .roo-hopper {
+    transform: translateX(70%);
+    opacity: 1;
   }
 }
 
@@ -1871,35 +1880,173 @@ textarea {
 }
 
 /* ---------- Kangaroo loader (KangarooLoader.tsx) ---------- */
-/* Primary: a Higgsfield-generated hop SPRITE (4 frames in one transparent
-   strip) animated by translating an overflow-clipped track one frame-width per
-   step — the responsive-safe sprite technique. The hand-drawn SVG below is the
-   graceful fallback if the image fails to load. */
+/* Primary: a Higgsfield-generated side-profile hop SPRITE (4 poses in one
+   transparent strip). The continuous motion — left-to-right travel and the
+   hop arc — runs as smooth 60fps transforms on wrapper elements; the stepped
+   sprite only switches leg poses, so the whole thing never reads choppy.
+   Travel (3.2s) is exactly 4 hop cycles (0.8s), so every crossing starts on
+   a grounded crouch and fades out right after a landing. The hand-drawn SVG
+   below remains the graceful fallback if the image fails to load. */
 .roo-loader {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
 }
 
+/* scene: the run the kangaroo crosses; sized inline (width ≈ 2.3× the roo). */
+.roo-scene {
+  position: relative;
+}
+/* hopper: travels across the scene; % keyframes are of its own width, so the
+   same keyframes work at any rendered size. Fades at the ends to avoid pop-in. */
+.roo-hopper {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  animation: roo-travel 3.2s linear infinite;
+  will-change: transform;
+}
+/* arc: the vertical hop parabola — decelerating up, accelerating down. */
+.roo-arc {
+  width: 100%;
+  height: 100%;
+  animation: roo-arc 0.8s infinite;
+  will-change: transform;
+}
 /* sprite: viewport clips to one frame; the track is 4 frames wide and
    translates by one frame (25% of its own width) per step, looping. */
 .roo-viewport {
   position: relative;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
 }
 .roo-track {
   width: 400%;
   height: 100%;
-  background-image: url("/mascot/kangaroo-hop.webp");
+  background-image: url("/mascot/kangaroo-side-hop.webp");
   background-size: 100% 100%;
   background-repeat: no-repeat;
-  animation: roo-run 1.1s steps(4) infinite;
-  will-change: transform;
+  animation: roo-pose 0.8s steps(4) infinite;
 }
-@keyframes roo-run {
+/* subtle details: a ground shadow that shrinks at the apex, and two dust
+   specks kicked back at push-off. Both live on the hopper (ground level),
+   not the arc, so they stay down while the kangaroo rises. */
+.roo-shadow-s {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: -3px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2c2c24;
+  opacity: 0.11;
+  transform-origin: center;
+  animation: roo-shadow-s 0.8s infinite;
+}
+.roo-dust {
+  position: absolute;
+  bottom: 0;
+  border-radius: 50%;
+  background: #d3c6b0;
+  opacity: 0;
+}
+.roo-dust-a {
+  left: 14%;
+  width: 7px;
+  height: 7px;
+  animation: roo-dust-a 0.8s ease-out infinite;
+}
+.roo-dust-b {
+  left: 26%;
+  width: 5px;
+  height: 5px;
+  animation: roo-dust-b 0.8s ease-out infinite;
+}
+
+@keyframes roo-travel {
+  0% {
+    transform: translateX(-115%);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(235%);
+    opacity: 0;
+  }
+}
+@keyframes roo-arc {
+  0% {
+    transform: translateY(0);
+  }
+  20% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.16, 0.5, 0.4, 1);
+  }
+  58% {
+    transform: translateY(-58%);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.82, 0.5);
+  }
+  95%,
+  100% {
+    transform: translateY(0);
+  }
+}
+@keyframes roo-pose {
   to {
     transform: translateX(-100%);
+  }
+}
+@keyframes roo-shadow-s {
+  0%,
+  20% {
+    transform: scaleX(1);
+    opacity: 0.12;
+  }
+  58% {
+    transform: scaleX(0.5);
+    opacity: 0.04;
+  }
+  95%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.12;
+  }
+}
+@keyframes roo-dust-a {
+  0%,
+  22% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+  32% {
+    opacity: 0.8;
+  }
+  60%,
+  100% {
+    opacity: 0;
+    transform: translate(-30px, -8px) scale(1.1);
+  }
+}
+@keyframes roo-dust-b {
+  0%,
+  26% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+  36% {
+    opacity: 0.7;
+  }
+  64%,
+  100% {
+    opacity: 0;
+    transform: translate(-38px, -4px) scale(1);
   }
 }
 /* hidden load probe: background-image can't fire onError, so an <img> reports it */

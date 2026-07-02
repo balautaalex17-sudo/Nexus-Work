@@ -6,14 +6,17 @@ import { cn } from "@/lib/utils";
 /**
  * Hopping-kangaroo loading indicator, shared by every route loading screen.
  *
- * Primary: a Higgsfield-generated 4-frame hop sprite (public/mascot/kangaroo-hop.webp)
- * animated via CSS `steps()` on an overflow-clipped track (keyframes in globals.css
- * under `.roo-*`). If the image fails to load, it degrades to the original hand-drawn
- * SVG below — hence `"use client"`, needed only for the <img> onError fallback.
+ * Primary: a Higgsfield-generated side-profile hop sprite
+ * (public/mascot/kangaroo-side-hop.webp). The kangaroo travels left-to-right
+ * across a small scene above the progress bar; travel and the hop arc are
+ * smooth 60fps CSS transforms, while the 4-pose sprite only articulates the
+ * legs (keyframes in globals.css under `.roo-*`). If the image fails to load,
+ * it degrades to the hand-drawn SVG below — hence `"use client"`, needed only
+ * for the <img> onError fallback.
  *
- * The progress bar is time-calibrated, not measured: generation isn't streamed, so
- * the fill pace is set per surface via `expectedMs` (a decelerating curve that rests
- * near 95% rather than claiming completion).
+ * The progress bar is time-calibrated, not measured: generation isn't
+ * streamed, so the fill pace is set per surface via `expectedMs` (a
+ * decelerating curve that rests near 95% rather than claiming completion).
  */
 type KangarooLoaderProps = {
   /** Rough duration the wait usually takes; paces the progress bar. */
@@ -25,25 +28,38 @@ type KangarooLoaderProps = {
   className?: string;
 };
 
-// sprite cell is 440x548; height follows from the rendered width.
-const ROO_ASPECT = 548 / 440;
+// sprite cell is 440x426; height follows from the rendered width.
+const ROO_ASPECT = 426 / 440;
+// the run is ~2.3 kangaroo-widths wide; the scene adds headroom for the arc.
+const SCENE_W_RATIO = 2.3;
+const SCENE_H_RATIO = 1.7;
 
 export function KangarooLoader({
   expectedMs = 15000,
-  size = 150,
+  size = 118,
   showBar = true,
   className,
 }: KangarooLoaderProps) {
   const [spriteOk, setSpriteOk] = useState(true);
-  const barWidth = Math.round(size * 1.4);
+  const rooH = Math.round(size * ROO_ASPECT);
+  const sceneW = Math.round(size * SCENE_W_RATIO);
   return (
     <div className={cn("roo-loader", className)} aria-hidden="true">
       {spriteOk ? (
-        <div className="roo-viewport" style={{ width: size, height: Math.round(size * ROO_ASPECT) }}>
-          <div className="roo-track" />
+        <div className="roo-scene" style={{ width: sceneW, height: Math.round(rooH * SCENE_H_RATIO) }}>
+          <div className="roo-hopper" style={{ width: size, height: rooH }}>
+            <div className="roo-shadow-s" />
+            <span className="roo-dust roo-dust-a" />
+            <span className="roo-dust roo-dust-b" />
+            <div className="roo-arc">
+              <div className="roo-viewport">
+                <div className="roo-track" />
+              </div>
+            </div>
+          </div>
           {/* eslint-disable-next-line @next/next/no-img-element -- tiny hidden load probe; next/image can't report a background-image load error */}
           <img
-            src="/mascot/kangaroo-hop.webp"
+            src="/mascot/kangaroo-side-hop.webp"
             alt=""
             className="roo-probe"
             onError={() => setSpriteOk(false)}
@@ -54,7 +70,7 @@ export function KangarooLoader({
       )}
 
       {showBar ? (
-        <div className="roo-bar" style={{ width: barWidth }}>
+        <div className="roo-bar" style={{ width: sceneW }}>
           <div className="roo-bar-fill" style={{ animationDuration: `${expectedMs}ms` }} />
         </div>
       ) : null}
