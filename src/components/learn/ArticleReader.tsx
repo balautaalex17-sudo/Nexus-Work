@@ -1,52 +1,53 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  BookmarkSimple,
-  ChatCircle,
-  Check,
-  Clock,
-} from "@phosphor-icons/react/dist/ssr";
-import { cn } from "@/lib/utils";
-import type { ReadableArticle, WordEntry, WordStatus } from "@/lib/teaching/feedTypes";
-import { splitSentences, tokenizeForDisplay } from "@/lib/teaching/words";
+import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
+import type { ArticleBlock, FeedArticle, ReadableArticle, WordEntry, WordStatus } from "@/lib/teaching/feedTypes";
 import {
   glossArticleAction,
   harvestArticleAction,
+  recordArticleOpenAction,
   saveWordAction,
+  toggleSavedArticleAction,
   wordEntryAction,
 } from "@/actions/teaching";
+import { Breadcrumbs } from "@/components/learn/reader/Breadcrumbs";
+import { BylineRow } from "@/components/learn/reader/BylineRow";
+import { GlossedText, type ActiveWord, type GlossContext } from "@/components/learn/reader/GlossedText";
+import { InBriefCard } from "@/components/learn/reader/InBriefCard";
+import { TagChips } from "@/components/learn/reader/TagChips";
+import { RelatedList } from "@/components/learn/reader/RelatedList";
+import { TalkPromoCard } from "@/components/learn/reader/TalkPromoCard";
+import { FeedbackShareRow } from "@/components/learn/reader/FeedbackShareRow";
+import { PrevNextNav } from "@/components/learn/reader/PrevNextNav";
+import { StayInformedCard } from "@/components/learn/portal/StayInformedCard";
 
 // The article reader opened from a feed card: a real, AI-leveled news story at the
-// learner's CEFR level. Tap ANY word for an instant translation into your native
-// language (pre-glossed in one batched call on open; a rare miss fetches on
-// demand), tap again for a fuller entry, and save words into your Personal
-// Language Graph. Ends in "Talk about this" → the conversation loop. Source
-// attribution + a link to the original (we never republish the source text).
-
-interface ActiveWord {
-  id: string;
-  word: string;
-  sentence: string;
-  /** Open the gloss bubble ABOVE the word (it sits low in the viewport). */
-  flip: boolean;
-}
+// learner's CEFR level. Tap ANY word (headings, bullets, quote included) for an
+// instant translation into your native language (pre-glossed in one batched call
+// on open; a rare miss fetches on demand), tap again for a fuller entry, and save
+// words into your Personal Language Graph. Ends in "Talk about this" → the
+// conversation loop. Source attribution + a link to the original (we never
+// republish the source text).
 
 export function ArticleReader({
   article,
   articleId,
+  related,
+  neighbors,
+  initialSaved,
 }: {
   article: ReadableArticle;
   articleId: string;
+  related: FeedArticle[];
+  neighbors: { prev: FeedArticle | null; next: FeedArticle | null };
+  initialSaved: boolean;
 }) {
   const t = useTranslations("learn");
-  const router = useRouter();
   const [imgFailed, setImgFailed] = useState(false);
+  const [saved, setSavedArticle] = useState(initialSaved);
 
   const statusLabel: Record<WordStatus, string> = {
     new: t("reader.statusNew"),
@@ -57,7 +58,7 @@ export function ArticleReader({
   // Pre-glossed words + saved statuses (loaded once on open; taps work before it
   // arrives via the on-demand fetch fallback).
   const [glosses, setGlosses] = useState<Record<string, string>>({});
-  const [saved, setSaved] = useState<Record<string, WordStatus>>({});
+  const [wordSaved, setWordSaved] = useState<Record<string, WordStatus>>({});
   const [active, setActive] = useState<ActiveWord | null>(null);
   // On-demand fuller entries, keyed by word ("loading" while in flight).
   const [entries, setEntries] = useState<Record<string, WordEntry | "loading" | null>>({});
@@ -67,146 +68,123 @@ export function ArticleReader({
     glossArticleAction(articleId).then((res) => {
       if (cancelled) return;
       setGlosses(res.glosses);
-      setSaved(res.saved);
+      setWordSaved(res.saved);
     });
-    // Record reading into the Personal Language Graph (passive exposure). Fire and
-    // forget — it must never block or affect the reader.
+    // Record reading into the Personal Language Graph (passive exposure) and the
+    // "Most read" opens counter — both fire and forget from the client mount so a
+    // <Link> prefetch never counts as a read.
     void harvestArticleAction(articleId);
+    void recordArticleOpenAction(articleId);
     return () => {
       cancelled = true;
     };
   }, [articleId]);
 
-  // Paragraphs → sentences → display tokens (memoized; the lookup key per word
-  // matches the server's pre-gloss key).
-  const blocks = useMemo(
-    () => article.paragraphs.map((p) => splitSentences(p).map((s) => ({ sentence: s, tokens: tokenizeForDisplay(s) }))),
-    [article.paragraphs],
-  );
-
-  const lookupEntry = useCallback(
-    (word: string, sentence: string) => {
-      setEntries((prev) => (prev[word] ? prev : { ...prev, [word]: "loading" }));
-      wordEntryAction({ word, sentence }).then((res) => {
-        setEntries((prev) => ({ ...prev, [word]: "error" in res ? null : res.entry }));
-      });
-    },
-    [],
-  );
+  const lookupEntry = useCallback((word: string, sentence: string) => {
+    setEntries((prev) => (prev[word] ? prev : { ...prev, [word]: "loading" }));
+    wordEntryAction({ word, sentence }).then((res) => {
+      setEntries((prev) => ({ ...prev, [word]: "error" in res ? null : res.entry }));
+    });
+  }, []);
 
   const openWord = useCallback(
     (id: string, word: string, sentence: string, flip: boolean) => {
+      // Keep side effects OUT of the state updater (StrictMode double-invokes
+      // updaters; a lookup inside one would double-fire the fetch in dev).
       if (active?.id === id) {
         setActive(null);
         return;
       }
-      setActive({ id, word, sentence, flip });
       // No pre-gloss yet (rare miss / still loading) → fetch the entry for a gloss.
       if (!glosses[word]) lookupEntry(word, sentence);
+      setActive({ id, word, sentence, flip });
     },
     [active, glosses, lookupEntry],
   );
 
-  const save = useCallback(
+  const saveWord = useCallback(
     (word: string, sentence: string) => {
-      const gloss = glosses[word] ?? (typeof entries[word] === "object" && entries[word] ? (entries[word] as WordEntry).gloss : "");
-      setSaved((prev) => ({ ...prev, [word]: prev[word] ?? "learning" }));
+      const entry = entries[word];
+      const gloss = glosses[word] ?? (typeof entry === "object" && entry ? entry.gloss : "");
+      setWordSaved((prev) => ({ ...prev, [word]: prev[word] ?? "learning" }));
       void saveWordAction({ word, gloss: gloss || null, context: sentence, articleId });
     },
     [glosses, entries, articleId],
   );
 
-  return (
-    <div className="reveal" onClick={() => setActive(null)}>
-      <div className="relative h-56 w-full overflow-hidden sm:h-72">
-        {article.image && !imgFailed ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={article.image}
-            alt=""
-            aria-hidden
-            onError={() => setImgFailed(true)}
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-[#5D7052] via-[#3f5a6e] to-[#183F73]" />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-black/15" />
-        <button
-          type="button"
-          onClick={() => router.push("/learn")}
-          aria-label={t("reader.backToFeed")}
-          className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm transition-colors hover:bg-black/55"
-        >
-          <ArrowLeft size={18} weight="bold" aria-hidden />
-        </button>
-      </div>
+  const toggleArticleSave = useCallback(() => {
+    setSavedArticle((prev) => !prev);
+    void toggleSavedArticleAction({
+      id: articleId,
+      title: article.title,
+      source: article.source,
+      image: article.image,
+      topic: article.topic,
+    });
+  }, [articleId, article.title, article.source, article.image, article.topic]);
 
-      <div className="mx-auto -mt-12 w-full max-w-2xl px-4 pb-4 sm:px-6">
-        <div className="rounded-[1.5rem] border border-[#DED8CF]/60 bg-[#FEFEFA] p-5 shadow-soft sm:p-7">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#78786C]">
-            <span className="rounded-full bg-[#5D7052]/12 px-2.5 py-0.5 font-bold text-[#5D7052]">{article.level}</span>
-            <span>{article.source}</span>
-            <span aria-hidden>·</span>
-            <Clock size={12} weight="bold" aria-hidden />
-            <span>{t("reader.minRead", { count: article.minutes })}</span>
+  const glossCtx: GlossContext = {
+    glosses,
+    saved: wordSaved,
+    active,
+    entries,
+    statusLabel,
+    savedLabel: t("reader.saved"),
+    saveLabel: t("reader.saveWord"),
+    moreLabel: t("reader.more"),
+    openWord,
+    onSave: saveWord,
+    onMore: (word, sentence) => lookupEntry(word, sentence),
+  };
+
+  // Old cached rows (paragraphs-only, before the structured-body pipeline) render
+  // as plain paragraph blocks so R10 backcompat holds without a re-level.
+  const blocks: ArticleBlock[] = article.blocks ?? article.paragraphs.map((text) => ({ t: "p" as const, text }));
+
+  return (
+    <div onClick={() => setActive(null)}>
+      <Breadcrumbs topic={article.topic} title={article.title} />
+
+      <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8">
+        <div className="max-w-[720px]">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-[#5D7052]/12 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#5D7052]">
+              {article.topic}
+            </span>
+            <span className="rounded-full bg-[#5D7052]/12 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#5D7052]">
+              {article.level}
+            </span>
           </div>
 
-          <h1 className="mt-3 font-display text-[var(--text-3xl)] font-bold leading-[1.1] text-[#2C2C24]">
+          <h1 className="mt-3 font-display text-3xl font-bold leading-[1.1] text-[#2C2C24] sm:text-[var(--text-3xl)]">
             {article.title}
           </h1>
 
-          <div className="mt-4 space-y-4 font-display text-[1.12rem] leading-[1.9] text-[#2C2C24]">
-            {blocks.map((sentences, pi) => (
-              <p key={pi} className="m-0">
-                {sentences.map((s, si) =>
-                  s.tokens.map((tok, ti) => {
-                    if (!tok.word) return <span key={`${si}-${ti}`}>{tok.text}</span>;
-                    const word = tok.word;
-                    const id = `${pi}-${si}-${ti}`;
-                    const status = saved[word];
-                    const open = active?.id === id;
-                    return (
-                      <span key={`${si}-${ti}`} className="relative inline-block">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            const r = e.currentTarget.getBoundingClientRect();
-                            const flip = r.bottom > window.innerHeight * 0.62;
-                            openWord(id, word, s.sentence, flip);
-                          }}
-                          className={cn(
-                            "reader-word",
-                            !status && "reader-word--plain",
-                            status === "new" && "border-b-2 border-[#C18C5D]/70",
-                            status === "learning" && "border-b-2 border-dotted border-[#5D7052]/80",
-                            open && "bg-[#5D7052]/12",
-                          )}
-                        >
-                          {tok.text}
-                        </button>
-                        {open && (
-                          <WordBubble
-                            word={word}
-                            quickGloss={glosses[word]}
-                            entry={entries[word]}
-                            saved={Boolean(status)}
-                            status={status}
-                            statusLabel={status ? statusLabel[status] : undefined}
-                            flip={Boolean(active?.flip)}
-                            onMore={() => lookupEntry(word, s.sentence)}
-                            onSave={() => save(word, s.sentence)}
-                            savedLabel={t("reader.saved")}
-                            saveLabel={t("reader.saveWord")}
-                            moreLabel={t("reader.more")}
-                          />
-                        )}
-                      </span>
-                    );
-                  }),
-                )}
-              </p>
+          <BylineRow
+            source={article.source}
+            publishedAt={article.publishedAt}
+            minutes={article.minutes}
+            saved={saved}
+            onToggleSave={toggleArticleSave}
+          />
+
+          {article.image && !imgFailed && (
+            <div className="mt-5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={article.image}
+                alt=""
+                aria-hidden
+                onError={() => setImgFailed(true)}
+                className="aspect-[16/9] w-full rounded-[1.5rem] object-cover ring-1 ring-inset ring-black/[0.06]"
+              />
+              <p className="mt-1.5 text-xs text-[#A6A192]">{t("reader.imageCredit", { source: article.source })}</p>
+            </div>
+          )}
+
+          <div className="mt-5">
+            {blocks.map((block, bi) => (
+              <ArticleBlockView key={bi} block={block} blockIndex={bi} isFirst={bi === 0} ctx={glossCtx} />
             ))}
           </div>
 
@@ -224,110 +202,101 @@ export function ArticleReader({
             </a>
           )}
 
-          <div className="mt-6 rounded-[1.25rem] bg-[#5D7052]/8 p-4 text-center">
-            <p className="font-display text-lg font-bold text-[#2C2C24]">{t("reader.nowTalkTitle")}</p>
-            <p className="mx-auto mt-0.5 max-w-sm text-sm text-[#45403A]">
-              {t("reader.nowTalkBody")}
-            </p>
-            <Link href={`/learn/talk/${articleId}`} className="submit-btn mt-3">
-              <ChatCircle size={16} weight="fill" aria-hidden /> {t("reader.talkAbout")}
+          <div className="mt-6">
+            <FeedbackShareRow sourceUrl={article.sourceUrl} title={article.title} />
+          </div>
+
+          {/* Mobile: sidebar cards flow here, after the body, in mock order. */}
+          <div className="mt-6 space-y-4 lg:hidden">
+            <RelatedList topic={article.topic} articles={related} />
+            <InBriefCard keyPoints={article.keyPoints} />
+            <TagChips tags={article.tags} />
+            <TalkPromoCard articleId={articleId} />
+          </div>
+
+          <div className="mt-6">
+            <PrevNextNav prev={neighbors.prev} next={neighbors.next} />
+          </div>
+
+          <div className="mt-5 text-center">
+            <Link href="/learn" className="begin-button">
+              {t("reader.backToFeedLink")}
             </Link>
           </div>
         </div>
 
-        <div className="mt-5 text-center">
-          <Link href="/learn" className="begin-button">
-            {t("reader.backToFeedLink")}
-          </Link>
-        </div>
+        <aside className="mt-6 hidden space-y-4 lg:mt-0 lg:block">
+          <RelatedList topic={article.topic} articles={related} />
+          <InBriefCard keyPoints={article.keyPoints} />
+          <TagChips tags={article.tags} />
+          <StayInformedCard />
+          <TalkPromoCard articleId={articleId} />
+        </aside>
       </div>
     </div>
   );
 }
 
-function WordBubble({
-  word,
-  quickGloss,
-  entry,
-  saved,
-  status,
-  statusLabel,
-  flip,
-  onMore,
-  onSave,
-  savedLabel,
-  saveLabel,
-  moreLabel,
+function ArticleBlockView({
+  block,
+  blockIndex,
+  isFirst,
+  ctx,
 }: {
-  word: string;
-  quickGloss?: string;
-  entry: WordEntry | "loading" | null | undefined;
-  saved: boolean;
-  status?: WordStatus;
-  statusLabel?: string;
-  flip?: boolean;
-  onMore: () => void;
-  onSave: () => void;
-  savedLabel: string;
-  saveLabel: string;
-  moreLabel: string;
+  block: ArticleBlock;
+  blockIndex: number;
+  isFirst: boolean;
+  ctx: GlossContext;
 }) {
-  const entryObj = entry && entry !== "loading" ? entry : null;
-  const gloss = quickGloss ?? entryObj?.gloss ?? (entry === "loading" ? "…" : "—");
-  const hasMore = Boolean(entryObj?.example || entryObj?.partOfSpeech);
+  const pathKey = `b${blockIndex}`;
 
+  if (block.t === "h2") {
+    return (
+      <h2 className="mb-1 mt-7 font-display text-xl font-bold text-[#2C2C24] sm:text-2xl">
+        <GlossedText text={block.text} pathKey={pathKey} ctx={ctx} />
+      </h2>
+    );
+  }
+
+  if (block.t === "ul") {
+    return (
+      <ul className="my-2 space-y-2">
+        {block.items.map((item, ii) => (
+          <li key={ii} className="flex items-start gap-2.5">
+            <span className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full bg-[#5D7052]" aria-hidden />
+            <span className="font-display text-[1.12rem] leading-[1.9] text-[#2C2C24]">
+              <GlossedText text={item} pathKey={`${pathKey}.${ii}`} ctx={ctx} />
+            </span>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  if (block.t === "quote") {
+    return (
+      <div className="my-5 rounded-[1.25rem] bg-[#5D7052]/8 p-5">
+        <span aria-hidden className="block font-display text-4xl leading-none text-[#5D7052]/40">
+          “
+        </span>
+        <p className="-mt-3 font-display text-lg italic leading-relaxed text-[#2C2C24]">
+          <GlossedText text={block.text} pathKey={pathKey} ctx={ctx} />
+        </p>
+        {block.by && <p className="mt-2 text-sm text-[#78786C]">— {block.by}</p>}
+      </div>
+    );
+  }
+
+  // Paragraph — the first block in the article renders as the lede.
   return (
-    <span
-      onClick={(e) => e.stopPropagation()}
-      className={cn(
-        "bubble-in absolute left-1/2 z-20 w-[min(17rem,78vw)] -translate-x-1/2 rounded-2xl border border-[#DED8CF] bg-[#FEFEFA] p-3 text-left shadow-float",
-        flip ? "bottom-full mb-1.5" : "top-full mt-1.5",
-      )}
+    <p
+      className={
+        isFirst
+          ? "m-0 font-display text-[1.2rem] leading-[1.9] text-[#45403A]"
+          : "m-0 mt-4 font-display text-[1.12rem] leading-[1.9] text-[#2C2C24]"
+      }
     >
-      <span className="flex items-center justify-between gap-2">
-        <span className="block font-display text-base font-bold text-[#2C2C24]">{word}</span>
-        {status && statusLabel && (
-          <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-[#A6A192]">
-            {statusLabel}
-          </span>
-        )}
-      </span>
-
-      <span className="mt-0.5 block font-semibold text-[#5D7052]">{gloss}</span>
-
-      {entryObj?.partOfSpeech && (
-        <span className="mt-1 block text-[11px] italic text-[#A6A192]">{entryObj.partOfSpeech}</span>
-      )}
-      {entryObj?.example && (
-        <span className="mt-1 block text-sm italic leading-snug text-[#78786C]">“{entryObj.example}”</span>
-      )}
-
-      <span className="mt-2 flex items-center gap-3">
-        <button
-          type="button"
-          onClick={onSave}
-          className="inline-flex items-center gap-1 text-xs font-bold text-[#5D7052]"
-        >
-          {saved ? (
-            <>
-              <Check size={13} weight="bold" /> {savedLabel}
-            </>
-          ) : (
-            <>
-              <BookmarkSimple size={13} weight="bold" /> {saveLabel}
-            </>
-          )}
-        </button>
-        {!hasMore && entry !== "loading" && (
-          <button
-            type="button"
-            onClick={onMore}
-            className="text-xs font-bold text-[#A6A192] transition-colors hover:text-[#45403A]"
-          >
-            {moreLabel}
-          </button>
-        )}
-      </span>
-    </span>
+      <GlossedText text={block.text} pathKey={pathKey} ctx={ctx} />
+    </p>
   );
 }

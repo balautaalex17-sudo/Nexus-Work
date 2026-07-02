@@ -1,0 +1,191 @@
+"use client";
+
+import { BookmarkSimple, Check } from "@phosphor-icons/react/dist/ssr";
+import { cn } from "@/lib/utils";
+import type { WordEntry, WordStatus } from "@/lib/teaching/feedTypes";
+import { splitSentences, tokenizeForDisplay } from "@/lib/teaching/words";
+
+// The tap-to-gloss token loop, extracted verbatim from the pre-redesign
+// ArticleReader so EVERY block type (paragraph, heading, list item, quote) gets
+// the exact same tappable-word behavior. The lookup key per word is `tok.word`
+// (already normalized by tokenizeForDisplay) — this must never be re-normalized,
+// or a tap would miss the server's pre-gloss map.
+//
+// Collision-free ids across block types: the caller passes `pathKey` — `b{blockIndex}`
+// for a paragraph/heading/quote's text, `b{blockIndex}.{itemIndex}` for a list item —
+// and this component appends `-{sentenceIndex}-{tokenIndex}`.
+
+export interface ActiveWord {
+  id: string;
+  word: string;
+  sentence: string;
+  /** Open the gloss bubble ABOVE the word (it sits low in the viewport). */
+  flip: boolean;
+}
+
+export interface GlossContext {
+  glosses: Record<string, string>;
+  saved: Record<string, WordStatus>;
+  active: ActiveWord | null;
+  entries: Record<string, WordEntry | "loading" | null>;
+  statusLabel: Record<WordStatus, string>;
+  savedLabel: string;
+  saveLabel: string;
+  moreLabel: string;
+  openWord: (id: string, word: string, sentence: string, flip: boolean) => void;
+  onSave: (word: string, sentence: string) => void;
+  onMore: (word: string, sentence: string) => void;
+}
+
+export function GlossedText({
+  text,
+  pathKey,
+  ctx,
+  className,
+}: {
+  text: string;
+  pathKey: string;
+  ctx: GlossContext;
+  className?: string;
+}) {
+  const sentences = splitSentences(text).map((s) => ({ sentence: s, tokens: tokenizeForDisplay(s) }));
+
+  return (
+    <span className={className}>
+      {sentences.map((s, si) =>
+        s.tokens.map((tok, ti) => {
+          if (!tok.word) return <span key={`${si}-${ti}`}>{tok.text}</span>;
+          const word = tok.word;
+          const id = `${pathKey}-${si}-${ti}`;
+          const status = ctx.saved[word];
+          const open = ctx.active?.id === id;
+          return (
+            <span key={`${si}-${ti}`} className="relative inline-block">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const r = e.currentTarget.getBoundingClientRect();
+                  const flip = r.bottom > window.innerHeight * 0.62;
+                  ctx.openWord(id, word, s.sentence, flip);
+                }}
+                className={cn(
+                  "reader-word",
+                  !status && "reader-word--plain",
+                  status === "new" && "border-b-2 border-[#C18C5D]/70",
+                  status === "learning" && "border-b-2 border-dotted border-[#5D7052]/80",
+                  open && "bg-[#5D7052]/12",
+                )}
+              >
+                {tok.text}
+              </button>
+              {open && (
+                <WordBubble
+                  word={word}
+                  quickGloss={ctx.glosses[word]}
+                  entry={ctx.entries[word]}
+                  saved={Boolean(status)}
+                  status={status}
+                  statusLabel={status ? ctx.statusLabel[status] : undefined}
+                  flip={Boolean(ctx.active?.flip)}
+                  onMore={() => ctx.onMore(word, s.sentence)}
+                  onSave={() => ctx.onSave(word, s.sentence)}
+                  savedLabel={ctx.savedLabel}
+                  saveLabel={ctx.saveLabel}
+                  moreLabel={ctx.moreLabel}
+                />
+              )}
+            </span>
+          );
+        }),
+      )}
+    </span>
+  );
+}
+
+function WordBubble({
+  word,
+  quickGloss,
+  entry,
+  saved,
+  status,
+  statusLabel,
+  flip,
+  onMore,
+  onSave,
+  savedLabel,
+  saveLabel,
+  moreLabel,
+}: {
+  word: string;
+  quickGloss?: string;
+  entry: WordEntry | "loading" | null | undefined;
+  saved: boolean;
+  status?: WordStatus;
+  statusLabel?: string;
+  flip?: boolean;
+  onMore: () => void;
+  onSave: () => void;
+  savedLabel: string;
+  saveLabel: string;
+  moreLabel: string;
+}) {
+  const entryObj = entry && entry !== "loading" ? entry : null;
+  const gloss = quickGloss ?? entryObj?.gloss ?? (entry === "loading" ? "…" : "—");
+  const hasMore = Boolean(entryObj?.example || entryObj?.partOfSpeech);
+
+  return (
+    <span
+      onClick={(e) => e.stopPropagation()}
+      className={cn(
+        "bubble-in absolute left-1/2 z-20 w-[min(17rem,78vw)] -translate-x-1/2 rounded-2xl border border-[#DED8CF] bg-[#FEFEFA] p-3 text-left shadow-float",
+        flip ? "bottom-full mb-1.5" : "top-full mt-1.5",
+      )}
+    >
+      <span className="flex items-center justify-between gap-2">
+        <span className="block font-display text-base font-bold text-[#2C2C24]">{word}</span>
+        {status && statusLabel && (
+          <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-[#A6A192]">
+            {statusLabel}
+          </span>
+        )}
+      </span>
+
+      <span className="mt-0.5 block font-semibold text-[#5D7052]">{gloss}</span>
+
+      {entryObj?.partOfSpeech && (
+        <span className="mt-1 block text-[11px] italic text-[#A6A192]">{entryObj.partOfSpeech}</span>
+      )}
+      {entryObj?.example && (
+        <span className="mt-1 block text-sm italic leading-snug text-[#78786C]">“{entryObj.example}”</span>
+      )}
+
+      <span className="mt-2 flex items-center gap-3">
+        <button
+          type="button"
+          onClick={onSave}
+          className="inline-flex items-center gap-1 text-xs font-bold text-[#5D7052]"
+        >
+          {saved ? (
+            <>
+              <Check size={13} weight="bold" /> {savedLabel}
+            </>
+          ) : (
+            <>
+              <BookmarkSimple size={13} weight="bold" /> {saveLabel}
+            </>
+          )}
+        </button>
+        {!hasMore && entry !== "loading" && (
+          <button
+            type="button"
+            onClick={onMore}
+            className="text-xs font-bold text-[#A6A192] transition-colors hover:text-[#45403A]"
+          >
+            {moreLabel}
+          </button>
+        )}
+      </span>
+    </span>
+  );
+}
