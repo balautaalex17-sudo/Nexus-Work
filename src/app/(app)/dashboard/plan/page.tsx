@@ -1,4 +1,4 @@
-import { CaretRight } from "@phosphor-icons/react/dist/ssr";
+import { ArrowLeft, CaretRight } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { getCommittedPlan } from "@/actions/studyPlan";
@@ -102,6 +102,12 @@ export default async function StudyPlanPage() {
 
   return (
     <Section maxWidth="2xl" spacing="default">
+      <Link
+        href="/dashboard"
+        className="mb-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#5D7052] transition-colors hover:text-[#45403A]"
+      >
+        <ArrowLeft size={16} weight="bold" aria-hidden /> {t("backToDashboard")}
+      </Link>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow mb-3">{t("eyebrow")}</p>

@@ -65,6 +65,7 @@
     "thenOn": "Luego: {skill}",
     "clearMistakes": "Resuelve los errores pendientes",
     "eyebrow": "Plan de estudio",
+    "backToDashboard": "Volver al panel",
     "noDateTitle": "Fija la fecha de tu examen",
     "noDateBody": "Elige tu examen objetivo y el día en que lo harás. Crearemos un plan semana a semana centrado en tus puntos débiles.",
     "todaysFocus": "Enfoque de hoy",
