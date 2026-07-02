@@ -891,6 +891,18 @@ textarea {
   .heat-marker {
     transition: none;
   }
+  /* Kangaroo loader: freeze the hop sprite on frame 0 and the SVG fallback. */
+  .roo-track,
+  .roo-body-group,
+  .roo-ear-l,
+  .roo-ear-r,
+  .roo-tail,
+  .roo-eyes,
+  .roo-shadow,
+  .roo-dust-l,
+  .roo-dust-r {
+    animation: none;
+  }
 }
 
 /* Listening audio player: play/pause, seekable timeline, volume. The clips are
@@ -1859,13 +1871,44 @@ textarea {
 }
 
 /* ---------- Kangaroo loader (KangarooLoader.tsx) ---------- */
-/* Original hand-drawn mascot; hop cycle with squash-and-stretch,
-   ear/tail secondary motion, ground shadow, landing dust, and a blink. */
+/* Primary: a Higgsfield-generated hop SPRITE (4 frames in one transparent
+   strip) animated by translating an overflow-clipped track one frame-width per
+   step — the responsive-safe sprite technique. The hand-drawn SVG below is the
+   graceful fallback if the image fails to load. */
 .roo-loader {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
   gap: 14px;
+}
+
+/* sprite: viewport clips to one frame; the track is 4 frames wide and
+   translates by one frame (25% of its own width) per step, looping. */
+.roo-viewport {
+  position: relative;
+  overflow: hidden;
+}
+.roo-track {
+  width: 400%;
+  height: 100%;
+  background-image: url("/mascot/kangaroo-hop.webp");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  animation: roo-run 1.1s steps(4) infinite;
+  will-change: transform;
+}
+@keyframes roo-run {
+  to {
+    transform: translateX(-100%);
+  }
+}
+/* hidden load probe: background-image can't fire onError, so an <img> reports it */
+.roo-probe {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
 }
 .roo-stage {
   display: block;
