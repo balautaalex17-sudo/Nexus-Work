@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
+import { ArrowLeft, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import type { ArticleBlock, FeedArticle, ReadableArticle, WordEntry, WordStatus } from "@/lib/teaching/feedTypes";
 import {
   glossArticleAction,
@@ -146,7 +146,16 @@ export function ArticleReader({
 
   return (
     <div onClick={() => setActive(null)}>
-      <Breadcrumbs topic={article.topic} title={article.title} />
+      <Link
+        href="/learn"
+        className="inline-flex items-center gap-1.5 text-sm font-bold text-[#5D7052] transition-colors hover:text-[#45403A]"
+      >
+        <ArrowLeft size={16} weight="bold" aria-hidden /> {t("reader.backToFeedLink")}
+      </Link>
+
+      <div className="mt-2">
+        <Breadcrumbs topic={article.topic} title={article.title} />
+      </div>
 
       <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8">
         <div className="max-w-[720px]">
@@ -223,6 +232,7 @@ export function ArticleReader({
 
           <div className="mt-5 text-center">
             <Link href="/learn" className="begin-button">
+              <ArrowLeft size={14} weight="bold" aria-hidden />
               {t("reader.backToFeedLink")}
             </Link>
           </div>
