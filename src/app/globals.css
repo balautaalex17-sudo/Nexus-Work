@@ -1855,3 +1855,130 @@ textarea {
     opacity: 1;
   }
 }
+
+/* ---------- Kangaroo loader (KangarooLoader.tsx) ---------- */
+/* Original hand-drawn mascot; hop cycle with squash-and-stretch,
+   ear/tail secondary motion, ground shadow, landing dust, and a blink. */
+.roo-loader {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.roo-stage {
+  display: block;
+  height: auto;
+}
+.roo-body-group {
+  transform-origin: 100px 178px;
+  animation: roo-hop 1.6s cubic-bezier(0.45, 0, 0.4, 1) infinite;
+  will-change: transform;
+}
+.roo-ear-l,
+.roo-ear-r,
+.roo-tail,
+.roo-eyes,
+.roo-dust-l,
+.roo-dust-r {
+  transform-box: fill-box;
+}
+.roo-ear-l { transform-origin: 78% 88%; animation: roo-ear-l 1.6s ease-in-out infinite; }
+.roo-ear-r { transform-origin: 22% 88%; animation: roo-ear-r 1.6s ease-in-out infinite; }
+.roo-tail  { transform-origin: 8% 65%;  animation: roo-tail 1.6s ease-in-out infinite; }
+.roo-eyes  { transform-origin: 50% 50%; animation: roo-blink 3.2s ease-in-out infinite; }
+.roo-shadow {
+  transform-origin: 100px 188px;
+  animation: roo-shadow 1.6s cubic-bezier(0.45, 0, 0.4, 1) infinite;
+}
+.roo-dust-l, .roo-dust-r { transform-origin: center; opacity: 0; }
+.roo-dust-l { animation: roo-dust-l 1.6s ease-out infinite; }
+.roo-dust-r { animation: roo-dust-r 1.6s ease-out infinite; }
+
+@keyframes roo-hop {
+  0%   { transform: translateY(0) scale(1, 1); animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1); }
+  12%  { transform: translateY(4px) scale(1.09, 0.9); animation-timing-function: cubic-bezier(0.32, 0, 0.28, 1); }
+  26%  { transform: translateY(-28px) scale(0.945, 1.075); animation-timing-function: cubic-bezier(0.3, 0, 0.55, 1); }
+  38%  { transform: translateY(-36px) scale(0.985, 1.02); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6); }
+  54%  { transform: translateY(-6px) scale(0.96, 1.06); animation-timing-function: cubic-bezier(0.5, 0, 0.7, 1); }
+  61%  { transform: translateY(3px) scale(1.12, 0.865); animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1); }
+  73%  { transform: translateY(-1px) scale(0.975, 1.03); animation-timing-function: ease-in-out; }
+  85%  { transform: translateY(0) scale(1.01, 0.99); animation-timing-function: ease-in-out; }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes roo-ear-l {
+  0%   { transform: rotate(0deg); }
+  12%  { transform: rotate(9deg); }
+  28%  { transform: rotate(-14deg); }
+  42%  { transform: rotate(-5deg); }
+  60%  { transform: rotate(13deg); }
+  74%  { transform: rotate(-5deg); }
+  88%  { transform: rotate(2deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes roo-ear-r {
+  0%   { transform: rotate(0deg); }
+  12%  { transform: rotate(-9deg); }
+  28%  { transform: rotate(14deg); }
+  42%  { transform: rotate(5deg); }
+  60%  { transform: rotate(-13deg); }
+  74%  { transform: rotate(5deg); }
+  88%  { transform: rotate(-2deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes roo-tail {
+  0%   { transform: rotate(0deg); }
+  12%  { transform: rotate(4deg); }
+  28%  { transform: rotate(-9deg); }
+  42%  { transform: rotate(-5deg); }
+  62%  { transform: rotate(6deg); }
+  78%  { transform: rotate(-2deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes roo-shadow {
+  0%   { transform: scale(1); opacity: 0.1; }
+  12%  { transform: scale(1.08); opacity: 0.14; }
+  38%  { transform: scale(0.66); opacity: 0.05; }
+  61%  { transform: scale(1.14); opacity: 0.15; }
+  80%  { transform: scale(1); opacity: 0.1; }
+  100% { transform: scale(1); opacity: 0.1; }
+}
+@keyframes roo-dust-l {
+  0%, 57% { opacity: 0; transform: translate(0, 0) scale(0.35); }
+  64%     { opacity: 0.9; }
+  82%     { opacity: 0; transform: translate(-16px, -9px) scale(1.1); }
+  100%    { opacity: 0; transform: translate(-16px, -9px) scale(1.1); }
+}
+@keyframes roo-dust-r {
+  0%, 57% { opacity: 0; transform: translate(0, 0) scale(0.35); }
+  64%     { opacity: 0.9; }
+  82%     { opacity: 0; transform: translate(16px, -9px) scale(1.1); }
+  100%    { opacity: 0; transform: translate(16px, -9px) scale(1.1); }
+}
+@keyframes roo-blink {
+  0%, 88%, 96%, 100% { transform: scaleY(1); }
+  92% { transform: scaleY(0.08); }
+}
+
+/* Time-calibrated progress bar under the kangaroo. Decelerating fill that
+   rests near 95% — pace set per surface via animation-duration inline. */
+.roo-bar {
+  height: 6px;
+  background: rgba(44, 44, 36, 0.08);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.roo-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #5d7052, #778a66);
+  transform-origin: left center;
+  transform: scaleX(0.03);
+  animation: roo-fill 15s forwards;
+}
+@keyframes roo-fill {
+  0%   { transform: scaleX(0.03); animation-timing-function: cubic-bezier(0.2, 0.6, 0.45, 1); }
+  18%  { transform: scaleX(0.38); animation-timing-function: cubic-bezier(0.3, 0.5, 0.5, 1); }
+  45%  { transform: scaleX(0.62); animation-timing-function: cubic-bezier(0.35, 0.4, 0.55, 1); }
+  75%  { transform: scaleX(0.82); animation-timing-function: cubic-bezier(0.4, 0.3, 0.6, 1); }
+  100% { transform: scaleX(0.955); }
+}

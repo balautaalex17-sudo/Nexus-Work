@@ -4,6 +4,8 @@ import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { BlobField } from "@/components/ui/BlobField";
 import { Card } from "@/components/ui/Card";
+import { KangarooLoader } from "@/components/ui/KangarooLoader";
+import { isListeningSlug, isSpeakingSlug } from "@/lib/exams/slugs";
 import { PART_NAMES } from "@/lib/exercises/itemDetails";
 import { EXAM_CODES, type Exam } from "@/lib/exercises/types";
 import { isWritingPart, type WritingPartId, writingExamSpec } from "@/lib/exercises/writing";
@@ -58,11 +60,11 @@ export default function PracticeLoading() {
           {copy.title}
         </h1>
         <p className="text-[#78786C] mb-6">{copy.description}</p>
-        <div className="inline-flex items-center gap-2 text-[#5D7052]">
-          <span className="h-2 w-2 rounded-full bg-[#5D7052] animate-pulse" style={{ animationDelay: "0ms" }} />
-          <span className="h-2 w-2 rounded-full bg-[#5D7052] animate-pulse" style={{ animationDelay: "150ms" }} />
-          <span className="h-2 w-2 rounded-full bg-[#5D7052] animate-pulse" style={{ animationDelay: "300ms" }} />
-        </div>
+        <KangarooLoader
+          expectedMs={
+            !part ? 12000 : isListeningSlug(part) ? 30000 : isSpeakingSlug(part) ? 15000 : 12000
+          }
+        />
       </Card>
     </div>
   );
