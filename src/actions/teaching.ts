@@ -538,22 +538,27 @@ export async function recordArticleOpenAction(id: string): Promise<{ ok: true } 
   }
 }
 
-/** Read one article, leveling its body on first open. */
+/**
+ * Read one article, leveling its body on first open. `notFound: true` means the
+ * article genuinely doesn't exist (dead link); `notFound: false` means the row
+ * is real but is temporarily unable to load (e.g. the AI leveling call failed)
+ * — the caller should offer a retry, not a hard 404.
+ */
 export async function getArticleAction(
   id: string,
-): Promise<{ article: ReadableArticle } | { error: string }> {
-  if (!z.string().min(10).max(80).safeParse(id).success) return { error: "Invalid article." };
+): Promise<{ article: ReadableArticle } | { error: string; notFound: boolean }> {
+  if (!z.string().min(10).max(80).safeParse(id).success) return { error: "Invalid article.", notFound: true };
   try {
     const supabase = await createClient();
     const { data: claimsData } = await supabase.auth.getClaims();
     const userId = claimsData?.claims.sub;
-    if (!userId) return { error: "Unauthorized" };
+    if (!userId) return { error: "Unauthorized", notFound: true };
 
     const article = await getOrLevelArticle(id);
-    if (!article) return { error: "Article not found." };
+    if (!article) return { error: "Article not found.", notFound: true };
     return { article };
   } catch (error) {
-    return { error: safeActionError(error, "Could not load the article.") };
+    return { error: safeActionError(error, "Could not load the article."), notFound: false };
   }
 }
 

@@ -65,6 +65,8 @@
     "listen": "Écouter",
     "backToFeed": "Retour au fil",
     "backToFeedLink": "Retour au fil",
+    "unavailableTitle": "Cet article n'est pas encore prêt",
+    "unavailableBody": "Nous n'avons pas pu le préparer pour l'instant — réessayez dans un instant.",
     "minRead": "{count, plural, one {# min de lecture} other {# min de lecture}}",
     "statusNew": "Nouveau mot",
     "statusLearning": "En cours",

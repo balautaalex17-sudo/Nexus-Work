@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { getArticleAction } from "@/actions/teaching";
 import { ArticleReader } from "@/components/learn/ArticleReader";
 import { Section } from "@/components/ui/Section";
@@ -35,7 +36,21 @@ async function readInitialSaved(articleId: string): Promise<boolean> {
 export default async function ReadPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const res = await getArticleAction(id);
-  if ("error" in res) notFound();
+  if ("error" in res) {
+    if (res.notFound) notFound();
+    // The article exists but couldn't be prepared right now (e.g. a transient
+    // AI-call failure) — offer a retry instead of a confusing hard 404.
+    const t = await getTranslations("learn");
+    return (
+      <Section maxWidth="xl" className="!pt-16 pb-12 text-center">
+        <p className="font-display text-2xl font-bold text-[#2C2C24]">{t("reader.unavailableTitle")}</p>
+        <p className="mt-2 text-[#78786C]">{t("reader.unavailableBody")}</p>
+        <Link href="/learn" className="begin-button mt-6 inline-flex">
+          {t("reader.backToFeedLink")}
+        </Link>
+      </Section>
+    );
+  }
   const { article } = res;
 
   const [related, neighbors, initialSaved] = await Promise.all([

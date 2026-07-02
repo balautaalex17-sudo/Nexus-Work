@@ -65,6 +65,8 @@
     "listen": "Listen",
     "backToFeed": "Back to feed",
     "backToFeedLink": "Back to feed",
+    "unavailableTitle": "This article isn't ready yet",
+    "unavailableBody": "We couldn't prepare it just now — please try again in a moment.",
     "minRead": "{count, plural, one {# min read} other {# min read}}",
     "statusNew": "New word",
     "statusLearning": "Learning",

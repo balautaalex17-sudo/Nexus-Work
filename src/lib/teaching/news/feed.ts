@@ -326,7 +326,11 @@ export async function getOrLevelArticle(id: string): Promise<ReadableArticle | n
         .eq("id", id);
     } catch (error) {
       console.error("[feed] levelArticleBody failed", error);
-      return null;
+      // The row is real (found above) — this is a transient AI-call failure
+      // (rate limit, provider outage, etc.), not a missing article. Throw
+      // instead of returning null so the caller can tell "doesn't exist"
+      // (true 404) apart from "temporarily unavailable" (retry-able).
+      throw new Error("LEVEL_FAILED");
     }
   }
 
