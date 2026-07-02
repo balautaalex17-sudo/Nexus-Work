@@ -10,15 +10,22 @@ import {
   getArticleGlossSource,
   getFeed,
   getForYouFeed,
+  getMostRead,
   getOrLevelArticle,
+  recordArticleOpen,
   saveArticleGlosses,
 } from "@/lib/teaching/news/feed";
+import { extractTrending } from "@/lib/teaching/news/trending";
+import { getSubtopics } from "@/lib/teaching/news/subtopics";
 import { deriveForYouTopics } from "@/lib/teaching/forYou";
 import type {
+  CategoryGroup,
   DueReview,
   FeedArticle,
+  FeedBundle,
   GlossResult,
   ReadableArticle,
+  SavedArticle,
   VocabHorizonData,
   VocabularyStats,
   VocabularyWord,
@@ -309,6 +316,225 @@ export async function getForYouFeedAction(
     return { feed };
   } catch (error) {
     return { error: safeActionError(error, "Could not load your feed.") };
+  }
+}
+
+// --- Feed portal bundles (news-portal redesign) ---
+
+const SAVED_MAX = 50;
+
+// Defensive parse of the stored bookmark snapshots (JSONB shape drift never
+// breaks the feed; malformed entries are dropped).
+function parseSavedArticles(prefs: Record<string, unknown> | null | undefined): SavedArticle[] {
+  const learn = ((prefs as { learn?: unknown } | null | undefined)?.learn ?? {}) as Record<string, unknown>;
+  const raw = Array.isArray(learn.savedArticles) ? learn.savedArticles : [];
+  const out: SavedArticle[] = [];
+  for (const x of raw) {
+    if (!x || typeof x !== "object") continue;
+    const o = x as Record<string, unknown>;
+    if (typeof o.id !== "string" || typeof o.title !== "string") continue;
+    out.push({
+      id: o.id,
+      title: o.title,
+      source: typeof o.source === "string" ? o.source : "News",
+      image: typeof o.image === "string" ? o.image : null,
+      topic: typeof o.topic === "string" ? o.topic : "",
+      savedAt: typeof o.savedAt === "string" ? o.savedAt : "",
+    });
+  }
+  return out;
+}
+
+async function readSavedArticles(supabase: SupabaseClient, userId: string): Promise<SavedArticle[]> {
+  const { data } = await supabase
+    .from("profiles")
+    .select("preferences")
+    .eq("id", userId)
+    .maybeSingle<{ preferences: Record<string, unknown> | null }>();
+  return parseSavedArticles(data?.preferences);
+}
+
+// "Most read" honesty: only genuinely-opened rows come ranked from the DB; when
+// tracking is young we pad with the current feed's top stories (no fake counts
+// are ever displayed — the card shows ranking only).
+function padMostRead(mostRead: FeedArticle[], feed: FeedArticle[], limit = 5): FeedArticle[] {
+  const have = new Set(mostRead.map((a) => a.id));
+  const out = [...mostRead];
+  for (const item of feed) {
+    if (out.length >= limit) break;
+    if (have.has(item.id)) continue;
+    have.add(item.id);
+    out.push(item);
+  }
+  return out.slice(0, limit);
+}
+
+// For You "Explore by category": group the blend by its source topics (zero
+// extra fetches). Hidden below 2 groups — a one-column band reads broken.
+function groupCategories(feed: FeedArticle[]): CategoryGroup[] {
+  const by = new Map<string, FeedArticle[]>();
+  for (const a of feed) {
+    if (!a.sourceTopic) continue;
+    const list = by.get(a.sourceTopic) ?? [];
+    if (list.length < 2) list.push(a);
+    by.set(a.sourceTopic, list);
+  }
+  const groups = [...by.entries()]
+    .filter(([, items]) => items.length >= 2)
+    .slice(0, 4)
+    .map(([name, items]) => ({ name, items }));
+  return groups.length >= 2 ? groups : [];
+}
+
+/** Everything the TOPIC portal renders, in one round trip. */
+export async function getFeedBundleAction(
+  topic: string,
+  level?: string,
+  language?: string,
+  opts?: FeedOptsInput,
+): Promise<{ bundle: FeedBundle } | { error: string }> {
+  if (!topicSchema.safeParse(topic).success) return { error: "Invalid topic." };
+  const parsedOpts = feedOptsSchema.safeParse(opts);
+  try {
+    const supabase = await createClient();
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const userId = claimsData?.claims.sub;
+    if (!userId) return { error: "Unauthorized" };
+
+    const resolvedLevel = await effectiveLevel(supabase, userId, level);
+    const resolvedLang = await effectiveContentLanguage(supabase, userId, language);
+    const [feed, mostReadDb, subtopics, saved] = await Promise.all([
+      getFeed(topic, resolvedLevel, resolvedLang, parsedOpts.success ? parsedOpts.data : undefined),
+      getMostRead(topic, resolvedLevel, resolvedLang),
+      getSubtopics(topic, resolvedLang),
+      readSavedArticles(supabase, userId),
+    ]);
+    return {
+      bundle: {
+        feed,
+        mostRead: padMostRead(mostReadDb, feed),
+        trending: extractTrending(feed.map((f) => f.title)),
+        categories: [],
+        subtopics,
+        saved,
+      },
+    };
+  } catch (error) {
+    return { error: safeActionError(error, "Could not load the feed.") };
+  }
+}
+
+/** Everything the FOR YOU portal renders, in one round trip. */
+export async function getForYouBundleAction(
+  level?: string,
+  language?: string,
+  opts?: FeedOptsInput,
+): Promise<{ bundle: FeedBundle } | { error: string }> {
+  const parsedOpts = feedOptsSchema.safeParse(opts);
+  try {
+    const supabase = await createClient();
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const userId = claimsData?.claims.sub;
+    if (!userId) return { error: "Unauthorized" };
+
+    const resolvedLevel = await effectiveLevel(supabase, userId, level);
+    const resolvedLang = await effectiveContentLanguage(supabase, userId, language);
+    const topics = await deriveForYouTopics(supabase, userId);
+    const [feed, mostReadDb, saved] = await Promise.all([
+      getForYouFeed(resolvedLevel, resolvedLang, topics, parsedOpts.success ? parsedOpts.data : undefined),
+      getMostRead(null, resolvedLevel, resolvedLang),
+      readSavedArticles(supabase, userId),
+    ]);
+    return {
+      bundle: {
+        feed,
+        mostRead: padMostRead(mostReadDb, feed),
+        trending: extractTrending(feed.map((f) => f.title)),
+        categories: groupCategories(feed),
+        subtopics: null,
+        saved,
+      },
+    };
+  } catch (error) {
+    return { error: safeActionError(error, "Could not load your feed.") };
+  }
+}
+
+const saveArticleSchema = z.object({
+  id: z.string().min(10).max(80),
+  title: z.string().min(1).max(300),
+  source: z.string().max(120).default("News"),
+  image: z.string().max(600).nullable().optional(),
+  topic: z.string().max(60).default(""),
+});
+
+/**
+ * Toggle an article bookmark (snapshot into preferences.learn.savedArticles,
+ * newest first, cap 50). Uses the raw spread-merge write pattern (like
+ * setLearnLanguageAction) so sibling preference keys are preserved. Known
+ * limitation: preferences is last-writer-wins — two tabs toggling within the
+ * same instant can lose one toggle (accepted; documented in the plan).
+ */
+export async function toggleSavedArticleAction(
+  input: z.infer<typeof saveArticleSchema>,
+): Promise<{ saved: boolean } | { error: string }> {
+  const parsed = saveArticleSchema.safeParse(input);
+  if (!parsed.success) return { error: "Invalid article." };
+  try {
+    const supabase = await createClient();
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const userId = claimsData?.claims.sub;
+    if (!userId) return { error: "Unauthorized" };
+
+    const { data: prof } = await supabase
+      .from("profiles")
+      .select("preferences")
+      .eq("id", userId)
+      .maybeSingle<{ preferences: Record<string, unknown> | null }>();
+    const prev = (prof?.preferences ?? {}) as Record<string, unknown>;
+    const prevLearn = (prev.learn ?? {}) as Record<string, unknown>;
+    const current = parseSavedArticles(prev);
+
+    const exists = current.some((a) => a.id === parsed.data.id);
+    const nextList = exists
+      ? current.filter((a) => a.id !== parsed.data.id)
+      : [
+          {
+            id: parsed.data.id,
+            title: parsed.data.title,
+            source: parsed.data.source,
+            image: parsed.data.image ?? null,
+            topic: parsed.data.topic,
+            savedAt: new Date().toISOString(),
+          },
+          ...current,
+        ].slice(0, SAVED_MAX);
+
+    const preferences = { ...prev, learn: { ...prevLearn, savedArticles: nextList } };
+    const { error } = await supabase.from("profiles").update({ preferences }).eq("id", userId);
+    if (error) return { error: safeActionError(error, "Could not save the article.") };
+    return { saved: !exists };
+  } catch (error) {
+    return { error: safeActionError(error, "Could not save the article.") };
+  }
+}
+
+/**
+ * Record a REAL article open (fired once from the reader's client mount, like
+ * harvestArticleAction — a Link prefetch never runs client effects, so the
+ * "Most read" counter only counts actual reads). Best-effort.
+ */
+export async function recordArticleOpenAction(id: string): Promise<{ ok: true } | { error: string }> {
+  if (!z.string().min(10).max(80).safeParse(id).success) return { error: "Invalid article." };
+  try {
+    const supabase = await createClient();
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const userId = claimsData?.claims.sub;
+    if (!userId) return { error: "Unauthorized" };
+    await recordArticleOpen(id);
+    return { ok: true };
+  } catch (error) {
+    return { error: safeActionError(error, "Could not record the read.") };
   }
 }
 

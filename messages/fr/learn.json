@@ -82,7 +82,26 @@
     "play": "Lire",
     "pause": "Pause",
     "showTranscript": "Afficher la transcription",
-    "hideTranscript": "Masquer la transcription"
+    "hideTranscript": "Masquer la transcription",
+    "breadcrumbHome": "Learn",
+    "inBrief": "In brief",
+    "relevantTopics": "Relevant topics",
+    "moreAbout": "More about {topic}",
+    "didYouLike": "Did you like this article?",
+    "yes": "Yes",
+    "no": "No",
+    "thanksFeedback": "Thanks — noted!",
+    "shareArticle": "Share the article",
+    "copyLink": "Copy link",
+    "linkCopied": "Copied!",
+    "shareOnX": "Share on X",
+    "shareOnFacebook": "Share on Facebook",
+    "prevArticle": "Previous article",
+    "nextArticle": "Next article",
+    "imageCredit": "Source: {source}",
+    "saveArticle": "Save",
+    "savedArticleState": "Saved",
+    "talkPromoEyebrow": "Keep practicing"
   },
   "vocab": {
     "statusNew": "Nouveau",
@@ -208,5 +227,27 @@
       "title": "Votre prochain article est prêt",
       "body": "Reprenez là où vous vous êtes arrêté — juste deux ou trois minutes."
     }
+  },
+  "portal": {
+    "seeMore": "See more",
+    "seeAll": "See all",
+    "topRecommendations": "Top recommendations",
+    "topTopicStories": "Top {topic} stories",
+    "latestNews": "Latest news",
+    "latestFrom": "The latest on {topic}",
+    "loadMore": "Load more",
+    "mostRead": "Most read",
+    "trendingNow": "Trending now",
+    "stayInformed": "Stay informed",
+    "stayInformedBody": "Get a gentle reminder with fresh stories at your level, right on this device.",
+    "enableNotifications": "Turn on notifications",
+    "notificationsOn": "Notifications are on",
+    "notificationsError": "Could not turn on notifications.",
+    "exploreByCategory": "Explore by category",
+    "everythingAbout": "Everything about {topic}",
+    "savedStories": "Saved stories",
+    "save": "Save",
+    "removeSaved": "Remove from saved",
+    "moreCount": "+{count} more"
   }
 }

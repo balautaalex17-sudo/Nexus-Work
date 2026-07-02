@@ -60,6 +60,28 @@ export interface SavedArticle {
   savedAt: string;
 }
 
+/** One "Explore by category" column (For You: a blended topic + its stories). */
+export interface CategoryGroup {
+  name: string;
+  items: FeedArticle[];
+}
+
+/** Everything the feed portal renders, in one round trip per mode. */
+export interface FeedBundle {
+  feed: FeedArticle[];
+  /** Genuinely most-opened articles in the partition; may be shorter than 5 —
+   *  the UI pads with top feed items rather than showing fake ranking. */
+  mostRead: FeedArticle[];
+  /** Entity chips derived from the actual feed headlines ([] hides the card). */
+  trending: string[];
+  /** For You: the learner's blended topics with 2 stories each ([] hides). */
+  categories: CategoryGroup[];
+  /** Topic mode: AI-derived subtopic names (null hides the band). */
+  subtopics: string[] | null;
+  /** The learner's bookmarked articles (snapshots; ids drive the buttons). */
+  saved: SavedArticle[];
+}
+
 // --- Reading: translation + the Personal Language Graph (client-safe shapes) ---
 
 export type WordStatus = "new" | "learning" | "known";
