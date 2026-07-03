@@ -219,45 +219,46 @@ textarea {
    hero stacks and scrolls. The element+class selector wins over the section's
    spacing="lg" top padding without needing !important. */
 section.landing-hero-fit {
-  padding-top: 1rem;
+  padding-top: 1.25rem;
 }
 @media (min-width: 768px) {
   section.landing-hero-fit {
-    padding-top: 1.5rem;
+    padding-top: 2rem;
   }
 }
-/* Short viewports: KEEP enough top padding to clear the floating (sticky top-4)
-   nav so it never overlaps the hero content (the eyebrow / exam tabs / card
-   header) - do NOT reclaim it. Fit the fold instead by scaling the demo card,
-   and the left column only when the viewport is genuinely too short to fit it at
-   full size (so the left text stays 100% on all but the shortest screens). */
+/* Short viewports: KEEP a comfortable gap below the floating (sticky top-4) nav
+   so it has real breathing room above the hero content (the eyebrow / exam tabs
+   / card header) - do NOT squeeze it to the minimum. Fit the fold instead by
+   scaling the demo card, and the left column only when the viewport is genuinely
+   too short to fit it at full size (so the left text stays 100% on all but the
+   shortest screens). */
 @media (min-width: 1024px) and (max-height: 860px) {
   section.landing-hero-fit {
-    padding-top: 1.25rem;
+    padding-top: 2rem;
   }
   .hero-demo-fit {
-    zoom: 0.96;
+    zoom: 0.95;
   }
 }
 @media (min-width: 1024px) and (max-height: 790px) {
   .hero-demo-fit {
-    zoom: 0.93;
+    zoom: 0.92;
   }
 }
 @media (min-width: 1024px) and (max-height: 730px) {
   .hero-left-fit {
-    zoom: 0.96;
+    zoom: 0.95;
   }
   .hero-demo-fit {
-    zoom: 0.9;
+    zoom: 0.88;
   }
 }
 @media (min-width: 1024px) and (max-height: 700px) {
   .hero-left-fit {
-    zoom: 0.93;
+    zoom: 0.92;
   }
   .hero-demo-fit {
-    zoom: 0.87;
+    zoom: 0.85;
   }
 }
 
@@ -873,6 +874,31 @@ section.landing-hero-fit {
   }
 }
 
+/* Skeleton "parchment sheen": a slow, low-contrast warm sweep for a content
+   placeholder's image frame (the article-reader loading skeleton). Text bars use
+   Tailwind's built-in animate-pulse; this is the image zone's own single, distinct
+   treatment so it never competes with the pulsing bars (one metaphor per zone). */
+.skeleton-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 32%,
+    rgba(255, 253, 247, 0.55) 50%,
+    transparent 68%
+  );
+  background-size: 220% 100%;
+  animation: skeleton-sheen 2.6s ease-in-out infinite;
+}
+@keyframes skeleton-sheen {
+  0% {
+    background-position: 180% 0;
+  }
+  100% {
+    background-position: -80% 0;
+  }
+}
+
 /* Motion is force-enabled site-wide (product decision, 2026-06-24): this
    reduced-motion suppression is intentionally disabled via an always-false
    condition (no screen is 100000px wide), so animations play regardless of the
@@ -940,6 +966,9 @@ section.landing-hero-fit {
   }
   .heat-marker {
     transition: none;
+  }
+  .skeleton-sheen {
+    animation: none;
   }
   /* Kangaroo loader: freeze the hop sprite on frame 0 and the SVG fallback. */
   .roo-track,
