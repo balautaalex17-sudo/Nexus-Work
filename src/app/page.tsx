@@ -8,7 +8,6 @@ import { Section } from "@/components/ui/Section";
 import { BlobField } from "@/components/ui/BlobField";
 import { NavPill } from "@/components/ui/NavPill";
 import { LiveMarkDemo } from "@/components/landing/LiveMarkDemo";
-import { HeroOrbs } from "@/components/landing/HeroOrbs";
 import { ScopeChips } from "@/components/landing/ScopeChips";
 import { FeatureStrip } from "@/components/landing/FeatureStrip";
 import { FreshMarquee } from "@/components/landing/FreshMarquee";
@@ -97,7 +96,6 @@ export default async function LandingPage() {
           sits just under the flush nav with no dead band above it; keep the
           generous bottom padding. `!` because cn() is a plain join, not merge. */}
       <Section maxWidth="2xl" spacing="lg" className="overflow-hidden landing-hero-fit">
-        <HeroOrbs />
         <div className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.25fr] lg:gap-24">
           {/* Left — the promise, explained.
               At `lg` (the two-column hero) the vertical rhythm is tightened so
