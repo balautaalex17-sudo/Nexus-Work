@@ -223,7 +223,7 @@ section.landing-hero-fit {
 }
 @media (min-width: 768px) {
   section.landing-hero-fit {
-    padding-top: 2rem;
+    padding-top: 2.25rem;
   }
 }
 /* Short viewports: KEEP a comfortable gap below the floating (sticky top-4) nav
@@ -234,7 +234,7 @@ section.landing-hero-fit {
    shortest screens). */
 @media (min-width: 1024px) and (max-height: 860px) {
   section.landing-hero-fit {
-    padding-top: 2rem;
+    padding-top: 2.25rem;
   }
   .hero-demo-fit {
     zoom: 0.95;
