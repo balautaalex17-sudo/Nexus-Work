@@ -34,7 +34,9 @@ const ROO_ASPECT = 437 / 440;
 
 export function KangarooLoader({
   expectedMs = 15000,
-  size = 118,
+  // Big enough that the bold hand-inked vintage line still reads; at ~118px it
+  // downscales to a thin, soft line and loses the cartoon character.
+  size = 180,
   showBar = true,
   className,
 }: KangarooLoaderProps) {

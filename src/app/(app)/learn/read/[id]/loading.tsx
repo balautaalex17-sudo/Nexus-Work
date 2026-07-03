@@ -10,7 +10,7 @@ export default function Loading() {
           <div className="h-4 w-40 animate-pulse rounded bg-[#E6DCCD]/70" />
           <div className="mt-4 h-8 w-3/4 animate-pulse rounded bg-[#E6DCCD]/70" />
           <div className="mt-6 flex justify-center py-2">
-            <KangarooLoader size={116} expectedMs={12000} />
+            <KangarooLoader expectedMs={12000} />
           </div>
         </div>
       </div>
