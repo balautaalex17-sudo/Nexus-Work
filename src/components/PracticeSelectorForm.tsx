@@ -199,7 +199,7 @@ export function PracticeSelectorForm() {
   })).filter((paper) => paper.options.length > 0);
 
   return (
-    <Section maxWidth="2xl" spacing="default">
+    <Section maxWidth="2xl" spacing="sm">
       <p className="eyebrow mb-3">{t("selector.eyebrow")}</p>
       <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight text-[#2C2C24] mb-3">
         {t("selector.heading")}
