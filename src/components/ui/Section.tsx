@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import type { HTMLAttributes } from "react";
 
-type MaxWidth = "md" | "lg" | "xl" | "paper" | "2xl" | "3xl" | "wide";
+type MaxWidth = "md" | "lg" | "xl" | "paper" | "2xl" | "3xl";
 type Tone = "default" | "stone" | "sand" | "moss" | "clay";
 
 interface SectionProps extends HTMLAttributes<HTMLElement> {
@@ -17,10 +17,6 @@ const widths: Record<MaxWidth, string> = {
   paper: "max-w-[960px]",
   "2xl": "max-w-7xl",
   "3xl": "max-w-screen-2xl",
-  // Extra-wide — for bands that should fill a wide monitor (e.g. the exam
-  // constellation + feature strip), so the 90%-zoom side gutters don't read
-  // as empty on large screens.
-  wide: "max-w-[1800px]",
 };
 
 const tones: Record<Tone, string> = {

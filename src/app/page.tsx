@@ -193,9 +193,7 @@ export default async function LandingPage() {
       </Section>
 
       {/* ───────────────── Built for real exams ───────────────── */}
-      {/* Extra-wide so the exam constellation + feature strip fill a wide
-          monitor instead of leaving big side gutters after the 90% zoom. */}
-      <Section maxWidth="wide" spacing="default">
+      <Section maxWidth="2xl" spacing="default">
         <Reveal className="mb-8 text-center md:mb-10">
           <p className="eyebrow">{t("exams.eyebrow")}</p>
         </Reveal>
@@ -203,7 +201,7 @@ export default async function LandingPage() {
       </Section>
 
       {/* ───────────────── The value loop ───────────────── */}
-      <Section maxWidth="wide" spacing="sm">
+      <Section maxWidth="2xl" spacing="sm">
         <FeatureStrip />
       </Section>
 
