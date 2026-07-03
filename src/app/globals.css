@@ -207,6 +207,47 @@ textarea {
   background: transparent;
 }
 
+/* Hero fold fit.
+   The landing hero (the whole left column + the complete demo card) must both
+   sit in ONE viewport. On roomy screens it does, at full size. But a 1080p
+   laptop at 125-150% Windows display scaling yields a ~700-820 CSS px tall
+   viewport, where the full-size hero + card overflow the fold (the card bottom
+   and the "already practising" link fall off). Fix WITHOUT shrinking the left
+   text: on short desktop viewports, reclaim the hero top padding and gently
+   scale only the demo card so everything stays visible. Tall screens are
+   untouched (full size); base/tablet (below lg) is untouched too - there the
+   hero stacks and scrolls. The element+class selector wins over the section's
+   spacing="lg" top padding without needing !important. */
+section.landing-hero-fit {
+  padding-top: 1rem;
+}
+@media (min-width: 768px) {
+  section.landing-hero-fit {
+    padding-top: 1.5rem;
+  }
+}
+@media (min-width: 1024px) and (max-height: 820px) {
+  section.landing-hero-fit {
+    padding-top: 0.25rem;
+  }
+  .hero-demo-fit {
+    zoom: 0.96;
+  }
+}
+@media (min-width: 1024px) and (max-height: 745px) {
+  .hero-demo-fit {
+    zoom: 0.92;
+  }
+}
+@media (min-width: 1024px) and (max-height: 700px) {
+  .hero-demo-fit {
+    zoom: 0.86;
+  }
+  .hero-left-fit {
+    zoom: 0.95;
+  }
+}
+
 .brand-wordmark {
   font-family: var(--font-display-family);
   font-style: italic;
@@ -2038,24 +2079,31 @@ textarea {
   92% { transform: scaleY(0.08); }
 }
 
-/* Hand-lettered "loading" label under the kangaroo (replaces the progress bar).
-   The word is a Higgsfield-drawn ink image matching the mascot; three dots pulse
-   in sequence to read as "still working". */
+/* "loading" label under the kangaroo (replaces the progress bar). Typeset in the
+   app's own display face (same family as the headings) so it reads as one world
+   with the surrounding chrome rather than a competing hand-lettered style; small,
+   italic and muted so it's a quiet status cue, not a second heading. Three dots
+   pulse in sequence to read as "still working". */
 .roo-word {
   display: flex;
   align-items: flex-end;
-  gap: 5px;
+  gap: 6px;
 }
-.roo-word img {
-  display: block;
-  height: auto;
+.roo-label {
+  font-family: var(--font-display-family);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.15rem;
+  letter-spacing: 0.005em;
+  color: var(--muted-foreground);
+  line-height: 1;
 }
 .roo-dot {
-  width: 5px;
-  height: 5px;
+  width: 4px;
+  height: 4px;
   border-radius: 999px;
-  background: #3a382f;
-  margin-bottom: 5px;
+  background: var(--muted-foreground);
+  margin-bottom: 4px;
   animation: roo-dot 1.2s infinite;
 }
 .roo-dot:nth-child(2) {

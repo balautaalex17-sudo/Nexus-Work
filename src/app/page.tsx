@@ -96,7 +96,7 @@ export default async function LandingPage() {
       {/* Tight top padding (override the `lg` preset's 80px) so the hero content
           sits just under the flush nav with no dead band above it; keep the
           generous bottom padding. `!` because cn() is a plain join, not merge. */}
-      <Section maxWidth="2xl" spacing="lg" className="overflow-hidden !pt-4 md:!pt-6">
+      <Section maxWidth="2xl" spacing="lg" className="overflow-hidden landing-hero-fit">
         <HeroOrbs />
         <div className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.25fr] lg:gap-24">
           {/* Left — the promise, explained.
@@ -105,7 +105,7 @@ export default async function LandingPage() {
               viewport beside the full demo card, at FULL readable type size (no
               zoom). Base/tablet spacing is untouched: below lg the hero stacks
               and scrolls, so it stays comfortably loose. */}
-          <div className="reveal" style={{ "--reveal-delay": "0.05s" } as CSSProperties}>
+          <div className="reveal hero-left-fit" style={{ "--reveal-delay": "0.05s" } as CSSProperties}>
             <p className="eyebrow mb-5 flex items-center gap-2.5 lg:mb-3">
               {/* "live" indicator — reinforces the LIVE PAPER eyebrow (the demo
                   marks itself in real time). A small crafted detail. */}
@@ -189,7 +189,7 @@ export default async function LandingPage() {
           {/* Right — the proof: the self-marking demo IS the hero animation
               (purpose = explanation). No fabricated readiness metric. */}
           <div
-            className="reveal flex justify-center lg:justify-end"
+            className="reveal hero-demo-fit flex justify-center lg:justify-end"
             style={{ "--reveal-delay": "0.2s" } as CSSProperties}
           >
             <LiveMarkDemo />
