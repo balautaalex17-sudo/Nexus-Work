@@ -54,7 +54,7 @@ export default function PracticeLoading() {
           { shape: 2, color: "#E6DCCD", size: 280, bottom: "-100px", left: "5%", opacity: 0.55 },
         ]}
       />
-      <Card shapeIndex={1} className="mx-auto max-w-3xl text-center py-16">
+      <Card shapeIndex={1} className="mx-auto max-w-3xl text-center py-16 !shadow-none">
         <p className="eyebrow mb-3">{examLabel}</p>
         <h1 className="font-display text-3xl md:text-4xl font-bold text-[#2C2C24] mb-3">
           {copy.title}

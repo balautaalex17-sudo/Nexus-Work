@@ -207,24 +207,6 @@ textarea {
   background: transparent;
 }
 
-/* Landing "90% zoom" — the marketing page reads better at a browser zoom of
-   ~90% (more breathing room, content sits in a narrower band). Replicate that
-   natively with a uniform CSS zoom on desktop/tablet only, so every component
-   scales together exactly like real browser zoom (rather than nudging dozens
-   of per-component tokens). The width compensation (1 / 0.9) keeps the zoomed
-   page filling the full viewport width instead of leaving a right-edge gutter.
-   Mobile is untouched — its density is already deliberately tight. Tune the
-   single --landing-zoom value to taste. */
-@media (min-width: 768px) {
-  .landing-zoom {
-    zoom: 0.9;
-  }
-}
-.app-shell,
-.paper-page {
-  width: 100%;
-}
-
 .brand-wordmark {
   font-family: var(--font-display-family);
   font-style: italic;
@@ -915,7 +897,8 @@ textarea {
   .roo-eyes,
   .roo-shadow,
   .roo-dust-l,
-  .roo-dust-r {
+  .roo-dust-r,
+  .roo-dot {
     animation: none;
   }
 }
@@ -1919,7 +1902,7 @@ textarea {
 .roo-track {
   width: 400%;
   height: 100%;
-  background-image: url("/mascot/kangaroo-hop-v2.webp");
+  background-image: url("/mascot/kangaroo-hop-v3.webp");
   background-size: 100% 100%;
   background-repeat: no-repeat;
   animation: roo-pose 0.85s steps(4) infinite;
@@ -2055,26 +2038,33 @@ textarea {
   92% { transform: scaleY(0.08); }
 }
 
-/* Time-calibrated progress bar under the kangaroo. Decelerating fill that
-   rests near 95% — pace set per surface via animation-duration inline. */
-.roo-bar {
-  height: 6px;
-  background: rgba(44, 44, 36, 0.08);
-  border-radius: 999px;
-  overflow: hidden;
+/* Hand-lettered "loading" label under the kangaroo (replaces the progress bar).
+   The word is a Higgsfield-drawn ink image matching the mascot; three dots pulse
+   in sequence to read as "still working". */
+.roo-word {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
 }
-.roo-bar-fill {
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #5d7052, #778a66);
-  transform-origin: left center;
-  transform: scaleX(0.03);
-  animation: roo-fill 15s forwards;
+.roo-word img {
+  display: block;
+  height: auto;
 }
-@keyframes roo-fill {
-  0%   { transform: scaleX(0.03); animation-timing-function: cubic-bezier(0.2, 0.6, 0.45, 1); }
-  18%  { transform: scaleX(0.38); animation-timing-function: cubic-bezier(0.3, 0.5, 0.5, 1); }
-  45%  { transform: scaleX(0.62); animation-timing-function: cubic-bezier(0.35, 0.4, 0.55, 1); }
-  75%  { transform: scaleX(0.82); animation-timing-function: cubic-bezier(0.4, 0.3, 0.6, 1); }
-  100% { transform: scaleX(0.955); }
+.roo-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #3a382f;
+  margin-bottom: 5px;
+  animation: roo-dot 1.2s infinite;
+}
+.roo-dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.roo-dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes roo-dot {
+  0%, 60%, 100% { opacity: 0.15; }
+  30% { opacity: 0.9; }
 }

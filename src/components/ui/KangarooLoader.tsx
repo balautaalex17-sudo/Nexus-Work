@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 /**
  * Baby-kangaroo loading indicator, shared by every route loading screen.
  *
- * A Higgsfield-generated hand-drawn joey (public/mascot/kangaroo-hop-v2.webp,
+ * A Higgsfield-generated hand-drawn joey (public/mascot/kangaroo-hop-v3.webp,
  * a soft sketchy ink line + cream body + peach cheek to match the app palette)
  * hops IN PLACE — it never travels off-screen, so it always reads as "still
  * loading." The 4-pose sprite cycles the legs while a smooth CSS bob supplies
@@ -15,34 +15,33 @@ import { cn } from "@/lib/utils";
  * image fails to load, it degrades to the hand-drawn SVG below — hence
  * `"use client"`, needed only for the <img> onError fallback.
  *
- * The progress bar is time-calibrated, not measured: generation isn't
- * streamed, so the fill pace is set per surface via `expectedMs` (a
- * decelerating curve that rests near 95% rather than claiming completion).
+ * Below the joey sits a hand-lettered "loading" ink image (matching the
+ * mascot) with three pulsing dots — a plain status label, not a progress bar,
+ * since generation isn't streamed and a fake progress fill would overclaim.
  */
 type KangarooLoaderProps = {
-  /** Rough duration the wait usually takes; paces the progress bar. */
+  /** @deprecated no longer used — the timed bar was replaced by a "loading"
+   *  label. Kept so existing call sites compile without edits. */
   expectedMs?: number;
   /** Rendered kangaroo width in px. */
   size?: number;
-  /** Hide the progress bar (kangaroo only). */
-  showBar?: boolean;
+  /** Hide the "loading" label (kangaroo only). */
+  showLabel?: boolean;
   className?: string;
 };
 
-// sprite cell is 440x577 (portrait); height follows from the rendered width.
-const ROO_ASPECT = 577 / 440;
+// sprite cell is 440x501 (portrait); height follows from the rendered width.
+const ROO_ASPECT = 501 / 440;
 
 export function KangarooLoader({
-  expectedMs = 15000,
   // Big enough that the soft hand-drawn line still reads; small sizes thin it
   // out and lose the sketchy character.
-  size = 180,
-  showBar = true,
+  size = 132,
+  showLabel = true,
   className,
 }: KangarooLoaderProps) {
   const [spriteOk, setSpriteOk] = useState(true);
   const rooH = Math.round(size * ROO_ASPECT);
-  const barW = Math.round(size * 2.2);
   return (
     <div className={cn("roo-loader", className)} aria-hidden="true">
       {spriteOk ? (
@@ -54,7 +53,7 @@ export function KangarooLoader({
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element -- tiny hidden load probe; next/image can't report a background-image load error */}
           <img
-            src="/mascot/kangaroo-hop-v2.webp"
+            src="/mascot/kangaroo-hop-v3.webp"
             alt=""
             className="roo-probe"
             onError={() => setSpriteOk(false)}
@@ -64,9 +63,13 @@ export function KangarooLoader({
         <KangarooSvg size={size} />
       )}
 
-      {showBar ? (
-        <div className="roo-bar" style={{ width: barW }}>
-          <div className="roo-bar-fill" style={{ animationDuration: `${expectedMs}ms` }} />
+      {showLabel ? (
+        <div className="roo-word">
+          {/* eslint-disable-next-line @next/next/no-img-element -- decorative hand-drawn ink lettering */}
+          <img src="/mascot/loading-word.webp" alt="loading" width={Math.round(size * 0.72)} />
+          <span className="roo-dot" />
+          <span className="roo-dot" />
+          <span className="roo-dot" />
         </div>
       ) : null}
     </div>

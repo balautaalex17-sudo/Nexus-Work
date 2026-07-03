@@ -14,7 +14,7 @@ export default async function WritingLoading() {
           { shape: 3, color: "#E6DCCD", size: 280, bottom: "-100px", right: "0", opacity: 0.5 },
         ]}
       />
-      <Card shapeIndex={1} className="mx-auto max-w-3xl py-16 text-center">
+      <Card shapeIndex={1} className="mx-auto max-w-3xl py-16 text-center !shadow-none">
         <p className="eyebrow mb-3">{t("loading.writingFeedback.eyebrow")}</p>
         <h1 className="mb-3 font-display text-3xl font-bold text-[#2C2C24] md:text-4xl">
           {t("loading.writingFeedback.title")}
