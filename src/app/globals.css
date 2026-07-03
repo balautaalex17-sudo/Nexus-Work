@@ -226,25 +226,38 @@ section.landing-hero-fit {
     padding-top: 1.5rem;
   }
 }
-@media (min-width: 1024px) and (max-height: 820px) {
+/* Short viewports: KEEP enough top padding to clear the floating (sticky top-4)
+   nav so it never overlaps the hero content (the eyebrow / exam tabs / card
+   header) - do NOT reclaim it. Fit the fold instead by scaling the demo card,
+   and the left column only when the viewport is genuinely too short to fit it at
+   full size (so the left text stays 100% on all but the shortest screens). */
+@media (min-width: 1024px) and (max-height: 860px) {
   section.landing-hero-fit {
-    padding-top: 0.25rem;
+    padding-top: 1.25rem;
   }
   .hero-demo-fit {
     zoom: 0.96;
   }
 }
-@media (min-width: 1024px) and (max-height: 745px) {
+@media (min-width: 1024px) and (max-height: 790px) {
   .hero-demo-fit {
-    zoom: 0.92;
+    zoom: 0.93;
+  }
+}
+@media (min-width: 1024px) and (max-height: 730px) {
+  .hero-left-fit {
+    zoom: 0.96;
+  }
+  .hero-demo-fit {
+    zoom: 0.9;
   }
 }
 @media (min-width: 1024px) and (max-height: 700px) {
-  .hero-demo-fit {
-    zoom: 0.86;
-  }
   .hero-left-fit {
-    zoom: 0.95;
+    zoom: 0.93;
+  }
+  .hero-demo-fit {
+    zoom: 0.87;
   }
 }
 
