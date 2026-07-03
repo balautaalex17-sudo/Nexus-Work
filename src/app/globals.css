@@ -1919,7 +1919,7 @@ textarea {
 .roo-track {
   width: 400%;
   height: 100%;
-  background-image: url("/mascot/kangaroo-hop.webp");
+  background-image: url("/mascot/kangaroo-hop-v2.webp");
   background-size: 100% 100%;
   background-repeat: no-repeat;
   animation: roo-pose 0.85s steps(4) infinite;

@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 /**
  * Baby-kangaroo loading indicator, shared by every route loading screen.
  *
- * A Higgsfield-generated hand-drawn joey (public/mascot/kangaroo-baby-run.webp,
- * warm charcoal line + cream body + peach accents to match the app palette)
+ * A Higgsfield-generated hand-drawn joey (public/mascot/kangaroo-hop-v2.webp,
+ * a soft sketchy ink line + cream body + peach cheek to match the app palette)
  * hops IN PLACE — it never travels off-screen, so it always reads as "still
  * loading." The 4-pose sprite cycles the legs while a smooth CSS bob supplies
  * the vertical hop (keyframes in globals.css under `.roo-*`); pose steps and
@@ -29,13 +29,13 @@ type KangarooLoaderProps = {
   className?: string;
 };
 
-// sprite cell is 440x437; height follows from the rendered width.
-const ROO_ASPECT = 437 / 440;
+// sprite cell is 440x577 (portrait); height follows from the rendered width.
+const ROO_ASPECT = 577 / 440;
 
 export function KangarooLoader({
   expectedMs = 15000,
-  // Big enough that the bold hand-inked vintage line still reads; at ~118px it
-  // downscales to a thin, soft line and loses the cartoon character.
+  // Big enough that the soft hand-drawn line still reads; small sizes thin it
+  // out and lose the sketchy character.
   size = 180,
   showBar = true,
   className,
@@ -54,7 +54,7 @@ export function KangarooLoader({
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element -- tiny hidden load probe; next/image can't report a background-image load error */}
           <img
-            src="/mascot/kangaroo-hop.webp"
+            src="/mascot/kangaroo-hop-v2.webp"
             alt=""
             className="roo-probe"
             onError={() => setSpriteOk(false)}
