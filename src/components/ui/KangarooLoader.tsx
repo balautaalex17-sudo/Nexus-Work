@@ -15,9 +15,12 @@ import { cn } from "@/lib/utils";
  * image fails to load, it degrades to the hand-drawn SVG below — hence
  * `"use client"`, needed only for the <img> onError fallback.
  *
- * Below the joey sits a hand-lettered "loading" ink image (matching the
- * mascot) with three pulsing dots — a plain status label, not a progress bar,
- * since generation isn't streamed and a fake progress fill would overclaim.
+ * Below the joey sits a "loading" label in the app's existing EYEBROW voice
+ * (uppercase, letter-spaced, clay — the same role as the exam tag at the top of
+ * the card) with three clay ellipsis dots. Using the eyebrow role instead of a
+ * bespoke italic/hand-lettered style keeps the card in one type system; it's a
+ * plain status label, not a progress bar, since generation isn't streamed and a
+ * fake progress fill would overclaim.
  */
 type KangarooLoaderProps = {
   /** @deprecated no longer used — the timed bar was replaced by a "loading"
@@ -65,8 +68,7 @@ export function KangarooLoader({
 
       {showLabel ? (
         <div className="roo-word">
-          {/* eslint-disable-next-line @next/next/no-img-element -- decorative hand-drawn ink lettering */}
-          <img src="/mascot/loading-word.webp" alt="loading" width={Math.round(size * 0.72)} />
+          <span className="roo-label">loading</span>
           <span className="roo-dot" />
           <span className="roo-dot" />
           <span className="roo-dot" />

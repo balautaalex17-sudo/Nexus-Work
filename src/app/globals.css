@@ -2079,31 +2079,31 @@ section.landing-hero-fit {
   92% { transform: scaleY(0.08); }
 }
 
-/* "loading" label under the kangaroo (replaces the progress bar). Typeset in the
-   app's own display face (same family as the headings) so it reads as one world
-   with the surrounding chrome rather than a competing hand-lettered style; small,
-   italic and muted so it's a quiet status cue, not a second heading. Three dots
-   pulse in sequence to read as "still working". */
+/* "loading" status label under the kangaroo. Set in the app's EXISTING eyebrow
+   voice (uppercase, letter-spaced, clay) — the same role as the "DELE_A2" tag at
+   the top of the card — so the card is bracketed by two eyebrow-role labels and
+   reads as ONE type system with the chrome, not a competing italic-serif or
+   hand-lettered register. The three dots are the same clay, sized as an ellipsis
+   (not a generic grey spinner) and pulse in sequence to read as "still working". */
 .roo-word {
   display: flex;
-  align-items: flex-end;
-  gap: 6px;
+  align-items: center;
+  gap: 5px;
 }
 .roo-label {
-  font-family: var(--font-display-family);
-  font-style: italic;
-  font-weight: 500;
-  font-size: 1.15rem;
-  letter-spacing: 0.005em;
-  color: var(--muted-foreground);
+  font-family: var(--font-body-family);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-weight: 800;
+  color: var(--secondary);
   line-height: 1;
 }
 .roo-dot {
   width: 4px;
   height: 4px;
   border-radius: 999px;
-  background: var(--muted-foreground);
-  margin-bottom: 4px;
+  background: var(--secondary);
   animation: roo-dot 1.2s infinite;
 }
 .roo-dot:nth-child(2) {
