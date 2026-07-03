@@ -907,11 +907,7 @@ textarea {
   }
   /* Kangaroo loader: freeze the hop sprite on frame 0 and the SVG fallback. */
   .roo-track,
-  .roo-hopper,
-  .roo-arc,
-  .roo-shadow-s,
-  .roo-dust-a,
-  .roo-dust-b,
+  .roo-bob,
   .roo-body-group,
   .roo-ear-l,
   .roo-ear-r,
@@ -921,10 +917,6 @@ textarea {
   .roo-dust-l,
   .roo-dust-r {
     animation: none;
-  }
-  .roo-hopper {
-    transform: translateX(95%);
-    opacity: 1;
   }
 }
 
@@ -1906,43 +1898,20 @@ textarea {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
-/* scene: the little meadow the kangaroo crosses; clips at its own edges. */
-.roo-scene {
+/* The joey hops IN PLACE: it never travels off-screen (so it always reads as
+   "still loading"). The bob wrapper carries the vertical hop; the sprite clips
+   to one frame; the track steps through the 4 leg poses. Pose steps + bob
+   share one 0.85s period and start together, so they stay phase-locked — the
+   continuous bob smooths the discrete pose changes. */
+.roo-bob {
   position: relative;
-  overflow: hidden;
-}
-/* run: the moving layer, masked so the kangaroo dissolves by position toward
-   the edges (not a whole-sprite opacity fade) — combined with overflow:hidden
-   the wrap-around happens fully off-screen. */
-.roo-run {
-  position: absolute;
-  inset: 0;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 19%, #000 81%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0%, #000 19%, #000 81%, transparent 100%);
-}
-/* hopper: travels across the run; % keyframes are of its own width, so the
-   same keyframes work at any rendered size. `bottom` (inline) lifts it a
-   little off the ground so it sits higher. */
-.roo-hopper {
-  position: absolute;
-  left: 0;
-  animation: roo-travel 5.4s linear infinite;
+  animation: roo-bob 0.85s infinite;
   will-change: transform;
 }
-/* arc: the vertical hop parabola — decelerating up, accelerating down. */
-.roo-arc {
-  width: 100%;
-  height: 100%;
-  animation: roo-arc 0.9s infinite;
-  will-change: transform;
-}
-/* sprite: viewport clips to one frame; the track is 4 frames wide and
-   translates by one frame (25% of its own width) per step, looping. */
-.roo-viewport {
-  position: relative;
+.roo-sprite {
   width: 100%;
   height: 100%;
   overflow: hidden;
@@ -1950,149 +1919,38 @@ textarea {
 .roo-track {
   width: 400%;
   height: 100%;
-  background-image: url("/mascot/kangaroo-side-hop.webp");
+  background-image: url("/mascot/kangaroo-hop.webp");
   background-size: 100% 100%;
   background-repeat: no-repeat;
-  animation: roo-pose 0.9s steps(4) infinite;
-}
-/* subtle details: a ground shadow that shrinks at the apex, and two dust
-   specks kicked back at push-off. Both live on the hopper (ground level),
-   not the arc, so they stay down while the kangaroo rises. */
-.roo-shadow-s {
-  position: absolute;
-  left: 16%;
-  right: 16%;
-  bottom: -3px;
-  height: 8px;
-  border-radius: 50%;
-  background: #2c2c24;
-  opacity: 0.11;
-  transform-origin: center;
-  animation: roo-shadow-s 0.9s infinite;
-}
-.roo-dust {
-  position: absolute;
-  bottom: 0;
-  border-radius: 50%;
-  background: #d3c6b0;
-  opacity: 0;
-}
-.roo-dust-a {
-  left: 14%;
-  width: 7px;
-  height: 7px;
-  animation: roo-dust-a 0.9s ease-out infinite;
-}
-.roo-dust-b {
-  left: 26%;
-  width: 5px;
-  height: 5px;
-  animation: roo-dust-b 0.9s ease-out infinite;
-}
-/* crisp foreground scenery (not masked, not moving): a soft grassy rise and a
-   grass tuft at each edge that the kangaroo hops behind. */
-.roo-scenery {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.roo-ground {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 22%;
-  background: radial-gradient(130% 120% at 50% 100%, rgba(93, 112, 82, 0.18), rgba(93, 112, 82, 0) 72%);
-}
-.roo-tuft {
-  position: absolute;
-  bottom: 0;
-  display: block;
-}
-.roo-tuft-l {
-  left: -2%;
-}
-.roo-tuft-r {
-  right: -2%;
-  transform: scaleX(-1);
-}
-
-@keyframes roo-travel {
-  /* constant-speed crossing; both ends are fully off-screen (clipped), so the
-     wrap is invisible and the edge mask softens entry/exit. No opacity fade. */
-  0% {
-    transform: translateX(-105%);
-  }
-  100% {
-    transform: translateX(262%);
-  }
-}
-@keyframes roo-arc {
-  0% {
-    transform: translateY(0);
-  }
-  14% {
-    transform: translateY(0);
-    animation-timing-function: cubic-bezier(0.22, 0.7, 0.36, 1);
-  }
-  58% {
-    transform: translateY(-46%);
-    animation-timing-function: cubic-bezier(0.6, 0, 0.76, 0.42);
-  }
-  96%,
-  100% {
-    transform: translateY(0);
-  }
+  animation: roo-pose 0.85s steps(4) infinite;
 }
 @keyframes roo-pose {
   to {
     transform: translateX(-100%);
   }
 }
-@keyframes roo-shadow-s {
-  0%,
-  14% {
-    transform: scaleX(1);
-    opacity: 0.12;
+/* vertical hop, % of the sprite's own height so it's resolution-independent:
+   settle at the crouch, decelerate up to the apex (~58%), accelerate back down
+   to land. Poses: 0-25% crouch, 25-50% launch, 50-75% apex, 75-100% descend. */
+@keyframes roo-bob {
+  0% {
+    transform: translateY(3%);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
+  }
+  22% {
+    transform: translateY(0%);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1);
   }
   58% {
-    transform: scaleX(0.5);
-    opacity: 0.04;
+    transform: translateY(-11%);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.75, 0.4);
   }
-  96%,
+  88% {
+    transform: translateY(2%);
+    animation-timing-function: ease-out;
+  }
   100% {
-    transform: scaleX(1);
-    opacity: 0.12;
-  }
-}
-@keyframes roo-dust-a {
-  0%,
-  22% {
-    opacity: 0;
-    transform: translate(0, 0) scale(0.4);
-  }
-  32% {
-    opacity: 0.8;
-  }
-  60%,
-  100% {
-    opacity: 0;
-    transform: translate(-30px, -8px) scale(1.1);
-  }
-}
-@keyframes roo-dust-b {
-  0%,
-  26% {
-    opacity: 0;
-    transform: translate(0, 0) scale(0.4);
-  }
-  36% {
-    opacity: 0.7;
-  }
-  64%,
-  100% {
-    opacity: 0;
-    transform: translate(-38px, -4px) scale(1);
+    transform: translateY(3%);
   }
 }
 /* hidden load probe: background-image can't fire onError, so an <img> reports it */

@@ -4,21 +4,16 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Hopping-kangaroo loading indicator, shared by every route loading screen.
+ * Baby-kangaroo loading indicator, shared by every route loading screen.
  *
- * Primary: a Higgsfield-generated side-profile hop sprite
- * (public/mascot/kangaroo-side-hop.webp). The kangaroo hops left-to-right
- * across a little meadow above the progress bar; travel and the hop arc are
- * smooth 60fps CSS transforms, while the 4-pose sprite only articulates the
- * legs (keyframes in globals.css under `.roo-*`). If the image fails to load,
- * it degrades to the hand-drawn SVG below — hence `"use client"`, needed only
- * for the <img> onError fallback.
- *
- * The off-screen loop reset is hidden two ways so it never reads as the
- * kangaroo "disappearing": foreground grass tufts at both edges (it hops
- * behind them) plus a positional edge mask on the run layer (it dissolves by
- * position, not a whole-sprite ghost-fade), so entry/exit look like passing
- * scenery and the wrap happens fully off-screen.
+ * A Higgsfield-generated hand-drawn joey (public/mascot/kangaroo-baby-run.webp,
+ * warm charcoal line + cream body + peach accents to match the app palette)
+ * hops IN PLACE — it never travels off-screen, so it always reads as "still
+ * loading." The 4-pose sprite cycles the legs while a smooth CSS bob supplies
+ * the vertical hop (keyframes in globals.css under `.roo-*`); pose steps and
+ * bob share one period and start together, so they stay phase-locked. If the
+ * image fails to load, it degrades to the hand-drawn SVG below — hence
+ * `"use client"`, needed only for the <img> onError fallback.
  *
  * The progress bar is time-calibrated, not measured: generation isn't
  * streamed, so the fill pace is set per surface via `expectedMs` (a
@@ -34,11 +29,8 @@ type KangarooLoaderProps = {
   className?: string;
 };
 
-// sprite cell is 440x426; height follows from the rendered width.
-const ROO_ASPECT = 426 / 440;
-// the run is ~2.6 kangaroo-widths wide; the scene adds headroom for the higher arc.
-const SCENE_W_RATIO = 2.6;
-const SCENE_H_RATIO = 1.85;
+// sprite cell is 440x437; height follows from the rendered width.
+const ROO_ASPECT = 437 / 440;
 
 export function KangarooLoader({
   expectedMs = 15000,
@@ -48,38 +40,19 @@ export function KangarooLoader({
 }: KangarooLoaderProps) {
   const [spriteOk, setSpriteOk] = useState(true);
   const rooH = Math.round(size * ROO_ASPECT);
-  const sceneW = Math.round(size * SCENE_W_RATIO);
-  const sceneH = Math.round(rooH * SCENE_H_RATIO);
-  const lift = Math.round(rooH * 0.13); // sit a little higher off the ground
-  const tuftH = Math.round(rooH * 0.82); // tall enough to hide a grounded roo at the edges
+  const barW = Math.round(size * 2.2);
   return (
     <div className={cn("roo-loader", className)} aria-hidden="true">
       {spriteOk ? (
-        <div className="roo-scene" style={{ width: sceneW, height: sceneH }}>
-          {/* run layer: edge-masked so the kangaroo dissolves by position at the
-              edges instead of ghosting the whole sprite. */}
-          <div className="roo-run">
-            <div className="roo-hopper" style={{ width: size, height: rooH, bottom: lift }}>
-              <div className="roo-shadow-s" />
-              <span className="roo-dust roo-dust-a" />
-              <span className="roo-dust roo-dust-b" />
-              <div className="roo-arc">
-                <div className="roo-viewport">
-                  <div className="roo-track" />
-                </div>
-              </div>
-            </div>
-          </div>
-          {/* crisp foreground scenery: a soft grassy rise + a tuft at each edge
-              the kangaroo hops behind, so the entry/exit reads as scenery. */}
-          <div className="roo-scenery" aria-hidden="true">
-            <div className="roo-ground" />
-            <RooTuft className="roo-tuft roo-tuft-l" size={tuftH} />
-            <RooTuft className="roo-tuft roo-tuft-r" size={tuftH} />
+        // the bob wrapper carries the vertical hop; the sprite clips to one
+        // frame; the track steps through the 4 poses.
+        <div className="roo-bob" style={{ width: size, height: rooH }}>
+          <div className="roo-sprite">
+            <div className="roo-track" />
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element -- tiny hidden load probe; next/image can't report a background-image load error */}
           <img
-            src="/mascot/kangaroo-side-hop.webp"
+            src="/mascot/kangaroo-hop.webp"
             alt=""
             className="roo-probe"
             onError={() => setSpriteOk(false)}
@@ -90,31 +63,11 @@ export function KangarooLoader({
       )}
 
       {showBar ? (
-        <div className="roo-bar" style={{ width: sceneW }}>
+        <div className="roo-bar" style={{ width: barW }}>
           <div className="roo-bar-fill" style={{ animationDuration: `${expectedMs}ms` }} />
         </div>
       ) : null}
     </div>
-  );
-}
-
-/** A small grass tuft used as edge scenery; the right one is flipped via CSS. */
-function RooTuft({ className, size }: { className?: string; size: number }) {
-  return (
-    <svg
-      className={className}
-      width={Math.round(size * 0.8)}
-      height={size}
-      viewBox="0 0 64 80"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path d="M32 80 C18 60 11 44 8 22 C19 40 27 58 34 80 Z" fill="#6f815d" />
-      <path d="M33 80 C47 59 55 43 59 24 C48 43 38 60 31 80 Z" fill="#7c8f68" />
-      <path d="M32 80 C26 54 24 33 31 9 C35 31 35 55 36 80 Z" fill="#5d7052" />
-      <path d="M33 80 C31 62 34 47 42 34 C40 51 38 66 37 80 Z" fill="#66784f" />
-      <path d="M31 80 C33 64 28 50 20 40 C25 55 27 67 28 80 Z" fill="#728564" />
-    </svg>
   );
 }
 
