@@ -375,10 +375,15 @@ export function DashboardMistakesHub({
   return (
     <>
       <Section maxWidth="2xl" spacing="sm" className="overflow-hidden">
+        {/* Pixel-based top (not a negative value or %) so each blob's core sits
+            below this section's top edge and its 64px blur feathers to ~zero
+            exactly at that edge — a negative top lands the solid core on the
+            clip line, which `overflow-hidden` cuts into a hard seam right
+            under the nav. */}
         <BlobField
           blobs={[
-            { shape: 2, color: "#C18C5D", size: 360, top: "-120px", left: "60%", opacity: 0.18 },
-            { shape: 4, color: "#5D7052", size: 280, top: "10%", left: "-100px", opacity: 0.14 },
+            { shape: 2, color: "#C18C5D", size: 360, top: "64px", left: "60%", opacity: 0.18 },
+            { shape: 4, color: "#5D7052", size: 280, top: "72px", left: "-100px", opacity: 0.14 },
           ]}
         />
         <p className="eyebrow mb-3">
