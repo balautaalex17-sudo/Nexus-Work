@@ -13,7 +13,7 @@
  *
  * Bump CACHE to invalidate the static cache on a breaking change.
  */
-const CACHE = "nexus-static-v1";
+const CACHE = "nexus-static-v2";
 const OFFLINE_URL = "/offline";
 const PRECACHE = [
   OFFLINE_URL,
@@ -45,6 +45,10 @@ function isBypassed(url, request) {
   // Cross-origin (Supabase data/audio CDN, OpenRouter, etc.) -> always network.
   if (url.origin !== self.location.origin) return true;
   if (url.pathname.startsWith("/auth")) return true;
+  // Loader mascot sprites: load natively (never SW cache-first) so the image
+  // request carries auth exactly like the document and can't fall back to the
+  // hand-drawn SVG on an SSO-gated preview.
+  if (url.pathname.startsWith("/mascot/")) return true;
   if (request.destination === "audio" || request.destination === "video") return true;
   return false;
 }

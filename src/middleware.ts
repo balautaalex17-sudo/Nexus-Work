@@ -53,9 +53,12 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Exclude the PWA static assets so the service worker can register and
-  // precache them without the auth redirect (they carry no session/data).
+  // Exclude the PWA static assets + the decorative mascot sprites so they serve
+  // as plain public files without the auth round-trip (they carry no
+  // session/data). On the SSO-gated preview, routing /mascot through the auth
+  // middleware broke the loader sprite's image request, so it fell back to the
+  // hand-drawn SVG — treating it like /icons fixes that.
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|icons|icon.png|apple-icon.png).*)",
+    "/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|icons|icon.png|apple-icon.png|mascot).*)",
   ],
 };
