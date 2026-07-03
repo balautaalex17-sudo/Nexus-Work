@@ -206,6 +206,20 @@ textarea {
   min-height: 100dvh;
   background: transparent;
 }
+
+/* Landing "90% zoom" — the marketing page reads better at a browser zoom of
+   ~90% (more breathing room, content sits in a narrower band). Replicate that
+   natively with a uniform CSS zoom on desktop/tablet only, so every component
+   scales together exactly like real browser zoom (rather than nudging dozens
+   of per-component tokens). The width compensation (1 / 0.9) keeps the zoomed
+   page filling the full viewport width instead of leaving a right-edge gutter.
+   Mobile is untouched — its density is already deliberately tight. Tune the
+   single --landing-zoom value to taste. */
+@media (min-width: 768px) {
+  .landing-zoom {
+    zoom: 0.9;
+  }
+}
 .app-shell,
 .paper-page {
   width: 100%;

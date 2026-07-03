@@ -54,7 +54,7 @@ export default async function LandingPage() {
   const t = await getTranslations("landing");
 
   return (
-    <main className="app-page relative">
+    <main className="app-page landing-zoom relative">
       {/* Continuous hero ambience. The warm wash AND the drifting blobs span
           from the very top of the page, through the nav, into the hero — one
           clipped container starting at y=0 — so the decorative tint has no seam
