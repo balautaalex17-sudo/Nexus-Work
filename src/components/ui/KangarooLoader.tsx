@@ -6,9 +6,9 @@ import { cn } from "@/lib/utils";
 /**
  * Baby-kangaroo loading indicator, shared by every route loading screen.
  *
- * A Higgsfield-generated hand-drawn joey (public/mascot/kangaroo-hop-v3.webp,
- * a soft sketchy ink line + cream body + peach cheek to match the app palette)
- * hops IN PLACE — it never travels off-screen, so it always reads as "still
+ * A Higgsfield-generated hand-drawn joey (public/mascot/kangaroo-hop-cap.webp,
+ * a soft sketchy ink line + cream body + peach cheek, now wearing a graduation
+ * cap that tracks the head across the hop) hops IN PLACE — it never travels off-screen, so it always reads as "still
  * loading." The 4-pose sprite cycles the legs while a smooth CSS bob supplies
  * the vertical hop (keyframes in globals.css under `.roo-*`); pose steps and
  * bob share one period and start together, so they stay phase-locked. If the
@@ -56,7 +56,7 @@ export function KangarooLoader({
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element -- tiny hidden load probe; next/image can't report a background-image load error */}
           <img
-            src="/mascot/kangaroo-hop-v3.webp"
+            src="/mascot/kangaroo-hop-cap.webp"
             alt=""
             className="roo-probe"
             onError={() => setSpriteOk(false)}
