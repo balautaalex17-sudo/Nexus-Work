@@ -74,7 +74,6 @@ export default async function LandingPage() {
       <ScrollTop />
       <ScrollProgress />
       <NavPill
-        flushTop
         links={[{ href: "/", label: t("nav.home") }]}
         rightSlot={
           <>
