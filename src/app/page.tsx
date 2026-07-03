@@ -54,7 +54,7 @@ export default async function LandingPage() {
   const t = await getTranslations("landing");
 
   return (
-    <main className="app-page landing-zoom relative">
+    <main className="app-page relative">
       {/* Continuous hero ambience. The warm wash AND the drifting blobs span
           from the very top of the page, through the nav, into the hero — one
           clipped container starting at y=0 — so the decorative tint has no seam
@@ -99,9 +99,14 @@ export default async function LandingPage() {
       <Section maxWidth="2xl" spacing="lg" className="overflow-hidden !pt-4 md:!pt-6">
         <HeroOrbs />
         <div className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.25fr] lg:gap-24">
-          {/* Left — the promise, explained */}
+          {/* Left — the promise, explained.
+              At `lg` (the two-column hero) the vertical rhythm is tightened so
+              the whole column — eyebrow through the login link — fits in one
+              viewport beside the full demo card, at FULL readable type size (no
+              zoom). Base/tablet spacing is untouched: below lg the hero stacks
+              and scrolls, so it stays comfortably loose. */}
           <div className="reveal" style={{ "--reveal-delay": "0.05s" } as CSSProperties}>
-            <p className="eyebrow mb-5 flex items-center gap-2.5">
+            <p className="eyebrow mb-5 flex items-center gap-2.5 lg:mb-3">
               {/* "live" indicator — reinforces the LIVE PAPER eyebrow (the demo
                   marks itself in real time). A small crafted detail. */}
               <span className="relative flex h-2 w-2 items-center justify-center" aria-hidden>
@@ -110,14 +115,14 @@ export default async function LandingPage() {
               </span>
               {t("hero.eyebrow")}
             </p>
-            <h1 className="mb-6 font-display text-4xl font-bold leading-[1.06] tracking-tight text-[#2C2C24] md:text-5xl lg:text-6xl">
+            <h1 className="mb-6 font-display text-4xl font-bold leading-[1.06] tracking-tight text-[#2C2C24] md:text-5xl lg:mb-4 lg:text-6xl">
               {t.rich("hero.headline", {
                 accent: (chunks) => <span className="text-[#5D7052]">{chunks}</span>,
               })}
             </h1>
-            <p className="lede mb-5 max-w-md">{t("hero.lede")}</p>
-            <p className="mb-7 max-w-md text-sm text-[#78786C]">{t("hero.subcopy")}</p>
-            <div className="mb-8">
+            <p className="lede mb-5 max-w-md lg:mb-4">{t("hero.lede")}</p>
+            <p className="mb-7 max-w-md text-sm text-[#78786C] lg:mb-5">{t("hero.subcopy")}</p>
+            <div className="mb-8 lg:mb-6">
               <ScopeChips />
             </div>
             <div className="flex flex-wrap items-center gap-4">
@@ -141,8 +146,8 @@ export default async function LandingPage() {
 
             {/* Static breadth strip — reads well even with motion off: the four
                 skills and three languages, separated from the CTAs by a hairline. */}
-            <div className="mt-9 border-t border-dashed border-[#E6DCCD] pt-7">
-              <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
+            <div className="mt-9 border-t border-dashed border-[#E6DCCD] pt-7 lg:mt-6 lg:pt-5">
+              <div className="flex flex-wrap items-center gap-x-8 gap-y-5 lg:gap-y-4">
                 <div>
                   <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#A6A192]">
                     {t("hero.everySkill")}
@@ -173,7 +178,7 @@ export default async function LandingPage() {
               </div>
             </div>
 
-            <p className="mt-7 text-[13px] text-[#A6A192]">
+            <p className="mt-7 text-[13px] text-[#A6A192] lg:mt-5">
               {t("hero.alreadyPractising")}{" "}
               <Link href="/login" className="font-semibold text-[#5D7052] hover:text-[#486040]">
                 {t("nav.logIn")}
