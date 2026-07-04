@@ -97,10 +97,10 @@ export default async function LandingPage() {
           generous bottom padding. `!` because cn() is a plain join, not merge. */}
       <Section maxWidth="2xl" spacing="lg" className="overflow-hidden landing-hero-fit">
         <div className="relative grid items-center gap-12 lg:grid-cols-[0.9fr_1.25fr] lg:gap-24">
-          {/* Decorative exam "bubbles" in the outer gutters. Positioned relative
-              to THIS grid (the content band) and pushed fully outside it, so they
-              never overlap the text or the card; the Section clips them off-screen
-              on narrow viewports. Hidden below lg (no gutters there). */}
+          {/* Decorative exam "bubbles" scattered in the MIDDLE gap between the
+              text column and the demo card, so the empty middle reads full without
+              crowding either side. Constrained to the fixed 96px column gap (never
+              overlap content); hidden below lg (the hero stacks there). */}
           <HeroOrbs />
           {/* Left — the promise, explained.
               At `lg` (the two-column hero) the vertical rhythm is tightened so
