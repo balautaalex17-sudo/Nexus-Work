@@ -863,20 +863,29 @@ section.landing-hero-fit {
   transform: translateY(0);
 }
 
-/* Feature-strip mascots: a gentle, out-of-phase idle bob (per-card --float-dur /
-   --float-delay set inline). Transform-only; nests inside the .feature-item
-   entrance (different element, so reveal + bob compose without conflict). */
-.feature-mascot {
-  animation: feature-float var(--float-dur, 4s) ease-in-out var(--float-delay, 0s) infinite;
+/* Feature-strip mascots: each is a hand-drawn sprite sheet (frames cut from Alex's
+   art by active/gen-feature-sprites.mjs). A per-frame steps() slide plays the action
+   loop — writing / hopping / pondering / walking. `.feature-sprite` is the viewport
+   (clips to one frame); the track is the N-frame strip, translated one frame per
+   step. Frame count + duration + cell aspect are set inline per card
+   (FeatureStrip.tsx). Nests inside the `.feature-item` scroll reveal (different
+   element, so reveal + sprite compose without conflict). */
+.feature-sprite {
+  height: 100%;
+  overflow: hidden;
+}
+.feature-sprite-track {
+  display: block;
+  height: 100%;
+  max-width: none; /* override Tailwind preflight img { max-width: 100% } — the strip is N frames wide */
   will-change: transform;
 }
-@keyframes feature-float {
-  0%,
-  100% {
-    transform: translateY(0);
+@keyframes feature-sprite {
+  from {
+    transform: translateX(0);
   }
-  50% {
-    transform: translateY(-6px);
+  to {
+    transform: translateX(-100%);
   }
 }
 
@@ -940,7 +949,7 @@ section.landing-hero-fit {
   .hero-orb,
   .hero-bokeh,
   .hero-demo,
-  .feature-mascot,
+  .feature-sprite-track,
   .marquee-track {
     animation: none;
   }
