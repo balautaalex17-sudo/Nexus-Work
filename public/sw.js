@@ -13,7 +13,7 @@
  *
  * Bump CACHE to invalidate the static cache on a breaking change.
  */
-const CACHE = "nexus-static-v3";
+const CACHE = "nexus-static-v4";
 const OFFLINE_URL = "/offline";
 const PRECACHE = [
   OFFLINE_URL,
