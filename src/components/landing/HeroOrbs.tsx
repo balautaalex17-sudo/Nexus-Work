@@ -1,62 +1,72 @@
 import type { CSSProperties } from "react";
 
-// Decorative hero exam "bubbles" — glassy orbs SCATTERED in the middle gap
-// between the left text column and the demo card, so the empty middle reads
-// full without crowding either side. Purely ornamental, behind the content
-// (-z-10), pointer-events: none.
+// Decorative hero exam "bubbles" — glassy orbs scattered across the empty
+// middle between the left text column and the (right-aligned) demo card, so the
+// gap reads full without crowding either side. Purely ornamental, behind the
+// content (-z-10), pointer-events: none. Fewer than before, spread wider.
 //
-// NOT a single vertical line: the orbs vary in size, side (offsetX), and use
-// irregular vertical spacing — with a couple of side-by-side pairs and an
-// off-centre orb — so the group reads as a loose constellation, not a column.
+// MEASURED GEOMETRY (headless probe, grid = max-w-7xl, card is lg:justify-end):
+//   viewport    left-content ends   card starts
+//   1024px          37.6%              47.8%   (only the 96px column gap is free)
+//   1200px          38.3%              48.6%
+//   >=1366px        38.7%              55.0%   (band caps at 1280 → 208px free)
+// So the RIGHT part of the middle (~48-52% — the red-line region) is only empty
+// on screens >= ~1366px; below that the card occupies it.
 //
-// NO-OVERLAP GUARANTEE (measured): the hero grid is `max-w-7xl` and its column
-// gap (`gap-24`) is a FIXED 96px strip (constant in px at every viewport >=
-// 1024px — it's a CSS grid column-gap, not a %), centred at a constant 42.5% of
-// the grid. This layer is the grid's `absolute inset-0` child, so each orb
-// rests at `left: calc(42.5% + offsetX - size/2)`. The idle float is VERTICAL
-// ONLY (dx = 0), so an orb's worst-case horizontal reach from the centre line
-// is exactly `|offsetX| + size/2` — kept within half the gap minus a safety
-// margin, so no orb can drift into the text or the card at any width >= 1024px.
-const HALF_GAP_BUDGET = 44; // 48px half-gap minus a 4px hard safety margin
-const MID = 42.5; // % of the grid = centre of the 96px column gap (measured)
+// TWO TIERS, so no orb ever overlaps content at any width:
+//   • CORE  (`wide: false`) — centre kept inside the always-free zone
+//     [~39.5%, ~46.3%] (worst case = 1024px). Shown at all lg widths.
+//   • WIDE  (`wide: true`)  — centre in [~40%, ~53.5%], filling the red-line
+//     region. Shown ONLY >= 1366px (`min-[1366px]:flex`), where the card has
+//     retreated to 55% and that space is guaranteed empty.
+// The idle float is VERTICAL ONLY (dx = 0), so horizontal reach = the rest
+// position; the dev assertion below enforces the per-tier safe band.
 
-// Old palette — the three brand accents, cycled.
 const MOSS = "#5D7052";
 const CLAY = "#C18C5D";
 const INK = "#2C2C24";
+
+// Per-tier safe horizontal band (centre ± half-width must stay inside), from
+// the measured worst-case width for that tier, minus a ~1.5% safety margin.
+const SAFE = {
+  core: { gridW: 945, lo: 39.5, hi: 46.3 }, // always visible; worst case 1024px
+  wide: { gridW: 1280, lo: 40.2, hi: 53.5 }, // >= 1366px; card at 55%
+} as const;
 
 interface Orb {
   label: string;
   color: string;
   size: number;
-  /** px offset from the gap centre line; negative = toward the text, positive =
-   *  toward the card. Must satisfy |offsetX| + size/2 <= HALF_GAP_BUDGET. */
-  offsetX: number;
+  /** Bubble CENTRE as a % of the grid width. */
+  leftPct: number;
+  /** true = only shown >= 1366px, may sit in the red-line region toward the card. */
+  wide: boolean;
   top: string;
   dur: string;
   dy: string;
 }
 
-// A loose scatter (not an evenly-spaced zigzag): irregular heights, a couple of
-// opposite-side pairs sitting close vertically, one pulled near centre, varied
-// sizes — so the middle looks filled rather than a thin line down the gap.
+// Five bubbles: two core near ~42.5% (always on), three wide filling the
+// red-line region (~45-51%) on wide screens. Irregular heights + varied sizes
+// so the group reads as a loose scatter, not a line.
 const ORBS: Orb[] = [
-  { label: "FCE", color: MOSS, size: 52, offsetX: -17, top: "7%", dur: "10.5s", dy: "-13px" },
-  { label: "IELTS", color: CLAY, size: 40, offsetX: 23, top: "16%", dur: "9.5s", dy: "11px" },
-  { label: "TOEFL", color: INK, size: 46, offsetX: -20, top: "34%", dur: "11.5s", dy: "-12px" },
-  { label: "CAE", color: MOSS, size: 38, offsetX: 24, top: "45%", dur: "10s", dy: "12px" },
-  { label: "DELE", color: CLAY, size: 50, offsetX: -5, top: "59%", dur: "11s", dy: "-11px" },
-  { label: "CPE", color: INK, size: 40, offsetX: 22, top: "71%", dur: "9.5s", dy: "12px" },
-  { label: "PET", color: MOSS, size: 44, offsetX: -21, top: "87%", dur: "10.5s", dy: "-11px" },
+  { label: "FCE", color: MOSS, size: 50, leftPct: 42.9, wide: false, top: "14%", dur: "10.5s", dy: "-13px" },
+  { label: "IELTS", color: CLAY, size: 42, leftPct: 49, wide: true, top: "8%", dur: "9.5s", dy: "11px" },
+  { label: "CAE", color: INK, size: 46, leftPct: 45.5, wide: true, top: "39%", dur: "11.5s", dy: "-12px" },
+  { label: "TOEFL", color: MOSS, size: 44, leftPct: 42.6, wide: false, top: "66%", dur: "10s", dy: "12px" },
+  { label: "DELE", color: CLAY, size: 40, leftPct: 51, wide: true, top: "73%", dur: "11s", dy: "-11px" },
 ];
 
 if (process.env.NODE_ENV !== "production") {
   for (const orb of ORBS) {
-    const reach = Math.abs(orb.offsetX) + orb.size / 2;
-    if (reach > HALF_GAP_BUDGET) {
+    const s = SAFE[orb.wide ? "wide" : "core"];
+    const halfPct = (orb.size / 2 / s.gridW) * 100;
+    const left = orb.leftPct - halfPct;
+    const right = orb.leftPct + halfPct;
+    if (left < s.lo || right > s.hi) {
       // eslint-disable-next-line no-console
       console.warn(
-        `HeroOrbs: "${orb.label}" reach ${reach}px exceeds the safe budget ${HALF_GAP_BUDGET}px — it could overlap the text column or the card.`,
+        `HeroOrbs: "${orb.label}" (${orb.wide ? "wide" : "core"}) spans ${left.toFixed(1)}%–${right.toFixed(1)}%, outside the safe band ${s.lo}%–${s.hi}% — it could overlap the text or the card.`,
       );
     }
   }
@@ -68,10 +78,12 @@ export function HeroOrbs() {
       {ORBS.map((orb, i) => (
         <div
           key={orb.label}
-          className="hero-orb absolute hidden lg:flex items-center justify-center rounded-full border border-white/70 bg-white/45 shadow-[0_10px_30px_-10px_rgba(44,44,36,0.28)]"
+          className={`hero-orb absolute ${
+            orb.wide ? "hidden min-[1366px]:flex" : "hidden lg:flex"
+          } items-center justify-center rounded-full border border-white/70 bg-white/45 shadow-[0_10px_30px_-10px_rgba(44,44,36,0.28)]`}
           style={
             {
-              left: `calc(${MID}% + ${orb.offsetX}px - ${orb.size / 2}px)`,
+              left: `calc(${orb.leftPct}% - ${orb.size / 2}px)`,
               top: orb.top,
               width: orb.size,
               height: orb.size,
