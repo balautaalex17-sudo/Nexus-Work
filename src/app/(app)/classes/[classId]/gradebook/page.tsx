@@ -66,9 +66,20 @@ export default async function GradebookPage({ params }: GradebookPageProps) {
                   </td>
                   {gradebook.assignments.map((a) => {
                     const cell = s.cells[a.id];
+                    const content = cellText(cell, t);
                     return (
                       <td key={a.id} className={`px-3 py-3 text-center ${cellClass(cell)}`}>
-                        {cellText(cell, t)}
+                        {cell.status === "submitted" && cell.historyId ? (
+                          <Link
+                            href={`/classes/${classId}/submission/${cell.historyId}`}
+                            title={t("viewPaper")}
+                            className="underline decoration-dotted underline-offset-4 transition-colors hover:text-[#5D7052] hover:decoration-solid"
+                          >
+                            {content}
+                          </Link>
+                        ) : (
+                          content
+                        )}
                       </td>
                     );
                   })}

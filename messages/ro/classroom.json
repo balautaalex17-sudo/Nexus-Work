@@ -85,6 +85,11 @@
   "gradebookEmpty": "Încă nu există teme sau elevi.",
   "gradebookStudent": "Elev",
   "missed": "Ratat",
+  "viewPaper": "Vezi lucrarea",
+  "submissionTitle": "Lucrarea lui {name}",
+  "submissionUnnamed": "Lucrarea elevului",
+  "submittedOn": "Trimisă {time}",
+  "backToGradebook": "Înapoi la catalog",
 
   "insightsTitle": "Analize clasă",
   "insightsEmpty": "Încă nu există date de exersare din această clasă.",

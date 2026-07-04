@@ -85,6 +85,11 @@
   "gradebookEmpty": "No assignments or students yet.",
   "gradebookStudent": "Student",
   "missed": "Missed",
+  "viewPaper": "View paper",
+  "submissionTitle": "{name}'s paper",
+  "submissionUnnamed": "Student's paper",
+  "submittedOn": "Submitted {time}",
+  "backToGradebook": "Back to the gradebook",
 
   "insightsTitle": "Class insights",
   "insightsEmpty": "No practice data from this class yet.",

@@ -85,6 +85,11 @@
   "gradebookEmpty": "Aucun devoir ni élève pour le moment.",
   "gradebookStudent": "Élève",
   "missed": "Manqué",
+  "viewPaper": "Voir la copie",
+  "submissionTitle": "Copie de {name}",
+  "submissionUnnamed": "Copie de l'élève",
+  "submittedOn": "Remis {time}",
+  "backToGradebook": "Retour aux notes",
 
   "insightsTitle": "Analyses de la classe",
   "insightsEmpty": "Aucune donnée de pratique de cette classe pour le moment.",
