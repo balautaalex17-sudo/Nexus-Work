@@ -5,9 +5,10 @@ import type { CSSProperties } from "react";
 // dead, WITHOUT crowding it. Purely ornamental, behind the content (-z-10),
 // pointer-events: none.
 //
-// Layout: all five sit in the MIDDLE gap between the text and the card, in a
-// single zigzagging column spread down nearly the whole hero height — a woven
-// line, not a cluster or a side-gutter scatter.
+// Layout: four sit in the MIDDLE gap between the text and the card, in a single
+// zigzagging column spread down nearly the whole hero height with generous
+// vertical distance between them — a woven line, not a cluster or a
+// side-gutter scatter.
 //
 // NO-OVERLAP GUARANTEE (measured): the hero grid is `max-w-7xl` and its column
 // gap (`gap-24`) is a FIXED 96px strip (constant in px at every viewport >=
@@ -43,15 +44,15 @@ interface Orb {
   depth?: number;
 }
 
-// A single zigzagging column down the middle gap, spread top to bottom. Offsets
-// are pushed close to HALF_GAP_BUDGET for each orb's size (a few px of cushion
-// under it) so the zigzag is as wide as the fixed-width gap safely allows.
+// A single zigzagging column down the middle gap, spread top to bottom with
+// generous vertical distance between the four. Offsets are pushed close to
+// HALF_GAP_BUDGET for each orb's size (a few px of cushion under it) so the
+// zigzag is as wide as the fixed-width gap safely allows.
 const ORBS: Orb[] = [
-  { label: "FCE", color: "#5D7052", size: 56, offsetX: 0, top: "6%", dur: "10.5s", dy: "-13px" },
-  { label: "CAE", color: "#183F73", size: 44, offsetX: -20, top: "27%", dur: "12s", dy: "12px" },
-  { label: "TOEFL", color: "#2C2C24", size: 46, offsetX: 19, top: "49%", dur: "11.5s", dy: "-12px" },
-  { label: "IELTS", color: "#C18C5D", size: 42, offsetX: -21, top: "71%", dur: "9.5s", dy: "11px" },
-  { label: "DELE", color: "#C18C5D", size: 50, offsetX: 17, top: "91%", dur: "11s", dy: "-11px" },
+  { label: "FCE", color: "#5D7052", size: 56, offsetX: 0, top: "5%", dur: "10.5s", dy: "-13px" },
+  { label: "TOEFL", color: "#2C2C24", size: 46, offsetX: 19, top: "35%", dur: "11.5s", dy: "-12px" },
+  { label: "IELTS", color: "#C18C5D", size: 42, offsetX: -21, top: "65%", dur: "9.5s", dy: "11px" },
+  { label: "DELE", color: "#C18C5D", size: 50, offsetX: 17, top: "94%", dur: "11s", dy: "-11px" },
 ];
 
 if (process.env.NODE_ENV !== "production") {
