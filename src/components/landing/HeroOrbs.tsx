@@ -1,58 +1,53 @@
 import type { CSSProperties } from "react";
 
-// Decorative hero exam "bubbles" — a FEW glassy orbs that drift slowly, meant to
-// keep the empty space between the left column and the demo card from reading as
-// dead, WITHOUT crowding it. Purely ornamental, behind the content (-z-10),
-// pointer-events: none.
+// Decorative hero exam "bubbles" — glassy orbs SCATTERED in the middle gap
+// between the left text column and the demo card, so the empty middle reads
+// full without crowding either side. Purely ornamental, behind the content
+// (-z-10), pointer-events: none.
 //
-// Layout: four sit in the MIDDLE gap between the text and the card, in a single
-// zigzagging column spread down nearly the whole hero height with generous
-// vertical distance between them — a woven line, not a cluster or a
-// side-gutter scatter.
+// NOT a single vertical line: the orbs vary in size, side (offsetX), and use
+// irregular vertical spacing — with a couple of side-by-side pairs and an
+// off-centre orb — so the group reads as a loose constellation, not a column.
 //
 // NO-OVERLAP GUARANTEE (measured): the hero grid is `max-w-7xl` and its column
 // gap (`gap-24`) is a FIXED 96px strip (constant in px at every viewport >=
 // 1024px — it's a CSS grid column-gap, not a %), centred at a constant 42.5% of
-// the grid (the left column's text ends left of it, the card starts right of
-// it). This layer is the grid's `absolute inset-0` child, so each orb rests at
-// `left: calc(42.5% + offsetX - size/2)`.
-//
-// The idle float (`orb-float` keyframe, in globals.css) animates from
-// translate(0,0) to translate(dx,dy) and back, so the orb's TRUE worst-case
-// horizontal reach from the centre line is `|offsetX| + |dx|` — not just
-// offsetX. The invariant that keeps every orb inside the 96px gap at every
-// point of the animation, on every screen >= 1024px wide, is:
-//     |offsetX| + |dx| + size/2 <= 44   (4px inside the 48px half-gap)
-// The float here is VERTICAL ONLY (dx = 0) so the full budget goes to the REST
-// position (the visible "how far apart do they sit" spread the design asks
-// for), rather than being split with a horizontal wobble nobody notices.
+// the grid. This layer is the grid's `absolute inset-0` child, so each orb
+// rests at `left: calc(42.5% + offsetX - size/2)`. The idle float is VERTICAL
+// ONLY (dx = 0), so an orb's worst-case horizontal reach from the centre line
+// is exactly `|offsetX| + size/2` — kept within half the gap minus a safety
+// margin, so no orb can drift into the text or the card at any width >= 1024px.
 const HALF_GAP_BUDGET = 44; // 48px half-gap minus a 4px hard safety margin
 const MID = 42.5; // % of the grid = centre of the 96px column gap (measured)
+
+// Old palette — the three brand accents, cycled.
+const MOSS = "#5D7052";
+const CLAY = "#C18C5D";
+const INK = "#2C2C24";
 
 interface Orb {
   label: string;
   color: string;
   size: number;
-  /** px offset from the gap centre line; negative = toward the text column,
-   *  positive = toward the card. Must satisfy |offsetX| + size/2 <= HALF_GAP_BUDGET
-   *  (the float is vertical-only, so no extra horizontal drift to budget for). */
+  /** px offset from the gap centre line; negative = toward the text, positive =
+   *  toward the card. Must satisfy |offsetX| + size/2 <= HALF_GAP_BUDGET. */
   offsetX: number;
   top: string;
   dur: string;
   dy: string;
-  /** 0-1 opacity; omit for full. */
-  depth?: number;
 }
 
-// A single zigzagging column down the middle gap, spread top to bottom with
-// generous vertical distance between the four. Offsets are pushed close to
-// HALF_GAP_BUDGET for each orb's size (a few px of cushion under it) so the
-// zigzag is as wide as the fixed-width gap safely allows.
+// A loose scatter (not an evenly-spaced zigzag): irregular heights, a couple of
+// opposite-side pairs sitting close vertically, one pulled near centre, varied
+// sizes — so the middle looks filled rather than a thin line down the gap.
 const ORBS: Orb[] = [
-  { label: "FCE", color: "#5D7052", size: 56, offsetX: 0, top: "5%", dur: "10.5s", dy: "-13px" },
-  { label: "TOEFL", color: "#2C2C24", size: 46, offsetX: 19, top: "35%", dur: "11.5s", dy: "-12px" },
-  { label: "IELTS", color: "#C18C5D", size: 42, offsetX: -21, top: "65%", dur: "9.5s", dy: "11px" },
-  { label: "DELE", color: "#C18C5D", size: 50, offsetX: 17, top: "94%", dur: "11s", dy: "-11px" },
+  { label: "FCE", color: MOSS, size: 52, offsetX: -17, top: "7%", dur: "10.5s", dy: "-13px" },
+  { label: "IELTS", color: CLAY, size: 40, offsetX: 23, top: "16%", dur: "9.5s", dy: "11px" },
+  { label: "TOEFL", color: INK, size: 46, offsetX: -20, top: "34%", dur: "11.5s", dy: "-12px" },
+  { label: "CAE", color: MOSS, size: 38, offsetX: 24, top: "45%", dur: "10s", dy: "12px" },
+  { label: "DELE", color: CLAY, size: 50, offsetX: -5, top: "59%", dur: "11s", dy: "-11px" },
+  { label: "CPE", color: INK, size: 40, offsetX: 22, top: "71%", dur: "9.5s", dy: "12px" },
+  { label: "PET", color: MOSS, size: 44, offsetX: -21, top: "87%", dur: "10.5s", dy: "-11px" },
 ];
 
 if (process.env.NODE_ENV !== "production") {
@@ -80,7 +75,6 @@ export function HeroOrbs() {
               top: orb.top,
               width: orb.size,
               height: orb.size,
-              opacity: orb.depth ?? 1,
               "--orb-dur": orb.dur,
               "--orb-dx": "0px",
               "--orb-dy": orb.dy,
