@@ -13,7 +13,6 @@ import { runWithConcurrency } from "@/lib/concurrency";
 import { consumeAiQuota, quotaErrorMessage } from "@/lib/security/rateLimit";
 import { safeActionError } from "@/lib/errors";
 import { mockPapers, customTestPaper } from "@/lib/mock/papers";
-import { examLanguage, examScale } from "@/lib/exams/registry";
 import { isListeningSlug, isSpeakingSlug } from "@/lib/exams/slugs";
 import {
   customTestDefinitionSchema,
@@ -129,13 +128,6 @@ export async function startMockAction(input: {
   if (!validExam.success || !validTemplate.success || validTemplate.data === "custom") {
     return { error: "Invalid mock selection." };
   }
-  // Timed mocks assemble the Cambridge paper roster (English part slugs). Gate out
-  // exams that don't fit it: non-CEFR (IELTS, 9-band) AND non-English (DELE is
-  // cefr-scale but Spanish, so the scale check alone lets it through). Defensive —
-  // the mock UI already only offers Cambridge exams.
-  if (examScale(validExam.data) !== "cefr" || examLanguage(validExam.data) !== "en") {
-    return { error: "Timed mocks aren't available for this exam yet." };
-  }
   try {
     const supabase = await createClient();
     const userId = await userIdFrom(supabase);
@@ -145,7 +137,14 @@ export async function startMockAction(input: {
 
     const exam = validExam.data;
     const template = validTemplate.data;
+    // Rosters derive from the exam's registry parts, so every family (Cambridge,
+    // IELTS, DELE, DELF, TOEFL) assembles its own paper. Guard on an empty roster
+    // rather than the exam scale/language, in case a future exam offers no parts
+    // for the chosen template.
     const papers = mockPapers(exam, template);
+    if (papers.length === 0) {
+      return { error: "Timed mocks aren't available for this exam yet." };
+    }
     const { excludeTitles, excludeTopics } = await recentExcludes(supabase, userId, exam);
     const firstExercises = await generatePaper(exam, papers[0], excludeTitles, excludeTopics);
 

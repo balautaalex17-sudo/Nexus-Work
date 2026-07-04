@@ -1,4 +1,5 @@
 {
+  "backToPractice": "Înapoi la exersare",
   "result": "Rezultat",
   "unsupported": "Tip de exercițiu neacceptat.",
   "answers": {
@@ -384,8 +385,10 @@
       "readingUoe": "Reading & Use of English",
       "readingUoeBlurb": "Părțile 1–7 într-o singură probă cronometrată, corectate la final cu un singur submit.",
       "readingUoeMeta": "~60–90 min",
+      "reading": "Reading",
+      "readingBlurb": "Toate sarcinile de reading într-o singură probă cronometrată, corectate la final.",
       "listening": "Listening",
-      "listeningBlurb": "Toate cele patru părți de listening cu audio AI, corectate la final.",
+      "listeningBlurb": "Toate părțile de listening cu audio AI, corectate la final.",
       "listeningMeta": "~30–40 min",
       "full": "Simulare completă de examen",
       "fullBlurb": "Toate probele în ordinea oficială. Speaking este inclus pentru FCE.",
