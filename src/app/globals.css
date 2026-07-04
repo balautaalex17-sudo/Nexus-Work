@@ -870,18 +870,28 @@ section.landing-hero-fit {
   will-change: transform;
 }
 
-/* Shared staggered reveal item (feature strip + how-it-works cards) — same
-   motion grammar as the exam-constellation nodes; per-item delay set inline. */
-.feature-item,
+/* How-it-works cards: a plain staggered rise. */
 .flow-card {
   opacity: 0;
   transform: translateY(14px);
   transition: opacity 0.55s var(--ease-out), transform 0.55s var(--ease-out);
 }
-.feature-item.in,
 .flow-card.in {
   opacity: 1;
   transform: translateY(0);
+}
+/* Feature mascots spring/hop up into place (staggered, per-item delay set inline).
+   The back-out overshoot makes each mascot pop past its resting size then settle —
+   more playful than a plain rise, and thematically a little hop. */
+.feature-item {
+  opacity: 0;
+  transform: translateY(32px) scale(0.82);
+  transition: opacity 0.42s var(--ease-out),
+    transform 0.64s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.feature-item.in {
+  opacity: 1;
+  transform: translateY(0) scale(1);
 }
 
 /* Feature-strip mascots: each is a hand-drawn sprite sheet (frames cut from Alex's
@@ -894,6 +904,8 @@ section.landing-hero-fit {
 .feature-sprite {
   height: 100%;
   overflow: hidden;
+  transform-origin: 50% 100%; /* pivot the sway/breathe from the feet */
+  will-change: transform;
 }
 .feature-sprite-track {
   display: block;
@@ -907,6 +919,58 @@ section.landing-hero-fit {
   }
   to {
     transform: translateX(-100%);
+  }
+}
+/* Smooth continuous "gross motion" per mascot: a 60fps CSS transform on the viewport
+   carries the fluid motion (hop arc / walk bob / breathe / sway) while the stepped
+   sprite only flips poses — so a 4-5 frame flipbook reads smooth. Since the strips
+   are baseline-aligned (feet on a common line, no baked vertical), CSS owns the
+   vertical entirely. For hop & walk the keyframe dur = the sprite dur (set inline)
+   so the arc/bob stays in phase with the frames. */
+@keyframes feature-hop-motion {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); /* rise: ease-out */
+  }
+  50% {
+    transform: translateY(-15px);
+    animation-timing-function: cubic-bezier(0.75, 0, 0.65, 1); /* fall: ease-in (gravity) */
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+@keyframes feature-walk-motion {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-5px);
+  }
+  50% {
+    transform: translateY(0);
+  }
+  75% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes feature-breathe {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-2px) rotate(-0.8deg);
+  }
+}
+@keyframes feature-sway {
+  0%,
+  100% {
+    transform: rotate(-1.4deg);
+  }
+  50% {
+    transform: rotate(1.4deg);
   }
 }
 
@@ -971,6 +1035,7 @@ section.landing-hero-fit {
   .hero-orb-bob,
   .hero-bokeh,
   .hero-demo,
+  .feature-sprite,
   .feature-sprite-track,
   .marquee-track {
     animation: none;

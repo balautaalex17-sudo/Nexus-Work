@@ -17,6 +17,11 @@ import { cn } from "@/lib/utils";
 // icon so the strip is never broken. Motion is force-enabled site-wide (see
 // src/lib/motion.ts + the never-true reduced-motion block in globals.css).
 
+// dur/frames/aspect come from active/gen-feature-sprites.mjs (the sprite = pose
+// detail). `motion` is the SMOOTH continuous CSS transform on the viewport that
+// carries the gross motion at 60fps (hop arc / walk bob / breathe / sway) so the
+// 4-5 frame flipbook reads fluid — for hop & walk its dur MUST equal the sprite
+// dur so the arc/bob stays in phase with the frames.
 const FEATURES: {
   key: string;
   Icon: typeof PenNib;
@@ -25,11 +30,12 @@ const FEATURES: {
   aspect: number; // cell width / height, from gen-feature-sprites.mjs
   dur: string;
   delay: string;
+  motion: { name: string; dur: string; ease: string };
 }[] = [
-  { key: "generated", Icon: PenNib, src: "/mascot/feature-write-anim.webp", frames: 4, aspect: 0.7816, dur: "1.1s", delay: "-0.2s" },
-  { key: "marked", Icon: Check, src: "/mascot/feature-hop-anim.webp", frames: 5, aspect: 1.0474, dur: "1s", delay: "-0.5s" },
-  { key: "explained", Icon: Lightbulb, src: "/mascot/feature-think-anim.webp", frames: 4, aspect: 0.6895, dur: "2.2s", delay: "-1s" },
-  { key: "remembered", Icon: Bookmark, src: "/mascot/feature-pack-anim.webp", frames: 5, aspect: 0.7368, dur: "0.9s", delay: "-0.3s" },
+  { key: "generated", Icon: PenNib, src: "/mascot/feature-write-anim.webp", frames: 4, aspect: 0.8, dur: "1.3s", delay: "-0.2s", motion: { name: "feature-breathe", dur: "2.6s", ease: "ease-in-out" } },
+  { key: "marked", Icon: Check, src: "/mascot/feature-hop-anim.webp", frames: 5, aspect: 1.1763, dur: "1.15s", delay: "-0.5s", motion: { name: "feature-hop-motion", dur: "1.15s", ease: "linear" } },
+  { key: "explained", Icon: Lightbulb, src: "/mascot/feature-think-anim.webp", frames: 4, aspect: 0.7026, dur: "2.6s", delay: "-1s", motion: { name: "feature-sway", dur: "3.4s", ease: "ease-in-out" } },
+  { key: "remembered", Icon: Bookmark, src: "/mascot/feature-pack-anim.webp", frames: 5, aspect: 0.7605, dur: "1s", delay: "-0.3s", motion: { name: "feature-walk-motion", dur: "1s", ease: "ease-in-out" } },
 ];
 
 export function FeatureStrip() {
@@ -65,7 +71,7 @@ export function FeatureStrip() {
           label={t(`features.${f.key}.label`)}
           sub={t(`features.${f.key}.sub`)}
           shown={shown}
-          delayMs={i * 60}
+          delayMs={i * 115}
         />
       ))}
     </div>
@@ -93,7 +99,13 @@ function FeatureCard({
     >
       <div className="feature-mascot flex h-24 items-end justify-center md:h-28">
         {imgOk ? (
-          <div className="feature-sprite" style={{ aspectRatio: String(feature.aspect) }}>
+          <div
+            className="feature-sprite"
+            style={{
+              aspectRatio: String(feature.aspect),
+              animation: `${feature.motion.name} ${feature.motion.dur} ${feature.motion.ease} ${feature.delay} infinite`,
+            }}
+          >
             {/* eslint-disable-next-line @next/next/no-img-element -- sprite strip: next/image can't do the steps() clip, and the onError swaps in the icon fallback (a CSS background can't report a load error) */}
             <img
               src={feature.src}
