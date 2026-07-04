@@ -25,6 +25,7 @@ import type { CSSProperties } from "react";
 const MOSS = "#5D7052";
 const CLAY = "#C18C5D";
 const INK = "#2C2C24";
+const NAVY = "#183F73";
 
 // Per-tier safe horizontal band (centre ± half-width must stay inside), from
 // the measured worst-case width for that tier, minus a ~1.5% safety margin.
@@ -46,15 +47,19 @@ interface Orb {
   dy: string;
 }
 
-// Five bubbles: two core near ~42.5% (always on), three wide filling the
-// red-line region (~45-51%) on wide screens. Irregular heights + varied sizes
-// so the group reads as a loose scatter, not a line.
+// Eight bubbles (incl. navy), well spaced: three core near ~42.5% (always on),
+// five wide filling the region toward the card (~46-51%) on wide screens.
+// Palette cycles moss/clay/ink/navy; irregular heights + varied sizes so the
+// group reads as a loose scatter with clear gaps, not a line or a cluster.
 const ORBS: Orb[] = [
-  { label: "FCE", color: MOSS, size: 50, leftPct: 42.9, wide: false, top: "14%", dur: "10.5s", dy: "-13px" },
-  { label: "IELTS", color: CLAY, size: 42, leftPct: 49, wide: true, top: "8%", dur: "9.5s", dy: "11px" },
-  { label: "CAE", color: INK, size: 46, leftPct: 45.5, wide: true, top: "39%", dur: "11.5s", dy: "-12px" },
-  { label: "TOEFL", color: MOSS, size: 44, leftPct: 42.6, wide: false, top: "66%", dur: "10s", dy: "12px" },
-  { label: "DELE", color: CLAY, size: 40, leftPct: 51, wide: true, top: "73%", dur: "11s", dy: "-11px" },
+  { label: "FCE", color: MOSS, size: 48, leftPct: 42.8, wide: false, top: "9%", dur: "10.5s", dy: "-13px" },
+  { label: "IELTS", color: CLAY, size: 40, leftPct: 49, wide: true, top: "6%", dur: "9.5s", dy: "11px" },
+  { label: "CAE", color: NAVY, size: 46, leftPct: 45.8, wide: true, top: "25%", dur: "11.5s", dy: "-12px" },
+  { label: "TOEFL", color: NAVY, size: 42, leftPct: 43.2, wide: false, top: "43%", dur: "10s", dy: "12px" },
+  { label: "DELE", color: MOSS, size: 42, leftPct: 51, wide: true, top: "48%", dur: "11s", dy: "-11px" },
+  { label: "CPE", color: INK, size: 44, leftPct: 47.2, wide: true, top: "68%", dur: "9.5s", dy: "12px" },
+  { label: "PET", color: CLAY, size: 44, leftPct: 42.6, wide: false, top: "80%", dur: "10.5s", dy: "-11px" },
+  { label: "DELF", color: NAVY, size: 38, leftPct: 50.5, wide: true, top: "90%", dur: "11.5s", dy: "11px" },
 ];
 
 if (process.env.NODE_ENV !== "production") {
