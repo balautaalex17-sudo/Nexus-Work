@@ -1,4 +1,5 @@
 {
+  "backToPractice": "Back to practice",
   "result": "Result",
   "unsupported": "Unsupported exercise type.",
   "answers": {
@@ -384,8 +385,10 @@
       "readingUoe": "Reading & Use of English",
       "readingUoeBlurb": "Parts 1–7 in one timed paper, marked at the end with a single submit.",
       "readingUoeMeta": "~60–90 min",
+      "reading": "Reading",
+      "readingBlurb": "All reading tasks in one timed paper, marked at the end.",
       "listening": "Listening",
-      "listeningBlurb": "All four listening parts with AI audio, marked at the end.",
+      "listeningBlurb": "All listening parts with AI audio, marked at the end.",
       "listeningMeta": "~30–40 min",
       "full": "Full mock exam",
       "fullBlurb": "Every paper in official order. Speaking is included for FCE.",

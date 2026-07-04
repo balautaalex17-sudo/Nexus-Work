@@ -1,4 +1,5 @@
 {
+  "backToPractice": "Volver a practicar",
   "result": "Resultado",
   "unsupported": "Tipo de ejercicio no compatible.",
   "answers": {
@@ -384,8 +385,10 @@
       "readingUoe": "Reading & Use of English",
       "readingUoeBlurb": "Partes 1–7 en una sola prueba cronometrada, corregidas al final con un único envío.",
       "readingUoeMeta": "~60–90 min",
+      "reading": "Reading",
+      "readingBlurb": "Todas las tareas de reading en una sola prueba cronometrada, corregidas al final.",
       "listening": "Listening",
-      "listeningBlurb": "Las cuatro partes de listening con audio de IA, corregidas al final.",
+      "listeningBlurb": "Todas las partes de listening con audio de IA, corregidas al final.",
       "listeningMeta": "~30–40 min",
       "full": "Simulacro de examen completo",
       "fullBlurb": "Todas las pruebas en el orden oficial. El Speaking se incluye para FCE.",

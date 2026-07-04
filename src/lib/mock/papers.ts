@@ -1,4 +1,6 @@
 import type { Exam, PartId } from "@/lib/exercises/types";
+import { examEntry } from "@/lib/exams/registry";
+import { diagnosticSkillForPart } from "@/lib/diagnostics/skills";
 import {
   isWritingPart,
   writingExamSpec,
@@ -17,35 +19,37 @@ import type {
 // one paper-level countdown (KTD2). The runner dispatches each part by its slug
 // (listening_* / writing_* / speaking_* / auto), so `kind` is a label/grouping
 // hint, not the dispatch key.
+//
+// Rosters are derived from each exam's registry `supportedParts` (classified by
+// diagnosticSkillForPart), so every exam family — Cambridge, IELTS, DELE, DELF,
+// TOEFL — assembles the correct paper from its own task slugs. For Cambridge the
+// derivation reproduces the historical fixed arrays byte-for-byte (its
+// supportedParts are ordered part1..part7, listening_part1..4, writing_part1/2,
+// speaking_part1..4), so this is behaviour-preserving for the Cambridge exams.
 
-const READING_UOE_PARTS: PartId[] = [
-  "part1",
-  "part2",
-  "part3",
-  "part4",
-  "part5",
-  "part6",
-  "part7",
-];
+// The reading paper's parts: reading + Use-of-English slugs, in registry order.
+function readingUoeParts(exam: Exam): PartId[] {
+  return examEntry(exam).supportedParts.filter((p) => {
+    const skill = diagnosticSkillForPart(p);
+    return skill === "reading" || skill === "use-of-english";
+  });
+}
 
-const LISTENING_PARTS: PartId[] = [
-  "listening_part1",
-  "listening_part2",
-  "listening_part3",
-  "listening_part4",
-];
+function listeningParts(exam: Exam): PartId[] {
+  return examEntry(exam).supportedParts.filter((p) => diagnosticSkillForPart(p) === "listening");
+}
 
-const WRITING_PARTS: WritingPartId[] = ["writing_part1", "writing_part2"];
+function writingParts(exam: Exam): WritingPartId[] {
+  return examEntry(exam).supportedParts.filter(isWritingPart);
+}
 
-const SPEAKING_PARTS: PartId[] = [
-  "speaking_part1",
-  "speaking_part2",
-  "speaking_part3",
-  "speaking_part4",
-];
+function speakingParts(exam: Exam): PartId[] {
+  return examEntry(exam).supportedParts.filter((p) => diagnosticSkillForPart(p) === "speaking");
+}
 
 // Speaking is the live conversational simulator and was built FCE-only
-// (CLAUDE.md). Only the full FCE mock includes a speaking paper.
+// (CLAUDE.md). Only the full FCE mock includes a speaking paper; a live-mic paper
+// inside a timed multi-paper sitting is intentionally not run for other exams.
 function speakingSupported(exam: Exam): boolean {
   return exam === "FCE";
 }
@@ -56,42 +60,53 @@ function resolveGenre(exam: Exam, part: WritingPartId): WritingGenre {
   return spec.fixedGenre ?? spec.allowedGenres[0];
 }
 
-function readingUoePaper(exam: Exam): MockPaperDefinition {
+function readingUoePaper(exam: Exam): MockPaperDefinition | null {
+  const parts = readingUoeParts(exam);
+  if (parts.length === 0) return null;
+  // "Reading & Use of English" only when the exam actually has UoE parts
+  // (Cambridge). IELTS/DELE/DELF/TOEFL have reading tasks but no UoE.
+  const hasUoe = parts.some((p) => diagnosticSkillForPart(p) === "use-of-english");
   return {
     id: "reading_uoe",
-    label: "Reading & Use of English",
+    label: hasUoe ? "Reading & Use of English" : "Reading",
     kind: "auto",
-    parts: READING_UOE_PARTS.map((part) => ({ part })),
+    parts: parts.map((part) => ({ part })),
     timeLimitSec: paperTimeSec(exam, "reading_uoe"),
   };
 }
 
-function listeningPaper(exam: Exam): MockPaperDefinition {
+function listeningPaper(exam: Exam): MockPaperDefinition | null {
+  const parts = listeningParts(exam);
+  if (parts.length === 0) return null;
   return {
     id: "listening",
     label: "Listening",
     kind: "listening",
-    parts: LISTENING_PARTS.map((part) => ({ part })),
+    parts: parts.map((part) => ({ part })),
     timeLimitSec: paperTimeSec(exam, "listening"),
   };
 }
 
-function writingPaper(exam: Exam): MockPaperDefinition {
+function writingPaper(exam: Exam): MockPaperDefinition | null {
+  const parts = writingParts(exam);
+  if (parts.length === 0) return null;
   return {
     id: "writing",
     label: "Writing",
     kind: "writing",
-    parts: WRITING_PARTS.map((part) => ({ part, genre: resolveGenre(exam, part) })),
+    parts: parts.map((part) => ({ part, genre: resolveGenre(exam, part) })),
     timeLimitSec: paperTimeSec(exam, "writing"),
   };
 }
 
-function speakingPaper(exam: Exam): MockPaperDefinition {
+function speakingPaper(exam: Exam): MockPaperDefinition | null {
+  const parts = speakingParts(exam);
+  if (parts.length === 0) return null;
   return {
     id: "speaking",
     label: "Speaking",
     kind: "speaking",
-    parts: SPEAKING_PARTS.map((part) => ({ part })),
+    parts: parts.map((part) => ({ part })),
     timeLimitSec: paperTimeSec(exam, "speaking"),
   };
 }
@@ -100,13 +115,13 @@ function speakingPaper(exam: Exam): MockPaperDefinition {
 export function mockPapers(exam: Exam, template: MockTemplate): MockPaperDefinition[] {
   switch (template) {
     case "reading_uoe":
-      return [readingUoePaper(exam)];
+      return [readingUoePaper(exam)].filter((p): p is MockPaperDefinition => p !== null);
     case "listening":
-      return [listeningPaper(exam)];
+      return [listeningPaper(exam)].filter((p): p is MockPaperDefinition => p !== null);
     case "full": {
       const papers = [readingUoePaper(exam), writingPaper(exam), listeningPaper(exam)];
       if (speakingSupported(exam)) papers.push(speakingPaper(exam));
-      return papers;
+      return papers.filter((p): p is MockPaperDefinition => p !== null);
     }
     case "custom":
       throw new Error("Use customTestPaper() to build papers for a custom test.");
