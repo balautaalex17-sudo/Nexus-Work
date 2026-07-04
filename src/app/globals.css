@@ -913,6 +913,30 @@ section.landing-hero-fit {
   max-width: none; /* override Tailwind preflight img { max-width: 100% } — the strip is N frames wide */
   will-change: transform;
 }
+/* Contact shadow beneath each mascot's feet. Anchored to the bottom of the
+   (relative) `.feature-mascot` box — NOT inside `.feature-sprite` — so it stays
+   on the ground while the body hops/bobs above it. `translate` (centering) is a
+   separate property from `transform`, so the shadow keyframes are free to use
+   `transform: scale()` without dropping the centering. */
+.feature-shadow {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  z-index: 0;
+  width: 44%;
+  aspect-ratio: 5 / 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(44, 44, 36, 0.22),
+    rgba(44, 44, 36, 0.1) 55%,
+    transparent 74%
+  );
+  filter: blur(1px);
+  will-change: transform, opacity;
+  pointer-events: none;
+}
 @keyframes feature-sprite {
   from {
     transform: translateX(0);
@@ -929,39 +953,39 @@ section.landing-hero-fit {
    so the arc/bob stays in phase with the frames. */
 @keyframes feature-hop-motion {
   0% {
-    transform: translateY(0);
+    transform: translateY(0) scale(1.04, 0.96); /* ground contact: gentle squash (origin = feet) */
     animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); /* rise: ease-out */
   }
   50% {
-    transform: translateY(-15px);
+    transform: translateY(-15px) scale(0.98, 1.03); /* apex: slight stretch */
     animation-timing-function: cubic-bezier(0.75, 0, 0.65, 1); /* fall: ease-in (gravity) */
   }
   100% {
-    transform: translateY(0);
+    transform: translateY(0) scale(1.04, 0.96);
   }
 }
 @keyframes feature-walk-motion {
   0%,
   100% {
-    transform: translateY(0);
+    transform: translateY(0) scale(1.03, 0.97); /* footfall: micro-squash */
   }
   25% {
-    transform: translateY(-5px);
+    transform: translateY(-5px) scale(1, 1); /* mid-stride lift */
   }
   50% {
-    transform: translateY(0);
+    transform: translateY(0) scale(1.03, 0.97); /* footfall */
   }
   75% {
-    transform: translateY(-5px);
+    transform: translateY(-5px) scale(1, 1);
   }
 }
 @keyframes feature-breathe {
   0%,
   100% {
-    transform: translateY(0) rotate(0deg);
+    transform: translateY(0) rotate(0deg) scaleY(1);
   }
   50% {
-    transform: translateY(-2px) rotate(-0.8deg);
+    transform: translateY(-2px) rotate(-0.8deg) scaleY(1.02); /* inhale */
   }
 }
 @keyframes feature-sway {
@@ -971,6 +995,50 @@ section.landing-hero-fit {
   }
   50% {
     transform: rotate(1.4deg);
+  }
+}
+/* Contact-shadow loops — kept in phase with each mascot's motion (same dur+delay,
+   set inline in FeatureStrip.tsx). The hop shadow shrinks + fades as the body
+   rises and grows back on landing (tracks height via the same rise/fall easing);
+   the walk shadow pulses on footfalls; writer/thinker get a barely-there breathe. */
+@keyframes feature-shadow-hop {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  50% {
+    transform: scale(0.58);
+    opacity: 0.38;
+    animation-timing-function: cubic-bezier(0.75, 0, 0.65, 1);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+}
+@keyframes feature-shadow-walk {
+  0%,
+  50%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.85;
+  }
+  25%,
+  75% {
+    transform: scaleX(0.88);
+    opacity: 0.68;
+  }
+}
+@keyframes feature-shadow-steady {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(0.94);
+    opacity: 0.7;
   }
 }
 
@@ -1037,6 +1105,7 @@ section.landing-hero-fit {
   .hero-demo,
   .feature-sprite,
   .feature-sprite-track,
+  .feature-shadow,
   .marquee-track {
     animation: none;
   }

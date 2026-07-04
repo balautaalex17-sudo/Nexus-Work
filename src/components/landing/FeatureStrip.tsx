@@ -21,7 +21,11 @@ import { cn } from "@/lib/utils";
 // detail). `motion` is the SMOOTH continuous CSS transform on the viewport that
 // carries the gross motion at 60fps (hop arc / walk bob / breathe / sway) so the
 // 4-5 frame flipbook reads fluid — for hop & walk its dur MUST equal the sprite
-// dur so the arc/bob stays in phase with the frames.
+// dur so the arc/bob stays in phase with the frames. `shadow` is the contact-
+// shadow keyframe (globals.css): a soft ground ellipse that shrinks/fades in sync
+// with the motion (small+faint at the hop apex, footfall-pulse for the walk,
+// gentle breathe for writer/thinker) so each mascot reads planted on the ground.
+// It runs on the same dur+delay as `motion` so shadow and body stay in phase.
 const FEATURES: {
   key: string;
   Icon: typeof PenNib;
@@ -31,11 +35,12 @@ const FEATURES: {
   dur: string;
   delay: string;
   motion: { name: string; dur: string; ease: string };
+  shadow: string;
 }[] = [
-  { key: "generated", Icon: PenNib, src: "/mascot/feature-write-anim.webp", frames: 4, aspect: 0.8, dur: "1.3s", delay: "-0.2s", motion: { name: "feature-breathe", dur: "2.6s", ease: "ease-in-out" } },
-  { key: "marked", Icon: Check, src: "/mascot/feature-hop-anim.webp", frames: 5, aspect: 1.1763, dur: "1.15s", delay: "-0.5s", motion: { name: "feature-hop-motion", dur: "1.15s", ease: "linear" } },
-  { key: "explained", Icon: Lightbulb, src: "/mascot/feature-think-anim.webp", frames: 4, aspect: 0.7026, dur: "2.6s", delay: "-1s", motion: { name: "feature-sway", dur: "3.4s", ease: "ease-in-out" } },
-  { key: "remembered", Icon: Bookmark, src: "/mascot/feature-pack-anim.webp", frames: 5, aspect: 0.7605, dur: "1s", delay: "-0.3s", motion: { name: "feature-walk-motion", dur: "1s", ease: "ease-in-out" } },
+  { key: "generated", Icon: PenNib, src: "/mascot/feature-write-anim.webp", frames: 4, aspect: 0.8, dur: "1.3s", delay: "-0.2s", motion: { name: "feature-breathe", dur: "2.6s", ease: "ease-in-out" }, shadow: "feature-shadow-steady" },
+  { key: "marked", Icon: Check, src: "/mascot/feature-hop-anim.webp", frames: 5, aspect: 1.1763, dur: "1.15s", delay: "-0.5s", motion: { name: "feature-hop-motion", dur: "1.15s", ease: "linear" }, shadow: "feature-shadow-hop" },
+  { key: "explained", Icon: Lightbulb, src: "/mascot/feature-think-anim.webp", frames: 4, aspect: 0.7026, dur: "2.6s", delay: "-1s", motion: { name: "feature-sway", dur: "3.4s", ease: "ease-in-out" }, shadow: "feature-shadow-steady" },
+  { key: "remembered", Icon: Bookmark, src: "/mascot/feature-pack-anim.webp", frames: 5, aspect: 0.7605, dur: "1s", delay: "-0.3s", motion: { name: "feature-walk-motion", dur: "1s", ease: "ease-in-out" }, shadow: "feature-shadow-walk" },
 ];
 
 export function FeatureStrip() {
@@ -97,27 +102,38 @@ function FeatureCard({
       className={cn("feature-item flex flex-col items-center gap-2.5 text-center", shown && "in")}
       style={{ transitionDelay: `${delayMs}ms` }}
     >
-      <div className="feature-mascot flex h-24 items-end justify-center md:h-28">
+      <div className="feature-mascot relative flex h-24 items-end justify-center md:h-28">
         {imgOk ? (
-          <div
-            className="feature-sprite"
-            style={{
-              aspectRatio: String(feature.aspect),
-              animation: `${feature.motion.name} ${feature.motion.dur} ${feature.motion.ease} ${feature.delay} infinite`,
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element -- sprite strip: next/image can't do the steps() clip, and the onError swaps in the icon fallback (a CSS background can't report a load error) */}
-            <img
-              src={feature.src}
-              alt=""
-              className="feature-sprite-track"
+          <>
+            {/* Contact shadow: a separate ground element (NOT inside the sprite) so it
+                stays planted while the body hops/bobs above it. Keyframe + dur/delay
+                match the body's motion so they track. */}
+            <span
+              className="feature-shadow"
               style={{
-                width: `${feature.frames * 100}%`,
-                animation: `feature-sprite ${feature.dur} steps(${feature.frames}) ${feature.delay} infinite`,
+                animation: `${feature.shadow} ${feature.motion.dur} ${feature.motion.ease} ${feature.delay} infinite`,
               }}
-              onError={() => setImgOk(false)}
             />
-          </div>
+            <div
+              className="feature-sprite"
+              style={{
+                aspectRatio: String(feature.aspect),
+                animation: `${feature.motion.name} ${feature.motion.dur} ${feature.motion.ease} ${feature.delay} infinite`,
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- sprite strip: next/image can't do the steps() clip, and the onError swaps in the icon fallback (a CSS background can't report a load error) */}
+              <img
+                src={feature.src}
+                alt=""
+                className="feature-sprite-track"
+                style={{
+                  width: `${feature.frames * 100}%`,
+                  animation: `feature-sprite ${feature.dur} steps(${feature.frames}) ${feature.delay} infinite`,
+                }}
+                onError={() => setImgOk(false)}
+              />
+            </div>
+          </>
         ) : (
           <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#5D7052]/10">
             <feature.Icon size={26} weight="regular" color="#5D7052" />
