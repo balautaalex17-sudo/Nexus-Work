@@ -883,59 +883,43 @@ section.landing-hero-fit {
 /* Feature mascots spring/hop up into place (staggered, per-item delay set inline).
    The back-out overshoot makes each mascot pop past its resting size then settle —
    more playful than a plain rise, and thematically a little hop. */
-.feature-item {
+/* ─────────────────────────────────────────────────────────────────────────
+   THE VALUE LOOP — "The Hopping Trail"
+   The four kangaroos are ONE character at four moments of a journey, standing
+   on a single hand-stitched sage trail that loops back on itself ("again").
+   At REST everything is still (each mascot frozen on sprite frame 0). On scroll
+   the trail draws itself ONCE (`.feature-loop.in`), then rests. On HOVER a
+   card's mascot wakes (its sprite action is applied inline in FeatureStrip.tsx
+   only while hovered/tapped), the card body lifts, its trail segment inks up,
+   and its number ring tints. No ambient motion anywhere.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* Card entrance — calm fade-up (no springy pop), staggered by --card-delay,
+   toggled once when `.feature-loop` scrolls into view. */
+.loop-card {
   opacity: 0;
-  transform: translateY(32px) scale(0.82);
-  transition: opacity 0.42s var(--ease-out),
-    transform 0.64s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform: translateY(14px);
+  transition: opacity 0.5s var(--ease-out), transform 0.6s var(--ease-out);
 }
-.feature-item.in {
+.feature-loop.in .loop-card {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: none;
+  transition-delay: var(--card-delay, 0s);
 }
 
-/* Feature-strip mascots: each is a hand-drawn sprite sheet (frames cut from Alex's
-   art by active/gen-feature-sprites.mjs). A per-frame steps() slide plays the action
-   loop — writing / hopping / pondering / walking. `.feature-sprite` is the viewport
-   (clips to one frame); the track is the N-frame strip, translated one frame per
-   step. Frame count + duration + cell aspect are set inline per card
-   (FeatureStrip.tsx). Nests inside the `.feature-item` scroll reveal (different
-   element, so reveal + sprite compose without conflict). */
+/* Mascot sprite viewport — clips the N-frame strip to one frame. At rest the
+   track sits at frame 0 (no animation). FeatureStrip.tsx applies the frame loop
+   + gross motion inline ONLY while playing (hover / tap), so nothing moves
+   ambiently. Height (mascot size) is set by Tailwind on the element; the inline
+   aspect-ratio derives the width. */
 .feature-sprite {
-  height: 100%;
   overflow: hidden;
-  transform-origin: 50% 100%; /* pivot the sway/breathe from the feet */
-  will-change: transform;
+  transform-origin: 50% 100%; /* gross motion pivots from the feet */
 }
 .feature-sprite-track {
   display: block;
   height: 100%;
-  max-width: none; /* override Tailwind preflight img { max-width: 100% } — the strip is N frames wide */
-  will-change: transform;
-}
-/* Contact shadow beneath each mascot's feet. Anchored to the bottom of the
-   (relative) `.feature-mascot` box — NOT inside `.feature-sprite` — so it stays
-   on the ground while the body hops/bobs above it. `translate` (centering) is a
-   separate property from `transform`, so the shadow keyframes are free to use
-   `transform: scale()` without dropping the centering. */
-.feature-shadow {
-  position: absolute;
-  bottom: 2px;
-  left: 50%;
-  z-index: 0;
-  width: 44%;
-  aspect-ratio: 5 / 1;
-  translate: -50% 0;
-  border-radius: 50%;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(44, 44, 36, 0.22),
-    rgba(44, 44, 36, 0.1) 55%,
-    transparent 74%
-  );
-  filter: blur(1px);
-  will-change: transform, opacity;
-  pointer-events: none;
+  max-width: none; /* override Tailwind preflight img { max-width: 100% } — strip is N frames wide */
 }
 @keyframes feature-sprite {
   from {
@@ -945,19 +929,16 @@ section.landing-hero-fit {
     transform: translateX(-100%);
   }
 }
-/* Smooth continuous "gross motion" per mascot: a 60fps CSS transform on the viewport
-   carries the fluid motion (hop arc / walk bob / breathe / sway) while the stepped
-   sprite only flips poses — so a 4-5 frame flipbook reads smooth. Since the strips
-   are baseline-aligned (feet on a common line, no baked vertical), CSS owns the
-   vertical entirely. For hop & walk the keyframe dur = the sprite dur (set inline)
-   so the arc/bob stays in phase with the frames. */
+/* Gross motion — played only while a card is hovered/tapped: the smooth hop arc /
+   walk bob / breathe / sway layered over the stepped frames so a 4-5 frame loop
+   reads fluid. Dur = the sprite dur (set inline) so arc/bob stays in phase. */
 @keyframes feature-hop-motion {
   0% {
-    transform: translateY(0) scale(1.04, 0.96); /* ground contact: gentle squash (origin = feet) */
+    transform: translateY(0) scale(1.04, 0.96);
     animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); /* rise: ease-out */
   }
   50% {
-    transform: translateY(-15px) scale(0.98, 1.03); /* apex: slight stretch */
+    transform: translateY(-13px) scale(0.98, 1.03);
     animation-timing-function: cubic-bezier(0.75, 0, 0.65, 1); /* fall: ease-in (gravity) */
   }
   100% {
@@ -967,13 +948,13 @@ section.landing-hero-fit {
 @keyframes feature-walk-motion {
   0%,
   100% {
-    transform: translateY(0) scale(1.03, 0.97); /* footfall: micro-squash */
+    transform: translateY(0) scale(1.03, 0.97);
   }
   25% {
-    transform: translateY(-5px) scale(1, 1); /* mid-stride lift */
+    transform: translateY(-5px) scale(1, 1);
   }
   50% {
-    transform: translateY(0) scale(1.03, 0.97); /* footfall */
+    transform: translateY(0) scale(1.03, 0.97);
   }
   75% {
     transform: translateY(-5px) scale(1, 1);
@@ -985,7 +966,7 @@ section.landing-hero-fit {
     transform: translateY(0) rotate(0deg) scaleY(1);
   }
   50% {
-    transform: translateY(-2px) rotate(-0.8deg) scaleY(1.02); /* inhale */
+    transform: translateY(-2px) rotate(-0.8deg) scaleY(1.02);
   }
 }
 @keyframes feature-sway {
@@ -997,48 +978,124 @@ section.landing-hero-fit {
     transform: rotate(1.4deg);
   }
 }
-/* Contact-shadow loops — kept in phase with each mascot's motion (same dur+delay,
-   set inline in FeatureStrip.tsx). The hop shadow shrinks + fades as the body
-   rises and grows back on landing (tracks height via the same rise/fall easing);
-   the walk shadow pulses on footfalls; writer/thinker get a barely-there breathe. */
-@keyframes feature-shadow-hop {
-  0% {
-    transform: scale(1);
-    opacity: 0.9;
-    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
-  }
-  50% {
-    transform: scale(0.58);
-    opacity: 0.38;
-    animation-timing-function: cubic-bezier(0.75, 0, 0.65, 1);
-  }
-  100% {
-    transform: scale(1);
-    opacity: 0.9;
+
+/* Step numbers — quiet serif mile-markers on the trail (sage, not clay). */
+.loop-num {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  border: 1px solid rgba(93, 112, 82, 0.35);
+  background: #fdfcf8;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: lining-nums;
+  color: #5d7052;
+  transition: background-color 0.25s var(--ease-out),
+    border-color 0.25s var(--ease-out);
+}
+
+/* The trail — per-card SVG segments that butt at gap centers (continuous
+   BY CONSTRUCTION at any width / both layouts). A dashed sage "running stitch"
+   drawn once via a masked solid sweep. Sits just below the mascots' feet. */
+.trail {
+  position: absolute;
+  left: -12px; /* half of gap-x-6 → adjacent seams meet at the gap centre */
+  right: -12px;
+  top: 104px; /* num(20) + gap(10) + zone(80), just below the feet; nudge vs art */
+  height: 40px;
+  overflow: visible;
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
+  .trail {
+    left: -16px; /* gap-x-8 */
+    right: -16px;
+    top: 122px; /* md zone h-24 */
   }
 }
-@keyframes feature-shadow-walk {
-  0%,
-  50%,
-  100% {
-    transform: scaleX(1);
-    opacity: 0.85;
-  }
-  25%,
-  75% {
-    transform: scaleX(0.88);
-    opacity: 0.68;
+.trail-ink {
+  stroke: #5d7052;
+  stroke-opacity: 0.38;
+  stroke-width: 1.5px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 6 7;
+  vector-effect: non-scaling-stroke;
+  transition: stroke-opacity 0.25s var(--ease-out);
+}
+.trail-dot {
+  fill: #5d7052;
+  fill-opacity: 0.45;
+}
+/* Draw-once: a fat solid stroke on the same path, its pathLength=1 dashoffset
+   animating 1→0, masks the dashed ink — a genuine along-the-path reveal. */
+.trail-reveal {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.feature-loop.in .trail-reveal {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.8s var(--ease-out) var(--trail-delay, 0s);
+}
+.trail-mark {
+  stroke: #5d7052;
+  stroke-opacity: 0;
+  stroke-width: 1.5px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.feature-loop.in .trail-mark {
+  stroke-opacity: 0.55;
+  transition: stroke-opacity 0.45s var(--ease-out)
+    calc(var(--trail-delay, 0s) + 0.55s);
+}
+/* The "again" wink — fades in last, after the trail has drawn. */
+.loop-again {
+  position: absolute;
+  right: -2px;
+  top: 88px;
+  font-size: 11px;
+  color: rgba(193, 140, 93, 0.85); /* clay */
+  opacity: 0;
+  transform: translateY(2px);
+}
+@media (min-width: 1024px) {
+  .loop-again {
+    top: 106px;
   }
 }
-@keyframes feature-shadow-steady {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.8;
+.feature-loop.in .loop-again {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.5s var(--ease-out) 1.25s,
+    transform 0.5s var(--ease-out) 1.25s;
+}
+
+/* Hover choreography (fine pointers only): the body lifts while the trail +
+   number stay grounded (seams never shear); the incoming trail inks up; the
+   number ring tints. `:active` gives touch feedback for the mobile tap. */
+.loop-card-body {
+  transition: transform 0.4s var(--ease-out);
+}
+.loop-card-body:active {
+  transform: scale(0.985);
+}
+@media (hover: hover) and (pointer: fine) {
+  .loop-card:hover .loop-card-body {
+    transform: translateY(-4px);
   }
-  50% {
-    transform: scale(0.94);
-    opacity: 0.7;
+  .loop-card:hover .trail-ink,
+  .loop-card:hover .trail-mark {
+    stroke-opacity: 0.62;
+  }
+  .loop-card:hover .loop-num {
+    background: rgba(93, 112, 82, 0.1);
+    border-color: rgba(93, 112, 82, 0.6);
   }
 }
 
@@ -1091,12 +1148,20 @@ section.landing-hero-fit {
   .reveal,
   .reveal-up,
   .exam-node,
-  .feature-item,
+  .loop-card,
+  .loop-card-body,
+  .loop-again,
   .flow-card {
     opacity: 1;
     transform: none;
     transition: none;
     animation: none;
+  }
+  .trail-reveal {
+    stroke-dashoffset: 0;
+  }
+  .trail-mark {
+    stroke-opacity: 0.55;
   }
   .blob-animate,
   .hero-orb,
@@ -1105,7 +1170,6 @@ section.landing-hero-fit {
   .hero-demo,
   .feature-sprite,
   .feature-sprite-track,
-  .feature-shadow,
   .marquee-track {
     animation: none;
   }

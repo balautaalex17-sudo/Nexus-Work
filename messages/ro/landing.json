@@ -36,6 +36,10 @@
   "exams": {
     "eyebrow": "Creat pentru examene reale"
   },
+  "value": {
+    "eyebrow": "Bucla de exersare",
+    "heading": "De la o întrebare nouă la o amintire durabilă."
+  },
   "features": {
     "generated": {
       "label": "Generat în câteva secunde",
