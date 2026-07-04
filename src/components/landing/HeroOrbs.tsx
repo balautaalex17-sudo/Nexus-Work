@@ -46,13 +46,15 @@ interface Orb {
 }
 
 const ORBS: Orb[] = [
-  // Middle gap — a light vertical trio that breaks up the emptiness.
-  { label: "FCE", color: "#5D7052", size: 54, place: "middle", top: "12%", dur: "10.5s", dx: "6px", dy: "-14px" },
-  { label: "CAE", color: "#183F73", size: 44, place: "middle", top: "45%", dur: "12s", dx: "-6px", dy: "13px", depth: 0.72 },
-  { label: "DELE", color: "#C18C5D", size: 50, place: "middle", top: "78%", dur: "11s", dx: "6px", dy: "-12px", depth: 0.9 },
-  // A little side presence so the composition isn't lopsided.
-  { label: "IELTS", color: "#C18C5D", size: 52, place: "left", top: "28%", dur: "9.5s", dx: "8px", dy: "13px" },
-  { label: "TOEFL", color: "#2C2C24", size: 56, place: "right", top: "60%", dur: "11.5s", dx: "-8px", dy: "-14px" },
+  // Middle gap — the focal vertical trio that fills the empty centre.
+  { label: "FCE", color: "#5D7052", size: 54, place: "middle", top: "14%", dur: "10.5s", dx: "6px", dy: "-14px" },
+  { label: "CAE", color: "#183F73", size: 44, place: "middle", top: "49%", dur: "12s", dx: "-6px", dy: "12px", depth: 0.7 },
+  { label: "DELE", color: "#C18C5D", size: 50, place: "middle", top: "84%", dur: "11s", dx: "6px", dy: "-12px", depth: 0.92 },
+  // Side accents — symmetric about the centre (40% / 56%) and deliberately
+  // smaller + fainter than the trio, so they read as part of ONE composition
+  // framing the middle, not two big orbs stranded at the edges.
+  { label: "IELTS", color: "#C18C5D", size: 46, place: "left", top: "40%", dur: "9.5s", dx: "7px", dy: "11px", depth: 0.82 },
+  { label: "TOEFL", color: "#2C2C24", size: 46, place: "right", top: "56%", dur: "11.5s", dx: "-7px", dy: "-12px", depth: 0.82 },
 ];
 
 function sidePos(orb: Orb): CSSProperties {
