@@ -1,6 +1,6 @@
 "use client";
 
-import { CaretLeft } from "@phosphor-icons/react/dist/ssr";
+import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -52,12 +52,9 @@ export function MockPicker() {
   };
 
   return (
-    <Section maxWidth="2xl" spacing="default">
-      <Link
-        href="/practice"
-        className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-[#4A4A40] transition-colors hover:text-[#5D7052]"
-      >
-        <CaretLeft size={16} weight="bold" aria-hidden />
+    <Section maxWidth="2xl" spacing="sm">
+      <Link href="/practice" className="begin-button !px-5 !py-2 !text-xs mb-6">
+        <ArrowLeft size={14} weight="bold" aria-hidden />
         {tp("backToPractice")}
       </Link>
       <p className="eyebrow mb-3">{t("eyebrow")}</p>
