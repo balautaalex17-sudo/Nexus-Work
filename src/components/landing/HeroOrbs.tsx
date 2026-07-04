@@ -1,107 +1,97 @@
 import type { CSSProperties } from "react";
 
-// Decorative hero exam "bubbles" — a FEW glassy orbs that drift slowly, meant to
-// keep the empty space between the left column and the demo card from reading as
-// dead, WITHOUT crowding it. Purely ornamental, behind the content (-z-10),
-// pointer-events: none.
+// Decorative hero exam "bubbles" — glassy orbs drifting in the OUTER GUTTERS of
+// the hero grid (left of the text column, right of the demo card). They
+// ALTERNATE side + colour, sit larger, and are spread far apart down the whole
+// hero height. Purely ornamental, behind the content (-z-10), pointer-events:none.
 //
-// Layout: four sit in the MIDDLE gap between the text and the card, in a single
-// zigzagging column spread down nearly the whole hero height with generous
-// vertical distance between them — a woven line, not a cluster or a
-// side-gutter scatter.
-//
-// NO-OVERLAP GUARANTEE (measured): the hero grid is `max-w-7xl` and its column
-// gap (`gap-24`) is a FIXED 96px strip (constant in px at every viewport >=
-// 1024px — it's a CSS grid column-gap, not a %), centred at a constant 42.5% of
-// the grid (the left column's text ends left of it, the card starts right of
-// it). This layer is the grid's `absolute inset-0` child, so each orb rests at
-// `left: calc(42.5% + offsetX - size/2)`.
-//
-// The idle float (`orb-float` keyframe, in globals.css) animates from
-// translate(0,0) to translate(dx,dy) and back, so the orb's TRUE worst-case
-// horizontal reach from the centre line is `|offsetX| + |dx|` — not just
-// offsetX. The invariant that keeps every orb inside the 96px gap at every
-// point of the animation, on every screen >= 1024px wide, is:
-//     |offsetX| + |dx| + size/2 <= 44   (4px inside the 48px half-gap)
-// The float here is VERTICAL ONLY (dx = 0) so the full budget goes to the REST
-// position (the visible "how far apart do they sit" spread the design asks
-// for), rather than being split with a horizontal wobble nobody notices.
-const HALF_GAP_BUDGET = 44; // 48px half-gap minus a 4px hard safety margin
-const MID = 42.5; // % of the grid = centre of the 96px column gap (measured)
+// NO-OVERLAP GUARANTEE (by construction, no per-width math needed): this layer
+// is the hero grid's `absolute inset-0` child, so its coordinate box IS the
+// centred content band. Each orb is anchored ENTIRELY OUTSIDE that band —
+// `left: -(size + GAP)` (its inner edge sits GAP px left of the band) or
+// `right: -(size + GAP)` — and the idle float is VERTICAL ONLY (dx = 0), so an
+// orb can never drift into the text column or the card at ANY viewport width.
+// The Section is `overflow-hidden`, so on narrower screens the outer part of an
+// orb is simply clipped off-screen (a soft half-bubble at the edge) instead of
+// colliding with content. Hidden below lg (the hero stacks to one column there,
+// so there are no gutters).
+const GAP = 16; // px clearance between an orb's inner edge and the content band
+
+const MOSS = "#5D7052";
+const CLAY = "#C18C5D";
+
+// Tinted glass fill/border per accent, so the alternating colour reads clearly
+// (not just a coloured label on a white bubble).
+const TINT: Record<string, { fill: string; border: string }> = {
+  [MOSS]: { fill: "rgba(93,112,82,0.18)", border: "rgba(93,112,82,0.42)" },
+  [CLAY]: { fill: "rgba(193,140,93,0.20)", border: "rgba(193,140,93,0.44)" },
+};
 
 interface Orb {
   label: string;
+  side: "left" | "right";
   color: string;
   size: number;
-  /** px offset from the gap centre line; negative = toward the text column,
-   *  positive = toward the card. Must satisfy |offsetX| + size/2 <= HALF_GAP_BUDGET
-   *  (the float is vertical-only, so no extra horizontal drift to budget for). */
-  offsetX: number;
   top: string;
   dur: string;
   dy: string;
-  /** 0-1 opacity; omit for full. */
-  depth?: number;
 }
 
-// A single zigzagging column down the middle gap, spread top to bottom with
-// generous vertical distance between the four. Offsets are pushed close to
-// HALF_GAP_BUDGET for each orb's size (a few px of cushion under it) so the
-// zigzag is as wide as the fixed-width gap safely allows.
+// Alternating side + colour, spread top-to-bottom with generous distance.
 const ORBS: Orb[] = [
-  { label: "FCE", color: "#5D7052", size: 56, offsetX: 0, top: "5%", dur: "10.5s", dy: "-13px" },
-  { label: "TOEFL", color: "#2C2C24", size: 46, offsetX: 19, top: "35%", dur: "11.5s", dy: "-12px" },
-  { label: "IELTS", color: "#C18C5D", size: 42, offsetX: -21, top: "65%", dur: "9.5s", dy: "11px" },
-  { label: "DELE", color: "#C18C5D", size: 50, offsetX: 17, top: "94%", dur: "11s", dy: "-11px" },
+  { label: "FCE", side: "left", color: MOSS, size: 74, top: "5%", dur: "10.5s", dy: "-13px" },
+  { label: "IELTS", side: "right", color: CLAY, size: 62, top: "27%", dur: "11.5s", dy: "12px" },
+  { label: "TOEFL", side: "left", color: MOSS, size: 68, top: "50%", dur: "9.5s", dy: "-12px" },
+  { label: "DELE", side: "right", color: CLAY, size: 80, top: "72%", dur: "11s", dy: "-11px" },
+  { label: "CAE", side: "left", color: MOSS, size: 58, top: "93%", dur: "10s", dy: "11px" },
 ];
-
-if (process.env.NODE_ENV !== "production") {
-  for (const orb of ORBS) {
-    const reach = Math.abs(orb.offsetX) + orb.size / 2;
-    if (reach > HALF_GAP_BUDGET) {
-      // eslint-disable-next-line no-console
-      console.warn(
-        `HeroOrbs: "${orb.label}" reach ${reach}px exceeds the safe budget ${HALF_GAP_BUDGET}px — it could overlap the text column or the card.`,
-      );
-    }
-  }
-}
 
 export function HeroOrbs() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-      {ORBS.map((orb, i) => (
-        <div
-          key={orb.label}
-          className="hero-orb absolute hidden lg:flex items-center justify-center rounded-full border border-white/70 bg-white/45 shadow-[0_10px_30px_-10px_rgba(44,44,36,0.28)]"
-          style={
-            {
-              left: `calc(${MID}% + ${orb.offsetX}px - ${orb.size / 2}px)`,
-              top: orb.top,
-              width: orb.size,
-              height: orb.size,
-              opacity: orb.depth ?? 1,
-              "--orb-dur": orb.dur,
-              "--orb-dx": "0px",
-              "--orb-dy": orb.dy,
-              "--orb-delay": `${i * -1.5}s`,
-            } as CSSProperties
-          }
-        >
-          {/* crafted-glass top highlight */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-0 rounded-full"
-            style={{
-              background:
-                "radial-gradient(75% 55% at 32% 24%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 60%)",
-            }}
-          />
-          <span className="relative font-display text-[12px] font-bold tracking-tight" style={{ color: orb.color }}>
-            {orb.label}
-          </span>
-        </div>
-      ))}
+      {ORBS.map((orb, i) => {
+        const tint = TINT[orb.color];
+        const pos: CSSProperties =
+          orb.side === "left"
+            ? { left: -(orb.size + GAP) }
+            : { right: -(orb.size + GAP) };
+        return (
+          <div
+            key={orb.label}
+            className="hero-orb absolute hidden lg:flex items-center justify-center rounded-full shadow-[0_10px_30px_-10px_rgba(44,44,36,0.28)]"
+            style={
+              {
+                ...pos,
+                top: orb.top,
+                width: orb.size,
+                height: orb.size,
+                background: tint.fill,
+                border: `1px solid ${tint.border}`,
+                "--orb-dur": orb.dur,
+                "--orb-dx": "0px",
+                "--orb-dy": orb.dy,
+                "--orb-delay": `${i * -1.5}s`,
+              } as CSSProperties
+            }
+          >
+            {/* crafted-glass top highlight */}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 rounded-full"
+              style={{
+                background:
+                  "radial-gradient(75% 55% at 32% 24%, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 60%)",
+              }}
+            />
+            <span
+              className="relative font-display text-[13px] font-bold tracking-tight"
+              style={{ color: orb.color }}
+            >
+              {orb.label}
+            </span>
+          </div>
+        );
+      })}
     </div>
   );
 }

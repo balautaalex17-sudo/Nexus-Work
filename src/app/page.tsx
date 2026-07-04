@@ -109,15 +109,6 @@ export default async function LandingPage() {
               zoom). Base/tablet spacing is untouched: below lg the hero stacks
               and scrolls, so it stays comfortably loose. */}
           <div className="reveal hero-left-fit" style={{ "--reveal-delay": "0.05s" } as CSSProperties}>
-            <p className="eyebrow mb-5 flex items-center gap-2.5 lg:mb-3">
-              {/* "live" indicator — reinforces the LIVE PAPER eyebrow (the demo
-                  marks itself in real time). A small crafted detail. */}
-              <span className="relative flex h-2 w-2 items-center justify-center" aria-hidden>
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#5D7052] opacity-60" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#5D7052]" />
-              </span>
-              {t("hero.eyebrow")}
-            </p>
             <h1 className="mb-6 font-display text-4xl font-bold leading-[1.06] tracking-tight text-[#2C2C24] md:text-5xl lg:mb-4 lg:text-6xl">
               {t.rich("hero.headline", {
                 accent: (chunks) => <span className="text-[#5D7052]">{chunks}</span>,
