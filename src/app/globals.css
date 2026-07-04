@@ -716,8 +716,29 @@ section.landing-hero-fit {
     transform: translate3d(var(--orb-dx, 12px), var(--orb-dy, -16px), 0);
   }
 }
+/* One-time staggered pop-in when the bubbles appear (on the positioned outer
+   element — opacity + scale + a small rise). The infinite float lives on the
+   inner .hero-orb-bob so the two never fight over `transform`. */
+@keyframes orb-appear {
+  0% {
+    opacity: 0;
+    transform: scale(0.35) translateY(16px);
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
 .hero-orb {
-  animation: orb-float var(--orb-dur, 9s) var(--ease-in-out) var(--orb-delay, 0s) infinite alternate;
+  animation: orb-appear 0.7s var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1))
+    var(--appear-delay, 0s) both;
+}
+.hero-orb-bob {
+  animation: orb-float var(--orb-dur, 9s) var(--ease-in-out) var(--orb-delay, 0s) infinite
+    alternate;
   will-change: transform;
 }
 
@@ -947,6 +968,7 @@ section.landing-hero-fit {
   }
   .blob-animate,
   .hero-orb,
+  .hero-orb-bob,
   .hero-bokeh,
   .hero-demo,
   .feature-sprite-track,
