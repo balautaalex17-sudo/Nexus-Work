@@ -7,6 +7,8 @@ import { ReadinessPanel } from "@/components/diagnostics/ReadinessPanel";
 import { ScoreReport, type ScoreReportSkill } from "@/components/diagnostics/ScoreReport";
 import { SkillBreakdown } from "@/components/diagnostics/SkillBreakdown";
 import { ProgressChart } from "@/components/diagnostics/ProgressChart";
+import { PART_NAMES } from "@/lib/exercises/itemDetails";
+import type { PartId } from "@/lib/exercises/types";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
 
@@ -89,6 +91,38 @@ export default async function StudentProgressPage({ params }: StudentPageProps) 
           ) : null}
         </>
       )}
+
+      {view.papers.length > 0 ? (
+        <Section maxWidth="2xl" spacing="sm">
+          <h2 className="mb-4 font-display text-2xl text-[#2C2C24]">
+            {t("completedPapersTitle")}
+          </h2>
+          <div className="flex flex-col gap-3">
+            {view.papers.map((p) => (
+              <Link
+                key={p.id}
+                href={`/classes/${classId}/student/${studentId}/paper/${p.id}`}
+                title={t("viewPaper")}
+                className="group"
+              >
+                <Card className="flex items-center justify-between gap-3 transition-colors group-hover:border-[#5D7052]/50">
+                  <div>
+                    <p className="font-bold text-[#2C2C24]">
+                      {p.exam} · {PART_NAMES[p.part as PartId] ?? p.part}
+                    </p>
+                    <p className="text-xs text-[#78786C]">
+                      {new Date(p.createdAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <span className="shrink-0 font-bold text-[#4A4A40]">
+                    {p.score}/{p.maxScore}
+                  </span>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        </Section>
+      ) : null}
     </>
   );
 }

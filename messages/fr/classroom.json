@@ -90,6 +90,9 @@
   "submissionUnnamed": "Copie de l'élève",
   "submittedOn": "Remis {time}",
   "backToGradebook": "Retour aux notes",
+  "completedPapersTitle": "Copies terminées",
+  "backToStudentProgress": "Retour à la progression",
+  "completedOn": "Terminé {time}",
 
   "insightsTitle": "Analyses de la classe",
   "insightsEmpty": "Aucune donnée de pratique de cette classe pour le moment.",

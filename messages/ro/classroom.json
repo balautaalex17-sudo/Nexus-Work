@@ -90,6 +90,9 @@
   "submissionUnnamed": "Lucrarea elevului",
   "submittedOn": "Trimisă {time}",
   "backToGradebook": "Înapoi la catalog",
+  "completedPapersTitle": "Lucrări finalizate",
+  "backToStudentProgress": "Înapoi la progres",
+  "completedOn": "Finalizată {time}",
 
   "insightsTitle": "Analize clasă",
   "insightsEmpty": "Încă nu există date de exersare din această clasă.",

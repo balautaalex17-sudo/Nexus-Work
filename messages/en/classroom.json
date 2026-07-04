@@ -90,6 +90,9 @@
   "submissionUnnamed": "Student's paper",
   "submittedOn": "Submitted {time}",
   "backToGradebook": "Back to the gradebook",
+  "completedPapersTitle": "Completed papers",
+  "backToStudentProgress": "Back to progress",
+  "completedOn": "Completed {time}",
 
   "insightsTitle": "Class insights",
   "insightsEmpty": "No practice data from this class yet.",

@@ -90,6 +90,9 @@
   "submissionUnnamed": "Prueba del alumno",
   "submittedOn": "Entregado {time}",
   "backToGradebook": "Volver a las calificaciones",
+  "completedPapersTitle": "Pruebas completadas",
+  "backToStudentProgress": "Volver al progreso",
+  "completedOn": "Completado {time}",
 
   "insightsTitle": "Análisis de la clase",
   "insightsEmpty": "Aún no hay datos de práctica de esta clase.",
