@@ -997,24 +997,31 @@ section.landing-hero-fit {
     border-color 0.25s var(--ease-out);
 }
 
-/* The trail — per-card SVG segments that butt at gap centers (continuous
-   BY CONSTRUCTION at any width / both layouts). A dashed sage "running stitch"
-   drawn once via a masked solid sweep. Sits just below the mascots' feet. */
-.trail {
-  position: absolute;
-  left: -12px; /* half of gap-x-6 → adjacent seams meet at the gap centre */
-  right: -12px;
-  top: 104px; /* num(20) + gap(10) + zone(80), just below the feet; nudge vs art */
-  height: 40px;
-  overflow: visible;
-  pointer-events: none;
+/* Conductor tint — the awake card's number ring lights (reused by hover). */
+.loop-card.live .loop-num {
+  background: rgba(93, 112, 82, 0.1);
+  border-color: rgba(93, 112, 82, 0.6);
 }
-@media (min-width: 1024px) {
-  .trail {
-    left: -16px; /* gap-x-8 */
-    right: -16px;
-    top: 122px; /* md zone h-24 */
-  }
+
+/* ── Desktop trail: ONE continuous path under all four mascots ────────────────
+   The overlay is inset by the lg card padding (px-12 = 48px) so viewBox
+   0..1000 maps to the CONTENT width; it sits so the y=20 baseline lands 3px
+   below the mascots' feet. A dashed sage "running stitch", static (stitches
+   don't crawl), drawn once via a masked solid sweep. */
+.trail-overlay {
+  position: absolute;
+  left: 48px;
+  right: 48px;
+  top: 157px; /* py-12(48) + num(20) + gap(10) + zone(96) = 174 feet; +y20 = 177 (3px below) */
+  height: 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+.trail-main {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 .trail-ink {
   stroke: #5d7052;
@@ -1024,7 +1031,6 @@ section.landing-hero-fit {
   stroke-linecap: round;
   stroke-dasharray: 6 7;
   vector-effect: non-scaling-stroke;
-  transition: stroke-opacity 0.25s var(--ease-out);
 }
 .trail-dot {
   fill: #5d7052;
@@ -1038,47 +1044,73 @@ section.landing-hero-fit {
 }
 .feature-loop.in .trail-reveal {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 0.8s var(--ease-out) var(--trail-delay, 0s);
+  transition: stroke-dashoffset 1.4s var(--ease-out) 0.15s;
 }
-.trail-mark {
-  stroke: #5d7052;
-  stroke-opacity: 0;
-  stroke-width: 1.5px;
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
+/* The travel-dot — a sage runner that glides the feet line between mascots.
+   The line never moves; the runner carries the story. */
+.trail-runner {
+  position: absolute;
+  top: 20px; /* the y=20 baseline within the 40px overlay */
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: rgba(93, 112, 82, 0.55);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: left 0.6s var(--ease-in-out), opacity 0.4s var(--ease-out);
 }
-.feature-loop.in .trail-mark {
-  stroke-opacity: 0.55;
-  transition: stroke-opacity 0.45s var(--ease-out)
-    calc(var(--trail-delay, 0s) + 0.55s);
+
+/* Mobile ground stitch — a short dashed arc anchored under each mascot's feet
+   (relative to .feature-mascot), so it can't drift with label wrap. */
+.trail-ground {
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 64px;
+  height: 10px;
+  overflow: visible;
+  pointer-events: none;
 }
-/* The "again" wink — fades in last, after the trail has drawn. */
+
+/* The "again" wink — sits on the curl (upper-right of the overlay), fades in
+   after the trail draws, and softly pulses once on the "again" beat. */
 .loop-again {
   position: absolute;
-  right: -2px;
-  top: 88px;
+  left: 94%;
+  top: -16px;
   font-size: 11px;
   color: rgba(193, 140, 93, 0.85); /* clay */
   opacity: 0;
   transform: translateY(2px);
 }
-@media (min-width: 1024px) {
-  .loop-again {
-    top: 106px;
+.feature-loop.in .loop-again {
+  opacity: 0.85;
+  transform: none;
+  transition: opacity 0.5s var(--ease-out) 1.2s,
+    transform 0.5s var(--ease-out) 1.2s;
+}
+.feature-loop.in.again-live .loop-again {
+  animation: again-beat 1.4s var(--ease-in-out);
+}
+@keyframes again-beat {
+  0% {
+    opacity: 0.85;
+    transform: none;
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-1px);
+  }
+  100% {
+    opacity: 0.85;
+    transform: none;
   }
 }
-.feature-loop.in .loop-again {
-  opacity: 1;
-  transform: none;
-  transition: opacity 0.5s var(--ease-out) 1.25s,
-    transform 0.5s var(--ease-out) 1.25s;
-}
 
-/* Hover choreography (fine pointers only): the body lifts while the trail +
-   number stay grounded (seams never shear); the incoming trail inks up; the
-   number ring tints. `:active` gives touch feedback for the mobile tap. */
+/* Hover choreography (fine pointers only): the body lifts (interaction
+   affordance) while the trail + number stay grounded; the number ring tints.
+   `:active` gives touch feedback for the mobile tap. */
 .loop-card-body {
   transition: transform 0.4s var(--ease-out);
 }
@@ -1088,10 +1120,6 @@ section.landing-hero-fit {
 @media (hover: hover) and (pointer: fine) {
   .loop-card:hover .loop-card-body {
     transform: translateY(-4px);
-  }
-  .loop-card:hover .trail-ink,
-  .loop-card:hover .trail-mark {
-    stroke-opacity: 0.62;
   }
   .loop-card:hover .loop-num {
     background: rgba(93, 112, 82, 0.1);
@@ -1160,8 +1188,8 @@ section.landing-hero-fit {
   .trail-reveal {
     stroke-dashoffset: 0;
   }
-  .trail-mark {
-    stroke-opacity: 0.55;
+  .trail-runner {
+    transition: none;
   }
   .blob-animate,
   .hero-orb,
