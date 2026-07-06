@@ -31,7 +31,7 @@ type Step = {
 
 const STEPS: Step[] = [
   { key: "generated", Icon: PenNib, sprite: "/mascot/trail-rough-read.webp", frames: 4, aspect: 0.67, dur: "2.6s", motion: "feature-breathe", motionDur: "2.6s", motionEase: "ease-in-out" },
-  { key: "marked", Icon: Check, sprite: "/mascot/trail-rough-hop.webp", frames: 6, aspect: 0.7694, dur: "0.9s", motion: "feature-hop-motion", motionDur: "0.9s", motionEase: "linear" },
+  { key: "marked", Icon: Check, sprite: "/mascot/trail-rough-hop.webp", frames: 5, aspect: 0.53, dur: "0.95s", motion: "feature-hop-motion", motionDur: "0.95s", motionEase: "linear" },
   { key: "explained", Icon: Lightbulb, sprite: "/mascot/trail-rough-think.webp", frames: 4, aspect: 0.6625, dur: "2.8s", motion: "feature-sway", motionDur: "3.4s", motionEase: "ease-in-out" },
   { key: "remembered", Icon: Bookmark, sprite: "/mascot/trail-rough-pack.webp", frames: 5, aspect: 0.8175, dur: "0.95s", motion: "feature-walk-motion", motionDur: "0.95s", motionEase: "ease-in-out" },
 ];
