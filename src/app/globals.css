@@ -903,12 +903,18 @@ section.landing-hero-fit {
    card is a generated rough plate (trail-bg.webp: mossy corners + botanicals + grass)
    inside a hand-drawn wobbly border, under a heading with a green brush-underline. */
 
-/* Rough sketchbook plate + hand-drawn border */
+/* Clean warm-parchment card (the pre-watercolor "old" background) + hand-drawn
+   border. A soft cream gradient that matches the page's warm paper, distinguished
+   from it only by a gentle top highlight and a grounding shadow. */
 .loop-frame {
-  background-image: url("/mascot/trail-bg.webp");
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
+  background:
+    radial-gradient(120% 82% at 50% -12%, rgba(255, 255, 255, 0.55), transparent 62%),
+    linear-gradient(180deg, #f5f0e8 0%, #efe9df 100%);
   border-radius: 30px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -18px 42px rgba(120, 100, 70, 0.06),
+    0 22px 52px -32px rgba(60, 50, 30, 0.28);
 }
 .loop-border {
   position: absolute;
