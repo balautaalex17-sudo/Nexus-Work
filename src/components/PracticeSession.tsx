@@ -9,15 +9,47 @@ import { submitWritingAction } from "@/actions/writing";
 import { ExerciseRenderer } from "@/components/ExerciseRenderer";
 import { Button } from "@/components/ui/Button";
 import { partIdByType, type Exercise } from "@/lib/exercises/types";
+import type { WhyThisFragment } from "@/lib/pool/poolFit";
 
 interface PracticeSessionProps {
   exercise: Exercise;
   /** When set, this is a homework submission for an assignment (Phase 7). The
    * regenerate controls are hidden and the submit is tagged + deadline-gated. */
   assignmentId?: string;
+  /** Pool-served only: honest fragments explaining why THIS exercise was
+   * picked for this learner (weak area / vocabulary / topic / difficulty). */
+  whyThis?: WhyThisFragment[];
 }
 
-export function PracticeSession({ exercise, assignmentId }: PracticeSessionProps) {
+function WhyThisLine({ fragments }: { fragments: WhyThisFragment[] }) {
+  const t = useTranslations("practice.whyThis");
+  const parts = fragments
+    .map((fragment) => {
+      switch (fragment.kind) {
+        case "grammar":
+          return t("grammar", { topic: fragment.value.replace(/-/g, " ") });
+        case "vocab":
+          return t("vocab", { count: fragment.count ?? 0 });
+        case "topic":
+          return t("topic", { topic: fragment.value });
+        case "difficulty":
+          return t("difficulty", { level: fragment.value });
+        default:
+          return null;
+      }
+    })
+    .filter(Boolean);
+  if (parts.length === 0) return null;
+  return (
+    <p className="mx-auto mb-4 w-full max-w-3xl text-center text-xs text-[#78786C]">
+      <span className="font-bold uppercase tracking-wide text-[#5D7052]">{t("label")}</span>
+      {" · "}
+      {parts.join(" · ")}
+    </p>
+  );
+}
+
+export function PracticeSession({ exercise, assignmentId, whyThis }: PracticeSessionProps) {
   const router = useRouter();
   const t = useTranslations("practice.session");
   const [pending, startTransition] = useTransition();
@@ -89,6 +121,7 @@ export function PracticeSession({ exercise, assignmentId }: PracticeSessionProps
           </Link>
         </div>
       )}
+      {whyThis && whyThis.length > 0 ? <WhyThisLine fragments={whyThis} /> : null}
       {pending ? (
         <div className="mx-auto mb-4 flex w-full max-w-3xl items-center gap-3 rounded-full border border-[#DED8CF]/60 bg-white/80 px-6 py-3 text-sm text-[#78786C] shadow-soft backdrop-blur-md">
           <span className="h-2 w-2 animate-pulse rounded-full bg-[#5D7052]" />

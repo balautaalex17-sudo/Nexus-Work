@@ -188,6 +188,13 @@
     "markingAnswers": "Correction de vos réponses...",
     "markingWriting": "Correction de votre rédaction..."
   },
+  "whyThis": {
+    "label": "Choisi pour toi",
+    "grammar": "cible {topic}",
+    "vocab": "contient {count, plural, one {# mot} other {# mots}} que tu apprends",
+    "topic": "sur {topic}",
+    "difficulty": "{level, select, support {un exercice plus doux} stretch {un défi supplémentaire} other {niveau standard}}"
+  },
   "generationFailed": {
     "eyebrow": "Impossible de préparer l'épreuve",
     "heading": "Échec de la génération",
