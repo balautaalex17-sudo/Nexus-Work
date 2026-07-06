@@ -56,11 +56,18 @@ alter table public.pool_serves enable row level security;
 -- A learner reads and records only their own serve history. The INSERT runs
 -- under the request-scoped client at serve time, so authenticated INSERT of
 -- own rows is required (unlike exercise_pool, which is admin-write-only).
+-- Deliberately NO update/delete: the serve log is append-only — a learner who
+-- could delete their own record would be re-served a paper they already know.
 drop policy if exists "Users manage own pool serves" on public.pool_serves;
-create policy "Users manage own pool serves"
-  on public.pool_serves for all
+drop policy if exists "Users read own pool serves" on public.pool_serves;
+create policy "Users read own pool serves"
+  on public.pool_serves for select
   to authenticated
-  using ((select auth.uid()) = user_id)
+  using ((select auth.uid()) = user_id);
+drop policy if exists "Users record own pool serves" on public.pool_serves;
+create policy "Users record own pool serves"
+  on public.pool_serves for insert
+  to authenticated
   with check ((select auth.uid()) = user_id);
 
 -- Calibration seam (Phase E writes it; nullable, so nothing changes today).

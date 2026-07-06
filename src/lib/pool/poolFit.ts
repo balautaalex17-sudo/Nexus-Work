@@ -59,10 +59,15 @@ const W_DIFFICULTY = 2;
 const DIFFICULTY_MISMATCH = -1;
 
 function tokens(value: string): string[] {
-  return value
-    .toLowerCase()
-    .split(/[^a-záéíóúàâäçèêëîïôöùûüñ]+/i)
-    .filter((t) => t.length >= 4);
+  return (
+    value
+      .toLowerCase()
+      .split(/[^a-záéíóúàâäçèêëîïôöùûüñ]+/i)
+      .filter((t) => t.length >= 4)
+      // Light plural-fold so the two taxonomies meet ("prepositions" from the
+      // theory topics vs "preposition-choice" from the mistake classifier).
+      .map((t) => (t.length > 4 && t.endsWith("s") ? t.slice(0, -1) : t))
+  );
 }
 
 /** Two free-form grammar/topic strings "match" when they share a real token. */

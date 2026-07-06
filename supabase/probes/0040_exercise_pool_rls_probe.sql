@@ -9,6 +9,7 @@
 --   P4 authenticated INSERT denied   -> 'P4 PASS: insert denied'
 --   P5 cross-user pool_serves read   -> 0 rows visible
 --   P6 own pool_serves insert+read   -> 1 row visible
+--   P7 own serve survives own DELETE -> 1 row visible (append-only log)
 --
 -- The two fixture users are throwaway rows in auth.users (only `id` is
 -- required); the signup trigger may create profiles for them — harmless,
@@ -62,6 +63,14 @@ set local request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111111","r
 
 -- P5: cross-user pool_serves read (expect 0 — user 2's serve is invisible).
 select 'P5 cross-user pool_serves read (expect 0)' as probe, count(*) from public.pool_serves;
+
+-- P7: the serve log is append-only — a learner must NOT be able to delete
+-- (or update) their own serve record to get a known paper re-served.
+set local request.jwt.claims = '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}';
+delete from public.pool_serves where user_id = '22222222-2222-2222-2222-222222222222';
+select 'P7 own serve survives own DELETE (expect 1)' as probe, count(*) from public.pool_serves
+  where user_id = '22222222-2222-2222-2222-222222222222';
+set local request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}';
 
 -- P3: user 1 sees their own personal row (expect 1).
 select 'P3 own personal-row read (expect 1)' as probe, count(*) from public.exercise_pool where id = 'aaaaaaaa-0000-0000-0000-000000000002';
