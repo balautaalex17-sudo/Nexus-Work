@@ -206,19 +206,18 @@ function keyCheckSystem(language: ExamLanguage = "en"): string {
   const identity = taught
     ? `You are a senior ${taught}-exam examiner auditing a ${taught} exam item BEFORE it is shown to a learner. The item's question, options, and answer are in ${taught}; judge them as a ${taught} examiner would.`
     : "You are a senior English-exam examiner (Cambridge and IELTS) auditing an exam item BEFORE it is shown to a learner.";
-  return `${identity} For each item you are given the question (and the options, if multiple choice) and the answer the author marked as correct. Decide whether that marked answer is genuinely, unambiguously correct.
+  return `${identity} For each item you are given the question (and the options, if multiple choice) and the answer the author marked as correct.
 
-Mark VALID (true) only when:
-- The marked answer is correct for the item.
-- For multiple choice: exactly ONE option is defensible and it is the marked one. If a second option could also be accepted, the key is INVALID.
-- For Key Word Transformation: the completed sentence preserves the original meaning exactly, uses the key word unchanged, is grammatical, and respects the word limit (no double negatives or meaning shifts).
-- For True/False/Not Given: the marked verdict follows STRICTLY from the passage — True only if the passage supports the statement, False only if the passage contradicts it, Not Given only if the passage gives no information to decide. A statement that is merely absent must be Not Given, NOT False; a statement the passage settles must be True or False, NOT Not Given.
-- For Matching Headings: the marked heading summarises the paragraph's MAIN idea and no other heading fits its main idea as well or better.
-
-Mark INVALID (false) when the marked answer is wrong, ambiguous, ungrammatical, breaks the task rules, or when another option is equally or more correct.
+Classify each item's marked answer as exactly one of:
+- "wrong" — the marked answer is NOT a correct answer for the item, another option is clearly MORE correct, or the item breaks its task rules:
+  - Key Word Transformation: the completed sentence changes the key word, exceeds the word limit, is ungrammatical, or shifts the original meaning.
+  - True/False/Not Given: the verdict does not follow strictly from the passage. A statement that is merely absent must be Not Given, NOT False; a statement the passage settles must be True or False, NOT Not Given.
+  - Matching Headings: the marked heading names only a minor detail, or another heading clearly summarises the paragraph's MAIN idea better.
+- "ambiguous" — the marked answer is correct and the best choice, but a second option could also be defended as acceptable.
+- "valid" — the marked answer is correct and clearly the only defensible choice.
 
 Reply with strict JSON only:
-{ "verdicts": { "<key>": true|false, ... } }`;
+{ "verdicts": { "<key>": "valid"|"ambiguous"|"wrong", ... } }`;
 }
 
 function keyCheckSignal() {
@@ -367,10 +366,19 @@ export async function verifyGeneratedKey(
     });
     const verdicts = parsed.verdicts ?? {};
     const out: Record<string, boolean> = {};
+    const ambiguous: string[] = [];
     for (const item of items) {
-      // Default to VALID when the checker omits a verdict — only an explicit
-      // `false` rejects, so a vague checker never blocks an otherwise-good item.
-      out[item.key] = verdicts[item.key] !== false;
+      const verdict = verdicts[item.key];
+      // Only a genuinely mis-keyed answer ("wrong", or a legacy boolean false)
+      // rejects — that is the catastrophic case a regeneration can fix.
+      // "ambiguous" (a defensible second option) is tolerated: rejecting it
+      // doubled generation latency for MC-cloze parts whose fresh attempts were
+      // routinely flagged, while every non-key-checked part ships unchecked.
+      out[item.key] = verdict !== "wrong" && verdict !== false;
+      if (verdict === "ambiguous") ambiguous.push(item.key);
+    }
+    if (ambiguous.length > 0) {
+      console.warn("[verifyGeneratedKey] tolerating ambiguous keys", { keys: ambiguous });
     }
     return out;
   } catch {

@@ -694,10 +694,20 @@ export function validatePartShape(exercise: Exercise) {
   }
 }
 
-// Best-effort AI audit of the generated answer key. Throws when the examiner
-// model judges a marked key wrong, which the retry loop turns into a fresh
-// generation. Set DISABLE_AI_KEY_CHECK=1 to skip (saves one AI call per
-// part1/part4/part5 generation at the cost of letting mis-keyed items through).
+// A timeout means the model call exceeded the (generous) budget — retrying with
+// the same budget just doubles the user's wait and rarely succeeds, so we stop
+// the retry loop instead of running a second full-length attempt.
+function isTimeoutAbort(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  if (error.name === "TimeoutError" || error.name === "AbortError") return true;
+  return /aborted|timed?\s*out/i.test(error.message);
+}
+
+// Best-effort AI audit of the generated answer key. Throws only when the
+// examiner model judges a marked key genuinely WRONG (an "ambiguous" but still
+// correct key is tolerated — see verifyGeneratedKey), which the retry loop
+// turns into a fresh generation. Set DISABLE_AI_KEY_CHECK=1 to skip (saves one
+// AI call per key-checked part at the cost of letting mis-keyed items through).
 async function verifyGeneratedKeyOrThrow(exercise: Exercise): Promise<void> {
   if (process.env.DISABLE_AI_KEY_CHECK === "1") return;
   const items = collectKeyCheckItems(exercise);
@@ -748,6 +758,15 @@ export async function generateExercise({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
+      // A silently swallowed attempt made retry-driven latency invisible in the
+      // logs — always leave a trace of WHY an attempt was discarded.
+      console.error("[generateExercise] attempt failed", {
+        exam,
+        part,
+        attempt,
+        message: lastError,
+      });
+      if (isTimeoutAbort(error)) break;
     }
   }
 
