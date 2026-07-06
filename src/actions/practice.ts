@@ -17,8 +17,8 @@ import {
 } from "@/lib/exercises/types";
 import { scoreExercise, totalsFromPerItem } from "@/lib/exercises/validators";
 import { isListeningSlug, isSpeakingSlug } from "@/lib/exams/slugs";
-import { languageProfile, examVoiceLocale } from "@/lib/exams/registry";
-import { assignBritishVoices } from "@/lib/listening/voices";
+import { languageProfile } from "@/lib/exams/registry";
+import { ensureIntegratedLectureVoice } from "@/lib/exercises/integratedVoice";
 import { normalizeMistakeLog, updateMistakeLog, updateSimilarPracticeLog } from "@/lib/exercises/mistakeLog";
 import { describeExerciseItem, PART_NAMES } from "@/lib/exercises/itemDetails";
 import {
@@ -152,33 +152,7 @@ export async function generateExerciseAction(
       return { error: "Could not generate an exercise." };
     }
 
-    // TOEFL integrated writing: bake an en-US voice onto the lecture speaker so
-    // the content-hash audio cache stays stable on replay (the writing generate
-    // path does not assign voices the way the listening path does).
-    if (
-      generated.type === "writing_part1" &&
-      generated.integratedSource &&
-      !generated.integratedSource.lectureSpeaker.voiceId
-    ) {
-      const [withVoice] = await assignBritishVoices(
-        [{ speakers: [generated.integratedSource.lectureSpeaker] }],
-        { variation: "best", locale: examVoiceLocale(exam) },
-      );
-      const lectureSpeaker = withVoice.speakers[0];
-      generated = {
-        ...generated,
-        integratedSource: {
-          ...generated.integratedSource,
-          lectureSpeaker,
-          // Single-speaker lecture: pin each line to it so the baked en-US voice
-          // resolves (audioJobs matches by speakerId, else a generic narrator).
-          lectureLines: generated.integratedSource.lectureLines.map((line) => ({
-            ...line,
-            speakerId: lectureSpeaker.id,
-          })),
-        },
-      };
-    }
+    generated = await ensureIntegratedLectureVoice(generated, exam);
 
     return { exercise: exerciseSchema.parse(generated) };
   } catch (error) {
