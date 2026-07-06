@@ -6,17 +6,16 @@ import { PenNib, Check, Lightbulb, Bookmark } from "@phosphor-icons/react/dist/s
 import { cn } from "@/lib/utils";
 
 // THE VALUE LOOP — "The Hopping Trail", rough sketchbook edition. Four rough
-// hand-drawn pencil kangaroos (gpt-image-2, cut out under public/mascot/trail-
-// rough-*.webp) are ONE character at four moments: generated → marked →
-// explained → remembered → (again). It runs on ONE master rhythm: a JS conductor
-// wakes ONE mascot at a time in trail order (each plays whole sprite cycles so it
-// parks on frame 0), a sage travel-dot glides the feet line between them, the
-// resting three DIM so the awake one is spotlit, its number ring pops, and after
-// the fourth the "again" curl winks before a still rest beat. Hover / tap still
-// wakes a card. The card sits on a generated rough sketchbook plate (trail-bg.webp,
-// mossy corners + botanicals + grass) inside a hand-drawn wobbly border, under a
-// heading with a green brush-underline. Conductor pauses off-screen. Motion classes
-// in globals.css; site force-enables motion (src/lib/motion.ts).
+// hand-drawn pencil kangaroos (gpt-image-2, cut under public/mascot/trail-rough-*.webp)
+// are ONE character at four moments: generated → marked → explained → remembered.
+// Every mascot is ALWAYS alive while the strip is on screen: its drawn action (frame
+// loop) + its gross motion + a gentle idle breathe all run continuously, so the scene
+// never freezes and never "disappears". A sage travel-dot and a number-pop trace the
+// trail ONE station at a time on a calm, unbroken cycle (the "one after the other"
+// accent) — it loops forever with no dead rest beat. The card sits on a generated rough
+// sketchbook plate (trail-bg.webp) warmed to the page tone, inside a hand-drawn wobbly
+// border, under a heading with a green brush-underline. Motion pauses off screen for CPU.
+// Classes in globals.css; site force-enables motion (src/lib/motion.ts).
 
 type Step = {
   key: string;
@@ -24,28 +23,21 @@ type Step = {
   sprite: string;
   frames: number;
   aspect: number; // cell w/h from active/gen-trail-sprites.mjs
-  dur: string; // one sprite cycle
-  playMs: number;
-  cycles: number; // whole cycles per wake (integer → clean park on frame 0)
+  dur: string; // one sprite-frame cycle
   motion: string; // gross-motion keyframe over the stepped frames
   motionDur: string;
   motionEase: string;
 };
 
-// NOTE: read/think/pack aspects are provisional (placeholder = the leap strip)
-// until the rough read/think/pack sheets are cut; the leap (hop) is final.
 const STEPS: Step[] = [
-  { key: "generated", Icon: PenNib, sprite: "/mascot/trail-rough-read.webp", frames: 4, aspect: 0.67, dur: "2.6s", playMs: 2600, cycles: 1, motion: "feature-breathe", motionDur: "2.6s", motionEase: "ease-in-out" },
-  { key: "marked", Icon: Check, sprite: "/mascot/trail-rough-hop.webp", frames: 6, aspect: 0.7694, dur: "0.85s", playMs: 850, cycles: 2, motion: "feature-hop-motion", motionDur: "0.85s", motionEase: "linear" },
-  { key: "explained", Icon: Lightbulb, sprite: "/mascot/trail-rough-think.webp", frames: 4, aspect: 0.6625, dur: "2.6s", playMs: 2600, cycles: 1, motion: "feature-sway", motionDur: "3.4s", motionEase: "ease-in-out" },
-  { key: "remembered", Icon: Bookmark, sprite: "/mascot/trail-rough-pack.webp", frames: 5, aspect: 0.8175, dur: "0.9s", playMs: 900, cycles: 2, motion: "feature-walk-motion", motionDur: "0.9s", motionEase: "ease-in-out" },
+  { key: "generated", Icon: PenNib, sprite: "/mascot/trail-rough-read.webp", frames: 4, aspect: 0.67, dur: "2.6s", motion: "feature-breathe", motionDur: "2.6s", motionEase: "ease-in-out" },
+  { key: "marked", Icon: Check, sprite: "/mascot/trail-rough-hop.webp", frames: 6, aspect: 0.7694, dur: "0.9s", motion: "feature-hop-motion", motionDur: "0.9s", motionEase: "linear" },
+  { key: "explained", Icon: Lightbulb, sprite: "/mascot/trail-rough-think.webp", frames: 4, aspect: 0.6625, dur: "2.8s", motion: "feature-sway", motionDur: "3.4s", motionEase: "ease-in-out" },
+  { key: "remembered", Icon: Bookmark, sprite: "/mascot/trail-rough-pack.webp", frames: 5, aspect: 0.8175, dur: "0.95s", motion: "feature-walk-motion", motionDur: "0.95s", motionEase: "ease-in-out" },
 ];
 
 const CARD_CENTERS = [11.5, 37.2, 62.8, 88.5]; // % of content width (4-col grid)
-const BEAT_GAP_MS = 260;
-const AGAIN_MS = 2600;
-const REST_MS = 3200;
-const FIRST_BEAT_MS = 2000;
+const DWELL_MS = 1500; // how long the highlight rests on each station
 
 // Desktop trail path (viewBox 0 0 1000 40, preserveAspectRatio none). y=20 baseline
 // = feet line; flat under each mascot, gentle crest between, a loop-back curl at end.
@@ -111,48 +103,34 @@ function LoopCard({
   step,
   index,
   live,
-  dim,
+  animate,
   label,
   sub,
 }: {
   step: Step;
   index: number;
   live: boolean;
-  dim: boolean;
+  animate: boolean;
   label: string;
   sub: string;
 }) {
-  const [hovering, setHovering] = useState(false);
-  const [tapPlaying, setTapPlaying] = useState(false);
   const [imgOk, setImgOk] = useState(true);
-  const tapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const playing = hovering || tapPlaying || live;
 
-  useEffect(() => () => { if (tapTimer.current) clearTimeout(tapTimer.current); }, []);
-
-  const wakeOnTap = () => {
-    setTapPlaying(true);
-    if (tapTimer.current) clearTimeout(tapTimer.current);
-    tapTimer.current = setTimeout(() => setTapPlaying(false), step.playMs);
-  };
-
-  const trackAnim = playing ? `feature-sprite ${step.dur} steps(${step.frames}) infinite` : undefined;
-  const spriteAnim = playing ? `${step.motion} ${step.motionDur} ${step.motionEase} infinite` : undefined;
+  // Every mascot animates continuously while on screen (paused off screen for CPU).
+  const trackAnim = animate ? `feature-sprite ${step.dur} steps(${step.frames}) infinite` : undefined;
+  const spriteAnim = animate ? `${step.motion} ${step.motionDur} ${step.motionEase} infinite` : undefined;
 
   return (
     <div
-      className={cn("loop-card group relative", live && "live", dim && !hovering && !tapPlaying && "dim")}
-      style={{ "--card-delay": `${index * 0.09}s` } as CSSProperties}
-      onPointerEnter={(e) => { if (e.pointerType === "mouse") setHovering(true); }}
-      onPointerLeave={(e) => { if (e.pointerType === "mouse") setHovering(false); }}
-      onClick={wakeOnTap}
+      className={cn("loop-card group relative", live && "live")}
+      style={{ "--card-delay": `${index * 0.09}s`, "--idle-delay": `${index * 0.55}s` } as CSSProperties}
     >
       <div className="loop-card-body flex flex-col items-center gap-2.5 text-center">
         <span className="loop-num" aria-hidden>{index + 1}</span>
         <span className="sr-only">{`Step ${index + 1}:`}</span>
-        <div className="feature-mascot relative flex h-24 items-end justify-center md:h-28">
+        <div className="feature-mascot relative mb-2 flex h-28 items-end justify-center pb-3 md:h-32">
           {imgOk ? (
-            <div className="feature-sprite h-20 md:h-24" style={{ aspectRatio: String(step.aspect), animation: spriteAnim }}>
+            <div className="feature-sprite h-24 md:h-28" style={{ aspectRatio: String(step.aspect), animation: spriteAnim }}>
               {/* eslint-disable-next-line @next/next/no-img-element -- sprite strip: next/image can't do the steps() clip, and onError swaps in the icon fallback */}
               <img
                 src={step.sprite}
@@ -164,8 +142,8 @@ function LoopCard({
               />
             </div>
           ) : (
-            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#5D7052]/10">
-              <step.Icon size={24} weight="regular" color="#5D7052" />
+            <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#5D7052]/10">
+              <step.Icon size={26} weight="regular" color="#5D7052" />
             </span>
           )}
           <TrailGround />
@@ -180,9 +158,8 @@ function LoopCard({
 export function FeatureStrip() {
   const t = useTranslations("landing");
   const loopRef = useRef<HTMLDivElement>(null);
-  const [started, setStarted] = useState(false);
   const [visible, setVisible] = useState(false);
-  const [beat, setBeat] = useState(-2); // -2 not started, 0-3 card, 4 "again", -1 rest
+  const [active, setActive] = useState(0);
 
   useEffect(() => {
     const el = loopRef.current;
@@ -191,10 +168,7 @@ export function FeatureStrip() {
       ([e]) => {
         const isIn = Boolean(e?.isIntersecting);
         setVisible(isIn);
-        if (isIn && !el.classList.contains("in")) {
-          el.classList.add("in");
-          setStarted(true);
-        }
+        if (isIn) el.classList.add("in");
       },
       { threshold: 0.3, rootMargin: "0px 0px -8% 0px" },
     );
@@ -202,31 +176,15 @@ export function FeatureStrip() {
     return () => io.disconnect();
   }, []);
 
+  // The one-at-a-time highlight: a calm, unbroken cycle that never rests dead.
   useEffect(() => {
-    if (!started) return;
-    const t0 = setTimeout(() => setBeat(0), FIRST_BEAT_MS);
-    return () => clearTimeout(t0);
-  }, [started]);
-
-  useEffect(() => {
-    if (beat === -2 || !visible) return;
-    const dur =
-      beat >= 0 && beat < 4
-        ? STEPS[beat].playMs * STEPS[beat].cycles + BEAT_GAP_MS
-        : beat === 4
-          ? AGAIN_MS
-          : REST_MS;
-    const next = beat >= 0 && beat < 4 ? beat + 1 : beat === 4 ? -1 : 0;
-    const timer = setTimeout(() => setBeat(next), dur);
-    return () => clearTimeout(timer);
-  }, [beat, visible]);
-
-  const activeCard = beat >= 0 && beat < 4 ? beat : -1;
-  const runnerLeft = CARD_CENTERS[activeCard >= 0 ? activeCard : 0];
-  const runnerOn = activeCard >= 0;
+    if (!visible) return;
+    const id = setInterval(() => setActive((a) => (a + 1) % STEPS.length), DWELL_MS);
+    return () => clearInterval(id);
+  }, [visible]);
 
   return (
-    <div ref={loopRef} className={cn("feature-loop", beat === 4 && "again-live")}>
+    <div ref={loopRef} className="feature-loop">
       <div className="relative mx-auto mb-9 w-fit max-w-2xl px-3 text-center md:mb-12">
         <h2 className="loop-heading font-display text-[26px] font-bold leading-[1.12] tracking-tight text-[#2C2C24] md:text-[38px]">
           {t("loop.title")}
@@ -237,14 +195,14 @@ export function FeatureStrip() {
       <div className="loop-frame relative">
         <CardBorder />
         <div className="relative grid grid-cols-2 gap-x-6 gap-y-12 px-6 py-9 sm:px-10 md:gap-x-8 md:px-14 md:py-12 lg:grid-cols-4">
-          <TrailDesktop runnerLeft={runnerLeft} runnerOn={runnerOn} />
+          <TrailDesktop runnerLeft={CARD_CENTERS[active]} runnerOn={visible} />
           {STEPS.map((step, i) => (
             <LoopCard
               key={step.key}
               step={step}
               index={i}
-              live={beat === i}
-              dim={activeCard >= 0 && i !== activeCard}
+              live={i === active}
+              animate={visible}
               label={t(`features.${step.key}.label`)}
               sub={t(`features.${step.key}.sub`)}
             />

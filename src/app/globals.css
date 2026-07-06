@@ -885,20 +885,25 @@ section.landing-hero-fit {
 }
 
 /* ── The Hopping Trail (rough sketchbook edition) ─────────────────────────────
-   Conductor-driven: ONE mascot awake at a time, the resting three DIMMED so the
-   awake one is spotlit; a sage travel-dot glides the feet line between them; the
-   trail draws once then holds; the "again" curl winks. The card is a generated
-   rough plate (trail-bg.webp: mossy corners + botanicals + grass) inside a
-   hand-drawn wobbly border, under a heading with a green brush-underline. At rest
-   every mascot is frozen on sprite frame 0; the frame loop + gross motion apply
-   inline (FeatureStrip.tsx) only while a card plays (conductor / hover / tap). */
+   Every mascot is ALWAYS alive while on screen: its frame loop + gross motion +
+   a gentle idle breathe all run continuously (FeatureStrip.tsx applies the frame
+   loop + gross motion inline while `animate`; the idle breathe is the CSS default
+   below), so the scene never freezes. A sage travel-dot + a number-pop trace the
+   trail ONE station at a time on an unbroken cycle. The card is a generated rough
+   plate (trail-bg.webp: mossy corners + botanicals + grass) warmed to the page tone
+   and grounded with a soft shadow, inside a hand-drawn wobbly border, under a
+   heading with a green brush-underline. */
 
-/* Rough sketchbook plate + hand-drawn border */
+/* Rough sketchbook plate + hand-drawn border. A warm cream wash pulls the plate
+   toward the page tone (#fdfcf8); the soft shadow reads it as an intentional card,
+   not a pasted rectangle. The full plate (mossy corners + botanicals) is kept. */
 .loop-frame {
-  background-image: url("/mascot/trail-bg.webp");
+  background-image: linear-gradient(rgba(253, 252, 248, 0.42), rgba(253, 252, 248, 0.42)),
+    url("/mascot/trail-bg.webp");
   background-size: 100% 100%;
   background-repeat: no-repeat;
   border-radius: 30px;
+  box-shadow: 0 30px 60px -42px rgba(44, 44, 36, 0.28);
 }
 .loop-border {
   position: absolute;
@@ -936,11 +941,18 @@ section.landing-hero-fit {
   transform: none;
   transition-delay: var(--card-delay, 0s);
 }
-/* Spotlight — the resting mascots dim + desaturate so the awake one leads */
-.feature-loop.in .loop-card.dim {
-  opacity: 0.55;
-  filter: grayscale(0.2);
-  transition-delay: 0s;
+
+/* Idle breathe — runs on EVERY mascot box continuously once in view, staggered so
+   they never pulse in unison. The frame loop + gross motion (inline, on the nested
+   .feature-sprite) compose on top; this guarantees nothing is ever fully frozen. */
+.feature-loop.in .feature-mascot {
+  animation: feature-idle 3.6s var(--ease-in-out) infinite;
+  animation-delay: var(--idle-delay, 0s);
+}
+.feature-mascot { transform-origin: 50% 100%; }
+@keyframes feature-idle {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-2px) scaleY(1.015); }
 }
 
 /* Mascot sprite viewport — clips the N-frame strip to one frame */
@@ -953,9 +965,9 @@ section.landing-hero-fit {
 
 /* Gross motion — applied inline only while a card plays, in phase with the frames */
 @keyframes feature-hop-motion {
-  0% { transform: translateY(0) scale(1.04, 0.96); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
-  50% { transform: translateY(-13px) scale(0.98, 1.03); animation-timing-function: cubic-bezier(0.75, 0, 0.65, 1); }
-  100% { transform: translateY(0) scale(1.04, 0.96); }
+  0% { transform: translateY(0) scale(1.035, 0.965); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
+  50% { transform: translateY(-11px) scale(0.985, 1.025); animation-timing-function: cubic-bezier(0.72, 0, 0.6, 1); }
+  100% { transform: translateY(0) scale(1.035, 0.965); }
 }
 @keyframes feature-walk-motion {
   0%, 100% { transform: translateY(0) scale(1.03, 0.97); }
@@ -1000,7 +1012,7 @@ section.landing-hero-fit {
   position: absolute;
   left: 56px;
   right: 56px;
-  top: 178px;
+  top: 208px;
   height: 40px;
   pointer-events: none;
   z-index: 0;
@@ -1061,12 +1073,6 @@ section.landing-hero-fit {
   opacity: 0.85;
   transform: none;
   transition: opacity 0.5s var(--ease-out) 1.2s, transform 0.5s var(--ease-out) 1.2s;
-}
-.feature-loop.in.again-live .loop-again { animation: again-beat 1.4s var(--ease-in-out); }
-@keyframes again-beat {
-  0% { opacity: 0.85; transform: none; }
-  40% { opacity: 1; transform: translateY(-1px) scale(1.05); }
-  100% { opacity: 0.85; transform: none; }
 }
 
 /* Hover choreography (fine pointers): the body lifts, the number tints */
@@ -1141,6 +1147,7 @@ section.landing-hero-fit {
   .hero-demo,
   .feature-sprite-track,
   .feature-sprite,
+  .feature-mascot,
   .loop-num,
   .trail-runner,
   .loop-again,
