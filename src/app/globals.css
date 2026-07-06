@@ -907,6 +907,8 @@ section.landing-hero-fit {
    border. A soft cream gradient that matches the page's warm paper, distinguished
    from it only by a gentle top highlight and a grounding shadow. */
 .loop-frame {
+  position: relative;
+  overflow: hidden; /* clip the drifting petals to the card */
   background:
     radial-gradient(120% 82% at 50% -12%, rgba(255, 255, 255, 0.55), transparent 62%),
     linear-gradient(180deg, #f5f0e8 0%, #efe9df 100%);
@@ -915,6 +917,41 @@ section.landing-hero-fit {
     inset 0 1px 0 rgba(255, 255, 255, 0.6),
     inset 0 -18px 42px rgba(120, 100, 70, 0.06),
     0 22px 52px -32px rgba(60, 50, 30, 0.28);
+}
+
+/* Restored old animated background — swaying botanical corner sprigs + drifting
+   petals, gated on .in so they only run while the card is in view. */
+.loop-sprig { transform-origin: 50% 100%; }
+.feature-loop.in .loop-sprig-l { animation: loop-sway 7s ease-in-out infinite; }
+.feature-loop.in .loop-sprig-r { animation: loop-sway-flip 7s ease-in-out -3.5s infinite; }
+@keyframes loop-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+@keyframes loop-sway-flip {
+  0%, 100% { transform: scaleX(-1) rotate(-3deg); }
+  50% { transform: scaleX(-1) rotate(3deg); }
+}
+.loop-petal {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 60% 0 60% 0;
+  background: #c7b9a0;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.feature-loop.in .loop-petal { animation: loop-petal-fall 11s linear infinite; }
+.loop-petal-0 { left: 22%; top: -8px; animation-delay: 0s; }
+.loop-petal-1 { left: 55%; top: -8px; animation-delay: -4s; background: #b4c3a3; }
+.loop-petal-2 { left: 78%; top: -8px; animation-delay: -7.5s; }
+.loop-petal-3 { left: 38%; top: -8px; animation-delay: -2.5s; background: #d8c7a6; }
+@keyframes loop-petal-fall {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  8% { opacity: 0.5; }
+  92% { opacity: 0.35; }
+  100% { transform: translate(26px, 300px) rotate(160deg); opacity: 0; }
 }
 .loop-border {
   position: absolute;
@@ -1011,7 +1048,7 @@ section.landing-hero-fit {
   position: absolute;
   left: 56px;
   right: 56px;
-  top: 208px;
+  top: 196px;
   height: 40px;
   pointer-events: none;
   z-index: 0;
@@ -1154,6 +1191,8 @@ section.landing-hero-fit {
   .feature-sprite,
   .feature-mascot,
   .loop-num,
+  .loop-sprig,
+  .loop-petal,
   .trail-runner,
   .loop-again,
   .marquee-track {

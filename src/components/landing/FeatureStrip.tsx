@@ -70,6 +70,19 @@ function HeadingMark() {
   );
 }
 
+// Botanical corner sprig (sketchy sage, matches the ink mascots) — sways as the
+// restored "old animated background".
+function Sprig({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 60 70" fill="none" aria-hidden>
+      <path d="M30 70 C 30 48 28 30 24 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <path d="M28 46 C 16 44 10 36 9 26 C 20 27 27 33 28 46 Z" fill="currentColor" opacity="0.75" />
+      <path d="M27 34 C 38 30 45 22 46 12 C 35 14 28 21 27 34 Z" fill="currentColor" opacity="0.6" />
+      <path d="M26 22 C 17 18 13 11 13 3 C 22 6 27 13 26 22 Z" fill="currentColor" opacity="0.7" />
+    </svg>
+  );
+}
+
 function TrailDesktop({ runnerLeft, runnerOn }: { runnerLeft: number; runnerOn: boolean }) {
   const maskId = `trail-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   return (
@@ -114,11 +127,11 @@ function LoopCard({
 }) {
   const [imgOk, setImgOk] = useState(true);
 
-  // A mascot is frozen on frame 0 until the highlight LANDS on it; only the live
-  // station plays. The 0.6s delay matches the travel-dot glide, so it starts moving
-  // exactly when the dot arrives — nothing animates while the dot is travelling.
-  const trackAnim = live ? `feature-sprite ${step.dur} steps(${step.frames}) 0.6s infinite` : undefined;
-  const spriteAnim = live ? `${step.motion} ${step.motionDur} ${step.motionEase} 0.6s infinite` : undefined;
+  // A mascot is frozen on frame 0 until the highlight nears it; only the live station
+  // plays. The 0.35s delay is a bit shorter than the 0.6s travel-dot glide, so it
+  // starts moving just BEFORE the dot reaches it (anticipation), not on arrival.
+  const trackAnim = live ? `feature-sprite ${step.dur} steps(${step.frames}) 0.35s infinite` : undefined;
+  const spriteAnim = live ? `${step.motion} ${step.motionDur} ${step.motionEase} 0.35s infinite` : undefined;
 
   return (
     <div
@@ -195,6 +208,12 @@ export function FeatureStrip() {
       </div>
 
       <div className="loop-frame relative">
+        {/* restored old animated background: swaying botanical corners + drifting petals */}
+        <Sprig className="loop-sprig loop-sprig-l pointer-events-none absolute left-2 top-1 h-16 w-16 text-[#A9B79A] opacity-70 md:left-5 md:h-20 md:w-20" />
+        <Sprig className="loop-sprig loop-sprig-r pointer-events-none absolute right-2 top-1 h-16 w-16 -scale-x-100 text-[#A9B79A] opacity-70 md:right-5 md:h-20 md:w-20" />
+        {[0, 1, 2, 3].map((n) => (
+          <span key={n} className={`loop-petal loop-petal-${n}`} aria-hidden />
+        ))}
         <CardBorder />
         <div className="relative grid grid-cols-2 gap-x-6 gap-y-12 px-6 py-9 sm:px-10 md:gap-x-8 md:px-14 md:py-12 lg:grid-cols-4">
           <TrailDesktop runnerLeft={CARD_CENTERS[active]} runnerOn={visible} />
