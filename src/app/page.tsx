@@ -12,7 +12,6 @@ import { HeroOrbs } from "@/components/landing/HeroOrbs";
 import { ScopeChips } from "@/components/landing/ScopeChips";
 import { FeatureStrip } from "@/components/landing/FeatureStrip";
 import { FreshMarquee } from "@/components/landing/FreshMarquee";
-import { HowItWorks } from "@/components/landing/HowItWorks";
 import { FaqAccordion } from "@/components/landing/FaqAccordion";
 import { StickyCta } from "@/components/landing/StickyCta";
 import { ScrollProgress } from "@/components/landing/ScrollProgress";
@@ -201,7 +200,7 @@ export default async function LandingPage() {
       </Section>
 
       {/* ───────────────── The value loop ───────────────── */}
-      <Section maxWidth="2xl" spacing="sm">
+      <Section maxWidth="2xl" spacing="sm" id="how-it-works" className="scroll-mt-24">
         <Reveal className="mb-8 text-center md:mb-10">
           <p className="eyebrow">{t("value.eyebrow")}</p>
           <h2 className="mx-auto max-w-2xl font-display text-3xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
@@ -217,17 +216,6 @@ export default async function LandingPage() {
           <p className="eyebrow">{t("marquee.eyebrow")}</p>
         </Reveal>
         <FreshMarquee />
-      </Section>
-
-      {/* ───────────────── How it works ───────────────── */}
-      <Section maxWidth="2xl" spacing="default" id="how-it-works" className="scroll-mt-24">
-        <Reveal className="mb-10 text-center md:mb-14">
-          <p className="eyebrow mb-3 md:mb-4">{t("how.eyebrow")}</p>
-          <h2 className="mx-auto max-w-2xl font-display text-3xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
-            {t("how.heading")}
-          </h2>
-        </Reveal>
-        <HowItWorks />
       </Section>
 
       {/* ───────────────── Your journey, one paper ───────────────── */}

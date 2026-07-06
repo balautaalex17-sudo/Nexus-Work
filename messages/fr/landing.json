@@ -71,22 +71,6 @@
     "title9": "Quand avons-nous commencé à mesurer le temps ?",
     "title10": "Le retour du train de nuit"
   },
-  "how": {
-    "eyebrow": "Comment ça marche",
-    "heading": "Trois étapes, puis on recommence.",
-    "pick": {
-      "title": "Choisissez une épreuve",
-      "body": "Choisissez votre examen, votre compétence et votre niveau — nous en générons une inédite, jamais la même."
-    },
-    "sit": {
-      "title": "Passez-la",
-      "body": "Format réel, minutage réel. Répondez comme vous le feriez le jour J."
-    },
-    "review": {
-      "title": "Corrigez et recommencez",
-      "body": "Corrigé instantanément, expliqué clairement, et chaque erreur enregistrée pour un entraînement ciblé ensuite."
-    }
-  },
   "journey": {
     "eyebrow": "Votre parcours, une épreuve",
     "heading": "Chaque épreuve se transforme en progrès.",

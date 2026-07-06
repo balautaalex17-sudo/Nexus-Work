@@ -71,22 +71,6 @@
     "title9": "¿Cuándo empezamos a medir el tiempo?",
     "title10": "El regreso del tren nocturno"
   },
-  "how": {
-    "eyebrow": "Cómo funciona",
-    "heading": "Tres pasos, y vuelta a empezar.",
-    "pick": {
-      "title": "Elige un examen",
-      "body": "Escoge tu prueba, destreza y nivel — generamos uno nuevo, nunca repetido."
-    },
-    "sit": {
-      "title": "Hazlo",
-      "body": "Formato real, tiempo real. Respóndelo como lo harías el día del examen."
-    },
-    "review": {
-      "title": "Repasa y reintenta",
-      "body": "Corregido al instante, explicado con claridad, y cada error guardado para practicarlo después."
-    }
-  },
   "journey": {
     "eyebrow": "Tu camino, un examen",
     "heading": "Cada examen se convierte en progreso.",

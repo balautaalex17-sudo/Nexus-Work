@@ -71,22 +71,6 @@
     "title9": "Când am început să măsurăm timpul?",
     "title10": "Revenirea trenului de noapte"
   },
-  "how": {
-    "eyebrow": "Cum funcționează",
-    "heading": "Trei pași, apoi din nou.",
-    "pick": {
-      "title": "Alege un test",
-      "body": "Alege-ți examenul, competența și nivelul — generăm unul proaspăt, niciodată repetat."
-    },
-    "sit": {
-      "title": "Dă-l",
-      "body": "Format real, cronometrare reală. Rezolvă-l așa cum ai face-o chiar în ziua examenului."
-    },
-    "review": {
-      "title": "Analizează și reia",
-      "body": "Corectat instantaneu, explicat clar și fiecare greșeală salvată ca s-o exersezi mai târziu."
-    }
-  },
   "journey": {
     "eyebrow": "Parcursul tău, un singur test",
     "heading": "Fiecare test se transformă în progres.",
