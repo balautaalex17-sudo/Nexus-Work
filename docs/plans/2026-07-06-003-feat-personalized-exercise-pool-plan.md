@@ -22,6 +22,38 @@
 3. **No invalid serves:** every served row re-parses through `exerciseSchema`; `prompt_version` mismatch or `retired_at` set ⇒ never served. Pool rows run the FULL existing pipeline (validate + key check) at fill time.
 4. **No regression on miss or on non-pool surfaces:** pool miss falls through to today's live generation unchanged (no added serial calls); mocks/custom tests/"Another like this" byte-identical. If the `exercise_pool` table does not exist yet (migration not applied), the serve path catches the error and falls through to live gen — the branch must be deployable before the migration lands.
 
+## 0c. FAILURE contract (prompt-contracts escalation — any unchecked item = not done)
+
+Each item names its verification method. Items marked **[handoff]** cannot be verified live this session (Supabase MCP unauthenticated) — the probe artifact must exist and the item is re-verified at handoff.
+
+**F1 — repeats**
+- F1.1 The pool serve excludes every row already in `pool_serves` for the caller. *Verify: code read of the serve query/filter.*
+- F1.2 The serve also applies the caller's existing title/`topic_normalized` exclusion lists (same arrays practice.ts already computes). *Verify: code read.*
+- F1.3 A `pool_serves` record is written in the same serve before the exercise is returned. *Verify: code read (no fire-and-forget gap that lets a double-click serve the same row twice).*
+
+**F2 — cross-user leakage**
+- F2.1 RLS: shared rows (`user_id IS NULL`) authenticated-read; personal rows owner-read only. *Verify: migration SQL read + negative-probe SQL file. [handoff: run probes live]*
+- F2.2 No authenticated INSERT/UPDATE/DELETE policy on `exercise_pool`; writes go through the admin client only. *Verify: migration read + grep for non-admin writes.*
+- F2.3 The shared (tier-1) fill path structurally cannot receive personalization input — the personalization block is only reachable from the per-user fill. *Verify: call-graph grep of `buildPrompt` personalization param.*
+- F2.4 `pool_serves` RLS: a user reads/writes only their own serve records (or service-role only). *Verify: migration read. [handoff]*
+- F2.5 The "Why this exercise" line derives only from the caller's own signals. *Verify: code read of the fit-explanation builder.*
+
+**F3 — invalid serves**
+- F3.1 Every served row re-parses through `exerciseSchema` before return; a parse failure retires the row and falls through to live generation (never a user-facing error). *Verify: code read + a node probe with a corrupted row.*
+- F3.2 The serve filters `retired_at IS NULL` AND `prompt_version` = current. *Verify: code read.*
+- F3.3 The fill path runs the SAME pipeline as live generation (normalize → Zod parse → validatePartShape → key check) — no shortcut generator. *Verify: fill calls the existing `generateExercise` entry, confirmed by code read.*
+
+**F4 — no regression**
+- F4.1 On pool miss, the remaining flow is today's live generation unchanged (no added serial awaits before the gen call). *Verify: diff read of `generateExerciseAction`.*
+- F4.2 ANY pool DB error (including relation-does-not-exist before the migration lands) is caught, logged once, and falls through to live gen. *Verify: try/catch wraps the pool lookup; code read.*
+- F4.3 Mocks, custom tests, and "Another like this" never consult the pool. *Verify: grep pool-serve call sites.*
+- F4.4 `POOL_DISABLED=1` bypasses the pool entirely (serve + refill). *Verify: code read.*
+- F4.5 `npx tsc --noEmit` and `npm run build` green in the worktree. *Verify: run.*
+
+**F5 — migration safety**
+- F5.1 Migration 0040 is purely additive (new tables + a nullable `history.pool_row_id`); no existing row can be invalidated. *Verify: SQL read.*
+- F5.2 The RLS negative-probe SQL file exists and covers: cross-user personal-row read denied, authenticated direct write denied, shared-row read allowed. *Verify: file read. [handoff: execute live]*
+
 ## 1. Reframe
 
 The original pool plan treated the pool as a latency cache: pre-generate generic rows, claim one, refill. This plan reframes it: **the pool is an item bank plus a matching layer.** Generation happens off the click path (that alone gives <1s), which means at serve time we have a *choice* among candidate rows — and choice is where personalization lives. Latency and tailoring stop being competing goals; the pool buys both.
