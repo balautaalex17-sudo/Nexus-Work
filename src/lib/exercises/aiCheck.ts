@@ -392,13 +392,17 @@ export async function verifyGeneratedKey(
     const corrections: Record<string, string> = {};
     const ambiguous: string[] = [];
     for (const item of items) {
-      const verdict = verdicts[item.key];
+      // Normalize before comparing: a capitalized "Wrong" or padded verdict
+      // string must not silently count as valid and disable the audit.
+      const rawVerdict = verdicts[item.key];
+      const verdict =
+        rawVerdict === false ? "wrong" : String(rawVerdict ?? "").trim().toLowerCase();
       // Only a genuinely mis-keyed answer ("wrong", or a legacy boolean false)
       // rejects — that is the catastrophic case. "ambiguous" (a defensible
       // second option) is tolerated: rejecting it doubled generation latency
       // for MC-cloze parts whose fresh attempts were routinely flagged, while
       // every non-key-checked part ships unchecked.
-      valid[item.key] = verdict !== "wrong" && verdict !== false;
+      valid[item.key] = verdict !== "wrong";
       if (verdict === "ambiguous") ambiguous.push(item.key);
       if (!valid[item.key]) {
         const correction = rawCorrections[item.key];
@@ -407,6 +411,9 @@ export async function verifyGeneratedKey(
           if (trimmed === item.markedAnswer) {
             // The checker named the already-marked answer as the correct one —
             // a self-contradicting verdict. Treat it as confirmation.
+            console.warn("[verifyGeneratedKey] self-contradicting verdict treated as valid", {
+              key: item.key,
+            });
             valid[item.key] = true;
           } else {
             corrections[item.key] = trimmed;
@@ -418,8 +425,12 @@ export async function verifyGeneratedKey(
       console.warn("[verifyGeneratedKey] tolerating ambiguous keys", { keys: ambiguous });
     }
     return { valid, corrections };
-  } catch {
-    // Best-effort: if the checker is down or times out, do not block generation.
+  } catch (error) {
+    // Best-effort: if the checker is down or times out, do not block generation
+    // — but never silently: an unlogged degrade here hides a dead judge model.
+    console.error("[verifyGeneratedKey] check failed, shipping unaudited", {
+      message: error instanceof Error ? error.message : String(error),
+    });
     return {
       valid: Object.fromEntries(items.map((i) => [i.key, true])),
       corrections: {},

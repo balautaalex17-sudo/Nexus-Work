@@ -166,7 +166,7 @@ async function generateListeningPart1({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -281,7 +281,7 @@ async function generateListeningPart2({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -417,7 +417,7 @@ async function generateListeningPart3({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -563,7 +563,7 @@ async function generateListeningPart4({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -690,7 +690,7 @@ async function generateIeltsListeningCompletion({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -802,7 +802,7 @@ async function generateIeltsListeningMcq({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -913,7 +913,7 @@ async function generateDeleListeningMcq({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -1029,7 +1029,7 @@ async function generateDeleListeningMatching({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -1147,7 +1147,7 @@ async function generateDelfListeningMcq({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -1257,7 +1257,7 @@ async function generateToeflListeningMcq({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -1373,7 +1373,7 @@ async function generateDelfListeningMatching({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 

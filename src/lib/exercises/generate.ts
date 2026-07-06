@@ -533,6 +533,12 @@ export function validatePartShape(exercise: Exercise) {
 
   if (exercise.type === "ielts_reading_headings") {
     const headingIds = new Set(exercise.headings.map((h) => h.id));
+    // Duplicate heading texts would make the key-check re-key's text→id
+    // mapping ambiguous (first-match picks an arbitrary id).
+    const headingTexts = new Set(exercise.headings.map((h) => h.text.trim().toLowerCase()));
+    if (headingTexts.size !== exercise.headings.length) {
+      throw new Error("Matching Headings: heading texts must be unique.");
+    }
     if (exercise.headings.length <= exercise.paragraphs.length) {
       throw new Error("Matching Headings must offer more headings than paragraphs (distractors).");
     }
@@ -632,6 +638,12 @@ export function validatePartShape(exercise: Exercise) {
       throw new Error("Matching texts must not contain gap placeholders.");
     }
     const textIds = new Set(exercise.texts.map((text) => text.id));
+    // Duplicate text contents would make the key-check re-key's content→id
+    // mapping ambiguous (first-match picks an arbitrary id).
+    const textContents = new Set(exercise.texts.map((text) => text.content.trim().toLowerCase()));
+    if (textContents.size !== exercise.texts.length) {
+      throw new Error("Matching texts must be unique.");
+    }
     exercise.prompts.forEach((prompt, index) => {
       if (!textIds.has(prompt.correctTextId)) {
         throw new Error(`Matching statement ${index + 1} maps to a non-existent text id.`);
@@ -871,7 +883,10 @@ export async function generateExercise({
         attempt,
         message: lastError,
       });
-      if (isTimeoutAbort(error)) break;
+      // A timeout only justifies giving up when the NEXT attempt would rerun
+      // the SAME model (strict parts, or we already failed over). Attempt 0 on
+      // the fast model must still fall back to the strict default on a stall.
+      if (isTimeoutAbort(error) && (STRICT_MODEL_PARTS.has(part) || attempt > 0)) break;
     }
   }
 
