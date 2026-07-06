@@ -37,7 +37,7 @@ const STEPS: Step[] = [
 ];
 
 const CARD_CENTERS = [11.5, 37.2, 62.8, 88.5]; // % of content width (4-col grid)
-const DWELL_MS = 1500; // how long the highlight rests on each station
+const DWELL_MS = 2200; // how long the highlight lands on each station (it plays while landed)
 
 // Desktop trail path (viewBox 0 0 1000 40, preserveAspectRatio none). y=20 baseline
 // = feet line; flat under each mascot, gentle crest between, a loop-back curl at end.
@@ -103,27 +103,27 @@ function LoopCard({
   step,
   index,
   live,
-  animate,
   label,
   sub,
 }: {
   step: Step;
   index: number;
   live: boolean;
-  animate: boolean;
   label: string;
   sub: string;
 }) {
   const [imgOk, setImgOk] = useState(true);
 
-  // Every mascot animates continuously while on screen (paused off screen for CPU).
-  const trackAnim = animate ? `feature-sprite ${step.dur} steps(${step.frames}) infinite` : undefined;
-  const spriteAnim = animate ? `${step.motion} ${step.motionDur} ${step.motionEase} infinite` : undefined;
+  // A mascot is frozen on frame 0 until the highlight LANDS on it; only the live
+  // station plays. The 0.6s delay matches the travel-dot glide, so it starts moving
+  // exactly when the dot arrives — nothing animates while the dot is travelling.
+  const trackAnim = live ? `feature-sprite ${step.dur} steps(${step.frames}) 0.6s infinite` : undefined;
+  const spriteAnim = live ? `${step.motion} ${step.motionDur} ${step.motionEase} 0.6s infinite` : undefined;
 
   return (
     <div
       className={cn("loop-card group relative", live && "live")}
-      style={{ "--card-delay": `${index * 0.09}s`, "--idle-delay": `${index * 0.55}s` } as CSSProperties}
+      style={{ "--card-delay": `${index * 0.09}s` } as CSSProperties}
     >
       <div className="loop-card-body flex flex-col items-center gap-2.5 text-center">
         <span className="loop-num" aria-hidden>{index + 1}</span>
@@ -176,9 +176,11 @@ export function FeatureStrip() {
     return () => io.disconnect();
   }, []);
 
-  // The one-at-a-time highlight: a calm, unbroken cycle that never rests dead.
+  // The one-at-a-time highlight: a calm, unbroken cycle that never rests dead. Only
+  // the station it has landed on animates; the cycle restarts at station 1 on re-entry.
   useEffect(() => {
     if (!visible) return;
+    setActive(0);
     const id = setInterval(() => setActive((a) => (a + 1) % STEPS.length), DWELL_MS);
     return () => clearInterval(id);
   }, [visible]);
@@ -201,8 +203,7 @@ export function FeatureStrip() {
               key={step.key}
               step={step}
               index={i}
-              live={i === active}
-              animate={visible}
+              live={visible && i === active}
               label={t(`features.${step.key}.label`)}
               sub={t(`features.${step.key}.sub`)}
             />

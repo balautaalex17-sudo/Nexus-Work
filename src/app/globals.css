@@ -895,25 +895,20 @@ section.landing-hero-fit {
    ───────────────────────────────────────────────────────────────────────── */
 
 /* ── The Hopping Trail (rough sketchbook edition) ─────────────────────────────
-   Every mascot is ALWAYS alive while on screen: its frame loop + gross motion +
-   a gentle idle breathe all run continuously (FeatureStrip.tsx applies the frame
-   loop + gross motion inline while `animate`; the idle breathe is the CSS default
-   below), so the scene never freezes. A sage travel-dot + a number-pop trace the
-   trail ONE station at a time on an unbroken cycle. The card is a generated rough
-   plate (trail-bg.webp: mossy corners + botanicals + grass) warmed to the page tone
-   and grounded with a soft shadow, inside a hand-drawn wobbly border, under a
-   heading with a green brush-underline. */
+   Each mascot is STATIC until the highlight lands on it: a sage travel-dot glides
+   the trail one station at a time on an unbroken cycle, and ONLY the landed station
+   plays (its frame loop + gross motion, applied inline in FeatureStrip.tsx while
+   `live`); the other three hold on frame 0. No dead pause — there is always exactly
+   one station awake, so the scene never freezes yet only one moves at a time. The
+   card is a generated rough plate (trail-bg.webp: mossy corners + botanicals + grass)
+   inside a hand-drawn wobbly border, under a heading with a green brush-underline. */
 
-/* Rough sketchbook plate + hand-drawn border. A warm cream wash pulls the plate
-   toward the page tone (#fdfcf8); the soft shadow reads it as an intentional card,
-   not a pasted rectangle. The full plate (mossy corners + botanicals) is kept. */
+/* Rough sketchbook plate + hand-drawn border */
 .loop-frame {
-  background-image: linear-gradient(rgba(253, 252, 248, 0.42), rgba(253, 252, 248, 0.42)),
-    url("/mascot/trail-bg.webp");
+  background-image: url("/mascot/trail-bg.webp");
   background-size: 100% 100%;
   background-repeat: no-repeat;
   border-radius: 30px;
-  box-shadow: 0 30px 60px -42px rgba(44, 44, 36, 0.28);
 }
 .loop-border {
   position: absolute;
@@ -951,19 +946,7 @@ section.landing-hero-fit {
   transform: none;
   transition-delay: var(--card-delay, 0s);
 }
-
-/* Idle breathe — runs on EVERY mascot box continuously once in view, staggered so
-   they never pulse in unison. The frame loop + gross motion (inline, on the nested
-   .feature-sprite) compose on top; this guarantees nothing is ever fully frozen. */
-.feature-loop.in .feature-mascot {
-  animation: feature-idle 3.6s var(--ease-in-out) infinite;
-  animation-delay: var(--idle-delay, 0s);
-}
 .feature-mascot { transform-origin: 50% 100%; }
-@keyframes feature-idle {
-  0%, 100% { transform: translateY(0) scaleY(1); }
-  50% { transform: translateY(-2px) scaleY(1.015); }
-}
 
 /* Mascot sprite viewport — clips the N-frame strip to one frame */
 .feature-sprite { overflow: hidden; transform-origin: 50% 100%; }
