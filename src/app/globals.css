@@ -894,237 +894,145 @@ section.landing-hero-fit {
    and its number ring tints. No ambient motion anywhere.
    ───────────────────────────────────────────────────────────────────────── */
 
-/* Card entrance — calm fade-up (no springy pop), staggered by --card-delay,
-   toggled once when `.feature-loop` scrolls into view. */
-.loop-card {
+/* ── Practice-loop trail card (landing feature strip) ──────────────────────────
+   Four graduation-capped kangaroos hop IN PLACE on a dotted trail. HYBRID motion:
+   each sprite is a few gross leg-articulation frames played steps(N); CSS owns the
+   smooth 60fps vertical arc + contact shadow (frames are baseline-aligned in the
+   pipeline, so no double-lift). Background: trail flow, a rolling active-station
+   sweep, botanical sway, drifting petals, spinning "again". Only the sprite tracks
+   are will-change'd; nothing blurred moves (GPU budget). */
+.trail-card {
+  background:
+    radial-gradient(120% 82% at 50% -12%, rgba(255, 255, 255, 0.55), transparent 62%),
+    linear-gradient(180deg, #f5f0e8 0%, #efe9df 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -18px 42px rgba(120, 100, 70, 0.06),
+    0 22px 52px -32px rgba(60, 50, 30, 0.28);
+}
+
+/* station entrance (mirrors .feature-item) */
+.trail-item {
   opacity: 0;
   transform: translateY(14px);
-  transition: opacity 0.5s var(--ease-out), transform 0.6s var(--ease-out);
+  transition: opacity 0.55s var(--ease-out), transform 0.55s var(--ease-out);
 }
-.feature-loop.in .loop-card {
+.trail-item.in {
   opacity: 1;
-  transform: none;
-  transition-delay: var(--card-delay, 0s);
+  transform: translateY(0);
 }
 
-/* Mascot sprite viewport — clips the N-frame strip to one frame. At rest the
-   track sits at frame 0 (no animation). FeatureStrip.tsx applies the frame loop
-   + gross motion inline ONLY while playing (hover / tap), so nothing moves
-   ambiently. Height (mascot size) is set by Tailwind on the element; the inline
-   aspect-ratio derives the width. */
-.feature-sprite {
-  overflow: hidden;
-  transform-origin: 50% 100%; /* gross motion pivots from the feet */
-}
-.feature-sprite-track {
-  display: block;
+/* sprite: N gross frames played stepped for leg articulation */
+.trail-sprite-track {
   height: 100%;
-  max-width: none; /* override Tailwind preflight img { max-width: 100% } — strip is N frames wide */
+  max-width: none;
+  animation: trail-run var(--step-dur, 1.5s) steps(4) infinite;
+  will-change: transform;
 }
-@keyframes feature-sprite {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-100%);
-  }
-}
-/* Gross motion — played only while a card is hovered/tapped: the smooth hop arc /
-   walk bob / breathe / sway layered over the stepped frames so a 4-5 frame loop
-   reads fluid. Dur = the sprite dur (set inline) so arc/bob stays in phase. */
-@keyframes feature-hop-motion {
-  0% {
-    transform: translateY(0) scale(1.04, 0.96);
-    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); /* rise: ease-out */
-  }
-  50% {
-    transform: translateY(-13px) scale(0.98, 1.03);
-    animation-timing-function: cubic-bezier(0.75, 0, 0.65, 1); /* fall: ease-in (gravity) */
-  }
-  100% {
-    transform: translateY(0) scale(1.04, 0.96);
-  }
-}
-@keyframes feature-walk-motion {
-  0%,
-  100% {
-    transform: translateY(0) scale(1.03, 0.97);
-  }
-  25% {
-    transform: translateY(-5px) scale(1, 1);
-  }
-  50% {
-    transform: translateY(0) scale(1.03, 0.97);
-  }
-  75% {
-    transform: translateY(-5px) scale(1, 1);
-  }
-}
-@keyframes feature-breathe {
-  0%,
-  100% {
-    transform: translateY(0) rotate(0deg) scaleY(1);
-  }
-  50% {
-    transform: translateY(-2px) rotate(-0.8deg) scaleY(1.02);
-  }
-}
-@keyframes feature-sway {
-  0%,
-  100% {
-    transform: rotate(-1.4deg);
-  }
-  50% {
-    transform: rotate(1.4deg);
-  }
+.trail-sprite-track.f4 { animation-timing-function: steps(4); }
+.trail-sprite-track.f5 { animation-timing-function: steps(5); }
+.trail-sprite-track.f6 { animation-timing-function: steps(6); }
+@keyframes trail-run {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
 }
 
-/* Step numbers — quiet serif mile-markers on the trail (sage, not clay). */
-.loop-num {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 9999px;
-  border: 1px solid rgba(93, 112, 82, 0.35);
-  background: #fdfcf8;
-  font-family: var(--font-display);
-  font-size: 11px;
-  font-weight: 600;
-  font-variant-numeric: lining-nums;
-  color: #5d7052;
-  transition: background-color 0.25s var(--ease-out),
-    border-color 0.25s var(--ease-out);
+/* CSS owns the smooth vertical arc; drawn frames carry only leg/body shape */
+.trail-hopper.kind-hop {
+  animation: trail-arc var(--hop-dur) cubic-bezier(0.3, 0, 0.5, 1) var(--hop-delay) infinite;
+}
+.trail-hopper.kind-calm {
+  animation: trail-bob var(--hop-dur) ease-in-out var(--hop-delay) infinite;
+}
+@keyframes trail-arc {
+  0%, 100% { transform: translateY(0); }
+  44% { transform: translateY(-22px); }
+}
+@keyframes trail-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
 }
 
-/* Conductor tint — the awake card's number ring lights (reused by hover). */
-.loop-card.live .loop-num {
-  background: rgba(93, 112, 82, 0.1);
-  border-color: rgba(93, 112, 82, 0.6);
-}
-
-/* ── Desktop trail: ONE continuous path under all four mascots ────────────────
-   The overlay is inset by the lg card padding (px-12 = 48px) so viewBox
-   0..1000 maps to the CONTENT width; it sits so the y=20 baseline lands 3px
-   below the mascots' feet. A dashed sage "running stitch", static (stitches
-   don't crawl), drawn once via a masked solid sweep. */
-.trail-overlay {
+/* contact shadow, synced to the arc */
+.trail-shadow {
   position: absolute;
-  left: 48px;
-  right: 48px;
-  top: 157px; /* py-12(48) + num(20) + gap(10) + zone(96) = 174 feet; +y20 = 177 (3px below) */
-  height: 40px;
-  pointer-events: none;
-  z-index: 0;
+  bottom: 3px;
+  left: calc(50% - 23px);
+  width: 46px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(90, 72, 45, 0.32), transparent);
 }
-.trail-main {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+.trail-shadow.kind-hop {
+  animation: trail-sh-hop var(--hop-dur) cubic-bezier(0.3, 0, 0.5, 1) var(--hop-delay) infinite;
 }
-.trail-ink {
-  stroke: #5d7052;
-  stroke-opacity: 0.38;
-  stroke-width: 1.5px;
-  fill: none;
-  stroke-linecap: round;
-  stroke-dasharray: 6 7;
-  vector-effect: non-scaling-stroke;
+.trail-shadow.kind-calm {
+  animation: trail-sh-bob var(--hop-dur) ease-in-out var(--hop-delay) infinite;
 }
-.trail-dot {
-  fill: #5d7052;
-  fill-opacity: 0.45;
+@keyframes trail-sh-hop {
+  0%, 100% { transform: scaleX(1); opacity: 0.5; }
+  44% { transform: scaleX(0.55); opacity: 0.22; }
 }
-/* Draw-once: a fat solid stroke on the same path, its pathLength=1 dashoffset
-   animating 1→0, masks the dashed ink — a genuine along-the-path reveal. */
-.trail-reveal {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
+@keyframes trail-sh-bob {
+  0%, 100% { transform: scaleX(1); opacity: 0.42; }
+  50% { transform: scaleX(0.9); opacity: 0.34; }
 }
-.feature-loop.in .trail-reveal {
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 1.4s var(--ease-out) 0.15s;
+
+/* numbered station ring — dim by default; the sweep brightens 1->2->3->4 in turn */
+.trail-num {
+  border-color: #d8cdba;
+  color: #b3a890;
+  background: rgba(255, 255, 255, 0.4);
+  transition: color 0.3s, border-color 0.3s;
 }
-/* The travel-dot — a sage runner that glides the feet line between mascots.
-   The line never moves; the runner carries the story. */
-.trail-runner {
+.trail-live .trail-num {
+  animation: trail-num-pulse 5.6s ease-in-out var(--sweep-delay, 0s) infinite;
+}
+@keyframes trail-num-pulse {
+  0%, 100% { color: #b3a890; border-color: #d8cdba; transform: scale(1); }
+  3% { color: #5d7052; border-color: #8fa07e; transform: scale(1.12); }
+  16% { color: #b3a890; border-color: #d8cdba; transform: scale(1); }
+}
+
+/* dotted trail flows slowly along the path */
+.trail-live .trail-dash { animation: trail-flow 2.4s linear infinite; }
+@keyframes trail-flow { to { stroke-dashoffset: -14; } }
+
+/* the "again" loop arrow spins gently */
+.trail-again-spin { animation: trail-again-spin 9s linear infinite; }
+@keyframes trail-again-spin { to { transform: rotate(360deg); } }
+
+/* botanical sway (right sprig keeps its horizontal flip while swaying) */
+.trail-card .origin-bottom { animation: trail-sway 7s ease-in-out infinite; }
+.trail-card .trail-sway-b { animation: trail-sway-flip 7s ease-in-out -3.5s infinite; }
+@keyframes trail-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+@keyframes trail-sway-flip {
+  0%, 100% { transform: scaleX(-1) rotate(-3deg); }
+  50% { transform: scaleX(-1) rotate(3deg); }
+}
+
+/* drifting petals */
+.trail-petal {
   position: absolute;
-  top: 20px; /* the y=20 baseline within the 40px overlay */
-  width: 7px;
-  height: 7px;
-  border-radius: 9999px;
-  background: rgba(93, 112, 82, 0.55);
-  transform: translate(-50%, -50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 60% 0 60% 0;
+  background: #c7b9a0;
   opacity: 0;
-  transition: left 0.6s var(--ease-in-out), opacity 0.4s var(--ease-out);
 }
-
-/* Mobile ground stitch — a short dashed arc anchored under each mascot's feet
-   (relative to .feature-mascot), so it can't drift with label wrap. */
-.trail-ground {
-  position: absolute;
-  bottom: -7px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 64px;
-  height: 10px;
-  overflow: visible;
-  pointer-events: none;
-}
-
-/* The "again" wink — sits on the curl (upper-right of the overlay), fades in
-   after the trail draws, and softly pulses once on the "again" beat. */
-.loop-again {
-  position: absolute;
-  left: 94%;
-  top: -16px;
-  font-size: 11px;
-  color: rgba(193, 140, 93, 0.85); /* clay */
-  opacity: 0;
-  transform: translateY(2px);
-}
-.feature-loop.in .loop-again {
-  opacity: 0.85;
-  transform: none;
-  transition: opacity 0.5s var(--ease-out) 1.2s,
-    transform 0.5s var(--ease-out) 1.2s;
-}
-.feature-loop.in.again-live .loop-again {
-  animation: again-beat 1.4s var(--ease-in-out);
-}
-@keyframes again-beat {
-  0% {
-    opacity: 0.85;
-    transform: none;
-  }
-  40% {
-    opacity: 1;
-    transform: translateY(-1px);
-  }
-  100% {
-    opacity: 0.85;
-    transform: none;
-  }
-}
-
-/* Hover choreography (fine pointers only): the body lifts (interaction
-   affordance) while the trail + number stay grounded; the number ring tints.
-   `:active` gives touch feedback for the mobile tap. */
-.loop-card-body {
-  transition: transform 0.4s var(--ease-out);
-}
-.loop-card-body:active {
-  transform: scale(0.985);
-}
-@media (hover: hover) and (pointer: fine) {
-  .loop-card:hover .loop-card-body {
-    transform: translateY(-4px);
-  }
-  .loop-card:hover .loop-num {
-    background: rgba(93, 112, 82, 0.1);
-    border-color: rgba(93, 112, 82, 0.6);
-  }
+.trail-live .trail-petal { animation: trail-petal-fall 11s linear infinite; }
+.trail-petal-0 { left: 22%; top: -8px; animation-delay: 0s; }
+.trail-petal-1 { left: 55%; top: -8px; animation-delay: -4s; background: #b4c3a3; }
+.trail-petal-2 { left: 78%; top: -8px; animation-delay: -7.5s; }
+.trail-petal-3 { left: 38%; top: -8px; animation-delay: -2.5s; background: #d8c7a6; }
+@keyframes trail-petal-fall {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  8% { opacity: 0.55; }
+  92% { opacity: 0.4; }
+  100% { transform: translate(26px, 220px) rotate(160deg); opacity: 0; }
 }
 
 /* Page-wide hover-lift (fine pointers only, so a tap never sticks a hover). */
@@ -1176,9 +1084,8 @@ section.landing-hero-fit {
   .reveal,
   .reveal-up,
   .exam-node,
-  .loop-card,
-  .loop-card-body,
-  .loop-again,
+  .feature-item,
+  .trail-item,
   .flow-card {
     opacity: 1;
     transform: none;
@@ -1196,8 +1103,14 @@ section.landing-hero-fit {
   .hero-orb-bob,
   .hero-bokeh,
   .hero-demo,
-  .feature-sprite,
-  .feature-sprite-track,
+  .trail-sprite-track,
+  .trail-hopper,
+  .trail-shadow,
+  .trail-num,
+  .trail-dash,
+  .trail-again-spin,
+  .trail-card .origin-bottom,
+  .trail-petal,
   .marquee-track {
     animation: none;
   }

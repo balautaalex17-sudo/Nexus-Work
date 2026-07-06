@@ -36,9 +36,10 @@
   "exams": {
     "eyebrow": "Conçu pour de vrais examens"
   },
-  "value": {
+  "loop": {
     "eyebrow": "La boucle d'entraînement",
-    "heading": "D'une question nouvelle à un souvenir durable."
+    "title": "D'une nouvelle question à un souvenir durable.",
+    "again": "encore"
   },
   "features": {
     "generated": {

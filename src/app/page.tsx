@@ -201,12 +201,6 @@ export default async function LandingPage() {
 
       {/* ───────────────── The value loop ───────────────── */}
       <Section maxWidth="2xl" spacing="sm" id="how-it-works" className="scroll-mt-24">
-        <Reveal className="mb-8 text-center md:mb-10">
-          <p className="eyebrow">{t("value.eyebrow")}</p>
-          <h2 className="mx-auto max-w-2xl font-display text-3xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
-            {t("value.heading")}
-          </h2>
-        </Reveal>
         <FeatureStrip />
       </Section>
 

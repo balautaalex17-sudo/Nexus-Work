@@ -36,9 +36,10 @@
   "exams": {
     "eyebrow": "Diseñado para exámenes reales"
   },
-  "value": {
+  "loop": {
     "eyebrow": "El ciclo de práctica",
-    "heading": "De una pregunta nueva a un recuerdo duradero."
+    "title": "De una pregunta nueva a un recuerdo duradero.",
+    "again": "otra vez"
   },
   "features": {
     "generated": {
