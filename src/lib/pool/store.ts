@@ -177,31 +177,14 @@ export async function retireRow(rowId: string): Promise<void> {
   }
 }
 
-/** Live (unretired, current-version) shared rows in a cell. -1 on failure. */
-export async function cellCount(cell: PoolCell): Promise<number> {
-  try {
-    const admin = createAdminClient();
-    let query = admin
-      .from("exercise_pool")
-      .select("id", { count: "exact", head: true })
-      .eq("exam", cell.exam)
-      .eq("part", cell.part)
-      .is("user_id", null)
-      .is("retired_at", null)
-      .eq("prompt_version", POOL_PROMPT_VERSION);
-    query = cell.genre ? query.eq("genre", cell.genre) : query.is("genre", null);
-    const { count, error } = await query;
-    if (error) return -1;
-    return count ?? 0;
-  } catch {
-    return -1;
-  }
-}
-
-/** Titles/topics already in a cell — passed as exclusions for intra-cell variety. */
-export async function cellTitlesAndTopics(
+/**
+ * One admin read serving the whole fill decision: how many live rows the cell
+ * holds (count = titles.length) and which titles/topics a new row must avoid.
+ * `count: -1` on any failure — the fill treats that as "nothing to fill into".
+ */
+export async function cellContents(
   cell: PoolCell,
-): Promise<{ titles: string[]; topics: string[] }> {
+): Promise<{ count: number; titles: string[]; topics: string[] }> {
   try {
     const admin = createAdminClient();
     let query = admin
@@ -210,16 +193,18 @@ export async function cellTitlesAndTopics(
       .eq("exam", cell.exam)
       .eq("part", cell.part)
       .is("user_id", null)
-      .is("retired_at", null);
+      .is("retired_at", null)
+      .eq("prompt_version", POOL_PROMPT_VERSION);
     query = cell.genre ? query.eq("genre", cell.genre) : query.is("genre", null);
     const { data, error } = await query;
-    if (error || !data) return { titles: [], topics: [] };
+    if (error || !data) return { count: -1, titles: [], topics: [] };
     return {
+      count: data.length,
       titles: data.map((row) => row.title as string),
       topics: Array.from(new Set(data.map((row) => row.topic_normalized as string))),
     };
   } catch {
-    return { titles: [], topics: [] };
+    return { count: -1, titles: [], topics: [] };
   }
 }
 

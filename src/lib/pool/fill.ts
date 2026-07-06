@@ -13,7 +13,7 @@ import { generateListening } from "@/lib/listening/generate";
 import { generateSpeaking } from "@/lib/speaking/generate";
 import { ensureIntegratedLectureVoice } from "@/lib/exercises/integratedVoice";
 import { isListeningSlug, isSpeakingSlug } from "@/lib/exams/slugs";
-import { cellCount, cellTitlesAndTopics, insertPoolRow, type PoolCell } from "@/lib/pool/store";
+import { cellContents, insertPoolRow, type PoolCell } from "@/lib/pool/store";
 import { classifyPoolMetadata, extractVocabLemmas } from "@/lib/pool/metadata";
 import { poolDepth, poolDisabled } from "@/lib/pool/config";
 
@@ -32,11 +32,10 @@ export async function fillCell(exam: Exam, part: PartId, genre?: WritingGenre | 
     if (poolDisabled()) return;
     const cell: PoolCell = { exam, part, genre: genre ?? null };
 
-    const count = await cellCount(cell);
+    // One read answers both "is the cell full?" and "what must a new row avoid?".
     // -1 = table missing or DB error: nothing to fill into, stay silent (F4.2).
+    const { count, titles, topics } = await cellContents(cell);
     if (count < 0 || count >= poolDepth()) return;
-
-    const { titles, topics } = await cellTitlesAndTopics(cell);
 
     const generated = isListeningSlug(part)
       ? await generateListening(part, { exam, excludeTitles: titles, excludeTopics: topics })
