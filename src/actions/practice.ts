@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { generateExercise } from "@/lib/exercises/generate";
@@ -19,6 +20,10 @@ import { scoreExercise, totalsFromPerItem } from "@/lib/exercises/validators";
 import { isListeningSlug, isSpeakingSlug } from "@/lib/exams/slugs";
 import { languageProfile } from "@/lib/exams/registry";
 import { ensureIntegratedLectureVoice } from "@/lib/exercises/integratedVoice";
+import { servePoolExercise } from "@/lib/pool/serve";
+import { fillCell } from "@/lib/pool/fill";
+import { poolDisabled } from "@/lib/pool/config";
+import type { WhyThisFragment } from "@/lib/pool/poolFit";
 import { normalizeMistakeLog, updateMistakeLog, updateSimilarPracticeLog } from "@/lib/exercises/mistakeLog";
 import { describeExerciseItem, PART_NAMES } from "@/lib/exercises/itemDetails";
 import {
@@ -56,7 +61,7 @@ export async function generateExerciseAction(
   exam: Exam,
   part: PartId,
   genre?: string,
-): Promise<{ exercise: Exercise } | { error: string }> {
+): Promise<{ exercise: Exercise; whyThis?: WhyThisFragment[] } | { error: string }> {
   const validExam = examSchema.safeParse(exam);
   const validPart = partSchema.safeParse(part);
   if (!validExam.success || !validPart.success) {
@@ -96,6 +101,25 @@ export async function generateExerciseAction(
     const excludeTopicsInitial = Array.from(
       new Set((recent ?? []).map((row) => row.topic_normalized as string)),
     );
+
+    // Pool-first serve (all parts, all exams): a ready, fit-ranked bank row
+    // returns in <1s. Any miss/error falls through to live generation below,
+    // byte-identical to the pre-pool path. The single after() covers both the
+    // hit-refill and the miss-backfill; POOL_DISABLED gates serve AND refill.
+    if (!poolDisabled()) {
+      const served = await servePoolExercise(supabase, {
+        userId,
+        exam,
+        part,
+        genre: resolvedGenre ?? null,
+        excludeTitles: excludeTitlesInitial,
+        excludeTopics: excludeTopicsInitial,
+      });
+      after(() => fillCell(exam, part, resolvedGenre ?? null));
+      if (served) {
+        return { exercise: served.exercise, whyThis: served.why };
+      }
+    }
 
     if (isListeningSlug(part)) {
       // TTS rendering is expensive; we do not retry on title/topic collisions for listening.
