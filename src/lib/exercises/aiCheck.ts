@@ -217,13 +217,24 @@ Classify each item's marked answer as exactly one of:
 - "valid" — the marked answer is correct and clearly the only defensible choice.
 
 Reply with strict JSON only:
-{ "verdicts": { "<key>": "valid"|"ambiguous"|"wrong", ... } }`;
+{ "verdicts": { "<key>": "valid"|"ambiguous"|"wrong", ... }, "corrections": { "<key>": "<option>" } }
+
+For every key whose verdict is "wrong", add it to "corrections" naming the option that is the BEST correct answer for the item, copied EXACTLY as written. Omit a key from "corrections" ONLY when none of the given options can be defended as correct (the item itself is broken).`;
 }
 
 function keyCheckSignal() {
-  const timeoutMs = Number(process.env.AI_KEY_CHECK_TIMEOUT_MS ?? "8000");
-  return AbortSignal.timeout(Number.isFinite(timeoutMs) ? timeoutMs : 8000);
+  const timeoutMs = Number(process.env.AI_KEY_CHECK_TIMEOUT_MS ?? "12000");
+  return AbortSignal.timeout(Number.isFinite(timeoutMs) ? timeoutMs : 12000);
 }
+
+// The key check is a JUDGE call: tiny output, so a stronger model costs pennies
+// and ~the same latency — and it has to out-judge the generator. Haiku misfired
+// on Spanish B1 cloze (self-contradicting verdicts, corrections that were
+// themselves ungrammatical); Sonnet produced zero false flags on clean items
+// and caught + corrected a planted wrong key in probes. Generation stays on the
+// fast GENERATION_MODEL; override per-env if needed.
+const KEY_CHECK_MODEL =
+  process.env.OPENROUTER_KEY_CHECK_MODEL ?? "anthropic/claude-sonnet-4.6";
 
 export function collectKeyCheckItems(exercise: Exercise): KeyCheckItem[] {
   const items: KeyCheckItem[] = [];
@@ -341,11 +352,18 @@ export function collectKeyCheckItems(exercise: Exercise): KeyCheckItem[] {
   return items;
 }
 
+export interface KeyAudit {
+  /** true = usable key ("valid"/"ambiguous"/no verdict); false = judged "wrong". */
+  valid: Record<string, boolean>;
+  /** For "wrong" MC keys: the option the checker says IS correct (re-key locally). */
+  corrections: Record<string, string>;
+}
+
 export async function verifyGeneratedKey(
   items: KeyCheckItem[],
   language: ExamLanguage = "en",
-): Promise<Record<string, boolean>> {
-  if (items.length === 0) return {};
+): Promise<KeyAudit> {
+  if (items.length === 0) return { valid: {}, corrections: {} };
 
   const itemBlock = items
     .map(
@@ -359,31 +377,53 @@ export async function verifyGeneratedKey(
   const prompt = `${keyCheckSystem(language)}\n\nItems:\n${itemBlock}\n\nReturn strict JSON only.`;
 
   try {
-    const parsed = await chatJson<{ verdicts?: Record<string, unknown> }>({
+    const parsed = await chatJson<{
+      verdicts?: Record<string, unknown>;
+      corrections?: Record<string, unknown>;
+    }>({
+      model: KEY_CHECK_MODEL,
       prompt,
       temperature: 0.1,
       signal: keyCheckSignal(),
     });
     const verdicts = parsed.verdicts ?? {};
-    const out: Record<string, boolean> = {};
+    const rawCorrections = parsed.corrections ?? {};
+    const valid: Record<string, boolean> = {};
+    const corrections: Record<string, string> = {};
     const ambiguous: string[] = [];
     for (const item of items) {
       const verdict = verdicts[item.key];
       // Only a genuinely mis-keyed answer ("wrong", or a legacy boolean false)
-      // rejects — that is the catastrophic case a regeneration can fix.
-      // "ambiguous" (a defensible second option) is tolerated: rejecting it
-      // doubled generation latency for MC-cloze parts whose fresh attempts were
-      // routinely flagged, while every non-key-checked part ships unchecked.
-      out[item.key] = verdict !== "wrong" && verdict !== false;
+      // rejects — that is the catastrophic case. "ambiguous" (a defensible
+      // second option) is tolerated: rejecting it doubled generation latency
+      // for MC-cloze parts whose fresh attempts were routinely flagged, while
+      // every non-key-checked part ships unchecked.
+      valid[item.key] = verdict !== "wrong" && verdict !== false;
       if (verdict === "ambiguous") ambiguous.push(item.key);
+      if (!valid[item.key]) {
+        const correction = rawCorrections[item.key];
+        if (typeof correction === "string" && correction.trim()) {
+          const trimmed = correction.trim();
+          if (trimmed === item.markedAnswer) {
+            // The checker named the already-marked answer as the correct one —
+            // a self-contradicting verdict. Treat it as confirmation.
+            valid[item.key] = true;
+          } else {
+            corrections[item.key] = trimmed;
+          }
+        }
+      }
     }
     if (ambiguous.length > 0) {
       console.warn("[verifyGeneratedKey] tolerating ambiguous keys", { keys: ambiguous });
     }
-    return out;
+    return { valid, corrections };
   } catch {
     // Best-effort: if the checker is down or times out, do not block generation.
-    return Object.fromEntries(items.map((i) => [i.key, true]));
+    return {
+      valid: Object.fromEntries(items.map((i) => [i.key, true])),
+      corrections: {},
+    };
   }
 }
 

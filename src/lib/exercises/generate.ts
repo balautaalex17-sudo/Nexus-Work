@@ -1,4 +1,4 @@
-import { chatJson, OpenRouterError } from "@/lib/gemini/client";
+import { chatJson, generationModelFor, OpenRouterError } from "@/lib/gemini/client";
 import { buildPrompt } from "@/lib/gemini/prompts";
 import { collectKeyCheckItems, verifyGeneratedKey } from "@/lib/exercises/aiCheck";
 import { examLanguage } from "@/lib/exams/registry";
@@ -32,6 +32,21 @@ export function generationSignal(minMs = 0) {
   const base = Number.isFinite(envMs) && envMs > 0 ? envMs : 35000;
   return AbortSignal.timeout(Math.max(base, minMs));
 }
+
+// Parts whose items live or die on fine single-word distinctions (collocation,
+// fixed phrases, transformations). A blind Sonnet-judged bake-off scored the
+// fast model's part1 at 31/100 (duplicate options, non-unique keys) vs haiku's
+// 84, and its DELE cloze at 62 (one wrong key + a typo) vs 81 — so this family
+// keeps the default strict model. Reading MC / gapped / matching / listening /
+// writing scored equal or better on the fast model (82v79, 82v71, 88v61) and
+// use it via generationModelFor.
+const STRICT_MODEL_PARTS: ReadonlySet<PartId> = new Set([
+  "part1",
+  "part2",
+  "part3",
+  "part4",
+  "dele_reading_cloze",
+]);
 
 function stricterSuffix(attempt: number) {
   if (attempt === 1) {
@@ -703,20 +718,110 @@ function isTimeoutAbort(error: unknown): boolean {
   return /aborted|timed?\s*out/i.test(error.message);
 }
 
-// Best-effort AI audit of the generated answer key. Throws only when the
-// examiner model judges a marked key genuinely WRONG (an "ambiguous" but still
-// correct key is tolerated — see verifyGeneratedKey), which the retry loop
-// turns into a fresh generation. Set DISABLE_AI_KEY_CHECK=1 to skip (saves one
-// AI call per key-checked part at the cost of letting mis-keyed items through).
-async function verifyGeneratedKeyOrThrow(exercise: Exercise): Promise<void> {
-  if (process.env.DISABLE_AI_KEY_CHECK === "1") return;
-  const items = collectKeyCheckItems(exercise);
-  if (items.length === 0) return;
-  const verdicts = await verifyGeneratedKey(items, examLanguage(exercise.exam));
-  const bad = items.filter((item) => verdicts[item.key] === false).map((item) => item.key);
-  if (bad.length > 0) {
-    throw new Error(`Generated answer key failed validation for: ${bad.join(", ")}.`);
+// Applies a checker-supplied correction to a single MC item's marked key.
+// Returns the repaired exercise, or null when this exercise/key can't be
+// re-keyed locally (no options, or the correction isn't among them) — the
+// caller then falls back to regenerating.
+function applyKeyCorrection(exercise: Exercise, key: string, correction: string): Exercise | null {
+  const index = Number(/(\d+)$/.exec(key)?.[1] ?? "0") - 1;
+  switch (exercise.type) {
+    case "use_of_english_part1":
+    case "dele_reading_cloze": {
+      const gap = key as keyof typeof exercise.options;
+      const options = exercise.options[gap];
+      if (!options?.includes(correction)) return null;
+      return {
+        ...exercise,
+        correctAnswers: { ...exercise.correctAnswers, [gap]: correction },
+      };
+    }
+    case "reading_part5":
+    case "toefl_reading_mcq":
+    case "delf_reading_mcq": {
+      const question = exercise.questions[index];
+      if (!question?.options.includes(correction)) return null;
+      return {
+        ...exercise,
+        questions: exercise.questions.map((q, i) =>
+          i === index ? { ...q, correctAnswer: correction } : q,
+        ),
+      };
+    }
+    case "ielts_reading_tfng": {
+      if (!exercise.statements[index]) return null;
+      if (correction !== "True" && correction !== "False" && correction !== "Not Given") return null;
+      const verdict = correction as "True" | "False" | "Not Given";
+      return {
+        ...exercise,
+        statements: exercise.statements.map((s, i) =>
+          i === index ? { ...s, correctAnswer: verdict } : s,
+        ),
+      };
+    }
+    case "ielts_reading_headings": {
+      // The checker sees heading TEXT (see collectKeyCheckItems); map back to id.
+      const heading = exercise.headings.find((h) => h.text === correction);
+      if (!heading || !exercise.paragraphs[index]) return null;
+      return {
+        ...exercise,
+        paragraphs: exercise.paragraphs.map((p, i) =>
+          i === index ? { ...p, correctHeading: heading.id } : p,
+        ),
+      };
+    }
+    case "delf_reading_matching": {
+      // The checker sees text CONTENT (see collectKeyCheckItems); map back to id.
+      const text = exercise.texts.find((t) => t.content === correction);
+      if (!text || !exercise.prompts[index]) return null;
+      return {
+        ...exercise,
+        prompts: exercise.prompts.map((p, i) =>
+          i === index ? { ...p, correctTextId: text.id } : p,
+        ),
+      };
+    }
+    default:
+      // e.g. use_of_english_part4 (key word transformation) — nothing to re-key
+      // against, a wrong key there needs a fresh generation.
+      return null;
   }
+}
+
+// Best-effort AI audit of the generated answer key. A key judged genuinely
+// WRONG is re-keyed in place when the checker names the correct option (one
+// wrong gap no longer costs a full regeneration cycle); it only throws — which
+// the retry loop turns into a fresh generation — when a wrong key can't be
+// repaired. "Ambiguous" keys are tolerated (see verifyGeneratedKey). Set
+// DISABLE_AI_KEY_CHECK=1 to skip (saves one AI call per key-checked part at
+// the cost of letting mis-keyed items through).
+async function auditGeneratedKeyOrThrow(exercise: Exercise): Promise<Exercise> {
+  if (process.env.DISABLE_AI_KEY_CHECK === "1") return exercise;
+  const items = collectKeyCheckItems(exercise);
+  if (items.length === 0) return exercise;
+  const { valid, corrections } = await verifyGeneratedKey(items, examLanguage(exercise.exam));
+  let repaired = exercise;
+  const unrepairable: string[] = [];
+  for (const item of items) {
+    if (valid[item.key]) continue;
+    const correction = corrections[item.key];
+    const next = correction ? applyKeyCorrection(repaired, item.key, correction) : null;
+    if (next) {
+      repaired = next;
+      console.warn("[generateExercise] re-keyed item from checker correction", {
+        type: exercise.type,
+        key: item.key,
+      });
+    } else {
+      unrepairable.push(item.key);
+    }
+  }
+  if (unrepairable.length > 0) {
+    throw new Error(`Generated answer key failed validation for: ${unrepairable.join(", ")}.`);
+  }
+  // Re-keying preserves schema validity by construction; re-assert the part
+  // invariants (answer ∈ options etc.) all the same — it is pure and cheap.
+  if (repaired !== exercise) validatePartShape(repaired);
+  return repaired;
 }
 
 export async function generateExercise({
@@ -740,6 +845,7 @@ export async function generateExercise({
           genre: isWritingPart(part) ? authoritativeGenre(exam, part as WritingPartId, resolvedGenre) : undefined,
         }) + stricterSuffix(attempt);
       const parsed = await chatJson<unknown>({
+        model: STRICT_MODEL_PARTS.has(part) ? undefined : generationModelFor(attempt),
         prompt,
         temperature: 0.75,
         topP: 0.9,
@@ -751,8 +857,7 @@ export async function generateExercise({
         normalizeGeneratedPayload(parsed, exam, part, resolvedGenre),
       );
       validatePartShape(exercise);
-      await verifyGeneratedKeyOrThrow(exercise);
-      return exercise;
+      return await auditGeneratedKeyOrThrow(exercise);
     } catch (error) {
       lastError = error instanceof Error ? error.message : "Unknown generation error";
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
