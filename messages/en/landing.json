@@ -36,6 +36,11 @@
   "exams": {
     "eyebrow": "Built for real exams"
   },
+  "loop": {
+    "eyebrow": "The practice loop",
+    "title": "From a new question to a memory that lasts.",
+    "again": "again"
+  },
   "features": {
     "generated": {
       "label": "Generated in seconds",
