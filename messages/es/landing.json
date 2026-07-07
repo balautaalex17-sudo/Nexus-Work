@@ -44,19 +44,19 @@
   "features": {
     "generated": {
       "label": "Generado en segundos",
-      "sub": "Un examen nuevo, nunca repetido"
+      "sub": "Cualquier examen, cualquier parte, a tu nivel"
     },
     "marked": {
       "label": "Corregido al instante",
-      "sub": "En cuanto terminas"
+      "sub": "Según el baremo oficial"
     },
     "explained": {
       "label": "Explicado con claridad",
-      "sub": "El porqué, no solo el qué"
+      "sub": "En términos claros, o en tu idioma"
     },
     "remembered": {
       "label": "Errores recordados",
-      "sub": "Para que no los repitas nunca"
+      "sub": "Repasados hasta que se te queden"
     }
   },
   "marquee": {
