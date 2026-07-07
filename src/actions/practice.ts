@@ -35,6 +35,7 @@ import {
   type WritingGenre,
 } from "@/lib/exercises/writing";
 import { consumeAiQuota, quotaErrorMessage } from "@/lib/security/rateLimit";
+import { maybeMockExercise } from "@/lib/perf/aiMock";
 import { safeActionError } from "@/lib/errors";
 import { chatJson, OpenRouterError } from "@/lib/gemini/client";
 import type {
@@ -80,6 +81,12 @@ export async function generateExerciseAction(
     if (!quota.allowed) {
       return { error: quotaErrorMessage(quota) };
     }
+
+    // Dev-only load-sim seam: requests tagged `x-ai-mock: 1` (sent only by the
+    // local load generator) replay a stored exercise instead of calling the AI.
+    // Returns null for every normal request; inert in production.
+    const mocked = await maybeMockExercise(supabase, exam, part);
+    if (mocked) return mocked;
 
     const resolvedGenre = isWritingPart(part) ? parseGenre(genre) : undefined;
 

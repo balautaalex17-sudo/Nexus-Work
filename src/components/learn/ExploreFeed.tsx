@@ -15,6 +15,7 @@ import {
   toggleSavedArticleAction,
 } from "@/actions/teaching";
 import { LEARN_LANGUAGES, normalizeLearnLang } from "@/lib/teaching/language";
+import { measurePerf } from "@/lib/perf/store";
 import type { TheoryListItem, TheoryTopicId } from "@/lib/teaching/theory/types";
 import { VocabularyTab } from "./VocabularyTab";
 import { TheoryBody } from "./TheoryBody";
@@ -105,10 +106,11 @@ export function ExploreFeed({
     let cancelled = false;
     setLoading(true);
     setRefreshNote(null);
-    const load =
+    const load = measurePerf(mode === "foryou" ? "feed for-you" : `feed ${topic}`, "news", () =>
       mode === "foryou"
         ? getForYouBundleAction(level, language)
-        : getFeedBundleAction(topic, level, language);
+        : getFeedBundleAction(topic, level, language),
+    );
     load.then((res) => {
       if (cancelled) return;
       if ("bundle" in res) {
@@ -135,10 +137,11 @@ export function ExploreFeed({
     setTimeout(() => setCooling(false), 3000);
     const excludeIds = (bundle?.feed ?? []).map((f) => f.id).slice(0, 20);
     const opts = { force: true, excludeIds };
-    const load =
+    const load = measurePerf(mode === "foryou" ? "refresh for-you" : `refresh ${topic}`, "news", () =>
       mode === "foryou"
         ? getForYouBundleAction(level, language, opts)
-        : getFeedBundleAction(topic, level, language, opts);
+        : getFeedBundleAction(topic, level, language, opts),
+    );
     load.then((res) => {
       if ("bundle" in res && res.bundle.feed.length > 0) {
         setBundle(res.bundle);

@@ -8,6 +8,7 @@ import { submitAttemptAction } from "@/actions/practice";
 import { submitWritingAction } from "@/actions/writing";
 import { ExerciseRenderer } from "@/components/ExerciseRenderer";
 import { Button } from "@/components/ui/Button";
+import { PerfMarker } from "@/components/dev/PerfMarker";
 import { partIdByType, type Exercise } from "@/lib/exercises/types";
 
 interface PracticeSessionProps {
@@ -76,6 +77,9 @@ export function PracticeSession({ exercise, assignmentId }: PracticeSessionProps
 
   return (
     <div className="px-4 sm:px-6 lg:px-8">
+      {process.env.NODE_ENV !== "production" && (
+        <PerfMarker label={`gen ${exercise.exam}/${partId}`} category="exercise" />
+      )}
       {/* Homework is a single fixed task — hide the regenerate / switch controls. */}
       {assignmentId ? null : (
         <div className="mx-auto mb-4 flex w-full max-w-[960px] flex-wrap items-center justify-center gap-3">

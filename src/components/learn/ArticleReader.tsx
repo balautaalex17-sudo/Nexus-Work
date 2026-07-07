@@ -22,6 +22,7 @@ import { TalkPromoCard } from "@/components/learn/reader/TalkPromoCard";
 import { FeedbackShareRow } from "@/components/learn/reader/FeedbackShareRow";
 import { PrevNextNav } from "@/components/learn/reader/PrevNextNav";
 import { StayInformedCard } from "@/components/learn/portal/StayInformedCard";
+import { PerfMarker } from "@/components/dev/PerfMarker";
 
 // The article reader opened from a feed card: a real, AI-leveled news story at the
 // learner's CEFR level. Tap ANY word (headings, bullets, quote included) for an
@@ -148,6 +149,9 @@ export function ArticleReader({
 
   return (
     <div onClick={() => setActive(null)}>
+      {process.env.NODE_ENV !== "production" && (
+        <PerfMarker label="open article" category="article" />
+      )}
       <Link href="/learn" className="begin-button !px-5 !py-2 !text-xs">
         <ArrowLeft size={14} weight="bold" aria-hidden />
         {t("reader.backToFeedLink")}
