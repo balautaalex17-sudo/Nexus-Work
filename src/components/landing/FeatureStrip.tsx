@@ -5,16 +5,11 @@ import { useTranslations } from "next-intl";
 import { PenNib, Check, Lightbulb, Bookmark } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 
-// THE VALUE LOOP — "The Hopping Trail", rough sketchbook edition. Four rough
-// hand-drawn pencil kangaroos (gpt-image-2, cut under public/mascot/trail-rough-*.webp)
-// are ONE character at four moments: generated → marked → explained → remembered.
-// Every mascot is ALWAYS alive while the strip is on screen: its drawn action (frame
-// loop) + its gross motion + a gentle idle breathe all run continuously, so the scene
-// never freezes and never "disappears". A sage travel-dot and a number-pop trace the
-// trail ONE station at a time on a calm, unbroken cycle (the "one after the other"
-// accent) — it loops forever with no dead rest beat. The card sits on a generated rough
-// sketchbook plate (trail-bg.webp) warmed to the page tone, inside a hand-drawn wobbly
-// border, under a heading with a green brush-underline. Motion pauses off screen for CPU.
+// THE VALUE LOOP — "One Hero" edition. A SINGLE pencil kangaroo travels the trail
+// (CSS `left` glide between the 4 step anchors) and swaps pose per step
+// (read → mark → think → remember) with a blur-mask fade-in, while the active step
+// card highlights. One character telling one story — not four in a row. On mobile the
+// mascot centers above the 2×2 cards and just swaps pose. Motion pauses off screen.
 // Classes in globals.css; site force-enables motion (src/lib/motion.ts).
 
 type Step = {
@@ -37,10 +32,10 @@ const STEPS: Step[] = [
 ];
 
 const CARD_CENTERS = [11.5, 37.2, 62.8, 88.5]; // % of content width (4-col grid)
-const DWELL_MS = 2200; // how long the highlight lands on each station (it plays while landed)
+const DWELL_MS = 2600; // time the hero rests on each step (glide ~0.7s + ~1.9s held)
 
 // Desktop trail path (viewBox 0 0 1000 40, preserveAspectRatio none). y=20 baseline
-// = feet line; flat under each mascot, gentle crest between, a loop-back curl at end.
+// = feet line; flat under each step, gentle crest between, a loop-back curl at end.
 const TRAIL_D =
   "M87 20 C112 20 122 20 138 20 C182 20 208 17.6 246 17.6 C300 17.6 322 20 360 20 " +
   "C392 20 402 20 416 20 C462 20 486 17.8 516 17.8 C560 17.8 578 20 616 20 " +
@@ -70,7 +65,7 @@ function HeadingMark() {
   );
 }
 
-// Botanical corner sprig (sketchy sage, matches the ink mascots) — sways as the
+// Botanical corner sprig (sketchy sage, matches the ink mascot) — sways as the
 // restored "old animated background".
 function Sprig({ className }: { className?: string }) {
   return (
@@ -83,10 +78,11 @@ function Sprig({ className }: { className?: string }) {
   );
 }
 
-function TrailDesktop({ runnerLeft, runnerOn }: { runnerLeft: number; runnerOn: boolean }) {
+// The single desktop trail (the ground the hero travels along) + the "again" curl.
+function HeroTrail() {
   const maskId = `trail-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   return (
-    <div className="trail-overlay hidden lg:block" aria-hidden>
+    <div className="hero-trail hidden lg:block" aria-hidden>
       <svg className="trail-main" viewBox="0 0 1000 40" preserveAspectRatio="none">
         <defs>
           <mask id={maskId}>
@@ -95,72 +91,53 @@ function TrailDesktop({ runnerLeft, runnerOn }: { runnerLeft: number; runnerOn: 
         </defs>
         <g mask={`url(#${maskId})`}>
           <path d={TRAIL_D} pathLength={1000} className="trail-ink" />
-          <circle cx={56} cy={20} r={2} className="trail-dot" />
         </g>
       </svg>
-      <span className="trail-runner" style={{ left: `${runnerLeft}%`, opacity: runnerOn ? 1 : 0 }} />
       <span className="loop-again font-display italic">again</span>
     </div>
   );
 }
 
-function TrailGround() {
+// The ONE traveling kangaroo. `left` glides between step anchors (desktop) or centers
+// (mobile); the pose is key-ed on the step so it blur-fades in on each swap.
+function HeroMascot({ step, leftPct, playing }: { step: Step; leftPct: number; playing: boolean }) {
+  const [imgOk, setImgOk] = useState(true);
+  const clipAnim = playing ? `${step.motion} ${step.motionDur} ${step.motionEase} infinite` : undefined;
+  const trackAnim = playing ? `feature-sprite ${step.dur} steps(${step.frames}) infinite` : undefined;
+
   return (
-    <svg className="trail-ground lg:hidden" viewBox="0 0 64 10" aria-hidden>
-      <path d="M5 5.2 C18 3.6 30 6.6 44 4.8 C51 3.9 56 5.2 59 4.8" className="trail-ink" />
-    </svg>
+    <div className="hero-mascot" style={{ "--hero-left": `${leftPct}%` } as CSSProperties} aria-hidden>
+      {imgOk ? (
+        <div key={step.key} className="hero-pose">
+          <div className="hero-pose-clip" style={{ aspectRatio: String(step.aspect), animation: clipAnim }}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- sprite strip: next/image can't do the steps() clip, and onError swaps in the icon fallback */}
+            <img
+              src={step.sprite}
+              alt=""
+              className="hero-pose-img"
+              style={{ width: `${step.frames * 100}%`, animation: trackAnim }}
+              onError={() => setImgOk(false)}
+            />
+          </div>
+        </div>
+      ) : (
+        <div key={step.key} className="hero-pose hero-pose-fallback">
+          <step.Icon size={30} weight="regular" color="#5D7052" />
+        </div>
+      )}
+    </div>
   );
 }
 
-function LoopCard({
-  step,
-  index,
-  live,
-  label,
-  sub,
-}: {
-  step: Step;
-  index: number;
-  live: boolean;
-  label: string;
-  sub: string;
-}) {
-  const [imgOk, setImgOk] = useState(true);
-
-  // A mascot is frozen on frame 0 until the highlight nears it; only the live station
-  // plays. The 0.35s delay is a bit shorter than the 0.6s travel-dot glide, so it
-  // starts moving just BEFORE the dot reaches it (anticipation), not on arrival.
-  const trackAnim = live ? `feature-sprite ${step.dur} steps(${step.frames}) 0.35s infinite` : undefined;
-  const spriteAnim = live ? `${step.motion} ${step.motionDur} ${step.motionEase} 0.35s infinite` : undefined;
-
+function StepCard({ index, live, label, sub }: { index: number; live: boolean; label: string; sub: string }) {
   return (
     <div
       className={cn("loop-card group relative", live && "live")}
       style={{ "--card-delay": `${index * 0.09}s` } as CSSProperties}
     >
-      <div className="loop-card-body flex flex-col items-center gap-2.5 text-center">
+      <div className="loop-card-body flex flex-col items-center gap-2 text-center">
         <span className="loop-num" aria-hidden>{index + 1}</span>
         <span className="sr-only">{`Step ${index + 1}:`}</span>
-        <div className="feature-mascot relative mb-2 flex h-28 items-end justify-center pb-3 md:h-32">
-          {imgOk ? (
-            <div className="feature-sprite h-24 md:h-28" style={{ aspectRatio: String(step.aspect), animation: spriteAnim }}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- sprite strip: next/image can't do the steps() clip, and onError swaps in the icon fallback */}
-              <img
-                src={step.sprite}
-                alt=""
-                className="feature-sprite-track"
-                style={{ width: `${step.frames * 100}%`, animation: trackAnim }}
-                onError={() => setImgOk(false)}
-                loading="lazy"
-              />
-            </div>
-          ) : (
-            <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#5D7052]/10">
-              <step.Icon size={26} weight="regular" color="#5D7052" />
-            </span>
-          )}
-          <TrailGround />
-        </div>
         <span className="font-display text-[15px] font-semibold leading-tight text-[#2C2C24]">{label}</span>
         <span className="text-[12.5px] leading-snug text-[#65645C] [text-wrap:balance]">{sub}</span>
       </div>
@@ -189,8 +166,8 @@ export function FeatureStrip() {
     return () => io.disconnect();
   }, []);
 
-  // The one-at-a-time highlight: a calm, unbroken cycle that never rests dead. Only
-  // the station it has landed on animates; the cycle restarts at station 1 on re-entry.
+  // The hero walks the loop: one step at a time on an unbroken cycle, restarting at
+  // step 1 on re-entry. Only runs while on screen.
   useEffect(() => {
     if (!visible) return;
     setActive(0);
@@ -215,18 +192,24 @@ export function FeatureStrip() {
           <span key={n} className={`loop-petal loop-petal-${n}`} aria-hidden />
         ))}
         <CardBorder />
-        <div className="relative grid grid-cols-2 gap-x-6 gap-y-12 px-6 py-9 sm:px-10 md:gap-x-8 md:px-14 md:py-12 lg:grid-cols-4">
-          <TrailDesktop runnerLeft={CARD_CENTERS[active]} runnerOn={visible} />
-          {STEPS.map((step, i) => (
-            <LoopCard
-              key={step.key}
-              step={step}
-              index={i}
-              live={visible && i === active}
-              label={t(`features.${step.key}.label`)}
-              sub={t(`features.${step.key}.sub`)}
-            />
-          ))}
+        <div className="relative px-6 py-9 sm:px-10 md:px-14 md:py-12">
+          {/* the hero stage: the single kangaroo travels the trail here */}
+          <div className="hero-stage relative">
+            <HeroTrail />
+            <HeroMascot step={STEPS[active]} leftPct={CARD_CENTERS[active]} playing={visible} />
+          </div>
+          {/* the four steps, no per-card mascot; the active one highlights */}
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:gap-x-8 lg:grid-cols-4">
+            {STEPS.map((step, i) => (
+              <StepCard
+                key={step.key}
+                index={i}
+                live={visible && i === active}
+                label={t(`features.${step.key}.label`)}
+                sub={t(`features.${step.key}.sub`)}
+              />
+            ))}
+          </div>
         </div>
       </div>
     </div>
