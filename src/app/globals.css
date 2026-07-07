@@ -989,6 +989,74 @@ section.landing-hero-fit {
   to { transform: translateX(-100%); }
 }
 
+/* ── One Hero: a SINGLE kangaroo travels the trail ───────────────────────────
+   The hero stage is a band above the four step cards; the mascot glides its `left`
+   between step anchors (desktop) or centers (mobile), and its pose is key-remounted
+   per step so it blur-fades in on each swap. */
+.hero-stage {
+  position: relative;
+  height: 148px;
+  margin-bottom: 0.75rem;
+}
+@media (min-width: 1024px) {
+  .hero-stage { height: 176px; margin-bottom: 1.25rem; }
+}
+/* the trail line (the ground the hero walks) at the bottom of the stage */
+.hero-trail {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 10px;
+  height: 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+/* the traveling wrapper: `left` glides between anchors, centered on its own point */
+.hero-mascot {
+  position: absolute;
+  bottom: 38px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+}
+@media (min-width: 1024px) {
+  .hero-mascot {
+    left: var(--hero-left, 50%);
+    transition: left 0.7s var(--ease-in-out);
+  }
+}
+/* the pose, key-remounted per step — blur-fades in on each swap */
+.hero-pose { display: block; animation: hero-pose-in 0.42s var(--ease-out); }
+@keyframes hero-pose-in {
+  from { opacity: 0; filter: blur(3px); }
+  to { opacity: 1; filter: blur(0); }
+}
+.hero-pose-clip {
+  height: 104px;
+  overflow: hidden;
+  transform-origin: 50% 100%;
+}
+@media (min-width: 1024px) {
+  .hero-pose-clip { height: 128px; }
+}
+.hero-pose-img { display: block; height: 100%; max-width: none; }
+.hero-pose-fallback {
+  display: grid;
+  place-items: center;
+  height: 104px;
+  width: 104px;
+  border-radius: 1.25rem;
+  background: rgba(93, 112, 82, 0.1);
+}
+@media (min-width: 1024px) {
+  .hero-pose-fallback { height: 128px; width: 128px; }
+}
+/* the active step card lifts + warms while the hero is visiting it */
+.feature-loop.in .loop-card.live .loop-card-body { transform: translateY(-3px); }
+.loop-card.live .loop-card-body {
+  transition: transform 0.4s var(--ease-out);
+}
+
 /* Gross motion — applied inline only while a card plays, in phase with the frames */
 @keyframes feature-hop-motion {
   0% { transform: translateY(0) scale(1.035, 0.965); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
@@ -1174,6 +1242,9 @@ section.landing-hero-fit {
   .feature-sprite-track,
   .feature-sprite,
   .feature-mascot,
+  .hero-pose,
+  .hero-pose-clip,
+  .hero-pose-img,
   .loop-num,
   .loop-sprig,
   .loop-petal,
