@@ -1,5 +1,5 @@
 import { chatJson, generationModelFor, OpenRouterError } from "@/lib/gemini/client";
-import { buildPrompt } from "@/lib/gemini/prompts";
+import { buildPrompt, keyWordBand } from "@/lib/gemini/prompts";
 import { collectKeyCheckItems, verifyGeneratedKey } from "@/lib/exercises/aiCheck";
 import { examLanguage } from "@/lib/exams/registry";
 import { buildFallbackExercise } from "@/lib/exercises/fallbacks";
@@ -301,6 +301,15 @@ export function normalizeGeneratedPayload(
 
   if (part === "part4") {
     normalized.items = toArray(findCollection(normalized, ["items", "item", "transformations"]) ?? normalized.items);
+    // The band is a property of the EXAM (one band per paper, e.g. FCE 2-5).
+    // The model tends to invent its own narrower wordLimit (e.g. [3,3]) and
+    // then violate it — pin every item to the real exam band.
+    const band = keyWordBand(exam);
+    if (Array.isArray(normalized.items)) {
+      normalized.items = normalized.items.map((item) =>
+        isRecord(item) ? { ...item, wordLimit: band } : item,
+      );
+    }
   }
 
   if (part === "part5" || part === "delf_reading_mcq" || part === "toefl_reading_mcq") {
@@ -601,7 +610,14 @@ export function validatePartShape(exercise: Exercise) {
     exercise.items.forEach((item, index) => {
       const words = item.correctAnswer.trim().split(/\s+/).filter(Boolean);
       const [min, max] = item.wordLimit;
-      if (words.length < min || words.length > max) {
+      // Cambridge counts contractions as their expanded form ("doesn't enjoy"
+      // = does not enjoy = 3 words). Accept the answer when EITHER the naive
+      // or the expanded count is in band — tolerant, never newly rejecting.
+      const expanded =
+        words.length +
+        words.reduce((n, w) => n + (/(n't|'(?:ll|re|ve|m|d))$/i.test(w) ? 1 : 0), 0);
+      const inBand = (n: number) => n >= min && n <= max;
+      if (!inBand(words.length) && !inBand(expanded)) {
         throw new Error(
           `Part 4 item ${index + 1}: answer "${item.correctAnswer}" has ${words.length} words, outside the ${min}-${max} limit.`,
         );

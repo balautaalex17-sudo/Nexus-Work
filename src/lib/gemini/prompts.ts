@@ -217,23 +217,24 @@ function calibration(exam: Exam) {
   }
 }
 
-function keyWordLimit(exam: Exam) {
+// The Part 4 word band is a property of the EXAM (one band per paper). Exported
+// as a tuple so the generator can pin each item's wordLimit to it — the model
+// otherwise invents its own narrow band (e.g. [3,3]) and then violates it.
+export function keyWordBand(exam: Exam): [number, number] {
   switch (exam) {
     case "KET":
-      return "2-4";
+      return [2, 4];
     case "PET":
     case "FCE":
-      return "2-5";
+      return [2, 5];
     case "CAE":
-      return "3-6";
+      return [3, 6];
     case "CPE":
-      return "3-8";
-    // IELTS has no Key Word Transformation part; value unused (writing-only).
+      return [3, 8];
+    // IELTS / DELE / DELF / TOEFL have no Key Word Transformation part; values
+    // unused — declared so the switch never yields undefined for these exams.
     case "IELTS_A":
     case "IELTS_GT":
-      return "2-5";
-    // DELE / DELF have no Key Word Transformation part; value unused. Declared so
-    // the inferred-return switch never yields undefined for these exams.
     case "DELE_A1":
     case "DELE_A2":
     case "DELE_B1":
@@ -246,12 +247,14 @@ function keyWordLimit(exam: Exam) {
     case "DELF_B2":
     case "DALF_C1":
     case "DALF_C2":
-      return "2-5";
-    // TOEFL has no Key Word Transformation part; value unused (declared so the
-    // inferred-return switch never yields undefined).
     case "TOEFL":
-      return "2-5";
+      return [2, 5];
   }
+}
+
+function keyWordLimit(exam: Exam) {
+  const [min, max] = keyWordBand(exam);
+  return `${min}-${max}`;
 }
 
 function readingWordTarget(exam: Exam) {
@@ -477,15 +480,29 @@ function writingTaskInstruction(exam: Exam, part: WritingPartId, genre: WritingG
 function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
   switch (part) {
     case "part1":
-      return "Part 1 Multiple Choice Cloze: 8 gaps, each with 4 options, one correct answer per gap.";
+      return [
+        "Part 1 Multiple Choice Cloze: 8 gaps, each with 4 options, one correct answer per gap.",
+        "All 4 options for a gap must be the same word class, and no option may repeat within a gap.",
+        "MANDATORY distractor check on EACH gap before output: read the full sentence with each wrong option in the gap. A wrong option must be IMPOSSIBLE in this exact context — wrong collocation, wrong grammar pattern, or wrong meaning — not merely less common or less natural. If a wrong option produces a defensible sentence, REPLACE it with one that is clearly wrong, or rewrite the sentence so only the key fits.",
+        "Prefer gaps anchored by a fixed collocation, dependent preposition, or phrasal verb — these give exactly one defensible answer.",
+      ].join("\n");
     case "part2":
       return "Part 2 Open Cloze: 8 single-word grammar gaps (articles, prepositions, auxiliaries, pronouns).";
     case "part3":
       return "Part 3 Word Formation: 8 gaps, base words in uppercase, one derived form per gap. Include a lines array of exactly 8 items. Each line item must contain text with its exact [gapN] placeholder, the matching gapId, and the uppercase baseWord for line-by-line rendering.";
-    case "part4":
-      return `Part 4 Key Word Transformation: 6 items. Key word cannot change form. Word limit is ${keyWordLimit(
-        exam,
-      )} words including key word. Do not include gap placeholders in this part.`;
+    case "part4": {
+      const [kwMin, kwMax] = keyWordBand(exam);
+      return [
+        `Part 4 Key Word Transformation: 6 items. Word limit is ${kwMin}-${kwMax} words including the key word. Set every item's wordLimit to exactly [${kwMin}, ${kwMax}].`,
+        "Do NOT use contractions in any answer — write \"does not\", never \"doesn't\" (a contraction counts as two words and makes the count unreliable).",
+        "MANDATORY check on EACH item before output, fix the item if any step fails:",
+        `1. COUNT the words in the answer, including the key word: the count must be at least ${kwMin} and at most ${kwMax}.`,
+        "2. The key word must appear in the answer EXACTLY as given — same spelling, same form, no inflection (if the key word is TURN, the answer contains \"turn\", never \"turned\" or \"turning\").",
+        "3. The completed second sentence must mean the same as the first sentence and be grammatical.",
+        "4. The answer must be a genuine transformation — not a copy of the first sentence's wording.",
+        "Do not include gap placeholders in this part.",
+      ].join("\n");
+    }
     case "part5":
       return `Part 5 Multiple Choice Reading: one complete un-gapped text of about ${readingWordTarget(
         exam,
@@ -510,6 +527,7 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
         'For each statement set correctAnswer to EXACTLY one of: "True" (the statement agrees with the information in the passage), "False" (the statement contradicts the information in the passage), or "Not Given" (there is no information in the passage to decide). Use these three labels only — never "Yes"/"No".',
         'Single-answer check, applied to EACH statement: a "Not Given" statement must be on-topic but genuinely undecidable from the passage (if the passage lets you decide, it is True or False, not Not Given). A "False" statement must be directly contradicted by something the passage states (not merely absent). A "True" statement must be supported by the passage, paraphrased — do not copy a sentence verbatim.',
         "Balance the key across the 7 statements: include at least two True, at least two False, and at least two Not Given.",
+        "Each statement must hinge on ONE specific, checkable fact. Avoid degree and quantifier words (some, many, most, often, mainly, largely) that make truth arguable, and avoid statements a reader could defend either way. A False statement must contradict something the passage states EXPLICITLY, never by implication or omission.",
         "Each statement is a single plain sentence with no number or letter label.",
         "id: 's1' through 's7' in order.",
       ].join("\n");
@@ -710,6 +728,7 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
         "options: for each gap (gap1..gap8) an array of EXACTLY 4 Spanish answer options.",
         "correctAnswers: for each gap (gap1..gap8) the single correct option string, copied EXACTLY from that gap's options.",
         "Single-answer check: only one option per gap may fit grammatically AND semantically in context; the other three must be plausible but wrong. Each correct answer must be present verbatim among that gap's 4 options.",
+        "MANDATORY distractor check on EACH gap before output: read the full sentence with each wrong option in the gap. If a wrong option produces a defensible Spanish sentence, REPLACE it with one that is clearly wrong (wrong gender/number agreement, wrong preposition for the collocation, wrong verb form, or wrong meaning). Never let two options both be acceptable.",
       ].join("\n");
     case "dele_listening_mcq":
       return [
