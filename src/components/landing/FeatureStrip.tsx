@@ -24,11 +24,15 @@ type Step = {
   motionEase: string;
 };
 
+// Consolidated hero sheet: 4 contextual poses (read / mark / think / pack), 2 frames
+// each, ALL cut to one uniform cell (aspect 0.7032) so pose swaps never jump. These
+// are STATIC poses (not walk cycles), so gross motion stays gentle breathe/sway —
+// a hop/walk would make a standing pose look like it's sliding.
 const STEPS: Step[] = [
-  { key: "generated", Icon: PenNib, sprite: "/mascot/trail-rough-read.webp", frames: 4, aspect: 0.67, dur: "2.6s", motion: "feature-breathe", motionDur: "2.6s", motionEase: "ease-in-out" },
-  { key: "marked", Icon: Check, sprite: "/mascot/trail-rough-hop.webp", frames: 5, aspect: 0.53, dur: "0.95s", motion: "feature-hop-motion", motionDur: "0.95s", motionEase: "linear" },
-  { key: "explained", Icon: Lightbulb, sprite: "/mascot/trail-rough-think.webp", frames: 4, aspect: 0.6625, dur: "2.8s", motion: "feature-sway", motionDur: "3.4s", motionEase: "ease-in-out" },
-  { key: "remembered", Icon: Bookmark, sprite: "/mascot/trail-rough-pack.webp", frames: 5, aspect: 0.8175, dur: "0.95s", motion: "feature-walk-motion", motionDur: "0.95s", motionEase: "ease-in-out" },
+  { key: "generated", Icon: PenNib, sprite: "/mascot/hero-read.webp", frames: 2, aspect: 0.7032, dur: "1.1s", motion: "feature-breathe", motionDur: "3s", motionEase: "ease-in-out" },
+  { key: "marked", Icon: Check, sprite: "/mascot/hero-marked.webp", frames: 2, aspect: 0.7032, dur: "1s", motion: "feature-breathe", motionDur: "2.8s", motionEase: "ease-in-out" },
+  { key: "explained", Icon: Lightbulb, sprite: "/mascot/hero-think.webp", frames: 2, aspect: 0.7032, dur: "1.3s", motion: "feature-sway", motionDur: "3.4s", motionEase: "ease-in-out" },
+  { key: "remembered", Icon: Bookmark, sprite: "/mascot/hero-pack.webp", frames: 2, aspect: 0.7032, dur: "1.1s", motion: "feature-breathe", motionDur: "3s", motionEase: "ease-in-out" },
 ];
 
 const CARD_CENTERS = [11.5, 37.2, 62.8, 88.5]; // % of content width (4-col grid)
