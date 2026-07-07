@@ -188,6 +188,13 @@
     "markingAnswers": "Corrigiendo tus respuestas...",
     "markingWriting": "Corrigiendo tu redacción..."
   },
+  "whyThis": {
+    "label": "Elegido para ti",
+    "grammar": "trabaja {topic}",
+    "vocab": "incluye {count, plural, one {# palabra} other {# palabras}} que estás aprendiendo",
+    "topic": "sobre {topic}",
+    "difficulty": "{level, select, support {un ejercicio más suave} stretch {un desafío extra} other {nivel estándar}}"
+  },
   "generationFailed": {
     "eyebrow": "No se pudo preparar la prueba",
     "heading": "La generación falló",

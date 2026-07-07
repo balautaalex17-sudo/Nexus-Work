@@ -105,7 +105,7 @@ async function generateSpeakingPart1({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -175,7 +175,7 @@ async function generateSpeakingPart2({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -268,7 +268,7 @@ async function generateSpeakingPart3({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -336,7 +336,7 @@ async function generateSpeakingPart4({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -402,7 +402,7 @@ async function generateIeltsSpeakingPart1({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -472,7 +472,7 @@ async function generateIeltsSpeakingPart2({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -540,7 +540,7 @@ async function generateIeltsSpeakingPart3({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -608,7 +608,7 @@ async function generateDeleSpeakingMonologo({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -678,7 +678,7 @@ async function generateDeleSpeakingPhoto({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -760,7 +760,7 @@ async function generateDelfSpeakingMonologue({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -828,7 +828,7 @@ async function generateDelfSpeakingInteraction({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -891,7 +891,7 @@ async function generateToeflSpeakingIndependent({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -950,7 +950,7 @@ async function generateToeflSpeakingIntegrated({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 

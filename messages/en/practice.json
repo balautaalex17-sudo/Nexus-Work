@@ -188,6 +188,13 @@
     "markingAnswers": "Marking your answers...",
     "markingWriting": "Marking your writing..."
   },
+  "whyThis": {
+    "label": "Picked for you",
+    "grammar": "targets {topic}",
+    "vocab": "includes {count, plural, one {# word} other {# words}} you are learning",
+    "topic": "about {topic}",
+    "difficulty": "{level, select, support {a gentler confidence-builder} stretch {a stretch challenge} other {standard level}}"
+  },
   "generationFailed": {
     "eyebrow": "Could not prepare paper",
     "heading": "Generation failed",

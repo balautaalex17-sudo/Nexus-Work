@@ -188,6 +188,13 @@
     "markingAnswers": "Se corectează răspunsurile...",
     "markingWriting": "Se corectează compunerea..."
   },
+  "whyThis": {
+    "label": "Ales pentru tine",
+    "grammar": "vizează {topic}",
+    "vocab": "include {count, plural, one {# cuvânt} few {# cuvinte} other {# de cuvinte}} pe care le înveți",
+    "topic": "despre {topic}",
+    "difficulty": "{level, select, support {un exercițiu mai blând} stretch {o provocare în plus} other {nivel standard}}"
+  },
   "generationFailed": {
     "eyebrow": "Proba nu a putut fi pregătită",
     "heading": "Generarea a eșuat",
