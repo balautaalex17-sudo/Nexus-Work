@@ -44,19 +44,19 @@
   "features": {
     "generated": {
       "label": "Généré en quelques secondes",
-      "sub": "Une épreuve inédite, jamais la même"
+      "sub": "Tout examen, toute partie, à votre niveau"
     },
     "marked": {
       "label": "Corrigé instantanément",
-      "sub": "Dès que vous terminez"
+      "sub": "Noté selon le barème officiel"
     },
     "explained": {
       "label": "Expliqué clairement",
-      "sub": "Le pourquoi, pas seulement le quoi"
+      "sub": "En clair, ou dans votre langue"
     },
     "remembered": {
       "label": "Erreurs mémorisées",
-      "sub": "Pour ne jamais les répéter"
+      "sub": "Retravaillées jusqu'à les maîtriser"
     }
   },
   "marquee": {

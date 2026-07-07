@@ -44,19 +44,19 @@
   "features": {
     "generated": {
       "label": "Generat în câteva secunde",
-      "sub": "Un test proaspăt, niciodată repetat"
+      "sub": "Orice examen, orice parte, la nivelul tău"
     },
     "marked": {
       "label": "Corectat instantaneu",
-      "sub": "În clipa în care termini"
+      "sub": "Notat după baremul oficial"
     },
     "explained": {
       "label": "Explicat clar",
-      "sub": "De ce, nu doar ce"
+      "sub": "Pe înțeles, sau în limba ta"
     },
     "remembered": {
       "label": "Greșeli reținute",
-      "sub": "Ca să nu le mai repeți niciodată"
+      "sub": "Reexersate până le fixezi"
     }
   },
   "marquee": {

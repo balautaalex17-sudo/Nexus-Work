@@ -44,19 +44,19 @@
   "features": {
     "generated": {
       "label": "Generated in seconds",
-      "sub": "A fresh paper, never a repeat"
+      "sub": "Any exam, any part, at your level"
     },
     "marked": {
       "label": "Marked instantly",
-      "sub": "The moment you finish"
+      "sub": "Scored on the official mark scheme"
     },
     "explained": {
       "label": "Explained clearly",
-      "sub": "Why, not just what"
+      "sub": "In plain terms, or your own language"
     },
     "remembered": {
       "label": "Mistakes remembered",
-      "sub": "So you never repeat them"
+      "sub": "Drilled back until they stick"
     }
   },
   "marquee": {
