@@ -484,7 +484,8 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
         "Part 1 Multiple Choice Cloze: 8 gaps, each with 4 options, one correct answer per gap.",
         "All 4 options for a gap must be the same word class, and no option may repeat within a gap.",
         "MANDATORY distractor check on EACH gap before output: read the full sentence with each wrong option in the gap. A wrong option must be IMPOSSIBLE in this exact context — wrong collocation, wrong grammar pattern, or wrong meaning — not merely less common or less natural. If a wrong option produces a defensible sentence, REPLACE it with one that is clearly wrong, or rewrite the sentence so only the key fits.",
-        "Prefer gaps anchored by a fixed collocation, dependent preposition, or phrasal verb — these give exactly one defensible answer.",
+        "Every gap must be LOCKED by an objective anchor: a fixed collocation (pay attention, take part), a dependent preposition (insist on), a phrasal verb, or a grammar pattern (let + bare infinitive). NEVER test a bare shade-of-meaning choice between everyday near-synonyms (prepare/cook/make, pour/add, changed/shifted) — in a loose context two of them always fit. If the intended key is an everyday word with common synonyms, rewrite the sentence so an anchor locks it, or test a different point.",
+        "Facts inside the passage must stay internally consistent (numbers, dates, sequence of events).",
       ].join("\n");
     case "part2":
       return "Part 2 Open Cloze: 8 single-word grammar gaps (articles, prepositions, auxiliaries, pronouns).";
@@ -494,6 +495,7 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
         "MANDATORY check on EACH gap before output, fix the gap if either step fails:",
         "1. The answer must be a SINGLE word.",
         "2. The answer must be a DIFFERENT word from the base word — the candidate must add a prefix or suffix or otherwise change the form (POPULAR -> popularity, never POPULAR -> popular). If the sentence needs the base word unchanged, rewrite the sentence so a derived form fits instead.",
+        "3. The DERIVED form itself must sit within the exam's target vocabulary level — at A2/B1 test only common high-frequency derivations (teacher, dangerous, quickly, unhappy, useful, careful); never rare or academic nominalisations (regularity, persistence, adaptability) below B2. If the natural derivation is above level, choose a different base word.",
       ].join("\n");
     case "part4": {
       const [kwMin, kwMax] = keyWordBand(exam);
@@ -505,6 +507,8 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
         "2. The key word must appear in the answer EXACTLY as given — same spelling, same form, no inflection (if the key word is TURN, the answer contains \"turn\", never \"turned\" or \"turning\").",
         "3. The completed second sentence must mean the same as the first sentence and be grammatical.",
         "4. The answer must be a genuine transformation — not a copy of the first sentence's wording.",
+        "5. The answer must be the SHORTEST natural phrasing that satisfies the count — never pad with extra words just to reach the minimum (\"the erosion and loss of\" when \"the loss of\" says the same), and never add information absent from the first sentence.",
+        "6. Each item must test a genuine STRUCTURAL change (passive/active, comparison, inversion, reported speech, conditional, nominalisation, phrasal-verb paraphrase) — never a bare modal insertion or synonym swap that leaves the sentence structure unchanged.",
         "Do not include gap placeholders in this part.",
       ].join("\n");
     }
@@ -734,6 +738,7 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
         "correctAnswers: for each gap (gap1..gap8) the single correct option string, copied EXACTLY from that gap's options.",
         "Single-answer check: only one option per gap may fit grammatically AND semantically in context; the other three must be plausible but wrong. Each correct answer must be present verbatim among that gap's 4 options.",
         "MANDATORY distractor check on EACH gap before output: read the full sentence with each wrong option in the gap. If a wrong option produces a defensible Spanish sentence, REPLACE it with one that is clearly wrong (wrong gender/number agreement, wrong preposition for the collocation, wrong verb form, or wrong meaning). Never let two options both be acceptable.",
+        "Every gap must be LOCKED by an objective anchor: a fixed expression (llevar a cabo, tener en cuenta), a required preposition (depender DE, consistir EN), gender/number agreement, or a required verb form or mood — NEVER a loose stylistic choice between near-synonymous connectors or verbs (si bien/aunque, acudir/ir) where both read naturally. If two options could both be defended, rewrite the sentence or test a different point.",
       ].join("\n");
     case "dele_listening_mcq":
       return [
