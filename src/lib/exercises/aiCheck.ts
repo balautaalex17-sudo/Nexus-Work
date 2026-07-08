@@ -314,7 +314,7 @@ export function collectKeyCheckItems(exercise: Exercise): KeyCheckItem[] {
       exercise.items.forEach((item, index) => {
         items.push({
           key: `item${index + 1}`,
-          question: `Key word transformation. Original sentence: "${item.originalSentence}". The key word "${item.keyWord}" must be used unchanged. The completed second sentence reads: "${item.startFragment} ${item.correctAnswer} ${item.endFragment}". Gap word limit: ${item.wordLimit[0]}-${item.wordLimit[1]} words including the key word.`,
+          question: `Key word transformation. Original sentence: "${item.originalSentence}". The key word "${item.keyWord}" must be used unchanged. The completed second sentence reads: "${item.startFragment} ${item.correctAnswer} ${item.endFragment}". Gap word limit: ${item.wordLimit[0]}-${item.wordLimit[1]} words including the key word. Mark wrong ONLY if the completed sentence changes the original meaning, is ungrammatical, or drops/inflects the key word. Minor rewording (articles, pronouns, singular/plural, synonyms outside the gap) that preserves the meaning is valid — real mark schemes accept it. If wrong, the correction must be ONLY the replacement gap phrase.`,
           markedAnswer: item.correctAnswer,
         });
       });

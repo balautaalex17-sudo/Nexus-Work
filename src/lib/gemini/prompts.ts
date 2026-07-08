@@ -489,7 +489,12 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
     case "part2":
       return "Part 2 Open Cloze: 8 single-word grammar gaps (articles, prepositions, auxiliaries, pronouns).";
     case "part3":
-      return "Part 3 Word Formation: 8 gaps, base words in uppercase, one derived form per gap. Include a lines array of exactly 8 items. Each line item must contain text with its exact [gapN] placeholder, the matching gapId, and the uppercase baseWord for line-by-line rendering.";
+      return [
+        "Part 3 Word Formation: 8 gaps, base words in uppercase, one derived form per gap. Include a lines array of exactly 8 items. Each line item must contain text with its exact [gapN] placeholder, the matching gapId, and the uppercase baseWord for line-by-line rendering.",
+        "MANDATORY check on EACH gap before output, fix the gap if either step fails:",
+        "1. The answer must be a SINGLE word.",
+        "2. The answer must be a DIFFERENT word from the base word — the candidate must add a prefix or suffix or otherwise change the form (POPULAR -> popularity, never POPULAR -> popular). If the sentence needs the base word unchanged, rewrite the sentence so a derived form fits instead.",
+      ].join("\n");
     case "part4": {
       const [kwMin, kwMax] = keyWordBand(exam);
       return [

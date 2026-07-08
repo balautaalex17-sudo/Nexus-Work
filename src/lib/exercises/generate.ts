@@ -819,7 +819,7 @@ function isTimeoutAbort(error: unknown): boolean {
 // Returns the repaired exercise, or null when this exercise/key can't be
 // re-keyed locally (no options, or the correction isn't among them) — the
 // caller then falls back to regenerating.
-function applyKeyCorrection(exercise: Exercise, key: string, correction: string): Exercise | null {
+export function applyKeyCorrection(exercise: Exercise, key: string, correction: string): Exercise | null {
   const index = Number(/(\d+)$/.exec(key)?.[1] ?? "0") - 1;
   switch (exercise.type) {
     case "use_of_english_part1":
@@ -877,9 +877,30 @@ function applyKeyCorrection(exercise: Exercise, key: string, correction: string)
         ),
       };
     }
+    case "use_of_english_part4": {
+      // The checker names the correct gap phrase; adopt it, then redraw the
+      // gap boundary so the exam band still holds. Rejected (-> regeneration)
+      // when the corrected phrase loses the key word or can't fit the band.
+      const item = exercise.items[index];
+      if (!item || !correction.trim()) return null;
+      const repaired = repairPart4Boundary(
+        { ...item, correctAnswer: correction.trim() },
+        item.wordLimit,
+      ) as typeof item;
+      const words = repaired.correctAnswer.trim().split(/\s+/).filter(Boolean);
+      const keyWord = item.keyWord.trim().toLowerCase();
+      const hasKey = words.some(
+        (word) => word.replace(/[^\p{L}'-]/gu, "").toLowerCase() === keyWord,
+      );
+      if (!hasKey || words.length < item.wordLimit[0] || words.length > item.wordLimit[1]) {
+        return null;
+      }
+      return {
+        ...exercise,
+        items: exercise.items.map((it, i) => (i === index ? repaired : it)),
+      };
+    }
     default:
-      // e.g. use_of_english_part4 (key word transformation) — nothing to re-key
-      // against, a wrong key there needs a fresh generation.
       return null;
   }
 }
