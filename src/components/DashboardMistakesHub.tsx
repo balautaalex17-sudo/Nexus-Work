@@ -1,12 +1,5 @@
 "use client";
 
-import {
-  CaretRight,
-  ClockCounterClockwise,
-  Crosshair,
-  Shuffle,
-  WarningCircle,
-} from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
@@ -474,79 +467,6 @@ export function DashboardMistakesHub({
             </Card>
           </Section>
 
-          <Section maxWidth="2xl" spacing="sm">
-            <Card shapeIndex={1} tone="sand" className="p-0">
-              <details className="group p-6">
-                <summary className="flex cursor-pointer list-none items-center gap-3 font-display text-2xl text-[#2C2C24] [&::-webkit-details-marker]:hidden">
-                  <CaretRight
-                    size={22}
-                    weight="bold"
-                    aria-hidden
-                    className="shrink-0 text-[#5D7052] transition-transform duration-300 group-open:rotate-90"
-                  />
-                  {t("explainer.summary")}
-                </summary>
-                <div className="mt-5 grid gap-4 md:grid-cols-2">
-                  <div className="rounded-2xl border border-[#DED8CF] bg-white/60 p-5">
-                    <div className="mb-3 flex items-center gap-3">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#A85448]/12 text-[#A85448]">
-                        <WarningCircle size={22} weight="duotone" />
-                      </span>
-                      <h3 className="font-display text-xl text-[#2C2C24]">{t("explainer.mistakes.heading")}</h3>
-                    </div>
-                    <p className="text-sm leading-relaxed text-[#4A4A40]">
-                      {t("explainer.mistakes.body")}
-                    </p>
-                    <div className="mt-4 flex flex-wrap items-center gap-2">
-                      <span className="status-fail">{t("explainer.mistakes.active")}</span>
-                      <CaretRight size={16} weight="bold" className="text-[#78786C]" />
-                      <span className="text-xs font-bold text-[#78786C]">{t("explainer.mistakes.arrow")}</span>
-                      <CaretRight size={16} weight="bold" className="text-[#78786C]" />
-                      <span className="status-pass">{t("explainer.mistakes.resolved")}</span>
-                    </div>
-                    <p className="mt-3 text-xs leading-relaxed text-[#78786C]">
-                      {t("explainer.mistakes.note")}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border border-[#DED8CF] bg-white/60 p-5">
-                    <div className="mb-3 flex items-center gap-3">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#5D7052]/12 text-[#5D7052]">
-                        <Crosshair size={22} weight="duotone" />
-                      </span>
-                      <h3 className="font-display text-xl text-[#2C2C24]">{t("explainer.drilling.heading")}</h3>
-                    </div>
-                    <p className="text-sm leading-relaxed text-[#4A4A40]">
-                      {t.rich("explainer.drilling.intro", {
-                        b: (chunks) => <strong>{chunks}</strong>,
-                      })}
-                    </p>
-                    <div className="mt-4 space-y-2">
-                      <div className="flex items-start gap-3 rounded-xl bg-[#5D7052]/10 p-3">
-                        <Shuffle size={18} weight="bold" className="mt-0.5 shrink-0 text-[#5D7052]" />
-                        <p className="text-xs leading-relaxed text-[#4A4A40]">
-                          {t.rich("explainer.drilling.similar", {
-                            b: (chunks) => <strong className="text-[#2C2C24]">{chunks}</strong>,
-                          })}
-                        </p>
-                      </div>
-                      <div className="flex items-start gap-3 rounded-xl bg-[#183F73]/10 p-3">
-                        <ClockCounterClockwise
-                          size={18}
-                          weight="bold"
-                          className="mt-0.5 shrink-0 text-[#183F73]"
-                        />
-                        <p className="text-xs leading-relaxed text-[#4A4A40]">
-                          {t.rich("explainer.drilling.redo", {
-                            b: (chunks) => <strong className="text-[#2C2C24]">{chunks}</strong>,
-                          })}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </details>
-            </Card>
-          </Section>
 
           <Section maxWidth="2xl" spacing="sm">
             <div className="grid gap-4 md:grid-cols-3">
