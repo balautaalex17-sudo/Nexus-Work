@@ -1,6 +1,6 @@
 # Instant Item Bank: every practice start in ~1s, from a judge-gated, self-refilling, tag-rich bank
 
-Date: 2026-07-08. Status: PLANNED (ideation locked with Alex in-session).
+Date: 2026-07-08. Status: **ALL PHASES BUILT** — A+B shipped `abee80e` (probes, seed, serve E2E, quota, locked refill), C+D shipped `92ce48d` (U6 audio pre-bake, U7 critique-revise in admission, U8 tag-steered refill, U9 calibration flywheel; migration 0043 applied live). Bank at 223 rows / 112 cells at C+D ship time.
 Builds directly on `feat/personalized-pool` (plan 2026-07-06-003: `exercise_pool` + `pool_serves` + `poolFit` + serve seam in `generateExerciseAction`) and on the gen-quality ratchet loop (`loops/gen-ratchet/STATE.md`, judge + verify infrastructure in `active/`).
 
 ## 0. Decisions (forks resolved with Alex 2026-07-08)
