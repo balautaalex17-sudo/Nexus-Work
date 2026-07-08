@@ -307,7 +307,7 @@ export function normalizeGeneratedPayload(
     const band = keyWordBand(exam);
     if (Array.isArray(normalized.items)) {
       normalized.items = normalized.items.map((item) =>
-        isRecord(item) ? { ...item, wordLimit: band } : item,
+        isRecord(item) ? repairPart4Boundary({ ...item, wordLimit: band }, band) : item,
       );
     }
   }
@@ -597,6 +597,26 @@ export function validatePartShape(exercise: Exercise) {
       if (!answerInOptions(answer, options)) {
         throw new Error(`Part 1 ${key}: the correct answer is not one of its options.`);
       }
+      const normalizedOptions = options.map((option) => option.trim().toLowerCase());
+      if (new Set(normalizedOptions).size !== normalizedOptions.length) {
+        throw new Error(`Part 1 ${key}: options contain a duplicate.`);
+      }
+    }
+  }
+
+  // Word formation: each answer must be a single word that actually differs
+  // from its base word — "PRACTICE -> practice" is a degenerate non-item.
+  if (exercise.type === "use_of_english_part3") {
+    for (let i = 1; i <= 8; i += 1) {
+      const key = `gap${i}`;
+      const answer = exercise.correctAnswers[key as keyof typeof exercise.correctAnswers].trim();
+      const base = exercise.baseWords[key as keyof typeof exercise.baseWords].trim();
+      if (/\s/.test(answer)) {
+        throw new Error(`Part 3 ${key}: answer "${answer}" must be a single word.`);
+      }
+      if (answer.toLowerCase() === base.toLowerCase()) {
+        throw new Error(`Part 3 ${key}: answer "${answer}" is the base word unchanged.`);
+      }
     }
   }
 
@@ -676,6 +696,10 @@ export function validatePartShape(exercise: Exercise) {
       if (!answerInOptions(answer, options)) {
         throw new Error(`DELE cloze ${key}: the correct answer is not one of its options.`);
       }
+      const normalizedOptions = options.map((option) => option.trim().toLowerCase());
+      if (new Set(normalizedOptions).size !== normalizedOptions.length) {
+        throw new Error(`DELE cloze ${key}: options contain a duplicate.`);
+      }
     }
   }
 
@@ -735,6 +759,51 @@ export function validatePartShape(exercise: Exercise) {
       throw new Error("TOEFL integrated writing must pair the lecture with at least two reading points.");
     }
   }
+}
+
+// The model often writes a CORRECT Part 4 transformation but draws the gap
+// boundary badly: "I cannot [afford] to buy it" fails a 2-5 band even though
+// the sentence is fine. The boundary is ours to draw, so move whole words
+// between the fragments and the answer until the count is in band — the
+// completed sentence (start + answer + end) stays byte-identical, only the
+// split changes. Unrepairable items are returned unchanged and rejected by
+// validatePartShape as before.
+function repairPart4Boundary(
+  item: Record<string, unknown>,
+  band: [number, number],
+): Record<string, unknown> {
+  if (
+    typeof item.correctAnswer !== "string" ||
+    typeof item.startFragment !== "string" ||
+    typeof item.endFragment !== "string" ||
+    typeof item.keyWord !== "string"
+  ) {
+    return item;
+  }
+  const keyWord = item.keyWord.trim().toLowerCase();
+  const start = item.startFragment.trim().split(/\s+/).filter(Boolean);
+  const end = item.endFragment.trim().split(/\s+/).filter(Boolean);
+  const answer = item.correctAnswer.trim().split(/\s+/).filter(Boolean);
+  if (answer.length === 0 || !keyWord) return item;
+  const [min, max] = band;
+  const isKey = (word: string) => word.replace(/[^\p{L}'-]/gu, "").toLowerCase() === keyWord;
+  let guard = 24;
+  while (answer.length < min && (end.length > 0 || start.length > 0) && guard-- > 0) {
+    if (end.length > 0) answer.push(end.shift() as string);
+    else answer.unshift(start.pop() as string);
+  }
+  while (answer.length > max && guard-- > 0) {
+    if (!isKey(answer[answer.length - 1])) end.unshift(answer.pop() as string);
+    else if (!isKey(answer[0])) start.push(answer.shift() as string);
+    else break;
+  }
+  if (answer.length < min || answer.length > max) return item;
+  return {
+    ...item,
+    startFragment: start.join(" "),
+    endFragment: end.join(" "),
+    correctAnswer: answer.join(" "),
+  };
 }
 
 // A timeout means the model call exceeded the (generous) budget — retrying with
