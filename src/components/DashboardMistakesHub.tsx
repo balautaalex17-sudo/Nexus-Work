@@ -474,6 +474,7 @@ export function DashboardMistakesHub({
                   >
                     {t("review.cta")}
                   </Button>
+                  <span aria-hidden className="h-5 w-px bg-[#DED8CF]" />
                   <button
                     type="button"
                     className="text-sm font-bold text-[#78786C] underline underline-offset-2 hover:text-[#2C2C24]"
