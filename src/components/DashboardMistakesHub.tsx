@@ -271,7 +271,15 @@ export function DashboardMistakesHub({
         : visibleMistakes,
     [part, visibleMistakes],
   );
-  const dueQueue = useMemo(() => selectReviewQueue(visibleMistakes), [visibleMistakes]);
+  const dueQueue = useMemo(() => {
+    const scoped = part ? visibleMistakes.filter((mistake) => mistake.part === part) : visibleMistakes;
+    return selectReviewQueue(scoped);
+  }, [visibleMistakes, part]);
+
+  const reviewPart = (exam: Exam, examPart: string, practice: "similar" | "exact") => {
+    navigate("review", exam, undefined, practice, examPart);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   if (mode === "drill" && selectedDrill && selectedDrillItems.length > 0) {
     if (practiceMode === "similar") {
@@ -503,7 +511,11 @@ export function DashboardMistakesHub({
           </Section>
 
           <Section maxWidth="2xl" spacing="sm">
-            <MistakeLibrary mistakes={visibleMistakes} drillSets={drillSets} />
+            <MistakeLibrary
+              mistakes={visibleMistakes}
+              drillSets={drillSets}
+              onReviewPart={reviewPart}
+            />
           </Section>
         </>
       ) : null}

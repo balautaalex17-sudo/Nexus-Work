@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -17,10 +18,13 @@ import { Card } from "@/components/ui/Card";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import type { Exam } from "@/lib/exercises/types";
 import { isWritingPart, writingExamSpec } from "@/lib/exercises/writing";
+import { selectReviewQueue } from "@/lib/study/reviewQueue";
+import { cn } from "@/lib/utils";
 
 interface MistakeLibraryProps {
   mistakes: MistakeRow[];
   drillSets: CustomDrillSetSummary[];
+  onReviewPart: (exam: Exam, part: string, practiceMode: "similar" | "exact") => void;
 }
 
 const partOrder: Record<string, number> = {
@@ -75,7 +79,7 @@ function partLabel(exam: Exam, part: string) {
   return part.replace("part", "Part ");
 }
 
-export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
+export function MistakeLibrary({ mistakes, drillSets, onReviewPart }: MistakeLibraryProps) {
   const t = useTranslations("mistakes");
   const router = useRouter();
   const [openGroupKey, setOpenGroupKey] = useState<string | null>(null);
@@ -299,6 +303,7 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
         const resolvedCount = group.rows.length - activeCount;
         const drillableCount = group.rows.filter(canDrill).length;
         const papers = uniquePapers(group.rows);
+        const dueInGroup = selectReviewQueue(group.rows);
 
         return (
           <Card key={groupKey} id={groupKey} shapeIndex={groupIndex} lift className="p-0">
@@ -321,20 +326,44 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
                   <span className="status-pass">{t("library.resolvedCount", { count: resolvedCount })}</span>
                 </div>
               </div>
-              <div className="mt-4">
-                <Button
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <button
                   type="button"
-                  variant={isOpen ? "ghost" : "outline"}
-                  size="sm"
+                  aria-expanded={isOpen}
                   onClick={() => setOpenGroupKey(isOpen ? null : groupKey)}
+                  className="inline-flex h-11 items-center gap-2 rounded-full border border-[#DED8CF] bg-white/70 px-6 text-sm font-bold text-[#4A4A40] transition hover:bg-[#E6DCCD]"
                 >
                   {isOpen ? t("library.collapse") : t("library.expand")}
-                </Button>
+                  <CaretDown
+                    weight="bold"
+                    className={cn("faq-chevron h-4 w-4 text-[#5D7052]", isOpen && "open")}
+                    aria-hidden
+                  />
+                </button>
+
+                {dueInGroup.length > 0 ? (
+                  <div className="flex flex-wrap items-center gap-3 border-l border-[#DED8CF] pl-3">
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => onReviewPart(group.exam, group.part, "similar")}
+                    >
+                      {t("review.cta")}
+                    </Button>
+                    <button
+                      type="button"
+                      className="text-sm font-bold text-[#78786C] underline underline-offset-2 hover:text-[#2C2C24]"
+                      onClick={() => onReviewPart(group.exam, group.part, "exact")}
+                    >
+                      {t("review.exactLink")}
+                    </button>
+                  </div>
+                ) : null}
               </div>
             </div>
 
-            {isOpen ? (
-              <>
+            <div className={cn("faq-answer", isOpen && "open")}>
+              <div>
                 <div className="border-y border-dashed border-[#DED8CF] px-6 pb-6">
                   <div className="mt-4 flex flex-wrap gap-2">
                     <Link
@@ -486,8 +515,8 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
                     );
                   })}
                 </div>
-              </>
-            ) : null}
+              </div>
+            </div>
           </Card>
         );
       })}
