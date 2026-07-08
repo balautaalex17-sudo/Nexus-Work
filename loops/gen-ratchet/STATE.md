@@ -30,6 +30,15 @@
 2. **part4 key-word inflection** (~4 cells at 1-2/3): model inflects the key word (ACCOUNT→accounting etc.); guard rejects correctly, same levers as above.
 3. **Judge-low tail** (41 cells): mostly avg 82-84 "solid, minor nitpick" scores — Sonnet rarely scores >85 when it writes ANY note, so the 85-avg gate demands near-perfection. Genuine repeat offenders worth prompt work: DELE/DELF matching two-prompts-one-text; IELTS completion answers over word limit / repeated words in passage; distractor-too-obvious notes on gapped texts.
 
+## Judge calibration vs real papers (2026-07-08, active/judge-calibration.mts + .json)
+20 real expert-written Cambridge items (engexam.info printable tests: FCE ×2 full papers, CAE ×1; scraped to scratchpad) judged blind with the IDENTICAL rubric:
+- REAL: mean 85.4, median 86.5, q25 83.5, min 80, max 91. GENERATED (run3, all): mean 84.5, median 86. Same-cells (FCE/CAE UoE-heavy): real 85.4 vs gen 82.4.
+- **6/20 (30%) of REAL items score BELOW the 85 admission bar** — the judge nitpicks real papers exactly like ours ("near-synonymous", "slightly awkward"), so 85 is miscalibrated high; the judge's ceiling is ~91.
+- **Generated papers are at parity on median (86 vs 86.5).** True content gaps confirmed per-part: part4 (gen 73.5-75 vs real 81-91) and part1 (gen 75-83.5 vs real 80-86.5); parts 5/7 at parity; CAE part6/7 generated BEAT the real items (89.5 vs 83.5, 87.5 vs 81).
+- Judge reliability: 1 item (FCE-2 part3) returned null twice — ~5%/call error rate, retry needed in admission.
+- Caveats: n=20, single judge, engexam items are expert practice material not literal Cambridge papers, real items judged as markdown text vs generated as JSON.
+- **Recommendation adopted into the bank plan: anchor the admission/gate bar at the REAL-paper q25 = 83.5 (floors ≥70) instead of the arbitrary 85.** At ~83.5 run3 would pass ≈70-75% of cells; remaining gap is genuinely part1/part4 craft, the ratchet's existing targets.
+
 ## Decisions pending from Alex
 - Gate threshold: keep avg ≥85 (unreachable-ish under this judge's scoring style) or ratchet in steps (e.g. ≥80 now = 85.7%, tighten later)?
 - part3/part4 residual: retries 2→3, or model change (needs explicit ok), or accept the residual?
