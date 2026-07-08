@@ -23,9 +23,11 @@ import { Section } from "@/components/ui/Section";
 import { PART_NAMES } from "@/lib/exercises/itemDetails";
 import { EXAM_CODES, type Exam } from "@/lib/exercises/types";
 import { isWritingPart, type WritingPartId, writingExamSpec } from "@/lib/exercises/writing";
+import { selectReviewQueue } from "@/lib/study/reviewQueue";
 import { cn } from "@/lib/utils";
 
-type Mode = "mistakes" | "drill" | "papers";
+type Mode = "mistakes" | "drill" | "papers" | "review";
+type TabMode = "mistakes" | "drill" | "papers";
 type PracticeMode = "similar" | "exact" | null;
 
 interface DashboardMistakesHubProps {
@@ -39,7 +41,7 @@ interface DashboardMistakesHubProps {
   drillSets: CustomDrillSetSummary[];
 }
 
-const modeIds: Mode[] = ["mistakes", "drill", "papers"];
+const modeIds: TabMode[] = ["mistakes", "drill", "papers"];
 
 function formatDate(value: string) {
   return new Date(value).toLocaleDateString();
@@ -99,7 +101,7 @@ function HubTabs({
   onChange: (mode: Mode) => void;
 }) {
   const t = useTranslations("mistakes");
-  const label: Record<Mode, string> = {
+  const label: Record<TabMode, string> = {
     mistakes: t("tab.mistakes"),
     drill: t("tab.drill"),
     papers: t("tab.papers"),
@@ -189,7 +191,11 @@ export function DashboardMistakesHub({
       const nextMode = params.get("mode");
       const nextLevel = params.get("level");
       const nextPractice = params.get("practice");
-      setMode(nextMode === "drill" || nextMode === "papers" ? nextMode : "mistakes");
+      setMode(
+        nextMode === "drill" || nextMode === "papers" || nextMode === "review"
+          ? nextMode
+          : "mistakes",
+      );
       setLevel(EXAM_CODES.includes(nextLevel as Exam) ? (nextLevel as Exam) : null);
       setSetId(params.get("setId") ?? undefined);
       setPart(params.get("part") ?? undefined);
@@ -272,6 +278,7 @@ export function DashboardMistakesHub({
         : visibleMistakes,
     [part, visibleMistakes],
   );
+  const dueQueue = useMemo(() => selectReviewQueue(visibleMistakes), [visibleMistakes]);
 
   if (mode === "drill" && selectedDrill && selectedDrillItems.length > 0) {
     if (practiceMode === "similar") {
@@ -372,6 +379,30 @@ export function DashboardMistakesHub({
     );
   }
 
+  if (mode === "review" && dueQueue.length > 0) {
+    if (practiceMode === "exact") {
+      return (
+        <MistakePracticeSession
+          mistakes={dueQueue}
+          drillTitle={t("review.title")}
+          drillDescription={t("review.exactDesc", { count: dueQueue.length })}
+          itemKind="question"
+          onOpenDrillSets={navigateToDrillSets}
+          onOpenMistakes={navigateToMistakesHome}
+        />
+      );
+    }
+    return (
+      <SimilarMistakePracticeSession
+        mistakes={dueQueue}
+        title={t("review.title")}
+        description={t("review.similarDesc", { count: dueQueue.length })}
+        onOpenDrillSets={navigateToDrillSets}
+        onOpenMistakes={navigateToMistakesHome}
+      />
+    );
+  }
+
   return (
     <>
       <Section maxWidth="2xl" spacing="sm" className="overflow-hidden">
@@ -408,8 +439,44 @@ export function DashboardMistakesHub({
       {mode === "mistakes" ? (
         <>
           <Section maxWidth="2xl" spacing="sm">
+            <Card
+              shapeIndex={1}
+              className="flex flex-wrap items-center justify-between gap-6 px-6 py-6 md:px-8 md:py-8"
+            >
+              <div>
+                <p className="eyebrow mb-2">{t("review.eyebrow")}</p>
+                <h2 className="font-display text-3xl text-[#2C2C24]">
+                  {dueQueue.length > 0
+                    ? t("review.dueHeading", { count: dueQueue.length })
+                    : t("review.caughtUpHeading")}
+                </h2>
+                <p className="mt-2 text-[#78786C]">
+                  {dueQueue.length > 0 ? t("review.dueBody") : t("review.caughtUpBody")}
+                </p>
+              </div>
+              {dueQueue.length > 0 ? (
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button
+                    type="button"
+                    onClick={() => navigate("review", level, undefined, "similar")}
+                  >
+                    {t("review.cta")}
+                  </Button>
+                  <button
+                    type="button"
+                    className="text-sm font-bold text-[#78786C] underline underline-offset-2 hover:text-[#2C2C24]"
+                    onClick={() => navigate("review", level, undefined, "exact")}
+                  >
+                    {t("review.exactLink")}
+                  </button>
+                </div>
+              ) : null}
+            </Card>
+          </Section>
+
+          <Section maxWidth="2xl" spacing="sm">
             <Card shapeIndex={1} tone="sand" className="p-0">
-              <details open className="group p-6">
+              <details className="group p-6">
                 <summary className="flex cursor-pointer list-none items-center gap-3 font-display text-2xl text-[#2C2C24] [&::-webkit-details-marker]:hidden">
                   <CaretRight
                     size={22}
@@ -530,13 +597,6 @@ export function DashboardMistakesHub({
               <p className="mt-2 text-[#78786C]">{t("drillHome.note")}</p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                onClick={() => navigate("drill", level, undefined, "similar")}
-                disabled={visibleMistakes.length === 0}
-              >
-                {t("drillHome.practiceMore")}
-              </Button>
               <Button type="button" variant="outline" onClick={() => navigate("mistakes", level)}>
                 {t("drillHome.chooseMistakes")}
               </Button>

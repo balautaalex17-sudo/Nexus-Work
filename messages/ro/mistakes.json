@@ -38,6 +38,18 @@
       "redo": "<b>Reia originalele</b> — reia exact întrebările pe care le-ai greșit. Un răspuns corect rezolvă greșeala."
     }
   },
+  "review": {
+    "eyebrow": "Recapitularea de azi",
+    "dueHeading": "{count, plural, one {# greșeală trebuie} few {# greșeli trebuie} other {# de greșeli trebuie}} recapitulată azi.",
+    "dueBody": "Exersare nouă pe punctele tale slabe, aleasă pentru tine — fără niciun set de ales.",
+    "caughtUpHeading": "Ești la zi.",
+    "caughtUpBody": "Nu ai nimic de recapitulat acum. Revino mâine sau răsfoiește biblioteca de mai jos.",
+    "cta": "Recapitulează acum",
+    "exactLink": "Reia exact întrebările în loc",
+    "title": "Recapitularea de azi",
+    "similarDesc": "{count, plural, one {# greșeală} few {# greșeli} other {# de greșeli}} de recapitulat azi, în contexte noi.",
+    "exactDesc": "{count, plural, one {# greșeală} few {# greșeli} other {# de greșeli}} de recapitulat azi — exact întrebările greșite."
+  },
   "stats": {
     "stored": "Greșeli salvate",
     "storedLevel": "Doar {level}.",

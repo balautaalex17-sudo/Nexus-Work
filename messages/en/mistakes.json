@@ -38,6 +38,18 @@
       "redo": "<b>Redo originals</b> — replay the exact questions you missed. Getting one right resolves the mistake."
     }
   },
+  "review": {
+    "eyebrow": "Today's review",
+    "dueHeading": "{count, plural, one {# mistake is} other {# mistakes are}} due for review.",
+    "dueBody": "Fresh practice on your weak spots, picked for you — no set to choose.",
+    "caughtUpHeading": "You're all caught up.",
+    "caughtUpBody": "No reviews due right now. Come back tomorrow, or browse the library below.",
+    "cta": "Review now",
+    "exactLink": "Redo the exact questions instead",
+    "title": "Today's review",
+    "similarDesc": "{count, plural, one {# mistake} other {# mistakes}} due today, in fresh contexts.",
+    "exactDesc": "{count, plural, one {# mistake} other {# mistakes}} due today — the exact questions you missed."
+  },
   "stats": {
     "stored": "Stored mistakes",
     "storedLevel": "{level} only.",

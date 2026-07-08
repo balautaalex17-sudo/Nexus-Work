@@ -38,6 +38,18 @@
       "redo": "<b>Rehacer originales</b>: vuelve a hacer las preguntas exactas que fallaste. Al acertar una, el error queda resuelto."
     }
   },
+  "review": {
+    "eyebrow": "Repaso de hoy",
+    "dueHeading": "{count, plural, one {# error pendiente} other {# errores pendientes}} de repaso.",
+    "dueBody": "Práctica nueva sobre tus puntos débiles, elegida por ti — sin series que escoger.",
+    "caughtUpHeading": "Estás al día.",
+    "caughtUpBody": "No hay nada pendiente de repasar ahora. Vuelve mañana, o explora la biblioteca de abajo.",
+    "cta": "Repasar ahora",
+    "exactLink": "Rehacer las preguntas exactas en su lugar",
+    "title": "Repaso de hoy",
+    "similarDesc": "{count, plural, one {# error pendiente} other {# errores pendientes}} hoy, en contextos nuevos.",
+    "exactDesc": "{count, plural, one {# error pendiente} other {# errores pendientes}} hoy — las preguntas exactas que fallaste."
+  },
   "stats": {
     "stored": "Errores guardados",
     "storedLevel": "Solo {level}.",

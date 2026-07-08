@@ -38,6 +38,18 @@
       "redo": "<b>Refaire les originales</b> — rejouez exactement les questions que vous avez ratées. En réussir une résout l’erreur."
     }
   },
+  "review": {
+    "eyebrow": "Révision du jour",
+    "dueHeading": "{count, plural, one {# erreur} other {# erreurs}} à revoir aujourd’hui.",
+    "dueBody": "Un entraînement neuf sur vos points faibles, choisi pour vous — aucune série à sélectionner.",
+    "caughtUpHeading": "Vous êtes à jour.",
+    "caughtUpBody": "Rien à revoir pour le moment. Revenez demain, ou parcourez la bibliothèque ci-dessous.",
+    "cta": "Réviser maintenant",
+    "exactLink": "Refaire les questions exactes à la place",
+    "title": "Révision du jour",
+    "similarDesc": "{count, plural, one {# erreur} other {# erreurs}} à revoir aujourd’hui, dans des contextes neufs.",
+    "exactDesc": "{count, plural, one {# erreur} other {# erreurs}} à revoir aujourd’hui — les questions exactes ratées."
+  },
   "stats": {
     "stored": "Erreurs enregistrées",
     "storedLevel": "{level} uniquement.",
