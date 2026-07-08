@@ -14,7 +14,9 @@ import "server-only";
 import type { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Exam, PartId } from "@/lib/exercises/types";
+import { normalizeMistakeLog } from "@/lib/exercises/mistakeLog";
 import { POOL_PROMPT_VERSION, POOL_SERVE_CANDIDATES } from "@/lib/pool/config";
+import type { PoolRowStats } from "@/lib/pool/calibrationStats";
 
 type ServerSupabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -179,17 +181,18 @@ export async function retireRow(rowId: string): Promise<void> {
 
 /**
  * One admin read serving the whole fill decision: how many live rows the cell
- * holds (count = titles.length) and which titles/topics a new row must avoid.
+ * holds (count = titles.length), which titles/topics a new row must avoid,
+ * and the cell's current grammar-tag coverage (fill steer signal, U8).
  * `count: -1` on any failure — the fill treats that as "nothing to fill into".
  */
 export async function cellContents(
   cell: PoolCell,
-): Promise<{ count: number; titles: string[]; topics: string[] }> {
+): Promise<{ count: number; titles: string[]; topics: string[]; grammarTags: string[] }> {
   try {
     const admin = createAdminClient();
     let query = admin
       .from("exercise_pool")
-      .select("title, topic_normalized")
+      .select("title, topic_normalized, grammar_focus")
       .eq("exam", cell.exam)
       .eq("part", cell.part)
       .is("user_id", null)
@@ -197,14 +200,128 @@ export async function cellContents(
       .eq("prompt_version", POOL_PROMPT_VERSION);
     query = cell.genre ? query.eq("genre", cell.genre) : query.is("genre", null);
     const { data, error } = await query;
-    if (error || !data) return { count: -1, titles: [], topics: [] };
+    if (error || !data) return { count: -1, titles: [], topics: [], grammarTags: [] };
     return {
       count: data.length,
       titles: data.map((row) => row.title as string),
       topics: Array.from(new Set(data.map((row) => row.topic_normalized as string))),
+      grammarTags: Array.from(
+        new Set(data.flatMap((row) => (row.grammar_focus as string[] | null) ?? [])),
+      ),
     };
   } catch {
-    return { count: -1, titles: [], topics: [] };
+    return { count: -1, titles: [], topics: [], grammarTags: [] };
+  }
+}
+
+/**
+ * The exam+part's most common unresolved mistake-pattern tags across recent
+ * exam-mode history — the fill path's steer signal for what to admit next
+ * (U8). Admin client (the fill path runs post-response, no request-scoped
+ * session); capped read (most-recent 300 rows) and capped output (top 12).
+ * Empty array on any failure.
+ */
+export async function aggregateWeakTags(
+  exam: Exam,
+  part: PartId,
+): Promise<Array<{ tag: string; count: number }>> {
+  try {
+    const admin = createAdminClient();
+    const { data, error } = await admin
+      .from("history")
+      .select("mistake_log")
+      .eq("exam", exam)
+      .eq("part", part)
+      .eq("mode", "exam")
+      .not("mistake_log", "is", null)
+      .order("created_at", { ascending: false })
+      .limit(300);
+    if (error || !data) return [];
+
+    const counts = new Map<string, number>();
+    const bump = (tag: string) => {
+      if (!tag) return;
+      counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    };
+    for (const row of data) {
+      for (const entry of normalizeMistakeLog(row.mistake_log)) {
+        if (entry.resolvedAt || !entry.pattern) continue;
+        bump(entry.pattern.category);
+        bump(entry.pattern.label);
+      }
+    }
+    return Array.from(counts.entries())
+      .map(([tag, count]) => ({ tag, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 12);
+  } catch (error) {
+    console.error("[pool] aggregateWeakTags failed", {
+      exam,
+      part,
+      message: error instanceof Error ? error.message : String(error),
+    });
+    return [];
+  }
+}
+
+/**
+ * Serve-outcome stats for one bank row (calibration seam, U9): every
+ * exam-mode history row this served row produced, aggregated in JS. Admin
+ * client (runs post-response, no request-scoped session). null on any
+ * failure — a missing table/column degrades to "skip the calibration check".
+ */
+export async function poolRowServeStats(rowId: string): Promise<PoolRowStats | null> {
+  try {
+    const admin = createAdminClient();
+    const { data, error } = await admin
+      .from("history")
+      .select("user_id, score, max_score")
+      .eq("pool_row_id", rowId)
+      .eq("mode", "exam");
+    if (error || !data) return null;
+
+    const users = new Set<string>();
+    let scoreSum = 0;
+    let maxSum = 0;
+    for (const row of data) {
+      users.add(row.user_id as string);
+      scoreSum += Number(row.score ?? 0);
+      maxSum += Number(row.max_score ?? 0);
+    }
+    return {
+      attempts: data.length,
+      distinctUsers: users.size,
+      scoreSum,
+      maxSum,
+    };
+  } catch (error) {
+    console.error("[pool] poolRowServeStats failed", {
+      rowId,
+      message: error instanceof Error ? error.message : String(error),
+    });
+    return null;
+  }
+}
+
+/**
+ * Flag a row for human re-judge (calibration seam, U9). Never overwrites an
+ * existing flag — the first verdict wins until a human clears it. A flag is
+ * advisory only (see migration 0043): flagged rows keep serving, so a
+ * misfire here can never degrade serving.
+ */
+export async function flagPoolRow(rowId: string, reason: string): Promise<void> {
+  try {
+    const admin = createAdminClient();
+    await admin
+      .from("exercise_pool")
+      .update({ flagged_at: new Date().toISOString(), flag_reason: reason })
+      .eq("id", rowId)
+      .is("flagged_at", null);
+  } catch (error) {
+    console.error("[pool] flagPoolRow failed", {
+      rowId,
+      message: error instanceof Error ? error.message : String(error),
+    });
   }
 }
 

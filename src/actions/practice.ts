@@ -24,6 +24,8 @@ import { servePoolExercise } from "@/lib/pool/serve";
 import { fillCell } from "@/lib/pool/fill";
 import { poolDisabled } from "@/lib/pool/config";
 import type { WhyThisFragment } from "@/lib/pool/poolFit";
+import { poolRowServeStats, flagPoolRow } from "@/lib/pool/store";
+import { calibrationVerdict } from "@/lib/pool/calibrationStats";
 import { normalizeMistakeLog, updateMistakeLog, updateSimilarPracticeLog } from "@/lib/exercises/mistakeLog";
 import { describeExerciseItem, PART_NAMES } from "@/lib/exercises/itemDetails";
 import {
@@ -62,7 +64,10 @@ export async function generateExerciseAction(
   exam: Exam,
   part: PartId,
   genre?: string,
-): Promise<{ exercise: Exercise; whyThis?: WhyThisFragment[] } | { error: string }> {
+): Promise<
+  | { exercise: Exercise; whyThis?: WhyThisFragment[]; poolRowId?: string }
+  | { error: string }
+> {
   const validExam = examSchema.safeParse(exam);
   const validPart = partSchema.safeParse(part);
   if (!validExam.success || !validPart.success) {
@@ -127,7 +132,7 @@ export async function generateExerciseAction(
       const boost = (served?.remainingUnseen ?? 0) <= 1;
       after(() => fillCell(exam, part, resolvedGenre ?? null, { boost }));
       if (served) {
-        return { exercise: served.exercise, whyThis: served.why };
+        return { exercise: served.exercise, whyThis: served.why, poolRowId: served.rowId };
       }
     }
 
@@ -201,12 +206,40 @@ export async function generateExerciseAction(
   }
 }
 
+const poolRowIdSchema = z.string().uuid().optional();
+
+/**
+ * Post-submit calibration check (Instant Item Bank U9): does this row's
+ * aggregate serve-outcome stats look like an outlier? Runs from after() —
+ * after the response has gone out — so it must never throw and never affects
+ * what the learner sees.
+ */
+async function runPoolCalibrationCheck(rowId: string): Promise<void> {
+  try {
+    const stats = await poolRowServeStats(rowId);
+    if (!stats) return;
+    const verdict = calibrationVerdict(stats);
+    if (verdict) {
+      await flagPoolRow(rowId, verdict);
+    }
+  } catch (error) {
+    console.error("[pool] calibration check failed", {
+      rowId,
+      message: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
 export async function submitAttemptAction(input: {
   exercise: Exercise;
   userAnswers: Record<string, string> | Record<string, string[]>;
   elapsedSec?: number;
   /** When set, the attempt is a homework submission for this assignment. */
   assignmentId?: string;
+  /** Pool-served only (Instant Item Bank U9): the bank row this exercise came
+   * from. Attacker-controlled — verified against pool_serves below before it
+   * is ever trusted. */
+  poolRowId?: string;
 }): Promise<{ id: string; score: number; maxScore: number } | { error: string }> {
   try {
     const supabase = await createClient();
@@ -265,6 +298,24 @@ export async function submitAttemptAction(input: {
       assignmentId = input.assignmentId;
     }
 
+    // Instant Item Bank U9 calibration seam: a poolRowId is attacker-controlled
+    // client input, so it's trusted ONLY when a pool_serves row proves this
+    // exact user was genuinely served this exact row. RLS already scopes the
+    // select to the caller's own rows; a returned row IS the proof. A forged
+    // or stale id just fails this check — not an error worth surfacing, the
+    // attempt simply isn't linked for calibration.
+    let poolRowId: string | null = null;
+    const poolRowIdParsed = poolRowIdSchema.safeParse(input.poolRowId);
+    if (poolRowIdParsed.success && poolRowIdParsed.data) {
+      const { data: servedRow } = await supabase
+        .from("pool_serves")
+        .select("row_id")
+        .eq("user_id", user.id)
+        .eq("row_id", poolRowIdParsed.data)
+        .maybeSingle();
+      if (servedRow) poolRowId = poolRowIdParsed.data;
+    }
+
     // The score -> verify -> explain -> insert pipeline is shared with the timed
     // mock (see persistAttempt). Same scoring, mistake-log, and cached
     // explanations whether a part is practised standalone or inside a mock.
@@ -275,8 +326,16 @@ export async function submitAttemptAction(input: {
       userAnswers: input.userAnswers,
       elapsedSec: input.elapsedSec,
       assignmentId,
+      poolRowId,
     });
     if ("error" in result) return result;
+
+    // Post-response calibration check (U9): read this row's aggregate serve
+    // stats and flag it if they look like an outlier. Never affects the
+    // response — after() runs once the client already has the result.
+    if (poolRowId) {
+      after(() => runPoolCalibrationCheck(poolRowId));
+    }
 
     revalidatePath("/dashboard");
     revalidatePath("/dashboard/history");

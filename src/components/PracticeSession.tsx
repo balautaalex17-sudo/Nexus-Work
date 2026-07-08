@@ -20,6 +20,9 @@ interface PracticeSessionProps {
   /** Pool-served only: honest fragments explaining why THIS exercise was
    * picked for this learner (weak area / vocabulary / topic / difficulty). */
   whyThis?: WhyThisFragment[];
+  /** Pool-served only (Instant Item Bank U9): the bank row this exercise came
+   * from, threaded through to the submit action for the calibration seam. */
+  poolRowId?: string;
 }
 
 function WhyThisLine({ fragments }: { fragments: WhyThisFragment[] }) {
@@ -50,7 +53,7 @@ function WhyThisLine({ fragments }: { fragments: WhyThisFragment[] }) {
   );
 }
 
-export function PracticeSession({ exercise, assignmentId, whyThis }: PracticeSessionProps) {
+export function PracticeSession({ exercise, assignmentId, whyThis, poolRowId }: PracticeSessionProps) {
   const router = useRouter();
   const t = useTranslations("practice.session");
   const [pending, startTransition] = useTransition();
@@ -98,6 +101,7 @@ export function PracticeSession({ exercise, assignmentId, whyThis }: PracticeSes
         userAnswers: answers,
         elapsedSec,
         assignmentId,
+        poolRowId,
       });
       if ("error" in result) {
         setError(result.error);

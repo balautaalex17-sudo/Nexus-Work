@@ -2,7 +2,11 @@
 // live path uses (F3.3 — no shortcut generator), stamp fit metadata, insert
 // through the admin client. Runs inside next/server `after()` post-response —
 // it must NEVER throw (an unhandled rejection there just pollutes logs) and
-// never affect the response that scheduled it.
+// never affect the response that scheduled it. Listening-bearing rows also
+// get their audio pre-baked into the Storage cache here (U6, prebake.ts) —
+// this extends the after() job by the TTS synth time for those cells (bounded,
+// fine on Vercel Fluid Compute), but a synth failure never blocks the insert,
+// it just ships the row cold, degrading exactly like a first-serve miss does.
 
 import "server-only";
 
@@ -11,9 +15,11 @@ import type { WritingGenre } from "@/lib/exercises/writing";
 import { generateListening } from "@/lib/listening/generate";
 import { generateSpeaking } from "@/lib/speaking/generate";
 import { admitItem } from "@/lib/pool/admission";
+import { prebakeExerciseMedia } from "@/lib/pool/prebake";
 import { ensureIntegratedLectureVoice } from "@/lib/exercises/integratedVoice";
 import { isListeningSlug, isSpeakingSlug } from "@/lib/exams/slugs";
-import { acquireRefillLock, cellContents, insertPoolRow, releaseRefillLock, type PoolCell } from "@/lib/pool/store";
+import { acquireRefillLock, aggregateWeakTags, cellContents, insertPoolRow, releaseRefillLock, type PoolCell } from "@/lib/pool/store";
+import { pickFocusTags } from "@/lib/pool/tagSteer";
 import { classifyPoolMetadata, extractVocabLemmas } from "@/lib/pool/metadata";
 import { poolDepth, poolDisabled, refillCellKey, refillDepthTarget } from "@/lib/pool/config";
 
@@ -40,7 +46,7 @@ export async function fillCell(
 
     // One read answers both "is the cell full?" and "what must a new row avoid?".
     // -1 = table missing or DB error: nothing to fill into, stay silent (F4.2).
-    const { count, titles, topics } = await cellContents(cell);
+    const { count, titles, topics, grammarTags } = await cellContents(cell);
     if (count < 0 || count >= refillDepthTarget(poolDepth(), opts?.boost === true)) return;
 
     // One admission batch per cell at a time: k candidates + judge calls are
@@ -61,16 +67,26 @@ export async function fillCell(
     } else {
       // Text parts go through the admission gate: best-of-k, judged, admitted
       // only past the bar (plan KTD3). Null = nothing bank-grade this round.
+      // Tag steer (U8/KTD1): bias this batch toward mistake-pattern tags the
+      // cohort is weak on that the cell does not yet cover. Best-effort — an
+      // empty signal degrades to an unsteered (still fully judged) generation.
+      const weakTags = await aggregateWeakTags(exam, part);
+      const focusTags = pickFocusTags(grammarTags, weakTags);
       const admitted = await admitItem({
         exam,
         part,
         genre: genre ?? undefined,
         exclude: { titles, topics },
+        focusTags,
       });
       if (!admitted) return;
       exercise = admitted.exercise;
     }
     exercise = await ensureIntegratedLectureVoice(exercise, exam);
+
+    // Warm the audio Storage cache now, at fill time, not at first serve — see
+    // prebake.ts. Never throws; a synth failure just ships the row cold.
+    await prebakeExerciseMedia(exercise);
 
     const classification = await classifyPoolMetadata(exercise, exam);
 

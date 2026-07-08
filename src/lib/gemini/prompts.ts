@@ -313,6 +313,17 @@ Rotate topics across this pool: ${TOPIC_POOL}
 `;
 }
 
+// Instant Item Bank tag-steered refill (KTD1): biases a REFILL generation
+// toward grammar/vocab points a cohort of users is weak on and this pool cell
+// does not yet cover. Purely additive — when focusTags is empty this returns
+// "" and buildPrompt's output is byte-identical to before this option existed.
+function focusTagsBlock(tags: string[]): string {
+  if (!tags.length) return "";
+  return `\nContent focus (secondary to format correctness): this item must remain a completely standard exam item for this part. Where it fits naturally, choose content so the tested points cover: ${tags.join(
+    ", ",
+  )}. Never force a tag that does not fit this part's format, and never produce exotic or niche content to satisfy a tag — a tag that cannot be covered naturally is simply skipped.`;
+}
+
 const universalConstraints = `
 Output MUST match the JSON contract exactly.
 Every field whose contract says ARRAY must be a JSON array, never an object keyed by numbers.
@@ -862,10 +873,11 @@ export interface BuildPromptOptions {
   excludeTitles?: string[];
   excludeTopics?: string[];
   genre?: WritingGenre;
+  focusTags?: string[];
 }
 
 export function buildPrompt(exam: Exam, part: PartId, options: BuildPromptOptions = {}) {
-  const { excludeTitles = [], excludeTopics = [], genre } = options;
+  const { excludeTitles = [], excludeTopics = [], genre, focusTags = [] } = options;
   const requiredType = exerciseTypeByPart[part];
   const responseSchema = JSON.stringify(schemaByPart[part], null, 2);
   const writing = isWritingPart(part);
@@ -948,7 +960,7 @@ Do not output the JSON contract itself. Output one finished exercise object that
 ${universalConstraints}
 ${writing ? writingConstraints : ""}
 
-${exclusions(excludeTitles, excludeTopics)}
+${exclusions(excludeTitles, excludeTopics)}${focusTagsBlock(focusTags)}
 
 ${skipPaperFraming ? "" : antiDetectionHardening}
 

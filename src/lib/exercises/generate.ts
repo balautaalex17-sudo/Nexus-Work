@@ -21,6 +21,10 @@ interface GenerateParams {
   excludeTitles: string[];
   excludeTopics: string[];
   genre?: WritingGenre;
+  // Instant Item Bank tag-steered refill (KTD1): optional grammar/vocab tags
+  // to bias content toward, when the pool refiller has a weak-tag signal.
+  // Absent/empty ⇒ buildPrompt's output is byte-identical to before.
+  focusTags?: string[];
 }
 
 // `minMs` raises the floor for unusually large payloads (TOEFL integrated
@@ -948,6 +952,7 @@ export async function generateExercise({
   excludeTitles,
   excludeTopics,
   genre,
+  focusTags,
 }: GenerateParams): Promise<Exercise> {
   // Sanity guard for callers that pass a malformed writing genre.
   const resolvedGenre = genre && (WRITING_GENRES as readonly string[]).includes(genre) ? genre : undefined;
@@ -961,6 +966,7 @@ export async function generateExercise({
           excludeTitles,
           excludeTopics,
           genre: isWritingPart(part) ? authoritativeGenre(exam, part as WritingPartId, resolvedGenre) : undefined,
+          focusTags,
         }) + stricterSuffix(attempt);
       const parsed = await chatJson<unknown>({
         model: STRICT_MODEL_PARTS.has(part) ? undefined : generationModelFor(attempt),

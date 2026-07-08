@@ -16,6 +16,10 @@ type ServerSupabase = Awaited<ReturnType<typeof createClient>>;
 export interface PoolServeResult {
   exercise: Exercise;
   why: WhyThisFragment[];
+  /** The served bank row's id — the calibration seam (U9). Threaded through to
+   * history.pool_row_id so post-submit serve stats can be attributed back to
+   * this exact row. */
+  rowId: string;
   /** Unserved candidates left for this user AFTER this serve (capped by the
    * fetch window) — the refill's per-user watermark signal. */
   remainingUnseen: number;
@@ -54,7 +58,12 @@ export async function servePoolExercise(
       // returned. An unrecorded serve could repeat, so it counts as a miss.
       const recorded = await recordServe(supabase, params.userId, candidate.id);
       if (!recorded) return null;
-      return { exercise: parsed.data, why, remainingUnseen: Math.max(0, candidates.length - 1) };
+      return {
+        exercise: parsed.data,
+        why,
+        rowId: candidate.id,
+        remainingUnseen: Math.max(0, candidates.length - 1),
+      };
     }
     return null;
   } catch (error) {
