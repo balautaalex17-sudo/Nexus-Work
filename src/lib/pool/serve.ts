@@ -16,6 +16,9 @@ type ServerSupabase = Awaited<ReturnType<typeof createClient>>;
 export interface PoolServeResult {
   exercise: Exercise;
   why: WhyThisFragment[];
+  /** Unserved candidates left for this user AFTER this serve (capped by the
+   * fetch window) — the refill's per-user watermark signal. */
+  remainingUnseen: number;
 }
 
 export async function servePoolExercise(
@@ -51,7 +54,7 @@ export async function servePoolExercise(
       // returned. An unrecorded serve could repeat, so it counts as a miss.
       const recorded = await recordServe(supabase, params.userId, candidate.id);
       if (!recorded) return null;
-      return { exercise: parsed.data, why };
+      return { exercise: parsed.data, why, remainingUnseen: Math.max(0, candidates.length - 1) };
     }
     return null;
   } catch (error) {

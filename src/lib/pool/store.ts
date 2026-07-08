@@ -208,6 +208,38 @@ export async function cellContents(
   }
 }
 
+/**
+ * Refill lock (fill path only): at most one paid admission batch per cell at
+ * a time. Acquire is one atomic RPC (insert, or take over an EXPIRED lock);
+ * any error reads as "not acquired" so a DB hiccup can never double-spend.
+ */
+export async function acquireRefillLock(cellKey: string): Promise<boolean> {
+  try {
+    const admin = createAdminClient();
+    const { data, error } = await admin.rpc("acquire_pool_refill_lock", { p_cell_key: cellKey });
+    if (error) {
+      console.error("[pool] acquireRefillLock failed", { message: error.message });
+      return false;
+    }
+    return data === true;
+  } catch (error) {
+    console.error("[pool] acquireRefillLock threw", {
+      message: error instanceof Error ? error.message : String(error),
+    });
+    return false;
+  }
+}
+
+/** Best-effort release; a crashed holder is covered by the lock's expiry. */
+export async function releaseRefillLock(cellKey: string): Promise<void> {
+  try {
+    const admin = createAdminClient();
+    await admin.from("pool_refill_locks").delete().eq("cell_key", cellKey);
+  } catch {
+    // Expiry covers it.
+  }
+}
+
 /** Insert a freshly generated + validated row (fill path only). */
 export async function insertPoolRow(row: {
   exam: Exam;

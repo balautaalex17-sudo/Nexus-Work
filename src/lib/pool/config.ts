@@ -22,3 +22,17 @@ export function poolDisabled(): boolean {
 
 /** How many candidate rows the serve fetches before fit-ranking. */
 export const POOL_SERVE_CANDIDATES = 12;
+
+/** Refill lock key for a cell — one lock per (exam, part, genre). */
+export function refillCellKey(exam: string, part: string, genre: string | null): string {
+  return `${exam}:${part}:${genre ?? ""}`;
+}
+
+/**
+ * Depth the refill fills toward. `boost` (the caller has nearly exhausted the
+ * cell's unseen inventory) allows growing past the global target so heavy
+ * users keep getting fresh bank rows instead of falling to live generation.
+ */
+export function refillDepthTarget(base: number, boost: boolean): number {
+  return boost ? base + 2 : base;
+}

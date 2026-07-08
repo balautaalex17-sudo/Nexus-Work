@@ -6,16 +6,16 @@
 
 import "server-only";
 
-import { exerciseSchema, type Exam, type PartId } from "@/lib/exercises/types";
+import { exerciseSchema, type Exam, type Exercise, type PartId } from "@/lib/exercises/types";
 import type { WritingGenre } from "@/lib/exercises/writing";
-import { generateExercise } from "@/lib/exercises/generate";
 import { generateListening } from "@/lib/listening/generate";
 import { generateSpeaking } from "@/lib/speaking/generate";
+import { admitItem } from "@/lib/pool/admission";
 import { ensureIntegratedLectureVoice } from "@/lib/exercises/integratedVoice";
 import { isListeningSlug, isSpeakingSlug } from "@/lib/exams/slugs";
-import { cellContents, insertPoolRow, type PoolCell } from "@/lib/pool/store";
+import { acquireRefillLock, cellContents, insertPoolRow, releaseRefillLock, type PoolCell } from "@/lib/pool/store";
 import { classifyPoolMetadata, extractVocabLemmas } from "@/lib/pool/metadata";
-import { poolDepth, poolDisabled } from "@/lib/pool/config";
+import { poolDepth, poolDisabled, refillCellKey, refillDepthTarget } from "@/lib/pool/config";
 
 function normalizeTopic(topic: string): string {
   return topic.toLowerCase().replace(/\s+/g, " ").trim();
@@ -27,7 +27,13 @@ function normalizeTopic(topic: string): string {
  * cell converges to depth without a cron (Hobby plan caps crons — documented).
  * Depth races just overshoot by one row (harmless).
  */
-export async function fillCell(exam: Exam, part: PartId, genre?: WritingGenre | null): Promise<void> {
+export async function fillCell(
+  exam: Exam,
+  part: PartId,
+  genre?: WritingGenre | null,
+  opts?: { boost?: boolean },
+): Promise<void> {
+  let lockedKey: string | null = null;
   try {
     if (poolDisabled()) return;
     const cell: PoolCell = { exam, part, genre: genre ?? null };
@@ -35,23 +41,35 @@ export async function fillCell(exam: Exam, part: PartId, genre?: WritingGenre | 
     // One read answers both "is the cell full?" and "what must a new row avoid?".
     // -1 = table missing or DB error: nothing to fill into, stay silent (F4.2).
     const { count, titles, topics } = await cellContents(cell);
-    if (count < 0 || count >= poolDepth()) return;
+    if (count < 0 || count >= refillDepthTarget(poolDepth(), opts?.boost === true)) return;
 
-    const generated = isListeningSlug(part)
-      ? await generateListening(part, { exam, excludeTitles: titles, excludeTopics: topics })
-      : isSpeakingSlug(part)
-        ? await generateSpeaking(part, { exam, excludeTitles: titles, excludeTopics: topics })
-        : await generateExercise({
-            exam,
-            part,
-            excludeTitles: titles,
-            excludeTopics: topics,
-            genre: genre ?? undefined,
-          });
+    // One admission batch per cell at a time: k candidates + judge calls are
+    // paid work, so concurrent after() fills must not double-spend. Not
+    // acquired = another fill is already topping this cell up; skip silently.
+    const key = refillCellKey(exam, part, genre ?? null);
+    if (!(await acquireRefillLock(key))) return;
+    lockedKey = key;
 
-    // Same acceptance gate as the live path: Zod parse + (for TOEFL integrated
-    // writing) the lecture-voice bake the action layer normally applies.
-    let exercise = exerciseSchema.parse(generated);
+    let exercise: Exercise;
+    if (isListeningSlug(part) || isSpeakingSlug(part)) {
+      // Listening/speaking keep the raw generate path: the rubric judge was
+      // calibrated on reading/UoE/writing only (ratchet scope).
+      const generated = isListeningSlug(part)
+        ? await generateListening(part, { exam, excludeTitles: titles, excludeTopics: topics })
+        : await generateSpeaking(part, { exam, excludeTitles: titles, excludeTopics: topics });
+      exercise = exerciseSchema.parse(generated);
+    } else {
+      // Text parts go through the admission gate: best-of-k, judged, admitted
+      // only past the bar (plan KTD3). Null = nothing bank-grade this round.
+      const admitted = await admitItem({
+        exam,
+        part,
+        genre: genre ?? undefined,
+        exclude: { titles, topics },
+      });
+      if (!admitted) return;
+      exercise = admitted.exercise;
+    }
     exercise = await ensureIntegratedLectureVoice(exercise, exam);
 
     const classification = await classifyPoolMetadata(exercise, exam);
@@ -75,5 +93,8 @@ export async function fillCell(exam: Exam, part: PartId, genre?: WritingGenre | 
       genre: genre ?? null,
       message: error instanceof Error ? error.message : String(error),
     });
+  } finally {
+    // Best-effort: a crashed holder is covered by the lock's expiry.
+    if (lockedKey) await releaseRefillLock(lockedKey);
   }
 }

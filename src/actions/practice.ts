@@ -122,7 +122,10 @@ export async function generateExerciseAction(
         excludeTitles: excludeTitlesInitial,
         excludeTopics: excludeTopicsInitial,
       });
-      after(() => fillCell(exam, part, resolvedGenre ?? null));
+      // Boost when this user has (nearly) exhausted the cell's unseen rows —
+      // a miss or <=1 remaining grows the cell past the global depth target.
+      const boost = (served?.remainingUnseen ?? 0) <= 1;
+      after(() => fillCell(exam, part, resolvedGenre ?? null, { boost }));
       if (served) {
         return { exercise: served.exercise, whyThis: served.why };
       }
