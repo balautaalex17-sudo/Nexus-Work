@@ -143,6 +143,8 @@
     "collapse": "Collapse part",
     "expand": "Expand part",
     "practiceSimilarPart": "Practice similar for this part",
+    "practiceExactPart": "Redo the mistakes",
+    "practiceExactDesc": "{count, plural, one {# question} other {# questions}} you got wrong in this part — answer them again exactly as asked.",
     "trackedOnly": "Tracked only",
     "selectPart": "Select part",
     "clearPart": "Clear part",

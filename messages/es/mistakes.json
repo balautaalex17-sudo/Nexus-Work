@@ -143,6 +143,8 @@
     "collapse": "Contraer parte",
     "expand": "Expandir parte",
     "practiceSimilarPart": "Practicar similar en esta parte",
+    "practiceExactPart": "Repite los errores",
+    "practiceExactDesc": "{count, plural, one {# pregunta fallada} other {# preguntas falladas}} de esta parte — respóndelas de nuevo, tal como se plantearon.",
     "trackedOnly": "Solo registrados",
     "selectPart": "Seleccionar parte",
     "clearPart": "Deseleccionar parte",

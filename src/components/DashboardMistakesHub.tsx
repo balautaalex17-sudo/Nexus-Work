@@ -271,15 +271,7 @@ export function DashboardMistakesHub({
         : visibleMistakes,
     [part, visibleMistakes],
   );
-  const dueQueue = useMemo(() => {
-    const scoped = part ? visibleMistakes.filter((mistake) => mistake.part === part) : visibleMistakes;
-    return selectReviewQueue(scoped);
-  }, [visibleMistakes, part]);
-
-  const reviewPart = (exam: Exam, examPart: string, practice: "similar" | "exact") => {
-    navigate("review", exam, undefined, practice, examPart);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  const dueQueue = useMemo(() => selectReviewQueue(visibleMistakes), [visibleMistakes]);
 
   if (mode === "drill" && selectedDrill && selectedDrillItems.length > 0) {
     if (practiceMode === "similar") {
@@ -374,6 +366,25 @@ export function DashboardMistakesHub({
         mistakes={groupDrillItems}
         title={groupTitle}
         description={t("similar.groupDesc", { count: groupDrillItems.length })}
+        onOpenDrillSets={navigateToDrillSets}
+        onOpenMistakes={navigateToMistakesHome}
+      />
+    );
+  }
+
+  if (mode === "drill" && practiceMode === "exact" && groupDrillItems.length > 0) {
+    const groupTitle =
+      level && part
+        ? t("group.levelPart", { level, partName: partName(level, part) })
+        : level
+          ? t("group.level", { level })
+          : t("group.selected");
+    return (
+      <MistakePracticeSession
+        mistakes={groupDrillItems}
+        drillTitle={groupTitle}
+        drillDescription={t("library.practiceExactDesc", { count: groupDrillItems.length })}
+        itemKind="question"
         onOpenDrillSets={navigateToDrillSets}
         onOpenMistakes={navigateToMistakesHome}
       />
@@ -511,11 +522,7 @@ export function DashboardMistakesHub({
           </Section>
 
           <Section maxWidth="2xl" spacing="sm">
-            <MistakeLibrary
-              mistakes={visibleMistakes}
-              drillSets={drillSets}
-              onReviewPart={reviewPart}
-            />
+            <MistakeLibrary mistakes={visibleMistakes} drillSets={drillSets} />
           </Section>
         </>
       ) : null}

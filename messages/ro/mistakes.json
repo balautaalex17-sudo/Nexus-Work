@@ -143,6 +143,8 @@
     "collapse": "Restrânge partea",
     "expand": "Extinde partea",
     "practiceSimilarPart": "Exersează similar pentru această parte",
+    "practiceExactPart": "Exersează greșelile",
+    "practiceExactDesc": "{count, plural, one {# întrebare greșită} few {# întrebări greșite} other {# de întrebări greșite}} din această parte — răspunse din nou, exact cum au fost puse.",
     "trackedOnly": "Doar cele urmărite",
     "selectPart": "Selectează partea",
     "clearPart": "Deselectează partea",
