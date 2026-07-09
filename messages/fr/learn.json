@@ -132,7 +132,7 @@
     "dueTodayEmpty": "Rien à réviser pour l’instant — continuez à lire.",
     "noResults": "Aucun mot ne correspond.",
     "unknownTitle": "Words you've met",
-    "unknownHint": "Seen while reading — tap twice to start learning one",
+    "unknownHint": "Vus pendant la lecture — touchez un mot pour commencer à l'apprendre",
     "unknownMore": "+{count} more"
   },
   "flashcards": {

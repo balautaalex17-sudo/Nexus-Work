@@ -46,16 +46,17 @@ export interface SaveWordInput {
 
 export interface SaveWordResult {
   ok: true;
-  /** Whether THIS call promoted the word into active learning (2nd tap), vs
-   *  only recording intent (1st tap on a 'new' word). */
+  /** Whether THIS call promoted the word into active learning. With a 1-tap
+   *  threshold this is true on every successful save (unless the daily limit
+   *  blocks the promotion). */
   confirmed: boolean;
 }
 
-const MIN_TAPS_TO_CONFIRM = 2;
+const MIN_TAPS_TO_CONFIRM = 1;
 
 /**
- * Count today's EXPLICIT-save promotions only (rows with save_taps >= 2 — the
- * signature saveWord's 2nd-tap promotion stamps). Exposure promotions from
+ * Count today's EXPLICIT-save promotions only (rows with save_taps >= 1 — the
+ * signature saveWord's promoting tap stamps). Exposure promotions from
  * promoteExposedWords also stamp learning_started_at but never touch
  * save_taps (it stays at its column default, 0), so they're excluded here and
  * don't consume the learner's configurable daily save budget — that budget is
@@ -74,7 +75,7 @@ async function countPromotedToday(
     .select("*", { count: "exact", head: true })
     .eq("user_id", userId)
     .gte("learning_started_at", startOfDay)
-    .gte("save_taps", 2);
+    .gte("save_taps", 1);
   if (error) return { error: error.message };
   return { count: count ?? 0 };
 }
@@ -82,12 +83,10 @@ async function countPromotedToday(
 /**
  * Save a word into the graph. Idempotent per (user, lemma). A word already in
  * active learning/known just bumps times_seen (unchanged behaviour). A 'new'
- * (merely harvested, or never-before-seen) word needs a SECOND explicit save
- * call before it promotes to 'learning' — one tap is curiosity, two is intent
- * (vocab pipeline tier-1d). The second (promoting) call is subject to the
- * learner's configurable daily save limit; hitting the limit still records the
- * tap (so a retry tomorrow confirms instantly) but returns limitReached: true —
- * never a silent no-op.
+ * (merely harvested, or never-before-seen) word promotes to 'learning' on a
+ * SINGLE explicit save. The promoting tap is subject to the learner's
+ * configurable daily save limit; hitting the limit still records the tap on an
+ * existing row but returns limitReached: true — never a silent no-op.
  */
 export async function saveWord(
   supabase: SupabaseClient,
@@ -138,9 +137,9 @@ export async function saveWord(
       return { error: "Could not verify your daily limit — try again." };
     }
     if (promoted.count >= dailyLimit) {
-      // `confirming` is only true when nextTaps >= MIN_TAPS_TO_CONFIRM (2), which requires
-      // existing.save_taps >= 1 (a brand-new lemma always starts nextTaps at 1) — so
-      // `existing` is always truthy here. The `if` guard is kept only for TS narrowing.
+      // With a 1-tap threshold a brand-new lemma can confirm on its first tap,
+      // so `existing` may be null here — nothing to record in that case; the
+      // learner just retries after the limit resets.
       if (existing) {
         const { error } = await supabase
           .from("word_knowledge")

@@ -125,14 +125,14 @@
     "filterLearning": "În învățare",
     "filterKnown": "Cunoscute",
     "noTopic": "Alte cuvinte",
-    "seenIn": "Întâlnit prima dată în {title}",
+    "seenIn": "Întâlnit prima dată în „{title}”",
     "practiceTopic": "Exersează",
     "practiceAll": "Exersează tot",
     "dueTodayTitle": "Pe cale să le uiți",
     "dueTodayEmpty": "Nimic pe cale să dispară — continuă să citești.",
     "noResults": "Niciun cuvânt nu se potrivește.",
     "unknownTitle": "Words you've met",
-    "unknownHint": "Seen while reading — tap twice to start learning one",
+    "unknownHint": "Văzute în timpul lecturii — apasă pe un cuvânt ca să începi să-l înveți",
     "unknownMore": "+{count} more"
   },
   "flashcards": {

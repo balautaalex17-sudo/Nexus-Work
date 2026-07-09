@@ -691,8 +691,7 @@ const saveWordSchema = z.object({
 });
 
 /** Save a word into the learner's Personal Language Graph (idempotent per lemma).
- *  `confirmed: false` means this was a first tap (recorded intent, not yet
- *  promoted to active learning) — the caller should invite a second tap.
+ *  A single tap promotes the word to active learning (`confirmed: true`).
  *  `limitReached: true` means the learner hit their configurable daily cap. */
 export async function saveWordAction(
   input: z.infer<typeof saveWordSchema>,
