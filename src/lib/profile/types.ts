@@ -106,6 +106,9 @@ export const preferencesSchema = z
         onboarded: z.boolean(),
         topic: z.string().max(60),
         contentLanguage: z.string().max(8),
+        // User-configurable cap on new words promoted to active learning per day
+        // (vocab pipeline tier-1). Undefined => DEFAULT_DAILY_SAVE_LIMIT applies.
+        dailySaveLimit: z.number().int().min(1).max(50),
         savedArticles: z
           .array(
             z.object({
