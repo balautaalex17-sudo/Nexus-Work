@@ -59,11 +59,6 @@ export default async function StudyPlanPage() {
           <h1 className="mb-3 font-display text-3xl text-[#2C2C24]">{t("noDateTitle")}</h1>
           <p className="mx-auto mb-8 max-w-xl text-[#78786C]">{t("noDateBody")}</p>
           <PlanSetupForm initialExam={saved.exam} initialLevel={saved.level} initialDate={setupDate} />
-          <div className="mt-8">
-            <Link href="/dashboard/mistakes">
-              <Button variant="outline">{t("todaysFocus")}</Button>
-            </Link>
-          </div>
         </Card>
       </Section>
     );
@@ -126,11 +121,6 @@ export default async function StudyPlanPage() {
           </p>
           <PlanDriftNotice drift={view.drift} />
         </div>
-        <Link href="/dashboard/mistakes">
-          <Button variant="outline" size="sm">
-            {t("todaysFocus")}
-          </Button>
-        </Link>
       </div>
 
       {!("error" in vocab) && (vocab.horizon.wordsKnown > 0 || vocab.horizon.learning > 0 || vocab.unknown.words.length > 0) ? (
