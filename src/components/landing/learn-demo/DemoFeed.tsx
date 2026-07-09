@@ -2,16 +2,17 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Clock } from "@phosphor-icons/react/dist/ssr";
+import { Clock, MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import type { DemoArticle, TopicKey } from "./demoData";
 
-// The demo's Feed tab — a 1:1 miniature of the real Learn portal's "For You"
-// band: solid-green topic chips (ExploreFeed's Chip), a featured HeroCard
-// (headline OVER the photo with the structural scrim — the house rule's one
-// sanctioned exception) and a rail of CompactStoryRows beside it. Markup and
-// classes mirror src/components/learn/portal/* without importing them (the
-// landing stays decoupled from the product).
+// The demo's Feed tab — a miniature of the real Learn portal page, section by
+// section: the search bar (ExploreFeed's exact input), the solid-green topic
+// chips, the "For you" band (HeroCard with the structural scrim + a rail of
+// CompactStoryRows), then the "Latest" bordered list of ListRows. Markup and
+// classes mirror src/components/learn/portal/* + ExploreFeed without importing
+// them (the landing stays decoupled). The search input genuinely filters the
+// Latest list; an empty result explains that the real app searches ANY topic.
 
 export function DemoFeed({
   articles,
@@ -25,12 +26,34 @@ export function DemoFeed({
   onOpenArticle: (id: TopicKey) => void;
 }) {
   const t = useTranslations("landing");
+  const [query, setQuery] = useState("");
   const hero = articles.find((a) => a.id === activeId) ?? articles[0];
   const rail = articles.filter((a) => a.id !== hero.id);
 
+  const q = query.trim().toLowerCase();
+  const latest = q ? articles.filter((a) => a.headline.toLowerCase().includes(q)) : articles;
+
   return (
     <div>
-      <div className="mb-4 flex flex-wrap gap-2">
+      {/* Search — the real feed's input (visual 1:1); here it filters the demo's
+          Latest list, and the empty state explains the real any-topic search. */}
+      <div className="relative">
+        <MagnifyingGlass
+          size={20}
+          weight="bold"
+          className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#A6A192]"
+          aria-hidden
+        />
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t("learnDemo.searchPlaceholder")}
+          aria-label={t("learnDemo.searchPlaceholder")}
+          className="w-full rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-3 pl-12 pr-4 text-[#2C2C24] outline-none transition-shadow placeholder:text-[#A6A192] focus:border-[#5D7052] focus:shadow-[0_0_0_3px_rgba(93,112,82,0.12)]"
+        />
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-2">
         {articles.map((a) => {
           const isActive = a.id === activeId;
           return (
@@ -52,14 +75,42 @@ export function DemoFeed({
         })}
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-[1.6fr_1fr] lg:gap-4">
-        <HeroCard article={hero} onOpen={() => onOpenArticle(hero.id)} />
-        <div className="flex flex-col gap-3">
-          {rail.map((a) => (
-            <CompactStoryRow key={a.id} article={a} onOpen={() => onOpenArticle(a.id)} />
-          ))}
+      {/* "For you" band — hero + quick-scan rail, like the portal. */}
+      <div className="mt-5">
+        <SectionHeader title={t("learnDemo.forYou")} />
+        <div className="grid gap-3 lg:grid-cols-[1.6fr_1fr] lg:gap-4">
+          <HeroCard article={hero} onOpen={() => onOpenArticle(hero.id)} />
+          <div className="flex flex-col gap-3">
+            {rail.map((a) => (
+              <CompactStoryRow key={a.id} article={a} onOpen={() => onOpenArticle(a.id)} />
+            ))}
+          </div>
         </div>
       </div>
+
+      {/* "Latest" — the portal's bordered list rows. */}
+      <div className="mt-6">
+        <SectionHeader title={t("learnDemo.latest")} />
+        <div className="overflow-hidden rounded-[1.5rem] border border-[#DED8CF] bg-[#FEFEFA] shadow-soft">
+          {latest.length > 0 ? (
+            <div className="divide-y divide-[#EDE8E1]">
+              {latest.map((a) => (
+                <ListRow key={a.id} article={a} onOpen={() => onOpenArticle(a.id)} />
+              ))}
+            </div>
+          ) : (
+            <p className="m-0 px-4 py-5 text-center text-sm text-[#65645C]">{t("learnDemo.searchEmpty")}</p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SectionHeader({ title }: { title: string }) {
+  return (
+    <div className="mb-3 flex items-baseline justify-between gap-3">
+      <h4 className="font-display text-lg font-bold text-[#2C2C24] sm:text-xl">{title}</h4>
     </div>
   );
 }
@@ -78,6 +129,24 @@ function Meta({ overlay = false, small = false }: { overlay?: boolean; small?: b
       <span aria-hidden>·</span>
       <Clock size={small ? 11 : 13} weight="bold" aria-hidden className="flex-none" />
       <span className="whitespace-nowrap">{t("learnDemo.readTime")}</span>
+    </div>
+  );
+}
+
+function Thumb({ article, className }: { article: DemoArticle; className: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  return (
+    <div className={cn("relative flex-none overflow-hidden bg-[#EDE8E1] ring-1 ring-inset ring-black/[0.06]", className)}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- demo thumb; hides on error like the portal's Thumb */}
+      <img
+        src={article.image}
+        alt=""
+        aria-hidden
+        loading="lazy"
+        onError={() => setFailed(true)}
+        className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
+      />
     </div>
   );
 }
@@ -145,7 +214,6 @@ function HeroCard({ article, onOpen }: { article: DemoArticle; onOpen: () => voi
 /** Quick-scan rail row beside the hero (text left, thumb right). */
 function CompactStoryRow({ article, onOpen }: { article: DemoArticle; onOpen: () => void }) {
   const t = useTranslations("landing");
-  const [imgFailed, setImgFailed] = useState(false);
   const category = t(`learnDemo.topics.${article.topicKey}`);
 
   return (
@@ -159,19 +227,28 @@ function CompactStoryRow({ article, onOpen }: { article: DemoArticle; onOpen: ()
         <h3 className="font-display text-[15px] font-bold leading-snug text-[#2C2C24]">{article.headline}</h3>
         <Meta small />
       </div>
-      {!imgFailed && (
-        <div className="relative h-[72px] w-[96px] flex-none overflow-hidden rounded-xl bg-[#EDE8E1] ring-1 ring-inset ring-black/[0.06]">
-          {/* eslint-disable-next-line @next/next/no-img-element -- demo thumb; hides on error like the portal's Thumb */}
-          <img
-            src={article.image}
-            alt=""
-            aria-hidden
-            loading="lazy"
-            onError={() => setImgFailed(true)}
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
-          />
-        </div>
-      )}
+      <Thumb article={article} className="h-[72px] w-[96px] rounded-xl" />
+    </button>
+  );
+}
+
+/** One "Latest" row inside the bordered list container (thumb left). */
+function ListRow({ article, onOpen }: { article: DemoArticle; onOpen: () => void }) {
+  const t = useTranslations("landing");
+  const category = t(`learnDemo.topics.${article.topicKey}`);
+
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="group flex w-full items-center gap-3.5 px-4 py-3.5 text-left transition-colors hover:bg-[#FBFAF4] active:bg-[#F5F1E6]"
+    >
+      <Thumb article={article} className="h-[64px] w-[88px] rounded-xl" />
+      <div className="min-w-0 flex-1">
+        <p className="mb-0.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#5D7052]">{category}</p>
+        <h3 className="font-display text-[15px] font-bold leading-snug text-[#2C2C24]">{article.headline}</h3>
+        <Meta small />
+      </div>
     </button>
   );
 }

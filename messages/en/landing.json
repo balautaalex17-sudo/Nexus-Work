@@ -67,7 +67,19 @@
       "naturalWay": "The natural way"
     },
     "tryIt": "Try it yourself — tap any word",
-    "readTime": "1 min read"
+    "readTime": "1 min read",
+    "searchPlaceholder": "Search any topic — space, football, cooking…",
+    "searchEmpty": "The demo has just 3 stories — in the app you can search any topic.",
+    "forYou": "For you",
+    "latest": "Latest",
+    "captions": {
+      "feed": "This is your feed — real news, rewritten to your level. Pick a topic you actually care about.",
+      "reader": "Every article is rewritten to your English level. Tap ANY word you don't know.",
+      "gloss": "An instant translation in your language, with the exact meaning from this sentence. Hit Save.",
+      "saved": "Saved! The word joins your personal vocabulary and comes back for review at just the right time.",
+      "vocabulary": "Everything you save lives here — spaced repetition brings each word back before you forget it.",
+      "talk": "Finally you talk about what you read — and get the natural phrasing back, one kind correction at a time."
+    }
   },
   "marquee": {
     "eyebrow": "Fresh every time — nothing to memorize",

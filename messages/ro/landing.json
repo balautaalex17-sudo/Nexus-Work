@@ -67,7 +67,19 @@
       "naturalWay": "Varianta naturală"
     },
     "tryIt": "Încearcă și tu — atinge orice cuvânt",
-    "readTime": "1 min de citit"
+    "readTime": "1 min de citit",
+    "searchPlaceholder": "Caută orice subiect — spațiu, fotbal, gătit…",
+    "searchEmpty": "Demo-ul are doar 3 articole — în aplicație poți căuta orice subiect.",
+    "forYou": "Pentru tine",
+    "latest": "Cele mai noi",
+    "captions": {
+      "feed": "Acesta e fluxul tău — știri reale, rescrise la nivelul tău. Alege un subiect care chiar te interesează.",
+      "reader": "Fiecare articol e rescris la nivelul tău de engleză. Atinge ORICE cuvânt pe care nu-l știi.",
+      "gloss": "Traducere instant, în limba ta, cu sensul exact din propoziție. Apasă „Salvează”.",
+      "saved": "Salvat! Cuvântul intră în vocabularul tău personal și revine la recapitulare exact când trebuie.",
+      "vocabulary": "Tot ce salvezi trăiește aici — repetarea spațiată îți readuce fiecare cuvânt înainte să-l uiți.",
+      "talk": "La final vorbești despre ce ai citit — și primești formularea naturală, cu o corectură blândă."
+    }
   },
   "marquee": {
     "eyebrow": "Proaspăt de fiecare dată — nimic de memorat",

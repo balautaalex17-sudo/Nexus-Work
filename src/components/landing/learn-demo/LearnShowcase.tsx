@@ -88,6 +88,20 @@ export function LearnShowcase() {
           ? "think"
           : "read";
 
+  // The narration strip explains the current step/idea. Derived from the same
+  // state the ghost drives, so auto-play and free exploration share captions.
+  const captionKey = saveFlash
+    ? "saved"
+    : tab === "talk"
+      ? "talk"
+      : tab === "vocabulary"
+        ? "vocabulary"
+        : tab === "reader"
+          ? openWord
+            ? "gloss"
+            : "reader"
+          : "feed";
+
   const clearGhostTimers = useCallback(() => {
     timersRef.current.forEach(clearTimeout);
     timersRef.current = [];
@@ -160,18 +174,20 @@ export function LearnShowcase() {
 
     setCursor({ x: 28, y: 12, visible: false, tapping: false });
 
-    step(200, () => setCursor((c) => ({ ...c, visible: true }))); // cursor fades in near the doorway
-    step(ARRIVE, () => glideTo('[data-ld-target="feed-card"]')); // glide to the feed card
-    step(200, () => tapPulse(() => setTab("reader"))); // tap -> Reader opens
-    step(700, () => glideTo(`[data-ld-word="${GHOST_TARGET_WORD}"]`)); // dwell, then glide to the target word
-    step(ARRIVE, () => tapPulse(() => setOpenWord({ id: GHOST_WORD_ID, word: GHOST_TARGET_WORD, flip: false })));
-    step(1000, () => glideTo('[data-ld-target="save-button"]')); // dwell reading the gloss, then glide to Save
-    step(ARRIVE, () => tapPulse(() => saveWord(GHOST_TARGET_WORD))); // tap Save -> counter ticks
-    step(700, () => setOpenWord(null)); // a beat, then the bubble closes
-    step(500, () => glideTo('[data-ld-target="tab-vocabulary"]')); // glide to the Vocabulary tab
-    step(ARRIVE, () => tapPulse(() => setTab("vocabulary"))); // tap -> the saved word is there
-    step(1200, () => setNudgeVisible(true)); // dwell, then the nudge fades in
-    step(500, () => setCursor((c) => ({ ...c, visible: false }))); // cursor fades out, control handed over
+    // Deliberately unhurried (~16.5s total): each beat leaves time to read the
+    // narration strip before the cursor moves on.
+    step(400, () => setCursor((c) => ({ ...c, visible: true }))); // cursor fades in near the doorway
+    step(1200, () => glideTo('[data-ld-target="feed-card"]')); // let the feed + caption breathe, then head for the hero
+    step(ARRIVE + 500, () => tapPulse(() => setTab("reader"))); // arrive, hover a beat, tap -> Reader opens
+    step(1800, () => glideTo(`[data-ld-word="${GHOST_TARGET_WORD}"]`)); // time to read the reader caption, then aim at the word
+    step(ARRIVE + 400, () => tapPulse(() => setOpenWord({ id: GHOST_WORD_ID, word: GHOST_TARGET_WORD, flip: false })));
+    step(2600, () => glideTo('[data-ld-target="save-button"]')); // linger on the translation, then glide to Save
+    step(ARRIVE + 300, () => tapPulse(() => saveWord(GHOST_TARGET_WORD))); // tap Save -> counter ticks
+    step(1600, () => setOpenWord(null)); // watch the counter + kangaroo, then the bubble closes
+    step(900, () => glideTo('[data-ld-target="tab-vocabulary"]')); // glide to the Vocabulary tab
+    step(ARRIVE + 300, () => tapPulse(() => setTab("vocabulary"))); // tap -> the saved word is there
+    step(2400, () => setNudgeVisible(true)); // dwell on the vocabulary idea, then the nudge fades in
+    step(600, () => setCursor((c) => ({ ...c, visible: false }))); // cursor fades out, control handed over
 
     timersRef.current = timers;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -263,6 +279,14 @@ export function LearnShowcase() {
               <span className="whitespace-nowrap rounded-full bg-[#5D7052]/10 px-3 py-1 text-xs font-bold text-[#5D7052] md:mr-28">
                 {t("learnDemo.wordsSaved", { count: saved.length })}
               </span>
+            </div>
+
+            {/* Narration — explains the current step and the idea behind it. */}
+            <div className="flex items-start gap-2.5 border-b border-[#EFE9DE] bg-[#FBFAF4] px-4 py-2.5 sm:px-6 md:pr-36">
+              <Lightbulb size={16} weight="fill" color="#C18C5D" aria-hidden className="mt-0.5 flex-none" />
+              <p key={captionKey} className="ld-pose-in m-0 text-[13px] font-medium leading-snug text-[#65645C] sm:text-sm">
+                {t(`learnDemo.captions.${captionKey}`)}
+              </p>
             </div>
 
             <div className="relative p-4 sm:p-6 md:p-8">

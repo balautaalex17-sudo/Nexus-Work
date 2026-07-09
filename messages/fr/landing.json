@@ -67,7 +67,19 @@
       "naturalWay": "La tournure naturelle"
     },
     "tryIt": "À vous — touchez n'importe quel mot",
-    "readTime": "1 min de lecture"
+    "readTime": "1 min de lecture",
+    "searchPlaceholder": "Cherchez n'importe quel sujet — espace, football, cuisine…",
+    "searchEmpty": "La démo n'a que 3 articles — dans l'appli, vous cherchez n'importe quel sujet.",
+    "forYou": "Pour vous",
+    "latest": "Les plus récents",
+    "captions": {
+      "feed": "Voici votre fil — de vraies actus, réécrites à votre niveau. Choisissez un sujet qui vous intéresse vraiment.",
+      "reader": "Chaque article est réécrit à votre niveau d'anglais. Touchez N'IMPORTE QUEL mot inconnu.",
+      "gloss": "Une traduction instantanée dans votre langue, avec le sens exact de cette phrase. Appuyez sur Enregistrer.",
+      "saved": "Enregistré ! Le mot rejoint votre vocabulaire personnel et revient en révision au bon moment.",
+      "vocabulary": "Tout ce que vous enregistrez vit ici — la répétition espacée ramène chaque mot avant que vous ne l'oubliiez.",
+      "talk": "Enfin, vous parlez de votre lecture — et recevez la tournure naturelle, une correction bienveillante à la fois."
+    }
   },
   "marquee": {
     "eyebrow": "Inédit à chaque fois — rien à mémoriser",
