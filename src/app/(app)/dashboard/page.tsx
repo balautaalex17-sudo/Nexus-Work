@@ -4,6 +4,7 @@ import { getStudyFocus } from "@/actions/study";
 import { getDiagnostics, getPacing, resolveViewedExam } from "@/actions/diagnostics";
 import { getDashboardSummary } from "@/actions/history";
 import { getVocabularyAction } from "@/actions/teaching";
+import { contentLanguageForExam } from "@/lib/teaching/language";
 import { examSchema, type Exam } from "@/lib/exercises/types";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -52,7 +53,7 @@ export default async function DashboardPage({
     getDiagnostics(viewedExam),
     getDashboardSummary(viewedExam),
     getPacing(viewedExam),
-    getVocabularyAction(),
+    getVocabularyAction(contentLanguageForExam(viewedExam)),
   ]);
   const action = focus.top;
   const t = await getTranslations("dashboard.home");

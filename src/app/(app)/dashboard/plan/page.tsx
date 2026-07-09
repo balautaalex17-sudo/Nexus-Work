@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { getCommittedPlan } from "@/actions/studyPlan";
 import { getVocabularyAction } from "@/actions/teaching";
+import { contentLanguageForExam } from "@/lib/teaching/language";
 import { VocabSnapshotCard } from "@/components/dashboard/VocabSnapshotCard";
 import { PlanSetupForm } from "@/components/study/PlanSetupForm";
 import { PlanTodayTasks } from "@/components/study/PlanTodayTasks";
@@ -38,11 +39,13 @@ async function readSavedExam(): Promise<{ exam: string; level: string; date: str
 }
 
 export default async function StudyPlanPage() {
-  const [{ view, diag }, saved, t, vocab] = await Promise.all([
+  // Read the saved exam first (a fast single-row lookup) so the vocab snapshot
+  // can be scoped to that exam's language, same as the Dashboard.
+  const saved = await readSavedExam();
+  const [{ view, diag }, t, vocab] = await Promise.all([
     getCommittedPlan(),
-    readSavedExam(),
     getTranslations("dashboard.plan"),
-    getVocabularyAction(),
+    getVocabularyAction(contentLanguageForExam(saved.exam)),
   ]);
 
   const todayKey = new Date().toISOString().slice(0, 10);

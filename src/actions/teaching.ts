@@ -937,8 +937,10 @@ export async function getOnboardingProgressAction(): Promise<
 
 /** The learner's saved words + real counts + the honest vocab horizon.
  *  `language`, when given ("en"|"es"|"fr"), scopes every part of this to one
- *  Learn content language — otherwise every language is included (the
- *  Dashboard/Plan snapshot's cross-language overall view). */
+ *  Learn content language — the Dashboard and Study Plan pages pass the
+ *  currently-viewed exam's language (contentLanguageForExam), and the Learn
+ *  Vocabulary tab passes its active feed language; called with no argument,
+ *  every language is included. */
 export async function getVocabularyAction(language?: string): Promise<
   | { words: VocabularyWord[]; stats: VocabularyStats; horizon: VocabHorizonData; unknown: { words: UnknownWord[]; totalCount: number } }
   | { error: string }
