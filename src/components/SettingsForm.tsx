@@ -112,8 +112,11 @@ export function SettingsForm({ profile }: { profile: Profile }) {
             type="number"
             min={1}
             max={50}
+            step={1}
             value={dailySaveLimit}
-            onChange={(e) => setDailySaveLimit(Math.min(50, Math.max(1, Number(e.target.value) || 1)))}
+            onChange={(e) =>
+              setDailySaveLimit(Math.min(50, Math.max(1, Math.round(Number(e.target.value) || 1))))
+            }
           />
         </div>
       </SectionBlock>
