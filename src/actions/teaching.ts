@@ -27,6 +27,7 @@ import type {
   GlossResult,
   ReadableArticle,
   SavedArticle,
+  UnknownWord,
   VocabHorizonData,
   VocabularyStats,
   VocabularyWord,
@@ -43,6 +44,7 @@ import {
   getDueReviewCount,
   getDueReviews,
   getGraphStats,
+  getUnknownWords,
   getVocabulary,
   getWordStatuses,
   gradeReview,
@@ -896,7 +898,8 @@ export async function getOnboardingProgressAction(): Promise<
 
 /** The learner's saved words + real counts + the honest vocab horizon. */
 export async function getVocabularyAction(): Promise<
-  { words: VocabularyWord[]; stats: VocabularyStats; horizon: VocabHorizonData } | { error: string }
+  | { words: VocabularyWord[]; stats: VocabularyStats; horizon: VocabHorizonData; unknown: { words: UnknownWord[]; totalCount: number } }
+  | { error: string }
 > {
   try {
     const supabase = await createClient();
@@ -904,10 +907,11 @@ export async function getVocabularyAction(): Promise<
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
 
-    const [vocab, graph, dueCount] = await Promise.all([
+    const [vocab, graph, dueCount, unknown] = await Promise.all([
       getVocabulary(supabase, userId),
       getGraphStats(supabase, userId),
       getDueReviewCount(supabase, userId, new Date()),
+      getUnknownWords(supabase, userId),
     ]);
     const horizon = computeHorizon({
       wordsKnown: graph.known,
@@ -915,7 +919,7 @@ export async function getVocabularyAction(): Promise<
       exposed: graph.exposed,
       dueCount,
     });
-    return { words: vocab.words, stats: vocab.stats, horizon };
+    return { words: vocab.words, stats: vocab.stats, horizon, unknown };
   } catch (error) {
     return { error: safeActionError(error, "Could not load your words.") };
   }

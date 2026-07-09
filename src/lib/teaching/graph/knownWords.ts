@@ -2,7 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { normalizeWord } from "@/lib/teaching/words";
-import type { DueReview, VocabularyStats, VocabularyWord, WordStatus } from "@/lib/teaching/feedTypes";
+import type { DueReview, UnknownWord, VocabularyStats, VocabularyWord, WordStatus } from "@/lib/teaching/feedTypes";
 import { initialSrs, isDue, isGraduated, schedule, type SrsState } from "@/lib/teaching/graph/srs";
 
 // The Personal Language Graph read/write layer (U6 + U7 — the keystone table).
@@ -418,5 +418,43 @@ export async function getGraphStats(supabase: SupabaseClient, userId: string): P
     known: known.count ?? 0,
     learning: learning.count ?? 0,
     exposed: exposed.count ?? 0,
+  };
+}
+
+/**
+ * A capped preview of passively-harvested but not-yet-engaged ("new"/unknown)
+ * words, most-seen first — the words worth learning next, surfaced instead of
+ * hidden (vocab pipeline tier-1: shift emphasis onto the unknown bucket). Never
+ * the full harvest (could be hundreds); `totalCount` tells the learner how many
+ * more are waiting.
+ */
+export async function getUnknownWords(
+  supabase: SupabaseClient,
+  userId: string,
+  limit = 24,
+): Promise<{ words: UnknownWord[]; totalCount: number }> {
+  const [{ data }, { count }] = await Promise.all([
+    supabase
+      .from("word_knowledge")
+      .select("lemma, display, times_seen, first_context")
+      .eq("user_id", userId)
+      .eq("status", "new")
+      .order("times_seen", { ascending: false })
+      .limit(limit)
+      .returns<{ lemma: string; display: string | null; times_seen: number; first_context: string | null }[]>(),
+    supabase
+      .from("word_knowledge")
+      .select("*", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .eq("status", "new"),
+  ]);
+  return {
+    words: (data ?? []).map((r) => ({
+      lemma: r.lemma,
+      word: r.display ?? r.lemma,
+      timesSeen: r.times_seen,
+      context: r.first_context ?? "",
+    })),
+    totalCount: count ?? 0,
   };
 }

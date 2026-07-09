@@ -130,7 +130,10 @@
     "practiceAll": "Exersează tot",
     "dueTodayTitle": "Pe cale să le uiți",
     "dueTodayEmpty": "Nimic pe cale să dispară — continuă să citești.",
-    "noResults": "Niciun cuvânt nu se potrivește."
+    "noResults": "Niciun cuvânt nu se potrivește.",
+    "unknownTitle": "Words you've met",
+    "unknownHint": "Seen while reading — tap twice to start learning one",
+    "unknownMore": "+{count} more"
   },
   "flashcards": {
     "pageTitle": "Flashcard-uri — Învață",

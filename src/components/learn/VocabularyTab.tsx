@@ -5,8 +5,15 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { ArrowsClockwise, BookmarkSimple, MagnifyingGlass, Play } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
-import type { DueReview, VocabHorizonData, VocabularyStats, VocabularyWord, WordStatus } from "@/lib/teaching/feedTypes";
-import { getDueReviewsAction, getVocabularyAction } from "@/actions/teaching";
+import type {
+  DueReview,
+  UnknownWord,
+  VocabHorizonData,
+  VocabularyStats,
+  VocabularyWord,
+  WordStatus,
+} from "@/lib/teaching/feedTypes";
+import { getDueReviewsAction, getVocabularyAction, saveWordAction } from "@/actions/teaching";
 
 const EMPTY_HORIZON: VocabHorizonData = { wordsKnown: 0, learning: 0, eRVS: null, dueCount: 0 };
 
@@ -43,6 +50,7 @@ export function VocabularyTab() {
   const [stats, setStats] = useState<VocabularyStats>({ known: 0, learning: 0, thisWeek: 0 });
   const [horizon, setHorizon] = useState<VocabHorizonData>(EMPTY_HORIZON);
   const [dueReviews, setDueReviews] = useState<DueReview[]>([]);
+  const [unknown, setUnknown] = useState<{ words: UnknownWord[]; totalCount: number }>({ words: [], totalCount: 0 });
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
@@ -56,6 +64,7 @@ export function VocabularyTab() {
         setWords(vocabRes.words);
         setStats(vocabRes.stats);
         setHorizon(vocabRes.horizon);
+        setUnknown(vocabRes.unknown);
       }
       if (!("error" in dueRes)) setDueReviews(dueRes.reviews);
       setLoading(false);
@@ -64,6 +73,17 @@ export function VocabularyTab() {
       cancelled = true;
     };
   }, []);
+
+  const saveUnknown = (w: UnknownWord) => {
+    void saveWordAction({ word: w.word, context: w.context || undefined }).then((res) => {
+      if (!("error" in res) && res.confirmed) {
+        setUnknown((prev) => ({
+          words: prev.words.filter((x) => x.lemma !== w.lemma),
+          totalCount: Math.max(0, prev.totalCount - 1),
+        }));
+      }
+    });
+  };
 
   const topics = useMemo(() => {
     const present = new Set(words.map((w) => w.topic));
@@ -98,7 +118,7 @@ export function VocabularyTab() {
   }, [filtered]);
 
   if (loading) return <VocabSkeleton />;
-  if (words.length === 0 && horizon.dueCount === 0) return <VocabEmpty />;
+  if (words.length === 0 && horizon.dueCount === 0 && unknown.words.length === 0) return <VocabEmpty />;
 
   return (
     <div className="space-y-5">
@@ -140,6 +160,32 @@ export function VocabularyTab() {
               >
                 {r.word}
               </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {unknown.words.length > 0 && (
+        <div className="rounded-[1.25rem] border border-[#DED8CF]/70 bg-[#FEFEFA] p-4">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#A6A192]">{t("vocab.unknownTitle")}</p>
+            {unknown.totalCount > unknown.words.length && (
+              <span className="text-xs font-semibold text-[#A6A192]">
+                {t("vocab.unknownMore", { count: unknown.totalCount - unknown.words.length })}
+              </span>
+            )}
+          </div>
+          <p className="mt-1 text-sm text-[#78786C]">{t("vocab.unknownHint")}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {unknown.words.map((w) => (
+              <button
+                key={w.lemma}
+                type="button"
+                onClick={() => saveUnknown(w)}
+                className="rounded-full border border-[#DED8CF] bg-white/60 px-3 py-1.5 text-sm font-semibold text-[#45403A] transition-colors hover:border-[#5D7052] hover:text-[#5D7052]"
+              >
+                {w.word}
+              </button>
             ))}
           </div>
         </div>
