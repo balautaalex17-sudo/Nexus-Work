@@ -2,6 +2,8 @@ import { ArrowLeft, CaretRight } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { getCommittedPlan } from "@/actions/studyPlan";
+import { getVocabularyAction } from "@/actions/teaching";
+import { VocabSnapshotCard } from "@/components/dashboard/VocabSnapshotCard";
 import { PlanSetupForm } from "@/components/study/PlanSetupForm";
 import { PlanTodayTasks } from "@/components/study/PlanTodayTasks";
 import { PlanProgress } from "@/components/study/PlanProgress";
@@ -36,10 +38,11 @@ async function readSavedExam(): Promise<{ exam: string; level: string; date: str
 }
 
 export default async function StudyPlanPage() {
-  const [{ view, diag }, saved, t] = await Promise.all([
+  const [{ view, diag }, saved, t, vocab] = await Promise.all([
     getCommittedPlan(),
     readSavedExam(),
     getTranslations("dashboard.plan"),
+    getVocabularyAction(),
   ]);
 
   const todayKey = new Date().toISOString().slice(0, 10);
@@ -129,6 +132,12 @@ export default async function StudyPlanPage() {
           </Button>
         </Link>
       </div>
+
+      {!("error" in vocab) && (vocab.horizon.wordsKnown > 0 || vocab.horizon.learning > 0 || vocab.unknown.words.length > 0) ? (
+        <div className="mb-8">
+          <VocabSnapshotCard horizon={vocab.horizon} stats={vocab.stats} />
+        </div>
+      ) : null}
 
       <div className="mb-8 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <div>
