@@ -94,7 +94,7 @@ export async function saveWord(
   input: SaveWordInput,
   now: Date,
   dailyLimit: number,
-): Promise<SaveWordResult | { error: string; limitReached?: boolean }> {
+): Promise<SaveWordResult | { error: string; limitReached?: boolean; limit?: number }> {
   const lemma = normalizeWord(input.lemma || input.word);
   if (!lemma) return { error: "Empty word." };
   const display = input.word.trim().slice(0, 80);
@@ -147,7 +147,7 @@ export async function saveWord(
           .eq("id", existing.id);
         if (error) return { error: error.message };
       }
-      return { error: "Daily save limit reached.", limitReached: true };
+      return { error: "Daily save limit reached.", limitReached: true, limit: dailyLimit };
     }
   }
 

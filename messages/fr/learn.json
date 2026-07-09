@@ -133,7 +133,9 @@
     "noResults": "Aucun mot ne correspond.",
     "unknownTitle": "Words you've met",
     "unknownHint": "Vus pendant la lecture — touchez un mot pour commencer à l'apprendre",
-    "unknownMore": "+{count} more"
+    "unknownMore": "+{count} more",
+    "unknownLimitReached": "Vous avez atteint la limite d'enregistrements du jour ({count, number}). Augmentez-la dans les Réglages pour en enregistrer plus aujourd'hui.",
+    "unknownSaveError": "Impossible d'enregistrer ce mot. Réessayez."
   },
   "flashcards": {
     "pageTitle": "Cartes — Apprendre",

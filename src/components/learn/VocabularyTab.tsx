@@ -55,6 +55,7 @@ export function VocabularyTab() {
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [topicFilter, setTopicFilter] = useState<string>("all");
+  const [saveNotice, setSaveNotice] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -75,12 +76,19 @@ export function VocabularyTab() {
   }, []);
 
   const saveUnknown = (w: UnknownWord) => {
+    setSaveNotice(null);
     void saveWordAction({ word: w.word, context: w.context || undefined }).then((res) => {
       if (!("error" in res) && res.confirmed) {
         setUnknown((prev) => ({
           words: prev.words.filter((x) => x.lemma !== w.lemma),
           totalCount: Math.max(0, prev.totalCount - 1),
         }));
+        return;
+      }
+      if ("error" in res && res.limitReached) {
+        setSaveNotice(t("vocab.unknownLimitReached", { count: res.limit ?? 0 }));
+      } else if ("error" in res) {
+        setSaveNotice(t("vocab.unknownSaveError"));
       }
     });
   };
@@ -188,6 +196,11 @@ export function VocabularyTab() {
               </button>
             ))}
           </div>
+          {saveNotice && (
+            <p className="mt-3 rounded-full bg-[#C18C5D]/12 px-3 py-1.5 text-xs font-semibold text-[#8A5A2B]">
+              {saveNotice}
+            </p>
+          )}
         </div>
       )}
 

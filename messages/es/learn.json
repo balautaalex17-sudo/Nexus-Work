@@ -133,7 +133,9 @@
     "noResults": "Ninguna palabra coincide.",
     "unknownTitle": "Words you've met",
     "unknownHint": "Vistas mientras leías — toca una para empezar a aprenderla",
-    "unknownMore": "+{count} more"
+    "unknownMore": "+{count} more",
+    "unknownLimitReached": "Has alcanzado el límite de guardados de hoy ({count, number}). Súbelo en Ajustes para guardar más hoy.",
+    "unknownSaveError": "No se pudo guardar la palabra. Inténtalo de nuevo."
   },
   "flashcards": {
     "pageTitle": "Tarjetas — Aprende",

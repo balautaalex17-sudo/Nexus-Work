@@ -133,7 +133,9 @@
     "noResults": "Niciun cuvânt nu se potrivește.",
     "unknownTitle": "Words you've met",
     "unknownHint": "Văzute în timpul lecturii — apasă pe un cuvânt ca să începi să-l înveți",
-    "unknownMore": "+{count} more"
+    "unknownMore": "+{count} more",
+    "unknownLimitReached": "Ai atins limita de salvări pe azi ({count, number}). Mărește-o din Setări ca să salvezi mai multe azi.",
+    "unknownSaveError": "Nu am putut salva cuvântul. Încearcă din nou."
   },
   "flashcards": {
     "pageTitle": "Flashcard-uri — Învață",

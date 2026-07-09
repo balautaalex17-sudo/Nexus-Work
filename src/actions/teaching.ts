@@ -695,7 +695,7 @@ const saveWordSchema = z.object({
  *  `limitReached: true` means the learner hit their configurable daily cap. */
 export async function saveWordAction(
   input: z.infer<typeof saveWordSchema>,
-): Promise<{ ok: true; confirmed: boolean } | { error: string; limitReached?: boolean }> {
+): Promise<{ ok: true; confirmed: boolean } | { error: string; limitReached?: boolean; limit?: number }> {
   const parsed = saveWordSchema.safeParse(input);
   if (!parsed.success) return { error: "Invalid word." };
   try {

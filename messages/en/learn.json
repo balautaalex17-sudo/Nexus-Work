@@ -133,7 +133,9 @@
     "noResults": "No words match.",
     "unknownTitle": "Words you've met",
     "unknownHint": "Seen while reading — tap one to start learning it",
-    "unknownMore": "+{count} more"
+    "unknownMore": "+{count} more",
+    "unknownLimitReached": "You've hit today's save limit ({count, number}). Raise it in Settings to save more today.",
+    "unknownSaveError": "Couldn't save that word. Try again."
   },
   "flashcards": {
     "pageTitle": "Flashcards — Learn",
