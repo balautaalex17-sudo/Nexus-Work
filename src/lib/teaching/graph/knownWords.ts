@@ -44,16 +44,44 @@ export interface SaveWordInput {
   articleId?: string | null;
 }
 
+export interface SaveWordResult {
+  ok: true;
+  /** Whether THIS call promoted the word into active learning (2nd tap), vs
+   *  only recording intent (1st tap on a 'new' word). */
+  confirmed: boolean;
+}
+
+const MIN_TAPS_TO_CONFIRM = 2;
+
+async function countPromotedToday(supabase: SupabaseClient, userId: string, now: Date): Promise<number> {
+  const startOfDay = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+  ).toISOString();
+  const { count } = await supabase
+    .from("word_knowledge")
+    .select("*", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .gte("learning_started_at", startOfDay);
+  return count ?? 0;
+}
+
 /**
- * Save a word into the graph. Idempotent per (user, lemma): a re-save bumps
- * times_seen + last_seen and keeps the ORIGINAL first context, never duplicating
- * the row. Status starts at 'learning' (promotion to 'known' is the SRS's job, U7).
+ * Save a word into the graph. Idempotent per (user, lemma). A word already in
+ * active learning/known just bumps times_seen (unchanged behaviour). A 'new'
+ * (merely harvested, or never-before-seen) word needs a SECOND explicit save
+ * call before it promotes to 'learning' — one tap is curiosity, two is intent
+ * (vocab pipeline tier-1d). The second (promoting) call is subject to the
+ * learner's configurable daily save limit; hitting the limit still records the
+ * tap (so a retry tomorrow confirms instantly) but returns limitReached: true —
+ * never a silent no-op.
  */
 export async function saveWord(
   supabase: SupabaseClient,
   userId: string,
   input: SaveWordInput,
-): Promise<{ ok: true } | { error: string }> {
+  now: Date,
+  dailyLimit: number,
+): Promise<SaveWordResult | { error: string; limitReached?: boolean }> {
   const lemma = normalizeWord(input.lemma || input.word);
   if (!lemma) return { error: "Empty word." };
   const display = input.word.trim().slice(0, 80);
@@ -62,7 +90,7 @@ export async function saveWord(
 
   const { data: existing } = await supabase
     .from("word_knowledge")
-    .select("id, first_context, gloss, times_seen, status")
+    .select("id, first_context, gloss, times_seen, status, save_taps")
     .eq("user_id", userId)
     .eq("lemma", lemma)
     .maybeSingle<{
@@ -71,34 +99,78 @@ export async function saveWord(
       gloss: string | null;
       times_seen: number;
       status: WordStatus;
+      save_taps: number;
     }>();
 
-  if (existing) {
+  // Already active: idempotent bump, no re-confirmation needed (unchanged).
+  if (existing && existing.status !== "new") {
     const patch: Record<string, unknown> = {
-      last_seen: new Date().toISOString(),
+      last_seen: now.toISOString(),
       times_seen: (existing.times_seen ?? 1) + 1,
     };
     if (gloss && !existing.gloss) patch.gloss = gloss;
     if (context && !existing.first_context) patch.first_context = context;
-    // Explicitly saving a merely-harvested ('new') word is active intent → promote
-    // it to 'learning' so it enters review. Never downgrade a 'known' word.
-    if (existing.status === "new") patch.status = "learning";
     const { error } = await supabase.from("word_knowledge").update(patch).eq("id", existing.id);
     if (error) return { error: error.message };
-    return { ok: true };
+    return { ok: true, confirmed: true };
+  }
+
+  const nextTaps = (existing?.save_taps ?? 0) + 1;
+  const confirming = nextTaps >= MIN_TAPS_TO_CONFIRM;
+
+  if (confirming) {
+    const promotedToday = await countPromotedToday(supabase, userId, now);
+    if (promotedToday >= dailyLimit) {
+      if (existing) {
+        await supabase.from("word_knowledge").update({ save_taps: nextTaps }).eq("id", existing.id);
+      } else {
+        await supabase.from("word_knowledge").insert({
+          user_id: userId,
+          lemma,
+          display,
+          status: "new",
+          gloss,
+          first_context: context,
+          source_article_id: input.articleId ?? null,
+          save_taps: nextTaps,
+        });
+      }
+      return { error: "Daily save limit reached.", limitReached: true };
+    }
+  }
+
+  const patch: Record<string, unknown> = {
+    last_seen: now.toISOString(),
+    save_taps: nextTaps,
+  };
+  if (existing) patch.times_seen = (existing.times_seen ?? 1) + 1;
+  if (gloss && !existing?.gloss) patch.gloss = gloss;
+  if (context && !existing?.first_context) patch.first_context = context;
+  if (confirming) {
+    patch.status = "learning";
+    patch.srs = initialSrs(now);
+    patch.learning_started_at = now.toISOString();
+  }
+
+  if (existing) {
+    const { error } = await supabase.from("word_knowledge").update(patch).eq("id", existing.id);
+    if (error) return { error: error.message };
+    return { ok: true, confirmed: confirming };
   }
 
   const { error } = await supabase.from("word_knowledge").insert({
     user_id: userId,
     lemma,
     display,
-    status: "learning",
+    status: confirming ? "learning" : "new",
     gloss,
     first_context: context,
     source_article_id: input.articleId ?? null,
+    save_taps: nextTaps,
+    ...(confirming ? { srs: initialSrs(now), learning_started_at: now.toISOString() } : {}),
   });
   if (error) return { error: error.message };
-  return { ok: true };
+  return { ok: true, confirmed: confirming };
 }
 
 /** The learner's saved words (most recent first) + real counts for the tab. */

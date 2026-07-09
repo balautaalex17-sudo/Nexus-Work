@@ -51,6 +51,7 @@ import {
   saveWord,
 } from "@/lib/teaching/graph/knownWords";
 import { cefrSchema } from "@/lib/profile/types";
+import { DEFAULT_DAILY_SAVE_LIMIT } from "@/lib/teaching/feedTypes";
 
 // Teaching session lifecycle (U1 of the functional plan). A "session" is the thin
 // container for a daily loop (start → read/talk → complete). RLS scopes every
@@ -687,10 +688,13 @@ const saveWordSchema = z.object({
   articleId: z.string().max(80).nullish(),
 });
 
-/** Save a word into the learner's Personal Language Graph (idempotent per lemma). */
+/** Save a word into the learner's Personal Language Graph (idempotent per lemma).
+ *  `confirmed: false` means this was a first tap (recorded intent, not yet
+ *  promoted to active learning) — the caller should invite a second tap.
+ *  `limitReached: true` means the learner hit their configurable daily cap. */
 export async function saveWordAction(
   input: z.infer<typeof saveWordSchema>,
-): Promise<{ ok: true } | { error: string }> {
+): Promise<{ ok: true; confirmed: boolean } | { error: string; limitReached?: boolean }> {
   const parsed = saveWordSchema.safeParse(input);
   if (!parsed.success) return { error: "Invalid word." };
   try {
@@ -698,10 +702,16 @@ export async function saveWordAction(
     const { data: claimsData } = await supabase.auth.getClaims();
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
+    const { data: prof } = await supabase
+      .from("profiles")
+      .select("preferences")
+      .eq("id", userId)
+      .maybeSingle<{ preferences: { learn?: { dailySaveLimit?: number } } | null }>();
+    const dailyLimit = prof?.preferences?.learn?.dailySaveLimit ?? DEFAULT_DAILY_SAVE_LIMIT;
     // Lemmatize so a saved word shares the canonical key with its harvested form.
     const lemmaMap = await lemmatize([parsed.data.word]);
     const lemma = lemmaMap[normalizeWord(parsed.data.word)] ?? null;
-    return await saveWord(supabase, userId, { ...parsed.data, lemma });
+    return await saveWord(supabase, userId, { ...parsed.data, lemma }, new Date(), dailyLimit);
   } catch (error) {
     return { error: safeActionError(error, "Could not save the word.") };
   }
