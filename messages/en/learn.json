@@ -109,6 +109,7 @@
     "talkPromoEyebrow": "Keep practicing"
   },
   "vocab": {
+    "languageLabel": "Language",
     "statusNew": "New",
     "statusLearning": "Learning",
     "statusKnown": "Known",

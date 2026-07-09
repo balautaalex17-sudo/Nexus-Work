@@ -14,6 +14,7 @@ import type {
   WordStatus,
 } from "@/lib/teaching/feedTypes";
 import { getDueReviewsAction, getVocabularyAction, saveWordAction } from "@/actions/teaching";
+import { LanguageSelect } from "./ExploreFeed";
 
 const EMPTY_HORIZON: VocabHorizonData = { wordsKnown: 0, learning: 0, eRVS: null, dueCount: 0 };
 
@@ -39,7 +40,13 @@ function topicLabel(topic: string, fallback: string): string {
   return topic.charAt(0).toUpperCase() + topic.slice(1);
 }
 
-export function VocabularyTab({ language }: { language: string }) {
+export function VocabularyTab({
+  language,
+  onLanguageChange,
+}: {
+  language: string;
+  onLanguageChange: (code: string) => void;
+}) {
   const t = useTranslations("learn");
   const statusLabel: Record<WordStatus, string> = {
     new: t("vocab.statusNew"),
@@ -126,11 +133,33 @@ export function VocabularyTab({ language }: { language: string }) {
       .map(([topic, items]) => ({ topic, items }));
   }, [filtered]);
 
-  if (loading) return <VocabSkeleton />;
-  if (words.length === 0 && horizon.dueCount === 0 && unknown.words.length === 0) return <VocabEmpty />;
+  const languageBar = (
+    <div className="flex items-center gap-2">
+      <span className="text-xs font-bold uppercase tracking-wider text-[#A6A192]">{t("vocab.languageLabel")}</span>
+      <LanguageSelect language={language} onChange={onLanguageChange} />
+    </div>
+  );
+
+  if (loading) {
+    return (
+      <div className="space-y-5">
+        {languageBar}
+        <VocabSkeleton />
+      </div>
+    );
+  }
+  if (words.length === 0 && horizon.dueCount === 0 && unknown.words.length === 0) {
+    return (
+      <div className="space-y-5">
+        {languageBar}
+        <VocabEmpty />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">
+      {languageBar}
       <div className="flex flex-wrap items-center gap-3">
         <Stat value={horizon.wordsKnown.toLocaleString()} label={t("vocab.wordsKnown")} />
         <Stat

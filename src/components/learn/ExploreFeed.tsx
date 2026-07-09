@@ -348,7 +348,7 @@ export function ExploreFeed({
       )}
 
       {tab === "vocab" ? (
-        <VocabularyTab language={language} />
+        <VocabularyTab language={language} onLanguageChange={changeLanguage} />
       ) : tab === "theory" ? (
         <TheoryBody items={theoryItems} topics={theoryTopics} lang={normalizeLearnLang(initialLanguage)} />
       ) : loading ? (
@@ -619,7 +619,7 @@ function LevelSelect({
   );
 }
 
-function LanguageSelect({ language, onChange }: { language: string; onChange: (c: string) => void }) {
+export function LanguageSelect({ language, onChange }: { language: string; onChange: (c: string) => void }) {
   const t = useTranslations("learn");
   return (
     <select
