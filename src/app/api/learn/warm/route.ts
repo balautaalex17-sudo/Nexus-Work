@@ -4,6 +4,7 @@ import { getFeed } from "@/lib/teaching/news/feed";
 import { warmArticles } from "@/lib/teaching/news/warm";
 import { warmDisabled } from "@/lib/teaching/news/warmGuards";
 import { predictOpens } from "@/lib/teaching/news/predictOpens";
+import { nativeLangFromProfile } from "@/lib/teaching/nativeLang";
 
 // Instant Learn cron topper (spec §5): once daily (Vercel Hobby caps crons at
 // once/day — an hourly schedule is REJECTED at deploy and silently produces no
@@ -62,10 +63,8 @@ export async function GET(req: Request) {
       if (!anchor) continue;
       const level = prof?.cefr_level?.trim() || "B1";
       const language = prof?.preferences?.learn?.contentLanguage?.trim() || "en";
-      // Cron has no request locale — native_language then non-en ui_language.
-      const l1 =
-        prof?.native_language?.trim() ||
-        (prof?.ui_language && prof.ui_language.trim() !== "en" ? prof.ui_language.trim() : null);
+      // Cron has no request locale — the shared request-free tiers only.
+      const l1 = nativeLangFromProfile(prof?.native_language, prof?.ui_language);
 
       // Bank-first getFeed; when the bank is thin the cold path runs HERE, in
       // the cron, off any user's clock. (after() also works in route handlers,

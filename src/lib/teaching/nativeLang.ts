@@ -23,12 +23,24 @@ export async function resolveNativeLang(
     .select("native_language, ui_language")
     .eq("id", userId)
     .maybeSingle<{ native_language: string | null; ui_language: string | null }>();
-  const native = data?.native_language;
-  if (typeof native === "string" && native.trim()) return native.trim();
-  const ui = data?.ui_language;
-  if (typeof ui === "string" && ui.trim() && ui.trim() !== "en") return ui.trim();
+  const fromProfile = nativeLangFromProfile(data?.native_language, data?.ui_language);
+  if (fromProfile) return fromProfile;
 
   const resolved = await resolveLocale();
   if (resolved && resolved !== "en") return resolved;
+  return null;
+}
+
+/**
+ * The request-free first two resolution tiers (explicit native_language, then a
+ * non-English ui_language). Shared with contexts that have no request locale
+ * (the daily warm cron) so the tier logic can't drift.
+ */
+export function nativeLangFromProfile(
+  native: string | null | undefined,
+  ui: string | null | undefined,
+): string | null {
+  if (typeof native === "string" && native.trim()) return native.trim();
+  if (typeof ui === "string" && ui.trim() && ui.trim() !== "en") return ui.trim();
   return null;
 }

@@ -110,7 +110,9 @@ export async function getFeed(
     if (cached && cached.length >= FEED_MIN_CACHED) {
       const newest = Date.parse(cached[0].created_at);
       if (Number.isFinite(newest) && Date.now() - newest > FEED_TTL_MS) {
-        scheduleFeedRefresh(topic, level, language);
+        // Exclude the currently-banked ids so the top-up genuinely VARIES the
+        // bank (re-upserting the same stories would only bump created_at).
+        scheduleFeedRefresh(topic, level, language, cached.map((r) => r.id));
       }
       return cached.map((r, i) =>
         toFeedArticle(r.id, r.title, r.source_name, r.image_url, r.source_url, level, i, r.published_at),
@@ -124,14 +126,19 @@ export async function getFeed(
 /** Background top-up: re-run the cold pipeline post-response. Lock + budget +
  *  kill-switch guarded; best-effort (a failure just leaves the stale-but-viable
  *  feed serving until the next trigger). Only called from request scope. */
-function scheduleFeedRefresh(topic: string, level: string, language: string): void {
+function scheduleFeedRefresh(
+  topic: string,
+  level: string,
+  language: string,
+  excludeIds: string[],
+): void {
   if (warmDisabled()) return;
   after(async () => {
     try {
       const key = `feed:${topic.toLowerCase().trim()}:${level}:${language}`;
       if (!(await acquireWarmLock(key, FEED_REFRESH_LOCK_TTL))) return;
       if (!(await consumeWarmBudget(FEED_REFRESH_COST))) return;
-      await fetchAndStoreFeed(topic, level, language, new Set());
+      await fetchAndStoreFeed(topic, level, language, new Set(excludeIds));
     } catch (error) {
       console.error("[warm] feed refresh failed", topic, error);
     }

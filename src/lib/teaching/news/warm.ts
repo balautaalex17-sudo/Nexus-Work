@@ -1,5 +1,6 @@
 import "server-only";
 
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getOrLevelArticle, getArticleGlossSource, saveArticleGlosses } from "@/lib/teaching/news/feed";
 import { translateWords, languageName } from "@/lib/teaching/translate";
 import { extractAllWords } from "@/lib/teaching/words";
@@ -16,7 +17,6 @@ import { warmDisabled, acquireWarmLock, consumeWarmBudget } from "@/lib/teaching
 export const MAX_PREGLOSS_WORDS = 240;
 
 const WARM_ARTICLE_LOCK_TTL = 120; // seconds; a level+gloss round is ~5-15s
-const WARM_COST_PER_ARTICLE = 2; // level + gloss = up to 2 AI calls
 
 /**
  * Gloss core used by warmArticles: translate the article's not-yet-cached
@@ -55,11 +55,31 @@ export async function warmArticles(
   const langKey = l1LangCode ?? "en";
   const toLang = languageName(l1LangCode);
 
+  const admin = createAdminClient();
   for (const id of articleIds) {
     try {
+      // Peek the shared row FIRST (one cheap read, no AI): a fully-warmed
+      // article (leveled body + this L1's gloss map present) costs nothing —
+      // popular already-warm articles must not drain the daily budget on
+      // no-ops. The gloss-map presence check is coarse (it may not cover every
+      // word), but the on-open gloss action tops up any stragglers lazily.
+      const { data: row } = await admin
+        .from("leveled_articles")
+        .select("body")
+        .eq("id", id)
+        .maybeSingle<{ body: { leveled?: unknown; glosses?: Record<string, unknown> } | null }>();
+      if (!row) continue;
+      const needLevel = !row.body?.leveled;
+      const needGloss = !row.body?.glosses?.[langKey];
+      if (!needLevel && !needGloss) continue;
+
       const locked = await acquireWarmLock(`article:${id}:${langKey}`, WARM_ARTICLE_LOCK_TTL);
       if (!locked) continue;
-      if (!(await consumeWarmBudget(WARM_COST_PER_ARTICLE))) return; // budget spent for today
+      // Charge only the work actually needed. On denial the just-taken lock
+      // self-expires (120s) — an acceptable bound; budget denial means warming
+      // is done for the day anyway.
+      const cost = (needLevel ? 1 : 0) + (needGloss ? 1 : 0);
+      if (!(await consumeWarmBudget(cost))) return;
 
       // Level the body if missing (no-op read when already leveled). Throws
       // LEVEL_FAILED on a transient AI failure — absorbed below, article stays lazy.

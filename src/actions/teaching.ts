@@ -335,8 +335,12 @@ export async function getFeedAction(
 
     const resolvedLevel = await effectiveLevel(supabase, userId, level);
     const resolvedLang = await effectiveContentLanguage(supabase, userId, language);
-    const feed = await getFeed(topic, resolvedLevel, resolvedLang, parsedOpts.success ? parsedOpts.data : undefined);
-    const l1 = await resolveNativeLang(supabase, userId);
+    // l1 rides the same await as the feed (no serve-path latency); skipped
+    // entirely when warming is off.
+    const [feed, l1] = await Promise.all([
+      getFeed(topic, resolvedLevel, resolvedLang, parsedOpts.success ? parsedOpts.data : undefined),
+      warmDisabled() ? Promise.resolve(null) : resolveNativeLang(supabase, userId),
+    ]);
     scheduleFeedWarm(feed, l1, NO_AFFINITY);
     return { feed };
   } catch (error) {
@@ -364,13 +368,10 @@ export async function getForYouFeedAction(
     const resolvedLevel = await effectiveLevel(supabase, userId, level);
     const resolvedLang = await effectiveContentLanguage(supabase, userId, language);
     const topics = await deriveForYouTopics(supabase, userId);
-    const feed = await getForYouFeed(
-      resolvedLevel,
-      resolvedLang,
-      topics,
-      parsedOpts.success ? parsedOpts.data : undefined,
-    );
-    const l1 = await resolveNativeLang(supabase, userId);
+    const [feed, l1] = await Promise.all([
+      getForYouFeed(resolvedLevel, resolvedLang, topics, parsedOpts.success ? parsedOpts.data : undefined),
+      warmDisabled() ? Promise.resolve(null) : resolveNativeLang(supabase, userId),
+    ]);
     scheduleFeedWarm(feed, l1, {
       anchorTopic: topics.find((t) => t.anchor)?.topic ?? null,
       affinityTopics: topics.filter((t) => !t.anchor).map((t) => t.topic),
@@ -465,13 +466,13 @@ export async function getFeedBundleAction(
 
     const resolvedLevel = await effectiveLevel(supabase, userId, level);
     const resolvedLang = await effectiveContentLanguage(supabase, userId, language);
-    const [feed, mostReadDb, subtopics, saved] = await Promise.all([
+    const [feed, mostReadDb, subtopics, saved, l1] = await Promise.all([
       getFeed(topic, resolvedLevel, resolvedLang, parsedOpts.success ? parsedOpts.data : undefined),
       getMostRead(topic, resolvedLevel, resolvedLang),
       getSubtopics(topic, resolvedLang),
       readSavedArticles(supabase, userId),
+      warmDisabled() ? Promise.resolve(null) : resolveNativeLang(supabase, userId),
     ]);
-    const l1 = await resolveNativeLang(supabase, userId);
     scheduleFeedWarm(feed, l1, NO_AFFINITY);
     return {
       bundle: {
@@ -504,12 +505,12 @@ export async function getForYouBundleAction(
     const resolvedLevel = await effectiveLevel(supabase, userId, level);
     const resolvedLang = await effectiveContentLanguage(supabase, userId, language);
     const topics = await deriveForYouTopics(supabase, userId);
-    const [feed, mostReadDb, saved] = await Promise.all([
+    const [feed, mostReadDb, saved, l1] = await Promise.all([
       getForYouFeed(resolvedLevel, resolvedLang, topics, parsedOpts.success ? parsedOpts.data : undefined),
       getMostRead(null, resolvedLevel, resolvedLang),
       readSavedArticles(supabase, userId),
+      warmDisabled() ? Promise.resolve(null) : resolveNativeLang(supabase, userId),
     ]);
-    const l1 = await resolveNativeLang(supabase, userId);
     scheduleFeedWarm(feed, l1, {
       anchorTopic: topics.find((t) => t.anchor)?.topic ?? null,
       affinityTopics: topics.filter((t) => !t.anchor).map((t) => t.topic),
@@ -623,14 +624,16 @@ export async function getArticleAction(
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized", notFound: true };
 
-    const article = await getOrLevelArticle(id);
+    const [article, l1] = await Promise.all([
+      getOrLevelArticle(id),
+      warmDisabled() ? Promise.resolve(null) : resolveNativeLang(supabase, userId),
+    ]);
     if (!article) return { error: "Article not found.", notFound: true };
 
     // Strongest live signal (Instant Learn spec §3b): while they read this,
     // pre-warm where they'll go next — prev/next neighbors + top related. l1
-    // resolved now (request-scoped); the work runs post-response.
+    // resolved above (request-scoped); the work runs post-response.
     if (!warmDisabled()) {
-      const l1 = await resolveNativeLang(supabase, userId);
       after(async () => {
         try {
           const [related, neighbors] = await Promise.all([
