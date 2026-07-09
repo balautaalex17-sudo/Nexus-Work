@@ -1,16 +1,18 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { BookmarkSimple, Check } from "@phosphor-icons/react/dist/ssr";
+import { BookmarkSimple, Check, Clock } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import { GLOSSES, tokenize, type DemoArticle, type LocaleCode } from "./demoData";
 
-// The demo's Reader tab: every word in the headline + body is a real
-// <button>, tap-to-gloss, mirroring GlossedText/WordBubble styling exactly
-// (without importing them — this family stays import-free from
-// src/lib/teaching/*). Only one bubble is ever open (openWord is a single
-// value owned by LearnShowcase), so the Save button inside it can carry a
-// stable data-ld-target for the ghost cursor.
+// The demo's Reader tab — a 1:1 miniature of the real magazine ArticleReader:
+// tappable headline (font-display, leading-[1.1]) → byline row (source · read
+// time · level pill) → the article image below the headline (aspect-[16/9]
+// box so layout never shifts while it loads) → the serif body at the reader's
+// exact type scale (text-[1.12rem] leading-[1.9]). Every word is a real
+// <button> with the gloss bubble copied from GlossedText/WordBubble — without
+// importing them (the landing stays decoupled from src/lib/teaching/*).
 
 export interface OpenWord {
   id: string;
@@ -34,6 +36,7 @@ export function DemoReader({
   onSave: (word: string) => void;
 }) {
   const t = useTranslations("landing");
+  const [imgFailed, setImgFailed] = useState(false);
 
   const gloss = (word: string) => GLOSSES[word]?.[locale] ?? GLOSSES[word]?.en ?? word;
 
@@ -66,7 +69,9 @@ export function DemoReader({
             <span
               onClick={(e) => e.stopPropagation()}
               className={cn(
-                "bubble-in absolute left-1/2 z-20 w-[min(17rem,78vw)] -translate-x-1/2 rounded-2xl border border-[#DED8CF] bg-[#FEFEFA] p-3 text-left shadow-float",
+                // font-sans/text-sm reset: the bubble also renders inside the
+                // display-type HEADLINE, and must not inherit its scale.
+                "bubble-in absolute left-1/2 z-20 w-[min(17rem,78vw)] -translate-x-1/2 rounded-2xl border border-[#DED8CF] bg-[#FEFEFA] p-3 text-left font-sans text-sm font-normal normal-case leading-snug tracking-normal shadow-float",
                 openWord?.flip ? "bottom-full mb-1.5" : "top-full mt-1.5",
               )}
             >
@@ -97,15 +102,41 @@ export function DemoReader({
     });
 
   return (
-    <div>
-      <div className="mb-2 flex items-center gap-2">
+    <div className="mx-auto max-w-2xl">
+      <h3 className="font-display text-2xl font-bold leading-[1.1] text-[#2C2C24] sm:text-3xl">
+        {renderTokens(article.headline, "h")}
+      </h3>
+
+      {/* Byline row — source · read time · level, like the reader's BylineRow. */}
+      <div className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-2 text-[13px] font-medium text-[#65645C]">
+        <span>{t("learnDemo.demoByline")}</span>
+        <span aria-hidden>·</span>
+        <Clock size={13} weight="bold" aria-hidden className="flex-none" />
+        <span>{t("learnDemo.readTime")}</span>
+        <span aria-hidden>·</span>
         <span className="rounded-md bg-[#5D7052]/10 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#5D7052]">
           {t("learnDemo.level")}
         </span>
-        <span className="text-[11px] font-semibold text-[#A6A192]">{t("learnDemo.demoByline")}</span>
       </div>
-      <h3 className="font-display text-xl font-bold leading-snug text-[#2C2C24]">{renderTokens(article.headline, "h")}</h3>
-      <p className="mt-3 text-[15px] leading-relaxed text-[#45403A]">{renderTokens(article.body, "b")}</p>
+
+      {/* Image below the headline, in a fixed aspect box (no layout shift while
+          it loads — the ghost cursor measures word positions at glide time). */}
+      {!imgFailed && (
+        <div className="relative mt-5 aspect-[16/9] w-full overflow-hidden rounded-[1.5rem] bg-[#EDE8E1] ring-1 ring-inset ring-black/[0.06]">
+          {/* eslint-disable-next-line @next/next/no-img-element -- demo photo; hides on error */}
+          <img
+            src={article.image}
+            alt=""
+            aria-hidden
+            onError={() => setImgFailed(true)}
+            className="h-full w-full object-cover"
+          />
+        </div>
+      )}
+
+      <p className="mt-5 font-display text-[1.12rem] leading-[1.9] text-[#2C2C24]">
+        {renderTokens(article.body, "b")}
+      </p>
     </div>
   );
 }

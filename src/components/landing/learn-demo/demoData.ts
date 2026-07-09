@@ -106,10 +106,12 @@ export const DEMO_ARTICLES: DemoArticle[] = [
 ];
 
 /** The ghost self-demo always opens the default (first) topic and taps this
- *  exact word — it appears exactly once in the space article, so a single
- *  `[data-ld-word="rover"]` lookup is unambiguous. */
+ *  exact word in the HEADLINE — the headline sits at the top of the Reader so
+ *  the bubble beat is always above the fold (the body can fall below it once
+ *  the magazine image is in). `[data-ld-word="water"]` matches the headline
+ *  occurrence first in document order. */
 export const GHOST_ARTICLE_ID: TopicKey = "space";
-export const GHOST_TARGET_WORD = "rover";
+export const GHOST_TARGET_WORD = "water";
 
 // Every distinct word across all three headlines+bodies gets one shared
 // contextual gloss (lowercase key, apostrophes/hyphens kept, e.g. "earth's",

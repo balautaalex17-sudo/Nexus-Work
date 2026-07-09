@@ -43,10 +43,11 @@ const ARRIVE = 900; // cursor glide duration, matches the CSS transition below
 const SAVE_FLASH_MS = 1600; // how long the "pack" pose holds after a save
 
 // The ghost opens the bubble through the SAME state path a real tap uses, so
-// its openWord.id must be the Reader's real token id (`b-<index>` over
-// tokenize(body)) — a synthetic id would anchor no bubble.
-const GHOST_WORD_ID = `b-${tokenize(
-  (DEMO_ARTICLES.find((a) => a.id === GHOST_ARTICLE_ID) ?? DEMO_ARTICLES[0]).body,
+// its openWord.id must be the Reader's real token id — `h-<index>` over
+// tokenize(headline), matching the headline occurrence the cursor glides to.
+// A synthetic id would anchor no bubble.
+const GHOST_WORD_ID = `h-${tokenize(
+  (DEMO_ARTICLES.find((a) => a.id === GHOST_ARTICLE_ID) ?? DEMO_ARTICLES[0]).headline,
 ).findIndex((tok) => tok.word === GHOST_TARGET_WORD)}`;
 
 interface CursorState {
@@ -106,6 +107,12 @@ export function LearnShowcase() {
   const selectTopic = useCallback((id: TopicKey) => {
     setArticleId(id);
     setOpenWord(null);
+  }, []);
+
+  const openArticle = useCallback((id: TopicKey) => {
+    setArticleId(id);
+    setOpenWord(null);
+    setTab("reader");
   }, []);
 
   // A stale open bubble from a previous tab never leaks into pose/rendering.
@@ -209,7 +216,7 @@ export function LearnShowcase() {
       </Reveal>
 
       <Reveal delay={0.12}>
-        <div className="relative mx-auto max-w-2xl">
+        <div className="relative mx-auto max-w-5xl">
           {/* Mobile: mascot sits above the frame, centered, in normal flow. */}
           <div className="mb-3 flex justify-center md:hidden">
             <Mascot pose={pose} animate={inView} width={64} />
@@ -226,10 +233,11 @@ export function LearnShowcase() {
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFE9DE] p-3 sm:p-4">
+              {/* Segmented control cloned from LearnSectionTabs (the real Learn nav). */}
               <div
                 role="tablist"
                 aria-label={t("learnDemo.tabsAriaLabel")}
-                className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#DED8CF] bg-[#FBFAF4] p-1"
+                className="flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#DED8CF] bg-[#FEFEFA] p-1 shadow-soft"
               >
                 {TABS.map((key) => {
                   const active = tab === key;
@@ -242,7 +250,7 @@ export function LearnShowcase() {
                       data-ld-target={key === "vocabulary" ? "tab-vocabulary" : undefined}
                       onClick={() => setTab(key)}
                       className={cn(
-                        "whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors",
+                        "whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold transition-colors",
                         active ? "bg-[#5D7052] text-white" : "text-[#45403A] hover:text-[#2C2C24]",
                       )}
                     >
@@ -263,7 +271,7 @@ export function LearnShowcase() {
                   articles={DEMO_ARTICLES}
                   activeId={articleId}
                   onSelectTopic={selectTopic}
-                  onOpenArticle={() => setTab("reader")}
+                  onOpenArticle={openArticle}
                 />
               )}
               {tab === "reader" && (
@@ -276,8 +284,16 @@ export function LearnShowcase() {
                   onSave={saveWord}
                 />
               )}
-              {tab === "vocabulary" && <DemoVocab saved={saved} locale={locale} />}
-              {tab === "talk" && <DemoTalk key={articleId} article={article} />}
+              {tab === "vocabulary" && (
+                <div className="mx-auto max-w-3xl">
+                  <DemoVocab saved={saved} locale={locale} />
+                </div>
+              )}
+              {tab === "talk" && (
+                <div className="mx-auto max-w-2xl">
+                  <DemoTalk key={articleId} article={article} />
+                </div>
+              )}
             </div>
 
             {nudgeVisible && (

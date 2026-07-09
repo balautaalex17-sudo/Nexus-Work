@@ -61,7 +61,10 @@ export const config = {
   // unauthenticated, so an asset NOT in this list gets redirected to /login
   // instead of served — the browser then shows a broken-image icon for the
   // nav mark. Same fix as /mascot: treat it like /icons.
+  // learn/news = the landing demo's static photos (public/learn/news/*.webp);
+  // without the exclusion a logged-out visitor's <img> request gets redirected
+  // to /login and the card falls back to its gradient.
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|icons|icon.png|apple-icon.png|mascot|logo-emblem.png|logo.png).*)",
+    "/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|icons|icon.png|apple-icon.png|mascot|learn/news|logo-emblem.png|logo.png).*)",
   ],
 };
