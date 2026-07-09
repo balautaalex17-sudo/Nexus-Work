@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { ArrowsClockwise, BookmarkSimple, MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
+import { ArrowsClockwise, BookmarkSimple, MagnifyingGlass, Play } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import type { DueReview, VocabHorizonData, VocabularyStats, VocabularyWord, WordStatus } from "@/lib/teaching/feedTypes";
 import { getDueReviewsAction, getVocabularyAction } from "@/actions/teaching";
@@ -113,8 +113,9 @@ export function VocabularyTab() {
           {words.length > 0 && (
             <Link
               href="/learn/flashcards"
-              className="submit-btn !bg-transparent !text-[#45403A] !shadow-none border border-[#DED8CF]"
+              className="inline-flex items-center gap-2 rounded-full border-2 border-[#5D7052] px-7 py-3 text-sm font-bold text-[#5D7052] transition-colors hover:bg-[#5D7052] hover:text-white active:scale-[0.96]"
             >
+              <Play size={14} weight="fill" aria-hidden />
               {t("vocab.practiceAll")}
             </Link>
           )}
@@ -195,7 +196,7 @@ export function VocabularyTab() {
       <div className="space-y-7">
         {groups.map(({ topic, items }) => (
           <section key={topic || "__none"} className="space-y-3">
-            <div className="flex items-baseline justify-between gap-3 border-b border-[#DED8CF] pb-2">
+            <div className="flex items-center justify-between gap-3 border-b border-[#DED8CF] pb-2">
               <h2 className="flex items-baseline gap-2.5 font-display text-lg font-bold text-[#2C2C24]">
                 {topicLabel(topic, t("vocab.noTopic"))}
                 <span className="text-sm font-semibold text-[#A6A192]">{items.length}</span>
@@ -203,8 +204,9 @@ export function VocabularyTab() {
               {topic && (
                 <Link
                   href={`/learn/flashcards?topic=${encodeURIComponent(topic)}`}
-                  className="flex-none text-xs font-bold uppercase tracking-wider text-[#5D7052] hover:underline"
+                  className="inline-flex flex-none items-center gap-1 rounded-full border border-[#5D7052]/40 px-3 py-1 text-xs font-bold text-[#5D7052] transition-colors hover:bg-[#5D7052] hover:text-white"
                 >
+                  <Play size={11} weight="fill" aria-hidden />
                   {t("vocab.practiceTopic")}
                 </Link>
               )}
