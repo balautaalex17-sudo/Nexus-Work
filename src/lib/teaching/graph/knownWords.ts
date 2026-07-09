@@ -306,15 +306,18 @@ export async function gradeReview(
 const EXPOSURE_KNOWN_THRESHOLD = 4;
 
 /**
- * Promote passively-known words: a harvested ('new') word the learner has met at
- * least EXPOSURE_KNOWN_THRESHOLD times across reading — and never needed to look
- * up or save — is treated as known. Only safe because harvest precision was
- * validated on clean leveled text first (KTD5). One bulk update.
+ * Move heavily-exposed words into active learning: a harvested ('new') word the
+ * learner has met at least EXPOSURE_KNOWN_THRESHOLD times — and never needed to
+ * look up or save — enters the SAME spaced-repetition rotation as an explicitly
+ * saved word (status 'learning' + a fresh SRS state). It only becomes 'known'
+ * once it survives real recall checks via gradeReview's isGraduated test (reps>=3
+ * AND interval>=21d) — vocab pipeline tier-1: exposure alone must never silently
+ * mark a word "known" (recognition != recall). One bulk update.
  */
-export async function promoteExposedWords(supabase: SupabaseClient, userId: string): Promise<void> {
+export async function promoteExposedWords(supabase: SupabaseClient, userId: string, now: Date): Promise<void> {
   await supabase
     .from("word_knowledge")
-    .update({ status: "known" })
+    .update({ status: "learning", srs: initialSrs(now), learning_started_at: now.toISOString() })
     .eq("user_id", userId)
     .eq("status", "new")
     .gte("times_seen", EXPOSURE_KNOWN_THRESHOLD);

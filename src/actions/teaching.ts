@@ -735,8 +735,9 @@ export async function harvestArticleAction(
     const lemmaMap = await lemmatize(candidates);
     const items = candidates.map((w) => ({ lemma: lemmaMap[w] ?? w, display: w }));
     await harvestWords(supabase, userId, items, articleId);
-    // Promote words seen often enough to count as passively known (KTD5-gated).
-    await promoteExposedWords(supabase, userId);
+    // Move heavily-exposed words into active review — never straight to "known"
+    // (vocab pipeline tier-1: exposure alone is not proof of recall).
+    await promoteExposedWords(supabase, userId, new Date());
     return { ok: true };
   } catch (error) {
     console.error("[teaching] harvestArticleAction failed", error);
