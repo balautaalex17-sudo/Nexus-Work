@@ -36,6 +36,7 @@ import { extractAllWords, normalizeWord } from "@/lib/teaching/words";
 import { languageName, translateWordEntry, translateWords } from "@/lib/teaching/translate";
 import { contentLanguageForExam, isLearnLang } from "@/lib/teaching/language";
 import { harvestCandidates } from "@/lib/teaching/graph/harvest";
+import { isAutoKnownWord } from "@/lib/teaching/graph/frequency";
 import { lemmatize } from "@/lib/teaching/graph/lemmatize";
 import { computeHorizon } from "@/lib/teaching/eRVS";
 import {
@@ -726,7 +727,9 @@ export async function harvestArticleAction(
     const src = await getArticleGlossSource(articleId, "en");
     if (!src || src.paragraphs.length === 0) return { ok: true };
 
-    const candidates = harvestCandidates(src.paragraphs).slice(0, MAX_HARVEST_WORDS);
+    const candidates = harvestCandidates(src.paragraphs)
+      .filter((w) => !isAutoKnownWord(w))
+      .slice(0, MAX_HARVEST_WORDS);
     if (candidates.length === 0) return { ok: true };
 
     const lemmaMap = await lemmatize(candidates);
