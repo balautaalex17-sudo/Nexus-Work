@@ -23,6 +23,11 @@
     "hint": "Limba interfeței și unde apar explicațiile.",
     "explanationsInNative": "Afișează explicațiile în limba mea maternă"
   },
+  "vocab": {
+    "title": "Vocabulary",
+    "hint": "How many new words you can add to active learning per day",
+    "dailyLimit": "Daily save limit"
+  },
   "account": {
     "data": {
       "heading": "Date și confidențialitate",

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { updateProfileAction } from "@/actions/profile";
 import { type Profile, type ProfileUpdateInput } from "@/lib/profile/types";
 import { SUPPORTED_LOCALES, LOCALE_NATIVE_NAMES } from "@/i18n/config";
+import { DEFAULT_DAILY_SAVE_LIMIT } from "@/lib/teaching/feedTypes";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
@@ -32,6 +33,9 @@ export function SettingsForm({ profile }: { profile: Profile }) {
   const [explainNative, setExplainNative] = useState(
     profile.preferences.language?.explanationsInNativeLanguage ?? false,
   );
+  const [dailySaveLimit, setDailySaveLimit] = useState(
+    profile.preferences.learn?.dailySaveLimit ?? DEFAULT_DAILY_SAVE_LIMIT,
+  );
   const [pending, startTransition] = useTransition();
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -42,6 +46,7 @@ export function SettingsForm({ profile }: { profile: Profile }) {
       uiLanguage,
       preferences: {
         language: { explanationsInNativeLanguage: explainNative },
+        learn: { ...profile.preferences.learn, dailySaveLimit },
       },
     };
     startTransition(async () => {
@@ -95,6 +100,22 @@ export function SettingsForm({ profile }: { profile: Profile }) {
           />
           <span className="text-sm text-[#2C2C24]">{t("language.explanationsInNative")}</span>
         </label>
+      </SectionBlock>
+
+      <SectionBlock title={t("vocab.title")} hint={t("vocab.hint")}>
+        <div>
+          <label htmlFor="dailySaveLimit" className={labelClass}>
+            {t("vocab.dailyLimit")}
+          </label>
+          <Input
+            id="dailySaveLimit"
+            type="number"
+            min={1}
+            max={50}
+            value={dailySaveLimit}
+            onChange={(e) => setDailySaveLimit(Math.min(50, Math.max(1, Number(e.target.value) || 1)))}
+          />
+        </div>
       </SectionBlock>
 
       {/* Sticky on mobile so Save is always reachable above the bottom tab bar
