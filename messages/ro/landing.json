@@ -36,28 +36,37 @@
   "exams": {
     "eyebrow": "Creat pentru examene reale"
   },
-  "loop": {
-    "eyebrow": "Bucla de exersare",
-    "title": "Exercițiu care chiar rămâne.",
-    "again": "din nou"
-  },
-  "features": {
-    "generated": {
-      "label": "Generat în câteva secunde",
-      "sub": "Orice examen, orice parte, la nivelul tău"
+  "learnDemo": {
+    "eyebrow": "Descoperă Learn",
+    "heading": "Învață engleza din știri pe care chiar vrei să le citești.",
+    "lede": "Atinge orice cuvânt pentru o traducere instantă, salvează-l și vezi cum intră în vocabularul tău — încearcă mini-demo-ul de mai jos.",
+    "tabsAriaLabel": "Secțiunile demo",
+    "tabs": {
+      "feed": "Flux",
+      "reader": "Cititor",
+      "vocabulary": "Vocabular",
+      "talk": "Conversație"
     },
-    "marked": {
-      "label": "Corectat instantaneu",
-      "sub": "Notat după baremul oficial"
+    "wordsSaved": "{count, plural, =0 {Niciun cuvânt salvat încă} one {# cuvânt salvat} few {# cuvinte salvate} other {# de cuvinte salvate}}",
+    "topics": {
+      "space": "Spațiu",
+      "science": "Știință",
+      "earth": "Planeta Pământ"
     },
-    "explained": {
-      "label": "Explicat clar",
-      "sub": "Pe înțeles, sau în limba ta"
+    "level": "B1",
+    "demoByline": "Demo",
+    "save": "Salvează",
+    "saved": "Salvat",
+    "learning": "În învățare",
+    "vocabEmptyTitle": "Niciun cuvânt încă",
+    "vocabEmptyBody": "Atinge un cuvânt în Cititor ca să-l salvezi aici.",
+    "talk": {
+      "partnerLabel": "Partener",
+      "youLabel": "Tu",
+      "youSaid": "Ai spus",
+      "naturalWay": "Varianta naturală"
     },
-    "remembered": {
-      "label": "Greșeli reținute",
-      "sub": "Reexersate până le fixezi"
-    }
+    "tryIt": "Încearcă și tu — atinge orice cuvânt"
   },
   "marquee": {
     "eyebrow": "Proaspăt de fiecare dată — nimic de memorat",

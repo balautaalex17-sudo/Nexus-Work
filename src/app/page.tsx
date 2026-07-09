@@ -10,7 +10,7 @@ import { NavPill } from "@/components/ui/NavPill";
 import { LiveMarkDemo } from "@/components/landing/LiveMarkDemo";
 import { HeroOrbs } from "@/components/landing/HeroOrbs";
 import { ScopeChips } from "@/components/landing/ScopeChips";
-import { FeatureStrip } from "@/components/landing/FeatureStrip";
+import { LearnShowcase } from "@/components/landing/learn-demo/LearnShowcase";
 import { FreshMarquee } from "@/components/landing/FreshMarquee";
 import { FaqAccordion } from "@/components/landing/FaqAccordion";
 import { StickyCta } from "@/components/landing/StickyCta";
@@ -199,9 +199,9 @@ export default async function LandingPage() {
         <ExamConstellation />
       </Section>
 
-      {/* ───────────────── The value loop ───────────────── */}
+      {/* ───────────────── Learn showcase (interactive demo) ───────────────── */}
       <Section maxWidth="2xl" spacing="sm" id="how-it-works" className="scroll-mt-24">
-        <FeatureStrip />
+        <LearnShowcase />
       </Section>
 
       {/* ───────────────── Fresh every time (marquee) ───────────────── */}

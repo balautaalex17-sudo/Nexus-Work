@@ -36,28 +36,37 @@
   "exams": {
     "eyebrow": "Built for real exams"
   },
-  "loop": {
-    "eyebrow": "The practice loop",
-    "title": "Practice that actually sticks.",
-    "again": "again"
-  },
-  "features": {
-    "generated": {
-      "label": "Generated in seconds",
-      "sub": "Any exam, any part, at your level"
+  "learnDemo": {
+    "eyebrow": "Meet Learn",
+    "heading": "Learn English from news you actually want to read.",
+    "lede": "Tap any word for an instant translation, save it, and watch it move into your vocabulary — try the mini demo below.",
+    "tabsAriaLabel": "Demo sections",
+    "tabs": {
+      "feed": "Feed",
+      "reader": "Reader",
+      "vocabulary": "Vocabulary",
+      "talk": "Talk"
     },
-    "marked": {
-      "label": "Marked instantly",
-      "sub": "Scored on the official mark scheme"
+    "wordsSaved": "{count, plural, =0 {No words saved yet} one {# word saved} other {# words saved}}",
+    "topics": {
+      "space": "Space",
+      "science": "Science",
+      "earth": "Planet Earth"
     },
-    "explained": {
-      "label": "Explained clearly",
-      "sub": "In plain terms, or your own language"
+    "level": "B1",
+    "demoByline": "Demo",
+    "save": "Save",
+    "saved": "Saved",
+    "learning": "Learning",
+    "vocabEmptyTitle": "No words yet",
+    "vocabEmptyBody": "Tap a word in the Reader to save it here.",
+    "talk": {
+      "partnerLabel": "Partner",
+      "youLabel": "You",
+      "youSaid": "You said",
+      "naturalWay": "The natural way"
     },
-    "remembered": {
-      "label": "Mistakes remembered",
-      "sub": "Drilled back until they stick"
-    }
+    "tryIt": "Try it yourself — tap any word"
   },
   "marquee": {
     "eyebrow": "Fresh every time — nothing to memorize",

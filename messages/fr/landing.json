@@ -36,28 +36,37 @@
   "exams": {
     "eyebrow": "Conçu pour de vrais examens"
   },
-  "loop": {
-    "eyebrow": "La boucle d'entraînement",
-    "title": "Un entraînement qui reste vraiment.",
-    "again": "encore"
-  },
-  "features": {
-    "generated": {
-      "label": "Généré en quelques secondes",
-      "sub": "Tout examen, toute partie, à votre niveau"
+  "learnDemo": {
+    "eyebrow": "Découvrez Learn",
+    "heading": "Apprenez l'anglais avec des actus que vous avez vraiment envie de lire.",
+    "lede": "Touchez n'importe quel mot pour une traduction instantanée, enregistrez-le et regardez-le rejoindre votre vocabulaire — essayez la mini démo ci-dessous.",
+    "tabsAriaLabel": "Sections de la démo",
+    "tabs": {
+      "feed": "Fil",
+      "reader": "Lecteur",
+      "vocabulary": "Vocabulaire",
+      "talk": "Conversation"
     },
-    "marked": {
-      "label": "Corrigé instantanément",
-      "sub": "Noté selon le barème officiel"
+    "wordsSaved": "{count, plural, =0 {Aucun mot enregistré pour l'instant} one {# mot enregistré} other {# mots enregistrés}}",
+    "topics": {
+      "space": "Espace",
+      "science": "Science",
+      "earth": "Planète Terre"
     },
-    "explained": {
-      "label": "Expliqué clairement",
-      "sub": "En clair, ou dans votre langue"
+    "level": "B1",
+    "demoByline": "Demo",
+    "save": "Enregistrer",
+    "saved": "Enregistré",
+    "learning": "En cours",
+    "vocabEmptyTitle": "Pas encore de mots",
+    "vocabEmptyBody": "Touchez un mot dans le Lecteur pour l'enregistrer ici.",
+    "talk": {
+      "partnerLabel": "Partenaire",
+      "youLabel": "Vous",
+      "youSaid": "Vous avez dit",
+      "naturalWay": "La tournure naturelle"
     },
-    "remembered": {
-      "label": "Erreurs mémorisées",
-      "sub": "Retravaillées jusqu'à les maîtriser"
-    }
+    "tryIt": "À vous — touchez n'importe quel mot"
   },
   "marquee": {
     "eyebrow": "Inédit à chaque fois — rien à mémoriser",

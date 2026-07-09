@@ -36,28 +36,37 @@
   "exams": {
     "eyebrow": "Diseñado para exámenes reales"
   },
-  "loop": {
-    "eyebrow": "El ciclo de práctica",
-    "title": "Práctica que de verdad se queda.",
-    "again": "otra vez"
-  },
-  "features": {
-    "generated": {
-      "label": "Generado en segundos",
-      "sub": "Cualquier examen, cualquier parte, a tu nivel"
+  "learnDemo": {
+    "eyebrow": "Conoce Learn",
+    "heading": "Aprende inglés con noticias que de verdad quieres leer.",
+    "lede": "Toca cualquier palabra para una traducción instantánea, guárdala y mírala pasar a tu vocabulario — prueba la mini demo aquí abajo.",
+    "tabsAriaLabel": "Secciones de la demo",
+    "tabs": {
+      "feed": "Feed",
+      "reader": "Lector",
+      "vocabulary": "Vocabulario",
+      "talk": "Conversación"
     },
-    "marked": {
-      "label": "Corregido al instante",
-      "sub": "Según el baremo oficial"
+    "wordsSaved": "{count, plural, =0 {Ninguna palabra guardada aún} one {# palabra guardada} other {# palabras guardadas}}",
+    "topics": {
+      "space": "Espacio",
+      "science": "Ciencia",
+      "earth": "Planeta Tierra"
     },
-    "explained": {
-      "label": "Explicado con claridad",
-      "sub": "En términos claros, o en tu idioma"
+    "level": "B1",
+    "demoByline": "Demo",
+    "save": "Guardar",
+    "saved": "Guardada",
+    "learning": "Aprendiendo",
+    "vocabEmptyTitle": "Aún no hay palabras",
+    "vocabEmptyBody": "Toca una palabra en el Lector para guardarla aquí.",
+    "talk": {
+      "partnerLabel": "Compañero",
+      "youLabel": "Tú",
+      "youSaid": "Dijiste",
+      "naturalWay": "La forma natural"
     },
-    "remembered": {
-      "label": "Errores recordados",
-      "sub": "Repasados hasta que se te queden"
-    }
+    "tryIt": "Pruébalo tú — toca cualquier palabra"
   },
   "marquee": {
     "eyebrow": "Nuevo cada vez — nada que memorizar",
