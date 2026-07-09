@@ -39,7 +39,7 @@ function topicLabel(topic: string, fallback: string): string {
   return topic.charAt(0).toUpperCase() + topic.slice(1);
 }
 
-export function VocabularyTab() {
+export function VocabularyTab({ language }: { language: string }) {
   const t = useTranslations("learn");
   const statusLabel: Record<WordStatus, string> = {
     new: t("vocab.statusNew"),
@@ -59,7 +59,8 @@ export function VocabularyTab() {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([getVocabularyAction(), getDueReviewsAction()]).then(([vocabRes, dueRes]) => {
+    setLoading(true);
+    Promise.all([getVocabularyAction(language), getDueReviewsAction(language)]).then(([vocabRes, dueRes]) => {
       if (cancelled) return;
       if (!("error" in vocabRes)) {
         setWords(vocabRes.words);
@@ -73,11 +74,11 @@ export function VocabularyTab() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [language]);
 
   const saveUnknown = (w: UnknownWord) => {
     setSaveNotice(null);
-    void saveWordAction({ word: w.word, context: w.context || undefined }).then((res) => {
+    void saveWordAction({ word: w.word, context: w.context || undefined, language: w.language }).then((res) => {
       if (!("error" in res) && res.confirmed) {
         setUnknown((prev) => ({
           words: prev.words.filter((x) => x.lemma !== w.lemma),
@@ -140,7 +141,7 @@ export function VocabularyTab() {
         <div className="ml-auto flex items-center gap-2">
           {words.length > 0 && (
             <Link
-              href="/learn/flashcards"
+              href={`/learn/flashcards?lang=${language}`}
               className="inline-flex items-center gap-2 rounded-full border-2 border-[#5D7052] px-7 py-3 text-sm font-bold text-[#5D7052] transition-colors hover:bg-[#5D7052] hover:text-white active:scale-[0.96]"
             >
               <Play size={14} weight="fill" aria-hidden />
@@ -148,7 +149,7 @@ export function VocabularyTab() {
             </Link>
           )}
           {horizon.dueCount > 0 && (
-            <Link href="/learn/review" className="submit-btn">
+            <Link href={`/learn/review?lang=${language}`} className="submit-btn">
               <ArrowsClockwise size={16} weight="bold" aria-hidden />
               {t("vocab.review", { count: horizon.dueCount })}
             </Link>
@@ -163,7 +164,7 @@ export function VocabularyTab() {
             {dueReviews.slice(0, 8).map((r) => (
               <Link
                 key={r.lemma}
-                href="/learn/review"
+                href={`/learn/review?lang=${language}`}
                 className="rounded-full border border-[#C18C5D]/40 bg-[#FEFEFA] px-3 py-1 text-sm font-semibold text-[#45403A] transition-colors hover:border-[#C18C5D]"
               >
                 {r.word}
@@ -262,7 +263,7 @@ export function VocabularyTab() {
               </h2>
               {topic && (
                 <Link
-                  href={`/learn/flashcards?topic=${encodeURIComponent(topic)}`}
+                  href={`/learn/flashcards?topic=${encodeURIComponent(topic)}&lang=${language}`}
                   className="inline-flex flex-none items-center gap-1 rounded-full border border-[#5D7052]/40 px-3 py-1 text-xs font-bold text-[#5D7052] transition-colors hover:bg-[#5D7052] hover:text-white"
                 >
                   <Play size={11} weight="fill" aria-hidden />

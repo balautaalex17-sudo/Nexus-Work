@@ -7,7 +7,12 @@ export async function generateMetadata() {
   return { title: t("pageTitle") };
 }
 
-export default async function ReviewPage() {
+export default async function ReviewPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ lang?: string }>;
+}) {
+  const { lang } = await searchParams;
   const t = await getTranslations("learn.review");
   return (
     <Section maxWidth="md" className="!pt-6">
@@ -15,7 +20,7 @@ export default async function ReviewPage() {
       <h1 className="font-display text-[var(--text-2xl)] font-bold leading-tight text-[#2C2C24]">
         {t("pageHeading")}
       </h1>
-      <ReviewRunner />
+      <ReviewRunner language={lang} />
     </Section>
   );
 }

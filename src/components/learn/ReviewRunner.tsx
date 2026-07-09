@@ -12,7 +12,7 @@ import { WarmRetrieval, type RetrievalCard } from "./WarmRetrieval";
 // from the Personal Language Graph and runs warm retrieval, grading each card
 // back into the SRS. Honest empty state when nothing is due.
 
-export function ReviewRunner() {
+export function ReviewRunner({ language }: { language?: string }) {
   const t = useTranslations("learn.review");
   const [items, setItems] = useState<DueReview[] | null>(null);
   const [done, setDone] = useState(false);
@@ -20,14 +20,14 @@ export function ReviewRunner() {
 
   useEffect(() => {
     let cancelled = false;
-    getDueReviewsAction().then((res) => {
+    getDueReviewsAction(language).then((res) => {
       if (cancelled) return;
       setItems("error" in res ? [] : res.reviews);
     });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [language]);
 
   if (items === null) {
     return <div className="mx-auto mt-10 h-44 max-w-sm animate-pulse rounded-[1.5rem] bg-[#E6DCCD]/60" />;
@@ -75,7 +75,8 @@ export function ReviewRunner() {
       items={cards}
       onGrade={(lemma, grade) => {
         setReviewed((n) => n + 1);
-        void gradeReviewAction({ lemma, grade });
+        const itemLanguage = items.find((r) => r.lemma === lemma)?.language;
+        void gradeReviewAction({ lemma, grade, language: itemLanguage });
       }}
       onDone={() => setDone(true)}
     />

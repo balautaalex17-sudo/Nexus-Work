@@ -348,7 +348,7 @@ export function ExploreFeed({
       )}
 
       {tab === "vocab" ? (
-        <VocabularyTab />
+        <VocabularyTab language={language} />
       ) : tab === "theory" ? (
         <TheoryBody items={theoryItems} topics={theoryTopics} lang={normalizeLearnLang(initialLanguage)} />
       ) : loading ? (

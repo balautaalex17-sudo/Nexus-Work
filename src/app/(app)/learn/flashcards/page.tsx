@@ -12,11 +12,11 @@ export async function generateMetadata() {
 export default async function FlashcardsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ topic?: string }>;
+  searchParams: Promise<{ topic?: string; lang?: string }>;
 }) {
-  const { topic } = await searchParams;
+  const { topic, lang } = await searchParams;
   const t = await getTranslations("learn.flashcards");
-  const res = await getVocabularyAction();
+  const res = await getVocabularyAction(lang);
   const allWords = "error" in res ? [] : res.words;
   const words = topic ? allWords.filter((w) => w.topic === topic) : allWords;
 

@@ -2,10 +2,11 @@
 // pipeline (server) must derive the SAME key for a word, or a tap would miss the
 // pre-glossed map. Keep this pure and free of server-only imports.
 
-// A compact English function-word set. We skip these when pre-glossing an article
-// (cheap, common words a learner rarely needs translated); they stay tappable in
-// the reader (an on-demand lookup covers the rare tap).
-const STOPWORDS = new Set([
+// Compact function-word sets per Learn content language. We skip these when
+// pre-glossing/harvesting an article (cheap, common words a learner rarely
+// needs translated or tracked as vocabulary); they stay tappable in the
+// reader (an on-demand lookup covers the rare tap).
+const STOPWORDS_EN = new Set([
   "the", "a", "an", "and", "or", "but", "of", "to", "in", "on", "at", "for",
   "with", "by", "is", "are", "was", "were", "be", "been", "being", "am", "it",
   "its", "this", "that", "these", "those", "i", "you", "he", "she", "we", "they",
@@ -18,6 +19,43 @@ const STOPWORDS = new Set([
   "have", "has", "had", "get", "got", "their", "they're",
 ]);
 
+const STOPWORDS_ES = new Set([
+  "el", "la", "los", "las", "un", "una", "unos", "unas", "y", "o", "pero",
+  "de", "del", "al", "a", "en", "por", "para", "con", "sin", "sobre", "es",
+  "son", "era", "eran", "fue", "fueron", "ser", "estar", "está", "están",
+  "estaba", "estaban", "he", "ha", "han", "había", "esto", "eso", "esta",
+  "ese", "esa", "estos", "esas", "yo", "tú", "él", "ella", "nosotros",
+  "vosotros", "ellos", "ellas", "usted", "ustedes", "lo", "le", "les", "se",
+  "su", "sus", "mi", "mis", "tu", "tus", "nuestro", "nuestra", "como", "que",
+  "qué", "cual", "cuál", "quien", "quién", "cuando", "cuándo", "donde",
+  "dónde", "porque", "si", "sí", "no", "muy", "más", "menos", "también",
+  "solo", "sólo", "ya", "todo", "toda", "todos", "todas", "otro", "otra",
+  "entre", "hasta", "desde", "hay", "este", "esta",
+]);
+
+const STOPWORDS_FR = new Set([
+  "le", "la", "les", "un", "une", "des", "et", "ou", "mais", "de", "du",
+  "des", "au", "aux", "à", "en", "par", "pour", "avec", "sans", "sur", "est",
+  "sont", "était", "étaient", "fut", "furent", "être", "avoir", "a", "ai",
+  "as", "ont", "avait", "avaient", "ce", "cet", "cette", "ces", "ceci",
+  "cela", "je", "tu", "il", "elle", "nous", "vous", "ils", "elles", "on",
+  "lui", "leur", "leurs", "son", "sa", "ses", "mon", "ma", "mes", "ton",
+  "ta", "tes", "notre", "votre", "comme", "que", "qui", "quoi", "quand",
+  "où", "pourquoi", "si", "non", "oui", "très", "plus", "moins", "aussi",
+  "seulement", "déjà", "tout", "toute", "tous", "toutes", "autre", "autres",
+  "entre", "jusqu", "depuis", "il y a", "dans", "y", "ne", "pas",
+]);
+
+const STOPWORDS_BY_LANG: Record<string, Set<string>> = {
+  en: STOPWORDS_EN,
+  es: STOPWORDS_ES,
+  fr: STOPWORDS_FR,
+};
+
+function stopwordsFor(lang: string): Set<string> {
+  return STOPWORDS_BY_LANG[lang] ?? STOPWORDS_EN;
+}
+
 /** Lowercase + normalize curly/back apostrophes so server and client keys match. */
 export function normalizeWord(s: string): string {
   return s.toLowerCase().replace(/[`'‘’]/g, "'").trim();
@@ -28,14 +66,16 @@ const WORD_RE = /[\p{L}][\p{L}'‘’-]*/gu;
 
 /**
  * Extract content words worth pre-glossing from a block of text: alphabetic,
- * length >= 3, not a stopword. Lowercased + deduped, in first-seen order.
+ * length >= 3, not a stopword for the given Learn content language ("en" |
+ * "es" | "fr", defaults to "en"). Lowercased + deduped, in first-seen order.
  */
-export function extractWords(text: string): string[] {
+export function extractWords(text: string, lang = "en"): string[] {
+  const stop = stopwordsFor(lang);
   const out: string[] = [];
   const seen = new Set<string>();
   for (const m of text.matchAll(WORD_RE)) {
     const w = normalizeWord(m[0]);
-    if (w.length < 3 || STOPWORDS.has(w) || seen.has(w)) continue;
+    if (w.length < 3 || stop.has(w) || seen.has(w)) continue;
     seen.add(w);
     out.push(w);
   }

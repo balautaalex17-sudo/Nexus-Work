@@ -487,6 +487,9 @@ export interface ArticleGlossSource {
   cached: Record<string, string>;
   /** The article's CONTENT language NAME (translate FROM this), e.g. "Spanish". */
   sourceLangName: string;
+  /** The article's CONTENT language CODE ("en" | "es" | "fr"), for scoping the
+   *  Personal Language Graph by language. */
+  language: string;
 }
 
 /**
@@ -508,7 +511,8 @@ export async function getArticleGlossSource(
   const body = data.body ?? {};
   const paragraphs = body.leveled?.paragraphs ?? [];
   const cached = body.glosses?.[langCode] ?? {};
-  return { paragraphs, cached, sourceLangName: learnLangName(body.language ?? "en") };
+  const language = body.language ?? "en";
+  return { paragraphs, cached, sourceLangName: learnLangName(language), language };
 }
 
 /** Persist a generated gloss map for one L1 onto the shared article row. */

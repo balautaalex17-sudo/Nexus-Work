@@ -27,6 +27,7 @@ interface WordRow {
   first_context: string | null;
   created_at: string;
   source_article_id: string | null;
+  language: string;
 }
 
 interface ArticleMetaRow {
@@ -94,6 +95,7 @@ export async function saveWord(
   input: SaveWordInput,
   now: Date,
   dailyLimit: number,
+  language: string,
 ): Promise<SaveWordResult | { error: string; limitReached?: boolean; limit?: number }> {
   const lemma = normalizeWord(input.lemma || input.word);
   if (!lemma) return { error: "Empty word." };
@@ -106,6 +108,7 @@ export async function saveWord(
     .select("id, first_context, gloss, times_seen, status, save_taps")
     .eq("user_id", userId)
     .eq("lemma", lemma)
+    .eq("language", language)
     .maybeSingle<{
       id: string;
       first_context: string | null;
@@ -174,6 +177,7 @@ export async function saveWord(
     user_id: userId,
     lemma,
     display,
+    language,
     status: confirming ? "learning" : "new",
     gloss,
     first_context: context,
@@ -185,22 +189,24 @@ export async function saveWord(
   return { ok: true, confirmed: confirming };
 }
 
-/** The learner's saved words (most recent first) + real counts for the tab. */
+/** The learner's saved words (most recent first) + real counts for the tab.
+ *  `language`, when given, scopes to one Learn content language ("en"|"es"|"fr")
+ *  — otherwise every language is included (the existing cross-language view). */
 export async function getVocabulary(
   supabase: SupabaseClient,
   userId: string,
+  language?: string,
 ): Promise<{ words: VocabularyWord[]; stats: VocabularyStats }> {
   // Show words the learner engaged with (saved → learning, or now known), not the
   // hundreds of words passively harvested from reading (those feed the graph/
   // horizon, not this list).
-  const { data } = await supabase
+  let query = supabase
     .from("word_knowledge")
-    .select("lemma, display, status, gloss, first_context, created_at, source_article_id")
+    .select("lemma, display, status, gloss, first_context, created_at, source_article_id, language")
     .eq("user_id", userId)
-    .in("status", ["learning", "known"])
-    .order("created_at", { ascending: false })
-    .limit(500)
-    .returns<WordRow[]>();
+    .in("status", ["learning", "known"]);
+  if (language) query = query.eq("language", language);
+  const { data } = await query.order("created_at", { ascending: false }).limit(500).returns<WordRow[]>();
 
   const rows = data ?? [];
 
@@ -223,6 +229,7 @@ export async function getVocabulary(
     return {
       word: r.display ?? r.lemma,
       lemma: r.lemma,
+      language: r.language,
       gloss: r.gloss ?? "",
       status: r.status,
       sentence: r.first_context ?? "",
@@ -239,11 +246,13 @@ export async function getVocabulary(
   return { words, stats };
 }
 
-/** Statuses for a set of lemmas (so the reader can mark already-saved words). */
+/** Statuses for a set of lemmas in one content language (so the reader can mark
+ *  already-saved words without cross-language lemma collisions). */
 export async function getWordStatuses(
   supabase: SupabaseClient,
   userId: string,
   lemmas: string[],
+  language: string,
 ): Promise<Record<string, WordStatus>> {
   const uniq = Array.from(new Set(lemmas.map(normalizeWord).filter(Boolean)));
   if (uniq.length === 0) return {};
@@ -251,6 +260,7 @@ export async function getWordStatuses(
     .from("word_knowledge")
     .select("lemma, status")
     .eq("user_id", userId)
+    .eq("language", language)
     .in("lemma", uniq)
     .returns<{ lemma: string; status: WordStatus }[]>();
   const out: Record<string, WordStatus> = {};
@@ -274,6 +284,7 @@ export async function harvestWords(
   userId: string,
   items: HarvestItem[],
   articleId: string | null,
+  language: string,
 ): Promise<void> {
   const byLemma = new Map<string, string>();
   for (const it of items) {
@@ -287,6 +298,7 @@ export async function harvestWords(
     .from("word_knowledge")
     .select("lemma")
     .eq("user_id", userId)
+    .eq("language", language)
     .in("lemma", lemmas)
     .returns<{ lemma: string }[]>();
   const have = new Set((existing ?? []).map((r) => r.lemma));
@@ -297,13 +309,14 @@ export async function harvestWords(
       user_id: userId,
       lemma: l,
       display: byLemma.get(l) ?? l,
+      language,
       status: "new" as const,
       source_article_id: articleId,
     }));
   if (toInsert.length > 0) await supabase.from("word_knowledge").insert(toInsert);
 
   const toBump = lemmas.filter((l) => have.has(l));
-  if (toBump.length > 0) await supabase.rpc("bump_word_exposure", { p_lemmas: toBump });
+  if (toBump.length > 0) await supabase.rpc("bump_word_exposure", { p_lemmas: toBump, p_language: language });
 }
 
 interface ReviewRow {
@@ -314,16 +327,22 @@ interface ReviewRow {
   srs: unknown;
 }
 
-/** Words in active review whose SRS due date has arrived (warm retrieval). */
+interface ReviewRowWithLang extends ReviewRow {
+  language: string;
+}
+
+/** Words in active review whose SRS due date has arrived (warm retrieval).
+ *  `language`, when given, scopes to one Learn content language. */
 export async function getDueReviews(
   supabase: SupabaseClient,
   userId: string,
   now: Date,
   limit = 20,
+  language?: string,
 ): Promise<DueReview[]> {
-  const { data } = await supabase
+  let query = supabase
     .from("word_knowledge")
-    .select("lemma, display, gloss, first_context, srs")
+    .select("lemma, display, gloss, first_context, srs, language")
     .eq("user_id", userId)
     .eq("status", "learning")
     // A gloss-less row (harvestWords never sets one) would render the review
@@ -332,10 +351,12 @@ export async function getDueReviews(
     // to "known" without ever testing it. Self-healing: a single tap-save on
     // a learning word stores its gloss via saveWord's keep-first-gloss patch,
     // which makes it reviewable again.
-    .not("gloss", "is", null)
+    .not("gloss", "is", null);
+  if (language) query = query.eq("language", language);
+  const { data } = await query
     .order("last_seen", { ascending: true })
     .limit(200)
-    .returns<ReviewRow[]>();
+    .returns<ReviewRowWithLang[]>();
 
   const due = (data ?? [])
     .filter((r) => isDue(parseSrs(r.srs, now), now))
@@ -345,16 +366,19 @@ export async function getDueReviews(
     word: r.display ?? r.lemma,
     gloss: r.gloss ?? "",
     sentence: r.first_context ?? "",
+    language: r.language,
   }));
 }
 
-/** Count of words due for review right now (for the home recap / horizon). */
+/** Count of words due for review right now (for the home recap / horizon).
+ *  `language`, when given, scopes to one Learn content language. */
 export async function getDueReviewCount(
   supabase: SupabaseClient,
   userId: string,
   now: Date,
+  language?: string,
 ): Promise<number> {
-  const { data } = await supabase
+  let query = supabase
     .from("word_knowledge")
     .select("srs")
     .eq("user_id", userId)
@@ -363,9 +387,9 @@ export async function getDueReviewCount(
     // feeds the "Review N words" CTA, and a gloss-less row would inflate it
     // past what the deck actually serves (see getDueReviews for the
     // degenerate-card rationale).
-    .not("gloss", "is", null)
-    .limit(500)
-    .returns<{ srs: unknown }[]>();
+    .not("gloss", "is", null);
+  if (language) query = query.eq("language", language);
+  const { data } = await query.limit(500).returns<{ srs: unknown }[]>();
   return (data ?? []).filter((r) => isDue(parseSrs(r.srs, now), now)).length;
 }
 
@@ -379,14 +403,16 @@ export async function gradeReview(
   lemma: string,
   grade: number,
   now: Date,
+  language?: string,
 ): Promise<{ ok: true; graduated: boolean } | { error: string }> {
   const l = normalizeWord(lemma);
-  const { data: row } = await supabase
+  let query = supabase
     .from("word_knowledge")
     .select("id, srs, status")
     .eq("user_id", userId)
-    .eq("lemma", l)
-    .maybeSingle<{ id: string; srs: unknown; status: WordStatus }>();
+    .eq("lemma", l);
+  if (language) query = query.eq("language", language);
+  const { data: row } = await query.maybeSingle<{ id: string; srs: unknown; status: WordStatus }>();
   if (!row) return { error: "Word not found." };
 
   const next = schedule(parseSrs(row.srs, now), grade, now);
@@ -426,9 +452,18 @@ export interface GraphStats {
   exposed: number;
 }
 
-/** Accurate per-status counts for the vocab horizon (head-only count queries). */
-export async function getGraphStats(supabase: SupabaseClient, userId: string): Promise<GraphStats> {
-  const base = () => supabase.from("word_knowledge").select("*", { count: "exact", head: true }).eq("user_id", userId);
+/** Accurate per-status counts for the vocab horizon (head-only count queries).
+ *  `language`, when given, scopes to one Learn content language. */
+export async function getGraphStats(
+  supabase: SupabaseClient,
+  userId: string,
+  language?: string,
+): Promise<GraphStats> {
+  const base = () => {
+    let q = supabase.from("word_knowledge").select("*", { count: "exact", head: true }).eq("user_id", userId);
+    if (language) q = q.eq("language", language);
+    return q;
+  };
   const [known, learning, exposed] = await Promise.all([
     base().eq("status", "known"),
     base().eq("status", "learning"),
@@ -452,21 +487,30 @@ export async function getUnknownWords(
   supabase: SupabaseClient,
   userId: string,
   limit = 24,
+  language?: string,
 ): Promise<{ words: UnknownWord[]; totalCount: number }> {
+  let listQuery = supabase
+    .from("word_knowledge")
+    .select("lemma, display, times_seen, first_context, language")
+    .eq("user_id", userId)
+    .eq("status", "new");
+  let countQuery = supabase
+    .from("word_knowledge")
+    .select("*", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .eq("status", "new");
+  if (language) {
+    listQuery = listQuery.eq("language", language);
+    countQuery = countQuery.eq("language", language);
+  }
   const [{ data }, { count }] = await Promise.all([
-    supabase
-      .from("word_knowledge")
-      .select("lemma, display, times_seen, first_context")
-      .eq("user_id", userId)
-      .eq("status", "new")
+    listQuery
       .order("times_seen", { ascending: false })
       .limit(limit)
-      .returns<{ lemma: string; display: string | null; times_seen: number; first_context: string | null }[]>(),
-    supabase
-      .from("word_knowledge")
-      .select("*", { count: "exact", head: true })
-      .eq("user_id", userId)
-      .eq("status", "new"),
+      .returns<
+        { lemma: string; display: string | null; times_seen: number; first_context: string | null; language: string }[]
+      >(),
+    countQuery,
   ]);
   return {
     words: (data ?? []).map((r) => ({
@@ -474,6 +518,7 @@ export async function getUnknownWords(
       word: r.display ?? r.lemma,
       timesSeen: r.times_seen,
       context: r.first_context ?? "",
+      language: r.language,
     })),
     totalCount: count ?? 0,
   };

@@ -220,6 +220,23 @@ function effectiveContentLanguage(
   return resolveContentLanguage(supabase, userId);
 }
 
+/** The language a saved/graded word belongs to: an explicit override wins,
+ *  else the word's source article's own content language, else the learner's
+ *  current Learn content-language preference. */
+async function resolveWordLanguage(
+  supabase: SupabaseClient,
+  userId: string,
+  override?: string | null,
+  articleId?: string | null,
+): Promise<string> {
+  if (isLearnLang(override)) return override;
+  if (articleId) {
+    const src = await getArticleGlossSource(articleId, "en");
+    if (src) return src.language;
+  }
+  return resolveContentLanguage(supabase, userId);
+}
+
 /**
  * Persist the learner's CEFR level from the feed's level control. Thin,
  * cefrSchema-validated (the cefr_level column has no DB check); RLS scopes the
@@ -644,7 +661,7 @@ export async function glossArticleAction(articleId: string): Promise<GlossResult
       }
     }
 
-    const saved = await getWordStatuses(supabase, userId, words);
+    const saved = await getWordStatuses(supabase, userId, words, src.language);
     return { glosses, saved };
   } catch (error) {
     console.error("[teaching] glossArticleAction failed", error);
@@ -688,11 +705,16 @@ const saveWordSchema = z.object({
   gloss: z.string().max(200).nullish(),
   context: z.string().max(500).nullish(),
   articleId: z.string().max(80).nullish(),
+  // The Learn content language the word was met in ("en"|"es"|"fr"). Optional —
+  // when omitted, resolved from the article (if given) or the learner's current
+  // content-language preference, so older callers keep working.
+  language: z.string().max(8).nullish(),
 });
 
-/** Save a word into the learner's Personal Language Graph (idempotent per lemma).
- *  A single tap promotes the word to active learning (`confirmed: true`).
- *  `limitReached: true` means the learner hit their configurable daily cap. */
+/** Save a word into the learner's Personal Language Graph (idempotent per
+ *  lemma + content language). A single tap promotes the word to active
+ *  learning (`confirmed: true`). `limitReached: true` means the learner hit
+ *  their configurable daily cap. */
 export async function saveWordAction(
   input: z.infer<typeof saveWordSchema>,
 ): Promise<{ ok: true; confirmed: boolean } | { error: string; limitReached?: boolean; limit?: number }> {
@@ -709,10 +731,11 @@ export async function saveWordAction(
       .eq("id", userId)
       .maybeSingle<{ preferences: { learn?: { dailySaveLimit?: number } } | null }>();
     const dailyLimit = prof?.preferences?.learn?.dailySaveLimit ?? DEFAULT_DAILY_SAVE_LIMIT;
+    const language = await resolveWordLanguage(supabase, userId, parsed.data.language, parsed.data.articleId);
     // Lemmatize so a saved word shares the canonical key with its harvested form.
     const lemmaMap = await lemmatize([parsed.data.word]);
     const lemma = lemmaMap[normalizeWord(parsed.data.word)] ?? null;
-    return await saveWord(supabase, userId, { ...parsed.data, lemma }, new Date(), dailyLimit);
+    return await saveWord(supabase, userId, { ...parsed.data, lemma }, new Date(), dailyLimit, language);
   } catch (error) {
     return { error: safeActionError(error, "Could not save the word.") };
   }
@@ -738,14 +761,14 @@ export async function harvestArticleAction(
     const src = await getArticleGlossSource(articleId, "en");
     if (!src || src.paragraphs.length === 0) return { ok: true };
 
-    const candidates = harvestCandidates(src.paragraphs)
+    const candidates = harvestCandidates(src.paragraphs, src.language)
       .filter((w) => !isAutoKnownWord(w))
       .slice(0, MAX_HARVEST_WORDS);
     if (candidates.length === 0) return { ok: true };
 
     const lemmaMap = await lemmatize(candidates);
     const items = candidates.map((w) => ({ lemma: lemmaMap[w] ?? w, display: w }));
-    await harvestWords(supabase, userId, items, articleId);
+    await harvestWords(supabase, userId, items, articleId, src.language);
     // Move heavily-exposed words into active review — never straight to "known"
     // (vocab pipeline tier-1: exposure alone is not proof of recall).
     await promoteExposedWords(supabase, userId, new Date());
@@ -756,14 +779,23 @@ export async function harvestArticleAction(
   }
 }
 
-/** Words due for spaced-repetition review right now (warm retrieval). */
-export async function getDueReviewsAction(): Promise<{ reviews: DueReview[] } | { error: string }> {
+/** Words due for spaced-repetition review right now (warm retrieval).
+ *  `language`, when given, scopes to one Learn content language. */
+export async function getDueReviewsAction(
+  language?: string,
+): Promise<{ reviews: DueReview[] } | { error: string }> {
   try {
     const supabase = await createClient();
     const { data: claimsData } = await supabase.auth.getClaims();
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
-    const reviews = await getDueReviews(supabase, userId, new Date());
+    const reviews = await getDueReviews(
+      supabase,
+      userId,
+      new Date(),
+      20,
+      isLearnLang(language) ? language : undefined,
+    );
     return { reviews };
   } catch (error) {
     return { error: safeActionError(error, "Could not load your reviews.") };
@@ -773,6 +805,7 @@ export async function getDueReviewsAction(): Promise<{ reviews: DueReview[] } | 
 const gradeSchema = z.object({
   lemma: z.string().min(1).max(80),
   grade: z.number().int().min(0).max(5),
+  language: z.string().max(8).nullish(),
 });
 
 /** Grade a reviewed word (0..5); reschedules its SRS and graduates it to known. */
@@ -786,7 +819,14 @@ export async function gradeReviewAction(
     const { data: claimsData } = await supabase.auth.getClaims();
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
-    return await gradeReview(supabase, userId, parsed.data.lemma, parsed.data.grade, new Date());
+    return await gradeReview(
+      supabase,
+      userId,
+      parsed.data.lemma,
+      parsed.data.grade,
+      new Date(),
+      isLearnLang(parsed.data.language) ? parsed.data.language : undefined,
+    );
   } catch (error) {
     return { error: safeActionError(error, "Could not save the review.") };
   }
@@ -895,8 +935,11 @@ export async function getOnboardingProgressAction(): Promise<
   }
 }
 
-/** The learner's saved words + real counts + the honest vocab horizon. */
-export async function getVocabularyAction(): Promise<
+/** The learner's saved words + real counts + the honest vocab horizon.
+ *  `language`, when given ("en"|"es"|"fr"), scopes every part of this to one
+ *  Learn content language — otherwise every language is included (the
+ *  Dashboard/Plan snapshot's cross-language overall view). */
+export async function getVocabularyAction(language?: string): Promise<
   | { words: VocabularyWord[]; stats: VocabularyStats; horizon: VocabHorizonData; unknown: { words: UnknownWord[]; totalCount: number } }
   | { error: string }
 > {
@@ -905,12 +948,13 @@ export async function getVocabularyAction(): Promise<
     const { data: claimsData } = await supabase.auth.getClaims();
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
+    const lang = isLearnLang(language) ? language : undefined;
 
     const [vocab, graph, dueCount, unknown] = await Promise.all([
-      getVocabulary(supabase, userId),
-      getGraphStats(supabase, userId),
-      getDueReviewCount(supabase, userId, new Date()),
-      getUnknownWords(supabase, userId),
+      getVocabulary(supabase, userId, lang),
+      getGraphStats(supabase, userId, lang),
+      getDueReviewCount(supabase, userId, new Date(), lang),
+      getUnknownWords(supabase, userId, 24, lang),
     ]);
     const horizon = computeHorizon({
       wordsKnown: graph.known,

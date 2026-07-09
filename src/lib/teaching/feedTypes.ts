@@ -105,6 +105,8 @@ export interface VocabularyWord {
   word: string;
   /** Canonical lemma key — used to scope a flashcard/practice deck. */
   lemma: string;
+  /** The Learn content language this word was met in ("en" | "es" | "fr"). */
+  language: string;
   gloss: string;
   status: WordStatus;
   sentence: string;
@@ -134,6 +136,7 @@ export interface UnknownWord {
   word: string;
   timesSeen: number;
   context: string;
+  language: string;
 }
 
 /** A word due for spaced-repetition review (warm retrieval). */
@@ -142,6 +145,7 @@ export interface DueReview {
   word: string;
   gloss: string;
   sentence: string;
+  language: string;
 }
 
 /** The learner's words-known + eRVS for the vocab horizon (honest, calibratable). */

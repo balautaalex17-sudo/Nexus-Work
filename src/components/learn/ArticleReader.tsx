@@ -69,7 +69,7 @@ export function ArticleReader({
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([glossArticleAction(articleId), getDueReviewsAction()]).then(([res, dueRes]) => {
+    Promise.all([glossArticleAction(articleId), getDueReviewsAction(article.language)]).then(([res, dueRes]) => {
       if (cancelled) return;
       setGlosses(res.glosses);
       // Passive-exposure ("new") words are harvested silently in the background for
