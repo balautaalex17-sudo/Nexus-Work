@@ -1,7 +1,9 @@
 import "server-only";
 
 import crypto from "crypto";
+import { after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { warmDisabled, acquireWarmLock, consumeWarmBudget } from "@/lib/teaching/news/warmGuards";
 import type { FeedArticle, ReadableArticle } from "@/lib/teaching/feedTypes";
 import type { DerivedTopic } from "@/lib/teaching/forYouTopics";
 import { runWithConcurrency } from "@/lib/concurrency";
@@ -18,7 +20,12 @@ import { learnLangName } from "@/lib/teaching/language";
 // (cached forever). Uses the admin client because leveled_articles is a shared
 // cache written by the service role (RLS allows authenticated reads only).
 
-const FEED_TTL_MS = 60 * 60 * 1000; // reuse a topic+level feed within the hour
+const FEED_TTL_MS = 60 * 60 * 1000; // freshness mark: past this, serve + background top-up (no longer a serve gate)
+/** Article-bank viability (Instant Learn spec §1): banked rows are feed-servable
+ *  this long. Matches RECENT_WINDOW_MS so feeds and rails agree on "current". */
+export const FEED_VIABLE_MS = 3 * 24 * 60 * 60 * 1000;
+const FEED_REFRESH_LOCK_TTL = 180; // seconds; one background top-up per topic cell
+const FEED_REFRESH_COST = 3; // expandQueries + levelHeadlines ≈ 2-3 AI calls
 const FEED_MIN_CACHED = 6; // a "warm" feed needs at least this many recent rows
 const FEED_LIMIT = 14; // portal depth: hero + rail + top picks + latest list
 const ENRICH_CONCURRENCY = 18; // ≥ candidate pool → a single best-effort enrich wave
@@ -76,18 +83,23 @@ export async function getFeed(
 ): Promise<FeedArticle[]> {
   const admin = createAdminClient();
   const topicNorm = topic.toLowerCase().trim();
-  const langName = learnLangName(language);
-  const since = new Date(Date.now() - FEED_TTL_MS).toISOString();
+  const since = new Date(Date.now() - FEED_VIABLE_MS).toISOString();
   const exclude = new Set(opts?.excludeIds ?? []);
 
-  // Cache hit: recent leveled rows for this topic + level + CONTENT language. The
-  // topic column stays clean (For-you derivation reads it); language partitions via
-  // the body JSONB (no migration). A forced refresh skips this. Old English rows
-  // have no body.language → they don't match "en" and re-level once (1h TTL).
+  // Bank-first (Instant Learn spec §1-2): serve any VIABLE banked rows
+  // immediately — the 3-day window, not the old 1h TTL. The 1h mark now only
+  // decides whether a silent background top-up runs. A forced refresh (the
+  // user's refresh button) still skips the cache and blocks, preserving its
+  // "visibly new stories" contract. The topic column stays clean (For-you
+  // derivation reads it); language partitions via the body JSONB (no
+  // migration). Old English rows have no body.language → they don't match
+  // "en" and re-level once.
   if (!opts?.force) {
     const { data: cached } = await admin
       .from("leveled_articles")
-      .select("id, title, source_name, image_url, source_url, level, published_at:body->>published_at")
+      .select(
+        "id, title, source_name, image_url, source_url, level, created_at, published_at:body->>published_at",
+      )
       .eq("topic", topicNorm)
       .eq("level", level)
       .eq("body->>language", language)
@@ -96,17 +108,53 @@ export async function getFeed(
       .limit(FEED_LIMIT);
 
     if (cached && cached.length >= FEED_MIN_CACHED) {
+      const newest = Date.parse(cached[0].created_at);
+      if (Number.isFinite(newest) && Date.now() - newest > FEED_TTL_MS) {
+        scheduleFeedRefresh(topic, level, language);
+      }
       return cached.map((r, i) =>
         toFeedArticle(r.id, r.title, r.source_name, r.image_url, r.source_url, level, i, r.published_at),
       );
     }
   }
 
-  // Cold / stale / forced: fetch the candidate pool (fast — no publisher fetch),
-  // then level headlines and enrich photos IN PARALLEL (independent: leveling
-  // needs only the title + Bing's description seed; enrich UPGRADES image/summary
-  // /source). Merge with the Bing-provided floor, drop already-shown stories,
-  // rank interest-first, proxy images for the chosen stories, and store.
+  return fetchAndStoreFeed(topic, level, language, exclude);
+}
+
+/** Background top-up: re-run the cold pipeline post-response. Lock + budget +
+ *  kill-switch guarded; best-effort (a failure just leaves the stale-but-viable
+ *  feed serving until the next trigger). Only called from request scope. */
+function scheduleFeedRefresh(topic: string, level: string, language: string): void {
+  if (warmDisabled()) return;
+  after(async () => {
+    try {
+      const key = `feed:${topic.toLowerCase().trim()}:${level}:${language}`;
+      if (!(await acquireWarmLock(key, FEED_REFRESH_LOCK_TTL))) return;
+      if (!(await consumeWarmBudget(FEED_REFRESH_COST))) return;
+      await fetchAndStoreFeed(topic, level, language, new Set());
+    } catch (error) {
+      console.error("[warm] feed refresh failed", topic, error);
+    }
+  });
+}
+
+// Cold / stale / forced path: fetch the candidate pool (fast — no publisher
+// fetch), then level headlines and enrich photos IN PARALLEL (independent:
+// leveling needs only the title + Bing's description seed; enrich UPGRADES
+// image/summary/source). Merge with the Bing-provided floor, drop
+// already-shown stories, rank interest-first, proxy images for the chosen
+// stories, and store. Shared by the blocking cold serve and the background
+// top-up above.
+async function fetchAndStoreFeed(
+  topic: string,
+  level: string,
+  language: string,
+  exclude: Set<string>,
+): Promise<FeedArticle[]> {
+  const admin = createAdminClient();
+  const topicNorm = topic.toLowerCase().trim();
+  const langName = learnLangName(language);
+
   const pool = await fetchCandidates(topic, language);
   if (pool.length === 0) return [];
 
