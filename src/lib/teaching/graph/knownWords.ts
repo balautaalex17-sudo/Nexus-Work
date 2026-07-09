@@ -53,6 +53,14 @@ export interface SaveWordResult {
 
 const MIN_TAPS_TO_CONFIRM = 2;
 
+/**
+ * Count today's EXPLICIT-save promotions only (rows with save_taps >= 2 — the
+ * signature saveWord's 2nd-tap promotion stamps). Exposure promotions from
+ * promoteExposedWords also stamp learning_started_at but never touch
+ * save_taps (it stays at its column default, 0), so they're excluded here and
+ * don't consume the learner's configurable daily save budget — that budget is
+ * meant for deliberate saves only, not background reading.
+ */
 async function countPromotedToday(
   supabase: SupabaseClient,
   userId: string,
@@ -65,7 +73,8 @@ async function countPromotedToday(
     .from("word_knowledge")
     .select("*", { count: "exact", head: true })
     .eq("user_id", userId)
-    .gte("learning_started_at", startOfDay);
+    .gte("learning_started_at", startOfDay)
+    .gte("save_taps", 2);
   if (error) return { error: error.message };
   return { count: count ?? 0 };
 }
@@ -318,6 +327,13 @@ export async function getDueReviews(
     .select("lemma, display, gloss, first_context, srs")
     .eq("user_id", userId)
     .eq("status", "learning")
+    // A gloss-less row (harvestWords never sets one) would render the review
+    // card's prompt as `gloss || word` — the word shown as its own
+    // "translation," a degenerate recall check that risks graduating a word
+    // to "known" without ever testing it. Self-healing: a single tap-save on
+    // a learning word stores its gloss via saveWord's keep-first-gloss patch,
+    // which makes it reviewable again.
+    .not("gloss", "is", null)
     .order("last_seen", { ascending: true })
     .limit(200)
     .returns<ReviewRow[]>();
@@ -344,6 +360,11 @@ export async function getDueReviewCount(
     .select("srs")
     .eq("user_id", userId)
     .eq("status", "learning")
+    // Must stay consistent with getDueReviews' gloss filter — this count
+    // feeds the "Review N words" CTA, and a gloss-less row would inflate it
+    // past what the deck actually serves (see getDueReviews for the
+    // degenerate-card rationale).
+    .not("gloss", "is", null)
     .limit(500)
     .returns<{ srs: unknown }[]>();
   return (data ?? []).filter((r) => isDue(parseSrs(r.srs, now), now)).length;
