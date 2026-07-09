@@ -18,6 +18,23 @@ import { LanguageSelect } from "./ExploreFeed";
 
 const EMPTY_HORIZON: VocabHorizonData = { wordsKnown: 0, learning: 0, eRVS: null, dueCount: 0 };
 
+// VocabularyTab unmounts whenever `tab` flips away from "vocab" in ExploreFeed
+// (it's only rendered while active), so its useState reset on every tab switch
+// meant re-fetching from scratch each time you tapped back into Vocabulary —
+// same remount problem as ExploreFeed's own feed bundle. Same fix: a
+// module-level cache (survives the unmount) keyed by language, TTL matching
+// the app's staleTimes.dynamic convention.
+const VOCAB_CACHE_TTL_MS = 30_000;
+type VocabCacheEntry = {
+  words: VocabularyWord[];
+  stats: VocabularyStats;
+  horizon: VocabHorizonData;
+  dueReviews: DueReview[];
+  unknown: { words: UnknownWord[]; totalCount: number };
+  savedAt: number;
+};
+const vocabCache = new Map<string, VocabCacheEntry>();
+
 // The Vocabulary tab — every word the learner saved from articles, with its L1
 // gloss, status, and the sentence it came from, backed by the real Personal
 // Language Graph. Counts are honest (no fabricated "words known"). A lookup never
@@ -65,8 +82,23 @@ export function VocabularyTab({
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
 
   useEffect(() => {
+    const cached = vocabCache.get(language);
+    if (cached) {
+      // Instant re-render from the last fetch — no skeleton flash on a tab
+      // switch back into Vocabulary this session.
+      setWords(cached.words);
+      setStats(cached.stats);
+      setHorizon(cached.horizon);
+      setDueReviews(cached.dueReviews);
+      setUnknown(cached.unknown);
+      setLoading(false);
+      if (Date.now() - cached.savedAt < VOCAB_CACHE_TTL_MS) return;
+      // Stale — keep showing it while quietly revalidating in the background.
+    } else {
+      setLoading(true);
+    }
+
     let cancelled = false;
-    setLoading(true);
     Promise.all([getVocabularyAction(language), getDueReviewsAction(language)]).then(([vocabRes, dueRes]) => {
       if (cancelled) return;
       if (!("error" in vocabRes)) {
@@ -74,6 +106,14 @@ export function VocabularyTab({
         setStats(vocabRes.stats);
         setHorizon(vocabRes.horizon);
         setUnknown(vocabRes.unknown);
+        vocabCache.set(language, {
+          words: vocabRes.words,
+          stats: vocabRes.stats,
+          horizon: vocabRes.horizon,
+          dueReviews: !("error" in dueRes) ? dueRes.reviews : (cached?.dueReviews ?? []),
+          unknown: vocabRes.unknown,
+          savedAt: Date.now(),
+        });
       }
       if (!("error" in dueRes)) setDueReviews(dueRes.reviews);
       setLoading(false);
@@ -87,10 +127,15 @@ export function VocabularyTab({
     setSaveNotice(null);
     void saveWordAction({ word: w.word, context: w.context || undefined, language: w.language }).then((res) => {
       if (!("error" in res) && res.confirmed) {
-        setUnknown((prev) => ({
-          words: prev.words.filter((x) => x.lemma !== w.lemma),
-          totalCount: Math.max(0, prev.totalCount - 1),
-        }));
+        setUnknown((prev) => {
+          const next = {
+            words: prev.words.filter((x) => x.lemma !== w.lemma),
+            totalCount: Math.max(0, prev.totalCount - 1),
+          };
+          const entry = vocabCache.get(language);
+          if (entry) entry.unknown = next;
+          return next;
+        });
         return;
       }
       if ("error" in res && res.limitReached) {
