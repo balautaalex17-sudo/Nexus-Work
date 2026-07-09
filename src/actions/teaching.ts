@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { safeActionError } from "@/lib/errors";
+import { resolveLocale } from "@/i18n/locale";
 import type { SessionStatus } from "@/lib/teaching";
 import {
   getArticleGlossSource,
@@ -581,6 +582,14 @@ async function resolveNativeLang(supabase: SupabaseClient, userId: string): Prom
   if (typeof native === "string" && native.trim()) return native.trim();
   const ui = data?.ui_language;
   if (typeof ui === "string" && ui.trim() && ui.trim() !== "en") return ui.trim();
+
+  // profiles.ui_language is only written by an explicit save/switch — a locale
+  // resolved from the cookie/Accept-Language fallback (resolveLocale) never
+  // persists there, so a learner whose UI renders Romanian via that fallback
+  // still fell through to English glosses. Use the actually-rendered locale as
+  // the last resort before defaulting to English.
+  const resolved = await resolveLocale();
+  if (resolved && resolved !== "en") return resolved;
   return null;
 }
 
