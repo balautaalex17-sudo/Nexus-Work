@@ -83,11 +83,15 @@ export function ArticleReader({
     };
   }, [articleId]);
 
+  // Every tapped occurrence gets its OWN contextual, sentence-aware translation
+  // (keyed by occurrence id, not by word — the same word can mean something
+  // different two sentences apart). The instant pre-gloss batch (`glosses`) is
+  // only a placeholder shown while this request is in flight.
   const lookupEntry = useCallback(
-    (word: string, sentence: string) => {
-      setEntries((prev) => (prev[word] ? prev : { ...prev, [word]: "loading" }));
+    (id: string, word: string, sentence: string) => {
+      setEntries((prev) => ({ ...prev, [id]: "loading" }));
       wordEntryAction({ word, sentence, sourceLang: article.language }).then((res) => {
-        setEntries((prev) => ({ ...prev, [word]: "error" in res ? null : res.entry }));
+        setEntries((prev) => ({ ...prev, [id]: "error" in res ? null : res.entry }));
       });
     },
     [article.language],
@@ -101,17 +105,18 @@ export function ArticleReader({
         setActive(null);
         return;
       }
-      // No pre-gloss yet (rare miss / still loading) → fetch the entry for a gloss.
-      if (!glosses[word]) lookupEntry(word, sentence);
+      // Fetch the contextual translation once per occurrence; a re-open of an
+      // already-fetched (or in-flight) occurrence reuses the cached entry.
+      if (entries[id] === undefined) lookupEntry(id, word, sentence);
       setActive({ id, word, sentence, flip });
     },
-    [active, glosses, lookupEntry],
+    [active, entries, lookupEntry],
   );
 
   const saveWord = useCallback(
-    (word: string, sentence: string) => {
-      const entry = entries[word];
-      const gloss = glosses[word] ?? (typeof entry === "object" && entry ? entry.gloss : "");
+    (id: string, word: string, sentence: string) => {
+      const entry = entries[id];
+      const gloss = (typeof entry === "object" && entry ? entry.gloss : null) ?? glosses[word] ?? "";
       setWordSaved((prev) => ({ ...prev, [word]: prev[word] ?? "learning" }));
       void saveWordAction({ word, gloss: gloss || null, context: sentence, articleId });
     },
@@ -140,7 +145,7 @@ export function ArticleReader({
     moreLabel: t("reader.more"),
     openWord,
     onSave: saveWord,
-    onMore: (word, sentence) => lookupEntry(word, sentence),
+    onRetry: (id, word, sentence) => lookupEntry(id, word, sentence),
   };
 
   // Old cached rows (paragraphs-only, before the structured-body pipeline) render

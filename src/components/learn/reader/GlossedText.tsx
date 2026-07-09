@@ -33,8 +33,8 @@ export interface GlossContext {
   saveLabel: string;
   moreLabel: string;
   openWord: (id: string, word: string, sentence: string, flip: boolean) => void;
-  onSave: (word: string, sentence: string) => void;
-  onMore: (word: string, sentence: string) => void;
+  onSave: (id: string, word: string, sentence: string) => void;
+  onRetry: (id: string, word: string, sentence: string) => void;
 }
 
 export function GlossedText({
@@ -77,13 +77,13 @@ export function GlossedText({
                 <WordBubble
                   word={word}
                   quickGloss={ctx.glosses[word]}
-                  entry={ctx.entries[word]}
+                  entry={ctx.entries[id]}
                   saved={Boolean(status)}
                   status={status}
                   statusLabel={status ? ctx.statusLabel[status] : undefined}
                   flip={Boolean(ctx.active?.flip)}
-                  onMore={() => ctx.onMore(word, s.sentence)}
-                  onSave={() => ctx.onSave(word, s.sentence)}
+                  onRetry={() => ctx.onRetry(id, word, s.sentence)}
+                  onSave={() => ctx.onSave(id, word, s.sentence)}
                   savedLabel={ctx.savedLabel}
                   saveLabel={ctx.saveLabel}
                   moreLabel={ctx.moreLabel}
@@ -105,7 +105,7 @@ function WordBubble({
   status,
   statusLabel,
   flip,
-  onMore,
+  onRetry,
   onSave,
   savedLabel,
   saveLabel,
@@ -118,15 +118,20 @@ function WordBubble({
   status?: WordStatus;
   statusLabel?: string;
   flip?: boolean;
-  onMore: () => void;
+  onRetry: () => void;
   onSave: () => void;
   savedLabel: string;
   saveLabel: string;
   moreLabel: string;
 }) {
   const entryObj = entry && entry !== "loading" ? entry : null;
-  const gloss = quickGloss ?? entryObj?.gloss ?? (entry === "loading" ? "…" : "—");
-  const hasMore = Boolean(entryObj?.example || entryObj?.partOfSpeech);
+  // The contextual, sentence-aware translation (entryObj.gloss) is always
+  // fetched on open (see openWord) and takes priority once it lands — it's
+  // the exact sense of the word AS USED in this sentence, not a flat
+  // dictionary gloss. quickGloss (the instant pre-gloss batch) is only a
+  // placeholder while that request is in flight.
+  const gloss = entryObj?.gloss ?? quickGloss ?? (entry === "loading" ? "…" : "—");
+  const failed = entry === null;
 
   return (
     <span
@@ -170,10 +175,10 @@ function WordBubble({
             </>
           )}
         </button>
-        {!hasMore && entry !== "loading" && (
+        {failed && (
           <button
             type="button"
-            onClick={onMore}
+            onClick={onRetry}
             className="text-xs font-bold text-[#A6A192] transition-colors hover:text-[#45403A]"
           >
             {moreLabel}
