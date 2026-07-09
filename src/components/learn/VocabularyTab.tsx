@@ -115,7 +115,7 @@ export function VocabularyTab() {
               href="/learn/flashcards"
               className="submit-btn !bg-transparent !text-[#45403A] !shadow-none border border-[#DED8CF]"
             >
-              {t("vocab.practiceTopic")}
+              {t("vocab.practiceAll")}
             </Link>
           )}
           {horizon.dueCount > 0 && (

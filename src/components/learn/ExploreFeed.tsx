@@ -46,8 +46,8 @@ function cap(s: string): string {
 // explore-by-category band) and a topic view ("Everything about {topic}") with
 // the same chrome. One bundle action per mode returns everything in one round
 // trip. Mobile stacks the sections single-column (all multi-column rules are
-// sm:/lg:-gated); the Vocabulary/Theory tabs and every control (search, chips,
-// level, content language, refresh) are unchanged from before.
+// sm:/lg:-gated). The search/chips/level/content-language/refresh bar is
+// Discover-only — Vocabulary and Theory have their own controls (or none).
 
 export function ExploreFeed({
   initialTopic,
@@ -246,7 +246,7 @@ export function ExploreFeed({
 
       <LearnSectionTabs active={tab} items={sectionItems} />
 
-      {tab !== "theory" && (
+      {tab === "discover" && (
         <>
           {/* Sticky on mobile so search stays reachable while scrolling; offset
               clears the floating NavPill. Static on desktop. */}
