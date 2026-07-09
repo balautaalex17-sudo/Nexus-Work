@@ -122,6 +122,20 @@ export interface VocabularyStats {
   thisWeek: number;
 }
 
+/** Default cap on new words promoted to active learning per day, when the
+ *  learner hasn't set their own preferences.learn.dailySaveLimit. */
+export const DEFAULT_DAILY_SAVE_LIMIT = 10;
+
+/** A passively-harvested word the learner hasn't engaged with yet ("unknown" —
+ *  the pipeline's `new` status), surfaced so the learner can see and act on the
+ *  words their reading has actually exposed them to. */
+export interface UnknownWord {
+  lemma: string;
+  word: string;
+  timesSeen: number;
+  context: string;
+}
+
 /** A word due for spaced-repetition review (warm retrieval). */
 export interface DueReview {
   lemma: string;
