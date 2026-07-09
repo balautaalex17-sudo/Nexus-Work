@@ -75,6 +75,8 @@
     "saved": "Guardada",
     "saveWord": "Guardar palabra",
     "more": "Más",
+    "tapAgainToSave": "Tap the word again to save it",
+    "limitReached": "You've hit today's save limit — this word will be ready to save tomorrow",
     "tapHint": "Toca cualquier palabra para ver su traducción. Toca de nuevo para más.",
     "tapHintUnderlined": "Toca cualquier palabra subrayada para ver su traducción.",
     "readOriginal": "Lee el original en {source}",

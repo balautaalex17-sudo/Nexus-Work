@@ -59,6 +59,7 @@ export function ArticleReader({
   // arrives via the on-demand fetch fallback).
   const [glosses, setGlosses] = useState<Record<string, string>>({});
   const [wordSaved, setWordSaved] = useState<Record<string, WordStatus>>({});
+  const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [active, setActive] = useState<ActiveWord | null>(null);
   // On-demand fuller entries, keyed by word ("loading" while in flight).
   const [entries, setEntries] = useState<Record<string, WordEntry | "loading" | null>>({});
@@ -117,10 +118,20 @@ export function ArticleReader({
     (id: string, word: string, sentence: string) => {
       const entry = entries[id];
       const gloss = (typeof entry === "object" && entry ? entry.gloss : null) ?? glosses[word] ?? "";
-      setWordSaved((prev) => ({ ...prev, [word]: prev[word] ?? "learning" }));
-      void saveWordAction({ word, gloss: gloss || null, context: sentence, articleId });
+      setSaveNotice(null);
+      void saveWordAction({ word, gloss: gloss || null, context: sentence, articleId }).then((res) => {
+        if ("error" in res) {
+          if (res.limitReached) setSaveNotice(t("reader.limitReached"));
+          return;
+        }
+        if (res.confirmed) {
+          setWordSaved((prev) => ({ ...prev, [word]: "learning" }));
+        } else {
+          setSaveNotice(t("reader.tapAgainToSave"));
+        }
+      });
     },
-    [glosses, entries, articleId],
+    [glosses, entries, articleId, t],
   );
 
   const toggleArticleSave = useCallback(() => {
@@ -197,6 +208,12 @@ export function ArticleReader({
               />
               <p className="mt-1.5 text-xs text-[#A6A192]">{t("reader.imageCredit", { source: article.source })}</p>
             </div>
+          )}
+
+          {saveNotice && (
+            <p className="mb-4 rounded-full border border-[#C18C5D]/40 bg-[#C18C5D]/[0.08] px-4 py-2 text-center text-sm font-semibold text-[#8a6540]">
+              {saveNotice}
+            </p>
           )}
 
           <div className="mt-5">

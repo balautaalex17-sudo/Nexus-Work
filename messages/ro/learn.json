@@ -75,6 +75,8 @@
     "saved": "Salvat",
     "saveWord": "Salvează cuvântul",
     "more": "Mai mult",
+    "tapAgainToSave": "Tap the word again to save it",
+    "limitReached": "You've hit today's save limit — this word will be ready to save tomorrow",
     "tapHint": "Atinge orice cuvânt pentru o traducere. Atinge din nou pentru mai multe.",
     "tapHintUnderlined": "Atinge orice cuvânt subliniat pentru o traducere.",
     "readOriginal": "Citește originalul pe {source}",

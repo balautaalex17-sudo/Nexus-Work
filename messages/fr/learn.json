@@ -75,6 +75,8 @@
     "saved": "Enregistré",
     "saveWord": "Enregistrer le mot",
     "more": "Plus",
+    "tapAgainToSave": "Tap the word again to save it",
+    "limitReached": "You've hit today's save limit — this word will be ready to save tomorrow",
     "tapHint": "Touchez un mot pour le traduire. Touchez à nouveau pour en savoir plus.",
     "tapHintUnderlined": "Touchez un mot souligné pour le traduire.",
     "readOriginal": "Lire l’original sur {source}",
