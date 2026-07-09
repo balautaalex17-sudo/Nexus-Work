@@ -10,6 +10,8 @@ const publicPrefixes = [
   // The Web Push dispatch Cron hits this server-to-server with no auth cookie;
   // the route enforces CRON_SECRET itself.
   "/api/push/dispatch",
+  // The daily Learn pre-warm Cron — same contract (CRON_SECRET in the route).
+  "/api/learn/warm",
 ];
 
 function isPublicPath(pathname: string) {
