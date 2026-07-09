@@ -1,0 +1,73 @@
+import "server-only";
+
+import { getOrLevelArticle, getArticleGlossSource, saveArticleGlosses } from "@/lib/teaching/news/feed";
+import { translateWords, languageName } from "@/lib/teaching/translate";
+import { extractAllWords } from "@/lib/teaching/words";
+import { warmDisabled, acquireWarmLock, consumeWarmBudget } from "@/lib/teaching/news/warmGuards";
+
+// Background pre-warm job (Instant Learn spec §3-4). Runs inside next/server
+// after() — post-response — so it must NEVER throw and never affects what the
+// learner sees. Warming an article = level its body if missing (shared row,
+// benefits every user) + pre-gloss for the triggering user's L1 (shared with
+// every same-L1 learner). The on-open lazy paths remain the unchanged fallback.
+
+/** Pre-gloss cap — includes function words (extractAllWords); sized above the
+ *  content-word harvest cap (see actions/teaching.ts rationale). */
+export const MAX_PREGLOSS_WORDS = 240;
+
+const WARM_ARTICLE_LOCK_TTL = 120; // seconds; a level+gloss round is ~5-15s
+const WARM_COST_PER_ARTICLE = 2; // level + gloss = up to 2 AI calls
+
+/**
+ * Gloss core used by warmArticles: translate the article's not-yet-cached
+ * words into one L1 and persist the merged map on the shared row. Returns the
+ * full gloss map. Same pipeline as glossArticleAction's inline block — both
+ * converge on the shared body.glosses[langKey] cache.
+ */
+export async function ensureArticleGlosses(
+  articleId: string,
+  langKey: string,
+  toLangName: string,
+): Promise<Record<string, string>> {
+  const src = await getArticleGlossSource(articleId, langKey);
+  if (!src) return {};
+  const words = extractAllWords(src.paragraphs.join("\n")).slice(0, MAX_PREGLOSS_WORDS);
+  const missing = words.filter((w) => !(w in src.cached));
+  if (missing.length === 0) return src.cached;
+  const fresh = await translateWords(missing, src.sourceLangName, toLangName);
+  if (Object.keys(fresh).length === 0) return src.cached;
+  const merged = { ...src.cached, ...fresh };
+  await saveArticleGlosses(articleId, langKey, merged);
+  return merged;
+}
+
+/**
+ * Warm a batch of articles for one learner's L1: body first (getOrLevelArticle
+ * levels + caches if missing), then glosses. Sequential — after() has time and
+ * sequential keeps provider pressure low. Per-article lock so concurrent users
+ * triggering the same article don't double-spend. Best-effort throughout.
+ */
+export async function warmArticles(
+  articleIds: string[],
+  l1LangCode: string | null,
+): Promise<void> {
+  if (warmDisabled() || articleIds.length === 0) return;
+  const langKey = l1LangCode ?? "en";
+  const toLang = languageName(l1LangCode);
+
+  for (const id of articleIds) {
+    try {
+      const locked = await acquireWarmLock(`article:${id}:${langKey}`, WARM_ARTICLE_LOCK_TTL);
+      if (!locked) continue;
+      if (!(await consumeWarmBudget(WARM_COST_PER_ARTICLE))) return; // budget spent for today
+
+      // Level the body if missing (no-op read when already leveled). Throws
+      // LEVEL_FAILED on a transient AI failure — absorbed below, article stays lazy.
+      await getOrLevelArticle(id);
+      // Pre-gloss for this L1 (no-op when the cache already covers the words).
+      await ensureArticleGlosses(id, langKey, toLang);
+    } catch (error) {
+      console.error("[warm] warmArticles failed for", id, error);
+    }
+  }
+}
