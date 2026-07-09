@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { safeActionError } from "@/lib/errors";
@@ -9,13 +10,19 @@ import { resolveLocale } from "@/i18n/locale";
 import type { SessionStatus } from "@/lib/teaching";
 import {
   getArticleGlossSource,
+  getArticleNeighbors,
   getFeed,
   getForYouFeed,
   getMostRead,
   getOrLevelArticle,
+  getRelatedArticles,
   recordArticleOpen,
   saveArticleGlosses,
 } from "@/lib/teaching/news/feed";
+import { predictOpens } from "@/lib/teaching/news/predictOpens";
+import { warmArticles, MAX_PREGLOSS_WORDS } from "@/lib/teaching/news/warm";
+import { warmDisabled } from "@/lib/teaching/news/warmGuards";
+import { resolveNativeLang } from "@/lib/teaching/nativeLang";
 import { extractTrending } from "@/lib/teaching/news/trending";
 import { getSubtopics } from "@/lib/teaching/news/subtopics";
 import { deriveForYouTopics } from "@/lib/teaching/forYou";
@@ -285,6 +292,32 @@ export async function setLearnLanguageAction(code: string): Promise<{ ok: true }
   }
 }
 
+/**
+ * Post-response pre-warm (Instant Learn spec §3): pick the K articles this
+ * learner is most likely to open and level/gloss them in the background.
+ * l1 must be resolved BEFORE after() runs (resolveNativeLang reads the request
+ * locale, which is request-scoped). Best-effort; never affects the response.
+ */
+function scheduleFeedWarm(
+  feed: FeedArticle[],
+  l1: string | null,
+  signals: { anchorTopic: string | null; affinityTopics: string[] },
+): void {
+  if (warmDisabled() || feed.length === 0) return;
+  const ids = predictOpens(
+    feed.map((a, i) => ({
+      id: a.id,
+      index: i,
+      topic: a.sourceTopic ?? "",
+      hasPhoto: Boolean(a.image),
+    })),
+    signals,
+  );
+  after(() => warmArticles(ids, l1));
+}
+
+const NO_AFFINITY = { anchorTopic: null, affinityTopics: [] as string[] };
+
 /** A topic feed of real, AI-leveled news at the learner's CEFR level. */
 export async function getFeedAction(
   topic: string,
@@ -303,6 +336,8 @@ export async function getFeedAction(
     const resolvedLevel = await effectiveLevel(supabase, userId, level);
     const resolvedLang = await effectiveContentLanguage(supabase, userId, language);
     const feed = await getFeed(topic, resolvedLevel, resolvedLang, parsedOpts.success ? parsedOpts.data : undefined);
+    const l1 = await resolveNativeLang(supabase, userId);
+    scheduleFeedWarm(feed, l1, NO_AFFINITY);
     return { feed };
   } catch (error) {
     return { error: safeActionError(error, "Could not load the feed.") };
@@ -335,6 +370,11 @@ export async function getForYouFeedAction(
       topics,
       parsedOpts.success ? parsedOpts.data : undefined,
     );
+    const l1 = await resolveNativeLang(supabase, userId);
+    scheduleFeedWarm(feed, l1, {
+      anchorTopic: topics.find((t) => t.anchor)?.topic ?? null,
+      affinityTopics: topics.filter((t) => !t.anchor).map((t) => t.topic),
+    });
     return { feed };
   } catch (error) {
     return { error: safeActionError(error, "Could not load your feed.") };
@@ -431,6 +471,8 @@ export async function getFeedBundleAction(
       getSubtopics(topic, resolvedLang),
       readSavedArticles(supabase, userId),
     ]);
+    const l1 = await resolveNativeLang(supabase, userId);
+    scheduleFeedWarm(feed, l1, NO_AFFINITY);
     return {
       bundle: {
         feed,
@@ -467,6 +509,11 @@ export async function getForYouBundleAction(
       getMostRead(null, resolvedLevel, resolvedLang),
       readSavedArticles(supabase, userId),
     ]);
+    const l1 = await resolveNativeLang(supabase, userId);
+    scheduleFeedWarm(feed, l1, {
+      anchorTopic: topics.find((t) => t.anchor)?.topic ?? null,
+      affinityTopics: topics.filter((t) => !t.anchor).map((t) => t.topic),
+    });
     return {
       bundle: {
         feed,
@@ -578,6 +625,29 @@ export async function getArticleAction(
 
     const article = await getOrLevelArticle(id);
     if (!article) return { error: "Article not found.", notFound: true };
+
+    // Strongest live signal (Instant Learn spec §3b): while they read this,
+    // pre-warm where they'll go next — prev/next neighbors + top related. l1
+    // resolved now (request-scoped); the work runs post-response.
+    if (!warmDisabled()) {
+      const l1 = await resolveNativeLang(supabase, userId);
+      after(async () => {
+        try {
+          const [related, neighbors] = await Promise.all([
+            getRelatedArticles(article.topic, article.level, article.language, id),
+            getArticleNeighbors(id),
+          ]);
+          const ids = [
+            neighbors.prev?.id,
+            neighbors.next?.id,
+            ...related.slice(0, 2).map((r) => r.id),
+          ].filter((x): x is string => Boolean(x));
+          await warmArticles(ids, l1);
+        } catch (error) {
+          console.error("[warm] neighbor warm failed", id, error);
+        }
+      });
+    }
     return { article };
   } catch (error) {
     return { error: safeActionError(error, "Could not load the article."), notFound: false };
@@ -586,45 +656,15 @@ export async function getArticleAction(
 
 // --- Reading: real translation + word saving (Phase C) ---
 
-/**
- * The language to gloss/translate words INTO. Most learners never separately
- * visit Settings to pick a distinct "native language" — they only set the
- * interface language, and expect tap-to-translate to land there. So: an
- * explicit native_language wins if set, otherwise fall back to ui_language
- * (when it's not the English default), otherwise English.
- */
-async function resolveNativeLang(supabase: SupabaseClient, userId: string): Promise<string | null> {
-  const { data } = await supabase
-    .from("profiles")
-    .select("native_language, ui_language")
-    .eq("id", userId)
-    .maybeSingle<{ native_language: string | null; ui_language: string | null }>();
-  const native = data?.native_language;
-  if (typeof native === "string" && native.trim()) return native.trim();
-  const ui = data?.ui_language;
-  if (typeof ui === "string" && ui.trim() && ui.trim() !== "en") return ui.trim();
-
-  // profiles.ui_language is only written by an explicit save/switch — a locale
-  // resolved from the cookie/Accept-Language fallback (resolveLocale) never
-  // persists there, so a learner whose UI renders Romanian via that fallback
-  // still fell through to English glosses. Use the actually-rendered locale as
-  // the last resort before defaulting to English.
-  const resolved = await resolveLocale();
-  if (resolved && resolved !== "en") return resolved;
-  return null;
-}
+// resolveNativeLang moved to @/lib/teaching/nativeLang so background warm jobs
+// (warm.ts, the cron) share the exact L1 resolution this file uses.
 
 // Personal Language Graph harvest cap — unchanged. Deliberately excludes function
 // words (harvestCandidates filters them), so this stays untouched by U2's wider
 // pre-gloss word set.
 const MAX_HARVEST_WORDS = 160;
-// Pre-gloss cap — now includes function words (extractAllWords, no stopword
-// filter), so it's sized wider than the harvest cap. Measured on a ~400-word
-// sample article: extractWords found 124 content words, extractAllWords found 172
-// (~1.4x) once function words are included; sized with headroom above that ratio
-// so later-appearing content words in a longer real article aren't silently
-// pushed past the cutoff by earlier function-word slots in the same ordered list.
-const MAX_PREGLOSS_WORDS = 240;
+// MAX_PREGLOSS_WORDS moved to @/lib/teaching/news/warm (imported above) so the
+// background pre-gloss and the on-open gloss action share one cap.
 
 /**
  * Pre-gloss an article's content AND function words into the learner's L1 (one
