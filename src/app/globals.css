@@ -2228,6 +2228,12 @@ section.landing-hero-fit {
   text-decoration-thickness: 1.5px;
   text-underline-offset: 0.2em;
 }
+.reader-word--due {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: #c18c5d;
+  text-underline-offset: 3px;
+}
 .reader-word:hover {
   background: var(--primary-soft);
 }

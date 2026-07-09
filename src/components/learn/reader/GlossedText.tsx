@@ -26,6 +26,7 @@ export interface ActiveWord {
 export interface GlossContext {
   glosses: Record<string, string>;
   saved: Record<string, WordStatus>;
+  due: Record<string, boolean>;
   active: ActiveWord | null;
   entries: Record<string, WordEntry | "loading" | null>;
   statusLabel: Record<WordStatus, string>;
@@ -69,7 +70,12 @@ export function GlossedText({
                   const flip = r.bottom > window.innerHeight * 0.62;
                   ctx.openWord(id, word, s.sentence, flip);
                 }}
-                className={cn("reader-word", "reader-word--plain", open && "bg-[#5D7052]/12")}
+                className={cn(
+                  "reader-word",
+                  "reader-word--plain",
+                  ctx.due[word] && "reader-word--due",
+                  open && "bg-[#5D7052]/12",
+                )}
               >
                 {tok.text}
               </button>

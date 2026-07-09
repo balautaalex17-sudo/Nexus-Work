@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import type { ArticleBlock, FeedArticle, ReadableArticle, WordEntry, WordStatus } from "@/lib/teaching/feedTypes";
 import {
+  getDueReviewsAction,
   glossArticleAction,
   harvestArticleAction,
   recordArticleOpenAction,
@@ -13,6 +14,7 @@ import {
   toggleSavedArticleAction,
   wordEntryAction,
 } from "@/actions/teaching";
+import { normalizeWord } from "@/lib/teaching/words";
 import { BylineRow } from "@/components/learn/reader/BylineRow";
 import { GlossedText, type ActiveWord, type GlossContext } from "@/components/learn/reader/GlossedText";
 import { InBriefCard } from "@/components/learn/reader/InBriefCard";
@@ -59,6 +61,7 @@ export function ArticleReader({
   // arrives via the on-demand fetch fallback).
   const [glosses, setGlosses] = useState<Record<string, string>>({});
   const [wordSaved, setWordSaved] = useState<Record<string, WordStatus>>({});
+  const [dueWords, setDueWords] = useState<Record<string, boolean>>({});
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [active, setActive] = useState<ActiveWord | null>(null);
   // On-demand fuller entries, keyed by word ("loading" while in flight).
@@ -66,13 +69,21 @@ export function ArticleReader({
 
   useEffect(() => {
     let cancelled = false;
-    glossArticleAction(articleId).then((res) => {
+    Promise.all([glossArticleAction(articleId), getDueReviewsAction()]).then(([res, dueRes]) => {
       if (cancelled) return;
       setGlosses(res.glosses);
       // Passive-exposure ("new") words are harvested silently in the background for
       // spaced-repetition scheduling, but were never explicitly saved by the learner
       // — never show them as saved in the reader.
       setWordSaved(Object.fromEntries(Object.entries(res.saved).filter(([, s]) => s !== "new")));
+      if (!("error" in dueRes)) {
+        const dueSet: Record<string, boolean> = {};
+        for (const r of dueRes.reviews) {
+          dueSet[normalizeWord(r.lemma)] = true;
+          dueSet[normalizeWord(r.word)] = true;
+        }
+        setDueWords(dueSet);
+      }
     });
     // Record reading into the Personal Language Graph (passive exposure) and the
     // "Most read" opens counter — both fire and forget from the client mount so a
@@ -148,6 +159,7 @@ export function ArticleReader({
   const glossCtx: GlossContext = {
     glosses,
     saved: wordSaved,
+    due: dueWords,
     active,
     entries,
     statusLabel,
