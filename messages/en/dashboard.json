@@ -148,6 +148,15 @@
     "sessionTitle": "Today's review",
     "sessionDescription": "{count, plural, one {# mistake to clear} other {# mistakes to clear}}"
   },
+  "vocab": {
+    "eyebrow": "Vocabulary",
+    "title": "Your words",
+    "known": "Known",
+    "learning": "Learning",
+    "thisWeek": "This week",
+    "reviewDue": "Review {count} words",
+    "keepReading": "Keep reading"
+  },
   "diagnostics": {
     "emptyEyebrow": "Progress",
     "emptyTitle": "Know where you stand.",
