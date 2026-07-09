@@ -53,16 +53,21 @@ export interface SaveWordResult {
 
 const MIN_TAPS_TO_CONFIRM = 2;
 
-async function countPromotedToday(supabase: SupabaseClient, userId: string, now: Date): Promise<number> {
+async function countPromotedToday(
+  supabase: SupabaseClient,
+  userId: string,
+  now: Date,
+): Promise<{ count: number } | { error: string }> {
   const startOfDay = new Date(
     Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
   ).toISOString();
-  const { count } = await supabase
+  const { count, error } = await supabase
     .from("word_knowledge")
     .select("*", { count: "exact", head: true })
     .eq("user_id", userId)
     .gte("learning_started_at", startOfDay);
-  return count ?? 0;
+  if (error) return { error: error.message };
+  return { count: count ?? 0 };
 }
 
 /**
@@ -119,21 +124,20 @@ export async function saveWord(
   const confirming = nextTaps >= MIN_TAPS_TO_CONFIRM;
 
   if (confirming) {
-    const promotedToday = await countPromotedToday(supabase, userId, now);
-    if (promotedToday >= dailyLimit) {
+    const promoted = await countPromotedToday(supabase, userId, now);
+    if ("error" in promoted) {
+      return { error: "Could not verify your daily limit — try again." };
+    }
+    if (promoted.count >= dailyLimit) {
+      // `confirming` is only true when nextTaps >= MIN_TAPS_TO_CONFIRM (2), which requires
+      // existing.save_taps >= 1 (a brand-new lemma always starts nextTaps at 1) — so
+      // `existing` is always truthy here. The `if` guard is kept only for TS narrowing.
       if (existing) {
-        await supabase.from("word_knowledge").update({ save_taps: nextTaps }).eq("id", existing.id);
-      } else {
-        await supabase.from("word_knowledge").insert({
-          user_id: userId,
-          lemma,
-          display,
-          status: "new",
-          gloss,
-          first_context: context,
-          source_article_id: input.articleId ?? null,
-          save_taps: nextTaps,
-        });
+        const { error } = await supabase
+          .from("word_knowledge")
+          .update({ save_taps: nextTaps })
+          .eq("id", existing.id);
+        if (error) return { error: error.message };
       }
       return { error: "Daily save limit reached.", limitReached: true };
     }
