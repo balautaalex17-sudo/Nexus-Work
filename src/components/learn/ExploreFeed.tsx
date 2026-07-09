@@ -32,6 +32,20 @@ const DEFAULT_LEVEL = "B1";
 const NUDGE_KEY = "learn-nudge-dismissed";
 const LATEST_STEP = 5; // rows revealed per "Load more"
 
+// ExploreFeed remounts from scratch every time the /learn route is navigated
+// to (leaving the tab unmounts it, so its useState resets) — without this, the
+// full-page PortalSkeleton showed on every single tab switch back into Learn,
+// even seconds after leaving. A module-level cache (survives remounts, not
+// just re-renders) serves the last bundle for a given mode/topic/level/language
+// instantly, then revalidates quietly in the background once it's stale.
+// TTL mirrors next.config.js `staleTimes.dynamic` so "fresh enough" means the
+// same thing across route navigation and this in-page feed fetch.
+const BUNDLE_CACHE_TTL_MS = 30_000;
+const bundleCache = new Map<string, { bundle: FeedBundle; savedAt: number }>();
+function bundleCacheKey(mode: "foryou" | "topic", topic: string, level: string, language: string) {
+  return `${mode}|${mode === "foryou" ? "" : topic}|${level}|${language}`;
+}
+
 function normalizeLevel(v: string | undefined): string {
   return v && (LEVELS as readonly string[]).includes(v) ? v : DEFAULT_LEVEL;
 }
@@ -103,9 +117,25 @@ export function ExploreFeed({
   };
 
   useEffect(() => {
+    const key = bundleCacheKey(mode, topic, level, language);
+    const cached = bundleCache.get(key);
+
+    if (cached) {
+      // Instant re-render from the last fetch — no skeleton flash on a tab
+      // switch back into Learn (or a topic seen earlier this session).
+      setBundle(cached.bundle);
+      setSaved(cached.bundle.saved);
+      setVisibleLatest(LATEST_STEP);
+      setLoading(false);
+      setRefreshNote(null);
+      if (Date.now() - cached.savedAt < BUNDLE_CACHE_TTL_MS) return;
+      // Stale — keep showing it while quietly revalidating in the background.
+    } else {
+      setLoading(true);
+      setRefreshNote(null);
+    }
+
     let cancelled = false;
-    setLoading(true);
-    setRefreshNote(null);
     const load = measurePerf(mode === "foryou" ? "feed for-you" : `feed ${topic}`, "news", () =>
       mode === "foryou"
         ? getForYouBundleAction(level, language)
@@ -116,16 +146,28 @@ export function ExploreFeed({
       if ("bundle" in res) {
         setBundle(res.bundle);
         setSaved(res.bundle.saved);
-      } else {
+        bundleCache.set(key, { bundle: res.bundle, savedAt: Date.now() });
+        setVisibleLatest(LATEST_STEP);
+      } else if (!cached) {
         setBundle(null);
+        setVisibleLatest(LATEST_STEP);
       }
-      setVisibleLatest(LATEST_STEP);
       setLoading(false);
     });
     return () => {
       cancelled = true;
     };
   }, [mode, topic, level, language]);
+
+  // Keep the cached bundle's saved list in sync with optimistic toggles, so a
+  // quick leave-and-return within the cache window reflects the current save
+  // state instead of what was saved at fetch time.
+  useEffect(() => {
+    if (!bundle) return;
+    const key = bundleCacheKey(mode, topic, level, language);
+    const entry = bundleCache.get(key);
+    if (entry) entry.bundle = { ...entry.bundle, saved };
+  }, [saved, bundle, mode, topic, level, language]);
 
   // Force a fresher set, excluding what's already shown so the feed visibly
   // varies. Keeps current cards on screen; degrades softly when nothing is newer.
@@ -147,6 +189,10 @@ export function ExploreFeed({
         setBundle(res.bundle);
         setSaved(res.bundle.saved);
         setVisibleLatest(LATEST_STEP);
+        bundleCache.set(bundleCacheKey(mode, topic, level, language), {
+          bundle: res.bundle,
+          savedAt: Date.now(),
+        });
       } else {
         setRefreshNote(t("feed.noNewerStories"));
       }
