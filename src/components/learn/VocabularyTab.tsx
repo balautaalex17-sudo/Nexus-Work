@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { ArrowsClockwise, BookmarkSimple } from "@phosphor-icons/react/dist/ssr";
+import { ArrowsClockwise, BookmarkSimple, MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
-import type { VocabHorizonData, VocabularyStats, VocabularyWord, WordStatus } from "@/lib/teaching/feedTypes";
-import { getVocabularyAction } from "@/actions/teaching";
+import type { DueReview, VocabHorizonData, VocabularyStats, VocabularyWord, WordStatus } from "@/lib/teaching/feedTypes";
+import { getDueReviewsAction, getVocabularyAction } from "@/actions/teaching";
 
 const EMPTY_HORIZON: VocabHorizonData = { wordsKnown: 0, learning: 0, eRVS: null, dueCount: 0 };
 
@@ -14,12 +14,23 @@ const EMPTY_HORIZON: VocabHorizonData = { wordsKnown: 0, learning: 0, eRVS: null
 // gloss, status, and the sentence it came from, backed by the real Personal
 // Language Graph. Counts are honest (no fabricated "words known"). A lookup never
 // dead-ends: saved words feed review (and become speaking targets).
+//
+// Reframed from a flat save-order list into a map of what the learner has
+// actually read: grouped by the topic of the article each word came from, with
+// the words about to be forgotten surfaced up front instead of behind a count.
 
 const STATUS_CLS: Record<WordStatus, string> = {
   new: "bg-[#C18C5D]/15 text-[#C18C5D]",
   learning: "bg-[#5D7052]/15 text-[#5D7052]",
   known: "bg-[#183F73]/12 text-[#183F73]",
 };
+
+type StatusFilter = "all" | "learning" | "known";
+
+function topicLabel(topic: string, fallback: string): string {
+  if (!topic) return fallback;
+  return topic.charAt(0).toUpperCase() + topic.slice(1);
+}
 
 export function VocabularyTab() {
   const t = useTranslations("learn");
@@ -31,23 +42,60 @@ export function VocabularyTab() {
   const [words, setWords] = useState<VocabularyWord[]>([]);
   const [stats, setStats] = useState<VocabularyStats>({ known: 0, learning: 0, thisWeek: 0 });
   const [horizon, setHorizon] = useState<VocabHorizonData>(EMPTY_HORIZON);
+  const [dueReviews, setDueReviews] = useState<DueReview[]>([]);
   const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [topicFilter, setTopicFilter] = useState<string>("all");
 
   useEffect(() => {
     let cancelled = false;
-    getVocabularyAction().then((res) => {
+    Promise.all([getVocabularyAction(), getDueReviewsAction()]).then(([vocabRes, dueRes]) => {
       if (cancelled) return;
-      if (!("error" in res)) {
-        setWords(res.words);
-        setStats(res.stats);
-        setHorizon(res.horizon);
+      if (!("error" in vocabRes)) {
+        setWords(vocabRes.words);
+        setStats(vocabRes.stats);
+        setHorizon(vocabRes.horizon);
       }
+      if (!("error" in dueRes)) setDueReviews(dueRes.reviews);
       setLoading(false);
     });
     return () => {
       cancelled = true;
     };
   }, []);
+
+  const topics = useMemo(() => {
+    const present = new Set(words.map((w) => w.topic));
+    return Array.from(present).sort((a, b) => (a || "￿").localeCompare(b || "￿"));
+  }, [words]);
+
+  const q = query.trim().toLowerCase();
+  const filtered = useMemo(() => {
+    return words.filter((w) => {
+      if (statusFilter !== "all" && w.status !== statusFilter) return false;
+      if (topicFilter !== "all" && w.topic !== topicFilter) return false;
+      if (q && !w.word.toLowerCase().includes(q) && !w.gloss.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [words, statusFilter, topicFilter, q]);
+
+  const groups = useMemo(() => {
+    const by = new Map<string, VocabularyWord[]>();
+    for (const w of filtered) {
+      const list = by.get(w.topic) ?? [];
+      list.push(w);
+      by.set(w.topic, list);
+    }
+    return Array.from(by.entries())
+      .sort(([topicA, itemsA], [topicB, itemsB]) => {
+        if (topicA === "" && topicB !== "") return 1;
+        if (topicB === "" && topicA !== "") return -1;
+        if (itemsB.length !== itemsA.length) return itemsB.length - itemsA.length;
+        return topicA.localeCompare(topicB);
+      })
+      .map(([topic, items]) => ({ topic, items }));
+  }, [filtered]);
 
   if (loading) return <VocabSkeleton />;
   if (words.length === 0 && horizon.dueCount === 0) return <VocabEmpty />;
@@ -61,29 +109,130 @@ export function VocabularyTab() {
           label={t("vocab.estVocabulary")}
         />
         <Stat value={`+${stats.thisWeek}`} label={t("vocab.thisWeek")} accent />
-        {horizon.dueCount > 0 && (
-          <Link href="/learn/review" className="submit-btn ml-auto">
-            <ArrowsClockwise size={16} weight="bold" aria-hidden />
-            {t("vocab.review", { count: horizon.dueCount })}
-          </Link>
-        )}
+        <div className="ml-auto flex items-center gap-2">
+          {words.length > 0 && (
+            <Link
+              href="/learn/flashcards"
+              className="submit-btn !bg-transparent !text-[#45403A] !shadow-none border border-[#DED8CF]"
+            >
+              {t("vocab.practiceTopic")}
+            </Link>
+          )}
+          {horizon.dueCount > 0 && (
+            <Link href="/learn/review" className="submit-btn">
+              <ArrowsClockwise size={16} weight="bold" aria-hidden />
+              {t("vocab.review", { count: horizon.dueCount })}
+            </Link>
+          )}
+        </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        {words.map((w) => {
-          return (
-            <div key={w.word} className="rounded-[1.25rem] border border-[#DED8CF]/70 bg-[#FEFEFA] p-4">
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-display text-lg font-bold text-[#2C2C24]">{w.word}</p>
-                <span className={cn("rounded-full px-2.5 py-0.5 text-[11px] font-bold", STATUS_CLS[w.status])}>
-                  {statusLabel[w.status]}
-                </span>
-              </div>
-              {w.gloss && <p className="mt-0.5 text-sm font-semibold text-[#5D7052]">{w.gloss}</p>}
-              {w.sentence && <p className="mt-2 text-sm italic leading-snug text-[#78786C]">“{w.sentence}”</p>}
+      {dueReviews.length > 0 && (
+        <div className="rounded-[1.25rem] border border-[#C18C5D]/30 bg-[#C18C5D]/[0.06] p-4">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#C18C5D]">{t("vocab.dueTodayTitle")}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {dueReviews.slice(0, 8).map((r) => (
+              <Link
+                key={r.lemma}
+                href="/learn/review"
+                className="rounded-full border border-[#C18C5D]/40 bg-[#FEFEFA] px-3 py-1 text-sm font-semibold text-[#45403A] transition-colors hover:border-[#C18C5D]"
+              >
+                {r.word}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {words.length > 0 && (
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="relative flex-1">
+            <MagnifyingGlass
+              size={16}
+              weight="bold"
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A6A192]"
+              aria-hidden
+            />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t("vocab.searchPlaceholder")}
+              className="w-full rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-2.5 pl-9 pr-4 text-sm text-[#2C2C24] outline-none transition-shadow placeholder:text-[#A6A192] focus:border-[#5D7052] focus:shadow-[0_0_0_3px_rgba(93,112,82,0.12)]"
+            />
+          </div>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+            className="flex-none rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-2 pl-3 pr-7 text-sm font-semibold text-[#45403A] outline-none transition-colors focus:border-[#5D7052]"
+          >
+            <option value="all">{t("vocab.filterAllStatuses")}</option>
+            <option value="learning">{t("vocab.filterLearning")}</option>
+            <option value="known">{t("vocab.filterKnown")}</option>
+          </select>
+          {topics.length > 1 && (
+            <select
+              value={topicFilter}
+              onChange={(e) => setTopicFilter(e.target.value)}
+              className="flex-none rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-2 pl-3 pr-7 text-sm font-semibold text-[#45403A] outline-none transition-colors focus:border-[#5D7052]"
+            >
+              <option value="all">{t("vocab.filterAll")}</option>
+              {topics.map((tp) => (
+                <option key={tp} value={tp}>
+                  {topicLabel(tp, t("vocab.noTopic"))}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+      )}
+
+      {filtered.length === 0 && words.length > 0 && (
+        <p className="rounded-[1.25rem] border border-dashed border-[#DED8CF] bg-[#FEFEFA] px-6 py-8 text-center text-sm text-[#78786C]">
+          {t("vocab.noResults")}
+        </p>
+      )}
+
+      <div className="space-y-7">
+        {groups.map(({ topic, items }) => (
+          <section key={topic || "__none"} className="space-y-3">
+            <div className="flex items-baseline justify-between gap-3 border-b border-[#DED8CF] pb-2">
+              <h2 className="flex items-baseline gap-2.5 font-display text-lg font-bold text-[#2C2C24]">
+                {topicLabel(topic, t("vocab.noTopic"))}
+                <span className="text-sm font-semibold text-[#A6A192]">{items.length}</span>
+              </h2>
+              {topic && (
+                <Link
+                  href={`/learn/flashcards?topic=${encodeURIComponent(topic)}`}
+                  className="flex-none text-xs font-bold uppercase tracking-wider text-[#5D7052] hover:underline"
+                >
+                  {t("vocab.practiceTopic")}
+                </Link>
+              )}
             </div>
-          );
-        })}
+            <div className="grid gap-3 sm:grid-cols-2">
+              {items.map((w) => (
+                <div key={w.lemma} className="rounded-[1.25rem] border border-[#DED8CF]/70 bg-[#FEFEFA] p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-display text-lg font-bold text-[#2C2C24]">{w.word}</p>
+                    <span className={cn("rounded-full px-2.5 py-0.5 text-[11px] font-bold", STATUS_CLS[w.status])}>
+                      {statusLabel[w.status]}
+                    </span>
+                  </div>
+                  {w.gloss && <p className="mt-0.5 text-sm font-semibold text-[#5D7052]">{w.gloss}</p>}
+                  {w.sentence && <p className="mt-2 text-sm italic leading-snug text-[#78786C]">“{w.sentence}”</p>}
+                  {w.articleId && w.articleTitle && (
+                    <Link
+                      href={`/learn/read/${w.articleId}`}
+                      className="mt-2 block truncate text-xs font-semibold text-[#A6A192] hover:text-[#5D7052] hover:underline"
+                    >
+                      {t("vocab.seenIn", { title: w.articleTitle })}
+                    </Link>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
     </div>
   );

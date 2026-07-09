@@ -26,6 +26,13 @@ interface WordRow {
   gloss: string | null;
   first_context: string | null;
   created_at: string;
+  source_article_id: string | null;
+}
+
+interface ArticleMetaRow {
+  id: string;
+  title: string;
+  topic: string;
 }
 
 export interface SaveWordInput {
@@ -104,7 +111,7 @@ export async function getVocabulary(
   // horizon, not this list).
   const { data } = await supabase
     .from("word_knowledge")
-    .select("lemma, display, status, gloss, first_context, created_at")
+    .select("lemma, display, status, gloss, first_context, created_at, source_article_id")
     .eq("user_id", userId)
     .in("status", ["learning", "known"])
     .order("created_at", { ascending: false })
@@ -112,13 +119,34 @@ export async function getVocabulary(
     .returns<WordRow[]>();
 
   const rows = data ?? [];
+
+  // One extra round-trip to attach each word's source article (title + topic),
+  // so the tab can group by topic and link back to where the word was met.
+  const articleIds = Array.from(new Set(rows.map((r) => r.source_article_id).filter((id): id is string => !!id)));
+  const articleMeta = new Map<string, ArticleMetaRow>();
+  if (articleIds.length > 0) {
+    const { data: articles } = await supabase
+      .from("leveled_articles")
+      .select("id, title, topic")
+      .in("id", articleIds)
+      .returns<ArticleMetaRow[]>();
+    for (const a of articles ?? []) articleMeta.set(a.id, a);
+  }
+
   const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-  const words: VocabularyWord[] = rows.map((r) => ({
-    word: r.display ?? r.lemma,
-    gloss: r.gloss ?? "",
-    status: r.status,
-    sentence: r.first_context ?? "",
-  }));
+  const words: VocabularyWord[] = rows.map((r) => {
+    const article = r.source_article_id ? articleMeta.get(r.source_article_id) : undefined;
+    return {
+      word: r.display ?? r.lemma,
+      lemma: r.lemma,
+      gloss: r.gloss ?? "",
+      status: r.status,
+      sentence: r.first_context ?? "",
+      topic: article?.topic ?? "",
+      articleId: r.source_article_id,
+      articleTitle: article?.title ?? null,
+    };
+  });
   const stats: VocabularyStats = {
     known: rows.filter((r) => r.status === "known").length,
     learning: rows.filter((r) => r.status !== "known").length,

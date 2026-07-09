@@ -103,9 +103,17 @@ export interface WordEntry {
 
 export interface VocabularyWord {
   word: string;
+  /** Canonical lemma key — used to scope a flashcard/practice deck. */
+  lemma: string;
   gloss: string;
   status: WordStatus;
   sentence: string;
+  /** The source article's feed topic ("" when the word has no article, e.g. an
+   *  older row or one saved before topic tracking). Drives the Vocabulary
+   *  page's topic grouping. */
+  topic: string;
+  articleId: string | null;
+  articleTitle: string | null;
 }
 
 export interface VocabularyStats {
