@@ -994,6 +994,62 @@ export async function getOnboardingProgressAction(): Promise<
   }
 }
 
+// A word promoted to "learning"/"known" by passive exposure (never explicitly
+// tapped) has no gloss — harvestWords/promoteExposedWords never set one. The
+// Vocabulary tab hides the blank line, but the flashcard deck reveals it with
+// nothing to show. Fill it in on load: translate FROM the word's own content
+// language INTO the learner's resolved language (native_language, falling
+// back to the UI language — same resolveNativeLang used everywhere else),
+// then cache it back onto word_knowledge so the next load is free. Capped so
+// a learner with hundreds of gloss-less words doesn't trigger a huge batch on
+// one request — it just fills in a little more each time.
+const MAX_VOCAB_GLOSS_FILL = 60;
+
+async function fillMissingGlosses(
+  supabase: SupabaseClient,
+  userId: string,
+  words: VocabularyWord[],
+): Promise<VocabularyWord[]> {
+  const missing = words.filter((w) => !w.gloss).slice(0, MAX_VOCAB_GLOSS_FILL);
+  if (missing.length === 0) return words;
+
+  const toLang = languageName(await resolveNativeLang(supabase, userId));
+  const byLang = new Map<string, VocabularyWord[]>();
+  for (const w of missing) {
+    const list = byLang.get(w.language) ?? [];
+    list.push(w);
+    byLang.set(w.language, list);
+  }
+
+  const fresh = new Map<string, string>(); // `${language}|${lemma}` -> gloss
+  await Promise.all(
+    Array.from(byLang.entries()).map(async ([lang, group]) => {
+      const glosses = await translateWords(
+        group.map((w) => w.lemma),
+        languageName(lang),
+        toLang,
+      );
+      for (const w of group) {
+        const gloss = glosses[w.lemma];
+        if (gloss) fresh.set(`${lang}|${w.lemma}`, gloss);
+      }
+    }),
+  );
+  if (fresh.size === 0) return words;
+
+  await Promise.all(
+    Array.from(fresh.entries()).map(([key, gloss]) => {
+      const [lang, lemma] = key.split("|");
+      return supabase.from("word_knowledge").update({ gloss }).eq("user_id", userId).eq("language", lang).eq("lemma", lemma);
+    }),
+  );
+
+  return words.map((w) => {
+    const gloss = fresh.get(`${w.language}|${w.lemma}`);
+    return gloss ? { ...w, gloss } : w;
+  });
+}
+
 /** The learner's saved words + real counts + the honest vocab horizon.
  *  `language`, when given ("en"|"es"|"fr"), scopes every part of this to one
  *  Learn content language — the Dashboard and Study Plan pages pass the
@@ -1017,13 +1073,14 @@ export async function getVocabularyAction(language?: string): Promise<
       getDueReviewCount(supabase, userId, new Date(), lang),
       getUnknownWords(supabase, userId, 24, lang),
     ]);
+    const words = await fillMissingGlosses(supabase, userId, vocab.words);
     const horizon = computeHorizon({
       wordsKnown: graph.known,
       learning: graph.learning,
       exposed: graph.exposed,
       dueCount,
     });
-    return { words: vocab.words, stats: vocab.stats, horizon, unknown };
+    return { words, stats: vocab.stats, horizon, unknown };
   } catch (error) {
     return { error: safeActionError(error, "Could not load your words.") };
   }

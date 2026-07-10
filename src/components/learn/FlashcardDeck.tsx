@@ -95,12 +95,12 @@ export function FlashcardDeck({ words }: { words: VocabularyWord[] }) {
               <span className="text-[#5D7052] underline decoration-2 underline-offset-2">{cloze!.answer}</span>
               {cloze!.after}
             </p>
-            <p className="text-sm font-semibold text-[#5D7052]">{current.gloss}</p>
+            {current.gloss && <p className="text-sm font-semibold text-[#5D7052]">{current.gloss}</p>}
           </div>
         ) : (
           <div className="space-y-2">
             <p className="font-display text-3xl font-bold text-[#2C2C24]">{current.word}</p>
-            <p className="text-base font-semibold text-[#5D7052]">{current.gloss}</p>
+            {current.gloss && <p className="text-base font-semibold text-[#5D7052]">{current.gloss}</p>}
             {current.sentence && (
               <p className="mx-auto max-w-sm text-sm italic leading-snug text-[#78786C]">“{current.sentence}”</p>
             )}
