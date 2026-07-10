@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Lightbulb, Check } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
@@ -19,6 +19,7 @@ import { DemoFeed, type SearchState } from "./DemoFeed";
 import { DemoReader, type OpenWord, type ReaderView } from "./DemoReader";
 import { DemoVocab, type SavedWord } from "./DemoVocab";
 import { DemoTalk } from "./DemoTalk";
+import { DemoTeaser } from "./DemoTeaser";
 import { Mascot, type PoseKey } from "./Mascot";
 
 // "Learn Showcase" — a hands-on dashboard demo of the real Learn concept
@@ -69,11 +70,14 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
   const t = useTranslations("landing");
   const locale = resolveLocale(useLocale());
 
-  const [stories, setStories] = useState<ShowcaseStory[]>(() => {
+  const initialStories = useMemo<ShowcaseStory[]>(() => {
     const live = (initialLive ?? []).map(liveToStory);
     return live.length >= 3 ? live : presetStories();
-  });
-  const [activeId, setActiveId] = useState<string>(() => stories[0].id);
+  }, [initialLive]);
+
+  const [stories, setStories] = useState<ShowcaseStory[]>(initialStories);
+  const [activeId, setActiveId] = useState<string>(initialStories[0].id);
+  const [expanded, setExpanded] = useState(false);
   const [openWord, setOpenWord] = useState<OpenWord | null>(null);
   const [saved, setSaved] = useState<SavedWord[]>([]);
   const [saveFlash, setSaveFlash] = useState(false);
@@ -179,6 +183,27 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
     [locale],
   );
 
+  const handleExpand = useCallback(() => {
+    // Re-expanding always starts fresh, regardless of how the demo was left
+    // before a previous collapse (per spec: state is discarded on collapse).
+    if (saveFlashTimerRef.current) clearTimeout(saveFlashTimerRef.current);
+    setStories(initialStories);
+    setActiveId(initialStories[0].id);
+    setOpenWord(null);
+    setSaved([]);
+    setSaveFlash(false);
+    setSearchState("idle");
+    setContentById({});
+    setFailedIds(new Set());
+    setOpenedStory(false);
+    setGlossedOnce(false);
+    setVisitedVocab(false);
+    setTab("feed");
+    setExpanded(true);
+  }, [initialStories]);
+
+  const handleCollapse = useCallback(() => setExpanded(false), []);
+
   const selectTopic = useCallback((id: string) => {
     setActiveId(id);
     setOpenWord(null);
@@ -247,6 +272,24 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
     return () => io.disconnect();
   }, []);
 
+  // After expanding, pull the frame up so the tab bar isn't stranded below
+  // the fold — only when the frame's top is meaningfully below the nav (a
+  // simple heuristic, not a pixel-perfect nav measurement). Timed to run
+  // just after the .ld-collapse height transition (350ms) finishes.
+  useEffect(() => {
+    if (!expanded) return;
+    const NAV_CLEARANCE = 96;
+    const timer = setTimeout(() => {
+      const el = frameRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.top > NAV_CLEARANCE + 40) {
+        window.scrollTo({ top: window.scrollY + rect.top - NAV_CLEARANCE, behavior: "smooth" });
+      }
+    }, 380);
+    return () => clearTimeout(timer);
+  }, [expanded]);
+
   useEffect(
     () => () => {
       if (saveFlashTimerRef.current) clearTimeout(saveFlashTimerRef.current);
@@ -273,121 +316,141 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
       </Reveal>
 
       <Reveal delay={0.12}>
-        {/* Full Section width — the demo is the star of this band. */}
+        {/* Full Section width — the demo is the star of this band once expanded. */}
         <div className="relative mx-auto">
-          {/* Mobile: mascot sits above the frame, centered, in normal flow. */}
-          <div className="mb-3 flex justify-center md:hidden">
-            <Mascot pose={pose} animate={inView} width={72} />
+          {/* Compact teaser — the default state, until the visitor opts in. */}
+          <div className={cn("ld-collapse", !expanded && "open")}>
+            <div>
+              <DemoTeaser onExpand={handleExpand} />
+            </div>
           </div>
 
-          <div ref={frameRef} className="relative rounded-[1.5rem] border border-[#DED8CF] bg-[#FEFEFA] shadow-soft">
-            {/* Desktop: mascot overlaps the frame's top-right border. */}
-            <div className="pointer-events-none absolute -top-10 right-6 z-10 hidden md:block">
-              <Mascot pose={pose} animate={inView} width={104} />
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFE9DE] p-3 sm:p-4">
-              {/* Segmented control cloned from LearnSectionTabs (the real Learn nav). */}
-              <div
-                role="tablist"
-                aria-label={t("learnDemo.tabsAriaLabel")}
-                className="flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#DED8CF] bg-[#FEFEFA] p-1 shadow-soft"
-              >
-                {TABS.map((key) => {
-                  const active = tab === key;
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => setTab(key)}
-                      className={cn(
-                        "whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold transition-colors",
-                        active ? "bg-[#5D7052] text-white" : "text-[#45403A] hover:text-[#2C2C24]",
-                      )}
-                    >
-                      {t(`learnDemo.tabs.${key}`)}
-                    </button>
-                  );
-                })}
+          {/* Full interactive frame — visible once expanded. */}
+          <div className={cn("ld-collapse", expanded && "open")}>
+            <div>
+              {/* Mobile: mascot sits above the frame, centered, in normal flow. */}
+              <div className="mb-3 flex justify-center md:hidden">
+                <Mascot pose={pose} animate={inView} width={72} />
               </div>
-              {/* md:mr-32 clears the mascot docked at the frame's top-right (right-6 + 104px wide). */}
-              <span className="whitespace-nowrap rounded-full bg-[#5D7052]/10 px-3 py-1 text-xs font-bold text-[#5D7052] md:mr-32">
-                {t("learnDemo.wordsSaved", { count: saved.length })}
-              </span>
-            </div>
 
-            {/* Instructions: the numbered loop with the current step lit, plus a
-                caption explaining the idea behind the step the visitor is on. */}
-            <div className="border-b border-[#EFE9DE] bg-[#FBFAF4] px-4 py-3 sm:px-6 md:pr-40">
-              <ol className="m-0 flex list-none flex-wrap items-center gap-x-5 gap-y-1.5 p-0">
-                {steps.map((s, i) => (
-                  <li key={s.key} className="flex items-center gap-1.5">
-                    <span
-                      className={cn(
-                        "flex h-5 w-5 flex-none items-center justify-center rounded-full text-[11px] font-extrabold",
-                        s.active
-                          ? "bg-[#5D7052] text-white"
-                          : s.done
-                            ? "bg-[#5D7052]/15 text-[#5D7052]"
-                            : "border border-[#DED8CF] bg-[#FEFEFA] text-[#A6A192]",
-                      )}
-                    >
-                      {s.done && !s.active ? <Check size={11} weight="bold" aria-hidden /> : i + 1}
-                    </span>
-                    <span
-                      className={cn(
-                        "text-xs font-bold",
-                        s.active ? "text-[#2C2C24]" : s.done ? "text-[#5D7052]" : "text-[#8A857A]",
-                      )}
-                    >
-                      {t(`learnDemo.steps.${s.key}`)}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-              <div className="mt-2 flex items-start gap-2.5">
-                <Lightbulb size={16} weight="fill" color="#C18C5D" aria-hidden className="mt-0.5 flex-none" />
-                <p key={captionKey} className="ld-pose-in m-0 text-[13px] font-medium leading-snug text-[#65645C] sm:text-sm">
-                  {t(`learnDemo.captions.${captionKey}`)}
-                </p>
+              <div ref={frameRef} className="relative rounded-[1.5rem] border border-[#DED8CF] bg-[#FEFEFA] shadow-soft">
+                {/* Desktop: mascot overlaps the frame's top-right border. */}
+                <div className="pointer-events-none absolute -top-10 right-6 z-10 hidden md:block">
+                  <Mascot pose={pose} animate={inView} width={104} />
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleCollapse}
+                  className="absolute right-4 top-3 z-20 text-xs font-bold text-[#8A857A] transition-colors hover:text-[#5D7052]"
+                >
+                  {t("learnDemo.collapseButton")} ˄
+                </button>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFE9DE] p-3 sm:p-4">
+                  {/* Segmented control cloned from LearnSectionTabs (the real Learn nav). */}
+                  <div
+                    role="tablist"
+                    aria-label={t("learnDemo.tabsAriaLabel")}
+                    className="flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#DED8CF] bg-[#FEFEFA] p-1 shadow-soft"
+                  >
+                    {TABS.map((key) => {
+                      const active = tab === key;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setTab(key)}
+                          className={cn(
+                            "whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold transition-colors",
+                            active ? "bg-[#5D7052] text-white" : "text-[#45403A] hover:text-[#2C2C24]",
+                          )}
+                        >
+                          {t(`learnDemo.tabs.${key}`)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {/* md:mr-32 clears the mascot docked at the frame's top-right (right-6 + 104px wide). */}
+                  <span className="whitespace-nowrap rounded-full bg-[#5D7052]/10 px-3 py-1 text-xs font-bold text-[#5D7052] md:mr-32">
+                    {t("learnDemo.wordsSaved", { count: saved.length })}
+                  </span>
+                </div>
+
+                {/* Instructions: the numbered loop with the current step lit, plus a
+                    caption explaining the idea behind the step the visitor is on. */}
+                <div className="border-b border-[#EFE9DE] bg-[#FBFAF4] px-4 py-3 sm:px-6 md:pr-40">
+                  <ol className="m-0 flex list-none flex-wrap items-center gap-x-5 gap-y-1.5 p-0">
+                    {steps.map((s, i) => (
+                      <li key={s.key} className="flex items-center gap-1.5">
+                        <span
+                          className={cn(
+                            "flex h-5 w-5 flex-none items-center justify-center rounded-full text-[11px] font-extrabold",
+                            s.active
+                              ? "bg-[#5D7052] text-white"
+                              : s.done
+                                ? "bg-[#5D7052]/15 text-[#5D7052]"
+                                : "border border-[#DED8CF] bg-[#FEFEFA] text-[#A6A192]",
+                          )}
+                        >
+                          {s.done && !s.active ? <Check size={11} weight="bold" aria-hidden /> : i + 1}
+                        </span>
+                        <span
+                          className={cn(
+                            "text-xs font-bold",
+                            s.active ? "text-[#2C2C24]" : s.done ? "text-[#5D7052]" : "text-[#8A857A]",
+                          )}
+                        >
+                          {t(`learnDemo.steps.${s.key}`)}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                  <div className="mt-2 flex items-start gap-2.5">
+                    <Lightbulb size={16} weight="fill" color="#C18C5D" aria-hidden className="mt-0.5 flex-none" />
+                    <p key={captionKey} className="ld-pose-in m-0 text-[13px] font-medium leading-snug text-[#65645C] sm:text-sm">
+                      {t(`learnDemo.captions.${captionKey}`)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="relative p-4 sm:p-6 md:p-8">
+                  {tab === "feed" && (
+                    <DemoFeed
+                      stories={stories}
+                      activeId={story.id}
+                      searchState={searchState}
+                      onSelectTopic={selectTopic}
+                      onOpenArticle={openArticle}
+                      onSearch={runSearch}
+                    />
+                  )}
+                  {tab === "reader" && (
+                    <DemoReader
+                      view={readerView}
+                      failed={readerFailed}
+                      locale={locale}
+                      openWord={openWord}
+                      savedWords={saved.map((s) => s.word)}
+                      onOpenWord={openWordAt}
+                      onSave={saveWord}
+                      onRetry={retryOpen}
+                    />
+                  )}
+                  {tab === "vocabulary" && (
+                    <div className="mx-auto max-w-3xl">
+                      <DemoVocab saved={saved} />
+                    </div>
+                  )}
+                  {tab === "talk" && (
+                    <div className="mx-auto max-w-2xl">
+                      <DemoTalk key={story.id} talk={preset?.talk ?? GENERIC_TALK} />
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-
-            <div className="relative p-4 sm:p-6 md:p-8">
-              {tab === "feed" && (
-                <DemoFeed
-                  stories={stories}
-                  activeId={story.id}
-                  searchState={searchState}
-                  onSelectTopic={selectTopic}
-                  onOpenArticle={openArticle}
-                  onSearch={runSearch}
-                />
-              )}
-              {tab === "reader" && (
-                <DemoReader
-                  view={readerView}
-                  failed={readerFailed}
-                  locale={locale}
-                  openWord={openWord}
-                  savedWords={saved.map((s) => s.word)}
-                  onOpenWord={openWordAt}
-                  onSave={saveWord}
-                  onRetry={retryOpen}
-                />
-              )}
-              {tab === "vocabulary" && (
-                <div className="mx-auto max-w-3xl">
-                  <DemoVocab saved={saved} />
-                </div>
-              )}
-              {tab === "talk" && (
-                <div className="mx-auto max-w-2xl">
-                  <DemoTalk key={story.id} talk={preset?.talk ?? GENERIC_TALK} />
-                </div>
-              )}
             </div>
           </div>
         </div>
