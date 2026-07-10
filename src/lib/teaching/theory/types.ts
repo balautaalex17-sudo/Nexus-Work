@@ -84,9 +84,49 @@ const FR_TOPIC_LABELS: Record<string, string> = {
   negation: "Négation",
 };
 
+// Spanish display labels for the topic ids (the Spanish grammar notebook reads as
+// Spanish, same reasoning as the French labels above).
+const ES_TOPIC_LABELS: Record<string, string> = {
+  tenses: "Tiempos verbales",
+  pronouns: "Pronombres",
+  nouns: "Sustantivos",
+  articles: "Artículos",
+  determiners: "Determinantes",
+  quantifiers: "Cuantificadores",
+  adjectives: "Adjetivos",
+  comparatives: "Comparativo y superlativo",
+  adverbs: "Adverbios",
+  prepositions: "Preposiciones",
+  conjunctions: "Conjunciones y conectores",
+  questions: "Preguntas y negación",
+  conditionals: "Condicionales",
+  modals: "Verbos modales",
+  passive: "Voz pasiva",
+  "reported-speech": "Estilo indirecto",
+  "relative-clauses": "Oraciones de relativo",
+  clauses: "Estructura de la oración",
+  inversion: "Inversión y énfasis",
+  "gerunds-infinitives": "Gerundio e infinitivo",
+  "word-formation": "Formación de palabras",
+  collocations: "Colocaciones",
+  "phrasal-verbs": "Verbos con partícula",
+  discourse: "Discurso y cohesión",
+  idioms: "Expresiones idiomáticas",
+  style: "Registro y estilo",
+  verbs: "Verbos y conjugación",
+  subjunctive: "Subjuntivo",
+  negation: "Negación",
+};
+
+const LANG_TOPIC_LABELS: Partial<Record<LearnLangCode, Record<string, string>>> = {
+  fr: FR_TOPIC_LABELS,
+  es: ES_TOPIC_LABELS,
+};
+
 /** Display label for a topic id, in the notebook's content language (default en). */
 export function theoryTopicLabel(id: string, lang?: LearnLangCode | string): string {
-  if (lang === "fr" && FR_TOPIC_LABELS[id]) return FR_TOPIC_LABELS[id];
+  const labels = lang ? LANG_TOPIC_LABELS[lang as LearnLangCode] : undefined;
+  if (labels?.[id]) return labels[id];
   return THEORY_TOPICS.find((t) => t.id === id)?.label ?? id;
 }
 
@@ -103,8 +143,9 @@ export interface TheoryEntry {
   topic: TheoryTopicId;
   level: CefrLevel;
   /** The language this grammar entry TEACHES. Absent ⇒ "en" (all existing English
-   *  entries). French entries set "fr"; the registry filters by it so a learner
-   *  only ever sees the notebook for the language they are studying. */
+   *  entries). French entries set "fr", Spanish entries set "es"; the registry
+   *  filters by it so a learner only ever sees the notebook for the language they
+   *  are studying. */
   language?: LearnLangCode;
   title: string;
   /** one or two plain sentences shown in the list + at the top of the entry */

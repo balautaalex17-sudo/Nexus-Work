@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { ArrowRight, MagnifyingGlass, X } from "@phosphor-icons/react/dist/ssr";
@@ -11,31 +11,73 @@ import {
   type TheoryListItem,
   type TheoryTopicId,
 } from "@/lib/teaching/theory/types";
-import type { LearnLangCode } from "@/lib/teaching/language";
+import { normalizeLearnLang, type LearnLangCode } from "@/lib/teaching/language";
+import { getTheoryContentAction } from "@/actions/teaching";
+import { LanguageSelect } from "./ExploreFeed";
 
-// The Theory notebook BODY — search + level/topic controls + the grouped (or
-// searched) list of entries. Rendered BOTH as the Learn feed's in-page "Theory"
-// tab (so switching is instant, like Discover/Vocabulary) AND on the standalone
-// /learn/theory route. Takes lightweight list items (no markdown body) so the
-// feed's client bundle stays small. Organized by CEFR level (A1 → C2) to match
-// the grammar syllabus; a level chip narrows to one level, a topic <select>
-// narrows to one grammar area, and search is its own lens across everything.
-// Only levels/topics that actually have entries are shown.
+// The Theory notebook BODY — a language switcher (English/Spanish/French, same
+// control as Discover/Vocabulary) + search + level/topic controls + the grouped
+// (or searched) list of entries. Rendered BOTH as the Learn feed's in-page
+// "Theory" tab (so switching is instant, like Discover/Vocabulary) AND on the
+// standalone /learn/theory route. Takes lightweight list items (no markdown
+// body) so the client bundle stays small; a different language's items are
+// fetched on demand via getTheoryContentAction (the full entry arrays,
+// including every markdown body, never reach the client). Organized by CEFR
+// level (A1 → C2) to match the grammar syllabus; a level chip narrows to one
+// level, a topic <select> narrows to one grammar area, and search is its own
+// lens across everything. Only levels/topics that actually have entries are
+// shown. English, French, and Spanish all have full A1-C2 notebooks.
 
 const LEVELS: CefrLevel[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
 export function TheoryBody({
-  items,
-  topics,
+  items: initialItems,
+  topics: initialTopics,
   lang = "en",
+  language,
+  onLanguageChange,
 }: {
   items: TheoryListItem[];
   topics: TheoryTopicId[];
   // The notebook's CONTENT language — labels the grammar topics in it (a French
   // notebook reads as French). Defaults to English.
   lang?: LearnLangCode;
+  // Shared language control (the feed/Vocabulary pattern). When provided, a
+  // language <select> is rendered and switching it fetches that language's
+  // notebook; persistence + keeping sibling tabs in sync is the caller's job
+  // (ExploreFeed's changeLanguage / TheoryList's own handler).
+  language?: string;
+  onLanguageChange?: (code: string) => void;
 }) {
   const t = useTranslations("learn");
+  const [items, setItems] = useState(initialItems);
+  const [topics, setTopics] = useState(initialTopics);
+  const [switching, setSwitching] = useState(false);
+  // The language the CURRENT items/topics were resolved for — reactive (drives
+  // the topic labels) and mirrored into a ref so the fetch effect below can
+  // skip a redundant round trip on mount (where `language` === `lang`) without
+  // depending on its own state.
+  const [currentLang, setCurrentLang] = useState<LearnLangCode>(lang);
+  const loadedLangRef = useRef<LearnLangCode>(lang);
+
+  useEffect(() => {
+    if (language === undefined) return;
+    const next = normalizeLearnLang(language);
+    if (next === loadedLangRef.current) return;
+    let cancelled = false;
+    setSwitching(true);
+    getTheoryContentAction(next).then((res) => {
+      if (cancelled) return;
+      setItems(res.items);
+      setTopics(res.topics);
+      loadedLangRef.current = next;
+      setCurrentLang(next);
+      setSwitching(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [language]);
   const levelName: Record<CefrLevel, string> = {
     A1: t("theory.levelBeginner"),
     A2: t("theory.levelElementary"),
@@ -72,10 +114,10 @@ export function TheoryBody({
         (e) =>
           e.title.toLowerCase().includes(q) ||
           e.summary.toLowerCase().includes(q) ||
-          theoryTopicLabel(e.topic, lang).toLowerCase().includes(q),
+          theoryTopicLabel(e.topic, currentLang).toLowerCase().includes(q),
       )
       .sort((a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level));
-  }, [byTopic, q, searching, lang]);
+  }, [byTopic, q, searching, currentLang]);
 
   // Browse mode: a section per level (A1 → C2), each grouped/sorted by topic so
   // related grammar points sit together. Empty levels are dropped.
@@ -94,7 +136,15 @@ export function TheoryBody({
 
   return (
     <div className="space-y-5">
-      <div className="relative">
+      {language !== undefined && onLanguageChange && (
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#A6A192]">
+            {t("vocab.languageLabel")}
+          </span>
+          <LanguageSelect language={currentLang} onChange={onLanguageChange} />
+        </div>
+      )}
+      <div className={cn("relative", switching && "opacity-60")}>
         <MagnifyingGlass
           size={20}
           weight="bold"
@@ -143,7 +193,7 @@ export function TheoryBody({
           <option value="all">{t("theory.allTopics")}</option>
           {topics.map((tp) => (
             <option key={tp} value={tp}>
-              {theoryTopicLabel(tp, lang)}
+              {theoryTopicLabel(tp, currentLang)}
             </option>
           ))}
         </select>
@@ -157,7 +207,7 @@ export function TheoryBody({
             <p className="text-sm text-[#78786C]">{t("theory.results", { count: results.length })}</p>
             <div className="grid gap-3 md:grid-cols-2">
               {results.map((e) => (
-                <EntryCard key={e.id} entry={e} lang={lang} showLevel />
+                <EntryCard key={e.id} entry={e} lang={currentLang} showLevel />
               ))}
             </div>
           </div>
@@ -177,7 +227,7 @@ export function TheoryBody({
               </div>
               <div className="grid gap-3 md:grid-cols-2">
                 {g.entries.map((e) => (
-                  <EntryCard key={e.id} entry={e} lang={lang} />
+                  <EntryCard key={e.id} entry={e} lang={currentLang} />
                 ))}
               </div>
             </section>

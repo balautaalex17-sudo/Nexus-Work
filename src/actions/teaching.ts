@@ -42,7 +42,9 @@ import type {
 } from "@/lib/teaching/feedTypes";
 import { extractAllWords, normalizeWord } from "@/lib/teaching/words";
 import { languageName, translateWordEntry, translateWords } from "@/lib/teaching/translate";
-import { contentLanguageForExam, isLearnLang } from "@/lib/teaching/language";
+import { contentLanguageForExam, isLearnLang, normalizeLearnLang } from "@/lib/teaching/language";
+import { availableTopics, theoryListItems } from "@/lib/teaching/theory";
+import type { TheoryListItem, TheoryTopicId } from "@/lib/teaching/theory/types";
 import { harvestCandidates } from "@/lib/teaching/graph/harvest";
 import { isAutoKnownWord } from "@/lib/teaching/graph/frequency";
 import { lemmatize } from "@/lib/teaching/graph/lemmatize";
@@ -290,6 +292,20 @@ export async function setLearnLanguageAction(code: string): Promise<{ ok: true }
   } catch (error) {
     return { error: safeActionError(error, "Could not save your language.") };
   }
+}
+
+/**
+ * Theory notebook content (list items + topic filter chips) for a given content
+ * language — mirrors the feed/Vocabulary language switch. Pure local lookup (no
+ * AI/DB call), but must go through a server action because the full entry
+ * arrays (including every entry's markdown body) are too big to ship into the
+ * client bundle; this returns only the lightweight list items.
+ */
+export async function getTheoryContentAction(
+  language: string,
+): Promise<{ items: TheoryListItem[]; topics: TheoryTopicId[] }> {
+  const lang = normalizeLearnLang(language);
+  return { items: theoryListItems(lang), topics: availableTopics(lang) };
 }
 
 /**

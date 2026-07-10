@@ -1,5 +1,6 @@
 import { THEORY_ENTRIES } from "./entries";
 import { FR_THEORY_ENTRIES } from "./entries/fr";
+import { ES_THEORY_ENTRIES } from "./entries/es";
 import { isSafeEntry, type CefrLevel, type TheoryEntry, type TheoryListItem, type TheoryTopicId } from "./types";
 import type { LearnLangCode } from "@/lib/teaching/language";
 
@@ -11,18 +12,20 @@ import type { LearnLangCode } from "@/lib/teaching/language";
 // The registry holds every language's entries in one array; each entry carries a
 // `language` (absent ⇒ "en"). The accessors filter by language (default "en") so a
 // learner only ever browses the notebook for the language they study. Entry ids are
-// globally unique (French ids are `fr-*`-namespaced), so getEntry/[id] stay global.
+// globally unique (French ids are `fr-*`-namespaced, Spanish ids are
+// `es-*`-namespaced), so getEntry/[id] stay global.
 
 export type { TheoryEntry, TheoryListItem, TheoryTopicId, CefrLevel };
 
 const entryLang = (e: TheoryEntry): LearnLangCode => e.language ?? "en";
 
-// Safe, de-duplicated entries (first id wins). English + French in one array;
-// each entry's `language` (absent ⇒ "en") gates who sees it via the accessors.
+// Safe, de-duplicated entries (first id wins). English + French + Spanish in one
+// array; each entry's `language` (absent ⇒ "en") gates who sees it via the
+// accessors.
 const ENTRIES: TheoryEntry[] = (() => {
   const seen = new Set<string>();
   const out: TheoryEntry[] = [];
-  for (const e of [...THEORY_ENTRIES, ...FR_THEORY_ENTRIES]) {
+  for (const e of [...THEORY_ENTRIES, ...FR_THEORY_ENTRIES, ...ES_THEORY_ENTRIES]) {
     if (!isSafeEntry(e) || seen.has(e.id)) continue;
     seen.add(e.id);
     out.push(e);

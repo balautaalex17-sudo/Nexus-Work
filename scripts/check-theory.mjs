@@ -6,12 +6,13 @@
 // node_modules. Run: node scripts/check-theory.mjs
 import { THEORY_ENTRIES as EN_ENTRIES } from "../src/lib/teaching/theory/entries/index.ts";
 import { FR_THEORY_ENTRIES } from "../src/lib/teaching/theory/entries/fr.ts";
+import { ES_THEORY_ENTRIES } from "../src/lib/teaching/theory/entries/es.ts";
 import { isSafeEntry, THEORY_TOPIC_IDS } from "../src/lib/teaching/theory/types.ts";
 
-// Validate BOTH language sets (the registry concatenates them). Each source file
+// Validate ALL language sets (the registry concatenates them). Each source file
 // is import-free apart from `import type`, so Node type-stripping loads them in a
 // bare worktree; the .ts extensions here are fine (this .mjs is not type-checked).
-const THEORY_ENTRIES = [...EN_ENTRIES, ...FR_THEORY_ENTRIES];
+const THEORY_ENTRIES = [...EN_ENTRIES, ...FR_THEORY_ENTRIES, ...ES_THEORY_ENTRIES];
 
 const CEFR = new Set(["A1", "A2", "B1", "B2", "C1", "C2"]);
 const HTML_TAG = /<\/?[a-z][\s\S]*?>/i;

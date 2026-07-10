@@ -396,7 +396,13 @@ export function ExploreFeed({
       {tab === "vocab" ? (
         <VocabularyTab language={language} onLanguageChange={changeLanguage} />
       ) : tab === "theory" ? (
-        <TheoryBody items={theoryItems} topics={theoryTopics} lang={normalizeLearnLang(initialLanguage)} />
+        <TheoryBody
+          items={theoryItems}
+          topics={theoryTopics}
+          lang={normalizeLearnLang(initialLanguage)}
+          language={language}
+          onLanguageChange={changeLanguage}
+        />
       ) : loading ? (
         <PortalSkeleton />
       ) : !bundle || bundle.feed.length === 0 ? (
