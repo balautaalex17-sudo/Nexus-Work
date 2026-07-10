@@ -359,7 +359,7 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
                 <button
                   type="button"
                   onClick={handleCollapse}
-                  className="absolute right-4 top-3 z-20 text-xs font-bold text-[#8A857A] transition-colors hover:text-[#5D7052]"
+                  className="absolute right-4 top-3 z-20 text-xs font-bold text-[#8A857A] transition-colors hover:text-[#5D7052] md:right-32"
                 >
                   {t("learnDemo.collapseButton")} ˄
                 </button>
