@@ -908,6 +908,35 @@ section.landing-hero-fit {
   transition-delay: 0.15s;
 }
 
+/* Learn Showcase teaser — premium accordion header (see DemoTeaser.tsx).
+   A single hover-triggered moss sheen sweep + a circular chip that fills
+   solid and rotates its chevron. Scoped under .ld-teaser so it never
+   touches .faq-answer/.faq-chevron's own hover-free behaviour. */
+.ld-teaser-sheen {
+  background: radial-gradient(120% 140% at 0% 50%, rgba(93, 112, 82, 0.07), transparent 65%);
+  opacity: 0;
+  transform: translateX(-6%);
+  transition: opacity 0.45s var(--ease-out), transform 0.45s var(--ease-out);
+}
+.ld-teaser:hover .ld-teaser-sheen {
+  opacity: 1;
+  transform: translateX(0);
+}
+.ld-teaser-chip {
+  transition: background-color 0.3s var(--ease-out), border-color 0.3s var(--ease-out), transform 0.3s var(--ease-out);
+}
+.ld-teaser:hover .ld-teaser-chip {
+  background-color: #5d7052;
+  border-color: #5d7052;
+  transform: scale(1.06);
+}
+.ld-teaser:hover .ld-teaser-chip .faq-chevron {
+  transform: rotate(180deg);
+}
+.ld-teaser:active .ld-teaser-chip {
+  transform: scale(0.96);
+}
+
 /* Sticky mini-CTA: slides up once the hero has scrolled out of view. */
 .sticky-cta {
   transform: translateY(160%);
@@ -998,6 +1027,44 @@ section.landing-hero-fit {
   }
 }
 
+/* Learn Showcase step strip — a subtle "just landed" pulse on the active
+   step's dot, and a faint connecting rule between steps that lights up moss
+   once the step it follows is done (a progress feel without a progress bar). */
+@keyframes ld-step-pop {
+  0% {
+    transform: scale(0.72);
+  }
+  60% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.ld-step-dot-active {
+  animation: ld-step-pop 0.4s var(--ease-out) both;
+}
+.ld-step-rule {
+  transition: background-color 0.4s var(--ease-out);
+}
+
+/* Caption row: a soft inset card rather than bare text on the strip bg. */
+.ld-caption-card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* Tab-content stage: a faint top inner gradient that grounds the panel
+   under the caption strip, plus a slightly cooler paper tone. */
+.ld-stage {
+  background: linear-gradient(180deg, rgba(93, 112, 82, 0.035), transparent 120px);
+}
+
+/* Collapse button gets the same restrained hover chip treatment as controls
+   elsewhere in the demo (border+bg on hover, no layout shift). */
+.ld-collapse-btn {
+  transition: background-color 0.2s var(--ease-out), border-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+}
+
 /* Skeleton "parchment sheen": a slow, low-contrast warm sweep for a content
    placeholder's image frame (the article-reader loading skeleton). Text bars use
    Tailwind's built-in animate-pulse; this is the image zone's own single, distinct
@@ -1051,6 +1118,7 @@ section.landing-hero-fit {
   .ld-sprite-anim,
   .ld-breathe,
   .ld-pose-in,
+  .ld-step-dot-active,
   .marquee-track {
     animation: none;
   }

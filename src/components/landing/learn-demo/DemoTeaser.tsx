@@ -4,10 +4,12 @@ import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
-// The Learn Showcase's collapsed default state: a single accordion header
-// (subhead + chevron) that expands into the full interactive frame below it.
-// Styled after FaqAccordion's row (same chevron rotation), left-aligned only —
-// no preview card, no network dependency.
+// The Learn Showcase's collapsed default state: a premium invitation to try
+// the live demo, not a plain FAQ row. Left-aligned content, a live-pulse dot
+// echoing the badge above the frame, and a circular moss chevron chip that
+// rotates + fills on hover. Same 0fr->1fr collapse mechanics own the height;
+// this component only owns its own hover/idle look. No preview card, no
+// network dependency.
 
 export function DemoTeaser({ onExpand }: { onExpand: () => void }) {
   const t = useTranslations("landing");
@@ -17,13 +19,27 @@ export function DemoTeaser({ onExpand }: { onExpand: () => void }) {
       type="button"
       onClick={onExpand}
       aria-expanded={false}
-      className="flex w-full items-center justify-between gap-4 rounded-[1.5rem] border border-[#DED8CF] bg-[#FEFEFA] px-5 py-5 text-left shadow-soft transition-colors hover:border-[#5D7052]/40 sm:px-7 md:py-6"
+      className="ld-teaser group relative flex w-full items-center justify-between gap-4 overflow-hidden rounded-[1.5rem] border border-[#DED8CF] bg-[#FEFEFA] px-5 py-5 text-left shadow-soft transition-colors hover:border-[#5D7052]/45 sm:px-7 md:py-7"
     >
-      <span className="flex flex-col gap-1">
-        <span className="font-display text-[16px] font-semibold text-[#2C2C24]">{t("learnDemo.teaserButton")}</span>
+      {/* Moss sheen that sweeps in on hover — a single subtle wash, not a loop. */}
+      <span className="ld-teaser-sheen pointer-events-none absolute inset-0" aria-hidden />
+
+      <span className="relative flex min-w-0 flex-col items-start gap-1.5">
+        <span className="inline-flex items-center gap-2">
+          <span className="relative flex h-2 w-2 flex-none" aria-hidden>
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#5D7052] opacity-50" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#5D7052]" />
+          </span>
+          <span className="font-display text-[18px] font-semibold text-[#2C2C24] transition-colors group-hover:text-[#3F4F37] md:text-[20px]">
+            {t("learnDemo.teaserButton")}
+          </span>
+        </span>
         <span className="text-[14px] font-medium leading-relaxed text-[#78786C]">{t("learnDemo.teaserSubhead")}</span>
       </span>
-      <CaretDown weight="bold" className={cn("faq-chevron h-5 w-5 flex-none text-[#5D7052]")} aria-hidden />
+
+      <span className="ld-teaser-chip relative flex h-10 w-10 flex-none items-center justify-center rounded-full border border-[#5D7052]/25 bg-[#5D7052]/10">
+        <CaretDown weight="bold" className="faq-chevron h-4 w-4 text-[#5D7052] transition-colors group-hover:text-white" aria-hidden />
+      </span>
     </button>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Lightbulb, Check } from "@phosphor-icons/react/dist/ssr";
+import { Lightbulb, Check, CaretUp } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import { Reveal } from "@/components/landing/Reveal";
 import { Highlighter } from "@/components/landing/Highlighter";
@@ -360,7 +360,7 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
                 <div className="pointer-events-none absolute -right-6 -top-10 z-20 hidden md:block">
                   <Mascot pose={pose} animate={inView} width={96} />
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFE9DE] p-3 sm:p-4 md:pr-24">
+                <div className="flex flex-col gap-3 border-b border-[#EFE9DE] p-3 sm:p-4 md:pr-24">
                   {/* Segmented control cloned from LearnSectionTabs (the real Learn nav). */}
                   <div
                     role="tablist"
@@ -386,50 +386,62 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
                       );
                     })}
                   </div>
-                  <div className="ml-auto flex flex-none items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     <span className="whitespace-nowrap rounded-full bg-[#5D7052]/10 px-3 py-1 text-xs font-bold text-[#5D7052]">
                       {t("learnDemo.wordsSaved", { count: saved.length })}
                     </span>
                     <button
                       type="button"
                       onClick={handleCollapse}
-                      className="whitespace-nowrap text-xs font-bold text-[#8A857A] transition-colors hover:text-[#5D7052]"
+                      className="ld-collapse-btn inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-transparent px-2.5 py-1 text-xs font-bold text-[#8A857A] transition-colors hover:border-[#DED8CF] hover:bg-[#FBFAF4] hover:text-[#5D7052]"
                     >
-                      {t("learnDemo.collapseButton")} ˄
+                      <CaretUp size={12} weight="bold" aria-hidden />
+                      {t("learnDemo.collapseButton")}
                     </button>
                   </div>
                 </div>
 
                 {/* Instructions: the numbered loop with the current step lit, plus a
                     caption explaining the idea behind the step the visitor is on. */}
-                <div className="border-b border-[#EFE9DE] bg-[#FBFAF4] px-4 py-3 sm:px-6">
-                  <ol className="m-0 flex list-none flex-wrap items-center gap-x-5 gap-y-1.5 p-0">
+                <div className="border-b border-[#EFE9DE] bg-[#FBFAF4] px-4 py-3.5 sm:px-6">
+                  <ol className="ld-steps m-0 flex list-none flex-wrap items-center gap-x-1 gap-y-2 p-0">
                     {steps.map((s, i) => (
-                      <li key={s.key} className="flex items-center gap-1.5">
-                        <span
-                          className={cn(
-                            "flex h-5 w-5 flex-none items-center justify-center rounded-full text-[11px] font-extrabold",
-                            s.active
-                              ? "bg-[#5D7052] text-white"
-                              : s.done
-                                ? "bg-[#5D7052]/15 text-[#5D7052]"
-                                : "border border-[#DED8CF] bg-[#FEFEFA] text-[#A6A192]",
-                          )}
-                        >
-                          {s.done && !s.active ? <Check size={11} weight="bold" aria-hidden /> : i + 1}
+                      <li key={s.key} className="flex items-center">
+                        <span className="flex items-center gap-1.5">
+                          <span
+                            className={cn(
+                              "flex h-5 w-5 flex-none items-center justify-center rounded-full text-[11px] font-extrabold transition-colors duration-300",
+                              s.active
+                                ? "ld-step-dot-active bg-[#5D7052] text-white"
+                                : s.done
+                                  ? "bg-[#5D7052]/15 text-[#5D7052]"
+                                  : "border border-[#DED8CF] bg-[#FEFEFA] text-[#A6A192]",
+                            )}
+                          >
+                            {s.done && !s.active ? <Check size={11} weight="bold" aria-hidden /> : i + 1}
+                          </span>
+                          <span
+                            className={cn(
+                              "text-xs font-bold transition-colors duration-300",
+                              s.active ? "text-[#2C2C24]" : s.done ? "text-[#5D7052]" : "text-[#8A857A]",
+                            )}
+                          >
+                            {t(`learnDemo.steps.${s.key}`)}
+                          </span>
                         </span>
-                        <span
-                          className={cn(
-                            "text-xs font-bold",
-                            s.active ? "text-[#2C2C24]" : s.done ? "text-[#5D7052]" : "text-[#8A857A]",
-                          )}
-                        >
-                          {t(`learnDemo.steps.${s.key}`)}
-                        </span>
+                        {i < steps.length - 1 && (
+                          <span
+                            aria-hidden
+                            className={cn(
+                              "ld-step-rule mx-2.5 hidden h-px w-6 flex-none sm:block",
+                              s.done ? "bg-[#5D7052]/45" : "bg-[#DED8CF]",
+                            )}
+                          />
+                        )}
                       </li>
                     ))}
                   </ol>
-                  <div className="mt-2 flex items-start gap-2.5">
+                  <div className="ld-caption-card mt-2.5 flex items-start gap-2.5 rounded-xl border border-[#EFE9DE] bg-[#FEFEFA]/70 px-3 py-2.5">
                     <Lightbulb size={16} weight="fill" color="#C18C5D" aria-hidden className="mt-0.5 flex-none" />
                     <p key={captionKey} className="ld-pose-in m-0 text-[13px] font-medium leading-snug text-[#65645C] sm:text-sm">
                       {t(`learnDemo.captions.${captionKey}`)}
@@ -437,7 +449,7 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
                   </div>
                 </div>
 
-                <div className="relative p-4 sm:p-6 md:p-8">
+                <div className="ld-stage relative p-4 sm:p-6 md:p-8">
                   {tab === "feed" && (
                     <DemoFeed
                       stories={stories}
