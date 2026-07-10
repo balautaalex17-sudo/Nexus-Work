@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Lightbulb, Check, CaretUp } from "@phosphor-icons/react/dist/ssr";
+import { Lightbulb, Check } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import { Reveal } from "@/components/landing/Reveal";
 import { Highlighter } from "@/components/landing/Highlighter";
@@ -95,6 +95,9 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
 
   const [tab, setTab] = useState<Tab>("feed");
   const frameRef = useRef<HTMLDivElement>(null);
+  // The persistent teaser+frame wrapper — the scroll-after-expand target, so
+  // the teaser header stays in view (not scrolled off) once the demo opens.
+  const shellRef = useRef<HTMLDivElement>(null);
   const saveFlashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const loadingIdsRef = useRef<Set<string>>(new Set());
   // Bumped on every expand so an in-flight fetch from a prior session can't
@@ -286,15 +289,16 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
     return () => io.disconnect();
   }, []);
 
-  // After expanding, pull the frame up so the tab bar isn't stranded below
-  // the fold — only when the frame's top is meaningfully below the nav (a
-  // simple heuristic, not a pixel-perfect nav measurement). Timed to run
-  // just after the .ld-collapse height transition (350ms) finishes.
+  // After expanding, pull the teaser+frame shell up so the tab bar isn't
+  // stranded below the fold — the persistent teaser header stays in view at
+  // the top. Only fires when the shell's top is meaningfully below the nav (a
+  // simple heuristic, not a pixel-perfect nav measurement). Timed to run just
+  // after the .ld-collapse height transition (350ms) finishes.
   useEffect(() => {
     if (!expanded) return;
     const NAV_CLEARANCE = 96;
     const timer = setTimeout(() => {
-      const el = frameRef.current;
+      const el = shellRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
       if (rect.top > NAV_CLEARANCE + 40) {
@@ -333,31 +337,29 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
 
       <Reveal delay={0.12}>
         {/* Full Section width — the demo is the star of this band once expanded. */}
-        <div className="relative mx-auto">
-          {/* Compact teaser — the default state, until the visitor opts in.
-              `inert` when hidden so its button/controls drop out of the tab
-              order and the a11y tree while the CSS collapse animates it to
-              zero height (grid-rows:0fr alone doesn't do that). */}
-          <div className={cn("ld-collapse", !expanded && "open")} inert={expanded}>
-            <div>
-              <DemoTeaser onExpand={handleExpand} />
-            </div>
-          </div>
+        <div ref={shellRef} className="relative mx-auto">
+          {/* Persistent header: the teaser card stays put whether the demo is
+              open or closed and doubles as the expand/collapse toggle — its
+              chevron points down when closed and rotates up when open (the
+              "pull the demo back up" control). */}
+          <DemoTeaser expanded={expanded} onToggle={expanded ? handleCollapse : handleExpand} />
 
-          {/* Full interactive frame — visible once expanded; `inert` while
-              collapsed for the same reason as the teaser above. */}
+          {/* Full interactive frame — expands below the persistent teaser; `inert`
+              while collapsed so its controls drop out of the tab order and the
+              a11y tree while the CSS collapse animates it to zero height. */}
           <div className={cn("ld-collapse", expanded && "open")} inert={!expanded}>
-            <div>
+            {/* pt gap only shows when expanded (it collapses to 0 with the row). */}
+            <div className="pt-6 md:pt-8">
               {/* Mobile: mascot sits above the frame, centered, in normal flow. */}
               <div className="mb-3 flex justify-center md:hidden">
                 <Mascot pose={pose} animate={inView} width={72} />
               </div>
 
               <div ref={frameRef} className="relative rounded-[1.5rem] border border-[#DED8CF] bg-[#FEFEFA] shadow-soft">
-                {/* Desktop: mascot perches on the frame's outer top-right corner —
-                    outside the header row so it never competes with the collapse
-                    button or words-saved chip for space. */}
-                <div className="pointer-events-none absolute -right-6 -top-10 z-20 hidden md:block">
+                {/* Desktop: mascot perches on the frame's outer top-right corner,
+                    tucked into the gap below the persistent teaser so it never
+                    overlaps the header above or the words-saved chip. */}
+                <div className="pointer-events-none absolute -right-6 -top-8 z-20 hidden md:block">
                   <Mascot pose={pose} animate={inView} width={96} />
                 </div>
                 <div className="flex flex-col gap-3 border-b border-[#EFE9DE] p-3 sm:p-4 md:pr-24">
@@ -386,22 +388,13 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
                       );
                     })}
                   </div>
+                  {/* Collapse now lives in the persistent teaser header above
+                      (its chevron rotates up), so the frame header only carries
+                      the words-saved counter. */}
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="whitespace-nowrap rounded-full bg-[#5D7052]/10 px-3 py-1 text-xs font-bold text-[#5D7052]">
                       {t("learnDemo.wordsSaved", { count: saved.length })}
                     </span>
-                    {/* Same circular moss chevron chip as the teaser's expand
-                        affordance (DemoTeaser), pointing up to pull the demo
-                        back up — the expand control in reverse. */}
-                    <button
-                      type="button"
-                      onClick={handleCollapse}
-                      aria-label={t("learnDemo.collapseButton")}
-                      title={t("learnDemo.collapseButton")}
-                      className="ld-collapse-chip relative flex h-10 w-10 flex-none items-center justify-center rounded-full border border-[#5D7052]/25 bg-[#5D7052]/10 max-lg:h-11 max-lg:w-11"
-                    >
-                      <CaretUp weight="bold" className="faq-chevron h-4 w-4 text-[#5D7052] transition-colors" aria-hidden />
-                    </button>
                   </div>
                 </div>
 

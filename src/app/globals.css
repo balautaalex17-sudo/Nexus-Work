@@ -886,10 +886,9 @@ section.landing-hero-fit {
   transform: rotate(180deg);
 }
 
-/* Learn Showcase collapse/expand — same 0fr -> 1fr technique as .faq-answer,
-   applied to two siblings (teaser card / full frame) so exactly one is
-   "open" at a time; the wrapper's own top edge never moves since both
-   siblings start from the same position. */
+/* Learn Showcase collapse/expand — same 0fr -> 1fr technique as .faq-answer.
+   The persistent teaser header stays in normal flow; only the full frame below
+   it uses this wrapper, growing/shrinking under the header without moving it. */
 .ld-collapse {
   display: grid;
   grid-template-rows: 0fr;
@@ -1057,24 +1056,6 @@ section.landing-hero-fit {
    under the caption strip, plus a slightly cooler paper tone. */
 .ld-stage {
   background: linear-gradient(180deg, rgba(93, 112, 82, 0.035), transparent 120px);
-}
-
-/* Collapse control mirrors the teaser's circular chevron chip (DemoTeaser),
-   pointing up to "pull the demo back up": fills moss + scales on hover, with
-   the chevron turning white — the exact expand affordance in reverse. */
-.ld-collapse-chip {
-  transition: background-color 0.3s var(--ease-out), border-color 0.3s var(--ease-out), transform 0.3s var(--ease-out);
-}
-.ld-collapse-chip:hover {
-  background-color: #5d7052;
-  border-color: #5d7052;
-  transform: scale(1.06);
-}
-.ld-collapse-chip:hover .faq-chevron {
-  color: #fff;
-}
-.ld-collapse-chip:active {
-  transform: scale(0.96);
 }
 
 /* Skeleton "parchment sheen": a slow, low-contrast warm sweep for a content

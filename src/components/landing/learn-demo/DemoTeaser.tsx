@@ -4,21 +4,22 @@ import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
-// The Learn Showcase's collapsed default state: a premium invitation to try
-// the live demo, not a plain FAQ row. Left-aligned content, a live-pulse dot
-// echoing the badge above the frame, and a circular moss chevron chip that
-// rotates + fills on hover. Same 0fr->1fr collapse mechanics own the height;
-// this component only owns its own hover/idle look. No preview card, no
-// network dependency.
+// The Learn Showcase's persistent header: a premium invitation that stays put
+// whether the demo is open or closed, doubling as the expand/collapse toggle.
+// Left-aligned content, a live-pulse dot echoing the badge above the frame, and
+// a circular moss chevron chip that fills on hover and rotates to point UP once
+// the demo is open (the "pull the demo back up" control). The 0fr->1fr collapse
+// mechanics own the frame's height below it; this component only owns its own
+// hover/idle look. No preview card, no network dependency.
 
-export function DemoTeaser({ onExpand }: { onExpand: () => void }) {
+export function DemoTeaser({ expanded, onToggle }: { expanded: boolean; onToggle: () => void }) {
   const t = useTranslations("landing");
 
   return (
     <button
       type="button"
-      onClick={onExpand}
-      aria-expanded={false}
+      onClick={onToggle}
+      aria-expanded={expanded}
       className="ld-teaser group relative flex w-full items-center justify-between gap-4 overflow-hidden rounded-[1.5rem] border border-[#DED8CF] bg-[#FEFEFA] px-5 py-5 text-left shadow-soft transition-colors hover:border-[#5D7052]/45 sm:px-7 md:py-7"
     >
       {/* Moss sheen that sweeps in on hover — a single subtle wash, not a loop. */}
@@ -38,7 +39,11 @@ export function DemoTeaser({ onExpand }: { onExpand: () => void }) {
       </span>
 
       <span className="ld-teaser-chip relative flex h-10 w-10 flex-none items-center justify-center rounded-full border border-[#5D7052]/25 bg-[#5D7052]/10">
-        <CaretDown weight="bold" className="faq-chevron h-4 w-4 text-[#5D7052] transition-colors group-hover:text-white" aria-hidden />
+        <CaretDown
+          weight="bold"
+          className={cn("faq-chevron h-4 w-4 text-[#5D7052] transition-colors group-hover:text-white", expanded && "open")}
+          aria-hidden
+        />
       </span>
     </button>
   );
