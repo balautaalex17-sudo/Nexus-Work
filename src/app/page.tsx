@@ -203,23 +203,12 @@ export default async function LandingPage() {
         <ExamConstellation />
       </Section>
 
-      {/* ───────────────── Learn showcase (interactive demo) ───────────────── */}
-      {/* maxWidth 3xl (screen-2xl): the demo band runs wider than the rest of
-          the page — the interactive app window is this section's whole point. */}
-      <Section maxWidth="3xl" spacing="sm" id="how-it-works" className="scroll-mt-24">
-        <LearnShowcase initialLive={demoArticles} />
-      </Section>
-
-      {/* ───────────────── Fresh every time (marquee) ───────────────── */}
-      <Section maxWidth="3xl" spacing="sm">
-        <Reveal className="mb-6 text-center">
-          <p className="eyebrow">{t("marquee.eyebrow")}</p>
-        </Reveal>
-        <FreshMarquee />
-      </Section>
-
       {/* ───────────────── Your journey, one paper ───────────────── */}
-      <Section maxWidth="2xl" spacing="default">
+      {/* id="how-it-works": this is what the hero's "See how it works" button
+          scrolls to — the actual step-by-step exam-practice loop. Moved
+          ahead of Speaking/Learn Showcase so the core loop is explained
+          before the deeper features. */}
+      <Section maxWidth="2xl" spacing="default" id="how-it-works" className="scroll-mt-24">
         <Reveal className="mb-10 md:mb-14">
           <p className="eyebrow mb-3 md:mb-4">{t("journey.eyebrow")}</p>
           <h2 className="max-w-2xl font-display text-3xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
@@ -242,6 +231,17 @@ export default async function LandingPage() {
         </Reveal>
       </Section>
 
+      {/* ───────────────── Learn showcase (interactive demo) ───────────────── */}
+      {/* maxWidth 3xl (screen-2xl): the demo band runs wider than the rest of
+          the page — the interactive app window is this section's whole point.
+          No id/scroll-mt-24 here — "See how it works" now anchors to the
+          Journey section above, which is the actual step-by-step exam loop.
+          This section is the "there's more than pass/fail" reveal, placed
+          right before the differentiator band. */}
+      <Section maxWidth="3xl" spacing="sm">
+        <LearnShowcase initialLive={demoArticles} />
+      </Section>
+
       {/* ───────────────── Differentiator band ───────────────── */}
       <Section maxWidth="xl" tone="moss" spacing="lg">
         <Reveal className="text-center">
@@ -249,6 +249,14 @@ export default async function LandingPage() {
             {t("differentiator.text")}
           </p>
         </Reveal>
+      </Section>
+
+      {/* ───────────────── Fresh every time (marquee) ───────────────── */}
+      <Section maxWidth="3xl" spacing="sm">
+        <Reveal className="mb-6 text-center">
+          <p className="eyebrow">{t("marquee.eyebrow")}</p>
+        </Reveal>
+        <FreshMarquee />
       </Section>
 
       {/* ───────────────── Scope stats ───────────────── */}
