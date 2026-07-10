@@ -48,14 +48,14 @@ export function Highlighter({ children, color = "clay", className }: Highlighter
       <svg
         aria-hidden
         className={cn("hl-mark-svg", shown && "in")}
-        viewBox="0 0 100 34"
+        viewBox="0 0 100 12"
         preserveAspectRatio="none"
       >
         <path
-          d="M2,21 C18,12 36,10 50,11 C66,12 84,15 98,20"
+          d="M2,7 C20,4.5 40,9 58,6 C74,3.5 88,7.5 98,5.5"
           fill="none"
           stroke={STROKE[color]}
-          strokeWidth="16"
+          strokeWidth="4.5"
           strokeLinecap="round"
         />
       </svg>

@@ -354,19 +354,6 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
               </div>
 
               <div ref={frameRef} className="relative rounded-[1.5rem] border border-[#DED8CF] bg-[#FEFEFA] shadow-soft">
-                {/* Desktop: mascot overlaps the frame's top-right border. */}
-                <div className="pointer-events-none absolute -top-10 right-6 z-10 hidden md:block">
-                  <Mascot pose={pose} animate={inView} width={104} />
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleCollapse}
-                  className="absolute right-4 top-3 z-20 text-xs font-bold text-[#8A857A] transition-colors hover:text-[#5D7052] md:right-32"
-                >
-                  {t("learnDemo.collapseButton")} ˄
-                </button>
-
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFE9DE] p-3 sm:p-4">
                   {/* Segmented control cloned from LearnSectionTabs (the real Learn nav). */}
                   <div
@@ -393,15 +380,28 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
                       );
                     })}
                   </div>
-                  {/* md:mr-32 clears the mascot docked at the frame's top-right (right-6 + 104px wide). */}
-                  <span className="whitespace-nowrap rounded-full bg-[#5D7052]/10 px-3 py-1 text-xs font-bold text-[#5D7052] md:mr-32">
-                    {t("learnDemo.wordsSaved", { count: saved.length })}
-                  </span>
+                  <div className="ml-auto flex flex-none items-center gap-3">
+                    <span className="whitespace-nowrap rounded-full bg-[#5D7052]/10 px-3 py-1 text-xs font-bold text-[#5D7052]">
+                      {t("learnDemo.wordsSaved", { count: saved.length })}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleCollapse}
+                      className="whitespace-nowrap text-xs font-bold text-[#8A857A] transition-colors hover:text-[#5D7052]"
+                    >
+                      {t("learnDemo.collapseButton")} ˄
+                    </button>
+                    {/* Desktop: mascot rides in the header row, never overlapping the
+                        collapse button or the words-saved chip. */}
+                    <div className="pointer-events-none -my-2 hidden flex-none md:block">
+                      <Mascot pose={pose} animate={inView} width={64} />
+                    </div>
+                  </div>
                 </div>
 
                 {/* Instructions: the numbered loop with the current step lit, plus a
                     caption explaining the idea behind the step the visitor is on. */}
-                <div className="border-b border-[#EFE9DE] bg-[#FBFAF4] px-4 py-3 sm:px-6 md:pr-40">
+                <div className="border-b border-[#EFE9DE] bg-[#FBFAF4] px-4 py-3 sm:px-6">
                   <ol className="m-0 flex list-none flex-wrap items-center gap-x-5 gap-y-1.5 p-0">
                     {steps.map((s, i) => (
                       <li key={s.key} className="flex items-center gap-1.5">

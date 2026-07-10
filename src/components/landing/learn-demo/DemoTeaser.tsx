@@ -58,8 +58,8 @@ export function DemoTeaser({ onExpand }: { onExpand: () => void }) {
           </div>
         </div>
 
-        <div className="relative">
-          <div className="relative overflow-hidden rounded-2xl border border-[#EFE9DE] bg-[#FBFAF4] p-4">
+        <div className="relative pb-8 pr-2">
+          <div className="relative rounded-2xl border border-[#EFE9DE] bg-[#FBFAF4] p-4">
             <p className="m-0 font-display text-base font-bold leading-snug text-[#2C2C24]">
               {tokens.map((tok, i) => {
                 if (!tok.word) return <span key={i}>{tok.text}</span>;
@@ -85,8 +85,8 @@ export function DemoTeaser({ onExpand }: { onExpand: () => void }) {
               })}
             </p>
           </div>
-          <div className="pointer-events-none absolute -bottom-4 -right-3 z-10">
-            <Mascot pose="read" animate={false} width={64} />
+          <div className="pointer-events-none absolute bottom-1 right-1 z-10">
+            <Mascot pose="read" animate={false} width={56} />
           </div>
         </div>
       </div>
