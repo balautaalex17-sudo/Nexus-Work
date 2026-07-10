@@ -96,6 +96,9 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
   const frameRef = useRef<HTMLDivElement>(null);
   const saveFlashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const loadingIdsRef = useRef<Set<string>>(new Set());
+  // Bumped on every expand so an in-flight fetch from a prior session can't
+  // write stale content into a freshly-reset one (see loadLive/handleExpand).
+  const sessionRef = useRef(0);
 
   const story = stories.find((s) => s.id === activeId) ?? stories[0];
   const preset = story.live ? undefined : DEMO_ARTICLES.find((a) => a.id === story.id);
@@ -161,11 +164,15 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
     setOpenWord((prev) => (prev?.id === id ? null : { id, word, flip }));
   }, []);
 
-  /** Fetch a live article's leveled body + glosses (once per article). */
+  /** Fetch a live article's leveled body + glosses (once per article). A
+   *  fetch started before a collapse can still resolve after a later
+   *  re-expand resets the demo's state — the session token guards against
+   *  that stale result overwriting the fresh session. */
   const loadLive = useCallback(
     (id: string) => {
       if (loadingIdsRef.current.has(id)) return;
       loadingIdsRef.current.add(id);
+      const session = sessionRef.current;
       setFailedIds((prev) => {
         if (!prev.has(id)) return prev;
         const next = new Set(prev);
@@ -174,10 +181,14 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
       });
       demoOpenAction(id, locale)
         .then((content) => {
+          if (session !== sessionRef.current) return;
           if (content) setContentById((prev) => ({ ...prev, [id]: content }));
           else setFailedIds((prev) => new Set(prev).add(id));
         })
-        .catch(() => setFailedIds((prev) => new Set(prev).add(id)))
+        .catch(() => {
+          if (session !== sessionRef.current) return;
+          setFailedIds((prev) => new Set(prev).add(id));
+        })
         .finally(() => loadingIdsRef.current.delete(id));
     },
     [locale],
@@ -187,6 +198,8 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
     // Re-expanding always starts fresh, regardless of how the demo was left
     // before a previous collapse (per spec: state is discarded on collapse).
     if (saveFlashTimerRef.current) clearTimeout(saveFlashTimerRef.current);
+    sessionRef.current += 1;
+    loadingIdsRef.current.clear();
     setStories(initialStories);
     setActiveId(initialStories[0].id);
     setOpenWord(null);
@@ -318,15 +331,19 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
       <Reveal delay={0.12}>
         {/* Full Section width — the demo is the star of this band once expanded. */}
         <div className="relative mx-auto">
-          {/* Compact teaser — the default state, until the visitor opts in. */}
-          <div className={cn("ld-collapse", !expanded && "open")}>
+          {/* Compact teaser — the default state, until the visitor opts in.
+              `inert` when hidden so its button/controls drop out of the tab
+              order and the a11y tree while the CSS collapse animates it to
+              zero height (grid-rows:0fr alone doesn't do that). */}
+          <div className={cn("ld-collapse", !expanded && "open")} inert={expanded}>
             <div>
               <DemoTeaser onExpand={handleExpand} />
             </div>
           </div>
 
-          {/* Full interactive frame — visible once expanded. */}
-          <div className={cn("ld-collapse", expanded && "open")}>
+          {/* Full interactive frame — visible once expanded; `inert` while
+              collapsed for the same reason as the teaser above. */}
+          <div className={cn("ld-collapse", expanded && "open")} inert={!expanded}>
             <div>
               {/* Mobile: mascot sits above the frame, centered, in normal flow. */}
               <div className="mb-3 flex justify-center md:hidden">
