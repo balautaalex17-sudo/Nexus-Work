@@ -365,7 +365,7 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
                   <div
                     role="tablist"
                     aria-label={t("learnDemo.tabsAriaLabel")}
-                    className="flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#DED8CF] bg-[#FEFEFA] p-1 shadow-soft"
+                    className="flex w-fit max-w-full items-center gap-1 overflow-x-auto no-scrollbar max-lg:snap-x rounded-full border border-[#DED8CF] bg-[#FEFEFA] p-1 shadow-soft"
                   >
                     {TABS.map((key) => {
                       const active = tab === key;
@@ -377,7 +377,7 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
                           aria-selected={active}
                           onClick={() => setTab(key)}
                           className={cn(
-                            "whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold transition-colors",
+                            "whitespace-nowrap rounded-full px-4 py-1.5 max-lg:!py-2.5 max-lg:flex-none text-sm font-semibold transition-colors",
                             active ? "bg-[#5D7052] text-white" : "text-[#45403A] hover:text-[#2C2C24]",
                           )}
                         >
@@ -393,7 +393,7 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
                     <button
                       type="button"
                       onClick={handleCollapse}
-                      className="ld-collapse-btn inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-transparent px-2.5 py-1 text-xs font-bold text-[#8A857A] transition-colors hover:border-[#DED8CF] hover:bg-[#FBFAF4] hover:text-[#5D7052]"
+                      className="ld-collapse-btn inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-transparent px-2.5 py-1 max-lg:!py-3 text-xs font-bold text-[#8A857A] transition-colors hover:border-[#DED8CF] hover:bg-[#FBFAF4] hover:text-[#5D7052]"
                     >
                       <CaretUp size={12} weight="bold" aria-hidden />
                       {t("learnDemo.collapseButton")}

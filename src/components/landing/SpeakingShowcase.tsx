@@ -123,7 +123,7 @@ export function SpeakingShowcase() {
               {t("speaking.focusSound")} <span className="font-mono font-semibold text-[#2C2C24]">/tek/</span>{" "}
               {t("speaking.inWord")} technology
             </span>
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#DED8CF] bg-white px-4 py-1.5 text-[12px] font-semibold text-[#5C5C50]">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#DED8CF] bg-white px-4 py-1.5 max-lg:!px-5 max-lg:!py-2 text-[12px] font-semibold text-[#5C5C50]">
               <span className="text-[#5D7052]">▶</span> {t("speaking.playMyAnswer")}
             </span>
           </div>

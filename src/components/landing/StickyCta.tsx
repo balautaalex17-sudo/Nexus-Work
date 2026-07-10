@@ -37,15 +37,17 @@ export function StickyCta() {
   return (
     <div
       className={cn(
-        "sticky-cta fixed inset-x-0 bottom-4 z-40 flex justify-center px-4",
+        "sticky-cta fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4",
         show && "show",
       )}
     >
       <div className="flex items-center gap-3 rounded-full border border-[#E6DCCD] bg-[#FFFDF8]/95 py-2 pl-5 pr-2 shadow-[0_18px_40px_-18px_rgba(44,44,36,0.4)] backdrop-blur">
-        <span className="text-[13px] font-semibold text-[#2C2C24]">{t("cta.stickyPrompt")}</span>
+        <span className="text-[13px] max-lg:text-[12px] min-w-0 truncate font-semibold text-[#2C2C24]">
+          {t("cta.stickyPrompt")}
+        </span>
         <Link
           href="/signup"
-          className="rounded-full bg-[#5D7052] px-4 py-2 text-[13px] font-bold text-white transition-colors hover:bg-[#486040]"
+          className="rounded-full bg-[#5D7052] px-4 py-2 max-lg:px-5 max-lg:py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#486040]"
         >
           {t("cta.startFree")}
         </Link>
@@ -56,7 +58,7 @@ export function StickyCta() {
             setShow(false);
           }}
           aria-label={t("cta.dismiss")}
-          className="flex h-7 w-7 flex-none items-center justify-center rounded-full text-[#A6A192] transition-colors hover:bg-[#5D7052]/10 hover:text-[#5C5C50]"
+          className="flex h-7 w-7 max-lg:h-10 max-lg:w-10 flex-none items-center justify-center rounded-full text-[#A6A192] transition-colors hover:bg-[#5D7052]/10 hover:text-[#5C5C50]"
         >
           <X size={14} weight="bold" aria-hidden />
         </button>

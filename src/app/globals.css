@@ -2364,3 +2364,45 @@ section.landing-hero-fit {
   0%, 60%, 100% { opacity: 0.15; }
   30% { opacity: 0.9; }
 }
+
+/* ── Mobile-native horizontal carousels ─────────────────────────────────
+   Hide the scrollbar on swipeable rows (scroll-snap carousels) while keeping
+   touch/wheel scrollability. Apply ONLY to mobile-gated scroll containers,
+   paired with overflow-x-auto + snap-x in the component. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Mobile thumb-zone exercise submit bar ──────────────────────────────
+   Applied to the footer action row of each exercise component (the row
+   holding the .submit-btn in active mode). On phones it sticks just above
+   the bottom tab bar (4rem) as a frosted floating bar, so the primary CTA
+   stays in the thumb zone while scrolling a long paper. Desktop untouched
+   (media-gated). If an ancestor clips overflow, sticky degrades to a normal
+   footer row — harmless. */
+@media (max-width: 767px) {
+  .exercise-submit-row {
+    position: sticky;
+    bottom: calc(4rem + env(safe-area-inset-bottom) + 0.625rem);
+    z-index: 30;
+    background: rgba(253, 252, 248, 0.92);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(222, 216, 207, 0.7);
+    border-radius: 1rem;
+    padding: 0.625rem 0.875rem;
+    margin-top: 1rem;
+    margin-left: -0.25rem;
+    margin-right: -0.25rem;
+    box-shadow: 0 12px 30px -18px rgba(44, 44, 36, 0.35);
+  }
+  /* The bar provides its own spacing; neutralize any inline top margin the
+     button carried when it stood alone (e.g. MultipleMatching). */
+  .exercise-submit-row .submit-btn {
+    margin-top: 0 !important;
+  }
+}

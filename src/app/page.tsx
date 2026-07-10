@@ -83,7 +83,7 @@ export default async function LandingPage() {
           <>
             <Link
               href="/login"
-              className="border-b-0 whitespace-nowrap px-2 text-sm font-bold text-[#2C2C24]/80 hover:text-[#5D7052] sm:px-3"
+              className="border-b-0 whitespace-nowrap px-2 max-lg:py-3 text-sm font-bold text-[#2C2C24]/80 hover:text-[#5D7052] sm:px-3"
             >
               {t("nav.logIn")}
             </Link>
@@ -99,7 +99,7 @@ export default async function LandingPage() {
           sits just under the flush nav with no dead band above it; keep the
           generous bottom padding. `!` because cn() is a plain join, not merge. */}
       <Section maxWidth="2xl" spacing="lg" className="overflow-hidden landing-hero-fit">
-        <div className="relative grid items-center gap-12 lg:grid-cols-[0.9fr_1.25fr] lg:gap-24">
+        <div className="relative grid items-center gap-12 max-lg:gap-8 lg:grid-cols-[0.9fr_1.25fr] lg:gap-24">
           {/* Decorative exam "bubbles" scattered across the empty middle between
               the text column and the (right-aligned) demo card. Two tiers: a
               couple always in the safe gap, plus a few filling the wider space
@@ -113,14 +113,14 @@ export default async function LandingPage() {
               zoom). Base/tablet spacing is untouched: below lg the hero stacks
               and scrolls, so it stays comfortably loose. */}
           <div className="reveal hero-left-fit" style={{ "--reveal-delay": "0.05s" } as CSSProperties}>
-            <h1 className="mb-6 font-display text-4xl font-bold leading-[1.06] tracking-tight text-[#2C2C24] md:text-5xl lg:mb-4 lg:text-6xl">
+            <h1 className="mb-6 max-lg:mb-4 font-display text-4xl font-bold leading-[1.06] tracking-tight text-[#2C2C24] md:text-5xl lg:mb-4 lg:text-6xl">
               {t.rich("hero.headline", {
                 accent: (chunks) => <span className="text-[#5D7052]">{chunks}</span>,
               })}
             </h1>
-            <p className="lede mb-5 max-w-md lg:mb-4">{t("hero.lede")}</p>
-            <p className="mb-7 max-w-md text-sm text-[#78786C] lg:mb-5">{t("hero.subcopy")}</p>
-            <div className="mb-8 lg:mb-6">
+            <p className="lede mb-5 max-lg:mb-4 max-w-md lg:mb-4">{t("hero.lede")}</p>
+            <p className="mb-7 max-lg:mb-5 max-w-md text-sm text-[#78786C] lg:mb-5">{t("hero.subcopy")}</p>
+            <div className="mb-8 max-lg:mb-6 lg:mb-6">
               <ScopeChips />
             </div>
             <div className="flex flex-wrap items-center gap-4">
@@ -144,7 +144,7 @@ export default async function LandingPage() {
 
             {/* Static breadth strip — reads well even with motion off: the four
                 skills and three languages, separated from the CTAs by a hairline. */}
-            <div className="mt-9 border-t border-dashed border-[#E6DCCD] pt-7 lg:mt-6 lg:pt-5">
+            <div className="hidden lg:block mt-9 border-t border-dashed border-[#E6DCCD] pt-7 lg:mt-6 lg:pt-5">
               <div className="flex flex-wrap items-center gap-x-8 gap-y-5 lg:gap-y-4">
                 <div>
                   <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#A6A192]">
@@ -176,7 +176,7 @@ export default async function LandingPage() {
               </div>
             </div>
 
-            <p className="mt-7 text-[13px] text-[#A6A192] lg:mt-5">
+            <p className="hidden lg:block mt-7 text-[13px] text-[#A6A192] lg:mt-5">
               {t("hero.alreadyPractising")}{" "}
               <Link href="/login" className="font-semibold text-[#5D7052] hover:text-[#486040]">
                 {t("nav.logIn")}
@@ -191,6 +191,52 @@ export default async function LandingPage() {
             style={{ "--reveal-delay": "0.2s" } as CSSProperties}
           >
             <LiveMarkDemo />
+          </div>
+
+          {/* Mobile-only reprise of the breadth strip + login line, so the demo
+              card (the proof) leads on phones instead of trailing after a long
+              scroll of static facts. Desktop renders the originals above
+              (hidden here at lg via `lg:hidden`) — this block never appears
+              there, so the two-column grid is untouched at lg. */}
+          <div className="lg:hidden mt-2">
+            <div className="border-t border-dashed border-[#E6DCCD] pt-7">
+              <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
+                <div>
+                  <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#A6A192]">
+                    {t("hero.everySkill")}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {["reading", "writing", "listening", "speaking"].map((skill) => (
+                      <span
+                        key={skill}
+                        className="rounded-full border border-[#E6DCCD] bg-[#FEFEFA] px-3 py-1 text-[12px] font-semibold text-[#5C5C50]"
+                      >
+                        {t(`hero.skills.${skill}`)}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#A6A192]">
+                    {t("hero.threeLanguages")}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-[15px] font-semibold text-[#5C5C50]">
+                    <span>English</span>
+                    <span className="text-[#D8D0C2]">·</span>
+                    <span>Español</span>
+                    <span className="text-[#D8D0C2]">·</span>
+                    <span>Français</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p className="mt-6 text-[13px] text-[#A6A192]">
+              {t("hero.alreadyPractising")}{" "}
+              <Link href="/login" className="font-semibold text-[#5D7052] hover:text-[#486040]">
+                {t("nav.logIn")}
+              </Link>
+            </p>
           </div>
         </div>
       </Section>

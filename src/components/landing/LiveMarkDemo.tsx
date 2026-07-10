@@ -187,7 +187,11 @@ export function LiveMarkDemo() {
   return (
     <div className="flex w-full max-w-lg flex-col gap-5 lg:max-w-xl">
       {/* Exam tabs — see YOUR exam. Click to switch; the demo also auto-cycles. */}
-      <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label={t("demo.chooseExam")}>
+      <div
+        className="flex flex-wrap items-center gap-1.5 max-lg:!flex-nowrap max-lg:overflow-x-auto max-lg:no-scrollbar max-lg:snap-x max-lg:-mx-1 max-lg:px-1"
+        role="tablist"
+        aria-label={t("demo.chooseExam")}
+      >
         {VARIANTS.map((variant, i) => (
           <button
             key={variant.tab}
@@ -196,7 +200,7 @@ export function LiveMarkDemo() {
             aria-selected={i === vi}
             onClick={() => setVi(i)}
             className={cn(
-              "rounded-full px-3 py-1 text-[12px] font-bold transition-colors duration-200",
+              "rounded-full px-3 py-1 text-[12px] font-bold transition-colors duration-200 max-lg:snap-start max-lg:flex-none max-lg:px-4 max-lg:py-2 max-lg:text-[13px]",
               i === vi
                 ? "bg-[#5D7052] text-white"
                 : "bg-[#5D7052]/[0.07] text-[#5C5C50] hover:bg-[#5D7052]/15",
@@ -253,7 +257,7 @@ export function LiveMarkDemo() {
                   key={i}
                   ref={i === v.correct ? correctRef : undefined}
                   className={cn(
-                    "flex items-center gap-3 rounded-xl border px-3 py-2 transition-colors duration-300",
+                    "flex items-center gap-3 rounded-xl border px-3 py-2 max-lg:py-2.5 transition-colors duration-300",
                     isCorrect
                       ? "border-[#5D7052]/40 bg-[#5D7052]/[0.07]"
                       : isChosen

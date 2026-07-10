@@ -240,9 +240,16 @@ export function JourneyPaperCard({ shown, step }: { shown: boolean; step: number
           </div>
         </div>
 
-        {/* Explanation — fades in once the paper is marked. */}
+        {/* Explanation — fades in once the paper is marked. Below `lg` the card
+            stacks into one column, so while unmarked this block would sit as
+            reserved-but-invisible whitespace under the question; collapse it
+            to zero height there (mobile/tablet only — `lg`+ is untouched, the
+            two-column layout already has room and never showed this). */}
         <div
-          className="space-y-4 border-t border-[#F0EBE2] pt-5 transition-all duration-500 md:border-l md:border-t-0 md:pl-6 md:pt-0"
+          className={cn(
+            "space-y-4 border-t border-[#F0EBE2] pt-5 transition-all duration-500 md:border-l md:border-t-0 md:pl-6 md:pt-0",
+            !marked && "max-lg:h-0 max-lg:overflow-hidden max-lg:!border-t-0 max-lg:!pt-0",
+          )}
           style={{ opacity: marked ? 1 : 0, transform: marked ? "translateY(0)" : "translateY(6px)" }}
           aria-hidden={!marked}
         >
