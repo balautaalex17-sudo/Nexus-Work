@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { BookOpen, Lightbulb, Bookmark, Check } from "@phosphor-icons/react/dist/ssr";
+import { Lightbulb, Check } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import { Reveal } from "@/components/landing/Reveal";
 import { demoOpenAction, demoSearchAction } from "@/actions/landingDemo";
@@ -19,6 +19,7 @@ import { DemoFeed, type SearchState } from "./DemoFeed";
 import { DemoReader, type OpenWord, type ReaderView } from "./DemoReader";
 import { DemoVocab, type SavedWord } from "./DemoVocab";
 import { DemoTalk } from "./DemoTalk";
+import { Mascot, type PoseKey } from "./Mascot";
 
 // "Learn Showcase" — a hands-on dashboard demo of the real Learn concept
 // (news-feed language acquisition), running on REAL content: the feed preloads
@@ -32,19 +33,10 @@ import { DemoTalk } from "./DemoTalk";
 // kangaroo mascot docked on the frame swaps pose reactively.
 
 type Tab = "feed" | "reader" | "vocabulary" | "talk";
-type PoseKey = "read" | "think" | "pack" | "marked";
 type StepKey = "open" | "tap" | "save" | "review";
 
 const TABS: Tab[] = ["feed", "reader", "vocabulary", "talk"];
 
-const POSE_SPRITE: Record<PoseKey, { src: string; Icon: typeof BookOpen }> = {
-  read: { src: "/mascot/hero-read.webp", Icon: BookOpen },
-  think: { src: "/mascot/hero-think.webp", Icon: Lightbulb },
-  pack: { src: "/mascot/hero-pack.webp", Icon: Bookmark },
-  marked: { src: "/mascot/hero-marked.webp", Icon: Check },
-};
-
-const SPRITE_ASPECT = 0.7032; // frame cell w/h, from the consolidated hero sheet
 const SAVE_FLASH_MS = 1600; // how long the "pack" pose holds after a save
 
 function presetStories(): ShowcaseStory[] {
@@ -400,39 +392,6 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
           </div>
         </div>
       </Reveal>
-    </div>
-  );
-}
-
-function Mascot({ pose, animate, width }: { pose: PoseKey; animate: boolean; width: number }) {
-  const [ok, setOk] = useState(true);
-  const cfg = POSE_SPRITE[pose];
-
-  if (!ok) {
-    const Icon = cfg.Icon;
-    return (
-      <div
-        aria-hidden
-        className="flex items-center justify-center rounded-full border border-[#DED8CF] bg-[#F5F1E6]"
-        style={{ width, height: width }}
-      >
-        <Icon size={Math.round(width * 0.44)} weight="regular" color="#5D7052" />
-      </div>
-    );
-  }
-
-  return (
-    <div key={pose} aria-hidden className="ld-pose-in" style={{ width, aspectRatio: SPRITE_ASPECT }}>
-      <div className={cn("h-full w-full overflow-hidden", animate && "ld-breathe")}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- sprite strip: steps() clip needs a raw <img>, onError swaps the icon fallback */}
-        <img
-          src={cfg.src}
-          alt=""
-          onError={() => setOk(false)}
-          className={cn("block h-full", animate && "ld-sprite-anim")}
-          style={{ width: "200%", maxWidth: "none" }}
-        />
-      </div>
     </div>
   );
 }
