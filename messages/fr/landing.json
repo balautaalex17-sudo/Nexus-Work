@@ -66,19 +66,27 @@
       "youSaid": "Vous avez dit",
       "naturalWay": "La tournure naturelle"
     },
-    "tryIt": "À vous — touchez n'importe quel mot",
     "readTime": "1 min de lecture",
     "searchPlaceholder": "Cherchez n'importe quel sujet — espace, football, cuisine…",
     "searchEmpty": "La démo n'a que 3 articles — dans l'appli, vous cherchez n'importe quel sujet.",
     "forYou": "Pour vous",
     "latest": "Les plus récents",
     "captions": {
-      "feed": "Voici votre fil — de vraies actus, réécrites à votre niveau. Choisissez un sujet qui vous intéresse vraiment.",
+      "feed": "Ceci est une démo en direct de la vraie appli — rien n'est scénarisé. Touchez un article pour l'ouvrir.",
       "reader": "Chaque article est réécrit à votre niveau d'anglais. Touchez N'IMPORTE QUEL mot inconnu.",
       "gloss": "Une traduction instantanée dans votre langue, avec le sens exact de cette phrase. Appuyez sur Enregistrer.",
-      "saved": "Enregistré ! Le mot rejoint votre vocabulaire personnel et revient en révision au bon moment.",
-      "vocabulary": "Tout ce que vous enregistrez vit ici — la répétition espacée ramène chaque mot avant que vous ne l'oubliiez.",
+      "saved": "Enregistré ! Ouvrez l'onglet Vocabulaire pour voir où votre mot a atterri.",
+      "vocabulary": "Tout ce que vous enregistrez vit ici — la répétition espacée le ramène avant que vous ne l'oubliiez. Essayez l'onglet Conversation.",
       "talk": "Enfin, vous parlez de votre lecture — et recevez la tournure naturelle, une correction bienveillante à la fois."
+    },
+    "demoBadge": "Démo en direct — testez-la vous-même",
+    "tapHint": "Touchez n'importe quel mot pour le traduire.",
+    "inBrief": "En bref",
+    "steps": {
+      "open": "Ouvrez un article",
+      "tap": "Touchez un mot",
+      "save": "Enregistrez-le",
+      "review": "Voir Vocabulaire"
     }
   },
   "marquee": {

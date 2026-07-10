@@ -1,33 +1,29 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { BookOpen, Lightbulb, Bookmark, Check } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import { Reveal } from "@/components/landing/Reveal";
-import {
-  DEMO_ARTICLES,
-  GHOST_ARTICLE_ID,
-  GHOST_TARGET_WORD,
-  resolveLocale,
-  tokenize,
-  type TopicKey,
-} from "./demoData";
+import { DEMO_ARTICLES, resolveLocale, type TopicKey } from "./demoData";
 import { DemoFeed } from "./DemoFeed";
 import { DemoReader, type OpenWord } from "./DemoReader";
 import { DemoVocab } from "./DemoVocab";
 import { DemoTalk } from "./DemoTalk";
 
-// "Learn Showcase" — an interactive dashboard demo of the real Learn concept
+// "Learn Showcase" — a hands-on dashboard demo of the real Learn concept
 // (news-feed language acquisition): a framed "app window" with 4 in-page
-// tabs, preset data, zero server calls, zero AI. A ghost cursor self-demos
-// the loop once on scroll-in, then hands control to the visitor (any
-// pointerdown inside the frame cancels it instantly). A kangaroo mascot
-// docked on the frame swaps pose reactively. Self-contained: no imports from
-// src/lib/teaching/*, styling mirrors the real Learn UI without importing it.
+// tabs, preset data, zero server calls, zero AI. Nothing is automated — a
+// "live demo" badge invites the visitor to drive it themselves, a numbered
+// step strip shows the loop (open → tap → save → review) with the current
+// step highlighted, and a caption line explains the idea behind whatever the
+// visitor is doing right now. A kangaroo mascot docked on the frame swaps
+// pose reactively. Self-contained: no imports from src/lib/teaching/*,
+// styling mirrors the real Learn UI without importing it.
 
 type Tab = "feed" | "reader" | "vocabulary" | "talk";
 type PoseKey = "read" | "think" | "pack" | "marked";
+type StepKey = "open" | "tap" | "save" | "review";
 
 const TABS: Tab[] = ["feed", "reader", "vocabulary", "talk"];
 
@@ -39,41 +35,24 @@ const POSE_SPRITE: Record<PoseKey, { src: string; Icon: typeof BookOpen }> = {
 };
 
 const SPRITE_ASPECT = 0.7032; // frame cell w/h, from the consolidated hero sheet
-const ARRIVE = 900; // cursor glide duration, matches the CSS transition below
 const SAVE_FLASH_MS = 1600; // how long the "pack" pose holds after a save
-
-// The ghost opens the bubble through the SAME state path a real tap uses, so
-// its openWord.id must be the Reader's real token id — `h-<index>` over
-// tokenize(headline), matching the headline occurrence the cursor glides to.
-// A synthetic id would anchor no bubble.
-const GHOST_WORD_ID = `h-${tokenize(
-  (DEMO_ARTICLES.find((a) => a.id === GHOST_ARTICLE_ID) ?? DEMO_ARTICLES[0]).headline,
-).findIndex((tok) => tok.word === GHOST_TARGET_WORD)}`;
-
-interface CursorState {
-  x: number;
-  y: number;
-  visible: boolean;
-  tapping: boolean;
-}
 
 export function LearnShowcase() {
   const t = useTranslations("landing");
   const locale = resolveLocale(useLocale());
 
   const [tab, setTab] = useState<Tab>("feed");
-  const [articleId, setArticleId] = useState<TopicKey>(GHOST_ARTICLE_ID);
+  const [articleId, setArticleId] = useState<TopicKey>(DEMO_ARTICLES[0].id);
   const [openWord, setOpenWord] = useState<OpenWord | null>(null);
   const [saved, setSaved] = useState<string[]>([]);
   const [saveFlash, setSaveFlash] = useState(false);
-  const [cursor, setCursor] = useState<CursorState>({ x: 0, y: 0, visible: false, tapping: false });
-  const [nudgeVisible, setNudgeVisible] = useState(false);
   const [inView, setInView] = useState(false);
+  // Step-strip progress — which parts of the loop the visitor has already done.
+  const [openedStory, setOpenedStory] = useState(false);
+  const [glossedOnce, setGlossedOnce] = useState(false);
+  const [visitedVocab, setVisitedVocab] = useState(false);
 
   const frameRef = useRef<HTMLDivElement>(null);
-  const hasStartedRef = useRef(false);
-  const interactedRef = useRef(false); // read inside the IO callback, which must never see a stale closure
-  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const saveFlashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const article = DEMO_ARTICLES.find((a) => a.id === articleId) ?? DEMO_ARTICLES[0];
@@ -88,8 +67,8 @@ export function LearnShowcase() {
           ? "think"
           : "read";
 
-  // The narration strip explains the current step/idea. Derived from the same
-  // state the ghost drives, so auto-play and free exploration share captions.
+  // The caption explains the current step/idea, derived from the same state
+  // the visitor drives — it always matches what is on screen.
   const captionKey = saveFlash
     ? "saved"
     : tab === "talk"
@@ -102,11 +81,6 @@ export function LearnShowcase() {
             : "reader"
           : "feed";
 
-  const clearGhostTimers = useCallback(() => {
-    timersRef.current.forEach(clearTimeout);
-    timersRef.current = [];
-  }, []);
-
   const saveWord = useCallback((word: string) => {
     setSaved((prev) => (prev.includes(word) ? prev : [...prev, word]));
     setSaveFlash(true);
@@ -115,6 +89,7 @@ export function LearnShowcase() {
   }, []);
 
   const openWordAt = useCallback((id: string, word: string, flip: boolean) => {
+    setGlossedOnce(true);
     setOpenWord((prev) => (prev?.id === id ? null : { id, word, flip }));
   }, []);
 
@@ -129,96 +104,39 @@ export function LearnShowcase() {
     setTab("reader");
   }, []);
 
-  // A stale open bubble from a previous tab never leaks into pose/rendering.
+  // Track which loop steps the visitor has reached; a stale open bubble from a
+  // previous tab never leaks into pose/rendering.
   useEffect(() => {
-    if (tab !== "reader") setOpenWord(null);
+    if (tab === "reader") setOpenedStory(true);
+    else setOpenWord(null);
+    if (tab === "vocabulary") setVisitedVocab(true);
   }, [tab]);
 
-  const cancelGhost = useCallback(() => {
-    if (interactedRef.current) return;
-    interactedRef.current = true;
-    clearGhostTimers();
-    setCursor((c) => ({ ...c, visible: false }));
-    setNudgeVisible(false); // the visitor is already trying it — the invitation is done
-  }, [clearGhostTimers]);
+  // The four-step instruction strip: active = where the visitor is right now,
+  // done = the action has genuinely happened (honest progress, like the counter).
+  const steps: { key: StepKey; done: boolean; active: boolean }[] = [
+    { key: "open", done: openedStory, active: tab === "feed" },
+    { key: "tap", done: glossedOnce, active: tab === "reader" && !openWord },
+    { key: "save", done: saved.length > 0, active: tab === "reader" && Boolean(openWord) },
+    { key: "review", done: visitedVocab && saved.length > 0, active: tab === "vocabulary" },
+  ];
 
-  const rectFor = useCallback((selector: string) => {
-    const frame = frameRef.current;
-    const el = frame?.querySelector<HTMLElement>(selector);
-    if (!frame || !el) return null;
-    const f = frame.getBoundingClientRect();
-    const r = el.getBoundingClientRect();
-    return { x: r.left - f.left + r.width / 2, y: r.top - f.top + r.height / 2 };
-  }, []);
-
-  const runGhostScript = useCallback(() => {
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    let t0 = 0;
-    const step = (delayMs: number, fn: () => void) => {
-      t0 += delayMs;
-      timers.push(setTimeout(fn, t0));
-    };
-    const glideTo = (selector: string) => {
-      const r = rectFor(selector);
-      if (r) setCursor((c) => ({ ...c, x: r.x, y: r.y }));
-    };
-    const tapPulse = (after: () => void) => {
-      setCursor((c) => ({ ...c, tapping: true }));
-      timers.push(
-        setTimeout(() => {
-          setCursor((c) => ({ ...c, tapping: false }));
-          after();
-        }, 220),
-      );
-    };
-
-    setCursor({ x: 28, y: 12, visible: false, tapping: false });
-
-    // Deliberately unhurried (~16.5s total): each beat leaves time to read the
-    // narration strip before the cursor moves on.
-    step(400, () => setCursor((c) => ({ ...c, visible: true }))); // cursor fades in near the doorway
-    step(1200, () => glideTo('[data-ld-target="feed-card"]')); // let the feed + caption breathe, then head for the hero
-    step(ARRIVE + 500, () => tapPulse(() => setTab("reader"))); // arrive, hover a beat, tap -> Reader opens
-    step(1800, () => glideTo(`[data-ld-word="${GHOST_TARGET_WORD}"]`)); // time to read the reader caption, then aim at the word
-    step(ARRIVE + 400, () => tapPulse(() => setOpenWord({ id: GHOST_WORD_ID, word: GHOST_TARGET_WORD, flip: false })));
-    step(2600, () => glideTo('[data-ld-target="save-button"]')); // linger on the translation, then glide to Save
-    step(ARRIVE + 300, () => tapPulse(() => saveWord(GHOST_TARGET_WORD))); // tap Save -> counter ticks
-    step(1600, () => setOpenWord(null)); // watch the counter + kangaroo, then the bubble closes
-    step(900, () => glideTo('[data-ld-target="tab-vocabulary"]')); // glide to the Vocabulary tab
-    step(ARRIVE + 300, () => tapPulse(() => setTab("vocabulary"))); // tap -> the saved word is there
-    step(2400, () => setNudgeVisible(true)); // dwell on the vocabulary idea, then the nudge fades in
-    step(600, () => setCursor((c) => ({ ...c, visible: false }))); // cursor fades out, control handed over
-
-    timersRef.current = timers;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rectFor, saveWord]);
-
-  // Ghost self-demo: starts once, the first time the frame scrolls into view.
+  // The mascot's sprite/breathe loops only run while the frame is on screen.
   useEffect(() => {
     const el = frameRef.current;
     if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        const isIn = Boolean(entry?.isIntersecting);
-        setInView(isIn);
-        if (isIn && !hasStartedRef.current && !interactedRef.current) {
-          hasStartedRef.current = true;
-          runGhostScript();
-        }
-      },
-      { threshold: 0.35, rootMargin: "0px 0px -8% 0px" },
-    );
+    const io = new IntersectionObserver(([entry]) => setInView(Boolean(entry?.isIntersecting)), {
+      threshold: 0.15,
+    });
     io.observe(el);
     return () => io.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(
     () => () => {
-      clearGhostTimers();
       if (saveFlashTimerRef.current) clearTimeout(saveFlashTimerRef.current);
     },
-    [clearGhostTimers],
+    [],
   );
 
   return (
@@ -229,23 +147,28 @@ export function LearnShowcase() {
           {t("learnDemo.heading")}
         </h2>
         <p className="lede mx-auto mt-3 text-[15px] md:text-base">{t("learnDemo.lede")}</p>
+        {/* Says out loud that this is a live demo the visitor should drive. */}
+        <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#5D7052]/25 bg-[#5D7052]/10 px-4 py-1.5 text-[13px] font-bold text-[#5D7052]">
+          <span className="relative flex h-2 w-2" aria-hidden>
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#5D7052] opacity-50" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#5D7052]" />
+          </span>
+          {t("learnDemo.demoBadge")}
+        </span>
       </Reveal>
 
       <Reveal delay={0.12}>
-        <div className="relative mx-auto max-w-5xl">
+        {/* Full Section width (max-w-7xl) — the demo is the star of this band. */}
+        <div className="relative mx-auto">
           {/* Mobile: mascot sits above the frame, centered, in normal flow. */}
           <div className="mb-3 flex justify-center md:hidden">
-            <Mascot pose={pose} animate={inView} width={64} />
+            <Mascot pose={pose} animate={inView} width={72} />
           </div>
 
-          <div
-            ref={frameRef}
-            onPointerDownCapture={cancelGhost}
-            className="relative rounded-[1.5rem] border border-[#DED8CF] bg-[#FEFEFA] shadow-soft"
-          >
+          <div ref={frameRef} className="relative rounded-[1.5rem] border border-[#DED8CF] bg-[#FEFEFA] shadow-soft">
             {/* Desktop: mascot overlaps the frame's top-right border. */}
-            <div className="pointer-events-none absolute -top-9 right-6 z-10 hidden md:block">
-              <Mascot pose={pose} animate={inView} width={92} />
+            <div className="pointer-events-none absolute -top-10 right-6 z-10 hidden md:block">
+              <Mascot pose={pose} animate={inView} width={104} />
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFE9DE] p-3 sm:p-4">
@@ -263,7 +186,6 @@ export function LearnShowcase() {
                       type="button"
                       role="tab"
                       aria-selected={active}
-                      data-ld-target={key === "vocabulary" ? "tab-vocabulary" : undefined}
                       onClick={() => setTab(key)}
                       className={cn(
                         "whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold transition-colors",
@@ -275,18 +197,47 @@ export function LearnShowcase() {
                   );
                 })}
               </div>
-              {/* md:mr-28 clears the mascot docked at the frame's top-right (right-6 + 92px wide). */}
-              <span className="whitespace-nowrap rounded-full bg-[#5D7052]/10 px-3 py-1 text-xs font-bold text-[#5D7052] md:mr-28">
+              {/* md:mr-32 clears the mascot docked at the frame's top-right (right-6 + 104px wide). */}
+              <span className="whitespace-nowrap rounded-full bg-[#5D7052]/10 px-3 py-1 text-xs font-bold text-[#5D7052] md:mr-32">
                 {t("learnDemo.wordsSaved", { count: saved.length })}
               </span>
             </div>
 
-            {/* Narration — explains the current step and the idea behind it. */}
-            <div className="flex items-start gap-2.5 border-b border-[#EFE9DE] bg-[#FBFAF4] px-4 py-2.5 sm:px-6 md:pr-36">
-              <Lightbulb size={16} weight="fill" color="#C18C5D" aria-hidden className="mt-0.5 flex-none" />
-              <p key={captionKey} className="ld-pose-in m-0 text-[13px] font-medium leading-snug text-[#65645C] sm:text-sm">
-                {t(`learnDemo.captions.${captionKey}`)}
-              </p>
+            {/* Instructions: the numbered loop with the current step lit, plus a
+                caption explaining the idea behind the step the visitor is on. */}
+            <div className="border-b border-[#EFE9DE] bg-[#FBFAF4] px-4 py-3 sm:px-6 md:pr-40">
+              <ol className="m-0 flex list-none flex-wrap items-center gap-x-5 gap-y-1.5 p-0">
+                {steps.map((s, i) => (
+                  <li key={s.key} className="flex items-center gap-1.5">
+                    <span
+                      className={cn(
+                        "flex h-5 w-5 flex-none items-center justify-center rounded-full text-[11px] font-extrabold",
+                        s.active
+                          ? "bg-[#5D7052] text-white"
+                          : s.done
+                            ? "bg-[#5D7052]/15 text-[#5D7052]"
+                            : "border border-[#DED8CF] bg-[#FEFEFA] text-[#A6A192]",
+                      )}
+                    >
+                      {s.done && !s.active ? <Check size={11} weight="bold" aria-hidden /> : i + 1}
+                    </span>
+                    <span
+                      className={cn(
+                        "text-xs font-bold",
+                        s.active ? "text-[#2C2C24]" : s.done ? "text-[#5D7052]" : "text-[#8A857A]",
+                      )}
+                    >
+                      {t(`learnDemo.steps.${s.key}`)}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              <div className="mt-2 flex items-start gap-2.5">
+                <Lightbulb size={16} weight="fill" color="#C18C5D" aria-hidden className="mt-0.5 flex-none" />
+                <p key={captionKey} className="ld-pose-in m-0 text-[13px] font-medium leading-snug text-[#65645C] sm:text-sm">
+                  {t(`learnDemo.captions.${captionKey}`)}
+                </p>
+              </div>
             </div>
 
             <div className="relative p-4 sm:p-6 md:p-8">
@@ -319,45 +270,9 @@ export function LearnShowcase() {
                 </div>
               )}
             </div>
-
-            {nudgeVisible && (
-              <div className="ld-nudge pointer-events-none absolute bottom-3 left-1/2 z-20 -translate-x-1/2 rounded-full border border-[#DED8CF] bg-[#FEFEFA] px-4 py-2 text-xs font-bold text-[#5D7052] shadow-soft">
-                {t("learnDemo.tryIt")}
-              </div>
-            )}
-
-            <GhostCursor cursor={cursor} />
           </div>
         </div>
       </Reveal>
-    </div>
-  );
-}
-
-function GhostCursor({ cursor }: { cursor: CursorState }) {
-  return (
-    <div
-      aria-hidden
-      className="pointer-events-none absolute left-0 top-0 z-30"
-      style={
-        {
-          transform: `translate(${cursor.x - 7}px, ${cursor.y - 7}px)`,
-          opacity: cursor.visible ? 1 : 0,
-          transition: "transform 0.9s var(--ease-out), opacity 0.4s var(--ease-out)",
-        } as CSSProperties
-      }
-    >
-      {/* Tap scale lives on the dot with its own FAST transition — sharing the
-          wrapper's 0.9s glide transition would make the tap read mushy. */}
-      <span
-        className="relative block h-3.5 w-3.5 rounded-full border-2 border-white bg-[#2C2C24] shadow-[0_2px_6px_rgba(44,44,36,0.35)]"
-        style={{
-          transform: cursor.tapping ? "scale(0.75)" : "scale(1)",
-          transition: "transform 0.15s var(--ease-out)",
-        }}
-      >
-        {cursor.tapping && <span className="ld-cursor-pulse pointer-events-none absolute -inset-1.5 rounded-full bg-[#5D7052]/45" />}
-      </span>
     </div>
   );
 }

@@ -47,6 +47,9 @@ export interface DemoArticle {
   image: string;
   headline: string;
   body: string;
+  /** Three plain-text bullets for the reader's "In brief" card (mirrors the
+   *  real InBriefCard). Article content, so it stays English — not glossed. */
+  keyPoints: string[];
   talk: DemoTalkExchange;
 }
 
@@ -57,6 +60,11 @@ export const DEMO_ARTICLES: DemoArticle[] = [
     image: "/learn/news/mars.webp",
     headline: "Scientists Find Signs of Ancient Water on Mars",
     body: "A robotic rover has found clear signs that Mars once had rivers and lakes. Scientists believe water flowed across the red planet millions of years ago. The discovery could change how we search for life beyond Earth.",
+    keyPoints: [
+      "A rover found signs of ancient rivers and lakes on Mars.",
+      "Water flowed across the planet millions of years ago.",
+      "The find changes how we search for life beyond Earth.",
+    ],
     talk: {
       question: "So Mars might have had water — do you think there was life there?",
       reply: "I think maybe, but the water is disappear a long time ago.",
@@ -77,6 +85,11 @@ export const DEMO_ARTICLES: DemoArticle[] = [
     image: "/learn/news/aurora.webp",
     headline: "A Solar Storm Paints the Sky in Rare Colors",
     body: "A powerful solar storm hit Earth this week, sending waves of energy through the atmosphere. The storm created bright auroras far south of their usual home near the poles. Many people saw the lights for the very first time.",
+    keyPoints: [
+      "A strong solar storm reached Earth this week.",
+      "Auroras appeared far south of their usual home.",
+      "Many people saw the lights for the first time.",
+    ],
     talk: {
       question: "Have you ever seen an aurora yourself?",
       reply: "No, but I very want to see one someday.",
@@ -93,6 +106,11 @@ export const DEMO_ARTICLES: DemoArticle[] = [
     image: "/learn/news/earth.webp",
     headline: "Deep-Sea Cameras Capture a Creature Never Seen Alive",
     body: "Researchers lowered a camera far below the ocean surface, into complete darkness. There, they filmed a rare deep-sea creature that had never been recorded alive before. The footage offers a new window into one of Earth's least explored places.",
+    keyPoints: [
+      "A camera filmed a rare creature deep below the ocean.",
+      "It had never been recorded alive before.",
+      "The deep sea is one of Earth's least explored places.",
+    ],
     talk: {
       question: "Isn't it a little scary that creatures like that exist down there?",
       reply: "Yes, is very strange for me to imagine.",
@@ -104,14 +122,6 @@ export const DEMO_ARTICLES: DemoArticle[] = [
     },
   },
 ];
-
-/** The ghost self-demo always opens the default (first) topic and taps this
- *  exact word in the HEADLINE — the headline sits at the top of the Reader so
- *  the bubble beat is always above the fold (the body can fall below it once
- *  the magazine image is in). `[data-ld-word="water"]` matches the headline
- *  occurrence first in document order. */
-export const GHOST_ARTICLE_ID: TopicKey = "space";
-export const GHOST_TARGET_WORD = "water";
 
 // Every distinct word across all three headlines+bodies gets one shared
 // contextual gloss (lowercase key, apostrophes/hyphens kept, e.g. "earth's",

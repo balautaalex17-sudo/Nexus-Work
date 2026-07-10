@@ -66,19 +66,27 @@
       "youSaid": "Dijiste",
       "naturalWay": "La forma natural"
     },
-    "tryIt": "Pruébalo tú — toca cualquier palabra",
     "readTime": "1 min de lectura",
     "searchPlaceholder": "Busca cualquier tema — espacio, fútbol, cocina…",
     "searchEmpty": "La demo tiene solo 3 artículos — en la app puedes buscar cualquier tema.",
     "forYou": "Para ti",
     "latest": "Lo último",
     "captions": {
-      "feed": "Este es tu feed — noticias reales, reescritas a tu nivel. Elige un tema que de verdad te interese.",
+      "feed": "Esto es una demo en vivo de la app real — nada está guionizado. Toca cualquier historia para abrirla.",
       "reader": "Cada artículo se reescribe a tu nivel de inglés. Toca CUALQUIER palabra que no conozcas.",
-      "gloss": "Traducción instantánea en tu idioma, con el significado exacto de esta frase. Pulsa Guardar.",
-      "saved": "¡Guardada! La palabra entra en tu vocabulario personal y vuelve a repaso justo a tiempo.",
-      "vocabulary": "Todo lo que guardas vive aquí — la repetición espaciada te devuelve cada palabra antes de que la olvides.",
+      "gloss": "Traducción instantánea en tu idioma, con el significado exacto de esta frase. Ahora pulsa Guardar.",
+      "saved": "¡Guardada! Abre la pestaña Vocabulario para ver dónde quedó tu palabra.",
+      "vocabulary": "Todo lo que guardas vive aquí — la repetición espaciada lo trae de vuelta antes de que lo olvides. Prueba la pestaña Conversación.",
       "talk": "Al final hablas sobre lo que leíste — y recibes la formulación natural, con una corrección amable."
+    },
+    "demoBadge": "Demo en vivo — pruébalo tú mismo",
+    "tapHint": "Toca cualquier palabra para ver su traducción.",
+    "inBrief": "En resumen",
+    "steps": {
+      "open": "Abre una historia",
+      "tap": "Toca una palabra",
+      "save": "Guárdala",
+      "review": "Mira Vocabulario"
     }
   },
   "marquee": {

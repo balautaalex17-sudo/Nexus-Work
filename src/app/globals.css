@@ -930,26 +930,6 @@ section.landing-hero-fit {
   animation: ld-pose-in 0.4s var(--ease-out) both;
 }
 
-/* Ghost cursor tap ripple. */
-@keyframes ld-cursor-pulse {
-  0% {
-    transform: scale(0.5);
-    opacity: 0.55;
-  }
-  100% {
-    transform: scale(2.4);
-    opacity: 0;
-  }
-}
-.ld-cursor-pulse {
-  animation: ld-cursor-pulse 0.5s var(--ease-out);
-}
-
-/* "Try it yourself" nudge — reuses the existing rise-in keyframe. */
-.ld-nudge {
-  animation: rise-in 0.5s var(--ease-out) both;
-}
-
 /* Page-wide hover-lift (fine pointers only, so a tap never sticks a hover). */
 @media (hover: hover) and (pointer: fine) {
   .hover-lift {
@@ -1014,8 +994,6 @@ section.landing-hero-fit {
   .ld-sprite-anim,
   .ld-breathe,
   .ld-pose-in,
-  .ld-cursor-pulse,
-  .ld-nudge,
   .marquee-track {
     animation: none;
   }

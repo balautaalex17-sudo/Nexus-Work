@@ -163,7 +163,6 @@ function HeroCard({ article, onOpen }: { article: DemoArticle; onOpen: () => voi
     return (
       <button
         type="button"
-        data-ld-target="feed-card"
         onClick={onOpen}
         className="hover-lift group flex w-full flex-col overflow-hidden rounded-[1.5rem] bg-[#2E2A22] text-left ring-1 ring-white/[0.07] transition-[transform,opacity] duration-100 active:scale-[0.99] active:opacity-90"
       >
@@ -181,7 +180,6 @@ function HeroCard({ article, onOpen }: { article: DemoArticle; onOpen: () => voi
   return (
     <button
       type="button"
-      data-ld-target="feed-card"
       onClick={onOpen}
       className="hover-lift group relative block w-full overflow-hidden rounded-[1.5rem] bg-[#1C1915] text-left transition-[transform,opacity] duration-100 active:scale-[0.99] active:opacity-90 aspect-[16/10] sm:aspect-[16/9]"
     >
