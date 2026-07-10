@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { BookmarkSimple, ChartBar, Check, Clock, Sparkle, Target } from "@phosphor-icons/react/dist/ssr";
+import { ArrowClockwise, BookmarkSimple, ChartBar, Check, Clock, Sparkle, Target } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
-import { GLOSSES, tokenize, type DemoArticle, type LocaleCode } from "./demoData";
+import { GLOSSES, tokenize, type LocaleCode } from "./demoData";
 
 // The demo's Reader tab — a 1:1 miniature of the real magazine ArticleReader:
 // tappable headline (font-display, leading-[1.1]) → byline row (source · read
@@ -13,8 +13,9 @@ import { GLOSSES, tokenize, type DemoArticle, type LocaleCode } from "./demoData
 // exact type scale (text-[1.12rem] leading-[1.9]) → the reader's tap-hint
 // line, with the "In brief" card in a right sidebar on lg (after the body on
 // mobile), like the real two-column reader. Every word is a real <button>
-// with the gloss bubble copied from GlossedText/WordBubble — without
-// importing them (the landing stays decoupled from src/lib/teaching/*).
+// with the gloss bubble copied from GlossedText/WordBubble. Live articles
+// gloss from the bank's shared per-article cache (view.glosses); the preset
+// stories fall back to the built-in GLOSSES map.
 
 export interface OpenWord {
   id: string;
@@ -22,25 +23,79 @@ export interface OpenWord {
   flip: boolean;
 }
 
+/** What the reader renders — resolved by LearnShowcase from a preset story or
+ *  a fetched live article. null while a live article is still loading. */
+export interface ReaderView {
+  headline: string;
+  paragraphs: string[];
+  keyPoints: string[];
+  /** Live articles: the bank's word->gloss map for the visitor's locale. */
+  glosses?: Record<string, string>;
+  image: string | null;
+  sourceLabel: string;
+  minutes: number;
+  /** CEFR level pill (the bank partition's level; presets are B1). */
+  level: string;
+}
+
 export function DemoReader({
-  article,
+  view,
+  failed,
   locale,
   openWord,
-  saved,
+  savedWords,
   onOpenWord,
   onSave,
+  onRetry,
 }: {
-  article: DemoArticle;
+  view: ReaderView | null;
+  failed: boolean;
   locale: LocaleCode;
   openWord: OpenWord | null;
-  saved: string[];
+  savedWords: string[];
   onOpenWord: (id: string, word: string, flip: boolean) => void;
-  onSave: (word: string) => void;
+  onSave: (word: string, gloss: string) => void;
+  onRetry: () => void;
 }) {
   const t = useTranslations("landing");
   const [imgFailed, setImgFailed] = useState(false);
 
-  const gloss = (word: string) => GLOSSES[word]?.[locale] ?? GLOSSES[word]?.en ?? word;
+  if (failed) {
+    return (
+      <div className="mx-auto max-w-2xl rounded-2xl border border-dashed border-[#DED8CF] px-5 py-10 text-center">
+        <p className="m-0 font-display text-base font-bold text-[#2C2C24]">{t("learnDemo.readerFailed")}</p>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#5D7052]/30 bg-[#5D7052]/10 px-4 py-1.5 text-sm font-bold text-[#5D7052]"
+        >
+          <ArrowClockwise size={14} weight="bold" aria-hidden />
+          {t("learnDemo.retry")}
+        </button>
+      </div>
+    );
+  }
+
+  if (!view) {
+    // A live article being leveled/glossed right now (first open ever of this
+    // story+language — afterwards it serves from the shared cache instantly).
+    return (
+      <div className="mx-auto max-w-2xl" aria-busy>
+        <div className="h-8 w-4/5 animate-pulse rounded-lg bg-[#EDE8E1]" />
+        <div className="mt-3 h-4 w-2/5 animate-pulse rounded bg-[#EDE8E1]" style={{ animationDelay: "0.12s" }} />
+        <div className="mt-5 aspect-[16/9] w-full animate-pulse rounded-[1.5rem] bg-[#EDE8E1]" style={{ animationDelay: "0.2s" }} />
+        <div className="mt-5 space-y-2.5">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="h-4 animate-pulse rounded bg-[#EDE8E1]" style={{ animationDelay: `${0.28 + i * 0.08}s`, width: `${100 - i * 9}%` }} />
+          ))}
+        </div>
+        <p className="mt-5 text-sm font-medium text-[#65645C]">{t("learnDemo.readerLoading")}</p>
+      </div>
+    );
+  }
+
+  const glossFor = (word: string): string | null =>
+    view.glosses?.[word] ?? GLOSSES[word]?.[locale] ?? GLOSSES[word]?.en ?? null;
 
   const renderTokens = (text: string, prefix: string) =>
     tokenize(text).map((tok, i) => {
@@ -48,7 +103,8 @@ export function DemoReader({
       const id = `${prefix}-${i}`;
       const word = tok.word;
       const isOpen = openWord?.id === id;
-      const isSaved = saved.includes(word);
+      const isSaved = savedWords.includes(word);
+      const gloss = isOpen ? glossFor(word) : null;
       return (
         <span key={id} className="relative inline-block">
           <button
@@ -78,11 +134,11 @@ export function DemoReader({
               )}
             >
               <span className="block font-display text-base font-bold text-[#2C2C24]">{word}</span>
-              <span className="mt-0.5 block font-semibold text-[#5D7052]">{gloss(word)}</span>
+              <span className="mt-0.5 block font-semibold text-[#5D7052]">{gloss ?? "—"}</span>
               <span className="mt-2 flex items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => onSave(word)}
+                  onClick={() => onSave(word, gloss ?? word)}
                   className="inline-flex items-center gap-1 text-xs font-bold text-[#5D7052]"
                 >
                   {isSaved ? (
@@ -106,27 +162,27 @@ export function DemoReader({
     <div className="mx-auto max-w-4xl lg:grid lg:grid-cols-[minmax(0,1fr)_260px] lg:items-start lg:gap-8">
       <div>
         <h3 className="font-display text-2xl font-bold leading-[1.1] text-[#2C2C24] sm:text-3xl">
-          {renderTokens(article.headline, "h")}
+          {renderTokens(view.headline, "h")}
         </h3>
 
         {/* Byline row — source · read time · level, like the reader's BylineRow. */}
         <div className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-2 text-[13px] font-medium text-[#65645C]">
-          <span>{t("learnDemo.demoByline")}</span>
+          <span>{view.sourceLabel}</span>
           <span aria-hidden>·</span>
           <Clock size={13} weight="bold" aria-hidden className="flex-none" />
-          <span>{t("learnDemo.readTime")}</span>
+          <span>{t("learnDemo.readTime", { minutes: view.minutes })}</span>
           <span aria-hidden>·</span>
           <span className="rounded-md bg-[#5D7052]/10 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#5D7052]">
-            {t("learnDemo.level")}
+            {view.level}
           </span>
         </div>
 
         {/* Image below the headline, in a fixed aspect box (no layout shift while it loads). */}
-        {!imgFailed && (
+        {!imgFailed && view.image && (
           <div className="relative mt-5 aspect-[16/9] w-full overflow-hidden rounded-[1.5rem] bg-[#EDE8E1] ring-1 ring-inset ring-black/[0.06]">
             {/* eslint-disable-next-line @next/next/no-img-element -- demo photo; hides on error */}
             <img
-              src={article.image}
+              src={view.image}
               alt=""
               aria-hidden
               onError={() => setImgFailed(true)}
@@ -135,21 +191,25 @@ export function DemoReader({
           </div>
         )}
 
-        <p className="mt-5 font-display text-[1.12rem] leading-[1.9] text-[#2C2C24]">
-          {renderTokens(article.body, "b")}
-        </p>
+        <div className="mt-5 space-y-4">
+          {view.paragraphs.map((p, pi) => (
+            <p key={pi} className="m-0 font-display text-[1.12rem] leading-[1.9] text-[#2C2C24]">
+              {renderTokens(p, `b${pi}`)}
+            </p>
+          ))}
+        </div>
 
         {/* The real reader's tap-hint line — doubles as the demo instruction. */}
         <p className="mt-4 text-sm text-[#78786C]">{t("learnDemo.tapHint")}</p>
 
         {/* Mobile: the sidebar card flows here, after the body, like the real reader. */}
         <div className="mt-6 lg:hidden">
-          <InBrief keyPoints={article.keyPoints} />
+          <InBrief keyPoints={view.keyPoints} />
         </div>
       </div>
 
       <aside className="hidden lg:block">
-        <InBrief keyPoints={article.keyPoints} />
+        <InBrief keyPoints={view.keyPoints} />
       </aside>
     </div>
   );

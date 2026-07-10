@@ -53,7 +53,6 @@
       "science": "Știință",
       "earth": "Planeta Pământ"
     },
-    "level": "B1",
     "demoByline": "Demo",
     "save": "Salvează",
     "saved": "Salvat",
@@ -66,13 +65,13 @@
       "youSaid": "Ai spus",
       "naturalWay": "Varianta naturală"
     },
-    "readTime": "1 min de citit",
+    "readTime": "{minutes} min de citit",
     "searchPlaceholder": "Caută orice subiect — spațiu, fotbal, gătit…",
-    "searchEmpty": "Demo-ul are doar 3 articole — în aplicație poți căuta orice subiect.",
+    "searchEmpty": "Nicio știre găsită pentru acest subiect — încearcă altă căutare.",
     "forYou": "Pentru tine",
     "latest": "Cele mai noi",
     "captions": {
-      "feed": "Acesta e un demo live al aplicației reale — nimic nu e regizat. Atinge orice articol ca să-l deschizi.",
+      "feed": "Acesta e un demo live al aplicației reale — știri adevărate, rescrise pentru cei care învață. Atinge orice articol ca să-l deschizi.",
       "reader": "Fiecare articol e rescris la nivelul tău de engleză. Atinge ORICE cuvânt pe care nu-l știi.",
       "gloss": "Traducere instant, în limba ta, cu sensul exact din propoziție. Acum apasă „Salvează”.",
       "saved": "Salvat! Deschide tabul Vocabular ca să vezi unde a ajuns cuvântul tău.",
@@ -87,7 +86,12 @@
       "tap": "Atinge orice cuvânt",
       "save": "Salvează-l",
       "review": "Vezi Vocabularul"
-    }
+    },
+    "searching": "Căutăm știri reale…",
+    "searchFailed": "Căutarea live face o pauză — încearcă unul dintre articolele de mai jos.",
+    "readerLoading": "Rescriem acest articol la nivelul tău…",
+    "readerFailed": "Nu am putut pregăti acest articol acum — alege altul.",
+    "retry": "Încearcă din nou"
   },
   "marquee": {
     "eyebrow": "Proaspăt de fiecare dată — nimic de memorat",

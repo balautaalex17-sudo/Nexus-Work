@@ -45,6 +45,7 @@ export async function levelHeadlines(
   items: RawNewsItem[],
   level: string,
   language = "English",
+  model?: string,
 ): Promise<LeveledHeadline[]> {
   if (items.length === 0) return [];
   const list = items
@@ -61,6 +62,7 @@ Return JSON exactly: {"items": [{"headline": "...", "interest": 0.0}, ...]} with
   try {
     const out = await chatJson<{ items?: { headline?: string; interest?: number }[] }>({
       prompt,
+      model,
       temperature: 0.4,
       maxTokens: 1200,
     });
@@ -109,6 +111,7 @@ export async function levelArticleBody(
   item: { title: string; description: string },
   level: string,
   language = "English",
+  model?: string,
 ): Promise<LeveledBody> {
   const hasSummary = item.description.trim().length >= 30;
   const shape = `Return JSON exactly: {"title": "a clear, specific leveled headline (in ${language}) that keeps the hook", "blocks": [{"t": "p", "text": "..."}, {"t": "h2", "text": "..."}, {"t": "ul", "items": ["...", "..."]}, {"t": "quote", "text": "...", "by": "..."}], "keyPoints": ["...", "...", "..."], "tags": ["...", "..."]}. "keyPoints" = 2-3 one-sentence takeaways of YOUR article (in ${language}, at the same level). "tags" = 3-6 SHORT related-topic tags in ${language} (1-3 words each: the subject, key entities, the field).`;
@@ -124,6 +127,7 @@ export async function levelArticleBody(
     tags?: unknown;
   }>({
     prompt,
+    model,
     temperature: 0.5,
     maxTokens: 1400,
   });

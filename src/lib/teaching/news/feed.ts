@@ -69,10 +69,13 @@ interface ArticleRow {
 }
 
 /** Refresh options (A3): `force` skips the warm-cache early return; `excludeIds`
- *  drops already-shown stories so a re-fetch actually varies the set. */
+ *  drops already-shown stories so a re-fetch actually varies the set. `model`
+ *  overrides the leveling model for THIS call only (the landing demo passes its
+ *  cheapest model; absent = the pipeline default, unchanged for real users). */
 export interface FeedOpts {
   force?: boolean;
   excludeIds?: string[];
+  model?: string;
 }
 
 export async function getFeed(
@@ -120,7 +123,7 @@ export async function getFeed(
     }
   }
 
-  return fetchAndStoreFeed(topic, level, language, exclude);
+  return fetchAndStoreFeed(topic, level, language, exclude, opts?.model);
 }
 
 /** Background top-up: re-run the cold pipeline post-response. Lock + budget +
@@ -157,6 +160,7 @@ async function fetchAndStoreFeed(
   level: string,
   language: string,
   exclude: Set<string>,
+  model?: string,
 ): Promise<FeedArticle[]> {
   const admin = createAdminClient();
   const topicNorm = topic.toLowerCase().trim();
@@ -174,7 +178,7 @@ async function fetchAndStoreFeed(
     publishedAt: c.pubDate,
   }));
   const [leveled, enriched] = await Promise.all([
-    levelHeadlines(preItems, level, langName),
+    levelHeadlines(preItems, level, langName, model),
     runWithConcurrency(pool, ENRICH_CONCURRENCY, (c) => enrichArticle(c.link)),
   ]);
 
@@ -355,7 +359,7 @@ function interleaveCoherent(lists: FeedArticle[][], max: number): FeedArticle[] 
 }
 
 /** Read an article, leveling its body on first open (then cached on the row). */
-export async function getOrLevelArticle(id: string): Promise<ReadableArticle | null> {
+export async function getOrLevelArticle(id: string, model?: string): Promise<ReadableArticle | null> {
   const admin = createAdminClient();
   const { data } = await admin
     .from("leveled_articles")
@@ -374,6 +378,7 @@ export async function getOrLevelArticle(id: string): Promise<ReadableArticle | n
         { title: body.raw_title ?? data.title, description: body.raw_description ?? "" },
         data.level,
         learnLangName(body.language ?? "en"),
+        model,
       );
       await admin
         .from("leveled_articles")

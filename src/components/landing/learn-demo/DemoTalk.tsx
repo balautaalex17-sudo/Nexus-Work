@@ -3,15 +3,16 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowDown } from "@phosphor-icons/react/dist/ssr";
-import type { DemoArticle } from "./demoData";
+import type { DemoTalkExchange } from "./demoData";
 
-// The demo's Talk tab: a canned 2-bubble exchange about the active article,
-// then the recast diff mirroring RecastDiff's visuals ("You said" struck
-// span -> arrow -> "The natural way" moss card). A light staged reveal on
-// first mount (LearnShowcase key={articleId}s this component so switching
-// topics restarts the stagger cleanly) — kept simple, no typed-in effect.
+// The demo's Talk tab: a canned 2-bubble exchange (preset stories carry their
+// own, live articles use the story-agnostic GENERIC_TALK), then the recast
+// diff mirroring RecastDiff's visuals ("You said" struck span -> arrow ->
+// "The natural way" moss card). A light staged reveal on first mount
+// (LearnShowcase key={storyId}s this component so switching stories restarts
+// the stagger cleanly) — kept simple, no typed-in effect.
 
-export function DemoTalk({ article }: { article: DemoArticle }) {
+export function DemoTalk({ talk }: { talk: DemoTalkExchange }) {
   const t = useTranslations("landing");
   const [stage, setStage] = useState(0); // 0 = question, 1 = +reply, 2 = +recast
 
@@ -19,8 +20,6 @@ export function DemoTalk({ article }: { article: DemoArticle }) {
     const timers = [window.setTimeout(() => setStage(1), 450), window.setTimeout(() => setStage(2), 1100)];
     return () => timers.forEach(window.clearTimeout);
   }, []);
-
-  const { talk } = article;
 
   return (
     <div className="space-y-4">

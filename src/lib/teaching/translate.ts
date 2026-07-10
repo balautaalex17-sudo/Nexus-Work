@@ -71,9 +71,10 @@ function salvagePairs(text: string): Record<string, string> {
   return out;
 }
 
-async function callGlossBatch(prompt: string): Promise<Record<string, unknown>> {
+async function callGlossBatch(prompt: string, model?: string): Promise<Record<string, unknown>> {
   const raw = await chatCompletion({
     prompt,
+    model,
     json: true,
     temperature: 0.2,
     maxTokens: GLOSS_CHUNK_MAX_TOKENS,
@@ -108,6 +109,7 @@ export async function translateWords(
   words: string[],
   fromLang: string,
   toLang: string,
+  model?: string,
 ): Promise<Record<string, string>> {
   const out: Record<string, string> = {};
   const need: string[] = [];
@@ -140,7 +142,7 @@ export async function translateWords(
       : `Translate each ${fromLang} word into ${toLang}. Give the single most common everyday meaning (1-3 words), the gloss a reader wants at a glance — not a full dictionary entry. ${funcRule} Return JSON exactly: {"glosses": {"<word>": "<${toLang} translation>", ...}} using the EXACT lowercase ${fromLang} words below as keys.\n\n${list}`;
 
     try {
-      const g = await callGlossBatch(prompt);
+      const g = await callGlossBatch(prompt, model);
       for (const w of batch) {
         const v = g[w] ?? g[w.toLowerCase()];
         if (typeof v === "string" && v.trim()) {

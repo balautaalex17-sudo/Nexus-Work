@@ -5,21 +5,31 @@ import { useLocale, useTranslations } from "next-intl";
 import { BookOpen, Lightbulb, Bookmark, Check } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import { Reveal } from "@/components/landing/Reveal";
-import { DEMO_ARTICLES, resolveLocale, type TopicKey } from "./demoData";
-import { DemoFeed } from "./DemoFeed";
-import { DemoReader, type OpenWord } from "./DemoReader";
-import { DemoVocab } from "./DemoVocab";
+import { demoOpenAction, demoSearchAction } from "@/actions/landingDemo";
+import {
+  DEMO_ARTICLES,
+  GENERIC_TALK,
+  PRESET_LEVEL,
+  resolveLocale,
+  type LiveArticleContent,
+  type LiveDemoArticle,
+  type ShowcaseStory,
+} from "./demoData";
+import { DemoFeed, type SearchState } from "./DemoFeed";
+import { DemoReader, type OpenWord, type ReaderView } from "./DemoReader";
+import { DemoVocab, type SavedWord } from "./DemoVocab";
 import { DemoTalk } from "./DemoTalk";
 
 // "Learn Showcase" — a hands-on dashboard demo of the real Learn concept
-// (news-feed language acquisition): a framed "app window" with 4 in-page
-// tabs, preset data, zero server calls, zero AI. Nothing is automated — a
-// "live demo" badge invites the visitor to drive it themselves, a numbered
-// step strip shows the loop (open → tap → save → review) with the current
-// step highlighted, and a caption line explains the idea behind whatever the
-// visitor is doing right now. A kangaroo mascot docked on the frame swaps
-// pose reactively. Self-contained: no imports from src/lib/teaching/*,
-// styling mirrors the real Learn UI without importing it.
+// (news-feed language acquisition), running on REAL content: the feed preloads
+// from the shared leveled_articles bank (server prop), the search box searches
+// real news, and tap-to-gloss uses the bank's shared gloss cache — all through
+// guarded public actions on the cheapest model. When the bank is thin or an
+// action is unavailable, everything degrades to the 3 preset stories, so the
+// demo never breaks. Nothing is automated: a "live demo" badge invites the
+// visitor to drive, a numbered step strip shows the loop with the current step
+// highlighted, and a caption explains the idea behind the current step. A
+// kangaroo mascot docked on the frame swaps pose reactively.
 
 type Tab = "feed" | "reader" | "vocabulary" | "talk";
 type PoseKey = "read" | "think" | "pack" | "marked";
@@ -37,25 +47,87 @@ const POSE_SPRITE: Record<PoseKey, { src: string; Icon: typeof BookOpen }> = {
 const SPRITE_ASPECT = 0.7032; // frame cell w/h, from the consolidated hero sheet
 const SAVE_FLASH_MS = 1600; // how long the "pack" pose holds after a save
 
-export function LearnShowcase() {
+function presetStories(): ShowcaseStory[] {
+  return DEMO_ARTICLES.map((a) => ({
+    id: a.id,
+    live: false,
+    topicKey: a.topicKey,
+    image: a.image,
+    headline: a.headline,
+    source: "",
+    minutes: 1,
+    level: PRESET_LEVEL,
+  }));
+}
+
+function liveToStory(a: LiveDemoArticle): ShowcaseStory {
+  return {
+    id: a.id,
+    live: true,
+    topicLabel: a.topicLabel,
+    image: a.image,
+    headline: a.headline,
+    source: a.source,
+    minutes: a.minutes,
+    level: a.level,
+  };
+}
+
+export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[] | null }) {
   const t = useTranslations("landing");
   const locale = resolveLocale(useLocale());
 
-  const [tab, setTab] = useState<Tab>("feed");
-  const [articleId, setArticleId] = useState<TopicKey>(DEMO_ARTICLES[0].id);
+  const [stories, setStories] = useState<ShowcaseStory[]>(() => {
+    const live = (initialLive ?? []).map(liveToStory);
+    return live.length >= 3 ? live : presetStories();
+  });
+  const [activeId, setActiveId] = useState<string>(() => stories[0].id);
   const [openWord, setOpenWord] = useState<OpenWord | null>(null);
-  const [saved, setSaved] = useState<string[]>([]);
+  const [saved, setSaved] = useState<SavedWord[]>([]);
   const [saveFlash, setSaveFlash] = useState(false);
   const [inView, setInView] = useState(false);
+  const [searchState, setSearchState] = useState<SearchState>("idle");
+  // Live reader content, one entry per opened bank article (level+gloss cached
+  // on the shared row server-side; cached here per session client-side).
+  const [contentById, setContentById] = useState<Record<string, LiveArticleContent>>({});
+  const [failedIds, setFailedIds] = useState<ReadonlySet<string>>(new Set());
   // Step-strip progress — which parts of the loop the visitor has already done.
   const [openedStory, setOpenedStory] = useState(false);
   const [glossedOnce, setGlossedOnce] = useState(false);
   const [visitedVocab, setVisitedVocab] = useState(false);
 
+  const [tab, setTab] = useState<Tab>("feed");
   const frameRef = useRef<HTMLDivElement>(null);
   const saveFlashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const loadingIdsRef = useRef<Set<string>>(new Set());
 
-  const article = DEMO_ARTICLES.find((a) => a.id === articleId) ?? DEMO_ARTICLES[0];
+  const story = stories.find((s) => s.id === activeId) ?? stories[0];
+  const preset = story.live ? undefined : DEMO_ARTICLES.find((a) => a.id === story.id);
+
+  const readerView: ReaderView | null = preset
+    ? {
+        headline: preset.headline,
+        paragraphs: [preset.body],
+        keyPoints: preset.keyPoints,
+        glosses: undefined,
+        image: preset.image,
+        sourceLabel: t("learnDemo.demoByline"),
+        minutes: 1,
+        level: PRESET_LEVEL,
+      }
+    : contentById[story.id]
+      ? {
+          headline: contentById[story.id].headline,
+          paragraphs: contentById[story.id].paragraphs,
+          keyPoints: contentById[story.id].keyPoints,
+          glosses: contentById[story.id].glosses,
+          image: contentById[story.id].image,
+          sourceLabel: story.source,
+          minutes: contentById[story.id].minutes,
+          level: contentById[story.id].level,
+        }
+      : null;
+  const readerFailed = story.live && failedIds.has(story.id);
 
   const pose: PoseKey = saveFlash
     ? "pack"
@@ -81,8 +153,8 @@ export function LearnShowcase() {
             : "reader"
           : "feed";
 
-  const saveWord = useCallback((word: string) => {
-    setSaved((prev) => (prev.includes(word) ? prev : [...prev, word]));
+  const saveWord = useCallback((word: string, gloss: string) => {
+    setSaved((prev) => (prev.some((s) => s.word === word) ? prev : [...prev, { word, gloss }]));
     setSaveFlash(true);
     if (saveFlashTimerRef.current) clearTimeout(saveFlashTimerRef.current);
     saveFlashTimerRef.current = setTimeout(() => setSaveFlash(false), SAVE_FLASH_MS);
@@ -93,16 +165,67 @@ export function LearnShowcase() {
     setOpenWord((prev) => (prev?.id === id ? null : { id, word, flip }));
   }, []);
 
-  const selectTopic = useCallback((id: TopicKey) => {
-    setArticleId(id);
+  /** Fetch a live article's leveled body + glosses (once per article). */
+  const loadLive = useCallback(
+    (id: string) => {
+      if (loadingIdsRef.current.has(id)) return;
+      loadingIdsRef.current.add(id);
+      setFailedIds((prev) => {
+        if (!prev.has(id)) return prev;
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+      demoOpenAction(id, locale)
+        .then((content) => {
+          if (content) setContentById((prev) => ({ ...prev, [id]: content }));
+          else setFailedIds((prev) => new Set(prev).add(id));
+        })
+        .catch(() => setFailedIds((prev) => new Set(prev).add(id)))
+        .finally(() => loadingIdsRef.current.delete(id));
+    },
+    [locale],
+  );
+
+  const selectTopic = useCallback((id: string) => {
+    setActiveId(id);
     setOpenWord(null);
   }, []);
 
-  const openArticle = useCallback((id: TopicKey) => {
-    setArticleId(id);
-    setOpenWord(null);
-    setTab("reader");
-  }, []);
+  const openArticle = useCallback(
+    (id: string) => {
+      setActiveId(id);
+      setOpenWord(null);
+      setTab("reader");
+      const target = stories.find((s) => s.id === id);
+      if (target?.live && !contentById[id]) loadLive(id);
+    },
+    [stories, contentById, loadLive],
+  );
+
+  const retryOpen = useCallback(() => {
+    if (story.live) loadLive(story.id);
+  }, [story, loadLive]);
+
+  const runSearch = useCallback(
+    (query: string) => {
+      setSearchState("searching");
+      // Search the same bank partition the demo is showing (level from the
+      // current stories; the preset fallback searches at the preset level).
+      demoSearchAction(query, stories[0]?.level ?? PRESET_LEVEL)
+        .then((res) => {
+          if (!res.ok) return setSearchState("failed");
+          if (res.items.length === 0) return setSearchState("empty");
+          const mapped = res.items.map(liveToStory);
+          setStories(mapped);
+          setActiveId(mapped.find((s) => s.image)?.id ?? mapped[0].id);
+          setOpenWord(null);
+          setSearchState("idle");
+        })
+        .catch(() => setSearchState("failed"));
+    },
+    [stories],
+  );
 
   // Track which loop steps the visitor has reached; a stale open bubble from a
   // previous tab never leaks into pose/rendering.
@@ -158,7 +281,7 @@ export function LearnShowcase() {
       </Reveal>
 
       <Reveal delay={0.12}>
-        {/* Full Section width (max-w-7xl) — the demo is the star of this band. */}
+        {/* Full Section width — the demo is the star of this band. */}
         <div className="relative mx-auto">
           {/* Mobile: mascot sits above the frame, centered, in normal flow. */}
           <div className="mb-3 flex justify-center md:hidden">
@@ -243,30 +366,34 @@ export function LearnShowcase() {
             <div className="relative p-4 sm:p-6 md:p-8">
               {tab === "feed" && (
                 <DemoFeed
-                  articles={DEMO_ARTICLES}
-                  activeId={articleId}
+                  stories={stories}
+                  activeId={story.id}
+                  searchState={searchState}
                   onSelectTopic={selectTopic}
                   onOpenArticle={openArticle}
+                  onSearch={runSearch}
                 />
               )}
               {tab === "reader" && (
                 <DemoReader
-                  article={article}
+                  view={readerView}
+                  failed={readerFailed}
                   locale={locale}
                   openWord={openWord}
-                  saved={saved}
+                  savedWords={saved.map((s) => s.word)}
                   onOpenWord={openWordAt}
                   onSave={saveWord}
+                  onRetry={retryOpen}
                 />
               )}
               {tab === "vocabulary" && (
                 <div className="mx-auto max-w-3xl">
-                  <DemoVocab saved={saved} locale={locale} />
+                  <DemoVocab saved={saved} />
                 </div>
               )}
               {tab === "talk" && (
                 <div className="mx-auto max-w-2xl">
-                  <DemoTalk key={articleId} article={article} />
+                  <DemoTalk key={story.id} talk={preset?.talk ?? GENERIC_TALK} />
                 </div>
               )}
             </div>

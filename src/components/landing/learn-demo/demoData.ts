@@ -53,6 +53,71 @@ export interface DemoArticle {
   talk: DemoTalkExchange;
 }
 
+// --- Live-bank shapes (the demo preloads REAL articles from the shared
+// leveled_articles bank and searches real news; these are the wire shapes the
+// server page/actions hand the client — kept here so this module stays the one
+// client-safe type source for the whole demo). ---
+
+/** One real banked story for the demo feed (light: no body, no glosses). */
+export interface LiveDemoArticle {
+  id: string;
+  /** Display topic (the bank's topic, capitalized, or the search query). */
+  topicLabel: string;
+  image: string | null;
+  headline: string;
+  source: string;
+  minutes: number;
+  /** CEFR level of the bank partition this story lives in. */
+  level: string;
+}
+
+/** A live article's reader content, resolved for one UI locale. */
+export interface LiveArticleContent {
+  headline: string;
+  paragraphs: string[];
+  keyPoints: string[];
+  /** word -> gloss in the visitor's language (the bank's shared gloss cache). */
+  glosses: Record<string, string>;
+  image: string | null;
+  source: string;
+  minutes: number;
+  level: string;
+}
+
+/** The unified story card shape the demo components render — preset or live. */
+export interface ShowcaseStory {
+  id: string;
+  live: boolean;
+  topicKey?: TopicKey;
+  topicLabel?: string;
+  image: string | null;
+  headline: string;
+  source: string;
+  minutes: number;
+  level: string;
+}
+
+/** The level the preset stories are written at (and the search default when
+ *  the bank preload is empty). */
+export const PRESET_LEVEL = "B1";
+
+/** The Talk exchange used for LIVE articles (preset stories carry their own):
+ *  a story-agnostic reply with one classic recastable mistake. English —
+ *  it's learning content, like the preset exchanges. */
+export const GENERIC_TALK: DemoTalkExchange = {
+  question: "So, what did you think of this story?",
+  reply: "It was really interesting, I didn't knew about this before.",
+  recast: {
+    said: [
+      { text: "It was really interesting, I " },
+      { text: "didn't knew", type: "wrong" },
+      { text: " about this before." },
+    ],
+    natural: "It was really interesting, I didn't know about this before.",
+    note: "After 'didn't', use the base form of the verb — 'know', not 'knew'.",
+  },
+};
+
 export const DEMO_ARTICLES: DemoArticle[] = [
   {
     id: "space",

@@ -53,7 +53,6 @@
       "science": "Science",
       "earth": "Planet Earth"
     },
-    "level": "B1",
     "demoByline": "Demo",
     "save": "Save",
     "saved": "Saved",
@@ -66,13 +65,13 @@
       "youSaid": "You said",
       "naturalWay": "The natural way"
     },
-    "readTime": "1 min read",
+    "readTime": "{minutes} min read",
     "searchPlaceholder": "Search any topic — space, football, cooking…",
-    "searchEmpty": "The demo has just 3 stories — in the app you can search any topic.",
+    "searchEmpty": "No stories found for that topic — try another search.",
     "forYou": "For you",
     "latest": "Latest",
     "captions": {
-      "feed": "This is a live demo of the real app — nothing is scripted. Tap any story to open it.",
+      "feed": "This is a live demo of the real app — real news stories, rewritten for learners. Tap any story to open it.",
       "reader": "Every article is rewritten to your English level. Tap ANY word you don't know.",
       "gloss": "An instant translation in your language, with the exact meaning from this sentence. Now hit Save.",
       "saved": "Saved! Now open the Vocabulary tab to see where your word landed.",
@@ -87,7 +86,12 @@
       "tap": "Tap any word",
       "save": "Save it",
       "review": "Check Vocabulary"
-    }
+    },
+    "searching": "Searching real news…",
+    "searchFailed": "Live search is taking a break — try one of the stories below.",
+    "readerLoading": "Rewriting this story to your level…",
+    "readerFailed": "Couldn't prepare this story right now — pick another one.",
+    "retry": "Try again"
   },
   "marquee": {
     "eyebrow": "Fresh every time — nothing to memorize",

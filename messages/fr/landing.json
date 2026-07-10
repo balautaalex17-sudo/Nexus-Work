@@ -53,7 +53,6 @@
       "science": "Science",
       "earth": "Planète Terre"
     },
-    "level": "B1",
     "demoByline": "Demo",
     "save": "Enregistrer",
     "saved": "Enregistré",
@@ -66,13 +65,13 @@
       "youSaid": "Vous avez dit",
       "naturalWay": "La tournure naturelle"
     },
-    "readTime": "1 min de lecture",
+    "readTime": "{minutes} min de lecture",
     "searchPlaceholder": "Cherchez n'importe quel sujet — espace, football, cuisine…",
-    "searchEmpty": "La démo n'a que 3 articles — dans l'appli, vous cherchez n'importe quel sujet.",
+    "searchEmpty": "Aucun article trouvé sur ce sujet — essayez une autre recherche.",
     "forYou": "Pour vous",
     "latest": "Les plus récents",
     "captions": {
-      "feed": "Ceci est une démo en direct de la vraie appli — rien n'est scénarisé. Touchez un article pour l'ouvrir.",
+      "feed": "Ceci est une démo en direct de la vraie appli — de vraies actus, réécrites pour les apprenants. Touchez un article pour l'ouvrir.",
       "reader": "Chaque article est réécrit à votre niveau d'anglais. Touchez N'IMPORTE QUEL mot inconnu.",
       "gloss": "Une traduction instantanée dans votre langue, avec le sens exact de cette phrase. Appuyez sur Enregistrer.",
       "saved": "Enregistré ! Ouvrez l'onglet Vocabulaire pour voir où votre mot a atterri.",
@@ -87,7 +86,12 @@
       "tap": "Touchez un mot",
       "save": "Enregistrez-le",
       "review": "Voir Vocabulaire"
-    }
+    },
+    "searching": "Recherche d'actualités réelles…",
+    "searchFailed": "La recherche en direct fait une pause — essayez l'un des articles ci-dessous.",
+    "readerLoading": "Réécriture de cet article à votre niveau…",
+    "readerFailed": "Impossible de préparer cet article pour l'instant — choisissez-en un autre.",
+    "retry": "Réessayer"
   },
   "marquee": {
     "eyebrow": "Inédit à chaque fois — rien à mémoriser",

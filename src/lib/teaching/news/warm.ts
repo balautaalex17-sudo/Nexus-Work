@@ -28,13 +28,14 @@ export async function ensureArticleGlosses(
   articleId: string,
   langKey: string,
   toLangName: string,
+  model?: string,
 ): Promise<Record<string, string>> {
   const src = await getArticleGlossSource(articleId, langKey);
   if (!src) return {};
   const words = extractAllWords(src.paragraphs.join("\n")).slice(0, MAX_PREGLOSS_WORDS);
   const missing = words.filter((w) => !(w in src.cached));
   if (missing.length === 0) return src.cached;
-  const fresh = await translateWords(missing, src.sourceLangName, toLangName);
+  const fresh = await translateWords(missing, src.sourceLangName, toLangName, model);
   if (Object.keys(fresh).length === 0) return src.cached;
   const merged = { ...src.cached, ...fresh };
   await saveArticleGlosses(articleId, langKey, merged);

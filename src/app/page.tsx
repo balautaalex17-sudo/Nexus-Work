@@ -22,6 +22,7 @@ import { SpeakingShowcase } from "@/components/landing/SpeakingShowcase";
 import { Reveal } from "@/components/landing/Reveal";
 import { CountUp } from "@/components/landing/CountUp";
 import { createClient } from "@/lib/supabase/server";
+import { loadDemoArticles } from "@/lib/landing/demoBank";
 
 // The public landing page (logged-out). An animated, proof-led explainer in the
 // warm-paper "Watch it teach you" style: a self-marking Live Mark demo (with
@@ -51,6 +52,9 @@ export default async function LandingPage() {
   if (user) redirect("/dashboard");
 
   const t = await getTranslations("landing");
+  // Real stories for the Learn demo, straight from the shared article bank
+  // (pure cache read; null → the demo falls back to its preset stories).
+  const demoArticles = await loadDemoArticles();
 
   return (
     <main className="app-page relative">
@@ -200,8 +204,10 @@ export default async function LandingPage() {
       </Section>
 
       {/* ───────────────── Learn showcase (interactive demo) ───────────────── */}
-      <Section maxWidth="2xl" spacing="sm" id="how-it-works" className="scroll-mt-24">
-        <LearnShowcase />
+      {/* maxWidth 3xl (screen-2xl): the demo band runs wider than the rest of
+          the page — the interactive app window is this section's whole point. */}
+      <Section maxWidth="3xl" spacing="sm" id="how-it-works" className="scroll-mt-24">
+        <LearnShowcase initialLive={demoArticles} />
       </Section>
 
       {/* ───────────────── Fresh every time (marquee) ───────────────── */}
