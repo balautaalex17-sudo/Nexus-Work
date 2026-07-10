@@ -134,12 +134,20 @@ export async function translateWords(
   // ${toLang} speakers would actually say in that spot — still a real word/particle,
   // not a label — and only as an honest last resort, never a confident invention.
   const funcRule = `Function words (articles, prepositions, conjunctions, pronouns, auxiliary/"be" verbs) must ALSO get a real ${toLang} translation for how they're used in that exact context — never a grammatical role label like "preposition" or "definite article". Only when a word truly has no crossable meaning in ${toLang} (e.g. a bare article, a dummy "it", the infinitive "to"), give the closest natural ${toLang} word or particle a ${toLang} speaker would use in that same spot instead of inventing a meaning — still never a bare grammar-term label.`;
+  // Each word is copied verbatim from a real sentence, so it already carries its
+  // own grammatical form (a conjugated verb, a plural noun, ...). Without this
+  // the model tends to collapse a translation to the bare infinitive/lemma
+  // ("ran" -> "a alerga" instead of "a alergat"/"a fugit") or drop the article a
+  // noun needs in ${toLang} (gato -> "pisica" instead of "pisica"/"o pisica"
+  // agreeing in gender/number) — both read as wrong to a learner checking a
+  // specific word against the sentence they just read.
+  const formRule = `Each ${fromLang} word below is copied EXACTLY as it appears in a real sentence, so it already carries its own grammatical form. Translate that EXACT form into the natural, correctly inflected ${toLang} equivalent: for a verb, match the same tense/person/number (never collapse to the bare infinitive); for a noun, if a natural ${toLang} phrase needs an article/determiner, include one agreeing in gender and number; for a plural, keep it plural. Give the inflected form a ${toLang} speaker would actually say, not an uninflected dictionary headword.`;
 
   await runWithConcurrency(chunk(need, GLOSS_CHUNK_SIZE), GLOSS_CHUNK_CONCURRENCY, async (batch) => {
     const list = batch.map((w, i) => `${i + 1}. ${w}`).join("\n");
     const prompt = sameLang
       ? `Give a SHORT, simple ${toLang} definition (2-6 words, no example sentence) for each word below — a language learner's quick gloss. ${funcRule} Return JSON exactly: {"glosses": {"<word>": "<short definition>", ...}} using the EXACT lowercase words below as keys.\n\n${list}`
-      : `Translate each ${fromLang} word into ${toLang}. Give the single most common everyday meaning (1-3 words), the gloss a reader wants at a glance — not a full dictionary entry. ${funcRule} Return JSON exactly: {"glosses": {"<word>": "<${toLang} translation>", ...}} using the EXACT lowercase ${fromLang} words below as keys.\n\n${list}`;
+      : `Translate each ${fromLang} word into ${toLang}. Give the single most common everyday meaning (1-3 words), the gloss a reader wants at a glance — not a full dictionary entry. ${formRule} ${funcRule} Return JSON exactly: {"glosses": {"<word>": "<${toLang} translation>", ...}} using the EXACT lowercase ${fromLang} words below as keys.\n\n${list}`;
 
     try {
       const g = await callGlossBatch(prompt, model);
@@ -177,7 +185,7 @@ export async function translateWordEntry(
     `The ${fromLang} word "${w}" appears in this sentence: ${JSON.stringify(sentence)}.`,
     sameLang
       ? `Give a short ${toLang} definition for the sense used here.`
-      : `Give its ${toLang} translation for the sense used in THIS sentence (not other meanings) — including if it's a function word (article, preposition, conjunction, pronoun, auxiliary): translate what it actually means in this context, never a grammatical role label. Only if it truly has no crossable meaning in ${toLang}, give the closest natural ${toLang} word/particle instead of inventing one — never a bare label like "preposition".`,
+      : `Give its ${toLang} translation for the sense used in THIS sentence (not other meanings), matching the EXACT grammatical form "${w}" has in that sentence — the same verb tense/person/number if it's a conjugated verb (never the bare infinitive), and if a natural ${toLang} phrase needs an article/determiner for the noun, include one agreeing in gender and number. Including if it's a function word (article, preposition, conjunction, pronoun, auxiliary): translate what it actually means in this context, never a grammatical role label. Only if it truly has no crossable meaning in ${toLang}, give the closest natural ${toLang} word/particle instead of inventing one — never a bare label like "preposition".`,
     `Also give its part of speech and ONE very short ${fromLang} example sentence using the word.`,
     `Return JSON exactly: {"gloss": "<short ${toLang} ${sameLang ? "definition" : "translation"}>", "partOfSpeech": "<noun/verb/adjective/...>", "example": "<short ${fromLang} sentence>"}.`,
   ].join(" ");
