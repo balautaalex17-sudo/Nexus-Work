@@ -354,7 +354,13 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
               </div>
 
               <div ref={frameRef} className="relative rounded-[1.5rem] border border-[#DED8CF] bg-[#FEFEFA] shadow-soft">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFE9DE] p-3 sm:p-4">
+                {/* Desktop: mascot perches on the frame's outer top-right corner —
+                    outside the header row so it never competes with the collapse
+                    button or words-saved chip for space. */}
+                <div className="pointer-events-none absolute -right-6 -top-10 z-20 hidden md:block">
+                  <Mascot pose={pose} animate={inView} width={96} />
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFE9DE] p-3 sm:p-4 md:pr-24">
                   {/* Segmented control cloned from LearnSectionTabs (the real Learn nav). */}
                   <div
                     role="tablist"
@@ -391,11 +397,6 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
                     >
                       {t("learnDemo.collapseButton")} ˄
                     </button>
-                    {/* Desktop: mascot rides in the header row, never overlapping the
-                        collapse button or the words-saved chip. */}
-                    <div className="pointer-events-none -my-2 hidden flex-none md:block">
-                      <Mascot pose={pose} animate={inView} width={64} />
-                    </div>
                   </div>
                 </div>
 
