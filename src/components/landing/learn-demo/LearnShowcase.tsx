@@ -390,13 +390,17 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
                     <span className="whitespace-nowrap rounded-full bg-[#5D7052]/10 px-3 py-1 text-xs font-bold text-[#5D7052]">
                       {t("learnDemo.wordsSaved", { count: saved.length })}
                     </span>
+                    {/* Same circular moss chevron chip as the teaser's expand
+                        affordance (DemoTeaser), pointing up to pull the demo
+                        back up — the expand control in reverse. */}
                     <button
                       type="button"
                       onClick={handleCollapse}
-                      className="ld-collapse-btn inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-transparent px-2.5 py-1 max-lg:!py-3 text-xs font-bold text-[#8A857A] transition-colors hover:border-[#DED8CF] hover:bg-[#FBFAF4] hover:text-[#5D7052]"
+                      aria-label={t("learnDemo.collapseButton")}
+                      title={t("learnDemo.collapseButton")}
+                      className="ld-collapse-chip relative flex h-10 w-10 flex-none items-center justify-center rounded-full border border-[#5D7052]/25 bg-[#5D7052]/10 max-lg:h-11 max-lg:w-11"
                     >
-                      <CaretUp size={12} weight="bold" aria-hidden />
-                      {t("learnDemo.collapseButton")}
+                      <CaretUp weight="bold" className="faq-chevron h-4 w-4 text-[#5D7052] transition-colors" aria-hidden />
                     </button>
                   </div>
                 </div>
