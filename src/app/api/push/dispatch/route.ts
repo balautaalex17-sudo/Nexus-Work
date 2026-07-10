@@ -67,20 +67,23 @@ interface EngRow {
 }
 
 export async function GET(req: Request) {
+  // Fail CLOSED: a missing CRON_SECRET must not leave this public route open
+  // (both cron routes are in the middleware publicPrefixes). No secret => 401.
   const secret = process.env.CRON_SECRET;
-  if (secret) {
-    const auth = req.headers.get("authorization");
-    if (auth !== `Bearer ${secret}`) {
-      return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-    }
+  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
   const admin = createAdminClient();
   const today = new Date().toISOString().slice(0, 10);
 
+  // Bounded run: 3 queries/row inside maxDuration=60s, so cap the batch rather
+  // than silently truncate mid-list as subscriptions grow. Raise + paginate if
+  // the subscriber base ever approaches this.
   const { data: subs } = await admin
     .from("push_subscriptions")
     .select("id, user_id, subscription, timezone, sent_today_count, sent_day")
+    .limit(1000)
     .returns<SubRow[]>();
 
   let sent = 0;

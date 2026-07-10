@@ -28,6 +28,12 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  {
+    key: "Strict-Transport-Security",
+    // Vercel serves the app over HTTPS only; tell browsers to refuse HTTP for 2
+    // years incl. subdomains. Safe because there is no HTTP-only surface.
+    value: "max-age=63072000; includeSubDomains",
+  },
   // microphone=(self) lets the Speaking feature call getUserMedia and trigger the
   // browser's mic permission prompt; microphone=() would block it before any prompt.
   { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" },

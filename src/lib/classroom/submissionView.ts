@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { logAuditEvent } from "@/lib/security/auditLog";
 import { exerciseSchema, type Exercise } from "@/lib/exercises/types";
 import { scoreExercise } from "@/lib/exercises/validators";
 
@@ -62,6 +63,16 @@ export async function getSubmissionForTeacher(
     .eq("id", row.assignment_id)
     .maybeSingle();
   if (!assignment || assignment.class_id !== classId) return null;
+
+  // Authorization complete (class ownership + assignment-in-class) — record
+  // the cross-tenant read in the tamper-evident audit trail (never throws).
+  await logAuditEvent({
+    actorId: userId,
+    action: "teacher.view_submission",
+    targetType: "user",
+    targetId: row.user_id as string,
+    metadata: { classId, assignmentId: row.assignment_id, paperId: historyId },
+  });
 
   const exercise = exerciseSchema.parse(row.exercise);
   const userAnswers = (row.user_answers ?? {}) as Record<string, string>;

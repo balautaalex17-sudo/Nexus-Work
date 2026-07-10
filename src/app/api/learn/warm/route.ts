@@ -29,12 +29,11 @@ interface ProfRow {
 }
 
 export async function GET(req: Request) {
+  // Fail CLOSED: a missing CRON_SECRET must not leave this public route open
+  // (both cron routes are in the middleware publicPrefixes). No secret => 401.
   const secret = process.env.CRON_SECRET;
-  if (secret) {
-    const auth = req.headers.get("authorization");
-    if (auth !== `Bearer ${secret}`) {
-      return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-    }
+  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   if (warmDisabled()) return NextResponse.json({ ok: true, disabled: true });
 

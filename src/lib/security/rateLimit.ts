@@ -39,10 +39,29 @@ const DAY_CAP = parseDailyLimit(process.env.AI_DAILY_LIMIT);
  * requests for the same user+day serialize on that row's lock, so there's
  * no read-then-write race between two simultaneous generations.
  *
- * Fails OPEN (allowed: true) on any unexpected auth/RPC/network error --
- * an outage in the quota check must never block all generation. Fails
- * CLOSED only when the RPC cleanly reports the day's count is over the cap.
+ * Fails OPEN (allowed: true) on a TRANSIENT auth/RPC/network error -- an
+ * outage in the quota check must never block all generation on a blip. But a
+ * SUSTAINED outage would leave every expensive AI call unthrottled, so after
+ * FAILURE_TRIP consecutive failures (per warm instance) it fails CLOSED until a
+ * check succeeds again. Fails CLOSED immediately when the RPC cleanly reports
+ * the day's count is over the cap.
  */
+const FAILURE_TRIP = 5;
+let consecutiveFailures = 0;
+
+function onQuotaCheckFailure(context: string, detail: unknown): QuotaResult {
+  consecutiveFailures++;
+  console.error(
+    `consumeAiQuota ${context} (consecutive=${consecutiveFailures}):`,
+    detail,
+  );
+  if (consecutiveFailures >= FAILURE_TRIP) {
+    // Sustained outage: stop failing open so abuse can't ride the blind window.
+    return { allowed: false, reason: "quota_check_failed" };
+  }
+  return { allowed: true, reason: null };
+}
+
 export async function consumeAiQuota(): Promise<QuotaResult> {
   try {
     const supabase = await createClient();
@@ -56,23 +75,21 @@ export async function consumeAiQuota(): Promise<QuotaResult> {
 
     const { data, error } = await supabase.rpc("consume_ai_quota", { p_limit: DAY_CAP });
     if (error) {
-      console.error("consumeAiQuota RPC error:", error);
-      return { allowed: true, reason: null };
+      return onQuotaCheckFailure("RPC error", error);
     }
 
     const row: AiQuotaRow | undefined = Array.isArray(data) ? data[0] : data;
     if (!row) {
-      console.error("consumeAiQuota: empty RPC response");
-      return { allowed: true, reason: null };
+      return onQuotaCheckFailure("empty RPC response", null);
     }
 
+    consecutiveFailures = 0; // clean check — reset the trip counter
     if (row.allowed) return { allowed: true, reason: null };
     // day_count 0 only occurs on the RPC's auth.uid()-null branch (the normal
     // insert path always returns >= 1) — report it as the auth failure it is.
     return { allowed: false, reason: row.day_count === 0 ? "unauthorized" : "day_cap" };
   } catch (error) {
-    console.error("consumeAiQuota unexpected error:", error);
-    return { allowed: true, reason: null };
+    return onQuotaCheckFailure("unexpected error", error);
   }
 }
 

@@ -171,17 +171,23 @@ export async function generateExerciseAction(
       });
       const normalizedTopic = generated.topic.toLowerCase().replace(/\s+/g, " ").trim();
 
-      const { data: collision } = await supabase
-        .from("history")
-        .select("id")
-        .eq("user_id", userId)
-        .eq("exam", exam)
-        .eq("part", part)
-        .or(`title.eq.${generated.title},topic_normalized.eq.${normalizedTopic}`)
-        .limit(1)
-        .maybeSingle();
+      // Collision check: any prior attempt of this user with the same title OR
+      // topic. Two parameterized .eq() probes rather than an interpolated .or()
+      // filter string — title/topic are model-generated free text (commas,
+      // PostgREST operators) that would malform an interpolated filter.
+      const collisionBase = () =>
+        supabase
+          .from("history")
+          .select("id")
+          .eq("user_id", userId)
+          .eq("exam", exam)
+          .eq("part", part);
+      const [titleHit, topicHit] = await Promise.all([
+        collisionBase().eq("title", generated.title).limit(1).maybeSingle(),
+        collisionBase().eq("topic_normalized", normalizedTopic).limit(1).maybeSingle(),
+      ]);
 
-      if (!collision) break;
+      if (!titleHit.data && !topicHit.data) break;
 
       excludeTitles = [...excludeTitles, generated.title];
       excludeTopics = [...excludeTopics, normalizedTopic];

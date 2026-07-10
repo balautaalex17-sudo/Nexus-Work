@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { logAuditEvent } from "@/lib/security/auditLog";
 
 export interface TeacherPaperRow {
   row: Record<string, unknown>;
@@ -51,6 +52,16 @@ export async function getStudentPaperRowForTeacher(
     .eq("id", historyId)
     .maybeSingle();
   if (!row || row.user_id !== studentId) return null;
+
+  // All three authorization layers passed — record the cross-tenant read in
+  // the tamper-evident audit trail (never throws, never blocks the view).
+  await logAuditEvent({
+    actorId: userId,
+    action: "teacher.view_student_paper",
+    targetType: "user",
+    targetId: studentId,
+    metadata: { classId, paperId: historyId },
+  });
 
   const { data: card } = await supabase
     .from("teacher_student_card")

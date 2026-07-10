@@ -13,3 +13,4 @@ out
 .claude/*
 !.claude/CLAUDE.md
 active/
+tsconfig.tsbuildinfo

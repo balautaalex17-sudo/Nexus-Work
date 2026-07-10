@@ -4,7 +4,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getFeed, getOrLevelArticle, getArticleGlossSource, FEED_VIABLE_MS } from "@/lib/teaching/news/feed";
 import { ensureArticleGlosses } from "@/lib/teaching/news/warm";
 import { languageName } from "@/lib/teaching/translate";
-import { warmDisabled, consumeWarmBudget } from "@/lib/teaching/news/warmGuards";
+import {
+  warmDisabled,
+  consumeWarmBudget,
+  demoWarmDailyLimit,
+  LANDING_DEMO_BUCKET,
+} from "@/lib/teaching/news/warmGuards";
 import { LANDING_DEMO_MODEL, DEMO_CONTENT_LANG, CEFR_LEVELS } from "@/lib/landing/demoBank";
 import { PRESET_LEVEL, type LiveDemoArticle, type LiveArticleContent } from "@/components/landing/learn-demo/demoData";
 
@@ -59,7 +64,8 @@ export async function demoSearchAction(
     const cold = (count ?? 0) < MIN_CACHED_FOR_FREE;
     if (cold) {
       if (warmDisabled()) return { ok: false, items: [] };
-      if (!(await consumeWarmBudget(SEARCH_COST))) return { ok: false, items: [] };
+      if (!(await consumeWarmBudget(SEARCH_COST, LANDING_DEMO_BUCKET, demoWarmDailyLimit())))
+        return { ok: false, items: [] };
     }
 
     const articles = await getFeed(query, level, DEMO_CONTENT_LANG, {
@@ -109,7 +115,7 @@ export async function demoOpenAction(
     const cost = (needLevel ? 1 : 0) + (needGloss ? 1 : 0);
 
     let allowAi = cost > 0 && !warmDisabled();
-    if (allowAi) allowAi = await consumeWarmBudget(cost);
+    if (allowAi) allowAi = await consumeWarmBudget(cost, LANDING_DEMO_BUCKET, demoWarmDailyLimit());
     if (needLevel && !allowAi) return null; // an unleveled body can't be served without AI
 
     const article = await getOrLevelArticle(id, LANDING_DEMO_MODEL);
