@@ -38,7 +38,7 @@
   },
   "learnDemo": {
     "eyebrow": "Conoce Learn",
-    "heading": "Aprende inglés con noticias que de verdad quieres leer.",
+    "heading": "Aprende inglés con noticias que <hl>de verdad quieres leer</hl>.",
     "lede": "Toca cualquier palabra para una traducción instantánea, guárdala y mírala pasar a tu vocabulario — prueba la mini demo aquí abajo.",
     "tabsAriaLabel": "Secciones de la demo",
     "tabs": {

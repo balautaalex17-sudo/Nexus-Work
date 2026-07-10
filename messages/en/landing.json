@@ -38,7 +38,7 @@
   },
   "learnDemo": {
     "eyebrow": "Meet Learn",
-    "heading": "Learn English from news you actually want to read.",
+    "heading": "Learn English from news you <hl>actually want to read</hl>.",
     "lede": "Tap any word for an instant translation, save it, and watch it move into your vocabulary — try the mini demo below.",
     "tabsAriaLabel": "Demo sections",
     "tabs": {

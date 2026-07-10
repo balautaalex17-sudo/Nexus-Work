@@ -38,7 +38,7 @@
   },
   "learnDemo": {
     "eyebrow": "Descoperă Learn",
-    "heading": "Învață engleza din știri pe care chiar vrei să le citești.",
+    "heading": "Învață engleza din știri pe care <hl>chiar vrei să le citești</hl>.",
     "lede": "Atinge orice cuvânt pentru o traducere instantă, salvează-l și vezi cum intră în vocabularul tău — încearcă mini-demo-ul de mai jos.",
     "tabsAriaLabel": "Secțiunile demo",
     "tabs": {

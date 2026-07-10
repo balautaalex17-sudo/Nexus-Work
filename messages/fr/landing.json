@@ -38,7 +38,7 @@
   },
   "learnDemo": {
     "eyebrow": "Découvrez Learn",
-    "heading": "Apprenez l'anglais avec des actus que vous avez vraiment envie de lire.",
+    "heading": "Apprenez l'anglais avec des actus que vous avez <hl>vraiment envie de lire</hl>.",
     "lede": "Touchez n'importe quel mot pour une traduction instantanée, enregistrez-le et regardez-le rejoindre votre vocabulaire — essayez la mini démo ci-dessous.",
     "tabsAriaLabel": "Sections de la démo",
     "tabs": {

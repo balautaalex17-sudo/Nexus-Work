@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Lightbulb, Check } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import { Reveal } from "@/components/landing/Reveal";
+import { Highlighter } from "@/components/landing/Highlighter";
 import { demoOpenAction, demoSearchAction } from "@/actions/landingDemo";
 import {
   DEMO_ARTICLES,
@@ -315,7 +316,9 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
       <Reveal className="relative mx-auto mb-8 w-fit max-w-2xl px-3 text-center md:mb-10">
         <p className="eyebrow">{t("learnDemo.eyebrow")}</p>
         <h2 className="mt-2 font-display text-[26px] font-bold leading-[1.14] tracking-tight text-[#2C2C24] md:text-[36px]">
-          {t("learnDemo.heading")}
+          {t.rich("learnDemo.heading", {
+            hl: (chunks) => <Highlighter>{chunks}</Highlighter>,
+          })}
         </h2>
         <p className="lede mx-auto mt-3 text-[15px] md:text-base">{t("learnDemo.lede")}</p>
         {/* Says out loud that this is a live demo the visitor should drive. */}
