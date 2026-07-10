@@ -54,6 +54,9 @@
       "earth": "Planet Earth"
     },
     "demoByline": "Demo",
+    "teaserSubhead": "A real slice of the app — live articles, tap-to-translate, your own words saved.",
+    "teaserButton": "Try the Learn demo",
+    "collapseButton": "Collapse demo",
     "save": "Save",
     "saved": "Saved",
     "learning": "Learning",

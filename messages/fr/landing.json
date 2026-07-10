@@ -54,6 +54,9 @@
       "earth": "Planète Terre"
     },
     "demoByline": "Demo",
+    "teaserSubhead": "Un vrai morceau de l'appli — articles en direct, traduction en un clic, tes propres mots enregistrés.",
+    "teaserButton": "Essayer la démo Learn",
+    "collapseButton": "Réduire la démo",
     "save": "Enregistrer",
     "saved": "Enregistré",
     "learning": "En cours",

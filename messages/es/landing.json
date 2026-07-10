@@ -54,6 +54,9 @@
       "earth": "Planeta Tierra"
     },
     "demoByline": "Demo",
+    "teaserSubhead": "Un fragmento real de la app — artículos en vivo, traducción con un toque, tus propias palabras guardadas.",
+    "teaserButton": "Prueba la demo de Learn",
+    "collapseButton": "Contraer demo",
     "save": "Guardar",
     "saved": "Guardada",
     "learning": "Aprendiendo",
