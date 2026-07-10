@@ -344,6 +344,20 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
               "pull the demo back up" control). */}
           <DemoTeaser expanded={expanded} onToggle={expanded ? handleCollapse : handleExpand} />
 
+          {/* The relative wrapper anchors the desktop mascot to the frame's
+              top-right corner but OUTSIDE the ld-collapse below — that collapse
+              wrapper's overflow:hidden (needed for the height animation) would
+              otherwise clip the mascot back over the content instead of letting
+              it hang off the outer edge, to the side. */}
+          <div className="relative">
+          {/* Desktop: the mascot perches on the frame's OUTER top-right corner,
+              hanging off the right edge to the side (only while expanded so it
+              never floats over the collapsed teaser). */}
+          {expanded && (
+            <div className="pointer-events-none absolute -right-6 top-0 z-20 hidden md:block">
+              <Mascot pose={pose} animate={inView} width={78} />
+            </div>
+          )}
           {/* Full interactive frame — expands below the persistent teaser; `inert`
               while collapsed so its controls drop out of the tab order and the
               a11y tree while the CSS collapse animates it to zero height. */}
@@ -356,12 +370,6 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
               </div>
 
               <div ref={frameRef} className="relative rounded-[1.5rem] border border-[#DED8CF] bg-[#FEFEFA] shadow-soft">
-                {/* Desktop: mascot perches on the frame's outer top-right corner,
-                    tucked into the gap below the persistent teaser so it never
-                    overlaps the header above or the words-saved chip. */}
-                <div className="pointer-events-none absolute -right-6 -top-8 z-20 hidden md:block">
-                  <Mascot pose={pose} animate={inView} width={96} />
-                </div>
                 <div className="flex flex-col gap-3 border-b border-[#EFE9DE] p-3 sm:p-4 md:pr-24">
                   {/* Segmented control cloned from LearnSectionTabs (the real Learn nav). */}
                   <div
@@ -482,6 +490,7 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
                 </div>
               </div>
             </div>
+          </div>
           </div>
         </div>
       </Reveal>
