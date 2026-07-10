@@ -122,14 +122,16 @@ export function IeltsReadingTrueFalse({
               );
             })}
             {mode === "active" ? (
-              <button
-                type="button"
-                className="submit-btn"
-                disabled={submitting}
-                onClick={() => onSubmit?.(answers)}
-              >
-                {submitting ? t("marking") : t("submitPaper")}
-              </button>
+              <div className="exercise-submit-row md:contents">
+                <button
+                  type="button"
+                  className="submit-btn"
+                  disabled={submitting}
+                  onClick={() => onSubmit?.(answers)}
+                >
+                  {submitting ? t("marking") : t("submitPaper")}
+                </button>
+              </div>
             ) : null}
           </aside>
         </div>

@@ -111,7 +111,7 @@ export function PracticeSelectorForm() {
           {EXAM_FAMILIES.map((family) => (
             <div key={family.labelKey}>
               <p className="eyebrow mb-4">{t(family.labelKey)}</p>
-              <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+              <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3 max-md:!grid-flow-col max-md:auto-cols-[76%] max-md:overflow-x-auto max-md:no-scrollbar max-md:snap-x max-md:snap-mandatory max-md:-mx-4 max-md:px-4 max-md:pb-2 max-md:scroll-px-4">
                 {family.exams.map((id, index) => {
                   const meta = EXAM_REGISTRY[id].display;
                   return (
@@ -119,7 +119,7 @@ export function PracticeSelectorForm() {
                       key={id}
                       type="button"
                       onClick={() => chooseExam(id)}
-                      className="text-left transition-all duration-300 ease-organic hover:-translate-y-1"
+                      className="text-left transition-all duration-300 ease-organic hover:-translate-y-1 max-md:snap-center"
                     >
                       <Card
                         shapeIndex={index + 1}

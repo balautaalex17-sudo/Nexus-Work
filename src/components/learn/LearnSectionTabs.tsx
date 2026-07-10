@@ -36,7 +36,7 @@ export function LearnSectionTabs({
       role="tablist"
       aria-label="Sections"
       className={cn(
-        "flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#DED8CF] bg-[#FEFEFA] p-1 shadow-soft",
+        "no-scrollbar flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#DED8CF] bg-[#FEFEFA] p-1 shadow-soft",
         className,
       )}
     >
@@ -49,7 +49,7 @@ export function LearnSectionTabs({
 
 function Segment({ item, active }: { item: SectionItem; active: boolean }) {
   const cls = cn(
-    "whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold transition-colors",
+    "whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold transition-colors max-lg:px-4 max-lg:py-2.5",
     active ? "bg-[#5D7052] text-white" : "text-[#45403A] hover:text-[#2C2C24]",
   );
   if (item.onClick) {

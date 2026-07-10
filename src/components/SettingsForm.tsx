@@ -91,10 +91,10 @@ export function SettingsForm({ profile }: { profile: Profile }) {
             ))}
           </select>
         </div>
-        <label className="flex items-center gap-3 self-end pb-3 sm:col-span-1">
+        <label className="flex items-center gap-3 self-end pb-3 sm:col-span-1 max-md:min-h-11 max-md:items-center max-md:py-1">
           <input
             type="checkbox"
-            className="h-5 w-5 accent-[#5D7052]"
+            className="h-5 w-5 accent-[#5D7052] max-md:h-6 max-md:w-6"
             checked={explainNative}
             onChange={(e) => setExplainNative(e.target.checked)}
           />

@@ -106,7 +106,7 @@ function HubTabs({
           key={id}
           type="button"
           className={cn(
-            "rounded-full px-5 py-2 text-sm font-bold transition",
+            "rounded-full px-5 py-2 text-sm font-bold transition max-md:py-3",
             activeMode === id
               ? "bg-[#5D7052] text-[#F3F4F1]"
               : "text-[#4A4A40] hover:bg-[#5D7052]/10 hover:text-[#5D7052]",
@@ -133,7 +133,7 @@ function LevelFilter({
       <button
         type="button"
         className={cn(
-          "rounded-full border border-[#DED8CF] px-4 py-2 text-sm font-bold transition",
+          "rounded-full border border-[#DED8CF] px-4 py-2 text-sm font-bold transition max-md:py-3",
           !activeLevel
             ? "bg-[#2C2C24] text-[#FDFCF8]"
             : "bg-white/70 text-[#4A4A40] hover:bg-[#E6DCCD]",
@@ -147,7 +147,7 @@ function LevelFilter({
           key={exam}
           type="button"
           className={cn(
-            "rounded-full border border-[#DED8CF] px-4 py-2 text-sm font-bold transition",
+            "rounded-full border border-[#DED8CF] px-4 py-2 text-sm font-bold transition max-md:py-3",
             activeLevel === exam
               ? "bg-[#2C2C24] text-[#FDFCF8]"
               : "bg-white/70 text-[#4A4A40] hover:bg-[#E6DCCD]",
@@ -477,7 +477,7 @@ export function DashboardMistakesHub({
                   <span aria-hidden className="h-5 w-px bg-[#DED8CF]" />
                   <button
                     type="button"
-                    className="text-sm font-bold text-[#78786C] underline underline-offset-2 hover:text-[#2C2C24]"
+                    className="text-sm font-bold text-[#78786C] underline underline-offset-2 hover:text-[#2C2C24] max-md:py-3 max-md:-my-3"
                     onClick={() => navigate("review", level, undefined, "exact")}
                   >
                     {t("review.exactLink")}
@@ -604,8 +604,8 @@ export function DashboardMistakesHub({
                 </Link>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="paper-table">
+              <div className="no-scrollbar overflow-x-auto">
+                <table className="paper-table max-md:min-w-[560px]">
                   <thead>
                     <tr>
                       <th className="pl-8">{t("papers.table.date")}</th>

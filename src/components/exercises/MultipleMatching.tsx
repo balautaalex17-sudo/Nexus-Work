@@ -169,15 +169,17 @@ export function MultipleMatching({
         </div>
 
         {mode === "active" ? (
-          <button
-            type="button"
-            className="submit-btn"
-            disabled={submitting}
-            onClick={() => onSubmit?.(answers)}
-            style={{ marginTop: 24 }}
-          >
-            {submitting ? t("marking") : t("submitPaper")}
-          </button>
+          <div className="exercise-submit-row md:contents">
+            <button
+              type="button"
+              className="submit-btn"
+              style={{ marginTop: 24 }}
+              disabled={submitting}
+              onClick={() => onSubmit?.(answers)}
+            >
+              {submitting ? t("marking") : t("submitPaper")}
+            </button>
+          </div>
         ) : null}
       </div>
     </>

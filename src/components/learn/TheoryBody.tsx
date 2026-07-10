@@ -173,7 +173,7 @@ export function TheoryBody({
       {/* One controls row — level chips (primary, matches the A1→C2 syllabus) +
           a topic <select> to narrow a grammar area. */}
       <div className="flex items-center gap-2">
-        <div className="-mx-1 flex flex-1 gap-2 overflow-x-auto px-1 pb-1">
+        <div className="no-scrollbar -mx-1 flex flex-1 gap-2 overflow-x-auto px-1 pb-1">
           <Chip label={t("theory.allLevels")} active={level === "all"} onClick={() => setLevel("all")} />
           {levels.map((l) => (
             <Chip key={l} label={l} active={level === l} onClick={() => setLevel(l)} />
@@ -282,7 +282,7 @@ function Chip({ label, active, onClick }: { label: string; active: boolean; onCl
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
+        "whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition-colors max-lg:py-2.5",
         active
           ? "border-[#5D7052] bg-[#5D7052] text-white"
           : "border-[#DED8CF] bg-[#FEFEFA] text-[#45403A] hover:border-[#5D7052]/50",

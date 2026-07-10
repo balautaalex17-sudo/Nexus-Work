@@ -69,7 +69,7 @@ export function CategoryColumns({
             <button
               type="button"
               onClick={() => onTopic(g.name)}
-              className="group flex w-full items-center justify-between gap-2"
+              className="group flex w-full items-center justify-between gap-2 max-lg:min-h-11"
             >
               <span className="font-display text-base font-bold text-[#2C2C24] group-hover:text-[#5D7052]">
                 {cap(g.name)}

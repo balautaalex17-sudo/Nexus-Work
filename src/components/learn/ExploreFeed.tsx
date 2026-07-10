@@ -349,7 +349,7 @@ export function ExploreFeed({
                 type="button"
                 onClick={dismissNudge}
                 aria-label={t("feed.dismiss")}
-                className="flex-none rounded-full p-1 text-[#A6A192] transition-colors hover:text-[#45403A]"
+                className="flex-none rounded-full p-1 text-[#A6A192] transition-colors hover:text-[#45403A] max-lg:flex max-lg:h-10 max-lg:w-10 max-lg:items-center max-lg:justify-center"
               >
                 <X size={16} weight="bold" aria-hidden />
               </button>
@@ -490,7 +490,7 @@ function ForYouPortal({
               ))}
               <a
                 href="#latest-news"
-                className="inline-flex items-center gap-1 self-end pr-1 text-sm font-bold text-[#5D7052] transition-colors hover:text-[#4A5A41]"
+                className="inline-flex items-center gap-1 self-end pr-1 text-sm font-bold text-[#5D7052] transition-colors hover:text-[#4A5A41] max-lg:py-3 max-lg:-my-3"
               >
                 {t("portal.seeMore")} <ArrowRight size={14} weight="bold" aria-hidden />
               </a>
@@ -658,7 +658,7 @@ function LevelSelect({
     <select
       value={level}
       onChange={(e) => onChange(e.target.value)}
-      className="flex-none rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-2 pl-3 pr-7 text-sm font-semibold text-[#45403A] outline-none transition-colors focus:border-[#5D7052]"
+      className="flex-none rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-2 pl-3 pr-7 text-sm font-semibold text-[#45403A] outline-none transition-colors focus:border-[#5D7052] max-lg:py-3"
       aria-label={t("feed.levelAriaLabel", { lang })}
       title={t("feed.levelTitle", { lang })}
     >
@@ -677,7 +677,7 @@ export function LanguageSelect({ language, onChange }: { language: string; onCha
     <select
       value={language}
       onChange={(e) => onChange(e.target.value)}
-      className="flex-none rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-2 pl-3 pr-7 text-sm font-semibold text-[#45403A] outline-none transition-colors focus:border-[#5D7052]"
+      className="flex-none rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-2 pl-3 pr-7 text-sm font-semibold text-[#45403A] outline-none transition-colors focus:border-[#5D7052] max-lg:py-3"
       aria-label={t("feed.contentLangAria")}
       title={t("feed.contentLangTitle")}
     >
@@ -733,7 +733,7 @@ function TopicChips({
   return (
     <div
       className={cn(
-        "-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 transition-opacity",
+        "no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 transition-opacity max-lg:snap-x",
         loading && "pointer-events-none opacity-60",
         className,
       )}
@@ -758,7 +758,7 @@ function Chip({ label, active, onClick }: { label: string; active: boolean; onCl
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
+        "whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition-colors max-lg:py-2.5 max-lg:snap-start",
         active
           ? "border-[#5D7052] bg-[#5D7052] text-white"
           : "border-[#DED8CF] bg-[#FEFEFA] text-[#45403A] hover:border-[#5D7052]/50",

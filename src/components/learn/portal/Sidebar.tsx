@@ -85,7 +85,7 @@ export function TrendingCard({ tags, onTag }: { tags: string[]; onTag: (t: strin
             key={tag}
             type="button"
             onClick={() => onTag(tag)}
-            className="rounded-full border border-[#DED8CF] bg-[#FBFAF4] px-3 py-1.5 text-[13px] font-semibold text-[#45403A] transition-colors hover:border-[#5D7052]/50 hover:text-[#5D7052] active:scale-[0.97]"
+            className="rounded-full border border-[#DED8CF] bg-[#FBFAF4] px-3 py-1.5 max-lg:px-4 max-lg:py-2.5 text-[13px] font-semibold text-[#45403A] transition-colors hover:border-[#5D7052]/50 hover:text-[#5D7052] active:scale-[0.97]"
           >
             <span className="mr-0.5 text-[#5D7052]" aria-hidden>
               #

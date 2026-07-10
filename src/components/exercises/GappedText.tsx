@@ -192,7 +192,7 @@ export function GappedText({
         </div>
 
         {mode === "active" ? (
-          <div style={{ marginTop: 24 }}>
+          <div className="exercise-submit-row" style={{ marginTop: 24 }}>
             <button
               type="button"
               className="submit-btn"
