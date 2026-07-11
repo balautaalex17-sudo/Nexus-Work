@@ -344,18 +344,18 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
               "pull the demo back up" control). */}
           <DemoTeaser expanded={expanded} onToggle={expanded ? handleCollapse : handleExpand} />
 
-          {/* The relative wrapper anchors the desktop mascot to the frame's
-              top-right corner but OUTSIDE the ld-collapse below — that collapse
-              wrapper's overflow:hidden (needed for the height animation) would
-              otherwise clip the mascot back over the content instead of letting
-              it hang off the outer edge, to the side. */}
-          <div className="relative">
-          {/* Desktop: the mascot perches on the frame's OUTER top-right corner,
-              hanging off the right edge to the side (only while expanded so it
-              never floats over the collapsed teaser). */}
+          {/* Desktop: once expanded, the mascot floats centered on the seam
+              between the teaser bar and the frame below. This zero-height
+              marker div sits exactly at that DOM boundary, so `top:0` lands
+              on the seam at any content height/breakpoint — no pixel
+              guessing — and it's a SIBLING of ld-collapse (never a
+              descendant), so that wrapper's overflow:hidden (needed for the
+              height animation) can never clip the mascot. */}
           {expanded && (
-            <div className="pointer-events-none absolute -right-6 top-0 z-20 hidden md:block">
-              <Mascot pose={pose} animate={inView} width={78} />
+            <div className="relative hidden h-0 w-full md:block">
+              <div className="pointer-events-none absolute left-1/2 top-0 z-20 -translate-x-1/2 -translate-y-1/2">
+                <Mascot pose={pose} animate={inView} width={130} />
+              </div>
             </div>
           )}
           {/* Full interactive frame — expands below the persistent teaser; `inert`
@@ -490,7 +490,6 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
                 </div>
               </div>
             </div>
-          </div>
           </div>
         </div>
       </Reveal>
