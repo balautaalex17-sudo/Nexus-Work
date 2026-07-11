@@ -80,6 +80,7 @@
   "startHomework": "Empezar",
   "viewResult": "Ver resultado",
   "assignmentsHeading": "Tus tareas",
+  "assignmentsEmpty": "Aún no hay tareas — los deberes de tus profesores aparecerán aquí cuando te unas a una clase.",
 
   "gradebookTitle": "Calificaciones",
   "gradebookEmpty": "Aún no hay tareas ni alumnos.",

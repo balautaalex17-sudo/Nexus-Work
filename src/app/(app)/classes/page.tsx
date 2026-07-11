@@ -85,12 +85,14 @@ export default async function ClassesPage() {
       </Section>
 
       {/* Homework (student) */}
-      {myAssignments.length > 0 ? (
-        <Section maxWidth="xl" spacing="sm" data-tour="cls-assignments">
-          <h2 className="mb-4 font-display text-2xl text-[#2C2C24]">{t("assignmentsHeading")}</h2>
+      <Section maxWidth="xl" spacing="sm" data-tour="cls-assignments">
+        <h2 className="mb-4 font-display text-2xl text-[#2C2C24]">{t("assignmentsHeading")}</h2>
+        {myAssignments.length > 0 ? (
           <AssignmentList assignments={myAssignments} />
-        </Section>
-      ) : null}
+        ) : (
+          <p className="mb-6 text-[#676256]">{t("assignmentsEmpty")}</p>
+        )}
+      </Section>
 
       {/* Student section */}
       <Section maxWidth="xl" spacing="default" tone="stone">
