@@ -2,15 +2,6 @@
 // No server imports here — both src/lib/teaching/news/feed.ts and the client
 // components import these.
 
-/** One layout block of a structured leveled article body (portal reader).
- *  The flat `paragraphs` array stays the canonical TEXT (gloss/harvest/talk
- *  seams read only that); blocks are a layout concern. */
-export type ArticleBlock =
-  | { t: "p"; text: string }
-  | { t: "h2"; text: string }
-  | { t: "ul"; items: string[] }
-  | { t: "quote"; text: string; by?: string };
-
 export interface FeedArticle {
   id: string;
   title: string;
@@ -18,8 +9,6 @@ export interface FeedArticle {
   level: string;
   minutes: number;
   image: string | null;
-  /** Publish date from the RSS source (ISO), when the item carried one. */
-  publishedAt?: string | null;
   /** Taller tile in the masonry grid (assigned by the UI for rhythm). */
   tall?: boolean;
   /** Source article URL — used by the For-you blend to dedup across topics. */
@@ -34,54 +23,10 @@ export interface ReadableArticle {
   title: string;
   source: string;
   sourceUrl: string | null;
-  /** The feed topic partition this article belongs to (breadcrumbs, related). */
-  topic: string;
-  /** Content language code (en/es/fr) — drives the related-articles partition. */
-  language: string;
   level: string;
   minutes: number;
   image: string | null;
-  publishedAt: string | null;
-  /** Canonical flat text — every reader/gloss/harvest consumer can rely on it. */
   paragraphs: string[];
-  /** Structured layout blocks; null on old cached rows (render paragraphs). */
-  blocks: ArticleBlock[] | null;
-  /** 2-3 key takeaways ("In brief" card); empty on old rows. */
-  keyPoints: string[];
-  /** Short related-topic tags in the content language; empty on old rows. */
-  tags: string[];
-}
-
-/** A bookmarked article snapshot (stored in preferences.learn.savedArticles). */
-export interface SavedArticle {
-  id: string;
-  title: string;
-  source: string;
-  image: string | null;
-  topic: string;
-  savedAt: string;
-}
-
-/** One "Explore by category" column (For You: a blended topic + its stories). */
-export interface CategoryGroup {
-  name: string;
-  items: FeedArticle[];
-}
-
-/** Everything the feed portal renders, in one round trip per mode. */
-export interface FeedBundle {
-  feed: FeedArticle[];
-  /** Genuinely most-opened articles in the partition; may be shorter than 5 —
-   *  the UI pads with top feed items rather than showing fake ranking. */
-  mostRead: FeedArticle[];
-  /** Entity chips derived from the actual feed headlines ([] hides the card). */
-  trending: string[];
-  /** For You: the learner's blended topics with 2 stories each ([] hides). */
-  categories: CategoryGroup[];
-  /** Topic mode: AI-derived subtopic names (null hides the band). */
-  subtopics: string[] | null;
-  /** The learner's bookmarked articles (snapshots; ids drive the buttons). */
-  saved: SavedArticle[];
 }
 
 // --- Reading: translation + the Personal Language Graph (client-safe shapes) ---
@@ -103,19 +48,9 @@ export interface WordEntry {
 
 export interface VocabularyWord {
   word: string;
-  /** Canonical lemma key — used to scope a flashcard/practice deck. */
-  lemma: string;
-  /** The Learn content language this word was met in ("en" | "es" | "fr"). */
-  language: string;
   gloss: string;
   status: WordStatus;
   sentence: string;
-  /** The source article's feed topic ("" when the word has no article, e.g. an
-   *  older row or one saved before topic tracking). Drives the Vocabulary
-   *  page's topic grouping. */
-  topic: string;
-  articleId: string | null;
-  articleTitle: string | null;
 }
 
 export interface VocabularyStats {
@@ -124,28 +59,12 @@ export interface VocabularyStats {
   thisWeek: number;
 }
 
-/** Default cap on new words promoted to active learning per day, when the
- *  learner hasn't set their own preferences.learn.dailySaveLimit. */
-export const DEFAULT_DAILY_SAVE_LIMIT = 10;
-
-/** A passively-harvested word the learner hasn't engaged with yet ("unknown" —
- *  the pipeline's `new` status), surfaced so the learner can see and act on the
- *  words their reading has actually exposed them to. */
-export interface UnknownWord {
-  lemma: string;
-  word: string;
-  timesSeen: number;
-  context: string;
-  language: string;
-}
-
 /** A word due for spaced-repetition review (warm retrieval). */
 export interface DueReview {
   lemma: string;
   word: string;
   gloss: string;
   sentence: string;
-  language: string;
 }
 
 /** The learner's words-known + eRVS for the vocab horizon (honest, calibratable). */

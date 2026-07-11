@@ -23,33 +23,6 @@
     "hint": "Limba interfeței și unde apar explicațiile.",
     "explanationsInNative": "Afișează explicațiile în limba mea maternă"
   },
-  "vocab": {
-    "title": "Vocabulary",
-    "hint": "How many new words you can add to active learning per day",
-    "dailyLimit": "Daily save limit"
-  },
-  "account": {
-    "data": {
-      "heading": "Date și confidențialitate",
-      "body": "Exportă tot ce stocăm despre tine sau șterge-ți definitiv contul.",
-      "export": "Exportă datele mele (JSON)",
-      "preparing": "Se pregătește…",
-      "deleteHeading": "Șterge contul",
-      "deleteBody": "Aceasta îți șterge definitiv contul și tot istoricul de exersare. Acțiunea nu poate fi anulată.",
-      "confirmLabel": "Scrie <email></email> pentru a confirma",
-      "deleteButton": "Șterge-mi contul"
-    },
-    "security": {
-      "heading": "Securitate",
-      "body": "Schimbă-ți parola sau deconectează-te de pe toate dispozitivele.",
-      "current": "Parola actuală",
-      "new": "Parolă nouă",
-      "confirm": "Confirmă parola nouă",
-      "update": "Actualizează parola",
-      "updating": "Se actualizează…",
-      "signOutAll": "Deconectează-te din toate sesiunile"
-    }
-  },
   "save": "Salvează setările",
   "saving": "Se salvează...",
   "saved": "Setări salvate."

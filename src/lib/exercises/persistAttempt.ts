@@ -55,12 +55,8 @@ export async function persistAttempt(input: {
   elapsedSec?: number;
   /** Tags the attempt as a homework submission (Phase 7). Null for normal practice. */
   assignmentId?: string;
-  /** The pool bank row this exercise was served from (Instant Item Bank U9
-   * calibration seam), already verified by the caller against pool_serves.
-   * Undefined/null for a live-generated (non-pool) attempt. */
-  poolRowId?: string | null;
 }): Promise<{ id: string; score: number; maxScore: number } | { error: string }> {
-  const { supabase, userId, exercise, userAnswers, elapsedSec, assignmentId, poolRowId } = input;
+  const { supabase, userId, exercise, userAnswers, elapsedSec, assignmentId } = input;
 
   const exact = scoreExercise(exercise, userAnswers);
   const verifyItems = collectVerifyItems(
@@ -101,7 +97,6 @@ export async function persistAttempt(input: {
       explanations,
       score,
       max_score: maxScore,
-      pool_row_id: poolRowId ?? null,
       ...(typeof elapsedSec === "number" && elapsedSec >= 0
         ? { elapsed_sec: Math.round(elapsedSec) }
         : {}),

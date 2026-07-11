@@ -28,13 +28,11 @@ const tones: Record<Tone, string> = {
 };
 
 // Mobile vertical rhythm is tightened so phone screens feel dense and
-// intentional; the md: value is the desktop rhythm, deliberately loose (the
-// page should read like a spacious, unhurried editorial layout rather than a
-// tightly packed one — mobile values are untouched by that pass).
+// intentional; the md: value is the unchanged desktop rhythm.
 const spacings = {
-  sm: "py-5 md:py-10",
-  default: "py-6 md:py-20",
-  lg: "py-10 md:py-28",
+  sm: "py-5 md:py-8",
+  default: "py-6 md:py-14",
+  lg: "py-10 md:py-20",
 };
 
 export function Section({

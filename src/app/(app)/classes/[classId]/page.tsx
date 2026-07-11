@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 import { getClassAction, getRosterAction } from "@/actions/classes";
 import { listClassAssignmentsAction } from "@/actions/assignments";
 import { listCustomTestsAction } from "@/actions/customTests";
@@ -34,9 +33,8 @@ export default async function ClassRosterPage({ params }: RosterPageProps) {
 
   return (
     <Section maxWidth="xl" spacing="sm">
-      <Link href="/classes" className="begin-button !px-5 !py-2 !text-xs mb-4">
-        <ArrowLeft size={14} weight="bold" aria-hidden />
-        {t("backToClasses")}
+      <Link href="/classes" className="mb-4 inline-block text-sm font-bold text-[#5D7052]">
+        ← {t("backToClasses")}
       </Link>
 
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">

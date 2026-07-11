@@ -211,7 +211,7 @@ export function WordFormation({
         </div>
 
         {mode === "active" ? (
-          <div className="exercise-submit-row" style={{ marginTop: 24 }}>
+          <div style={{ marginTop: 24 }}>
             <button
               type="button"
               className="submit-btn"

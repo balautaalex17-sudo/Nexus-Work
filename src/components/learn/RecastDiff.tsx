@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useTranslations } from "next-intl";
 import { ArrowDown, BookOpen } from "@phosphor-icons/react/dist/ssr";
 import { recast as stubRecast } from "@/lib/teaching/stub";
 import type { Recast } from "@/lib/teaching/feedTypes";
@@ -13,18 +12,17 @@ import { matchTheoryEntry } from "@/lib/teaching/theory/match";
 // falls back to the stub for the session shell.
 
 export function RecastDiff({ recast = stubRecast, onDone }: { recast?: Recast; onDone: () => void }) {
-  const t = useTranslations("learn.recast");
   // Deep-link into the matching grammar rule, but ONLY on a confident taxonomy hit
   // (omitted otherwise — never a broken link; old recasts have no topic).
   const theoryId = matchTheoryEntry(recast.topic);
   return (
     <div>
-      <p className="eyebrow">{t("eyebrow")}</p>
-      <h2 className="font-display text-2xl font-bold text-[#2C2C24]">{t("title")}</h2>
+      <p className="eyebrow">Feedback</p>
+      <h2 className="font-display text-2xl font-bold text-[#2C2C24]">One small fix</h2>
 
       <div className="mt-4 space-y-3">
         <div className="rounded-2xl border border-[#DED8CF]/70 bg-[#FEFEFA] p-4">
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#A6A192]">{t("youSaid")}</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#A6A192]">You said</p>
           <p className="m-0 mt-1 text-[1.05rem] leading-snug text-[#45403A]">
             {recast.said.map((s, i) =>
               s.type === "wrong" ? (
@@ -43,7 +41,7 @@ export function RecastDiff({ recast = stubRecast, onDone }: { recast?: Recast; o
         </div>
 
         <div className="rounded-2xl border border-[#5D7052]/30 bg-[#5D7052]/8 p-4">
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#5D7052]">{t("naturalWay")}</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#5D7052]">The natural way</p>
           <p className="m-0 mt-1 text-[1.05rem] font-semibold leading-snug text-[#2C2C24]">{recast.natural}</p>
         </div>
 
@@ -54,13 +52,13 @@ export function RecastDiff({ recast = stubRecast, onDone }: { recast?: Recast; o
             href={`/learn/theory/${theoryId}`}
             className="inline-flex items-center gap-1.5 rounded-full border border-[#5D7052]/40 bg-[#5D7052]/8 px-4 py-2 text-sm font-bold text-[#5D7052] transition-colors hover:bg-[#5D7052]/12"
           >
-            <BookOpen size={15} weight="bold" aria-hidden /> {t("learnTheRule")}
+            <BookOpen size={15} weight="bold" aria-hidden /> Learn the rule
           </Link>
         )}
       </div>
 
       <button type="button" className="submit-btn mt-6" onClick={onDone}>
-        {t("seeYourProgress")}
+        See your progress
       </button>
     </div>
   );

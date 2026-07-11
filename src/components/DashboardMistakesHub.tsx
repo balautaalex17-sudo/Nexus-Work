@@ -1,7 +1,13 @@
 "use client";
 
+import {
+  CaretRight,
+  ClockCounterClockwise,
+  Crosshair,
+  Shuffle,
+  WarningCircle,
+} from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import type { CustomDrillSetSummary, HistoryRow, MistakeRow } from "@/actions/history";
 import { AttemptDeleteButton } from "@/components/AttemptDeleteButton";
@@ -16,11 +22,9 @@ import { Section } from "@/components/ui/Section";
 import { PART_NAMES } from "@/lib/exercises/itemDetails";
 import { EXAM_CODES, type Exam } from "@/lib/exercises/types";
 import { isWritingPart, type WritingPartId, writingExamSpec } from "@/lib/exercises/writing";
-import { selectReviewQueue } from "@/lib/study/reviewQueue";
 import { cn } from "@/lib/utils";
 
-type Mode = "mistakes" | "drill" | "papers" | "review";
-type TabMode = "mistakes" | "drill" | "papers";
+type Mode = "mistakes" | "drill" | "papers";
 type PracticeMode = "similar" | "exact" | null;
 
 interface DashboardMistakesHubProps {
@@ -34,7 +38,11 @@ interface DashboardMistakesHubProps {
   drillSets: CustomDrillSetSummary[];
 }
 
-const modeIds: TabMode[] = ["mistakes", "drill", "papers"];
+const modes: Array<{ id: Mode; label: string }> = [
+  { id: "mistakes", label: "Mistakes" },
+  { id: "drill", label: "Drill Sets" },
+  { id: "papers", label: "Completed Papers" },
+];
 
 function formatDate(value: string) {
   return new Date(value).toLocaleDateString();
@@ -93,27 +101,21 @@ function HubTabs({
   activeMode: Mode;
   onChange: (mode: Mode) => void;
 }) {
-  const t = useTranslations("mistakes");
-  const label: Record<TabMode, string> = {
-    mistakes: t("tab.mistakes"),
-    drill: t("tab.drill"),
-    papers: t("tab.papers"),
-  };
   return (
     <div className="mt-8 flex flex-wrap gap-2 rounded-full border border-[#DED8CF]/70 bg-white/65 p-2 shadow-soft backdrop-blur">
-      {modeIds.map((id) => (
+      {modes.map((mode) => (
         <button
-          key={id}
+          key={mode.id}
           type="button"
           className={cn(
-            "rounded-full px-5 py-2 text-sm font-bold transition max-md:py-3",
-            activeMode === id
+            "rounded-full px-5 py-2 text-sm font-bold transition",
+            activeMode === mode.id
               ? "bg-[#5D7052] text-[#F3F4F1]"
               : "text-[#4A4A40] hover:bg-[#5D7052]/10 hover:text-[#5D7052]",
           )}
-          onClick={() => onChange(id)}
+          onClick={() => onChange(mode.id)}
         >
-          {label[id]}
+          {mode.label}
         </button>
       ))}
     </div>
@@ -127,34 +129,33 @@ function LevelFilter({
   activeLevel: Exam | null;
   onChange: (level: Exam | null) => void;
 }) {
-  const t = useTranslations("mistakes");
   return (
     <div className="mt-6 flex flex-wrap gap-2">
       <button
         type="button"
         className={cn(
-          "rounded-full border border-[#DED8CF] px-4 py-2 text-sm font-bold transition max-md:py-3",
+          "rounded-full border border-[#DED8CF] px-4 py-2 text-sm font-bold transition",
           !activeLevel
             ? "bg-[#2C2C24] text-[#FDFCF8]"
             : "bg-white/70 text-[#4A4A40] hover:bg-[#E6DCCD]",
         )}
         onClick={() => onChange(null)}
       >
-        {t("filter.allLevels")}
+        All levels
       </button>
       {EXAM_CODES.map((exam) => (
         <button
           key={exam}
           type="button"
           className={cn(
-            "rounded-full border border-[#DED8CF] px-4 py-2 text-sm font-bold transition max-md:py-3",
+            "rounded-full border border-[#DED8CF] px-4 py-2 text-sm font-bold transition",
             activeLevel === exam
               ? "bg-[#2C2C24] text-[#FDFCF8]"
               : "bg-white/70 text-[#4A4A40] hover:bg-[#E6DCCD]",
           )}
           onClick={() => onChange(exam)}
         >
-          {exam.replace(/_/g, " ")}
+          {exam}
         </button>
       ))}
     </div>
@@ -171,7 +172,6 @@ export function DashboardMistakesHub({
   completedPapers,
   drillSets,
 }: DashboardMistakesHubProps) {
-  const t = useTranslations("mistakes");
   const [mode, setMode] = useState<Mode>(initialMode);
   const [level, setLevel] = useState<Exam | null>(initialLevel);
   const [setId, setSetId] = useState<string | undefined>(initialSetId);
@@ -184,11 +184,7 @@ export function DashboardMistakesHub({
       const nextMode = params.get("mode");
       const nextLevel = params.get("level");
       const nextPractice = params.get("practice");
-      setMode(
-        nextMode === "drill" || nextMode === "papers" || nextMode === "review"
-          ? nextMode
-          : "mistakes",
-      );
+      setMode(nextMode === "drill" || nextMode === "papers" ? nextMode : "mistakes");
       setLevel(EXAM_CODES.includes(nextLevel as Exam) ? (nextLevel as Exam) : null);
       setSetId(params.get("setId") ?? undefined);
       setPart(params.get("part") ?? undefined);
@@ -271,7 +267,6 @@ export function DashboardMistakesHub({
         : visibleMistakes,
     [part, visibleMistakes],
   );
-  const dueQueue = useMemo(() => selectReviewQueue(visibleMistakes), [visibleMistakes]);
 
   if (mode === "drill" && selectedDrill && selectedDrillItems.length > 0) {
     if (practiceMode === "similar") {
@@ -279,7 +274,9 @@ export function DashboardMistakesHub({
         <SimilarMistakePracticeSession
           mistakes={selectedDrillItems}
           title={selectedDrill.name}
-          description={t("similar.selectedDesc", { count: selectedDrillItems.length })}
+          description={`${selectedDrillItems.length} selected mistake${
+            selectedDrillItems.length === 1 ? "" : "s"
+          } - fresh exercises from the same weak spots`}
           onOpenDrillSets={navigateToDrillSets}
           onOpenMistakes={navigateToMistakesHome}
         />
@@ -292,15 +289,18 @@ export function DashboardMistakesHub({
           {unavailableCount > 0 ? (
             <Section maxWidth="2xl" spacing="sm">
               <Card shapeIndex={2} tone="sand" className="text-[#4A4A40]">
-                {t("unavailable", { count: unavailableCount })}
+                {unavailableCount} saved item{unavailableCount === 1 ? " is" : "s are"} no longer
+                available because the mistake or completed paper was deleted.
               </Card>
             </Section>
           ) : null}
           <MistakePracticeSession
             mistakes={selectedDrillItems}
             drillTitle={selectedDrill.name}
-            drillDescription={t("exact.selectedDesc", { count: selectedDrillItems.length })}
-            itemKind="question"
+            drillDescription={`${selectedDrillItems.length} selected mistake${
+              selectedDrillItems.length === 1 ? "" : "s"
+            }`}
+            itemLabel="question"
             onOpenDrillSets={navigateToDrillSets}
             onOpenMistakes={navigateToMistakesHome}
           />
@@ -311,41 +311,49 @@ export function DashboardMistakesHub({
     return (
       <>
         <Section maxWidth="2xl" spacing="sm">
-          <p className="eyebrow mb-3">{t("tab.drill")}</p>
+          <p className="eyebrow mb-3">Drill Sets</p>
           <h1 className="mb-3 font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
             {selectedDrill.name}
           </h1>
-          <p className="lede">{t("drillChoice.lede")}</p>
+          <p className="lede">
+            Choose whether to practise the same weak spots in fresh contexts or redo the original
+            missed questions.
+          </p>
           <HubTabs activeMode={mode} onChange={(nextMode) => navigate(nextMode, level)} />
           <LevelFilter activeLevel={level} onChange={(nextLevel) => navigate(mode, nextLevel, setId)} />
         </Section>
         {unavailableCount > 0 ? (
           <Section maxWidth="2xl" spacing="sm">
             <Card shapeIndex={2} tone="sand" className="text-[#4A4A40]">
-              {t("unavailable", { count: unavailableCount })}
+              {unavailableCount} saved item{unavailableCount === 1 ? " is" : "s are"} no longer
+              available because the mistake or completed paper was deleted.
             </Card>
           </Section>
         ) : null}
         <Section maxWidth="xl" spacing="sm">
           <div className="grid gap-4 md:grid-cols-2">
             <Card shapeIndex={1} tone="sand" className="space-y-4">
-              <p className="eyebrow">{t("drillChoice.similar.eyebrow")}</p>
-              <h2 className="font-display text-3xl text-[#2C2C24]">{t("drillChoice.similar.heading")}</h2>
-              <p className="text-sm text-[#4A4A40]">{t("drillChoice.similar.body")}</p>
+              <p className="eyebrow">Recommended</p>
+              <h2 className="font-display text-3xl text-[#2C2C24]">Practice similar</h2>
+              <p className="text-sm text-[#4A4A40]">
+                Fresh mini exercises based on the same mistake pattern, word, structure, or reading move.
+              </p>
               <Button type="button" onClick={() => navigate("drill", level, setId, "similar")}>
-                {t("drillChoice.similar.cta")}
+                Practice similar
               </Button>
             </Card>
             <Card shapeIndex={3} className="space-y-4">
-              <p className="eyebrow">{t("drillChoice.redo.eyebrow")}</p>
-              <h2 className="font-display text-3xl text-[#2C2C24]">{t("drillChoice.redo.heading")}</h2>
-              <p className="text-sm text-[#78786C]">{t("drillChoice.redo.body")}</p>
+              <p className="eyebrow">Review mode</p>
+              <h2 className="font-display text-3xl text-[#2C2C24]">Redo originals</h2>
+              <p className="text-sm text-[#78786C]">
+                Re-answer the exact questions you missed in completed papers.
+              </p>
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => navigate("drill", level, setId, "exact")}
               >
-                {t("drillChoice.redo.cta")}
+                Redo originals
               </Button>
             </Card>
           </div>
@@ -357,58 +365,17 @@ export function DashboardMistakesHub({
   if (mode === "drill" && practiceMode === "similar" && groupDrillItems.length > 0) {
     const groupTitle =
       level && part
-        ? t("group.levelPart", { level, partName: partName(level, part) })
+        ? `${level} ${partName(level, part)}`
         : level
-          ? t("group.level", { level })
-          : t("group.selected");
+          ? `${level} mistakes`
+          : "Selected mistakes";
     return (
       <SimilarMistakePracticeSession
         mistakes={groupDrillItems}
         title={groupTitle}
-        description={t("similar.groupDesc", { count: groupDrillItems.length })}
-        onOpenDrillSets={navigateToDrillSets}
-        onOpenMistakes={navigateToMistakesHome}
-      />
-    );
-  }
-
-  if (mode === "drill" && practiceMode === "exact" && groupDrillItems.length > 0) {
-    const groupTitle =
-      level && part
-        ? t("group.levelPart", { level, partName: partName(level, part) })
-        : level
-          ? t("group.level", { level })
-          : t("group.selected");
-    return (
-      <MistakePracticeSession
-        mistakes={groupDrillItems}
-        drillTitle={groupTitle}
-        drillDescription={t("library.practiceExactDesc", { count: groupDrillItems.length })}
-        itemKind="question"
-        onOpenDrillSets={navigateToDrillSets}
-        onOpenMistakes={navigateToMistakesHome}
-      />
-    );
-  }
-
-  if (mode === "review" && dueQueue.length > 0) {
-    if (practiceMode === "exact") {
-      return (
-        <MistakePracticeSession
-          mistakes={dueQueue}
-          drillTitle={t("review.title")}
-          drillDescription={t("review.exactDesc", { count: dueQueue.length })}
-          itemKind="question"
-          onOpenDrillSets={navigateToDrillSets}
-          onOpenMistakes={navigateToMistakesHome}
-        />
-      );
-    }
-    return (
-      <SimilarMistakePracticeSession
-        mistakes={dueQueue}
-        title={t("review.title")}
-        description={t("review.similarDesc", { count: dueQueue.length })}
+        description={`${groupDrillItems.length} mistake${
+          groupDrillItems.length === 1 ? "" : "s"
+        } from this group`}
         onOpenDrillSets={navigateToDrillSets}
         onOpenMistakes={navigateToMistakesHome}
       />
@@ -418,32 +385,26 @@ export function DashboardMistakesHub({
   return (
     <>
       <Section maxWidth="2xl" spacing="sm" className="overflow-hidden">
-        {/* Pixel-based top (not a negative value or %) so each blob's core sits
-            below this section's top edge and its 64px blur feathers to ~zero
-            exactly at that edge — a negative top lands the solid core on the
-            clip line, which `overflow-hidden` cuts into a hard seam right
-            under the nav. */}
         <BlobField
           blobs={[
-            { shape: 2, color: "#C18C5D", size: 360, top: "64px", left: "60%", opacity: 0.18 },
-            { shape: 4, color: "#5D7052", size: 280, top: "72px", left: "-100px", opacity: 0.14 },
+            { shape: 2, color: "#C18C5D", size: 360, top: "-120px", left: "60%", opacity: 0.18 },
+            { shape: 4, color: "#5D7052", size: 280, top: "10%", left: "-100px", opacity: 0.14 },
           ]}
         />
         <p className="eyebrow mb-3">
-          {mode === "papers"
-            ? t("hero.eyebrow.papers")
-            : mode === "drill"
-              ? t("hero.eyebrow.drill")
-              : t("hero.eyebrow.mistakes")}
+          {mode === "papers" ? "Completed papers" : mode === "drill" ? "Drill sets" : "Mistakes"}
         </p>
         <h1 className="mb-3 font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
           {mode === "papers"
-            ? t("hero.heading.papers")
+            ? "Every full paper you submitted."
             : mode === "drill"
-              ? t("hero.heading.drill")
-              : t("hero.heading.mistakes")}
+              ? "Your custom drills from selected mistakes."
+              : "Mistakes grouped by level and part."}
         </h1>
-        <p className="lede">{t("hero.lede")}</p>
+        <p className="lede">
+          Mistakes are individual stored questions. Completed Papers are full submitted exercises.
+          Drill Sets are reusable practice sets you build from mistakes.
+        </p>
         <HubTabs activeMode={mode} onChange={(nextMode) => navigate(nextMode, level)} />
         <LevelFilter activeLevel={level} onChange={(nextLevel) => navigate(mode, nextLevel)} />
       </Section>
@@ -451,73 +412,109 @@ export function DashboardMistakesHub({
       {mode === "mistakes" ? (
         <>
           <Section maxWidth="2xl" spacing="sm">
-            <Card
-              shapeIndex={1}
-              className="flex flex-wrap items-center justify-between gap-6 px-6 py-6 md:px-8 md:py-8"
-            >
-              <div>
-                <p className="eyebrow mb-2">{t("review.eyebrow")}</p>
-                <h2 className="font-display text-3xl text-[#2C2C24]">
-                  {dueQueue.length > 0
-                    ? t("review.dueHeading", { count: dueQueue.length })
-                    : t("review.caughtUpHeading")}
-                </h2>
-                <p className="mt-2 text-[#78786C]">
-                  {dueQueue.length > 0 ? t("review.dueBody") : t("review.caughtUpBody")}
-                </p>
-              </div>
-              {dueQueue.length > 0 ? (
-                <div className="flex flex-wrap items-center gap-3">
-                  <Button
-                    type="button"
-                    onClick={() => navigate("review", level, undefined, "similar")}
-                  >
-                    {t("review.cta")}
-                  </Button>
-                  <span aria-hidden className="h-5 w-px bg-[#DED8CF]" />
-                  <button
-                    type="button"
-                    className="text-sm font-bold text-[#78786C] underline underline-offset-2 hover:text-[#2C2C24] max-md:py-3 max-md:-my-3"
-                    onClick={() => navigate("review", level, undefined, "exact")}
-                  >
-                    {t("review.exactLink")}
-                  </button>
+            <Card shapeIndex={1} tone="sand" className="p-0">
+              <details open className="group p-6">
+                <summary className="flex cursor-pointer list-none items-center gap-3 font-display text-2xl text-[#2C2C24] [&::-webkit-details-marker]:hidden">
+                  <CaretRight
+                    size={22}
+                    weight="bold"
+                    aria-hidden
+                    className="shrink-0 text-[#5D7052] transition-transform duration-300 group-open:rotate-90"
+                  />
+                  How mistakes and drilling work
+                </summary>
+                <div className="mt-5 grid gap-4 md:grid-cols-2">
+                  <div className="rounded-2xl border border-[#DED8CF] bg-white/60 p-5">
+                    <div className="mb-3 flex items-center gap-3">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#A85448]/12 text-[#A85448]">
+                        <WarningCircle size={22} weight="duotone" />
+                      </span>
+                      <h3 className="font-display text-xl text-[#2C2C24]">Mistakes</h3>
+                    </div>
+                    <p className="text-sm leading-relaxed text-[#4A4A40]">
+                      Every auto-marked question you get wrong is saved here as one mistake, grouped
+                      by level and part &mdash; what you wrote next to the expected answer.
+                    </p>
+                    <div className="mt-4 flex flex-wrap items-center gap-2">
+                      <span className="status-fail">Active</span>
+                      <CaretRight size={16} weight="bold" className="text-[#78786C]" />
+                      <span className="text-xs font-bold text-[#78786C]">answer it right again</span>
+                      <CaretRight size={16} weight="bold" className="text-[#78786C]" />
+                      <span className="status-pass">Resolved</span>
+                    </div>
+                    <p className="mt-3 text-xs leading-relaxed text-[#78786C]">
+                      Nothing is removed automatically &mdash; they stay until you delete them.
+                      Writing feedback is tracked separately and isn&rsquo;t drillable.
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-[#DED8CF] bg-white/60 p-5">
+                    <div className="mb-3 flex items-center gap-3">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#5D7052]/12 text-[#5D7052]">
+                        <Crosshair size={22} weight="duotone" />
+                      </span>
+                      <h3 className="font-display text-xl text-[#2C2C24]">Drilling</h3>
+                    </div>
+                    <p className="text-sm leading-relaxed text-[#4A4A40]">
+                      Tick mistakes into a reusable <strong>Drill Set</strong>, or use &ldquo;Practice
+                      similar for this part&rdquo; to drill a whole part at once. Two ways to drill:
+                    </p>
+                    <div className="mt-4 space-y-2">
+                      <div className="flex items-start gap-3 rounded-xl bg-[#5D7052]/10 p-3">
+                        <Shuffle size={18} weight="bold" className="mt-0.5 shrink-0 text-[#5D7052]" />
+                        <p className="text-xs leading-relaxed text-[#4A4A40]">
+                          <strong className="text-[#2C2C24]">Practice similar</strong> &mdash; fresh
+                          exercises from the same weak spot, so you learn the skill, not the answer.
+                          Keeps an attempted/correct tally.
+                        </p>
+                      </div>
+                      <div className="flex items-start gap-3 rounded-xl bg-[#183F73]/10 p-3">
+                        <ClockCounterClockwise
+                          size={18}
+                          weight="bold"
+                          className="mt-0.5 shrink-0 text-[#183F73]"
+                        />
+                        <p className="text-xs leading-relaxed text-[#4A4A40]">
+                          <strong className="text-[#2C2C24]">Redo originals</strong> &mdash; replay
+                          the exact questions you missed. Getting one right resolves the mistake.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              ) : null}
+              </details>
             </Card>
           </Section>
-
 
           <Section maxWidth="2xl" spacing="sm">
             <div className="grid gap-4 md:grid-cols-3">
               <Card shapeIndex={0} tone="sand" className="px-6 py-5">
                 <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#4A4A40]">
-                  {t("stats.stored")}
+                  Stored mistakes
                 </p>
                 <p className="font-display text-4xl font-bold text-[#A85448]">
                   {visibleMistakes.length}
                 </p>
                 <p className="mt-2 text-sm text-[#4A4A40]">
-                  {level ? t("stats.storedLevel", { level: level.replace(/_/g, " ") }) : t("stats.storedAll")}
+                  {level ? `${level} only.` : "All levels."}
                 </p>
               </Card>
               <Card shapeIndex={2} className="px-6 py-5">
                 <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#78786C]">
-                  {t("stats.active")}
+                  Active
                 </p>
                 <p className="font-display text-4xl font-bold text-[#2C2C24]">
                   {activeMistakes.length}
                 </p>
-                <p className="mt-2 text-sm text-[#78786C]">{t("stats.activeNote")}</p>
+                <p className="mt-2 text-sm text-[#78786C]">Still worth drilling.</p>
               </Card>
               <Card shapeIndex={4} className="px-6 py-5">
                 <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#78786C]">
-                  {t("stats.resolved")}
+                  Resolved
                 </p>
                 <p className="font-display text-4xl font-bold text-[#5D7052]">
                   {resolvedMistakes.length}
                 </p>
-                <p className="mt-2 text-sm text-[#78786C]">{t("stats.resolvedNote")}</p>
+                <p className="mt-2 text-sm text-[#78786C]">Kept until you delete them.</p>
               </Card>
             </div>
           </Section>
@@ -532,28 +529,37 @@ export function DashboardMistakesHub({
         <Section maxWidth="2xl" spacing="sm">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-dashed border-[#DED8CF] pb-4">
             <div>
-              <p className="eyebrow mb-2">{t("drillHome.eyebrow")}</p>
-              <h2 className="font-display text-3xl text-[#2C2C24]">{t("drillHome.heading")}</h2>
-              <p className="mt-2 text-[#78786C]">{t("drillHome.note")}</p>
+              <p className="eyebrow mb-2">Drill Sets</p>
+              <h2 className="font-display text-3xl text-[#2C2C24]">Reusable mistake practice.</h2>
+              <p className="mt-2 text-[#78786C]">
+                Create new sets from the Mistakes tab by selecting individual mistakes.
+              </p>
             </div>
             <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                onClick={() => navigate("drill", level, undefined, "similar")}
+                disabled={visibleMistakes.length === 0}
+              >
+                Practice more
+              </Button>
               <Button type="button" variant="outline" onClick={() => navigate("mistakes", level)}>
-                {t("drillHome.chooseMistakes")}
+                Choose mistakes
               </Button>
             </div>
           </div>
 
           {drillSets.length === 0 ? (
             <Card shapeIndex={1} className="py-16 text-center">
-              <p className="eyebrow mb-3">{t("drillHome.empty.eyebrow")}</p>
+              <p className="eyebrow mb-3">No drill sets yet</p>
               <h2 className="mb-3 font-display text-4xl text-[#2C2C24]">
-                {t("drillHome.empty.heading")}
+                Build one from Mistakes.
               </h2>
               <p className="mx-auto mb-6 max-w-md text-[#78786C]">
-                {t("drillHome.empty.body")}
+                Pick any individual mistakes, name the set, then drill it whenever you want.
               </p>
               <Button type="button" onClick={() => navigate("mistakes", level)}>
-                {t("drillHome.empty.cta")}
+                Create a drill set
               </Button>
             </Card>
           ) : (
@@ -561,15 +567,16 @@ export function DashboardMistakesHub({
               {drillSets.map((set, index) => (
                 <Card key={set.id} shapeIndex={index} lift className="flex flex-col gap-4">
                   <div>
-                    <p className="eyebrow mb-2">{t("drillHome.customSet")}</p>
+                    <p className="eyebrow mb-2">Custom set</p>
                     <h3 className="font-display text-2xl text-[#2C2C24]">{set.name}</h3>
                     <p className="mt-2 text-sm text-[#78786C]">
-                      {t("drillHome.itemCount", { count: set.itemCount, date: formatDate(set.updated_at) })}
+                      {set.itemCount} selected mistake{set.itemCount === 1 ? "" : "s"} - updated{" "}
+                      {formatDate(set.updated_at)}
                     </p>
                   </div>
                   <div className="mt-auto flex flex-wrap gap-2">
                     <Button type="button" size="sm" onClick={() => navigate("drill", level, set.id, "similar")}>
-                      {t("drillHome.practiceSimilar")}
+                      Practice similar
                     </Button>
                     <Button
                       type="button"
@@ -577,7 +584,7 @@ export function DashboardMistakesHub({
                       size="sm"
                       onClick={() => navigate("drill", level, set.id, "exact")}
                     >
-                      {t("drillHome.redoOriginals")}
+                      Redo originals
                     </Button>
                     <DrillSetDeleteButton setId={set.id} name={set.name} />
                   </div>
@@ -594,26 +601,26 @@ export function DashboardMistakesHub({
             {visiblePapers.length === 0 ? (
               <div className="p-10 text-center">
                 <p className="mb-3 font-display text-2xl text-[#2C2C24]">
-                  {t("papers.empty.heading")}
+                  No completed papers here.
                 </p>
                 <p className="mx-auto mb-6 max-w-md text-[#78786C]">
-                  {t("papers.empty.body")}
+                  Complete a paper and it will appear here for review.
                 </p>
                 <Link href="/practice">
-                  <Button>{t("papers.empty.cta")}</Button>
+                  <Button>Choose a paper</Button>
                 </Link>
               </div>
             ) : (
-              <div className="no-scrollbar overflow-x-auto">
-                <table className="paper-table max-md:min-w-[560px]">
+              <div className="overflow-x-auto">
+                <table className="paper-table">
                   <thead>
                     <tr>
-                      <th className="pl-8">{t("papers.table.date")}</th>
-                      <th>{t("papers.table.level")}</th>
-                      <th>{t("papers.table.part")}</th>
-                      <th>{t("papers.table.title")}</th>
-                      <th>{t("papers.table.score")}</th>
-                      <th className="pr-8">{t("papers.table.actions")}</th>
+                      <th className="pl-8">Date</th>
+                      <th>Level</th>
+                      <th>Part</th>
+                      <th>Title</th>
+                      <th>Score</th>
+                      <th className="pr-8">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -622,7 +629,7 @@ export function DashboardMistakesHub({
                         <td className="pl-8 whitespace-nowrap">{formatDate(paper.created_at)}</td>
                         <td>
                           <span className="inline-flex rounded-full bg-[#E6DCCD] px-2.5 py-0.5 text-xs font-bold text-[#4A4A40]">
-                            {paper.exam.replace(/_/g, " ")}
+                            {paper.exam}
                           </span>
                         </td>
                         <td>
@@ -643,7 +650,7 @@ export function DashboardMistakesHub({
                           <div className="flex flex-wrap items-center gap-2">
                             <Link href={attemptHref(paper)} className="inline-flex">
                               <Button variant="outline" size="sm" className="w-[150px]">
-                                {isWritingPart(paper.part) ? t("papers.openFeedback") : t("papers.reviewPaper")}
+                                {isWritingPart(paper.part) ? "Open feedback" : "Review paper"}
                               </Button>
                             </Link>
                             <Button
@@ -653,7 +660,7 @@ export function DashboardMistakesHub({
                               className="w-[130px] justify-start"
                               onClick={() => navigate("mistakes", paper.exam)}
                             >
-                              {t("papers.viewMistakes")}
+                              View mistakes
                             </Button>
                             <AttemptDeleteButton attemptId={paper.id} title={paper.title} />
                           </div>

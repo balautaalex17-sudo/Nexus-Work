@@ -1,14 +1,9 @@
-"use client";
-
-import { useTranslations } from "next-intl";
-
 interface ScoreSummaryProps {
   score: number;
   maxScore: number;
 }
 
 export function ScoreSummary({ score, maxScore }: ScoreSummaryProps) {
-  const t = useTranslations("practice");
   const pct = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
   const tone =
     pct >= 80
@@ -19,7 +14,7 @@ export function ScoreSummary({ score, maxScore }: ScoreSummaryProps) {
 
   return (
     <div className="score-banner">
-      <span>{t("result")}</span>
+      <span>Result</span>
       <span className="score-fraction">
         {score}
         <span style={{ color: "var(--border)" }}> / {maxScore}</span>

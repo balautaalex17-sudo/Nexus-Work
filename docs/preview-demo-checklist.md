@@ -60,9 +60,7 @@ Read decrypted values via `GET /v9/projects/{id}/env/{envId}` (needs a Vercel to
 - [ ] `SUPABASE_SERVICE_ROLE_KEY` — missing = audio Storage upload 404/401
 - [ ] `AZURE_SPEECH_KEY` + `AZURE_SPEECH_REGION` — missing = no audio
 - [ ] `OPENROUTER_API_KEY` — missing = no generation
-- [ ] `OPENROUTER_MODEL` = `anthropic/claude-haiku-4.5` (strict/default model: retries, UoE parts, key-check fallback)
-- [ ] `OPENROUTER_GENERATION_MODEL` = `google/gemini-3.5-flash` (fast first-attempt gen; this is the speed knob)
-- [ ] `OPENROUTER_KEY_CHECK_MODEL` = `anthropic/claude-sonnet-4.6` (answer-key judge)
+- [ ] `OPENROUTER_MODEL` = `anthropic/claude-haiku-4.5` (fast gen)
 - [ ] Env changes only apply on the **next deploy** of each target (push to rebuild).
 
 ---

@@ -1,6 +1,5 @@
 "use client";
 
-import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { changePasswordAction, signOutEverywhereAction } from "@/actions/account";
 import { type AuthState } from "@/app/(auth)/actions";
@@ -12,20 +11,19 @@ const initialState: AuthState = {};
 const labelClass = "mb-2 ml-5 block text-xs font-bold uppercase tracking-wider text-[#78786C]";
 
 export function AccountSecurity() {
-  const t = useTranslations("settings");
   const [state, formAction, pending] = useActionState(changePasswordAction, initialState);
 
   return (
     <Card shapeIndex={2} className="flex flex-col gap-6">
       <div>
-        <h2 className="font-display text-xl text-[#2C2C24]">{t("account.security.heading")}</h2>
-        <p className="text-sm text-[#78786C]">{t("account.security.body")}</p>
+        <h2 className="font-display text-xl text-[#2C2C24]">Security</h2>
+        <p className="text-sm text-[#78786C]">Change your password or sign out of every device.</p>
       </div>
 
       <form action={formAction} className="flex flex-col gap-5">
         <div>
           <label htmlFor="currentPassword" className={labelClass}>
-            {t("account.security.current")}
+            Current password
           </label>
           <Input
             id="currentPassword"
@@ -38,7 +36,7 @@ export function AccountSecurity() {
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
             <label htmlFor="password" className={labelClass}>
-              {t("account.security.new")}
+              New password
             </label>
             <Input
               id="password"
@@ -51,7 +49,7 @@ export function AccountSecurity() {
           </div>
           <div>
             <label htmlFor="confirmPassword" className={labelClass}>
-              {t("account.security.confirm")}
+              Confirm new password
             </label>
             <Input
               id="confirmPassword"
@@ -74,13 +72,13 @@ export function AccountSecurity() {
           </p>
         ) : null}
         <Button type="submit" disabled={pending} variant="outline" size="sm" className="self-start">
-          {pending ? t("account.security.updating") : t("account.security.update")}
+          {pending ? "Updating..." : "Update password"}
         </Button>
       </form>
 
       <form action={signOutEverywhereAction} className="border-t border-[#DED8CF]/60 pt-5">
         <Button type="submit" variant="ghost" size="sm">
-          {t("account.security.signOutAll")}
+          Sign out of all sessions
         </Button>
       </form>
     </Card>

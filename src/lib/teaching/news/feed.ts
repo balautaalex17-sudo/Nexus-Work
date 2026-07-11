@@ -1,9 +1,7 @@
 import "server-only";
 
 import crypto from "crypto";
-import { after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { warmDisabled, acquireWarmLock, consumeWarmBudget } from "@/lib/teaching/news/warmGuards";
 import type { FeedArticle, ReadableArticle } from "@/lib/teaching/feedTypes";
 import type { DerivedTopic } from "@/lib/teaching/forYouTopics";
 import { runWithConcurrency } from "@/lib/concurrency";
@@ -12,7 +10,6 @@ import { enrichArticle } from "./enrich";
 import { cacheNewsImage } from "./imageCache";
 import { levelArticleBody, levelHeadlines, type LeveledBody } from "./leveling";
 import { rankAndSelect } from "./rank";
-import { learnLangName } from "@/lib/teaching/language";
 
 // The feed orchestrator. A topic's leveled feed is generated once and reused for
 // an hour (across all learners at that level). Headlines are leveled at feed
@@ -20,38 +17,23 @@ import { learnLangName } from "@/lib/teaching/language";
 // (cached forever). Uses the admin client because leveled_articles is a shared
 // cache written by the service role (RLS allows authenticated reads only).
 
-const FEED_TTL_MS = 60 * 60 * 1000; // freshness mark: past this, serve + background top-up (no longer a serve gate)
-/** Article-bank viability (Instant Learn spec §1): banked rows are feed-servable
- *  this long. Matches RECENT_WINDOW_MS so feeds and rails agree on "current". */
-export const FEED_VIABLE_MS = 3 * 24 * 60 * 60 * 1000;
-const FEED_REFRESH_LOCK_TTL = 180; // seconds; one background top-up per topic cell
-const FEED_REFRESH_COST = 3; // expandQueries + levelHeadlines ≈ 2-3 AI calls
+const FEED_TTL_MS = 60 * 60 * 1000; // reuse a topic+level feed within the hour
 const FEED_MIN_CACHED = 6; // a "warm" feed needs at least this many recent rows
-const FEED_LIMIT = 14; // portal depth: hero + rail + top picks + latest list
-const ENRICH_CONCURRENCY = 18; // ≥ candidate pool → a single best-effort enrich wave
-// Partition window for most-read / related / neighbors: wider than the 1h feed
-// TTL so those rails stay populated between fresh fetches, bounded so they never
-// surface stale news.
-const RECENT_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
+const ENRICH_CONCURRENCY = 14; // ≥ candidate pool → a single best-effort enrich wave
 
 const READ_MINUTES: Record<string, number> = { A1: 2, A2: 2, B1: 3, B2: 3, C1: 4, C2: 4 };
 function readMinutes(level: string): number {
   return READ_MINUTES[level] ?? 3;
 }
 
-function articleId(topicNorm: string, level: string, language: string, url: string): string {
-  return crypto.createHash("sha256").update(`${topicNorm}|${level}|${language}|${url}`).digest("hex");
+function articleId(topicNorm: string, level: string, url: string): string {
+  return crypto.createHash("sha256").update(`${topicNorm}|${level}|${url}`).digest("hex");
 }
 
 interface ArticleBody {
   raw_title?: string;
   raw_description?: string;
   leveled?: LeveledBody | null;
-  // The CONTENT language the article is written in (en/es/fr). Drives body leveling
-  // and the gloss source language. Absent on old (English) rows → treated as "en".
-  language?: string;
-  // RSS <pubDate> as ISO (from the provider), or null/absent when unknown.
-  published_at?: string | null;
   // Per-L1 pre-glossed word maps, keyed by language code (e.g. "ro" -> { word -> gloss }).
   // Shared across all learners with the same native language (U5).
   glosses?: Record<string, Record<string, string>>;
@@ -69,104 +51,43 @@ interface ArticleRow {
 }
 
 /** Refresh options (A3): `force` skips the warm-cache early return; `excludeIds`
- *  drops already-shown stories so a re-fetch actually varies the set. `model`
- *  overrides the leveling model for THIS call only (the landing demo passes its
- *  cheapest model; absent = the pipeline default, unchanged for real users). */
+ *  drops already-shown stories so a re-fetch actually varies the set. */
 export interface FeedOpts {
   force?: boolean;
   excludeIds?: string[];
-  model?: string;
 }
 
-export async function getFeed(
-  topic: string,
-  level: string,
-  language: string,
-  opts?: FeedOpts,
-): Promise<FeedArticle[]> {
+export async function getFeed(topic: string, level: string, opts?: FeedOpts): Promise<FeedArticle[]> {
   const admin = createAdminClient();
   const topicNorm = topic.toLowerCase().trim();
-  const since = new Date(Date.now() - FEED_VIABLE_MS).toISOString();
+  const since = new Date(Date.now() - FEED_TTL_MS).toISOString();
   const exclude = new Set(opts?.excludeIds ?? []);
 
-  // Bank-first (Instant Learn spec §1-2): serve any VIABLE banked rows
-  // immediately — the 3-day window, not the old 1h TTL. The 1h mark now only
-  // decides whether a silent background top-up runs. A forced refresh (the
-  // user's refresh button) still skips the cache and blocks, preserving its
-  // "visibly new stories" contract. The topic column stays clean (For-you
-  // derivation reads it); language partitions via the body JSONB (no
-  // migration). Old English rows have no body.language → they don't match
-  // "en" and re-level once.
+  // Cache hit: recent leveled rows for this topic + level. A forced refresh skips
+  // this so we re-fetch the latest from the source.
   if (!opts?.force) {
     const { data: cached } = await admin
       .from("leveled_articles")
-      .select(
-        "id, title, source_name, image_url, source_url, level, created_at, published_at:body->>published_at",
-      )
+      .select("id, title, source_name, image_url, source_url, level")
       .eq("topic", topicNorm)
       .eq("level", level)
-      .eq("body->>language", language)
       .gte("created_at", since)
       .order("created_at", { ascending: false })
-      .limit(FEED_LIMIT);
+      .limit(9);
 
     if (cached && cached.length >= FEED_MIN_CACHED) {
-      const newest = Date.parse(cached[0].created_at);
-      if (Number.isFinite(newest) && Date.now() - newest > FEED_TTL_MS) {
-        // Exclude the currently-banked ids so the top-up genuinely VARIES the
-        // bank (re-upserting the same stories would only bump created_at).
-        scheduleFeedRefresh(topic, level, language, cached.map((r) => r.id));
-      }
       return cached.map((r, i) =>
-        toFeedArticle(r.id, r.title, r.source_name, r.image_url, r.source_url, level, i, r.published_at),
+        toFeedArticle(r.id, r.title, r.source_name, r.image_url, r.source_url, level, i),
       );
     }
   }
 
-  return fetchAndStoreFeed(topic, level, language, exclude, opts?.model);
-}
-
-/** Background top-up: re-run the cold pipeline post-response. Lock + budget +
- *  kill-switch guarded; best-effort (a failure just leaves the stale-but-viable
- *  feed serving until the next trigger). Only called from request scope. */
-function scheduleFeedRefresh(
-  topic: string,
-  level: string,
-  language: string,
-  excludeIds: string[],
-): void {
-  if (warmDisabled()) return;
-  after(async () => {
-    try {
-      const key = `feed:${topic.toLowerCase().trim()}:${level}:${language}`;
-      if (!(await acquireWarmLock(key, FEED_REFRESH_LOCK_TTL))) return;
-      if (!(await consumeWarmBudget(FEED_REFRESH_COST))) return;
-      await fetchAndStoreFeed(topic, level, language, new Set(excludeIds));
-    } catch (error) {
-      console.error("[warm] feed refresh failed", topic, error);
-    }
-  });
-}
-
-// Cold / stale / forced path: fetch the candidate pool (fast — no publisher
-// fetch), then level headlines and enrich photos IN PARALLEL (independent:
-// leveling needs only the title + Bing's description seed; enrich UPGRADES
-// image/summary/source). Merge with the Bing-provided floor, drop
-// already-shown stories, rank interest-first, proxy images for the chosen
-// stories, and store. Shared by the blocking cold serve and the background
-// top-up above.
-async function fetchAndStoreFeed(
-  topic: string,
-  level: string,
-  language: string,
-  exclude: Set<string>,
-  model?: string,
-): Promise<FeedArticle[]> {
-  const admin = createAdminClient();
-  const topicNorm = topic.toLowerCase().trim();
-  const langName = learnLangName(language);
-
-  const pool = await fetchCandidates(topic, language);
+  // Cold / stale / forced: fetch the candidate pool (fast — no publisher fetch),
+  // then level headlines and enrich photos IN PARALLEL (independent: leveling
+  // needs only the title + Bing's description seed; enrich UPGRADES image/summary
+  // /source). Merge with the Bing-provided floor, drop already-shown stories,
+  // rank interest-first, proxy images for the chosen stories, and store.
+  const pool = await fetchCandidates(topic);
   if (pool.length === 0) return [];
 
   const preItems: RawNewsItem[] = pool.map((c) => ({
@@ -175,10 +96,9 @@ async function fetchAndStoreFeed(
     source: c.sourceName ?? "News",
     url: c.link,
     imageUrl: c.thumb,
-    publishedAt: c.pubDate,
   }));
   const [leveled, enriched] = await Promise.all([
-    levelHeadlines(preItems, level, langName, model),
+    levelHeadlines(preItems, level),
     runWithConcurrency(pool, ENRICH_CONCURRENCY, (c) => enrichArticle(c.link)),
   ]);
 
@@ -193,7 +113,6 @@ async function fetchAndStoreFeed(
         source: e.host ?? c.sourceName ?? "News",
         url: e.finalUrl ?? c.link,
         imageUrl: e.imageUrl ?? c.thumb ?? null,
-        publishedAt: c.pubDate,
       } as RawNewsItem,
       headline: leveled[i]?.headline ?? c.title,
       interest: leveled[i]?.interest ?? 0.5,
@@ -203,9 +122,7 @@ async function fetchAndStoreFeed(
   // Drop already-shown stories (a forced refresh varies the set). The id basis is
   // the final (merged) url — same as before, so client excludeIds still match.
   const kept =
-    exclude.size > 0
-      ? merged.filter((m) => !exclude.has(articleId(topicNorm, level, language, m.item.url)))
-      : merged;
+    exclude.size > 0 ? merged.filter((m) => !exclude.has(articleId(topicNorm, level, m.item.url))) : merged;
   if (kept.length === 0) return [];
 
   const chosen = rankAndSelect(
@@ -215,39 +132,27 @@ async function fetchAndStoreFeed(
       source: m.item.source,
       interest: m.interest,
     })),
-    { max: FEED_LIMIT },
   );
   const selected = chosen.map((i) => ({ item: kept[i].item, headline: kept[i].headline }));
 
   const images = await Promise.all(selected.map((s) => cacheNewsImage(s.item.imageUrl)));
 
-  // Stagger created_at by rank (item 0 newest) so warm-cache reads — which order
-  // by created_at desc — reproduce this exact display order, and prev/next
-  // neighbors in the reader follow the feed's own sequence.
-  const now = Date.now();
+  const nowIso = new Date().toISOString();
   const rows = selected.map((s, i) => ({
-    id: articleId(topicNorm, level, language, s.item.url),
+    id: articleId(topicNorm, level, s.item.url),
     topic: topicNorm,
     level,
     title: s.headline,
     source_name: s.item.source,
     source_url: s.item.url,
     image_url: images[i],
-    body: {
-      raw_title: s.item.title,
-      raw_description: s.item.description,
-      leveled: null,
-      language,
-      published_at: s.item.publishedAt ?? null,
-    } as ArticleBody,
-    created_at: new Date(now - i * 1000).toISOString(),
+    body: { raw_title: s.item.title, raw_description: s.item.description, leveled: null } as ArticleBody,
+    created_at: nowIso,
   }));
 
   await admin.from("leveled_articles").upsert(rows, { onConflict: "id" });
 
-  return rows.map((r, i) =>
-    toFeedArticle(r.id, r.title, r.source_name, r.image_url, r.source_url, level, i, r.body.published_at ?? null),
-  );
+  return rows.map((r, i) => toFeedArticle(r.id, r.title, r.source_name, r.image_url, r.source_url, level, i));
 }
 
 function toFeedArticle(
@@ -258,7 +163,6 @@ function toFeedArticle(
   sourceUrl: string | null,
   level: string,
   index: number,
-  publishedAt?: string | null,
 ): FeedArticle {
   return {
     id,
@@ -267,7 +171,6 @@ function toFeedArticle(
     level,
     minutes: readMinutes(level),
     image,
-    publishedAt: publishedAt ?? null,
     sourceUrl: sourceUrl ?? null,
     tall: index % 3 === 0, // every third tile taller for masonry rhythm
   };
@@ -275,7 +178,7 @@ function toFeedArticle(
 
 // --- "For you" blended feed (U3) ---
 
-const FORYOU_MAX = FEED_LIMIT; // total items in the blended stream (portal depth)
+const FORYOU_MAX = 9; // total items in the blended stream
 const FORYOU_TOPIC_CONCURRENCY = 2; // a cold getFeed is heavy; cap parallel topics
 const FORYOU_TOPIC_TIMEOUT_MS = 12000; // drop a slow topic, ship what resolved
 
@@ -296,7 +199,6 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
  */
 export async function getForYouFeed(
   level: string,
-  language: string,
   topics: DerivedTopic[],
   opts?: FeedOpts,
 ): Promise<FeedArticle[]> {
@@ -310,7 +212,7 @@ export async function getForYouFeed(
       const topicOpts: FeedOpts | undefined = opts
         ? { force: opts.force && i === 0, excludeIds: opts.excludeIds }
         : undefined;
-      const feed = await withTimeout(getFeed(t.topic, level, language, topicOpts), FORYOU_TOPIC_TIMEOUT_MS);
+      const feed = await withTimeout(getFeed(t.topic, level, topicOpts), FORYOU_TOPIC_TIMEOUT_MS);
       return feed.map((a) => ({ ...a, sourceTopic: t.topic, reason: t.reason }));
     } catch {
       return [] as FeedArticle[];
@@ -359,7 +261,7 @@ function interleaveCoherent(lists: FeedArticle[][], max: number): FeedArticle[] 
 }
 
 /** Read an article, leveling its body on first open (then cached on the row). */
-export async function getOrLevelArticle(id: string, model?: string): Promise<ReadableArticle | null> {
+export async function getOrLevelArticle(id: string): Promise<ReadableArticle | null> {
   const admin = createAdminClient();
   const { data } = await admin
     .from("leveled_articles")
@@ -377,8 +279,6 @@ export async function getOrLevelArticle(id: string, model?: string): Promise<Rea
       leveled = await levelArticleBody(
         { title: body.raw_title ?? data.title, description: body.raw_description ?? "" },
         data.level,
-        learnLangName(body.language ?? "en"),
-        model,
       );
       await admin
         .from("leveled_articles")
@@ -386,176 +286,30 @@ export async function getOrLevelArticle(id: string, model?: string): Promise<Rea
         .eq("id", id);
     } catch (error) {
       console.error("[feed] levelArticleBody failed", error);
-      // The row is real (found above) — this is a transient AI-call failure
-      // (rate limit, provider outage, etc.), not a missing article. Throw
-      // instead of returning null so the caller can tell "doesn't exist"
-      // (true 404) apart from "temporarily unavailable" (retry-able).
-      throw new Error("LEVEL_FAILED");
+      return null;
     }
   }
-
-  const paragraphs = leveled.paragraphs ?? [];
-  // Real read time from the actual leveled text; level estimate as fallback.
-  const words = paragraphs.join(" ").split(/\s+/).filter(Boolean).length;
-  const minutes = words > 0 ? Math.min(8, Math.max(1, Math.round(words / 170))) : readMinutes(data.level);
 
   return {
     title: leveled.title || data.title,
     source: data.source_name ?? "News",
     sourceUrl: data.source_url ?? null,
-    topic: data.topic,
-    language: body.language ?? "en",
     level: data.level,
-    minutes,
+    minutes: readMinutes(data.level),
     image: data.image_url,
-    publishedAt: body.published_at ?? null,
-    paragraphs,
-    // Old cached rows have no blocks — the reader renders plain paragraphs and
-    // hides the In-brief/tags cards.
-    blocks: leveled.blocks ?? null,
-    keyPoints: leveled.keyPoints ?? [],
-    tags: leveled.tags ?? [],
+    paragraphs: leveled.paragraphs ?? [],
   };
-}
-
-/** Bump the real "opens" counter (best-effort, never blocks). Called from a
- *  client-mount action so <Link> prefetches never inflate it (KTD3). */
-export async function recordArticleOpen(id: string): Promise<void> {
-  try {
-    const admin = createAdminClient();
-    await admin.rpc("increment_article_opens", { p_id: id });
-  } catch {
-    /* a popularity counter must never break reading */
-  }
-}
-
-// Shared row shape for the partition rails (most-read / related / neighbors).
-interface RailRow {
-  id: string;
-  title: string;
-  source_name: string | null;
-  image_url: string | null;
-  source_url: string | null;
-  level: string;
-  published_at: string | null;
-}
-
-const RAIL_SELECT = "id, title, source_name, image_url, source_url, level, published_at:body->>published_at";
-
-function railToArticles(rows: RailRow[] | null): FeedArticle[] {
-  return (rows ?? []).map((r, i) =>
-    toFeedArticle(r.id, r.title, r.source_name, r.image_url, r.source_url, r.level, i, r.published_at),
-  );
-}
-
-/**
- * "Most read": the genuinely most-opened recent articles in the viewer's
- * (level, language) partition — topic-scoped in topic mode. Only rows with real
- * opens qualify; the bundle pads from the current feed when tracking is young,
- * so no fake ordering is ever shown.
- */
-export async function getMostRead(
-  topic: string | null,
-  level: string,
-  language: string,
-  limit = 5,
-): Promise<FeedArticle[]> {
-  const admin = createAdminClient();
-  const since = new Date(Date.now() - RECENT_WINDOW_MS).toISOString();
-  let q = admin
-    .from("leveled_articles")
-    .select(RAIL_SELECT)
-    .eq("level", level)
-    .eq("body->>language", language)
-    .gt("opens", 0)
-    .gte("created_at", since)
-    .order("opens", { ascending: false })
-    .order("created_at", { ascending: false })
-    .limit(limit);
-  if (topic) q = q.eq("topic", topic.toLowerCase().trim());
-  const { data } = await q;
-  return railToArticles(data as RailRow[] | null);
-}
-
-/** Other recent articles from the SAME (topic, level, language) partition. */
-export async function getRelatedArticles(
-  topic: string,
-  level: string,
-  language: string,
-  excludeId: string,
-  limit = 3,
-): Promise<FeedArticle[]> {
-  const admin = createAdminClient();
-  const since = new Date(Date.now() - RECENT_WINDOW_MS).toISOString();
-  const { data } = await admin
-    .from("leveled_articles")
-    .select(RAIL_SELECT)
-    .eq("topic", topic.toLowerCase().trim())
-    .eq("level", level)
-    .eq("body->>language", language)
-    .neq("id", excludeId)
-    .gte("created_at", since)
-    .order("created_at", { ascending: false })
-    .limit(limit);
-  return railToArticles(data as RailRow[] | null);
-}
-
-export interface ArticleNeighbors {
-  prev: FeedArticle | null;
-  next: FeedArticle | null;
-}
-
-/**
- * The previous/next article in the article's own feed order (created_at is
- * staggered by rank at write time, so adjacency IS the feed sequence). Both
- * sides null when the partition has aged out — the reader hides the nav.
- */
-export async function getArticleNeighbors(id: string): Promise<ArticleNeighbors> {
-  const none: ArticleNeighbors = { prev: null, next: null };
-  const admin = createAdminClient();
-  const { data: cur } = await admin
-    .from("leveled_articles")
-    .select("topic, level, created_at, language:body->>language")
-    .eq("id", id)
-    .maybeSingle<{ topic: string; level: string; created_at: string; language: string | null }>();
-  if (!cur) return none;
-
-  const since = new Date(Date.now() - RECENT_WINDOW_MS).toISOString();
-  const lang = cur.language ?? "en";
-  const base = () =>
-    admin
-      .from("leveled_articles")
-      .select(RAIL_SELECT)
-      .eq("topic", cur.topic)
-      .eq("level", cur.level)
-      .eq("body->>language", lang)
-      .gte("created_at", since)
-      .limit(1);
-
-  const [prevRes, nextRes] = await Promise.all([
-    base().gt("created_at", cur.created_at).order("created_at", { ascending: true }),
-    base().lt("created_at", cur.created_at).order("created_at", { ascending: false }),
-  ]);
-  const prev = railToArticles(prevRes.data as RailRow[] | null)[0] ?? null;
-  const next = railToArticles(nextRes.data as RailRow[] | null)[0] ?? null;
-  return { prev, next };
 }
 
 export interface ArticleGlossSource {
   paragraphs: string[];
   /** Cached gloss map for the requested L1, or {} if not yet generated. */
   cached: Record<string, string>;
-  /** The article's CONTENT language NAME (translate FROM this), e.g. "Spanish". */
-  sourceLangName: string;
-  /** The article's CONTENT language CODE ("en" | "es" | "fr"), for scoping the
-   *  Personal Language Graph by language. */
-  language: string;
 }
 
 /**
- * The leveled paragraphs + any cached gloss map for one L1 (by language code) +
- * the article's content language. Used by the gloss action to decide which words
- * still need translating and which language to translate from.
+ * The leveled paragraphs + any cached gloss map for one L1 (by language code).
+ * Used by the gloss action to decide which words still need translating.
  */
 export async function getArticleGlossSource(
   id: string,
@@ -571,8 +325,7 @@ export async function getArticleGlossSource(
   const body = data.body ?? {};
   const paragraphs = body.leveled?.paragraphs ?? [];
   const cached = body.glosses?.[langCode] ?? {};
-  const language = body.language ?? "en";
-  return { paragraphs, cached, sourceLangName: learnLangName(language), language };
+  return { paragraphs, cached };
 }
 
 /** Persist a generated gloss map for one L1 onto the shared article row. */

@@ -7,9 +7,14 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
-import type { Exam } from "@/lib/exercises/types";
-import { EXAM_REGISTRY } from "@/lib/exams/registry";
-import { EXAM_FAMILIES, catalogPartsForExam, type PartGroupKey } from "@/lib/exams/partCatalog";
+import type { Exam, PartId } from "@/lib/exercises/types";
+import {
+  EXAM_ORDER,
+  EXAM_REGISTRY,
+  examLanguage,
+  examScale,
+  examSupportsPart,
+} from "@/lib/exams/registry";
 import {
   isWritingPart,
   writingAllowedGenres,
@@ -19,15 +24,110 @@ import {
   type WritingPartId,
 } from "@/lib/exercises/writing";
 
+type GroupKey = "useOfEnglish" | "reading" | "writing" | "listening" | "speaking";
+
+interface PartOption {
+  id: string;
+  label: string;
+  // `name`/`nameKey`: nameKey indexes practice.partNames; writing parts override
+  // `name` at render time from the exam spec (CEFR-specific), so it stays nullable.
+  name?: string;
+  nameKey: string;
+  group: GroupKey;
+}
+
+const PART_OPTIONS: PartOption[] = [
+  { id: "part1", label: "Part 1", nameKey: "part1", group: "useOfEnglish" },
+  { id: "part2", label: "Part 2", nameKey: "part2", group: "useOfEnglish" },
+  { id: "part3", label: "Part 3", nameKey: "part3", group: "useOfEnglish" },
+  { id: "part4", label: "Part 4", nameKey: "part4", group: "useOfEnglish" },
+  { id: "part5", label: "Part 5", nameKey: "part5", group: "reading" },
+  { id: "part6", label: "Part 6", nameKey: "part6", group: "reading" },
+  { id: "part7", label: "Part 7", nameKey: "part7", group: "reading" },
+  // IELTS Reading task types (each a standalone practice item under the Reading paper).
+  { id: "ielts_reading_tfng", label: "Part 1", nameKey: "ielts_reading_tfng", group: "reading" },
+  { id: "ielts_reading_headings", label: "Part 2", nameKey: "ielts_reading_headings", group: "reading" },
+  { id: "ielts_reading_completion", label: "Part 3", nameKey: "ielts_reading_completion", group: "reading" },
+  // DELE Reading task types (each a standalone practice item under the Reading paper).
+  { id: "dele_reading_matching", label: "Part 1", nameKey: "dele_reading_matching", group: "reading" },
+  { id: "dele_reading_gapped", label: "Part 2", nameKey: "dele_reading_gapped", group: "reading" },
+  { id: "dele_reading_cloze", label: "Part 3", nameKey: "dele_reading_cloze", group: "reading" },
+  // DELF Reading task types (each a standalone practice item under the Reading paper).
+  { id: "delf_reading_mcq", label: "Part 1", nameKey: "delf_reading_mcq", group: "reading" },
+  { id: "delf_reading_matching", label: "Part 2", nameKey: "delf_reading_matching", group: "reading" },
+  // DELF Listening task types (each a standalone practice item under the Listening paper).
+  { id: "delf_listening_mcq", label: "Part 1", nameKey: "delf_listening_mcq", group: "listening" },
+  { id: "delf_listening_matching", label: "Part 2", nameKey: "delf_listening_matching", group: "listening" },
+  // DELF Speaking tasks (each a standalone live practice under the Speaking paper).
+  { id: "delf_speaking_monologue", label: "Part 1", nameKey: "delf_speaking_monologue", group: "speaking" },
+  { id: "delf_speaking_interaction", label: "Part 2", nameKey: "delf_speaking_interaction", group: "speaking" },
+  // TOEFL iBT task types (each a standalone practice item under its section).
+  // Label is "Part N" so the 36px badge shows a clean number (it strips "Part ").
+  { id: "toefl_reading_mcq", label: "Part 1", nameKey: "toefl_reading_mcq", group: "reading" },
+  { id: "toefl_listening_mcq", label: "Part 1", nameKey: "toefl_listening_mcq", group: "listening" },
+  { id: "toefl_speaking_independent", label: "Part 1", nameKey: "toefl_speaking_independent", group: "speaking" },
+  { id: "toefl_speaking_integrated", label: "Part 2", nameKey: "toefl_speaking_integrated", group: "speaking" },
+  { id: "writing_part1", label: "Part 1", nameKey: "writing_part1", group: "writing" },
+  { id: "writing_part2", label: "Part 2", nameKey: "writing_part2", group: "writing" },
+  // IELTS Listening task types (each a standalone practice item under the Listening paper).
+  { id: "ielts_listening_completion", label: "Part 1", nameKey: "ielts_listening_completion", group: "listening" },
+  { id: "ielts_listening_mcq", label: "Part 2", nameKey: "ielts_listening_mcq", group: "listening" },
+  { id: "listening_part1", label: "Part 1", nameKey: "listening_part1", group: "listening" },
+  { id: "listening_part2", label: "Part 2", nameKey: "listening_part2", group: "listening" },
+  { id: "listening_part3", label: "Part 3", nameKey: "listening_part3", group: "listening" },
+  { id: "listening_part4", label: "Part 4", nameKey: "listening_part4", group: "listening" },
+  // DELE Listening task types (each a standalone practice item under the Listening paper).
+  { id: "dele_listening_mcq", label: "Part 1", nameKey: "dele_listening_mcq", group: "listening" },
+  { id: "dele_listening_matching", label: "Part 2", nameKey: "dele_listening_matching", group: "listening" },
+  { id: "speaking_part1", label: "Part 1", nameKey: "speaking_part1", group: "speaking" },
+  { id: "speaking_part2", label: "Part 2", nameKey: "speaking_part2", group: "speaking" },
+  { id: "speaking_part3", label: "Part 3", nameKey: "speaking_part3", group: "speaking" },
+  { id: "speaking_part4", label: "Part 4", nameKey: "speaking_part4", group: "speaking" },
+  // IELTS Speaking parts (each a standalone live practice under the Speaking paper).
+  { id: "ielts_speaking_part1", label: "Part 1", nameKey: "ielts_speaking_part1", group: "speaking" },
+  { id: "ielts_speaking_part2", label: "Part 2", nameKey: "ielts_speaking_part2", group: "speaking" },
+  { id: "ielts_speaking_part3", label: "Part 3", nameKey: "ielts_speaking_part3", group: "speaking" },
+  // DELE Speaking tasks (each a standalone live practice under the Speaking paper).
+  { id: "dele_speaking_monologo", label: "Part 1", nameKey: "dele_speaking_monologo", group: "speaking" },
+  { id: "dele_speaking_photo", label: "Part 2", nameKey: "dele_speaking_photo", group: "speaking" },
+];
+
 // Cambridge-style papers: Reading and Use of English share one paper, then
 // Writing, Listening, and Speaking. Each paper renders only its supported parts,
 // so a Writing-only exam (IELTS) shows just the Writing paper.
-const PAPERS: { labelKey: string; groups: PartGroupKey[] }[] = [
+const PAPERS: { labelKey: string; groups: GroupKey[] }[] = [
   { labelKey: "selector.paperReadingUoe", groups: ["useOfEnglish", "reading"] },
   { labelKey: "groups.writing", groups: ["writing"] },
   { labelKey: "groups.listening", groups: ["listening"] },
   { labelKey: "groups.speaking", groups: ["speaking"] },
 ];
+
+// Exam families. English exams split by scale (Cambridge = CEFR, IELTS = 9-band);
+// non-English exams (DELE = Spanish) get their own family so a Spanish exam never
+// lands inside the "Cambridge English" tab. Empty families are dropped, so DELE
+// only appears once an es exam exists in the registry.
+const EXAM_FAMILIES: { labelKey: string; exams: Exam[] }[] = [
+  {
+    labelKey: "selector.familyCambridge",
+    exams: EXAM_ORDER.filter((e) => examLanguage(e) === "en" && examScale(e) === "cefr"),
+  },
+  {
+    labelKey: "selector.familyIelts",
+    exams: EXAM_ORDER.filter((e) => examLanguage(e) === "en" && examScale(e) === "ielts_9band"),
+  },
+  {
+    labelKey: "selector.familyDele",
+    exams: EXAM_ORDER.filter((e) => examLanguage(e) === "es"),
+  },
+  {
+    labelKey: "selector.familyDelf",
+    exams: EXAM_ORDER.filter((e) => examLanguage(e) === "fr"),
+  },
+  {
+    labelKey: "selector.familyToefl",
+    exams: EXAM_ORDER.filter((e) => examScale(e) === "toefl_30"),
+  },
+].filter((family) => family.exams.length > 0);
 
 function ChevronRight() {
   return <CaretRight size={18} weight="bold" aria-hidden />;
@@ -43,7 +143,7 @@ export function PracticeSelectorForm() {
 
   const partOptions = useMemo(
     () =>
-      catalogPartsForExam(exam).map((option) => {
+      PART_OPTIONS.filter((option) => examSupportsPart(exam, option.id as PartId)).map((option) => {
         const name = t(`partNames.${option.nameKey}`);
         if (!isWritingPart(option.id)) return { ...option, name };
         // Writing part NAMES are CEFR-specific and come from the exam spec
@@ -99,7 +199,7 @@ export function PracticeSelectorForm() {
   })).filter((paper) => paper.options.length > 0);
 
   return (
-    <Section maxWidth="2xl" spacing="sm">
+    <Section maxWidth="2xl" spacing="default">
       <p className="eyebrow mb-3">{t("selector.eyebrow")}</p>
       <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight text-[#2C2C24] mb-3">
         {t("selector.heading")}
@@ -111,7 +211,7 @@ export function PracticeSelectorForm() {
           {EXAM_FAMILIES.map((family) => (
             <div key={family.labelKey}>
               <p className="eyebrow mb-4">{t(family.labelKey)}</p>
-              <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3 max-md:!grid-flow-col max-md:auto-cols-[76%] max-md:overflow-x-auto max-md:no-scrollbar max-md:snap-x max-md:snap-mandatory max-md:-mx-4 max-md:px-4 max-md:pb-2 max-md:scroll-px-4">
+              <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
                 {family.exams.map((id, index) => {
                   const meta = EXAM_REGISTRY[id].display;
                   return (
@@ -119,7 +219,7 @@ export function PracticeSelectorForm() {
                       key={id}
                       type="button"
                       onClick={() => chooseExam(id)}
-                      className="text-left transition-all duration-300 ease-organic hover:-translate-y-1 max-md:snap-center"
+                      className="text-left transition-all duration-300 ease-organic hover:-translate-y-1"
                     >
                       <Card
                         shapeIndex={index + 1}

@@ -1,7 +1,6 @@
 "use client";
 
 import { GearSix } from "@phosphor-icons/react/dist/ssr";
-import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -11,41 +10,21 @@ import { cn } from "@/lib/utils";
  * Settings is account-level, not a feature tab, so it lives as a standalone gear
  * button beside the brand rather than among Dashboard/Practice/Mistakes.
  */
-export function SettingsNavButton({
-  href = "/settings",
-  fallbackHref = "/dashboard",
-}: {
-  href?: string;
-  fallbackHref?: string;
-}) {
-  const t = useTranslations("nav");
+export function SettingsNavButton({ href = "/settings" }: { href?: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const active = pathname === href || (pathname?.startsWith(href + "/") ?? false);
 
   useEffect(() => {
     router.prefetch(href);
-    router.prefetch(fallbackHref);
-  }, [href, fallbackHref, router]);
-
-  const handleClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    if (!active) return;
-    // Already on settings: clicking again should dismiss it, not no-op a Link to the current URL.
-    event.preventDefault();
-    if (typeof window !== "undefined" && window.history.length > 1) {
-      router.back();
-    } else {
-      router.push(fallbackHref);
-    }
-  };
+  }, [href, router]);
 
   return (
     <Link
       href={href}
       prefetch
-      aria-label={t("settings")}
-      title={t("settings")}
-      onClick={handleClick}
+      aria-label="Settings"
+      title="Settings"
       onMouseEnter={() => router.prefetch(href)}
       onFocus={() => router.prefetch(href)}
       className={cn(

@@ -6,7 +6,7 @@ interface MistakesPageProps {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }
 
-type Mode = "mistakes" | "drill" | "papers" | "review";
+type Mode = "mistakes" | "drill" | "papers";
 type PracticeMode = "similar" | "exact" | null;
 
 function firstParam(value: string | string[] | undefined) {
@@ -17,7 +17,6 @@ function modeFromParam(value: string | string[] | undefined): Mode {
   const mode = firstParam(value);
   if (mode === "drill" || mode === "sets") return "drill";
   if (mode === "papers" || mode === "attempts") return "papers";
-  if (mode === "review") return "review";
   return "mistakes";
 }
 

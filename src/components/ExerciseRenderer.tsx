@@ -18,11 +18,9 @@ import { IeltsReadingCompletion } from "@/components/exercises/IeltsReadingCompl
 import { WordFormation } from "@/components/exercises/WordFormation";
 import { Writing } from "@/components/exercises/Writing";
 import { Speaking } from "@/components/exercises/Speaking";
-import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
 
 export function ExerciseRenderer(props: ExerciseProps) {
-  const t = useTranslations("practice");
   switch (props.exercise.type) {
     case "use_of_english_part1":
       return <MultipleChoiceCloze {...props} />;
@@ -94,6 +92,6 @@ export function ExerciseRenderer(props: ExerciseProps) {
     case "toefl_speaking_integrated":
       return <Speaking {...props} />;
     default:
-      return <p>{t("unsupported")}</p>;
+      return <p>Unsupported exercise type.</p>;
   }
 }

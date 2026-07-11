@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
 
 // Warm retrieval — production-weighted recall before the input. Shows the L1 gloss
 // and asks the learner to recall the English (recall is harder + stickier than
@@ -29,7 +28,6 @@ export function WarmRetrieval({
   onGrade?: (lemma: string, grade: number) => void;
   onDone: () => void;
 }) {
-  const t = useTranslations("learn.review");
   const cards = items && items.length > 0 ? items : STUB;
   const [i, setI] = useState(0);
   const [revealed, setRevealed] = useState(false);
@@ -48,9 +46,9 @@ export function WarmRetrieval({
   return (
     <div className="text-center">
       <p className="eyebrow">
-        {t("warmUpCounter", { current: i + 1, total: cards.length })}
+        Warm-up · {i + 1}/{cards.length}
       </p>
-      <p className="mt-1 text-sm text-[#78786C]">{t("warmUpSubtitle")}</p>
+      <p className="mt-1 text-sm text-[#78786C]">A few words from before, to bring them back.</p>
 
       <div className="mx-auto mt-5 max-w-sm">
         <button
@@ -60,17 +58,17 @@ export function WarmRetrieval({
         >
           <span className="block font-display text-3xl font-bold text-[#2C2C24]">{card.gloss || card.word}</span>
           <span className="mt-3 block text-sm font-semibold text-[#5D7052]">
-            {revealed ? card.word : t("tapToReveal")}
+            {revealed ? card.word : "Tap to reveal"}
           </span>
         </button>
 
         {revealed && (
           <div className="bubble-in mt-4 flex justify-center gap-2">
             <button type="button" onClick={() => grade(2)} className="begin-button">
-              {t("again")}
+              Again
             </button>
             <button type="button" onClick={() => grade(5)} className="submit-btn">
-              {t("gotIt")}
+              Got it
             </button>
           </div>
         )}

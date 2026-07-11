@@ -2,7 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { normalizeWord } from "@/lib/teaching/words";
-import type { DueReview, UnknownWord, VocabularyStats, VocabularyWord, WordStatus } from "@/lib/teaching/feedTypes";
+import type { DueReview, VocabularyStats, VocabularyWord, WordStatus } from "@/lib/teaching/feedTypes";
 import { initialSrs, isDue, isGraduated, schedule, type SrsState } from "@/lib/teaching/graph/srs";
 
 // The Personal Language Graph read/write layer (U6 + U7 — the keystone table).
@@ -26,14 +26,6 @@ interface WordRow {
   gloss: string | null;
   first_context: string | null;
   created_at: string;
-  source_article_id: string | null;
-  language: string;
-}
-
-interface ArticleMetaRow {
-  id: string;
-  title: string;
-  topic: string;
 }
 
 export interface SaveWordInput {
@@ -45,58 +37,16 @@ export interface SaveWordInput {
   articleId?: string | null;
 }
 
-export interface SaveWordResult {
-  ok: true;
-  /** Whether THIS call promoted the word into active learning. With a 1-tap
-   *  threshold this is true on every successful save (unless the daily limit
-   *  blocks the promotion). */
-  confirmed: boolean;
-}
-
-const MIN_TAPS_TO_CONFIRM = 1;
-
 /**
- * Count today's EXPLICIT-save promotions only (rows with save_taps >= 1 — the
- * signature saveWord's promoting tap stamps). Exposure promotions from
- * promoteExposedWords also stamp learning_started_at but never touch
- * save_taps (it stays at its column default, 0), so they're excluded here and
- * don't consume the learner's configurable daily save budget — that budget is
- * meant for deliberate saves only, not background reading.
- */
-async function countPromotedToday(
-  supabase: SupabaseClient,
-  userId: string,
-  now: Date,
-): Promise<{ count: number } | { error: string }> {
-  const startOfDay = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
-  ).toISOString();
-  const { count, error } = await supabase
-    .from("word_knowledge")
-    .select("*", { count: "exact", head: true })
-    .eq("user_id", userId)
-    .gte("learning_started_at", startOfDay)
-    .gte("save_taps", 1);
-  if (error) return { error: error.message };
-  return { count: count ?? 0 };
-}
-
-/**
- * Save a word into the graph. Idempotent per (user, lemma). A word already in
- * active learning/known just bumps times_seen (unchanged behaviour). A 'new'
- * (merely harvested, or never-before-seen) word promotes to 'learning' on a
- * SINGLE explicit save. The promoting tap is subject to the learner's
- * configurable daily save limit; hitting the limit still records the tap on an
- * existing row but returns limitReached: true — never a silent no-op.
+ * Save a word into the graph. Idempotent per (user, lemma): a re-save bumps
+ * times_seen + last_seen and keeps the ORIGINAL first context, never duplicating
+ * the row. Status starts at 'learning' (promotion to 'known' is the SRS's job, U7).
  */
 export async function saveWord(
   supabase: SupabaseClient,
   userId: string,
   input: SaveWordInput,
-  now: Date,
-  dailyLimit: number,
-  language: string,
-): Promise<SaveWordResult | { error: string; limitReached?: boolean; limit?: number }> {
+): Promise<{ ok: true } | { error: string }> {
   const lemma = normalizeWord(input.lemma || input.word);
   if (!lemma) return { error: "Empty word." };
   const display = input.word.trim().slice(0, 80);
@@ -105,139 +55,70 @@ export async function saveWord(
 
   const { data: existing } = await supabase
     .from("word_knowledge")
-    .select("id, first_context, gloss, times_seen, status, save_taps")
+    .select("id, first_context, gloss, times_seen, status")
     .eq("user_id", userId)
     .eq("lemma", lemma)
-    .eq("language", language)
     .maybeSingle<{
       id: string;
       first_context: string | null;
       gloss: string | null;
       times_seen: number;
       status: WordStatus;
-      save_taps: number;
     }>();
 
-  // Already active: idempotent bump, no re-confirmation needed (unchanged).
-  if (existing && existing.status !== "new") {
+  if (existing) {
     const patch: Record<string, unknown> = {
-      last_seen: now.toISOString(),
+      last_seen: new Date().toISOString(),
       times_seen: (existing.times_seen ?? 1) + 1,
     };
     if (gloss && !existing.gloss) patch.gloss = gloss;
     if (context && !existing.first_context) patch.first_context = context;
+    // Explicitly saving a merely-harvested ('new') word is active intent → promote
+    // it to 'learning' so it enters review. Never downgrade a 'known' word.
+    if (existing.status === "new") patch.status = "learning";
     const { error } = await supabase.from("word_knowledge").update(patch).eq("id", existing.id);
     if (error) return { error: error.message };
-    return { ok: true, confirmed: true };
-  }
-
-  const nextTaps = (existing?.save_taps ?? 0) + 1;
-  const confirming = nextTaps >= MIN_TAPS_TO_CONFIRM;
-
-  if (confirming) {
-    const promoted = await countPromotedToday(supabase, userId, now);
-    if ("error" in promoted) {
-      return { error: "Could not verify your daily limit — try again." };
-    }
-    if (promoted.count >= dailyLimit) {
-      // With a 1-tap threshold a brand-new lemma can confirm on its first tap,
-      // so `existing` may be null here — nothing to record in that case; the
-      // learner just retries after the limit resets.
-      if (existing) {
-        const { error } = await supabase
-          .from("word_knowledge")
-          .update({ save_taps: nextTaps })
-          .eq("id", existing.id);
-        if (error) return { error: error.message };
-      }
-      return { error: "Daily save limit reached.", limitReached: true, limit: dailyLimit };
-    }
-  }
-
-  const patch: Record<string, unknown> = {
-    last_seen: now.toISOString(),
-    save_taps: nextTaps,
-  };
-  if (existing) patch.times_seen = (existing.times_seen ?? 1) + 1;
-  if (gloss && !existing?.gloss) patch.gloss = gloss;
-  if (context && !existing?.first_context) patch.first_context = context;
-  if (confirming) {
-    patch.status = "learning";
-    patch.srs = initialSrs(now);
-    patch.learning_started_at = now.toISOString();
-  }
-
-  if (existing) {
-    const { error } = await supabase.from("word_knowledge").update(patch).eq("id", existing.id);
-    if (error) return { error: error.message };
-    return { ok: true, confirmed: confirming };
+    return { ok: true };
   }
 
   const { error } = await supabase.from("word_knowledge").insert({
     user_id: userId,
     lemma,
     display,
-    language,
-    status: confirming ? "learning" : "new",
+    status: "learning",
     gloss,
     first_context: context,
     source_article_id: input.articleId ?? null,
-    save_taps: nextTaps,
-    ...(confirming ? { srs: initialSrs(now), learning_started_at: now.toISOString() } : {}),
   });
   if (error) return { error: error.message };
-  return { ok: true, confirmed: confirming };
+  return { ok: true };
 }
 
-/** The learner's saved words (most recent first) + real counts for the tab.
- *  `language`, when given, scopes to one Learn content language ("en"|"es"|"fr")
- *  — otherwise every language is included (the existing cross-language view). */
+/** The learner's saved words (most recent first) + real counts for the tab. */
 export async function getVocabulary(
   supabase: SupabaseClient,
   userId: string,
-  language?: string,
 ): Promise<{ words: VocabularyWord[]; stats: VocabularyStats }> {
   // Show words the learner engaged with (saved → learning, or now known), not the
   // hundreds of words passively harvested from reading (those feed the graph/
   // horizon, not this list).
-  let query = supabase
+  const { data } = await supabase
     .from("word_knowledge")
-    .select("lemma, display, status, gloss, first_context, created_at, source_article_id, language")
+    .select("lemma, display, status, gloss, first_context, created_at")
     .eq("user_id", userId)
-    .in("status", ["learning", "known"]);
-  if (language) query = query.eq("language", language);
-  const { data } = await query.order("created_at", { ascending: false }).limit(500).returns<WordRow[]>();
+    .in("status", ["learning", "known"])
+    .order("created_at", { ascending: false })
+    .limit(500)
+    .returns<WordRow[]>();
 
   const rows = data ?? [];
-
-  // One extra round-trip to attach each word's source article (title + topic),
-  // so the tab can group by topic and link back to where the word was met.
-  const articleIds = Array.from(new Set(rows.map((r) => r.source_article_id).filter((id): id is string => !!id)));
-  const articleMeta = new Map<string, ArticleMetaRow>();
-  if (articleIds.length > 0) {
-    const { data: articles } = await supabase
-      .from("leveled_articles")
-      .select("id, title, topic")
-      .in("id", articleIds)
-      .returns<ArticleMetaRow[]>();
-    for (const a of articles ?? []) articleMeta.set(a.id, a);
-  }
-
   const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-  const words: VocabularyWord[] = rows.map((r) => {
-    const article = r.source_article_id ? articleMeta.get(r.source_article_id) : undefined;
-    return {
-      word: r.display ?? r.lemma,
-      lemma: r.lemma,
-      language: r.language,
-      gloss: r.gloss ?? "",
-      status: r.status,
-      sentence: r.first_context ?? "",
-      topic: article?.topic ?? "",
-      articleId: r.source_article_id,
-      articleTitle: article?.title ?? null,
-    };
-  });
+  const words: VocabularyWord[] = rows.map((r) => ({
+    word: r.display ?? r.lemma,
+    gloss: r.gloss ?? "",
+    status: r.status,
+    sentence: r.first_context ?? "",
+  }));
   const stats: VocabularyStats = {
     known: rows.filter((r) => r.status === "known").length,
     learning: rows.filter((r) => r.status !== "known").length,
@@ -246,13 +127,11 @@ export async function getVocabulary(
   return { words, stats };
 }
 
-/** Statuses for a set of lemmas in one content language (so the reader can mark
- *  already-saved words without cross-language lemma collisions). */
+/** Statuses for a set of lemmas (so the reader can mark already-saved words). */
 export async function getWordStatuses(
   supabase: SupabaseClient,
   userId: string,
   lemmas: string[],
-  language: string,
 ): Promise<Record<string, WordStatus>> {
   const uniq = Array.from(new Set(lemmas.map(normalizeWord).filter(Boolean)));
   if (uniq.length === 0) return {};
@@ -260,7 +139,6 @@ export async function getWordStatuses(
     .from("word_knowledge")
     .select("lemma, status")
     .eq("user_id", userId)
-    .eq("language", language)
     .in("lemma", uniq)
     .returns<{ lemma: string; status: WordStatus }[]>();
   const out: Record<string, WordStatus> = {};
@@ -284,7 +162,6 @@ export async function harvestWords(
   userId: string,
   items: HarvestItem[],
   articleId: string | null,
-  language: string,
 ): Promise<void> {
   const byLemma = new Map<string, string>();
   for (const it of items) {
@@ -298,7 +175,6 @@ export async function harvestWords(
     .from("word_knowledge")
     .select("lemma")
     .eq("user_id", userId)
-    .eq("language", language)
     .in("lemma", lemmas)
     .returns<{ lemma: string }[]>();
   const have = new Set((existing ?? []).map((r) => r.lemma));
@@ -309,14 +185,13 @@ export async function harvestWords(
       user_id: userId,
       lemma: l,
       display: byLemma.get(l) ?? l,
-      language,
       status: "new" as const,
       source_article_id: articleId,
     }));
   if (toInsert.length > 0) await supabase.from("word_knowledge").insert(toInsert);
 
   const toBump = lemmas.filter((l) => have.has(l));
-  if (toBump.length > 0) await supabase.rpc("bump_word_exposure", { p_lemmas: toBump, p_language: language });
+  if (toBump.length > 0) await supabase.rpc("bump_word_exposure", { p_lemmas: toBump });
 }
 
 interface ReviewRow {
@@ -327,36 +202,21 @@ interface ReviewRow {
   srs: unknown;
 }
 
-interface ReviewRowWithLang extends ReviewRow {
-  language: string;
-}
-
-/** Words in active review whose SRS due date has arrived (warm retrieval).
- *  `language`, when given, scopes to one Learn content language. */
+/** Words in active review whose SRS due date has arrived (warm retrieval). */
 export async function getDueReviews(
   supabase: SupabaseClient,
   userId: string,
   now: Date,
   limit = 20,
-  language?: string,
 ): Promise<DueReview[]> {
-  let query = supabase
+  const { data } = await supabase
     .from("word_knowledge")
-    .select("lemma, display, gloss, first_context, srs, language")
+    .select("lemma, display, gloss, first_context, srs")
     .eq("user_id", userId)
     .eq("status", "learning")
-    // A gloss-less row (harvestWords never sets one) would render the review
-    // card's prompt as `gloss || word` — the word shown as its own
-    // "translation," a degenerate recall check that risks graduating a word
-    // to "known" without ever testing it. Self-healing: a single tap-save on
-    // a learning word stores its gloss via saveWord's keep-first-gloss patch,
-    // which makes it reviewable again.
-    .not("gloss", "is", null);
-  if (language) query = query.eq("language", language);
-  const { data } = await query
     .order("last_seen", { ascending: true })
     .limit(200)
-    .returns<ReviewRowWithLang[]>();
+    .returns<ReviewRow[]>();
 
   const due = (data ?? [])
     .filter((r) => isDue(parseSrs(r.srs, now), now))
@@ -366,30 +226,22 @@ export async function getDueReviews(
     word: r.display ?? r.lemma,
     gloss: r.gloss ?? "",
     sentence: r.first_context ?? "",
-    language: r.language,
   }));
 }
 
-/** Count of words due for review right now (for the home recap / horizon).
- *  `language`, when given, scopes to one Learn content language. */
+/** Count of words due for review right now (for the home recap / horizon). */
 export async function getDueReviewCount(
   supabase: SupabaseClient,
   userId: string,
   now: Date,
-  language?: string,
 ): Promise<number> {
-  let query = supabase
+  const { data } = await supabase
     .from("word_knowledge")
     .select("srs")
     .eq("user_id", userId)
     .eq("status", "learning")
-    // Must stay consistent with getDueReviews' gloss filter — this count
-    // feeds the "Review N words" CTA, and a gloss-less row would inflate it
-    // past what the deck actually serves (see getDueReviews for the
-    // degenerate-card rationale).
-    .not("gloss", "is", null);
-  if (language) query = query.eq("language", language);
-  const { data } = await query.limit(500).returns<{ srs: unknown }[]>();
+    .limit(500)
+    .returns<{ srs: unknown }[]>();
   return (data ?? []).filter((r) => isDue(parseSrs(r.srs, now), now)).length;
 }
 
@@ -403,16 +255,14 @@ export async function gradeReview(
   lemma: string,
   grade: number,
   now: Date,
-  language?: string,
 ): Promise<{ ok: true; graduated: boolean } | { error: string }> {
   const l = normalizeWord(lemma);
-  let query = supabase
+  const { data: row } = await supabase
     .from("word_knowledge")
     .select("id, srs, status")
     .eq("user_id", userId)
-    .eq("lemma", l);
-  if (language) query = query.eq("language", language);
-  const { data: row } = await query.maybeSingle<{ id: string; srs: unknown; status: WordStatus }>();
+    .eq("lemma", l)
+    .maybeSingle<{ id: string; srs: unknown; status: WordStatus }>();
   if (!row) return { error: "Word not found." };
 
   const next = schedule(parseSrs(row.srs, now), grade, now);
@@ -428,18 +278,15 @@ export async function gradeReview(
 const EXPOSURE_KNOWN_THRESHOLD = 4;
 
 /**
- * Move heavily-exposed words into active learning: a harvested ('new') word the
- * learner has met at least EXPOSURE_KNOWN_THRESHOLD times — and never needed to
- * look up or save — enters the SAME spaced-repetition rotation as an explicitly
- * saved word (status 'learning' + a fresh SRS state). It only becomes 'known'
- * once it survives real recall checks via gradeReview's isGraduated test (reps>=3
- * AND interval>=21d) — vocab pipeline tier-1: exposure alone must never silently
- * mark a word "known" (recognition != recall). One bulk update.
+ * Promote passively-known words: a harvested ('new') word the learner has met at
+ * least EXPOSURE_KNOWN_THRESHOLD times across reading — and never needed to look
+ * up or save — is treated as known. Only safe because harvest precision was
+ * validated on clean leveled text first (KTD5). One bulk update.
  */
-export async function promoteExposedWords(supabase: SupabaseClient, userId: string, now: Date): Promise<void> {
+export async function promoteExposedWords(supabase: SupabaseClient, userId: string): Promise<void> {
   await supabase
     .from("word_knowledge")
-    .update({ status: "learning", srs: initialSrs(now), learning_started_at: now.toISOString() })
+    .update({ status: "known" })
     .eq("user_id", userId)
     .eq("status", "new")
     .gte("times_seen", EXPOSURE_KNOWN_THRESHOLD);
@@ -452,18 +299,9 @@ export interface GraphStats {
   exposed: number;
 }
 
-/** Accurate per-status counts for the vocab horizon (head-only count queries).
- *  `language`, when given, scopes to one Learn content language. */
-export async function getGraphStats(
-  supabase: SupabaseClient,
-  userId: string,
-  language?: string,
-): Promise<GraphStats> {
-  const base = () => {
-    let q = supabase.from("word_knowledge").select("*", { count: "exact", head: true }).eq("user_id", userId);
-    if (language) q = q.eq("language", language);
-    return q;
-  };
+/** Accurate per-status counts for the vocab horizon (head-only count queries). */
+export async function getGraphStats(supabase: SupabaseClient, userId: string): Promise<GraphStats> {
+  const base = () => supabase.from("word_knowledge").select("*", { count: "exact", head: true }).eq("user_id", userId);
   const [known, learning, exposed] = await Promise.all([
     base().eq("status", "known"),
     base().eq("status", "learning"),
@@ -473,53 +311,5 @@ export async function getGraphStats(
     known: known.count ?? 0,
     learning: learning.count ?? 0,
     exposed: exposed.count ?? 0,
-  };
-}
-
-/**
- * A capped preview of passively-harvested but not-yet-engaged ("new"/unknown)
- * words, most-seen first — the words worth learning next, surfaced instead of
- * hidden (vocab pipeline tier-1: shift emphasis onto the unknown bucket). Never
- * the full harvest (could be hundreds); `totalCount` tells the learner how many
- * more are waiting.
- */
-export async function getUnknownWords(
-  supabase: SupabaseClient,
-  userId: string,
-  limit = 24,
-  language?: string,
-): Promise<{ words: UnknownWord[]; totalCount: number }> {
-  let listQuery = supabase
-    .from("word_knowledge")
-    .select("lemma, display, times_seen, first_context, language")
-    .eq("user_id", userId)
-    .eq("status", "new");
-  let countQuery = supabase
-    .from("word_knowledge")
-    .select("*", { count: "exact", head: true })
-    .eq("user_id", userId)
-    .eq("status", "new");
-  if (language) {
-    listQuery = listQuery.eq("language", language);
-    countQuery = countQuery.eq("language", language);
-  }
-  const [{ data }, { count }] = await Promise.all([
-    listQuery
-      .order("times_seen", { ascending: false })
-      .limit(limit)
-      .returns<
-        { lemma: string; display: string | null; times_seen: number; first_context: string | null; language: string }[]
-      >(),
-    countQuery,
-  ]);
-  return {
-    words: (data ?? []).map((r) => ({
-      lemma: r.lemma,
-      word: r.display ?? r.lemma,
-      timesSeen: r.times_seen,
-      context: r.first_context ?? "",
-      language: r.language,
-    })),
-    totalCount: count ?? 0,
   };
 }

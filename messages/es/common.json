@@ -12,22 +12,5 @@
   "next": "Siguiente",
   "close": "Cerrar",
   "continue": "Continuar",
-  "done": "Hecho",
-  "delete": "Eliminar",
-  "deleting": "Eliminando…",
-  "remove": "Quitar",
-  "removing": "Quitando…",
-  "dialog": {
-    "confirmDeletion": "Confirmar eliminación",
-    "pleaseConfirm": "Confirma",
-    "working": "Procesando…",
-    "closeAria": "Cerrar confirmación",
-    "confirm": "Confirmar"
-  },
-  "footer": {
-    "tagline": "Práctica de exámenes independiente en inglés, español y francés — Cambridge, IELTS, TOEFL, DELE y DELF"
-  },
-  "meta": {
-    "description": "Práctica para Cambridge, IELTS, TOEFL, DELE y DELF — en inglés, español y francés — corregida en cuanto terminas."
-  }
+  "done": "Hecho"
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { deleteCustomDrillSetAction } from "@/actions/history";
@@ -13,8 +12,6 @@ interface DrillSetDeleteButtonProps {
 }
 
 export function DrillSetDeleteButton({ setId, name }: DrillSetDeleteButtonProps) {
-  const t = useTranslations("mistakes");
-  const tc = useTranslations("common");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -25,9 +22,9 @@ export function DrillSetDeleteButton({ setId, name }: DrillSetDeleteButtonProps)
       <ConfirmDialog
         open={confirmOpen}
         danger
-        title={t("deleteSet.title")}
-        description={t("deleteSet.description", { name })}
-        confirmLabel={t("deleteSet.confirm")}
+        title="Delete drill set?"
+        description={`This will delete "${name}". Your mistakes and completed papers will stay saved.`}
+        confirmLabel="Delete set"
         pending={pending}
         onCancel={() => setConfirmOpen(false)}
         onConfirm={() => {
@@ -51,7 +48,7 @@ export function DrillSetDeleteButton({ setId, name }: DrillSetDeleteButtonProps)
         className="text-[#A85448] hover:bg-[#A85448]/10 hover:text-[#A85448]"
         onClick={() => setConfirmOpen(true)}
       >
-        {pending ? tc("deleting") : tc("delete")}
+        {pending ? "Deleting..." : "Delete"}
       </Button>
       {error ? <span className="max-w-48 text-xs font-bold text-[#A85448]">{error}</span> : null}
     </div>

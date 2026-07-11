@@ -1,6 +1,5 @@
 "use client";
 
-import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/Button";
 
@@ -20,14 +19,13 @@ export function ConfirmDialog({
   open,
   title,
   description,
-  confirmLabel,
-  cancelLabel,
+  confirmLabel = "Confirm",
+  cancelLabel = "Cancel",
   pending = false,
   danger = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
-  const t = useTranslations("common");
   useEffect(() => {
     if (!open) return;
 
@@ -51,19 +49,19 @@ export function ConfirmDialog({
       <button
         type="button"
         className="absolute inset-0 cursor-default"
-        aria-label={t("dialog.closeAria")}
+        aria-label="Close confirmation"
         disabled={pending}
         onClick={onCancel}
       />
       <div className="relative w-full max-w-md rounded-[2rem] border border-[#DED8CF] bg-[#FFFCF4] p-6 shadow-[0_24px_80px_-32px_rgba(44,44,36,0.45)]">
-        <p className="eyebrow mb-2">{danger ? t("dialog.confirmDeletion") : t("dialog.pleaseConfirm")}</p>
+        <p className="eyebrow mb-2">{danger ? "Confirm deletion" : "Please confirm"}</p>
         <h2 id="confirm-dialog-title" className="font-display text-3xl text-[#2C2C24]">
           {title}
         </h2>
         <p className="mt-3 text-sm leading-relaxed text-[#78786C]">{description}</p>
         <div className="mt-6 flex flex-wrap justify-end gap-3">
           <Button type="button" variant="ghost" disabled={pending} onClick={onCancel}>
-            {cancelLabel ?? t("cancel")}
+            {cancelLabel}
           </Button>
           <Button
             type="button"
@@ -75,7 +73,7 @@ export function ConfirmDialog({
             }
             onClick={onConfirm}
           >
-            {pending ? t("dialog.working") : (confirmLabel ?? t("dialog.confirm"))}
+            {pending ? "Working..." : confirmLabel}
           </Button>
         </div>
       </div>

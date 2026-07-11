@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { prefersReducedMotion } from "@/lib/motion";
 
@@ -22,7 +21,6 @@ const WORDS = "I think technology has made our lives better because it saves tim
 );
 
 export function SpeakingShowcase() {
-  const t = useTranslations("landing");
   const ref = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(false);
 
@@ -48,10 +46,10 @@ export function SpeakingShowcase() {
   }, []);
 
   return (
-    <div ref={ref} className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-16">
+    <div ref={ref} className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-12">
       {/* Waveform + examiner */}
       <div className="space-y-4">
-        <div className="rounded-2xl border border-[#ECE6DC] bg-[#FFFDF8] px-5 py-6 shadow-[0_20px_40px_-28px_rgba(44,44,36,0.3)] lg:px-6 lg:py-7">
+        <div className="rounded-2xl border border-[#ECE6DC] bg-[#FFFDF8] px-5 py-6 shadow-[0_20px_40px_-28px_rgba(44,44,36,0.3)]">
           <div className="flex h-16 items-center justify-center gap-[3px]" aria-hidden>
             {BARS.map((h, i) => (
               <span
@@ -74,14 +72,12 @@ export function SpeakingShowcase() {
           </div>
           <p className="mt-2 text-right text-[11px] font-semibold tabular-nums text-[#A6A192]">0:12</p>
         </div>
-        <div className="rounded-2xl border border-[#ECE6DC] bg-white/70 p-4 lg:p-5">
+        <div className="rounded-2xl border border-[#ECE6DC] bg-white/70 p-4">
           <div className="flex items-center gap-2">
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#183F73]/10 text-[11px]">
               🎓
             </span>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#A6A192]">
-              {t("speaking.examiner")}
-            </span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#A6A192]">Examiner</span>
           </div>
           <p className="mt-2 text-[13px] leading-relaxed text-[#5C5C50]">
             Do you think technology has made our lives better or more complicated?
@@ -108,8 +104,8 @@ export function SpeakingShowcase() {
 
         <div className="mt-6">
           <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-[#A6A192]">
-            <span>{t("speaking.pronunciation")}</span>
-            <span className="text-[#5D7052]">{t("speaking.scoreLabel", { pct: 78 })}</span>
+            <span>Pronunciation</span>
+            <span className="text-[#5D7052]">Good 78%</span>
           </div>
           <div className="relative mt-2 h-2.5 rounded-full bg-gradient-to-r from-[#A85448] via-[#C18C5D] to-[#5D7052]">
             <span
@@ -120,11 +116,10 @@ export function SpeakingShowcase() {
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <span className="text-[12px] text-[#78786C]">
-              {t("speaking.focusSound")} <span className="font-mono font-semibold text-[#2C2C24]">/tek/</span>{" "}
-              {t("speaking.inWord")} technology
+              Focus sound: <span className="font-mono font-semibold text-[#2C2C24]">/tek/</span> in technology
             </span>
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#DED8CF] bg-white px-4 py-1.5 max-lg:!px-5 max-lg:!py-2 text-[12px] font-semibold text-[#5C5C50]">
-              <span className="text-[#5D7052]">▶</span> {t("speaking.playMyAnswer")}
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#DED8CF] bg-white px-4 py-1.5 text-[12px] font-semibold text-[#5C5C50]">
+              <span className="text-[#5D7052]">▶</span> Play my answer
             </span>
           </div>
         </div>

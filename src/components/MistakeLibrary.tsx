@@ -1,8 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { CaretDown } from "@phosphor-icons/react/dist/ssr";
-import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -18,7 +16,6 @@ import { Card } from "@/components/ui/Card";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import type { Exam } from "@/lib/exercises/types";
 import { isWritingPart, writingExamSpec } from "@/lib/exercises/writing";
-import { cn } from "@/lib/utils";
 
 interface MistakeLibraryProps {
   mistakes: MistakeRow[];
@@ -78,7 +75,6 @@ function partLabel(exam: Exam, part: string) {
 }
 
 export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
-  const t = useTranslations("mistakes");
   const router = useRouter();
   const [openGroupKey, setOpenGroupKey] = useState<string | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -170,7 +166,7 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
 
       setSelected(new Set());
       setSetName("");
-      setMessage(targetSetId === "new" ? t("library.created") : t("library.added"));
+      setMessage(targetSetId === "new" ? "Drill set created." : "Mistakes added to drill set.");
       router.refresh();
     });
   };
@@ -197,7 +193,7 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
         return next;
       });
       setMistakeToDelete(null);
-      setMessage(t("library.deleted"));
+      setMessage("Mistake deleted.");
       router.refresh();
     });
   };
@@ -205,11 +201,14 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
   if (mistakes.length === 0) {
     return (
       <Card shapeIndex={1} className="py-16 text-center">
-        <p className="eyebrow mb-3">{t("title")}</p>
-        <h2 className="mb-3 font-display text-4xl text-[#2C2C24]">{t("library.emptyHeading")}</h2>
-        <p className="mx-auto mb-6 max-w-md text-[#78786C]">{t("library.emptyBody")}</p>
+        <p className="eyebrow mb-3">Mistakes</p>
+        <h2 className="mb-3 font-display text-4xl text-[#2C2C24]">No mistakes here.</h2>
+        <p className="mx-auto mb-6 max-w-md text-[#78786C]">
+          Pick another level or complete a paper. Individual mistakes will appear here grouped by
+          part.
+        </p>
         <Link href="/practice">
-          <Button>{t("papers.empty.cta")}</Button>
+          <Button>Choose a paper</Button>
         </Link>
       </Card>
     );
@@ -222,11 +221,11 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
         danger
         title={
           mistakeToDelete
-            ? t("library.deleteTitle", { number: mistakeToDelete.questionNumber })
-            : t("library.deleteTitleFallback")
+            ? `Delete question ${mistakeToDelete.questionNumber}?`
+            : "Delete mistake?"
         }
-        description={t("library.deleteDescription")}
-        confirmLabel={t("library.deleteConfirm")}
+        description="The completed paper will stay in your history, but this mistake will be removed from the mistake library and any drill sets that use it."
+        confirmLabel="Delete mistake"
         pending={pending}
         onCancel={() => setMistakeToDelete(null)}
         onConfirm={deleteMistake}
@@ -236,28 +235,29 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
         <div className="grid gap-4 xl:grid-cols-[minmax(220px,0.9fr)_minmax(360px,1.2fr)_auto] xl:items-end">
           <div>
             <div className="mb-2 flex flex-wrap items-center gap-2">
-              <p className="eyebrow">{t("library.createSet")}</p>
+              <p className="eyebrow">Create drill set</p>
               <span className="rounded-full bg-[#5D7052]/10 px-3 py-1 text-xs font-bold text-[#5D7052]">
-                {t("library.selectedCount", { count: selectedItems.length })}
+                {selectedItems.length} selected
               </span>
             </div>
             <h2 className="font-display text-2xl leading-tight text-[#2C2C24]">
-              {t("library.pickBelow")}
+              Pick mistakes below.
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-[#78786C]">
-              {t("library.pickBody")}
+              Save selected auto-marked questions into a reusable drill. Writing feedback is
+              tracked here separately.
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="text-sm font-bold text-[#4A4A40]">
-              {t("library.addTo")}
+              Add to
               <select
                 className="mt-2 h-12 w-full rounded-full border border-[#DED8CF] bg-white/70 px-4 text-sm"
                 value={targetSetId}
                 disabled={pending}
                 onChange={(event) => setTargetSetId(event.target.value)}
               >
-                <option value="new">{t("library.newSet")}</option>
+                <option value="new">New drill set</option>
                 {drillSets.map((set) => (
                   <option key={set.id} value={set.id}>
                     {set.name}
@@ -267,27 +267,23 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
             </label>
             {targetSetId === "new" ? (
               <label className="text-sm font-bold text-[#4A4A40]">
-                {t("library.setName")}
+                Set name
                 <Input
                   className="mt-2"
                   value={setName}
                   disabled={pending}
-                  placeholder={t("library.setNamePlaceholder")}
+                  placeholder="e.g. CAE Part 3 fixes"
                   onChange={(event) => setSetName(event.target.value)}
                 />
               </label>
             ) : (
               <div className="rounded-2xl border border-[#DED8CF] bg-white/60 p-4 text-sm text-[#4A4A40]">
-                {t("library.appendNote")}
+                Selected mistakes will be appended to the existing set.
               </div>
             )}
           </div>
           <Button type="button" disabled={pending || selectedItems.length === 0} onClick={saveSet}>
-            {pending
-              ? t("library.saving")
-              : targetSetId === "new"
-                ? t("library.createSetCta")
-                : t("library.addToSet")}
+            {pending ? "Saving..." : targetSetId === "new" ? "Create set" : "Add to set"}
           </Button>
         </div>
         {message ? <p className="mt-3 text-sm font-bold text-[#5D7052]">{message}</p> : null}
@@ -312,54 +308,38 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
                   </p>
                   <h2 className="font-display text-3xl text-[#2C2C24]">{group.partName}</h2>
                   <p className="mt-2 text-sm text-[#78786C]">
-                    {t("library.partSummary", {
-                      mistakes: group.rows.length,
-                      papers: papers.length,
-                    })}
+                    {group.rows.length} stored mistake{group.rows.length === 1 ? "" : "s"} from{" "}
+                    {papers.length} completed paper{papers.length === 1 ? "" : "s"}.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="status-fail">{t("library.activeCount", { count: activeCount })}</span>
-                  <span className="status-pass">{t("library.resolvedCount", { count: resolvedCount })}</span>
+                  <span className="status-fail">{activeCount} active</span>
+                  <span className="status-pass">{resolvedCount} resolved</span>
                 </div>
               </div>
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                <button
+              <div className="mt-4">
+                <Button
                   type="button"
-                  aria-expanded={isOpen}
+                  variant={isOpen ? "ghost" : "outline"}
+                  size="sm"
                   onClick={() => setOpenGroupKey(isOpen ? null : groupKey)}
-                  className="inline-flex h-11 items-center gap-2 rounded-full border border-[#DED8CF] bg-white/70 px-6 text-sm font-bold text-[#4A4A40] transition hover:bg-[#E6DCCD]"
                 >
-                  {isOpen ? t("library.collapse") : t("library.expand")}
-                  <CaretDown
-                    weight="bold"
-                    className={cn("faq-chevron h-4 w-4 text-[#5D7052]", isOpen && "open")}
-                    aria-hidden
-                  />
-                </button>
-
-                <div className="flex flex-wrap items-center gap-3 border-l border-[#DED8CF] pl-3">
-                  <Link
-                    href={`/dashboard/mistakes?mode=drill&level=${group.exam}&part=${group.part}&practice=similar`}
-                  >
-                    <Button type="button" size="sm">
-                      {t("library.practiceSimilarPart")}
-                    </Button>
-                  </Link>
-                  <Link
-                    href={`/dashboard/mistakes?mode=drill&level=${group.exam}&part=${group.part}&practice=exact`}
-                    className="text-sm font-bold text-[#78786C] underline underline-offset-2 hover:text-[#2C2C24]"
-                  >
-                    {t("library.practiceExactPart")}
-                  </Link>
-                </div>
+                  {isOpen ? "Collapse part" : "Expand part"}
+                </Button>
               </div>
             </div>
 
-            <div className={cn("faq-answer", isOpen && "open")}>
-              <div>
+            {isOpen ? (
+              <>
                 <div className="border-y border-dashed border-[#DED8CF] px-6 pb-6">
                   <div className="mt-4 flex flex-wrap gap-2">
+                    <Link
+                      href={`/dashboard/mistakes?mode=drill&level=${group.exam}&part=${group.part}&practice=similar`}
+                    >
+                      <Button type="button" size="sm">
+                        Practice similar for this part
+                      </Button>
+                    </Link>
                     <Button
                       type="button"
                       variant="outline"
@@ -367,7 +347,7 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
                       disabled={drillableCount === 0}
                       onClick={() => selectGroup(group.rows)}
                     >
-                      {drillableCount === 0 ? t("library.trackedOnly") : t("library.selectPart")}
+                      {drillableCount === 0 ? "Tracked only" : "Select part"}
                     </Button>
                     <Button
                       type="button"
@@ -375,12 +355,12 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
                       size="sm"
                       onClick={() => clearGroup(group.rows)}
                     >
-                      {t("library.clearPart")}
+                      Clear part
                     </Button>
                   </div>
                   <details className="mt-4 rounded-2xl border border-[#DED8CF] bg-[#FFFCF4]/80 p-4">
                     <summary className="cursor-pointer font-bold text-[#183F73]">
-                      {t("library.viewPapers")}
+                      View completed papers for this part
                     </summary>
                     <div className="mt-4 grid gap-3 md:grid-cols-2">
                       {papers.map((paper) => (
@@ -398,7 +378,7 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
                           </div>
                           <p className="font-display text-xl text-[#2C2C24]">{paper.title}</p>
                           <Link href={attemptHref(paper)} className="mt-2 inline-flex font-bold text-[#183F73]">
-                            {isWritingPart(paper.part) ? t("library.openWritingFeedback") : t("library.openPaperFull")}
+                            {isWritingPart(paper.part) ? "Open writing feedback" : "Open completed paper"}
                           </Link>
                         </div>
                       ))}
@@ -429,30 +409,26 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
                               disabled={pending}
                               onChange={() => toggle(mistake)}
                             />
-                            {t("library.add")}
+                            Add
                           </label>
                         ) : null}
                         <div>
                           <div className="mb-2 flex flex-wrap gap-2">
                             <span className={mistake.resolved ? "status-pass" : "status-fail"}>
-                              {mistake.resolved ? t("library.resolved") : t("library.active")}
+                              {mistake.resolved ? "Resolved" : "Active"}
                             </span>
                             <span className="rounded-full bg-[#E6DCCD] px-3 py-1 text-xs font-bold text-[#4A4A40]">
-                              {isWritingFeedback
-                                ? t("library.criterion")
-                                : t("library.question", { number: mistake.questionNumber })}
+                              {isWritingFeedback ? "Criterion" : `Question ${mistake.questionNumber}`}
                             </span>
                             {isWritingFeedback ? (
                               <span className="rounded-full bg-[#183F73]/10 px-3 py-1 text-xs font-bold text-[#183F73]">
-                                {t("library.writingFeedback")}
+                                Writing feedback
                               </span>
                             ) : null}
                             {mistake.similarPractice?.attempted ? (
                               <span className="rounded-full bg-[#5D7052]/10 px-3 py-1 text-xs font-bold text-[#5D7052]">
-                                {t("library.similarTally", {
-                                  attempted: mistake.similarPractice.attempted,
-                                  correct: mistake.similarPractice.correct,
-                                })}
+                                {mistake.similarPractice.attempted} similar -{" "}
+                                {mistake.similarPractice.correct} correct
                               </span>
                             ) : null}
                           </div>
@@ -460,12 +436,12 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
                             {mistake.prompt}
                           </p>
                           <p className="mt-1 text-sm text-[#78786C]">
-                            {t("library.fromPaper", { title: mistake.title, date: formatDate(mistake.created_at) })}
+                            From {mistake.title} - {formatDate(mistake.created_at)}
                           </p>
                           <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
                             <p>
                               <span className="mr-2 text-xs font-bold uppercase tracking-wider text-[#78786C]">
-                                {isWritingFeedback ? t("library.yourBand") : t("library.youWrote")}
+                                {isWritingFeedback ? "Your band" : "You wrote"}
                               </span>
                               <span className="break-words font-mono font-bold text-[#A85448]">
                                 {mistake.userAnswer || "-"}
@@ -473,7 +449,7 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
                             </p>
                             <p>
                               <span className="mr-2 text-xs font-bold uppercase tracking-wider text-[#78786C]">
-                                {isWritingFeedback ? t("library.goal") : t("library.expected")}
+                                {isWritingFeedback ? "Goal" : "Expected"}
                               </span>
                               <span className="break-words font-mono font-bold text-[#5D7052]">
                                 {mistake.correctAnswer}
@@ -484,7 +460,7 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
                         <div className="flex flex-wrap items-start gap-2 lg:justify-end">
                           <Link href={attemptHref(mistake)}>
                             <Button type="button" variant="outline" size="sm">
-                              {isWritingFeedback ? t("papers.openFeedback") : t("library.openPaper")}
+                              {isWritingFeedback ? "Open feedback" : "Open paper"}
                             </Button>
                           </Link>
                           <Button
@@ -495,15 +471,15 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
                             className="text-[#A85448] hover:bg-[#A85448]/10 hover:text-[#A85448]"
                             onClick={() => setMistakeToDelete(mistake)}
                           >
-                            {t("library.deleteMistake")}
+                            Delete mistake
                           </Button>
                         </div>
                       </div>
                     );
                   })}
                 </div>
-              </div>
-            </div>
+              </>
+            ) : null}
           </Card>
         );
       })}

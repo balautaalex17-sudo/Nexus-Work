@@ -2,58 +2,37 @@
 
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
-import { after } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { safeActionError } from "@/lib/errors";
-import { resolveLocale } from "@/i18n/locale";
 import type { SessionStatus } from "@/lib/teaching";
 import {
   getArticleGlossSource,
-  getArticleNeighbors,
   getFeed,
   getForYouFeed,
-  getMostRead,
   getOrLevelArticle,
-  getRelatedArticles,
-  recordArticleOpen,
   saveArticleGlosses,
 } from "@/lib/teaching/news/feed";
-import { predictOpens } from "@/lib/teaching/news/predictOpens";
-import { warmArticles, MAX_PREGLOSS_WORDS } from "@/lib/teaching/news/warm";
-import { warmDisabled } from "@/lib/teaching/news/warmGuards";
-import { resolveNativeLang } from "@/lib/teaching/nativeLang";
-import { extractTrending } from "@/lib/teaching/news/trending";
-import { getSubtopics } from "@/lib/teaching/news/subtopics";
 import { deriveForYouTopics } from "@/lib/teaching/forYou";
 import type {
-  CategoryGroup,
   DueReview,
   FeedArticle,
-  FeedBundle,
   GlossResult,
   ReadableArticle,
-  SavedArticle,
-  UnknownWord,
   VocabHorizonData,
   VocabularyStats,
   VocabularyWord,
   WordEntry,
 } from "@/lib/teaching/feedTypes";
-import { extractAllWords, normalizeWord } from "@/lib/teaching/words";
+import { extractWords, normalizeWord } from "@/lib/teaching/words";
 import { languageName, translateWordEntry, translateWords } from "@/lib/teaching/translate";
-import { contentLanguageForExam, isLearnLang, normalizeLearnLang } from "@/lib/teaching/language";
-import { availableTopics, theoryListItems } from "@/lib/teaching/theory";
-import type { TheoryListItem, TheoryTopicId } from "@/lib/teaching/theory/types";
 import { harvestCandidates } from "@/lib/teaching/graph/harvest";
-import { isAutoKnownWord } from "@/lib/teaching/graph/frequency";
 import { lemmatize } from "@/lib/teaching/graph/lemmatize";
 import { computeHorizon } from "@/lib/teaching/eRVS";
 import {
   getDueReviewCount,
   getDueReviews,
   getGraphStats,
-  getUnknownWords,
   getVocabulary,
   getWordStatuses,
   gradeReview,
@@ -62,7 +41,6 @@ import {
   saveWord,
 } from "@/lib/teaching/graph/knownWords";
 import { cefrSchema } from "@/lib/profile/types";
-import { DEFAULT_DAILY_SAVE_LIMIT } from "@/lib/teaching/feedTypes";
 
 // Teaching session lifecycle (U1 of the functional plan). A "session" is the thin
 // container for a daily loop (start → read/talk → complete). RLS scopes every
@@ -203,49 +181,6 @@ function effectiveLevel(supabase: SupabaseClient, userId: string, override?: str
   return resolveLevel(supabase, userId);
 }
 
-/** The learner's chosen Learn CONTENT language: preference wins, else derived from
- *  the target exam (DELE→es, DELF/DALF→fr), else English. */
-async function resolveContentLanguage(supabase: SupabaseClient, userId: string): Promise<string> {
-  const { data } = await supabase
-    .from("profiles")
-    .select("preferences, target_exam")
-    .eq("id", userId)
-    .maybeSingle<{
-      preferences: { learn?: { contentLanguage?: string } } | null;
-      target_exam: string | null;
-    }>();
-  const pref = data?.preferences?.learn?.contentLanguage;
-  if (isLearnLang(pref)) return pref;
-  return contentLanguageForExam(data?.target_exam ?? null);
-}
-
-/** Effective content language: a valid client override wins, else the resolved default. */
-function effectiveContentLanguage(
-  supabase: SupabaseClient,
-  userId: string,
-  override?: string,
-): Promise<string> | string {
-  if (override && isLearnLang(override)) return override;
-  return resolveContentLanguage(supabase, userId);
-}
-
-/** The language a saved/graded word belongs to: an explicit override wins,
- *  else the word's source article's own content language, else the learner's
- *  current Learn content-language preference. */
-async function resolveWordLanguage(
-  supabase: SupabaseClient,
-  userId: string,
-  override?: string | null,
-  articleId?: string | null,
-): Promise<string> {
-  if (isLearnLang(override)) return override;
-  if (articleId) {
-    const src = await getArticleGlossSource(articleId, "en");
-    if (src) return src.language;
-  }
-  return resolveContentLanguage(supabase, userId);
-}
-
 /**
  * Persist the learner's CEFR level from the feed's level control. Thin,
  * cefrSchema-validated (the cefr_level column has no DB check); RLS scopes the
@@ -266,79 +201,10 @@ export async function setLearnLevelAction(level: string): Promise<{ ok: true } |
   }
 }
 
-/**
- * Persist the learner's Learn CONTENT language (the language the feed is in) from
- * the feed's language control, into preferences.learn.contentLanguage. Merges into
- * the existing preferences bag; RLS scopes the write to the authenticated user.
- */
-export async function setLearnLanguageAction(code: string): Promise<{ ok: true } | { error: string }> {
-  if (!isLearnLang(code)) return { error: "Invalid language." };
-  try {
-    const supabase = await createClient();
-    const { data: claimsData } = await supabase.auth.getClaims();
-    const userId = claimsData?.claims.sub;
-    if (!userId) return { error: "Unauthorized" };
-    const { data: prof } = await supabase
-      .from("profiles")
-      .select("preferences")
-      .eq("id", userId)
-      .maybeSingle<{ preferences: Record<string, unknown> | null }>();
-    const prev = (prof?.preferences ?? {}) as Record<string, unknown>;
-    const prevLearn = (prev.learn ?? {}) as Record<string, unknown>;
-    const preferences = { ...prev, learn: { ...prevLearn, contentLanguage: code } };
-    const { error } = await supabase.from("profiles").update({ preferences }).eq("id", userId);
-    if (error) return { error: safeActionError(error, "Could not save your language.") };
-    return { ok: true };
-  } catch (error) {
-    return { error: safeActionError(error, "Could not save your language.") };
-  }
-}
-
-/**
- * Theory notebook content (list items + topic filter chips) for a given content
- * language — mirrors the feed/Vocabulary language switch. Pure local lookup (no
- * AI/DB call), but must go through a server action because the full entry
- * arrays (including every entry's markdown body) are too big to ship into the
- * client bundle; this returns only the lightweight list items.
- */
-export async function getTheoryContentAction(
-  language: string,
-): Promise<{ items: TheoryListItem[]; topics: TheoryTopicId[] }> {
-  const lang = normalizeLearnLang(language);
-  return { items: theoryListItems(lang), topics: availableTopics(lang) };
-}
-
-/**
- * Post-response pre-warm (Instant Learn spec §3): pick the K articles this
- * learner is most likely to open and level/gloss them in the background.
- * l1 must be resolved BEFORE after() runs (resolveNativeLang reads the request
- * locale, which is request-scoped). Best-effort; never affects the response.
- */
-function scheduleFeedWarm(
-  feed: FeedArticle[],
-  l1: string | null,
-  signals: { anchorTopic: string | null; affinityTopics: string[] },
-): void {
-  if (warmDisabled() || feed.length === 0) return;
-  const ids = predictOpens(
-    feed.map((a, i) => ({
-      id: a.id,
-      index: i,
-      topic: a.sourceTopic ?? "",
-      hasPhoto: Boolean(a.image),
-    })),
-    signals,
-  );
-  after(() => warmArticles(ids, l1));
-}
-
-const NO_AFFINITY = { anchorTopic: null, affinityTopics: [] as string[] };
-
 /** A topic feed of real, AI-leveled news at the learner's CEFR level. */
 export async function getFeedAction(
   topic: string,
   level?: string,
-  language?: string,
   opts?: FeedOptsInput,
 ): Promise<{ feed: FeedArticle[] } | { error: string }> {
   if (!topicSchema.safeParse(topic).success) return { error: "Invalid topic." };
@@ -349,15 +215,8 @@ export async function getFeedAction(
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
 
-    const resolvedLevel = await effectiveLevel(supabase, userId, level);
-    const resolvedLang = await effectiveContentLanguage(supabase, userId, language);
-    // l1 rides the same await as the feed (no serve-path latency); skipped
-    // entirely when warming is off.
-    const [feed, l1] = await Promise.all([
-      getFeed(topic, resolvedLevel, resolvedLang, parsedOpts.success ? parsedOpts.data : undefined),
-      warmDisabled() ? Promise.resolve(null) : resolveNativeLang(supabase, userId),
-    ]);
-    scheduleFeedWarm(feed, l1, NO_AFFINITY);
+    const resolved = await effectiveLevel(supabase, userId, level);
+    const feed = await getFeed(topic, resolved, parsedOpts.success ? parsedOpts.data : undefined);
     return { feed };
   } catch (error) {
     return { error: safeActionError(error, "Could not load the feed.") };
@@ -371,7 +230,6 @@ export async function getFeedAction(
  */
 export async function getForYouFeedAction(
   level?: string,
-  language?: string,
   opts?: FeedOptsInput,
 ): Promise<{ feed: FeedArticle[] } | { error: string }> {
   const parsedOpts = feedOptsSchema.safeParse(opts);
@@ -381,315 +239,53 @@ export async function getForYouFeedAction(
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
 
-    const resolvedLevel = await effectiveLevel(supabase, userId, level);
-    const resolvedLang = await effectiveContentLanguage(supabase, userId, language);
+    const resolved = await effectiveLevel(supabase, userId, level);
     const topics = await deriveForYouTopics(supabase, userId);
-    const [feed, l1] = await Promise.all([
-      getForYouFeed(resolvedLevel, resolvedLang, topics, parsedOpts.success ? parsedOpts.data : undefined),
-      warmDisabled() ? Promise.resolve(null) : resolveNativeLang(supabase, userId),
-    ]);
-    scheduleFeedWarm(feed, l1, {
-      anchorTopic: topics.find((t) => t.anchor)?.topic ?? null,
-      affinityTopics: topics.filter((t) => !t.anchor).map((t) => t.topic),
-    });
+    const feed = await getForYouFeed(resolved, topics, parsedOpts.success ? parsedOpts.data : undefined);
     return { feed };
   } catch (error) {
     return { error: safeActionError(error, "Could not load your feed.") };
   }
 }
 
-// --- Feed portal bundles (news-portal redesign) ---
-
-const SAVED_MAX = 50;
-
-// Defensive parse of the stored bookmark snapshots (JSONB shape drift never
-// breaks the feed; malformed entries are dropped).
-function parseSavedArticles(prefs: Record<string, unknown> | null | undefined): SavedArticle[] {
-  const learn = ((prefs as { learn?: unknown } | null | undefined)?.learn ?? {}) as Record<string, unknown>;
-  const raw = Array.isArray(learn.savedArticles) ? learn.savedArticles : [];
-  const out: SavedArticle[] = [];
-  for (const x of raw) {
-    if (!x || typeof x !== "object") continue;
-    const o = x as Record<string, unknown>;
-    if (typeof o.id !== "string" || typeof o.title !== "string") continue;
-    out.push({
-      id: o.id,
-      title: o.title,
-      source: typeof o.source === "string" ? o.source : "News",
-      image: typeof o.image === "string" ? o.image : null,
-      topic: typeof o.topic === "string" ? o.topic : "",
-      savedAt: typeof o.savedAt === "string" ? o.savedAt : "",
-    });
-  }
-  return out;
-}
-
-async function readSavedArticles(supabase: SupabaseClient, userId: string): Promise<SavedArticle[]> {
-  const { data } = await supabase
-    .from("profiles")
-    .select("preferences")
-    .eq("id", userId)
-    .maybeSingle<{ preferences: Record<string, unknown> | null }>();
-  return parseSavedArticles(data?.preferences);
-}
-
-// "Most read" honesty: only genuinely-opened rows come ranked from the DB; when
-// tracking is young we pad with the current feed's top stories (no fake counts
-// are ever displayed — the card shows ranking only).
-function padMostRead(mostRead: FeedArticle[], feed: FeedArticle[], limit = 5): FeedArticle[] {
-  const have = new Set(mostRead.map((a) => a.id));
-  const out = [...mostRead];
-  for (const item of feed) {
-    if (out.length >= limit) break;
-    if (have.has(item.id)) continue;
-    have.add(item.id);
-    out.push(item);
-  }
-  return out.slice(0, limit);
-}
-
-// For You "Explore by category": group the blend by its source topics (zero
-// extra fetches). Hidden below 2 groups — a one-column band reads broken.
-function groupCategories(feed: FeedArticle[]): CategoryGroup[] {
-  const by = new Map<string, FeedArticle[]>();
-  for (const a of feed) {
-    if (!a.sourceTopic) continue;
-    const list = by.get(a.sourceTopic) ?? [];
-    if (list.length < 2) list.push(a);
-    by.set(a.sourceTopic, list);
-  }
-  const groups = [...by.entries()]
-    .filter(([, items]) => items.length >= 2)
-    .slice(0, 4)
-    .map(([name, items]) => ({ name, items }));
-  return groups.length >= 2 ? groups : [];
-}
-
-/** Everything the TOPIC portal renders, in one round trip. */
-export async function getFeedBundleAction(
-  topic: string,
-  level?: string,
-  language?: string,
-  opts?: FeedOptsInput,
-): Promise<{ bundle: FeedBundle } | { error: string }> {
-  if (!topicSchema.safeParse(topic).success) return { error: "Invalid topic." };
-  const parsedOpts = feedOptsSchema.safeParse(opts);
-  try {
-    const supabase = await createClient();
-    const { data: claimsData } = await supabase.auth.getClaims();
-    const userId = claimsData?.claims.sub;
-    if (!userId) return { error: "Unauthorized" };
-
-    const resolvedLevel = await effectiveLevel(supabase, userId, level);
-    const resolvedLang = await effectiveContentLanguage(supabase, userId, language);
-    const [feed, mostReadDb, subtopics, saved, l1] = await Promise.all([
-      getFeed(topic, resolvedLevel, resolvedLang, parsedOpts.success ? parsedOpts.data : undefined),
-      getMostRead(topic, resolvedLevel, resolvedLang),
-      getSubtopics(topic, resolvedLang),
-      readSavedArticles(supabase, userId),
-      warmDisabled() ? Promise.resolve(null) : resolveNativeLang(supabase, userId),
-    ]);
-    scheduleFeedWarm(feed, l1, NO_AFFINITY);
-    return {
-      bundle: {
-        feed,
-        mostRead: padMostRead(mostReadDb, feed),
-        trending: extractTrending(feed.map((f) => f.title)),
-        categories: [],
-        subtopics,
-        saved,
-      },
-    };
-  } catch (error) {
-    return { error: safeActionError(error, "Could not load the feed.") };
-  }
-}
-
-/** Everything the FOR YOU portal renders, in one round trip. */
-export async function getForYouBundleAction(
-  level?: string,
-  language?: string,
-  opts?: FeedOptsInput,
-): Promise<{ bundle: FeedBundle } | { error: string }> {
-  const parsedOpts = feedOptsSchema.safeParse(opts);
-  try {
-    const supabase = await createClient();
-    const { data: claimsData } = await supabase.auth.getClaims();
-    const userId = claimsData?.claims.sub;
-    if (!userId) return { error: "Unauthorized" };
-
-    const resolvedLevel = await effectiveLevel(supabase, userId, level);
-    const resolvedLang = await effectiveContentLanguage(supabase, userId, language);
-    const topics = await deriveForYouTopics(supabase, userId);
-    const [feed, mostReadDb, saved, l1] = await Promise.all([
-      getForYouFeed(resolvedLevel, resolvedLang, topics, parsedOpts.success ? parsedOpts.data : undefined),
-      getMostRead(null, resolvedLevel, resolvedLang),
-      readSavedArticles(supabase, userId),
-      warmDisabled() ? Promise.resolve(null) : resolveNativeLang(supabase, userId),
-    ]);
-    scheduleFeedWarm(feed, l1, {
-      anchorTopic: topics.find((t) => t.anchor)?.topic ?? null,
-      affinityTopics: topics.filter((t) => !t.anchor).map((t) => t.topic),
-    });
-    return {
-      bundle: {
-        feed,
-        mostRead: padMostRead(mostReadDb, feed),
-        trending: extractTrending(feed.map((f) => f.title)),
-        categories: groupCategories(feed),
-        subtopics: null,
-        saved,
-      },
-    };
-  } catch (error) {
-    return { error: safeActionError(error, "Could not load your feed.") };
-  }
-}
-
-const saveArticleSchema = z.object({
-  id: z.string().min(10).max(80),
-  title: z.string().min(1).max(300),
-  source: z.string().max(120).default("News"),
-  image: z.string().max(600).nullable().optional(),
-  topic: z.string().max(60).default(""),
-});
-
-/**
- * Toggle an article bookmark (snapshot into preferences.learn.savedArticles,
- * newest first, cap 50). Uses the raw spread-merge write pattern (like
- * setLearnLanguageAction) so sibling preference keys are preserved. Known
- * limitation: preferences is last-writer-wins — two tabs toggling within the
- * same instant can lose one toggle (accepted; documented in the plan).
- */
-export async function toggleSavedArticleAction(
-  input: z.infer<typeof saveArticleSchema>,
-): Promise<{ saved: boolean } | { error: string }> {
-  const parsed = saveArticleSchema.safeParse(input);
-  if (!parsed.success) return { error: "Invalid article." };
-  try {
-    const supabase = await createClient();
-    const { data: claimsData } = await supabase.auth.getClaims();
-    const userId = claimsData?.claims.sub;
-    if (!userId) return { error: "Unauthorized" };
-
-    const { data: prof } = await supabase
-      .from("profiles")
-      .select("preferences")
-      .eq("id", userId)
-      .maybeSingle<{ preferences: Record<string, unknown> | null }>();
-    const prev = (prof?.preferences ?? {}) as Record<string, unknown>;
-    const prevLearn = (prev.learn ?? {}) as Record<string, unknown>;
-    const current = parseSavedArticles(prev);
-
-    const exists = current.some((a) => a.id === parsed.data.id);
-    const nextList = exists
-      ? current.filter((a) => a.id !== parsed.data.id)
-      : [
-          {
-            id: parsed.data.id,
-            title: parsed.data.title,
-            source: parsed.data.source,
-            image: parsed.data.image ?? null,
-            topic: parsed.data.topic,
-            savedAt: new Date().toISOString(),
-          },
-          ...current,
-        ].slice(0, SAVED_MAX);
-
-    const preferences = { ...prev, learn: { ...prevLearn, savedArticles: nextList } };
-    const { error } = await supabase.from("profiles").update({ preferences }).eq("id", userId);
-    if (error) return { error: safeActionError(error, "Could not save the article.") };
-    return { saved: !exists };
-  } catch (error) {
-    return { error: safeActionError(error, "Could not save the article.") };
-  }
-}
-
-/**
- * Record a REAL article open (fired once from the reader's client mount, like
- * harvestArticleAction — a Link prefetch never runs client effects, so the
- * "Most read" counter only counts actual reads). Best-effort.
- */
-export async function recordArticleOpenAction(id: string): Promise<{ ok: true } | { error: string }> {
+/** Read one article, leveling its body on first open. */
+export async function getArticleAction(
+  id: string,
+): Promise<{ article: ReadableArticle } | { error: string }> {
   if (!z.string().min(10).max(80).safeParse(id).success) return { error: "Invalid article." };
   try {
     const supabase = await createClient();
     const { data: claimsData } = await supabase.auth.getClaims();
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
-    await recordArticleOpen(id);
-    return { ok: true };
-  } catch (error) {
-    return { error: safeActionError(error, "Could not record the read.") };
-  }
-}
 
-/**
- * Read one article, leveling its body on first open. `notFound: true` means the
- * article genuinely doesn't exist (dead link); `notFound: false` means the row
- * is real but is temporarily unable to load (e.g. the AI leveling call failed)
- * — the caller should offer a retry, not a hard 404.
- */
-export async function getArticleAction(
-  id: string,
-): Promise<{ article: ReadableArticle } | { error: string; notFound: boolean }> {
-  if (!z.string().min(10).max(80).safeParse(id).success) return { error: "Invalid article.", notFound: true };
-  try {
-    const supabase = await createClient();
-    const { data: claimsData } = await supabase.auth.getClaims();
-    const userId = claimsData?.claims.sub;
-    if (!userId) return { error: "Unauthorized", notFound: true };
-
-    const [article, l1] = await Promise.all([
-      getOrLevelArticle(id),
-      warmDisabled() ? Promise.resolve(null) : resolveNativeLang(supabase, userId),
-    ]);
-    if (!article) return { error: "Article not found.", notFound: true };
-
-    // Strongest live signal (Instant Learn spec §3b): while they read this,
-    // pre-warm where they'll go next — prev/next neighbors + top related. l1
-    // resolved above (request-scoped); the work runs post-response.
-    if (!warmDisabled()) {
-      after(async () => {
-        try {
-          const [related, neighbors] = await Promise.all([
-            getRelatedArticles(article.topic, article.level, article.language, id),
-            getArticleNeighbors(id),
-          ]);
-          const ids = [
-            neighbors.prev?.id,
-            neighbors.next?.id,
-            ...related.slice(0, 2).map((r) => r.id),
-          ].filter((x): x is string => Boolean(x));
-          await warmArticles(ids, l1);
-        } catch (error) {
-          console.error("[warm] neighbor warm failed", id, error);
-        }
-      });
-    }
+    const article = await getOrLevelArticle(id);
+    if (!article) return { error: "Article not found." };
     return { article };
   } catch (error) {
-    return { error: safeActionError(error, "Could not load the article."), notFound: false };
+    return { error: safeActionError(error, "Could not load the article.") };
   }
 }
 
 // --- Reading: real translation + word saving (Phase C) ---
 
-// resolveNativeLang moved to @/lib/teaching/nativeLang so background warm jobs
-// (warm.ts, the cron) share the exact L1 resolution this file uses.
+async function resolveNativeLang(supabase: SupabaseClient, userId: string): Promise<string | null> {
+  const { data } = await supabase
+    .from("profiles")
+    .select("native_language")
+    .eq("id", userId)
+    .maybeSingle<{ native_language: string | null }>();
+  const code = data?.native_language;
+  return typeof code === "string" && code.trim() ? code.trim() : null;
+}
 
-// Personal Language Graph harvest cap — unchanged. Deliberately excludes function
-// words (harvestCandidates filters them), so this stays untouched by U2's wider
-// pre-gloss word set.
-const MAX_HARVEST_WORDS = 160;
-// MAX_PREGLOSS_WORDS moved to @/lib/teaching/news/warm (imported above) so the
-// background pre-gloss and the on-open gloss action share one cap.
+const MAX_GLOSS_WORDS = 160;
 
 /**
- * Pre-gloss an article's content AND function words into the learner's L1 (one
- * batched call, cached on the shared article row) and return the learner's
- * already-saved statuses, so taps are instant. Never throws — an empty map
- * degrades to on-demand lookups in the reader.
+ * Pre-gloss an article's content words into the learner's L1 (one batched call,
+ * cached on the shared article row) and return the learner's already-saved
+ * statuses, so taps are instant. Never throws — an empty map degrades to
+ * on-demand lookups in the reader.
  */
 export async function glossArticleAction(articleId: string): Promise<GlossResult> {
   const empty: GlossResult = { glosses: {}, saved: {} };
@@ -707,20 +303,19 @@ export async function glossArticleAction(articleId: string): Promise<GlossResult
     const src = await getArticleGlossSource(articleId, langKey);
     if (!src) return empty;
 
-    const words = extractAllWords(src.paragraphs.join("\n")).slice(0, MAX_PREGLOSS_WORDS);
+    const words = extractWords(src.paragraphs.join("\n")).slice(0, MAX_GLOSS_WORDS);
     const missing = words.filter((w) => !(w in src.cached));
 
     let glosses = src.cached;
     if (missing.length > 0) {
-      // Translate FROM the article's content language (en/es/fr) TO the learner's L1.
-      const fresh = await translateWords(missing, src.sourceLangName, toLang);
+      const fresh = await translateWords(missing, "English", toLang);
       if (Object.keys(fresh).length > 0) {
         glosses = { ...src.cached, ...fresh };
         await saveArticleGlosses(articleId, langKey, glosses);
       }
     }
 
-    const saved = await getWordStatuses(supabase, userId, words, src.language);
+    const saved = await getWordStatuses(supabase, userId, words);
     return { glosses, saved };
   } catch (error) {
     console.error("[teaching] glossArticleAction failed", error);
@@ -731,10 +326,6 @@ export async function glossArticleAction(articleId: string): Promise<GlossResult
 const entrySchema = z.object({
   word: z.string().min(1).max(80),
   sentence: z.string().max(500).optional(),
-  // Content language the article/word is actually written in (en/es/fr) — used
-  // to be hardcoded "English", which garbled second-tap lookups on Spanish/French
-  // Learn content. Optional + defaults to English so older callers still work.
-  sourceLang: z.string().max(8).optional(),
 });
 
 /** The fuller second-tap entry for one word in its sentence (sense + POS + example). */
@@ -750,8 +341,7 @@ export async function wordEntryAction(
     if (!userId) return { error: "Unauthorized" };
 
     const toLang = languageName(await resolveNativeLang(supabase, userId));
-    const fromLang = languageName(parsed.data.sourceLang ?? "en");
-    const entry = await translateWordEntry(parsed.data.word, parsed.data.sentence ?? "", fromLang, toLang);
+    const entry = await translateWordEntry(parsed.data.word, parsed.data.sentence ?? "", "English", toLang);
     if (!entry) return { error: "No entry." };
     return { entry };
   } catch (error) {
@@ -764,19 +354,12 @@ const saveWordSchema = z.object({
   gloss: z.string().max(200).nullish(),
   context: z.string().max(500).nullish(),
   articleId: z.string().max(80).nullish(),
-  // The Learn content language the word was met in ("en"|"es"|"fr"). Optional —
-  // when omitted, resolved from the article (if given) or the learner's current
-  // content-language preference, so older callers keep working.
-  language: z.string().max(8).nullish(),
 });
 
-/** Save a word into the learner's Personal Language Graph (idempotent per
- *  lemma + content language). A single tap promotes the word to active
- *  learning (`confirmed: true`). `limitReached: true` means the learner hit
- *  their configurable daily cap. */
+/** Save a word into the learner's Personal Language Graph (idempotent per lemma). */
 export async function saveWordAction(
   input: z.infer<typeof saveWordSchema>,
-): Promise<{ ok: true; confirmed: boolean } | { error: string; limitReached?: boolean; limit?: number }> {
+): Promise<{ ok: true } | { error: string }> {
   const parsed = saveWordSchema.safeParse(input);
   if (!parsed.success) return { error: "Invalid word." };
   try {
@@ -784,17 +367,10 @@ export async function saveWordAction(
     const { data: claimsData } = await supabase.auth.getClaims();
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
-    const { data: prof } = await supabase
-      .from("profiles")
-      .select("preferences")
-      .eq("id", userId)
-      .maybeSingle<{ preferences: { learn?: { dailySaveLimit?: number } } | null }>();
-    const dailyLimit = prof?.preferences?.learn?.dailySaveLimit ?? DEFAULT_DAILY_SAVE_LIMIT;
-    const language = await resolveWordLanguage(supabase, userId, parsed.data.language, parsed.data.articleId);
     // Lemmatize so a saved word shares the canonical key with its harvested form.
     const lemmaMap = await lemmatize([parsed.data.word]);
     const lemma = lemmaMap[normalizeWord(parsed.data.word)] ?? null;
-    return await saveWord(supabase, userId, { ...parsed.data, lemma }, new Date(), dailyLimit, language);
+    return await saveWord(supabase, userId, { ...parsed.data, lemma });
   } catch (error) {
     return { error: safeActionError(error, "Could not save the word.") };
   }
@@ -820,17 +396,14 @@ export async function harvestArticleAction(
     const src = await getArticleGlossSource(articleId, "en");
     if (!src || src.paragraphs.length === 0) return { ok: true };
 
-    const candidates = harvestCandidates(src.paragraphs, src.language)
-      .filter((w) => !isAutoKnownWord(w))
-      .slice(0, MAX_HARVEST_WORDS);
+    const candidates = harvestCandidates(src.paragraphs).slice(0, MAX_GLOSS_WORDS);
     if (candidates.length === 0) return { ok: true };
 
     const lemmaMap = await lemmatize(candidates);
     const items = candidates.map((w) => ({ lemma: lemmaMap[w] ?? w, display: w }));
-    await harvestWords(supabase, userId, items, articleId, src.language);
-    // Move heavily-exposed words into active review — never straight to "known"
-    // (vocab pipeline tier-1: exposure alone is not proof of recall).
-    await promoteExposedWords(supabase, userId, new Date());
+    await harvestWords(supabase, userId, items, articleId);
+    // Promote words seen often enough to count as passively known (KTD5-gated).
+    await promoteExposedWords(supabase, userId);
     return { ok: true };
   } catch (error) {
     console.error("[teaching] harvestArticleAction failed", error);
@@ -838,23 +411,14 @@ export async function harvestArticleAction(
   }
 }
 
-/** Words due for spaced-repetition review right now (warm retrieval).
- *  `language`, when given, scopes to one Learn content language. */
-export async function getDueReviewsAction(
-  language?: string,
-): Promise<{ reviews: DueReview[] } | { error: string }> {
+/** Words due for spaced-repetition review right now (warm retrieval). */
+export async function getDueReviewsAction(): Promise<{ reviews: DueReview[] } | { error: string }> {
   try {
     const supabase = await createClient();
     const { data: claimsData } = await supabase.auth.getClaims();
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
-    const reviews = await getDueReviews(
-      supabase,
-      userId,
-      new Date(),
-      20,
-      isLearnLang(language) ? language : undefined,
-    );
+    const reviews = await getDueReviews(supabase, userId, new Date());
     return { reviews };
   } catch (error) {
     return { error: safeActionError(error, "Could not load your reviews.") };
@@ -864,7 +428,6 @@ export async function getDueReviewsAction(
 const gradeSchema = z.object({
   lemma: z.string().min(1).max(80),
   grade: z.number().int().min(0).max(5),
-  language: z.string().max(8).nullish(),
 });
 
 /** Grade a reviewed word (0..5); reschedules its SRS and graduates it to known. */
@@ -878,14 +441,7 @@ export async function gradeReviewAction(
     const { data: claimsData } = await supabase.auth.getClaims();
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
-    return await gradeReview(
-      supabase,
-      userId,
-      parsed.data.lemma,
-      parsed.data.grade,
-      new Date(),
-      isLearnLang(parsed.data.language) ? parsed.data.language : undefined,
-    );
+    return await gradeReview(supabase, userId, parsed.data.lemma, parsed.data.grade, new Date());
   } catch (error) {
     return { error: safeActionError(error, "Could not save the review.") };
   }
@@ -936,7 +492,7 @@ export async function completeOnboardingAction(
 
     // Warm the first feed so the learner's first open is instant (best-effort).
     try {
-      await getFeed(topic, parsed.data.level, "en");
+      await getFeed(topic, parsed.data.level);
     } catch {
       /* non-fatal */
     }
@@ -994,93 +550,28 @@ export async function getOnboardingProgressAction(): Promise<
   }
 }
 
-// A word promoted to "learning"/"known" by passive exposure (never explicitly
-// tapped) has no gloss — harvestWords/promoteExposedWords never set one. The
-// Vocabulary tab hides the blank line, but the flashcard deck reveals it with
-// nothing to show. Fill it in on load: translate FROM the word's own content
-// language INTO the learner's resolved language (native_language, falling
-// back to the UI language — same resolveNativeLang used everywhere else),
-// then cache it back onto word_knowledge so the next load is free. Capped so
-// a learner with hundreds of gloss-less words doesn't trigger a huge batch on
-// one request — it just fills in a little more each time.
-const MAX_VOCAB_GLOSS_FILL = 60;
-
-async function fillMissingGlosses(
-  supabase: SupabaseClient,
-  userId: string,
-  words: VocabularyWord[],
-): Promise<VocabularyWord[]> {
-  const missing = words.filter((w) => !w.gloss).slice(0, MAX_VOCAB_GLOSS_FILL);
-  if (missing.length === 0) return words;
-
-  const toLang = languageName(await resolveNativeLang(supabase, userId));
-  const byLang = new Map<string, VocabularyWord[]>();
-  for (const w of missing) {
-    const list = byLang.get(w.language) ?? [];
-    list.push(w);
-    byLang.set(w.language, list);
-  }
-
-  const fresh = new Map<string, string>(); // `${language}|${lemma}` -> gloss
-  await Promise.all(
-    Array.from(byLang.entries()).map(async ([lang, group]) => {
-      const glosses = await translateWords(
-        group.map((w) => w.lemma),
-        languageName(lang),
-        toLang,
-      );
-      for (const w of group) {
-        const gloss = glosses[w.lemma];
-        if (gloss) fresh.set(`${lang}|${w.lemma}`, gloss);
-      }
-    }),
-  );
-  if (fresh.size === 0) return words;
-
-  await Promise.all(
-    Array.from(fresh.entries()).map(([key, gloss]) => {
-      const [lang, lemma] = key.split("|");
-      return supabase.from("word_knowledge").update({ gloss }).eq("user_id", userId).eq("language", lang).eq("lemma", lemma);
-    }),
-  );
-
-  return words.map((w) => {
-    const gloss = fresh.get(`${w.language}|${w.lemma}`);
-    return gloss ? { ...w, gloss } : w;
-  });
-}
-
-/** The learner's saved words + real counts + the honest vocab horizon.
- *  `language`, when given ("en"|"es"|"fr"), scopes every part of this to one
- *  Learn content language — the Dashboard and Study Plan pages pass the
- *  currently-viewed exam's language (contentLanguageForExam), and the Learn
- *  Vocabulary tab passes its active feed language; called with no argument,
- *  every language is included. */
-export async function getVocabularyAction(language?: string): Promise<
-  | { words: VocabularyWord[]; stats: VocabularyStats; horizon: VocabHorizonData; unknown: { words: UnknownWord[]; totalCount: number } }
-  | { error: string }
+/** The learner's saved words + real counts + the honest vocab horizon. */
+export async function getVocabularyAction(): Promise<
+  { words: VocabularyWord[]; stats: VocabularyStats; horizon: VocabHorizonData } | { error: string }
 > {
   try {
     const supabase = await createClient();
     const { data: claimsData } = await supabase.auth.getClaims();
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
-    const lang = isLearnLang(language) ? language : undefined;
 
-    const [vocab, graph, dueCount, unknown] = await Promise.all([
-      getVocabulary(supabase, userId, lang),
-      getGraphStats(supabase, userId, lang),
-      getDueReviewCount(supabase, userId, new Date(), lang),
-      getUnknownWords(supabase, userId, 24, lang),
+    const [vocab, graph, dueCount] = await Promise.all([
+      getVocabulary(supabase, userId),
+      getGraphStats(supabase, userId),
+      getDueReviewCount(supabase, userId, new Date()),
     ]);
-    const words = await fillMissingGlosses(supabase, userId, vocab.words);
     const horizon = computeHorizon({
       wordsKnown: graph.known,
       learning: graph.learning,
       exposed: graph.exposed,
       dueCount,
     });
-    return { words, stats: vocab.stats, horizon, unknown };
+    return { words: vocab.words, stats: vocab.stats, horizon };
   } catch (error) {
     return { error: safeActionError(error, "Could not load your words.") };
   }

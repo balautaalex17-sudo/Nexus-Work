@@ -1,29 +1,4 @@
 {
-  "backToPractice": "Înapoi la exersare",
-  "result": "Rezultat",
-  "unsupported": "Tip de exercițiu neacceptat.",
-  "answers": {
-    "title": "De ce aceste răspunsuri",
-    "subtitle": "O scurtă explicație pentru fiecare întrebare.",
-    "q": "Î{number}",
-    "correct": "Corect",
-    "incorrect": "Incorect",
-    "answer": "Răspuns:",
-    "youWrote": "ai scris „{answer}”"
-  },
-  "placement": {
-    "unavailable": "Evaluarea nu este disponibilă acum. Încearcă din nou mai târziu.",
-    "question": "Întrebarea {number}",
-    "checking": "Îți evaluăm nivelul…",
-    "estimatedLevel": "Nivelul tău estimat",
-    "basedOn": "Pe baza a {correct} din {total} răspunsuri corecte dintr-un set adaptiv. Îl poți schimba oricând în Setări.",
-    "measuredReadiness": "Pregătire măsurată",
-    "measuredNote": "Aici se măsoară doar Reading și Use of English. Pregătirea la Writing, Speaking și Listening vine din exersarea ta evaluată — vezi diagnosticul.",
-    "seeDiagnostics": "Vezi diagnosticul",
-    "startPractising": "Începe să exersezi",
-    "retake": "Reia",
-    "starting": "Se pornește…"
-  },
   "selector": {
     "eyebrow": "Selector de exerciții",
     "heading": "Pregătește-ți proba.",
@@ -187,13 +162,6 @@
     "practiceSomethingElse": "Exersează altceva",
     "markingAnswers": "Se corectează răspunsurile...",
     "markingWriting": "Se corectează compunerea..."
-  },
-  "whyThis": {
-    "label": "Ales pentru tine",
-    "grammar": "vizează {topic}",
-    "vocab": "include {count, plural, one {# cuvânt} few {# cuvinte} other {# de cuvinte}} pe care le înveți",
-    "topic": "despre {topic}",
-    "difficulty": "{level, select, support {un exercițiu mai blând} stretch {o provocare în plus} other {nivel standard}}"
   },
   "generationFailed": {
     "eyebrow": "Proba nu a putut fi pregătită",
@@ -392,10 +360,8 @@
       "readingUoe": "Reading & Use of English",
       "readingUoeBlurb": "Părțile 1–7 într-o singură probă cronometrată, corectate la final cu un singur submit.",
       "readingUoeMeta": "~60–90 min",
-      "reading": "Reading",
-      "readingBlurb": "Toate sarcinile de reading într-o singură probă cronometrată, corectate la final.",
       "listening": "Listening",
-      "listeningBlurb": "Toate părțile de listening cu audio AI, corectate la final.",
+      "listeningBlurb": "Toate cele patru părți de listening cu audio AI, corectate la final.",
       "listeningMeta": "~30–40 min",
       "full": "Simulare completă de examen",
       "fullBlurb": "Toate probele în ordinea oficială. Speaking este inclus pentru FCE.",

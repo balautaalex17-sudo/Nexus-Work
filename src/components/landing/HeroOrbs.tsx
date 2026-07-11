@@ -1,132 +1,92 @@
 import type { CSSProperties } from "react";
 
-// Decorative hero exam "bubbles" — glassy orbs scattered across the empty
-// middle between the left text column and the (right-aligned) demo card, so the
-// gap reads full without crowding either side. Purely ornamental, behind the
-// content (-z-10), pointer-events: none.
-//
-// MOTION: each bubble POPS IN once (staggered `orb-appear` — fade + scale + a
-// small rise, on the positioned outer element) and then DRIFTS forever
-// (`orb-float` on the inner `.hero-orb-bob`, a gentle diagonal bob). The two
-// live on separate elements so the one-time entrance and the infinite drift
-// never fight over `transform`.
-//
-// MEASURED GEOMETRY (headless probe, grid = max-w-7xl, card is lg:justify-end):
-//   viewport    left-content ends   card starts
-//   1024px          37.6%              47.8%   (only the 96px column gap is free)
-//   1200px          38.3%              48.6%
-//   >=1366px        38.7%              55.0%   (band caps at 1280 → 208px free)
-// So the RIGHT part of the middle (~48-52%) is only empty on screens >= ~1366px.
-//
-// TWO TIERS, so no orb ever overlaps content at any width:
-//   • CORE (`wide:false`) — centre kept inside the always-free zone [~39.5,46.3]
-//     (worst case 1024px). Shown at all lg widths.
-//   • WIDE (`wide:true`)  — centre in [~40,53.5], filling the region toward the
-//     card. Shown ONLY >= 1366px, where the card has retreated to 55%.
-// The drift is bounded per bubble (`dx`, only ONE direction from rest since the
-// float is `alternate` 0→dx); the dev assertion enforces rest±drift stays in band.
-
-const MOSS = "#5D7052";
-const CLAY = "#C18C5D";
-const INK = "#2C2C24";
-const NAVY = "#183F73";
-
-// Per-tier safe horizontal band (centre ± half-width ± drift must stay inside),
-// from the measured worst-case width for that tier, minus a ~1.5% safety margin.
-const SAFE = {
-  core: { gridW: 945, lo: 39.5, hi: 46.3 }, // always visible; worst case 1024px
-  wide: { gridW: 1280, lo: 40.2, hi: 53.5 }, // >= 1366px; card at 55%
-} as const;
+// Decorative hero ambience: a few glassy exam orbs and soft bokeh circles that
+// drift slowly. Purely ornamental, behind the hero content (-z-10),
+// pointer-events: none. Idle drift is pure CSS (transform-only); the cursor
+// parallax was removed for performance (it ran a mousemove rAF every frame), and
+// the orbs no longer use backdrop-blur (backdrop-filter on moving elements is a
+// heavy GPU cost). Counts kept modest for the same reason. The labeled orbs are
+// hidden below `lg` — on the single-column mobile hero they collide with the
+// headline; only the soft bokeh stays as ambience there.
 
 interface Orb {
   label: string;
   color: string;
   size: number;
-  /** Bubble CENTRE as a % of the grid width. */
-  leftPct: number;
-  /** true = only shown >= 1366px, may sit in the region toward the card. */
-  wide: boolean;
-  top: string;
   dur: string;
-  /** horizontal drift in px (one direction from rest; + = toward card). */
-  dx: number;
-  /** vertical drift in px. */
-  dy: number;
+  dx: string;
+  dy: string;
+  pos: CSSProperties;
 }
 
-// Eight bubbles (incl. navy), well spaced: three core near ~42.5% (always on),
-// five wide filling the region toward the card on wide screens. Each drifts a
-// gentle diagonal amount (dx small so it stays inside its safe band; the
-// rightmost near-card ones use dx 0).
 const ORBS: Orb[] = [
-  { label: "FCE", color: MOSS, size: 48, leftPct: 42.8, wide: false, top: "9%", dur: "9.5s", dx: 5, dy: -16 },
-  { label: "IELTS", color: CLAY, size: 40, leftPct: 49, wide: true, top: "6%", dur: "8.5s", dx: 4, dy: 14 },
-  { label: "CAE", color: NAVY, size: 46, leftPct: 45.8, wide: true, top: "25%", dur: "10.5s", dx: 6, dy: -15 },
-  { label: "TOEFL", color: NAVY, size: 42, leftPct: 43.2, wide: false, top: "43%", dur: "9s", dx: -6, dy: 15 },
-  { label: "DELE", color: MOSS, size: 42, leftPct: 51, wide: true, top: "48%", dur: "10s", dx: 0, dy: -14 },
-  { label: "CPE", color: INK, size: 44, leftPct: 47.2, wide: true, top: "68%", dur: "8.5s", dx: 5, dy: 15 },
-  { label: "PET", color: CLAY, size: 44, leftPct: 42.6, wide: false, top: "80%", dur: "9.5s", dx: 6, dy: -14 },
-  { label: "DELF", color: NAVY, size: 38, leftPct: 50.5, wide: true, top: "90%", dur: "10.5s", dx: 0, dy: 13 },
+  { label: "IELTS", color: "#C18C5D", size: 78, dur: "8.5s", dx: "13px", dy: "-17px", pos: { top: "5%", left: "1%" } },
+  { label: "CAE", color: "#183F73", size: 54, dur: "9.5s", dx: "10px", dy: "14px", pos: { top: "10%", right: "3%" } },
+  { label: "FCE", color: "#5D7052", size: 60, dur: "10.5s", dx: "-12px", dy: "16px", pos: { top: "54%", left: "4%" } },
+  { label: "DELF", color: "#C18C5D", size: 58, dur: "10s", dx: "-11px", dy: "-15px", pos: { bottom: "6%", left: "26%" } },
+  { label: "TOEFL", color: "#2C2C24", size: 72, dur: "11.5s", dx: "-14px", dy: "-15px", pos: { bottom: "8%", right: "9%" } },
 ];
 
-if (process.env.NODE_ENV !== "production") {
-  for (const orb of ORBS) {
-    const s = SAFE[orb.wide ? "wide" : "core"];
-    const halfPct = (orb.size / 2 / s.gridW) * 100;
-    const driftPct = (Math.abs(orb.dx) / s.gridW) * 100;
-    // drift is one-directional from rest, so only one edge extends by driftPct.
-    const left = orb.leftPct - halfPct - (orb.dx < 0 ? driftPct : 0);
-    const right = orb.leftPct + halfPct + (orb.dx > 0 ? driftPct : 0);
-    if (left < s.lo || right > s.hi) {
-      // eslint-disable-next-line no-console
-      console.warn(
-        `HeroOrbs: "${orb.label}" (${orb.wide ? "wide" : "core"}) spans ${left.toFixed(1)}%–${right.toFixed(1)}% incl. drift, outside the safe band ${s.lo}%–${s.hi}% — it could overlap the text or the card.`,
-      );
-    }
-  }
+interface Bokeh {
+  color: string;
+  size: number;
+  dur: string;
+  dx: string;
+  dy: string;
+  delay: string;
+  pos: CSSProperties;
 }
+
+const BOKEH: Bokeh[] = [
+  { color: "rgba(93,112,82,0.22)", size: 220, dur: "22s", dx: "30px", dy: "-22px", delay: "0s", pos: { top: "4%", left: "16%" } },
+  { color: "rgba(193,140,93,0.20)", size: 180, dur: "26s", dx: "-26px", dy: "20px", delay: "-6s", pos: { top: "40%", right: "10%" } },
+  { color: "rgba(24,63,115,0.16)", size: 150, dur: "24s", dx: "22px", dy: "26px", delay: "-3s", pos: { bottom: "6%", left: "30%" } },
+  { color: "rgba(193,140,93,0.14)", size: 200, dur: "30s", dx: "18px", dy: "-24px", delay: "-12s", pos: { bottom: "24%", right: "28%" } },
+];
 
 export function HeroOrbs() {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      {/* Ambient bokeh */}
+      {BOKEH.map((b, i) => (
+        <span
+          key={`bk-${i}`}
+          className="hero-bokeh absolute rounded-full"
+          style={
+            {
+              ...b.pos,
+              width: b.size,
+              height: b.size,
+              background: `radial-gradient(circle, ${b.color} 0%, transparent 70%)`,
+              "--bk-dur": b.dur,
+              "--bk-dx": b.dx,
+              "--bk-dy": b.dy,
+              "--bk-delay": b.delay,
+            } as CSSProperties
+          }
+        />
+      ))}
+
+      {/* Glassy exam orbs — slow idle float, no backdrop-blur. */}
       {ORBS.map((orb, i) => (
         <div
           key={orb.label}
-          className={`hero-orb absolute ${orb.wide ? "hidden min-[1366px]:block" : "hidden lg:block"}`}
+          className="hero-orb absolute hidden lg:flex items-center justify-center rounded-full border border-white/70 bg-white/45 shadow-[0_10px_30px_-10px_rgba(44,44,36,0.28)]"
           style={
             {
-              left: `calc(${orb.leftPct}% - ${orb.size / 2}px)`,
-              top: orb.top,
+              ...orb.pos,
               width: orb.size,
               height: orb.size,
-              "--appear-delay": `${0.15 + i * 0.09}s`,
+              "--orb-dur": orb.dur,
+              "--orb-dx": orb.dx,
+              "--orb-dy": orb.dy,
+              "--orb-delay": `${i * -1.5}s`,
             } as CSSProperties
           }
         >
-          <div
-            className="hero-orb-bob flex h-full w-full items-center justify-center rounded-full border border-white/70 bg-white/45 shadow-[0_10px_30px_-10px_rgba(44,44,36,0.28)]"
-            style={
-              {
-                "--orb-dur": orb.dur,
-                "--orb-dx": `${orb.dx}px`,
-                "--orb-dy": `${orb.dy}px`,
-                "--orb-delay": `${i * -1.5}s`,
-              } as CSSProperties
-            }
-          >
-            {/* crafted-glass top highlight */}
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-0 rounded-full"
-              style={{
-                background:
-                  "radial-gradient(75% 55% at 32% 24%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 60%)",
-              }}
-            />
-            <span className="relative font-display text-[12px] font-bold tracking-tight" style={{ color: orb.color }}>
-              {orb.label}
-            </span>
-          </div>
+          <span className="font-display text-[12px] font-bold tracking-tight" style={{ color: orb.color }}>
+            {orb.label}
+          </span>
         </div>
       ))}
     </div>

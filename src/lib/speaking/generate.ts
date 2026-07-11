@@ -1,7 +1,7 @@
 import "server-only";
 
 import { z } from "zod";
-import { chatJson, generationModelFor, OpenRouterError } from "@/lib/gemini/client";
+import { chatJson, OpenRouterError } from "@/lib/gemini/client";
 import { buildPrompt } from "@/lib/gemini/prompts";
 import { generateExamPhotos } from "@/lib/speaking/imagegen";
 import { assignBritishVoices } from "@/lib/listening/voices";
@@ -91,7 +91,6 @@ async function generateSpeakingPart1({
         buildPrompt(exam, "speaking_part1", { excludeTitles, excludeTopics }) +
         "\nFollow the JSON contract exactly. Do not omit required fields.";
       const parsed = await chatJson<unknown>({
-        model: generationModelFor(attempt),
         prompt,
         temperature: 0.8,
         topP: 0.9,
@@ -105,7 +104,7 @@ async function generateSpeakingPart1({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error) && attempt > 0) break;
+      if (isTimeoutAbort(error)) break;
     }
   }
 
@@ -161,7 +160,6 @@ async function generateSpeakingPart2({
           ? "\nFollow the JSON contract exactly. Do not omit required fields."
           : "\nOutput strictly valid JSON with exactly two imagePrompts describing two contrasting everyday scenes.");
       const parsed = await chatJson<unknown>({
-        model: generationModelFor(attempt),
         prompt,
         temperature: 0.8,
         topP: 0.9,
@@ -175,7 +173,7 @@ async function generateSpeakingPart2({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error) && attempt > 0) break;
+      if (isTimeoutAbort(error)) break;
     }
   }
 
@@ -254,7 +252,6 @@ async function generateSpeakingPart3({
           ? "\nFollow the JSON contract exactly. Do not omit required fields."
           : "\nOutput strictly valid JSON with EXACTLY five short prompt phrases in 'prompts'.");
       const parsed = await chatJson<unknown>({
-        model: generationModelFor(attempt),
         prompt,
         temperature: 0.8,
         topP: 0.9,
@@ -268,7 +265,7 @@ async function generateSpeakingPart3({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error) && attempt > 0) break;
+      if (isTimeoutAbort(error)) break;
     }
   }
 
@@ -322,7 +319,6 @@ async function generateSpeakingPart4({
         buildPrompt(exam, "speaking_part4", { excludeTitles, excludeTopics }) +
         "\nFollow the JSON contract exactly. Do not omit required fields.";
       const parsed = await chatJson<unknown>({
-        model: generationModelFor(attempt),
         prompt,
         temperature: 0.8,
         topP: 0.9,
@@ -336,7 +332,7 @@ async function generateSpeakingPart4({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error) && attempt > 0) break;
+      if (isTimeoutAbort(error)) break;
     }
   }
 
@@ -388,7 +384,6 @@ async function generateIeltsSpeakingPart1({
         buildPrompt(exam, "ielts_speaking_part1", { excludeTitles, excludeTopics }) +
         "\nFollow the JSON contract exactly. Do not omit required fields.";
       const parsed = await chatJson<unknown>({
-        model: generationModelFor(attempt),
         prompt,
         temperature: 0.8,
         topP: 0.9,
@@ -402,7 +397,7 @@ async function generateIeltsSpeakingPart1({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error) && attempt > 0) break;
+      if (isTimeoutAbort(error)) break;
     }
   }
 
@@ -458,7 +453,6 @@ async function generateIeltsSpeakingPart2({
           ? "\nFollow the JSON contract exactly. Do not omit required fields."
           : "\nOutput strictly valid JSON with a 'Describe ...' topicCard, 3-4 short bulletPrompts, and one roundOffQuestion.");
       const parsed = await chatJson<unknown>({
-        model: generationModelFor(attempt),
         prompt,
         temperature: 0.8,
         topP: 0.9,
@@ -472,7 +466,7 @@ async function generateIeltsSpeakingPart2({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error) && attempt > 0) break;
+      if (isTimeoutAbort(error)) break;
     }
   }
 
@@ -526,7 +520,6 @@ async function generateIeltsSpeakingPart3({
         buildPrompt(exam, "ielts_speaking_part3", { excludeTitles, excludeTopics }) +
         "\nFollow the JSON contract exactly. Do not omit required fields.";
       const parsed = await chatJson<unknown>({
-        model: generationModelFor(attempt),
         prompt,
         temperature: 0.8,
         topP: 0.9,
@@ -540,7 +533,7 @@ async function generateIeltsSpeakingPart3({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error) && attempt > 0) break;
+      if (isTimeoutAbort(error)) break;
     }
   }
 
@@ -594,7 +587,6 @@ async function generateDeleSpeakingMonologo({
           ? "\nFollow the JSON contract exactly. Do not omit required fields."
           : "\nOutput strictly valid JSON in Spanish with a topicCard, 3-4 short bulletPrompts, and one roundOffQuestion.");
       const parsed = await chatJson<unknown>({
-        model: generationModelFor(attempt),
         prompt,
         temperature: 0.8,
         topP: 0.9,
@@ -608,7 +600,7 @@ async function generateDeleSpeakingMonologo({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error) && attempt > 0) break;
+      if (isTimeoutAbort(error)) break;
     }
   }
 
@@ -664,7 +656,6 @@ async function generateDeleSpeakingPhoto({
           ? "\nFollow the JSON contract exactly. Do not omit required fields."
           : "\nOutput strictly valid JSON in Spanish with exactly one imagePrompt describing a single everyday scene.");
       const parsed = await chatJson<unknown>({
-        model: generationModelFor(attempt),
         prompt,
         temperature: 0.8,
         topP: 0.9,
@@ -678,7 +669,7 @@ async function generateDeleSpeakingPhoto({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error) && attempt > 0) break;
+      if (isTimeoutAbort(error)) break;
     }
   }
 
@@ -746,7 +737,6 @@ async function generateDelfSpeakingMonologue({
           ? "\nFollow the JSON contract exactly. Do not omit required fields."
           : "\nOutput strictly valid JSON in French with a topicCard, 3-4 short bulletPrompts, and one roundOffQuestion.");
       const parsed = await chatJson<unknown>({
-        model: generationModelFor(attempt),
         prompt,
         temperature: 0.8,
         topP: 0.9,
@@ -760,7 +750,7 @@ async function generateDelfSpeakingMonologue({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error) && attempt > 0) break;
+      if (isTimeoutAbort(error)) break;
     }
   }
 
@@ -814,7 +804,6 @@ async function generateDelfSpeakingInteraction({
         buildPrompt(exam, "delf_speaking_interaction", { excludeTitles, excludeTopics }) +
         "\nFollow the JSON contract exactly. Do not omit required fields.";
       const parsed = await chatJson<unknown>({
-        model: generationModelFor(attempt),
         prompt,
         temperature: 0.8,
         topP: 0.9,
@@ -828,7 +817,7 @@ async function generateDelfSpeakingInteraction({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error) && attempt > 0) break;
+      if (isTimeoutAbort(error)) break;
     }
   }
 
@@ -875,7 +864,6 @@ async function generateToeflSpeakingIndependent({
         buildPrompt(exam, "toefl_speaking_independent", { excludeTitles, excludeTopics }) +
         "\nFollow the JSON contract exactly. Do not omit required fields.";
       const parsed = await chatJson<unknown>({
-        model: generationModelFor(attempt),
         prompt,
         temperature: 0.8,
         topP: 0.9,
@@ -891,7 +879,7 @@ async function generateToeflSpeakingIndependent({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error) && attempt > 0) break;
+      if (isTimeoutAbort(error)) break;
     }
   }
 
@@ -929,7 +917,6 @@ async function generateToeflSpeakingIntegrated({
         buildPrompt(exam, "toefl_speaking_integrated", { excludeTitles, excludeTopics }) +
         "\nFollow the JSON contract exactly. Do not omit required fields.";
       const parsed = await chatJson<unknown>({
-        model: generationModelFor(attempt),
         prompt,
         temperature: 0.7,
         topP: 0.9,
@@ -950,7 +937,7 @@ async function generateToeflSpeakingIntegrated({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error) && attempt > 0) break;
+      if (isTimeoutAbort(error)) break;
     }
   }
 

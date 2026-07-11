@@ -38,11 +38,6 @@ export default async function SettingsPage() {
       language: {
         explanationsInNativeLanguage: storedPrefs.language?.explanationsInNativeLanguage ?? false,
       },
-      // Must be threaded through: it carries onboarding state, topic,
-      // contentLanguage, and up to 50 saved articles. Omitting it means
-      // SettingsForm's save payload spreads `undefined` and the raw
-      // upsert in updateProfileAction wipes the whole learn bag.
-      learn: storedPrefs.learn,
     },
   };
 

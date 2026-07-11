@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { safeActionError } from "@/lib/errors";
-import { logAuditEvent } from "@/lib/security/auditLog";
 import { generateJoinCode } from "@/lib/classroom/joinCode";
 import {
   createClassSchema,
@@ -64,16 +63,6 @@ export async function createClassAction(
     if (roleErr) {
       return { error: safeActionError(roleErr, "Could not create the class. Try again.") };
     }
-
-    // Audit the privileged role flip. become_teacher() returns void (no
-    // elevated-vs-already-teacher signal without an extra read), so this logs
-    // on every successful call; the RPC itself is idempotent. Never throws.
-    await logAuditEvent({
-      actorId: userId,
-      action: "role.become_teacher",
-      targetType: "user",
-      targetId: userId,
-    });
 
     let created: ClassDbRow | null = null;
     let lastErr: unknown = null;

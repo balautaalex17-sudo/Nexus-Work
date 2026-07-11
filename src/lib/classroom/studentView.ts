@@ -8,23 +8,11 @@ import {
   type Diagnostics,
 } from "@/lib/diagnostics/compute";
 
-/** One completed paper in the per-student list (any exam-mode attempt). */
-export interface StudentPaper {
-  id: string;
-  exam: string;
-  part: string;
-  score: number;
-  maxScore: number;
-  createdAt: string;
-}
-
 export interface StudentView {
   studentId: string;
   displayName: string | null;
   cefrLevel: string | null;
   diagnostics: Diagnostics;
-  /** All the student's completed exam-mode papers, newest first. */
-  papers: StudentPaper[];
 }
 
 /**
@@ -49,7 +37,7 @@ export async function getStudentView(studentId: string): Promise<StudentView | n
 
   const { data } = await supabase
     .from("history")
-    .select("id, exam, part, score, max_score, created_at, mode")
+    .select("exam, part, score, max_score, created_at")
     .eq("user_id", studentId)
     .order("created_at", { ascending: false })
     .limit(200);
@@ -58,24 +46,10 @@ export async function getStudentView(studentId: string): Promise<StudentView | n
   const targetExam = resolveTargetExam(rows, (card.target_exam as string | null) ?? null);
   const diagnostics = computeDiagnostics(rows, targetExam, (card.cefr_level as string | null) ?? null);
 
-  // The student's completed papers (exam-mode attempts only — not teaching-mode
-  // conversations), newest first (the query is already ordered).
-  const papers: StudentPaper[] = ((data ?? []) as Array<Record<string, unknown>>)
-    .filter((r) => r.mode === "exam")
-    .map((r) => ({
-      id: String(r.id),
-      exam: String(r.exam),
-      part: String(r.part),
-      score: Number(r.score ?? 0),
-      maxScore: Number(r.max_score ?? 0),
-      createdAt: String(r.created_at),
-    }));
-
   return {
     studentId,
     displayName: (card.display_name as string | null) ?? null,
     cefrLevel: (card.cefr_level as string | null) ?? null,
     diagnostics,
-    papers,
   };
 }

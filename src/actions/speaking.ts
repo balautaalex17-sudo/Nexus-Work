@@ -81,12 +81,7 @@ const turnSchema = z.object({
     .array(z.object({ role: z.enum(["examiner", "candidate", "peer"]), text: z.string() }))
     .max(40),
   audioBase64: z.string().min(1),
-  // Allowlist the media type — it flows into the stored object's Content-Type
-  // (matches assessSchema below; defense-in-depth for the private bucket).
-  mimeType: z
-    .string()
-    .regex(/^audio\/[a-z0-9.+-]+$/i)
-    .default("audio/webm"),
+  mimeType: z.string().default("audio/webm"),
 });
 
 export interface SpeakingTurnResult {

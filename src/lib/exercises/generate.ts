@@ -1,5 +1,5 @@
-import { chatJson, generationModelFor, OpenRouterError } from "@/lib/gemini/client";
-import { buildPrompt, keyWordBand } from "@/lib/gemini/prompts";
+import { chatJson, OpenRouterError } from "@/lib/gemini/client";
+import { buildPrompt } from "@/lib/gemini/prompts";
 import { collectKeyCheckItems, verifyGeneratedKey } from "@/lib/exercises/aiCheck";
 import { examLanguage } from "@/lib/exams/registry";
 import { buildFallbackExercise } from "@/lib/exercises/fallbacks";
@@ -21,10 +21,6 @@ interface GenerateParams {
   excludeTitles: string[];
   excludeTopics: string[];
   genre?: WritingGenre;
-  // Instant Item Bank tag-steered refill (KTD1): optional grammar/vocab tags
-  // to bias content toward, when the pool refiller has a weak-tag signal.
-  // Absent/empty ⇒ buildPrompt's output is byte-identical to before.
-  focusTags?: string[];
 }
 
 // `minMs` raises the floor for unusually large payloads (TOEFL integrated
@@ -36,21 +32,6 @@ export function generationSignal(minMs = 0) {
   const base = Number.isFinite(envMs) && envMs > 0 ? envMs : 35000;
   return AbortSignal.timeout(Math.max(base, minMs));
 }
-
-// Parts whose items live or die on fine single-word distinctions (collocation,
-// fixed phrases, transformations). A blind Sonnet-judged bake-off scored the
-// fast model's part1 at 31/100 (duplicate options, non-unique keys) vs haiku's
-// 84, and its DELE cloze at 62 (one wrong key + a typo) vs 81 — so this family
-// keeps the default strict model. Reading MC / gapped / matching / listening /
-// writing scored equal or better on the fast model (82v79, 82v71, 88v61) and
-// use it via generationModelFor.
-const STRICT_MODEL_PARTS: ReadonlySet<PartId> = new Set([
-  "part1",
-  "part2",
-  "part3",
-  "part4",
-  "dele_reading_cloze",
-]);
 
 function stricterSuffix(attempt: number) {
   if (attempt === 1) {
@@ -305,15 +286,6 @@ export function normalizeGeneratedPayload(
 
   if (part === "part4") {
     normalized.items = toArray(findCollection(normalized, ["items", "item", "transformations"]) ?? normalized.items);
-    // The band is a property of the EXAM (one band per paper, e.g. FCE 2-5).
-    // The model tends to invent its own narrower wordLimit (e.g. [3,3]) and
-    // then violate it — pin every item to the real exam band.
-    const band = keyWordBand(exam);
-    if (Array.isArray(normalized.items)) {
-      normalized.items = normalized.items.map((item) =>
-        isRecord(item) ? repairPart4Boundary({ ...item, wordLimit: band }, band) : item,
-      );
-    }
   }
 
   if (part === "part5" || part === "delf_reading_mcq" || part === "toefl_reading_mcq") {
@@ -546,12 +518,6 @@ export function validatePartShape(exercise: Exercise) {
 
   if (exercise.type === "ielts_reading_headings") {
     const headingIds = new Set(exercise.headings.map((h) => h.id));
-    // Duplicate heading texts would make the key-check re-key's text→id
-    // mapping ambiguous (first-match picks an arbitrary id).
-    const headingTexts = new Set(exercise.headings.map((h) => h.text.trim().toLowerCase()));
-    if (headingTexts.size !== exercise.headings.length) {
-      throw new Error("Matching Headings: heading texts must be unique.");
-    }
     if (exercise.headings.length <= exercise.paragraphs.length) {
       throw new Error("Matching Headings must offer more headings than paragraphs (distractors).");
     }
@@ -601,26 +567,6 @@ export function validatePartShape(exercise: Exercise) {
       if (!answerInOptions(answer, options)) {
         throw new Error(`Part 1 ${key}: the correct answer is not one of its options.`);
       }
-      const normalizedOptions = options.map((option) => option.trim().toLowerCase());
-      if (new Set(normalizedOptions).size !== normalizedOptions.length) {
-        throw new Error(`Part 1 ${key}: options contain a duplicate.`);
-      }
-    }
-  }
-
-  // Word formation: each answer must be a single word that actually differs
-  // from its base word — "PRACTICE -> practice" is a degenerate non-item.
-  if (exercise.type === "use_of_english_part3") {
-    for (let i = 1; i <= 8; i += 1) {
-      const key = `gap${i}`;
-      const answer = exercise.correctAnswers[key as keyof typeof exercise.correctAnswers].trim();
-      const base = exercise.baseWords[key as keyof typeof exercise.baseWords].trim();
-      if (/\s/.test(answer)) {
-        throw new Error(`Part 3 ${key}: answer "${answer}" must be a single word.`);
-      }
-      if (answer.toLowerCase() === base.toLowerCase()) {
-        throw new Error(`Part 3 ${key}: answer "${answer}" is the base word unchanged.`);
-      }
     }
   }
 
@@ -640,14 +586,7 @@ export function validatePartShape(exercise: Exercise) {
     exercise.items.forEach((item, index) => {
       const words = item.correctAnswer.trim().split(/\s+/).filter(Boolean);
       const [min, max] = item.wordLimit;
-      // Cambridge counts contractions as their expanded form ("doesn't enjoy"
-      // = does not enjoy = 3 words). Accept the answer when EITHER the naive
-      // or the expanded count is in band — tolerant, never newly rejecting.
-      const expanded =
-        words.length +
-        words.reduce((n, w) => n + (/(n't|'(?:ll|re|ve|m|d))$/i.test(w) ? 1 : 0), 0);
-      const inBand = (n: number) => n >= min && n <= max;
-      if (!inBand(words.length) && !inBand(expanded)) {
+      if (words.length < min || words.length > max) {
         throw new Error(
           `Part 4 item ${index + 1}: answer "${item.correctAnswer}" has ${words.length} words, outside the ${min}-${max} limit.`,
         );
@@ -678,12 +617,6 @@ export function validatePartShape(exercise: Exercise) {
       throw new Error("Matching texts must not contain gap placeholders.");
     }
     const textIds = new Set(exercise.texts.map((text) => text.id));
-    // Duplicate text contents would make the key-check re-key's content→id
-    // mapping ambiguous (first-match picks an arbitrary id).
-    const textContents = new Set(exercise.texts.map((text) => text.content.trim().toLowerCase()));
-    if (textContents.size !== exercise.texts.length) {
-      throw new Error("Matching texts must be unique.");
-    }
     exercise.prompts.forEach((prompt, index) => {
       if (!textIds.has(prompt.correctTextId)) {
         throw new Error(`Matching statement ${index + 1} maps to a non-existent text id.`);
@@ -699,10 +632,6 @@ export function validatePartShape(exercise: Exercise) {
       const options = exercise.options[key as keyof typeof exercise.options];
       if (!answerInOptions(answer, options)) {
         throw new Error(`DELE cloze ${key}: the correct answer is not one of its options.`);
-      }
-      const normalizedOptions = options.map((option) => option.trim().toLowerCase());
-      if (new Set(normalizedOptions).size !== normalizedOptions.length) {
-        throw new Error(`DELE cloze ${key}: options contain a duplicate.`);
       }
     }
   }
@@ -765,185 +694,19 @@ export function validatePartShape(exercise: Exercise) {
   }
 }
 
-// The model often writes a CORRECT Part 4 transformation but draws the gap
-// boundary badly: "I cannot [afford] to buy it" fails a 2-5 band even though
-// the sentence is fine. The boundary is ours to draw, so move whole words
-// between the fragments and the answer until the count is in band — the
-// completed sentence (start + answer + end) stays byte-identical, only the
-// split changes. Unrepairable items are returned unchanged and rejected by
-// validatePartShape as before.
-function repairPart4Boundary(
-  item: Record<string, unknown>,
-  band: [number, number],
-): Record<string, unknown> {
-  if (
-    typeof item.correctAnswer !== "string" ||
-    typeof item.startFragment !== "string" ||
-    typeof item.endFragment !== "string" ||
-    typeof item.keyWord !== "string"
-  ) {
-    return item;
-  }
-  const keyWord = item.keyWord.trim().toLowerCase();
-  const start = item.startFragment.trim().split(/\s+/).filter(Boolean);
-  const end = item.endFragment.trim().split(/\s+/).filter(Boolean);
-  const answer = item.correctAnswer.trim().split(/\s+/).filter(Boolean);
-  if (answer.length === 0 || !keyWord) return item;
-  const [min, max] = band;
-  const isKey = (word: string) => word.replace(/[^\p{L}'-]/gu, "").toLowerCase() === keyWord;
-  let guard = 24;
-  while (answer.length < min && (end.length > 0 || start.length > 0) && guard-- > 0) {
-    if (end.length > 0) answer.push(end.shift() as string);
-    else answer.unshift(start.pop() as string);
-  }
-  while (answer.length > max && guard-- > 0) {
-    if (!isKey(answer[answer.length - 1])) end.unshift(answer.pop() as string);
-    else if (!isKey(answer[0])) start.push(answer.shift() as string);
-    else break;
-  }
-  if (answer.length < min || answer.length > max) return item;
-  return {
-    ...item,
-    startFragment: start.join(" "),
-    endFragment: end.join(" "),
-    correctAnswer: answer.join(" "),
-  };
-}
-
-// A timeout means the model call exceeded the (generous) budget — retrying with
-// the same budget just doubles the user's wait and rarely succeeds, so we stop
-// the retry loop instead of running a second full-length attempt.
-function isTimeoutAbort(error: unknown): boolean {
-  if (!(error instanceof Error)) return false;
-  if (error.name === "TimeoutError" || error.name === "AbortError") return true;
-  return /aborted|timed?\s*out/i.test(error.message);
-}
-
-// Applies a checker-supplied correction to a single MC item's marked key.
-// Returns the repaired exercise, or null when this exercise/key can't be
-// re-keyed locally (no options, or the correction isn't among them) — the
-// caller then falls back to regenerating.
-export function applyKeyCorrection(exercise: Exercise, key: string, correction: string): Exercise | null {
-  const index = Number(/(\d+)$/.exec(key)?.[1] ?? "0") - 1;
-  switch (exercise.type) {
-    case "use_of_english_part1":
-    case "dele_reading_cloze": {
-      const gap = key as keyof typeof exercise.options;
-      const options = exercise.options[gap];
-      if (!options?.includes(correction)) return null;
-      return {
-        ...exercise,
-        correctAnswers: { ...exercise.correctAnswers, [gap]: correction },
-      };
-    }
-    case "reading_part5":
-    case "toefl_reading_mcq":
-    case "delf_reading_mcq": {
-      const question = exercise.questions[index];
-      if (!question?.options.includes(correction)) return null;
-      return {
-        ...exercise,
-        questions: exercise.questions.map((q, i) =>
-          i === index ? { ...q, correctAnswer: correction } : q,
-        ),
-      };
-    }
-    case "ielts_reading_tfng": {
-      if (!exercise.statements[index]) return null;
-      if (correction !== "True" && correction !== "False" && correction !== "Not Given") return null;
-      const verdict = correction as "True" | "False" | "Not Given";
-      return {
-        ...exercise,
-        statements: exercise.statements.map((s, i) =>
-          i === index ? { ...s, correctAnswer: verdict } : s,
-        ),
-      };
-    }
-    case "ielts_reading_headings": {
-      // The checker sees heading TEXT (see collectKeyCheckItems); map back to id.
-      const heading = exercise.headings.find((h) => h.text === correction);
-      if (!heading || !exercise.paragraphs[index]) return null;
-      return {
-        ...exercise,
-        paragraphs: exercise.paragraphs.map((p, i) =>
-          i === index ? { ...p, correctHeading: heading.id } : p,
-        ),
-      };
-    }
-    case "delf_reading_matching": {
-      // The checker sees text CONTENT (see collectKeyCheckItems); map back to id.
-      const text = exercise.texts.find((t) => t.content === correction);
-      if (!text || !exercise.prompts[index]) return null;
-      return {
-        ...exercise,
-        prompts: exercise.prompts.map((p, i) =>
-          i === index ? { ...p, correctTextId: text.id } : p,
-        ),
-      };
-    }
-    case "use_of_english_part4": {
-      // The checker names the correct gap phrase; adopt it, then redraw the
-      // gap boundary so the exam band still holds. Rejected (-> regeneration)
-      // when the corrected phrase loses the key word or can't fit the band.
-      const item = exercise.items[index];
-      if (!item || !correction.trim()) return null;
-      const repaired = repairPart4Boundary(
-        { ...item, correctAnswer: correction.trim() },
-        item.wordLimit,
-      ) as typeof item;
-      const words = repaired.correctAnswer.trim().split(/\s+/).filter(Boolean);
-      const keyWord = item.keyWord.trim().toLowerCase();
-      const hasKey = words.some(
-        (word) => word.replace(/[^\p{L}'-]/gu, "").toLowerCase() === keyWord,
-      );
-      if (!hasKey || words.length < item.wordLimit[0] || words.length > item.wordLimit[1]) {
-        return null;
-      }
-      return {
-        ...exercise,
-        items: exercise.items.map((it, i) => (i === index ? repaired : it)),
-      };
-    }
-    default:
-      return null;
-  }
-}
-
-// Best-effort AI audit of the generated answer key. A key judged genuinely
-// WRONG is re-keyed in place when the checker names the correct option (one
-// wrong gap no longer costs a full regeneration cycle); it only throws — which
-// the retry loop turns into a fresh generation — when a wrong key can't be
-// repaired. "Ambiguous" keys are tolerated (see verifyGeneratedKey). Set
-// DISABLE_AI_KEY_CHECK=1 to skip (saves one AI call per key-checked part at
-// the cost of letting mis-keyed items through).
-async function auditGeneratedKeyOrThrow(exercise: Exercise): Promise<Exercise> {
-  if (process.env.DISABLE_AI_KEY_CHECK === "1") return exercise;
+// Best-effort AI audit of the generated answer key. Throws when the examiner
+// model judges a marked key wrong, which the retry loop turns into a fresh
+// generation. Set DISABLE_AI_KEY_CHECK=1 to skip (saves one AI call per
+// part1/part4/part5 generation at the cost of letting mis-keyed items through).
+async function verifyGeneratedKeyOrThrow(exercise: Exercise): Promise<void> {
+  if (process.env.DISABLE_AI_KEY_CHECK === "1") return;
   const items = collectKeyCheckItems(exercise);
-  if (items.length === 0) return exercise;
-  const { valid, corrections } = await verifyGeneratedKey(items, examLanguage(exercise.exam));
-  let repaired = exercise;
-  const unrepairable: string[] = [];
-  for (const item of items) {
-    if (valid[item.key]) continue;
-    const correction = corrections[item.key];
-    const next = correction ? applyKeyCorrection(repaired, item.key, correction) : null;
-    if (next) {
-      repaired = next;
-      console.warn("[generateExercise] re-keyed item from checker correction", {
-        type: exercise.type,
-        key: item.key,
-      });
-    } else {
-      unrepairable.push(item.key);
-    }
+  if (items.length === 0) return;
+  const verdicts = await verifyGeneratedKey(items, examLanguage(exercise.exam));
+  const bad = items.filter((item) => verdicts[item.key] === false).map((item) => item.key);
+  if (bad.length > 0) {
+    throw new Error(`Generated answer key failed validation for: ${bad.join(", ")}.`);
   }
-  if (unrepairable.length > 0) {
-    throw new Error(`Generated answer key failed validation for: ${unrepairable.join(", ")}.`);
-  }
-  // Re-keying preserves schema validity by construction; re-assert the part
-  // invariants (answer ∈ options etc.) all the same — it is pure and cheap.
-  if (repaired !== exercise) validatePartShape(repaired);
-  return repaired;
 }
 
 export async function generateExercise({
@@ -952,7 +715,6 @@ export async function generateExercise({
   excludeTitles,
   excludeTopics,
   genre,
-  focusTags,
 }: GenerateParams): Promise<Exercise> {
   // Sanity guard for callers that pass a malformed writing genre.
   const resolvedGenre = genre && (WRITING_GENRES as readonly string[]).includes(genre) ? genre : undefined;
@@ -966,10 +728,8 @@ export async function generateExercise({
           excludeTitles,
           excludeTopics,
           genre: isWritingPart(part) ? authoritativeGenre(exam, part as WritingPartId, resolvedGenre) : undefined,
-          focusTags,
         }) + stricterSuffix(attempt);
       const parsed = await chatJson<unknown>({
-        model: STRICT_MODEL_PARTS.has(part) ? undefined : generationModelFor(attempt),
         prompt,
         temperature: 0.75,
         topP: 0.9,
@@ -981,24 +741,13 @@ export async function generateExercise({
         normalizeGeneratedPayload(parsed, exam, part, resolvedGenre),
       );
       validatePartShape(exercise);
-      return await auditGeneratedKeyOrThrow(exercise);
+      await verifyGeneratedKeyOrThrow(exercise);
+      return exercise;
     } catch (error) {
       lastError = error instanceof Error ? error.message : "Unknown generation error";
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      // A silently swallowed attempt made retry-driven latency invisible in the
-      // logs — always leave a trace of WHY an attempt was discarded.
-      console.error("[generateExercise] attempt failed", {
-        exam,
-        part,
-        attempt,
-        message: lastError,
-      });
-      // A timeout only justifies giving up when the NEXT attempt would rerun
-      // the SAME model (strict parts, or we already failed over). Attempt 0 on
-      // the fast model must still fall back to the strict default on a stall.
-      if (isTimeoutAbort(error) && (STRICT_MODEL_PARTS.has(part) || attempt > 0)) break;
     }
   }
 

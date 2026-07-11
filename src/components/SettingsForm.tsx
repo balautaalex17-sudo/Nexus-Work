@@ -3,9 +3,14 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { updateProfileAction } from "@/actions/profile";
-import { type Profile, type ProfileUpdateInput } from "@/lib/profile/types";
+import {
+  LANGUAGES,
+  CEFR_LEVELS,
+  type CefrLevel,
+  type Profile,
+  type ProfileUpdateInput,
+} from "@/lib/profile/types";
 import { SUPPORTED_LOCALES, LOCALE_NATIVE_NAMES } from "@/i18n/config";
-import { DEFAULT_DAILY_SAVE_LIMIT } from "@/lib/teaching/feedTypes";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
@@ -29,12 +34,11 @@ function SectionBlock({ title, hint, children }: { title: string; hint?: string;
 export function SettingsForm({ profile }: { profile: Profile }) {
   const t = useTranslations("settings");
   const [displayName, setDisplayName] = useState(profile.displayName ?? "");
+  const [nativeLanguage, setNativeLanguage] = useState(profile.nativeLanguage ?? "");
+  const [cefrLevel, setCefrLevel] = useState(profile.cefrLevel ?? "");
   const [uiLanguage, setUiLanguage] = useState(profile.uiLanguage ?? "en");
   const [explainNative, setExplainNative] = useState(
     profile.preferences.language?.explanationsInNativeLanguage ?? false,
-  );
-  const [dailySaveLimit, setDailySaveLimit] = useState(
-    profile.preferences.learn?.dailySaveLimit ?? DEFAULT_DAILY_SAVE_LIMIT,
   );
   const [pending, startTransition] = useTransition();
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
@@ -43,10 +47,11 @@ export function SettingsForm({ profile }: { profile: Profile }) {
     setFeedback(null);
     const input: ProfileUpdateInput = {
       displayName: displayName.trim() || null,
+      nativeLanguage: nativeLanguage || null,
       uiLanguage,
+      cefrLevel: (cefrLevel || null) as CefrLevel | null,
       preferences: {
         language: { explanationsInNativeLanguage: explainNative },
-        learn: { ...profile.preferences.learn, dailySaveLimit },
       },
     };
     startTransition(async () => {
@@ -71,6 +76,42 @@ export function SettingsForm({ profile }: { profile: Profile }) {
             placeholder={t("profile.displayNamePlaceholder")}
           />
         </div>
+        <div>
+          <label htmlFor="nativeLanguage" className={labelClass}>
+            {t("profile.nativeLanguage")}
+          </label>
+          <select
+            id="nativeLanguage"
+            className={selectClass}
+            value={nativeLanguage}
+            onChange={(e) => setNativeLanguage(e.target.value)}
+          >
+            <option value="">{t("notSet")}</option>
+            {LANGUAGES.map((lang) => (
+              <option key={lang.code} value={lang.code}>
+                {lang.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="cefrLevel" className={labelClass}>
+            {t("profile.cefrLevel")}
+          </label>
+          <select
+            id="cefrLevel"
+            className={selectClass}
+            value={cefrLevel}
+            onChange={(e) => setCefrLevel(e.target.value)}
+          >
+            <option value="">{t("notSet")}</option>
+            {CEFR_LEVELS.map((level) => (
+              <option key={level} value={level}>
+                {level}
+              </option>
+            ))}
+          </select>
+        </div>
       </SectionBlock>
 
       <SectionBlock title={t("language.title")} hint={t("language.hint")}>
@@ -91,34 +132,15 @@ export function SettingsForm({ profile }: { profile: Profile }) {
             ))}
           </select>
         </div>
-        <label className="flex items-center gap-3 self-end pb-3 sm:col-span-1 max-md:min-h-11 max-md:items-center max-md:py-1">
+        <label className="flex items-center gap-3 self-end pb-3 sm:col-span-1">
           <input
             type="checkbox"
-            className="h-5 w-5 accent-[#5D7052] max-md:h-6 max-md:w-6"
+            className="h-5 w-5 accent-[#5D7052]"
             checked={explainNative}
             onChange={(e) => setExplainNative(e.target.checked)}
           />
           <span className="text-sm text-[#2C2C24]">{t("language.explanationsInNative")}</span>
         </label>
-      </SectionBlock>
-
-      <SectionBlock title={t("vocab.title")} hint={t("vocab.hint")}>
-        <div>
-          <label htmlFor="dailySaveLimit" className={labelClass}>
-            {t("vocab.dailyLimit")}
-          </label>
-          <Input
-            id="dailySaveLimit"
-            type="number"
-            min={1}
-            max={50}
-            step={1}
-            value={dailySaveLimit}
-            onChange={(e) =>
-              setDailySaveLimit(Math.min(50, Math.max(1, Math.round(Number(e.target.value) || 1))))
-            }
-          />
-        </div>
       </SectionBlock>
 
       {/* Sticky on mobile so Save is always reachable above the bottom tab bar

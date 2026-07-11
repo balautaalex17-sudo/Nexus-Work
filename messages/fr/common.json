@@ -12,22 +12,5 @@
   "next": "Suivant",
   "close": "Fermer",
   "continue": "Continuer",
-  "done": "Terminé",
-  "delete": "Supprimer",
-  "deleting": "Suppression…",
-  "remove": "Retirer",
-  "removing": "Retrait…",
-  "dialog": {
-    "confirmDeletion": "Confirmer la suppression",
-    "pleaseConfirm": "Confirmer",
-    "working": "Traitement…",
-    "closeAria": "Fermer la confirmation",
-    "confirm": "Confirmer"
-  },
-  "footer": {
-    "tagline": "Entraînement indépendant aux examens en anglais, espagnol et français — Cambridge, IELTS, TOEFL, DELE et DELF"
-  },
-  "meta": {
-    "description": "Entraînement pour Cambridge, IELTS, TOEFL, DELE et DELF — en anglais, espagnol et français — corrigé dès que vous terminez."
-  }
+  "done": "Terminé"
 }

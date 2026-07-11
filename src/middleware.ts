@@ -10,8 +10,6 @@ const publicPrefixes = [
   // The Web Push dispatch Cron hits this server-to-server with no auth cookie;
   // the route enforces CRON_SECRET itself.
   "/api/push/dispatch",
-  // The daily Learn pre-warm Cron — same contract (CRON_SECRET in the route).
-  "/api/learn/warm",
 ];
 
 function isPublicPath(pathname: string) {
@@ -55,16 +53,9 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Exclude the PWA static assets + the decorative mascot sprites + the logo
-  // mark so they serve as plain public files without the auth round-trip
-  // (they carry no session/data). On the login/signup pages the request is
-  // unauthenticated, so an asset NOT in this list gets redirected to /login
-  // instead of served — the browser then shows a broken-image icon for the
-  // nav mark. Same fix as /mascot: treat it like /icons.
-  // learn/news = the landing demo's static photos (public/learn/news/*.webp);
-  // without the exclusion a logged-out visitor's <img> request gets redirected
-  // to /login and the card falls back to its gradient.
+  // Exclude the PWA static assets so the service worker can register and
+  // precache them without the auth redirect (they carry no session/data).
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|icons|icon.png|apple-icon.png|mascot|learn/news|logo-emblem.png|logo.png).*)",
+    "/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|icons|icon.png|apple-icon.png).*)",
   ],
 };

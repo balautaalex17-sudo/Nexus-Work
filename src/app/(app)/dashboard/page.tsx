@@ -3,8 +3,6 @@ import { getTranslations } from "next-intl/server";
 import { getStudyFocus } from "@/actions/study";
 import { getDiagnostics, getPacing, resolveViewedExam } from "@/actions/diagnostics";
 import { getDashboardSummary } from "@/actions/history";
-import { getVocabularyAction } from "@/actions/teaching";
-import { contentLanguageForExam } from "@/lib/teaching/language";
 import { examSchema, type Exam } from "@/lib/exercises/types";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -13,7 +11,6 @@ import { cn } from "@/lib/utils";
 import { DoThisNextCard } from "@/components/dashboard/DoThisNextCard";
 import { ExamSwitcher } from "@/components/dashboard/ExamSwitcher";
 import { LooseEndCard } from "@/components/dashboard/LooseEndCard";
-import { VocabSnapshotCard } from "@/components/dashboard/VocabSnapshotCard";
 import { PacingPanel } from "@/components/diagnostics/PacingPanel";
 import { ReadinessPanel } from "@/components/diagnostics/ReadinessPanel";
 import { ScoreReport, type ScoreReportSkill } from "@/components/diagnostics/ScoreReport";
@@ -48,12 +45,11 @@ export default async function DashboardPage({
     : undefined;
   const viewedExam = await resolveViewedExam(examParam);
 
-  const [focus, diag, summary, pacing, vocab] = await Promise.all([
+  const [focus, diag, summary, pacing] = await Promise.all([
     getStudyFocus(viewedExam),
     getDiagnostics(viewedExam),
     getDashboardSummary(viewedExam),
     getPacing(viewedExam),
-    getVocabularyAction(contentLanguageForExam(viewedExam)),
   ]);
   const action = focus.top;
   const t = await getTranslations("dashboard.home");
@@ -97,12 +93,6 @@ export default async function DashboardPage({
           {focus.looseEnd ? <LooseEndCard looseEnd={focus.looseEnd} revealDelay={0.12} /> : null}
         </div>
       </Section>
-
-      {!("error" in vocab) && (vocab.horizon.wordsKnown > 0 || vocab.horizon.learning > 0 || vocab.unknown.words.length > 0) ? (
-        <Section maxWidth="2xl" spacing="sm">
-          <VocabSnapshotCard horizon={vocab.horizon} stats={vocab.stats} />
-        </Section>
-      ) : null}
 
       {diag.hasData ? (
         <>

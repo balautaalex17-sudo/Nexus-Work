@@ -102,11 +102,6 @@ body {
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  /* Defensive: page-level horizontal overflow is always a bug in this app;
-     internal scroll rails have their own overflow-x-auto containers and are
-     unaffected. `clip` (not `hidden`) so this never becomes a scroll
-     container and doesn't break position:sticky. */
-  overflow-x: clip;
 }
 
 /* Grain texture — fixed paper-like noise overlay across the whole app */
@@ -211,60 +206,9 @@ textarea {
   min-height: 100dvh;
   background: transparent;
 }
-
-/* Hero fold fit.
-   The landing hero (the whole left column + the complete demo card) must both
-   sit in ONE viewport. On roomy screens it does, at full size. But a 1080p
-   laptop at 125-150% Windows display scaling yields a ~700-820 CSS px tall
-   viewport, where the full-size hero + card overflow the fold (the card bottom
-   and the "already practising" link fall off). Fix WITHOUT shrinking the left
-   text: on short desktop viewports, reclaim the hero top padding and gently
-   scale only the demo card so everything stays visible. Tall screens are
-   untouched (full size); base/tablet (below lg) is untouched too - there the
-   hero stacks and scrolls. The element+class selector wins over the section's
-   spacing="lg" top padding without needing !important. */
-section.landing-hero-fit {
-  padding-top: 1.25rem;
-}
-@media (min-width: 768px) {
-  section.landing-hero-fit {
-    padding-top: 2.25rem;
-  }
-}
-/* Short viewports: KEEP a comfortable gap below the floating (sticky top-4) nav
-   so it has real breathing room above the hero content (the eyebrow / exam tabs
-   / card header) - do NOT squeeze it to the minimum. Fit the fold instead by
-   scaling the demo card, and the left column only when the viewport is genuinely
-   too short to fit it at full size (so the left text stays 100% on all but the
-   shortest screens). */
-@media (min-width: 1024px) and (max-height: 860px) {
-  section.landing-hero-fit {
-    padding-top: 2.25rem;
-  }
-  .hero-demo-fit {
-    zoom: 0.95;
-  }
-}
-@media (min-width: 1024px) and (max-height: 790px) {
-  .hero-demo-fit {
-    zoom: 0.92;
-  }
-}
-@media (min-width: 1024px) and (max-height: 730px) {
-  .hero-left-fit {
-    zoom: 0.95;
-  }
-  .hero-demo-fit {
-    zoom: 0.88;
-  }
-}
-@media (min-width: 1024px) and (max-height: 700px) {
-  .hero-left-fit {
-    zoom: 0.92;
-  }
-  .hero-demo-fit {
-    zoom: 0.85;
-  }
+.app-shell,
+.paper-page {
+  width: 100%;
 }
 
 .brand-wordmark {
@@ -721,29 +665,8 @@ section.landing-hero-fit {
     transform: translate3d(var(--orb-dx, 12px), var(--orb-dy, -16px), 0);
   }
 }
-/* One-time staggered pop-in when the bubbles appear (on the positioned outer
-   element — opacity + scale + a small rise). The infinite float lives on the
-   inner .hero-orb-bob so the two never fight over `transform`. */
-@keyframes orb-appear {
-  0% {
-    opacity: 0;
-    transform: scale(0.35) translateY(16px);
-  }
-  55% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
 .hero-orb {
-  animation: orb-appear 0.7s var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1))
-    var(--appear-delay, 0s) both;
-}
-.hero-orb-bob {
-  animation: orb-float var(--orb-dur, 9s) var(--ease-in-out) var(--orb-delay, 0s) infinite
-    alternate;
+  animation: orb-float var(--orb-dur, 9s) var(--ease-in-out) var(--orb-delay, 0s) infinite alternate;
   will-change: transform;
 }
 
@@ -836,41 +759,6 @@ section.landing-hero-fit {
   animation: flow-draw 1.2s var(--ease-out) 0.1s forwards;
 }
 
-/* Highlighter (Highlighter.tsx) — a thin hand-drawn marker UNDERLINE below a
-   phrase, drawn on scroll-in with the same stroke-dashoffset technique as
-   .flow-path above. `multiply` lets the ink sit into the paper. */
-.hl-mark {
-  position: relative;
-  display: inline-block;
-}
-.hl-mark-svg {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -0.12em;
-  width: 100%;
-  height: 0.28em;
-  z-index: 0;
-  overflow: visible;
-  mix-blend-mode: multiply;
-  opacity: 0.85;
-}
-.hl-mark-svg path {
-  stroke-dasharray: 120;
-  stroke-dashoffset: 120;
-}
-.hl-mark-svg.in path {
-  animation: hl-draw 0.6s var(--ease-out) 0.15s forwards;
-}
-.hl-mark-text {
-  position: relative;
-}
-@keyframes hl-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 /* FAQ accordion: height via grid-template-rows 0fr -> 1fr (no height jank —
    the one allowed non-transform, on a single element rather than a loop). */
 .faq-answer {
@@ -889,27 +777,6 @@ section.landing-hero-fit {
 }
 .faq-chevron.open {
   transform: rotate(180deg);
-}
-
-/* Learn Showcase collapse/expand — same 0fr -> 1fr technique as .faq-answer.
-   The trigger button above stays in normal flow; only the full frame below
-   it uses this wrapper, growing/shrinking without moving anything above it. */
-.ld-collapse {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.35s var(--ease-out);
-}
-.ld-collapse.open {
-  grid-template-rows: 1fr;
-}
-.ld-collapse > div {
-  overflow: hidden;
-  opacity: 0;
-  transition: opacity 0.25s var(--ease-out);
-}
-.ld-collapse.open > div {
-  opacity: 1;
-  transition-delay: 0.15s;
 }
 
 /* Sticky mini-CTA: slides up once the hero has scrolled out of view. */
@@ -945,52 +812,6 @@ section.landing-hero-fit {
   transform: translateY(0);
 }
 
-/* ── Learn Showcase (landing/learn-demo/*) ────────────────────────────────────
-   The interactive Learn dashboard demo. All classes ld-prefixed and
-   self-contained; reuses existing tokens only (var(--ease-out), rise-in). */
-
-@keyframes ld-sprite {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-100%);
-  }
-}
-.ld-sprite-anim {
-  animation: ld-sprite 1.2s steps(2) infinite;
-}
-
-@keyframes ld-breathe {
-  0%,
-  100% {
-    transform: translateY(0) scale(1);
-  }
-  50% {
-    transform: translateY(-2px) scale(1.03);
-  }
-}
-.ld-breathe {
-  animation: ld-breathe 3s ease-in-out infinite;
-}
-
-/* Blur fade-in on pose swap (the mascot wrapper is key={pose}-remounted). */
-@keyframes ld-pose-in {
-  from {
-    opacity: 0;
-    filter: blur(6px);
-    transform: scale(0.92);
-  }
-  to {
-    opacity: 1;
-    filter: blur(0);
-    transform: scale(1);
-  }
-}
-.ld-pose-in {
-  animation: ld-pose-in 0.4s var(--ease-out) both;
-}
-
 /* Page-wide hover-lift (fine pointers only, so a tap never sticks a hover). */
 @media (hover: hover) and (pointer: fine) {
   .hover-lift {
@@ -999,63 +820,6 @@ section.landing-hero-fit {
   .hover-lift:hover {
     transform: translateY(-3px);
     box-shadow: 0 26px 50px -28px rgba(44, 44, 36, 0.32);
-  }
-}
-
-/* Learn Showcase step strip — a subtle "just landed" pulse on the active
-   step's dot, and a faint connecting rule between steps that lights up moss
-   once the step it follows is done (a progress feel without a progress bar). */
-@keyframes ld-step-pop {
-  0% {
-    transform: scale(0.72);
-  }
-  60% {
-    transform: scale(1.12);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-.ld-step-dot-active {
-  animation: ld-step-pop 0.4s var(--ease-out) both;
-}
-.ld-step-rule {
-  transition: background-color 0.4s var(--ease-out);
-}
-
-/* Caption row: a soft inset card rather than bare text on the strip bg. */
-.ld-caption-card {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
-}
-
-/* Tab-content stage: a faint top inner gradient that grounds the panel
-   under the caption strip, plus a slightly cooler paper tone. */
-.ld-stage {
-  background: linear-gradient(180deg, rgba(93, 112, 82, 0.035), transparent 120px);
-}
-
-/* Skeleton "parchment sheen": a slow, low-contrast warm sweep for a content
-   placeholder's image frame (the article-reader loading skeleton). Text bars use
-   Tailwind's built-in animate-pulse; this is the image zone's own single, distinct
-   treatment so it never competes with the pulsing bars (one metaphor per zone). */
-.skeleton-sheen {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    105deg,
-    transparent 32%,
-    rgba(255, 253, 247, 0.55) 50%,
-    transparent 68%
-  );
-  background-size: 220% 100%;
-  animation: skeleton-sheen 2.6s ease-in-out infinite;
-}
-@keyframes skeleton-sheen {
-  0% {
-    background-position: 180% 0;
-  }
-  100% {
-    background-position: -80% 0;
   }
 }
 
@@ -1081,13 +845,8 @@ section.landing-hero-fit {
   }
   .blob-animate,
   .hero-orb,
-  .hero-orb-bob,
   .hero-bokeh,
   .hero-demo,
-  .ld-sprite-anim,
-  .ld-breathe,
-  .ld-pose-in,
-  .ld-step-dot-active,
   .marquee-track {
     animation: none;
   }
@@ -1114,10 +873,6 @@ section.landing-hero-fit {
   .faq-answer {
     transition: none;
   }
-  .ld-collapse,
-  .ld-collapse > div {
-    transition: none;
-  }
   .sticky-cta {
     transform: none;
     transition: opacity 0.3s var(--ease-out);
@@ -1135,23 +890,6 @@ section.landing-hero-fit {
   }
   .heat-marker {
     transition: none;
-  }
-  .skeleton-sheen {
-    animation: none;
-  }
-  /* Kangaroo loader: freeze the hop sprite on frame 0 and the SVG fallback. */
-  .roo-track,
-  .roo-bob,
-  .roo-body-group,
-  .roo-ear-l,
-  .roo-ear-r,
-  .roo-tail,
-  .roo-eyes,
-  .roo-shadow,
-  .roo-dust-l,
-  .roo-dust-r,
-  .roo-dot {
-    animation: none;
   }
 }
 
@@ -2051,12 +1789,10 @@ section.landing-hero-fit {
   animation: petal-fall var(--petal-dur, 2.4s) var(--ease-out) var(--petal-delay, 0s) forwards;
 }
 
-/* Tap-to-gloss word in the reader. Every word gets the SAME faint dotted cue
-   (.reader-word--plain) regardless of save status — no word is ever singled out
-   with a status-colored underline, so the running text never implies a word was
-   saved unless the learner actually tapped Save (that confirmation lives only
-   inside the gloss bubble). :active gives touch devices instant in-tap feedback
-   (there is no :hover on touch). */
+/* Tap-to-gloss word in the reader. Every word is tappable; the faint resting cue
+   lives on .reader-word--plain (unsaved words only) so it never collides with the
+   stronger saved/learning bottom-border underlines. :active gives touch devices
+   instant in-tap feedback (there is no :hover on touch). */
 .reader-word {
   cursor: pointer;
   border-radius: 4px;
@@ -2066,15 +1802,9 @@ section.landing-hero-fit {
 .reader-word--plain {
   text-decoration: underline;
   text-decoration-style: dotted;
-  text-decoration-color: rgba(120, 120, 108, 0.65);
-  text-decoration-thickness: 1.5px;
+  text-decoration-color: rgba(166, 161, 146, 0.4);
+  text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
-}
-.reader-word--due {
-  text-decoration: underline;
-  text-decoration-style: dotted;
-  text-decoration-color: #c18c5d;
-  text-underline-offset: 3px;
 }
 .reader-word:hover {
   background: var(--primary-soft);
@@ -2123,255 +1853,5 @@ section.landing-hero-fit {
   30% {
     transform: translateY(-4px);
     opacity: 1;
-  }
-}
-
-/* ---------- Kangaroo loader (KangarooLoader.tsx) ---------- */
-/* Primary: a Higgsfield-generated side-profile hop SPRITE (4 poses in one
-   transparent strip). The continuous motion — left-to-right travel and the
-   hop arc — runs as smooth 60fps transforms on wrapper elements; the stepped
-   sprite only switches leg poses, so the whole thing never reads choppy.
-   Travel (5.4s) is exactly 6 hop cycles (0.9s) so it stays phase-locked, and
-   the off-screen loop reset is hidden by edge grass + a positional edge mask
-   so the kangaroo never visibly "disappears." The hand-drawn SVG below remains
-   the graceful fallback if the image fails to load. */
-.roo-loader {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-}
-
-/* The joey hops IN PLACE: it never travels off-screen (so it always reads as
-   "still loading"). The bob wrapper carries the vertical hop; the sprite clips
-   to one frame; the track steps through the 4 leg poses. Pose steps + bob
-   share one 0.85s period and start together, so they stay phase-locked — the
-   continuous bob smooths the discrete pose changes. */
-.roo-bob {
-  position: relative;
-  animation: roo-bob 0.85s infinite;
-  will-change: transform;
-}
-.roo-sprite {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-.roo-track {
-  width: 400%;
-  height: 100%;
-  background-image: url("/mascot/kangaroo-hop-cap3.webp");
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  animation: roo-pose 0.85s steps(4) infinite;
-}
-@keyframes roo-pose {
-  to {
-    transform: translateX(-100%);
-  }
-}
-/* vertical hop, % of the sprite's own height so it's resolution-independent:
-   settle at the crouch, decelerate up to the apex (~58%), accelerate back down
-   to land. Poses: 0-25% crouch, 25-50% launch, 50-75% apex, 75-100% descend. */
-@keyframes roo-bob {
-  0% {
-    transform: translateY(3%);
-    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
-  }
-  22% {
-    transform: translateY(0%);
-    animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1);
-  }
-  58% {
-    transform: translateY(-11%);
-    animation-timing-function: cubic-bezier(0.6, 0, 0.75, 0.4);
-  }
-  88% {
-    transform: translateY(2%);
-    animation-timing-function: ease-out;
-  }
-  100% {
-    transform: translateY(3%);
-  }
-}
-/* hidden load probe: background-image can't fire onError, so an <img> reports it */
-.roo-probe {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
-}
-.roo-stage {
-  display: block;
-  height: auto;
-}
-.roo-body-group {
-  transform-origin: 100px 178px;
-  animation: roo-hop 1.6s cubic-bezier(0.45, 0, 0.4, 1) infinite;
-  will-change: transform;
-}
-.roo-ear-l,
-.roo-ear-r,
-.roo-tail,
-.roo-eyes,
-.roo-dust-l,
-.roo-dust-r {
-  transform-box: fill-box;
-}
-.roo-ear-l { transform-origin: 78% 88%; animation: roo-ear-l 1.6s ease-in-out infinite; }
-.roo-ear-r { transform-origin: 22% 88%; animation: roo-ear-r 1.6s ease-in-out infinite; }
-.roo-tail  { transform-origin: 8% 65%;  animation: roo-tail 1.6s ease-in-out infinite; }
-.roo-eyes  { transform-origin: 50% 50%; animation: roo-blink 3.2s ease-in-out infinite; }
-.roo-shadow {
-  transform-origin: 100px 188px;
-  animation: roo-shadow 1.6s cubic-bezier(0.45, 0, 0.4, 1) infinite;
-}
-.roo-dust-l, .roo-dust-r { transform-origin: center; opacity: 0; }
-.roo-dust-l { animation: roo-dust-l 1.6s ease-out infinite; }
-.roo-dust-r { animation: roo-dust-r 1.6s ease-out infinite; }
-
-@keyframes roo-hop {
-  0%   { transform: translateY(0) scale(1, 1); animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1); }
-  12%  { transform: translateY(4px) scale(1.09, 0.9); animation-timing-function: cubic-bezier(0.32, 0, 0.28, 1); }
-  26%  { transform: translateY(-28px) scale(0.945, 1.075); animation-timing-function: cubic-bezier(0.3, 0, 0.55, 1); }
-  38%  { transform: translateY(-36px) scale(0.985, 1.02); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6); }
-  54%  { transform: translateY(-6px) scale(0.96, 1.06); animation-timing-function: cubic-bezier(0.5, 0, 0.7, 1); }
-  61%  { transform: translateY(3px) scale(1.12, 0.865); animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1); }
-  73%  { transform: translateY(-1px) scale(0.975, 1.03); animation-timing-function: ease-in-out; }
-  85%  { transform: translateY(0) scale(1.01, 0.99); animation-timing-function: ease-in-out; }
-  100% { transform: translateY(0) scale(1, 1); }
-}
-@keyframes roo-ear-l {
-  0%   { transform: rotate(0deg); }
-  12%  { transform: rotate(9deg); }
-  28%  { transform: rotate(-14deg); }
-  42%  { transform: rotate(-5deg); }
-  60%  { transform: rotate(13deg); }
-  74%  { transform: rotate(-5deg); }
-  88%  { transform: rotate(2deg); }
-  100% { transform: rotate(0deg); }
-}
-@keyframes roo-ear-r {
-  0%   { transform: rotate(0deg); }
-  12%  { transform: rotate(-9deg); }
-  28%  { transform: rotate(14deg); }
-  42%  { transform: rotate(5deg); }
-  60%  { transform: rotate(-13deg); }
-  74%  { transform: rotate(5deg); }
-  88%  { transform: rotate(-2deg); }
-  100% { transform: rotate(0deg); }
-}
-@keyframes roo-tail {
-  0%   { transform: rotate(0deg); }
-  12%  { transform: rotate(4deg); }
-  28%  { transform: rotate(-9deg); }
-  42%  { transform: rotate(-5deg); }
-  62%  { transform: rotate(6deg); }
-  78%  { transform: rotate(-2deg); }
-  100% { transform: rotate(0deg); }
-}
-@keyframes roo-shadow {
-  0%   { transform: scale(1); opacity: 0.1; }
-  12%  { transform: scale(1.08); opacity: 0.14; }
-  38%  { transform: scale(0.66); opacity: 0.05; }
-  61%  { transform: scale(1.14); opacity: 0.15; }
-  80%  { transform: scale(1); opacity: 0.1; }
-  100% { transform: scale(1); opacity: 0.1; }
-}
-@keyframes roo-dust-l {
-  0%, 57% { opacity: 0; transform: translate(0, 0) scale(0.35); }
-  64%     { opacity: 0.9; }
-  82%     { opacity: 0; transform: translate(-16px, -9px) scale(1.1); }
-  100%    { opacity: 0; transform: translate(-16px, -9px) scale(1.1); }
-}
-@keyframes roo-dust-r {
-  0%, 57% { opacity: 0; transform: translate(0, 0) scale(0.35); }
-  64%     { opacity: 0.9; }
-  82%     { opacity: 0; transform: translate(16px, -9px) scale(1.1); }
-  100%    { opacity: 0; transform: translate(16px, -9px) scale(1.1); }
-}
-@keyframes roo-blink {
-  0%, 88%, 96%, 100% { transform: scaleY(1); }
-  92% { transform: scaleY(0.08); }
-}
-
-/* "loading" status label under the kangaroo. Set in the app's EXISTING eyebrow
-   voice (uppercase, letter-spaced, clay) — the same role as the "DELE_A2" tag at
-   the top of the card — so the card is bracketed by two eyebrow-role labels and
-   reads as ONE type system with the chrome, not a competing italic-serif or
-   hand-lettered register. The three dots are the same clay, sized as an ellipsis
-   (not a generic grey spinner) and pulse in sequence to read as "still working". */
-.roo-word {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-.roo-label {
-  font-family: var(--font-body-family);
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  font-weight: 800;
-  color: var(--secondary);
-  line-height: 1;
-}
-.roo-dot {
-  width: 4px;
-  height: 4px;
-  border-radius: 999px;
-  background: var(--secondary);
-  animation: roo-dot 1.2s infinite;
-}
-.roo-dot:nth-child(2) {
-  animation-delay: 0.15s;
-}
-.roo-dot:nth-child(3) {
-  animation-delay: 0.3s;
-}
-@keyframes roo-dot {
-  0%, 60%, 100% { opacity: 0.15; }
-  30% { opacity: 0.9; }
-}
-
-/* ── Mobile-native horizontal carousels ─────────────────────────────────
-   Hide the scrollbar on swipeable rows (scroll-snap carousels) while keeping
-   touch/wheel scrollability. Apply ONLY to mobile-gated scroll containers,
-   paired with overflow-x-auto + snap-x in the component. */
-.no-scrollbar {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-/* ── Mobile thumb-zone exercise submit bar ──────────────────────────────
-   Applied to the footer action row of each exercise component (the row
-   holding the .submit-btn in active mode). On phones it sticks just above
-   the bottom tab bar (4rem) as a frosted floating bar, so the primary CTA
-   stays in the thumb zone while scrolling a long paper. Desktop untouched
-   (media-gated). If an ancestor clips overflow, sticky degrades to a normal
-   footer row — harmless. */
-@media (max-width: 767px) {
-  .exercise-submit-row {
-    position: sticky;
-    bottom: calc(4rem + env(safe-area-inset-bottom) + 0.625rem);
-    z-index: 30;
-    background: rgba(253, 252, 248, 0.92);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
-    border: 1px solid rgba(222, 216, 207, 0.7);
-    border-radius: 1rem;
-    padding: 0.625rem 0.875rem;
-    margin-top: 1rem;
-    margin-left: -0.25rem;
-    margin-right: -0.25rem;
-    box-shadow: 0 12px 30px -18px rgba(44, 44, 36, 0.35);
-  }
-  /* The bar provides its own spacing; neutralize any inline top margin the
-     button carried when it stood alone (e.g. MultipleMatching). */
-  .exercise-submit-row .submit-btn {
-    margin-top: 0 !important;
   }
 }

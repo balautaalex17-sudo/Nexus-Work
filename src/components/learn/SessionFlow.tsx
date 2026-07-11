@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
 import { Check, X } from "@phosphor-icons/react/dist/ssr";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
@@ -33,7 +32,6 @@ type Phase = (typeof STEPS)[number]["id"] | "reward";
 
 export function SessionFlow() {
   const router = useRouter();
-  const t = useTranslations("learn.session");
   const [phase, setPhase] = useState<Phase>("warm");
 
   const go = (p: Phase) => {
@@ -59,7 +57,7 @@ export function SessionFlow() {
             <button
               type="button"
               onClick={() => router.push("/learn")}
-              aria-label={t("exitSession")}
+              aria-label="Exit session"
               className="flex h-9 w-9 flex-none items-center justify-center rounded-full text-[#78786C] transition-colors hover:bg-black/5"
             >
               <X size={18} weight="bold" aria-hidden />
@@ -97,7 +95,7 @@ export function SessionFlow() {
                 onClick={() => go("speak")}
                 className="flex-none whitespace-nowrap text-xs font-bold text-[#5D7052]"
               >
-                {t("shortOnTime")}
+                Short on time?
               </button>
             ) : (
               <span className="w-9 flex-none" />

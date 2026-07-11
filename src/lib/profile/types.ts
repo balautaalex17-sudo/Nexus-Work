@@ -95,35 +95,8 @@ export const preferencesSchema = z
     audio: z.object({ defaultPlaybackRate: z.number().min(0.5).max(2) }).partial().optional(),
     language: z.object({ explanationsInNativeLanguage: z.boolean() }).partial().optional(),
     // Teaching Mode ("Learn") onboarding state: whether placement is done + the
-    // chosen interest topic that seeds the first feed + the chosen CONTENT language
-    // (the language the news/lessons are in — en/es/fr; defaults from the exam).
-    // savedArticles = bookmarked-article snapshots (Learn portal). MUST be declared
-    // here: updateProfileAction parses the whole preferences bag through this
-    // schema on every Settings save, and zod strips undeclared keys — an
-    // undeclared field would silently vanish on the next Settings save.
-    learn: z
-      .object({
-        onboarded: z.boolean(),
-        topic: z.string().max(60),
-        contentLanguage: z.string().max(8),
-        // User-configurable cap on new words promoted to active learning per day
-        // (vocab pipeline tier-1). Undefined => DEFAULT_DAILY_SAVE_LIMIT applies.
-        dailySaveLimit: z.number().int().min(1).max(50),
-        savedArticles: z
-          .array(
-            z.object({
-              id: z.string().max(80),
-              title: z.string().max(300),
-              source: z.string().max(120),
-              image: z.string().max(600).nullable(),
-              topic: z.string().max(60),
-              savedAt: z.string().max(40),
-            }),
-          )
-          .max(50),
-      })
-      .partial()
-      .optional(),
+    // chosen interest topic that seeds the first feed.
+    learn: z.object({ onboarded: z.boolean(), topic: z.string().max(60) }).partial().optional(),
   })
   .default({});
 export type ProfilePreferences = z.infer<typeof preferencesSchema>;

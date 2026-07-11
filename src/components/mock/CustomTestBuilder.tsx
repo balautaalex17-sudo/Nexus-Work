@@ -1,79 +1,90 @@
 "use client";
 
-import { ArrowLeft, Check } from "@phosphor-icons/react/dist/ssr";
-import { useEffect, useMemo, useState, useTransition } from "react";
-import Link from "next/link";
+import { Check } from "@phosphor-icons/react/dist/ssr";
+import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
 import type { Exam, PartId } from "@/lib/exercises/types";
-import { EXAM_REGISTRY } from "@/lib/exams/registry";
-import {
-  EXAM_FAMILIES,
-  PART_CATALOG,
-  catalogPartsForExam,
-  type CatalogPart,
-  type PartGroupKey,
-} from "@/lib/exams/partCatalog";
-import { isWritingPart, writingExamSpec, type WritingPartId } from "@/lib/exercises/writing";
 import { saveCustomTestAction, deleteCustomTestAction, type SavedCustomTest } from "@/actions/customTests";
 import { startCustomTestAction } from "@/actions/mock";
 
-// Custom tests bundle reading / Use of English / listening / writing parts of ANY
-// exam. Speaking is exercised via the dedicated Speaking lab (it runs a live flow,
-// not a discrete auto-submit), so it is intentionally excluded here.
-const GROUP_ORDER: PartGroupKey[] = ["useOfEnglish", "reading", "writing", "listening"];
-const CATALOG_BY_ID: Record<string, CatalogPart> = Object.fromEntries(
-  PART_CATALOG.map((p) => [p.id, p]),
+// Custom tests cover reading / Use of English / listening / writing parts.
+// Speaking is exercised via the dedicated Speaking lab (it runs a live flow,
+// not a discrete submit), so it is intentionally not offered here.
+// groupKey -> practice.groups.*, part NAMES -> practice.builder.partNames.*.
+const CATALOG: {
+  groupKey: "useOfEnglish" | "reading" | "writing" | "listening";
+  parts: { id: PartId; label: string }[];
+}[] = [
+  {
+    groupKey: "useOfEnglish",
+    parts: [
+      { id: "part1", label: "Part 1" },
+      { id: "part2", label: "Part 2" },
+      { id: "part3", label: "Part 3" },
+      { id: "part4", label: "Part 4" },
+    ],
+  },
+  {
+    groupKey: "reading",
+    parts: [
+      { id: "part5", label: "Part 5" },
+      { id: "part6", label: "Part 6" },
+      { id: "part7", label: "Part 7" },
+    ],
+  },
+  {
+    groupKey: "writing",
+    parts: [
+      { id: "writing_part1", label: "Part 1" },
+      { id: "writing_part2", label: "Part 2" },
+    ],
+  },
+  {
+    groupKey: "listening",
+    parts: [
+      { id: "listening_part1", label: "Part 1" },
+      { id: "listening_part2", label: "Part 2" },
+      { id: "listening_part3", label: "Part 3" },
+      { id: "listening_part4", label: "Part 4" },
+    ],
+  },
+];
+
+const ORDERED_PART_IDS: PartId[] = CATALOG.flatMap((g) => g.parts.map((p) => p.id));
+
+const EXAMS: { id: Exam; title: string; subtitle: string }[] = [
+  { id: "KET", title: "KET", subtitle: "A2 Key" },
+  { id: "PET", title: "PET", subtitle: "B1 Preliminary" },
+  { id: "FCE", title: "FCE", subtitle: "B2 First" },
+  { id: "CAE", title: "CAE", subtitle: "C1 Advanced" },
+  { id: "CPE", title: "CPE", subtitle: "C2 Proficiency" },
+];
+
+// groupKey + the part label letter (e.g. "Part 1") for the saved-test summary.
+const PART_GROUP_KEY: Record<string, { groupKey: string; label: string }> = Object.fromEntries(
+  CATALOG.flatMap((g) => g.parts.map((p) => [p.id, { groupKey: g.groupKey, label: p.label }])),
 );
 
 export function CustomTestBuilder({ savedTests }: { savedTests: SavedCustomTest[] }) {
   const router = useRouter();
   const t = useTranslations("practice");
   const [exam, setExam] = useState<Exam>("FCE");
-  const [selected, setSelected] = useState<Set<string>>(new Set(["part1"]));
+  const [selected, setSelected] = useState<Set<PartId>>(new Set(["part1", "part2", "part5"]));
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  // Parts this exam can bundle into a custom test (speaking excluded — custom
-  // tests auto-submit, so the live speaking flow can't run here).
-  const buildableParts = useMemo(
-    () => catalogPartsForExam(exam).filter((p) => p.group !== "speaking"),
-    [exam],
-  );
-
-  // Reset the selection to a valid default whenever the exam changes, so parts
-  // from a previous exam never linger (part slugs differ across exam families).
-  useEffect(() => {
-    const first = buildableParts[0]?.id;
-    setSelected(new Set(first ? [first] : []));
-  }, [buildableParts]);
-
-  // Resolve the display label + name for a part. Writing part names are
-  // CEFR-specific and come from the exam spec; everything else uses partNames.
-  const partView = (p: CatalogPart) => {
-    if (isWritingPart(p.id)) {
-      const spec = writingExamSpec(exam, p.id as WritingPartId);
-      return { id: p.id, label: spec.selectorLabel, name: spec.selectorName };
-    }
-    return { id: p.id, label: p.label, name: t(`partNames.${p.nameKey}`) };
-  };
-
-  const groups = GROUP_ORDER.map((g) => ({
-    group: g,
-    parts: buildableParts.filter((p) => p.group === g),
-  })).filter((x) => x.parts.length > 0);
-
   const orderedSelected = useMemo(
-    () => buildableParts.filter((p) => selected.has(p.id)).map((p) => p.id),
-    [buildableParts, selected],
+    () => ORDERED_PART_IDS.filter((id) => selected.has(id)),
+    [selected],
   );
   const canSave = name.trim().length > 0 && orderedSelected.length > 0 && !pending;
 
-  const toggle = (id: string) => {
+  const toggle = (id: PartId) => {
     setSelected((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
@@ -88,7 +99,7 @@ export function CustomTestBuilder({ savedTests }: { savedTests: SavedCustomTest[
     startTransition(async () => {
       const res = await saveCustomTestAction({
         name: name.trim(),
-        definition: { exam, parts: orderedSelected.map((part) => ({ part: part as PartId })) },
+        definition: { exam, parts: orderedSelected.map((part) => ({ part })) },
       });
       if ("error" in res) {
         setError(res.error);
@@ -124,57 +135,44 @@ export function CustomTestBuilder({ savedTests }: { savedTests: SavedCustomTest[
   };
 
   return (
-    <Section maxWidth="2xl" spacing="sm">
-      <Link href="/practice" className="begin-button !px-5 !py-2 !text-xs mb-6">
-        <ArrowLeft size={14} weight="bold" aria-hidden />
-        {t("backToPractice")}
-      </Link>
+    <Section maxWidth="2xl" spacing="default">
       <p className="eyebrow mb-3">{t("builder.eyebrow")}</p>
       <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight text-[#2C2C24] mb-3">
         {t("builder.heading")}
       </h1>
       <p className="lede mb-10">{t("builder.lede")}</p>
 
-      <div className="mb-10 space-y-6">
-        <p className="eyebrow">{t("builder.levelLabel")}</p>
-        {EXAM_FAMILIES.map((family) => (
-          <div key={family.labelKey}>
-            <p className="mb-3 text-xs font-bold uppercase tracking-widest text-[#78786C]">
-              {t(family.labelKey)}
-            </p>
-            <div className="flex flex-wrap gap-3">
-              {family.exams.map((id) => {
-                const isSel = exam === id;
-                const meta = EXAM_REGISTRY[id].display;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setExam(id)}
-                    className={`rounded-full border px-5 py-3 text-left transition-all duration-200 ease-organic ${
-                      isSel
-                        ? "border-[#5D7052] bg-[#5D7052] text-[#F3F4F1] shadow-soft"
-                        : "border-[#DED8CF]/70 bg-white/60 text-[#4A4A40] hover:border-[#5D7052]/50"
-                    }`}
-                  >
-                    <span className="font-display text-lg font-bold">{meta.title}</span>
-                    <span className="ml-2 text-xs opacity-80">{meta.subtitle}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        ))}
+      <div className="mb-10">
+        <p className="eyebrow mb-4">{t("builder.levelLabel")}</p>
+        <div className="flex flex-wrap gap-3">
+          {EXAMS.map((option) => {
+            const isSel = exam === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => setExam(option.id)}
+                className={`rounded-full border px-5 py-3 text-left transition-all duration-200 ease-organic ${
+                  isSel
+                    ? "border-[#5D7052] bg-[#5D7052] text-[#F3F4F1] shadow-soft"
+                    : "border-[#DED8CF]/70 bg-white/60 text-[#4A4A40] hover:border-[#5D7052]/50"
+                }`}
+              >
+                <span className="font-display text-lg font-bold">{option.title}</span>
+                <span className="ml-2 text-xs opacity-80">{option.subtitle}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="mb-10">
         <p className="eyebrow mb-4">{t("builder.partsSelected", { count: orderedSelected.length })}</p>
-        {groups.map((group) => (
-          <div key={group.group} className="mb-6 last:mb-0">
-            <p className="font-display text-lg text-[#4A4A40] mb-3">{t(`groups.${group.group}`)}</p>
+        {CATALOG.map((group) => (
+          <div key={group.groupKey} className="mb-6 last:mb-0">
+            <p className="font-display text-lg text-[#4A4A40] mb-3">{t(`groups.${group.groupKey}`)}</p>
             <div className="grid gap-3 md:grid-cols-2">
               {group.parts.map((p) => {
-                const view = partView(p);
                 const isSel = selected.has(p.id);
                 return (
                   <button
@@ -198,9 +196,9 @@ export function CustomTestBuilder({ savedTests }: { savedTests: SavedCustomTest[
                     </span>
                     <span>
                       <span className="block text-xs uppercase tracking-widest font-bold text-[#C18C5D]">
-                        {view.label}
+                        {p.label}
                       </span>
-                      <span className="block text-[#2C2C24]">{view.name}</span>
+                      <span className="block text-[#2C2C24]">{t(`builder.partNames.${p.id}`)}</span>
                     </span>
                   </button>
                 );
@@ -241,11 +239,11 @@ export function CustomTestBuilder({ savedTests }: { savedTests: SavedCustomTest[
                 <div>
                   <p className="font-display text-xl text-[#2C2C24]">{test.name}</p>
                   <p className="mt-1 text-sm text-[#78786C]">
-                    {EXAM_REGISTRY[test.definition.exam].display.title} ·{" "}
+                    {test.definition.exam} ·{" "}
                     {test.definition.parts
                       .map((p) => {
-                        const c = CATALOG_BY_ID[p.part];
-                        return c ? `${t(`groups.${c.group}`)} · ${c.label}` : p.part;
+                        const g = PART_GROUP_KEY[p.part];
+                        return g ? `${t(`groups.${g.groupKey}`)} · ${g.label}` : p.part;
                       })
                       .join(", ")}
                   </p>

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import { useTranslations } from "next-intl";
 import { ArrowRight, Check } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import { interests } from "@/lib/teaching/stub";
@@ -15,11 +14,9 @@ const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 const delay = (s: number) => ({ "--reveal-delay": `${s}s` }) as CSSProperties;
 
 export function OnboardingFlow() {
-  const t = useTranslations("learn.onboarding");
   const [step, setStep] = useState<0 | 1 | 2>(0);
   const [topic, setTopic] = useState<string | null>(null);
   const [level, setLevel] = useState<string | null>(null);
-  // Fallback display topic; overwritten with the real derived topic from the action.
   const [savedTopic, setSavedTopic] = useState<string>("your topic");
   const [submitting, setSubmitting] = useState(false);
 
@@ -27,8 +24,6 @@ export function OnboardingFlow() {
     if (!topic) return;
     setLevel(chosenLevel);
     setSubmitting(true);
-    // NOTE: `topic` is the raw interest label (content) — it is passed straight to
-    // the server action and drives the news feed query. Never localize it.
     const res = await completeOnboardingAction({ interest: topic, level: chosenLevel as never });
     setSubmitting(false);
     if (!("error" in res)) setSavedTopic(res.topic);
@@ -39,16 +34,13 @@ export function OnboardingFlow() {
     return (
       <div className="space-y-7 text-center">
         <header className="reveal" style={delay(0)}>
-          <p className="eyebrow">{t("done.eyebrow")}</p>
+          <p className="eyebrow">You’re all set</p>
           <h1 className="font-display text-[var(--text-3xl)] font-bold text-[#2C2C24]">
-            {t("done.title")}
+            Your feed is ready.
           </h1>
           <p className="lede mx-auto mt-2">
-            {t.rich("done.summary", {
-              topic: savedTopic,
-              level: level ?? "",
-              strong: (chunks) => <strong>{chunks}</strong>,
-            })}
+            Built around <strong>{savedTopic}</strong> at level <strong>{level}</strong>. Read a story,
+            save a few words, then talk about it.
           </p>
         </header>
         <div className="reveal flex justify-center" style={delay(0.1)}>
@@ -56,7 +48,7 @@ export function OnboardingFlow() {
               Router Cache, so a stale prefetched "/learn → onboarding" redirect
               can never replay here. */}
           <button type="button" onClick={() => window.location.assign("/learn")} className="submit-btn">
-            {t("done.start")}
+            Start reading
             <ArrowRight size={16} weight="bold" aria-hidden />
           </button>
         </div>
@@ -71,14 +63,13 @@ export function OnboardingFlow() {
     <div className="space-y-7">
       {step === 0 && (
         <div className="reveal" style={delay(0)}>
-          <p className="eyebrow">{t("interest.step")}</p>
+          <p className="eyebrow">Step 1 of 2</p>
           <h1 className="font-display text-[var(--text-3xl)] font-bold text-[#2C2C24]">
-            {t("interest.title")}
+            What do you want to talk about?
           </h1>
-          <p className="lede mt-2">{t("interest.prompt")}</p>
+          <p className="lede mt-2">Pick a theme — your reading and conversations will be built around it.</p>
           <div className="mt-5 flex flex-wrap gap-2.5">
             {interests.map((it) => (
-              // `it` is the interest label (content / feed query) — not localized.
               <Chip key={it} label={it} selected={topic === it} onClick={() => setTopic(it)} />
             ))}
           </div>
@@ -88,7 +79,7 @@ export function OnboardingFlow() {
             onClick={() => setStep(1)}
             className="submit-btn mt-7"
           >
-            {t("continue")}
+            Continue
             <ArrowRight size={16} weight="bold" aria-hidden />
           </button>
         </div>
@@ -96,14 +87,11 @@ export function OnboardingFlow() {
 
       {step === 1 && (
         <div className="reveal" style={delay(0)}>
-          <p className="eyebrow">{t("level.step")}</p>
-          <h1 className="font-display text-[var(--text-3xl)] font-bold text-[#2C2C24]">
-            {t("level.title")}
-          </h1>
-          <p className="lede mt-2">{t("level.prompt")}</p>
+          <p className="eyebrow">Step 2 of 2</p>
+          <h1 className="font-display text-[var(--text-3xl)] font-bold text-[#2C2C24]">Where are you now?</h1>
+          <p className="lede mt-2">A rough idea is fine — we’ll fine-tune as you go.</p>
           <div className="mt-5 flex flex-wrap gap-2.5">
             {LEVELS.map((l) => (
-              // `l` is a CEFR level code (proper noun) — not localized.
               <Chip key={l} label={l} selected={level === l} onClick={() => setLevel(l)} wide />
             ))}
           </div>
@@ -113,7 +101,7 @@ export function OnboardingFlow() {
             disabled={submitting}
             className="mt-4 block text-sm font-bold text-[#5D7052]"
           >
-            {t("level.notSure")}
+            Not sure? Start at B1 →
           </button>
           <button
             type="button"
@@ -121,7 +109,7 @@ export function OnboardingFlow() {
             onClick={() => finish(level!)}
             className="submit-btn mt-5"
           >
-            {submitting ? t("level.submitting") : t("level.submit")}
+            {submitting ? "Setting up…" : "Build my first feed"}
             <ArrowRight size={16} weight="bold" aria-hidden />
           </button>
         </div>

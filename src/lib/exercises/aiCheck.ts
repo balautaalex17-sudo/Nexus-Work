@@ -206,35 +206,25 @@ function keyCheckSystem(language: ExamLanguage = "en"): string {
   const identity = taught
     ? `You are a senior ${taught}-exam examiner auditing a ${taught} exam item BEFORE it is shown to a learner. The item's question, options, and answer are in ${taught}; judge them as a ${taught} examiner would.`
     : "You are a senior English-exam examiner (Cambridge and IELTS) auditing an exam item BEFORE it is shown to a learner.";
-  return `${identity} For each item you are given the question (and the options, if multiple choice) and the answer the author marked as correct.
+  return `${identity} For each item you are given the question (and the options, if multiple choice) and the answer the author marked as correct. Decide whether that marked answer is genuinely, unambiguously correct.
 
-Classify each item's marked answer as exactly one of:
-- "wrong" — the marked answer is NOT a correct answer for the item, another option is clearly MORE correct, or the item breaks its task rules:
-  - Key Word Transformation: the completed sentence changes the key word, exceeds the word limit, is ungrammatical, or shifts the original meaning.
-  - True/False/Not Given: the verdict does not follow strictly from the passage. A statement that is merely absent must be Not Given, NOT False; a statement the passage settles must be True or False, NOT Not Given.
-  - Matching Headings: the marked heading names only a minor detail, or another heading clearly summarises the paragraph's MAIN idea better.
-- "ambiguous" — the marked answer is correct and the best choice, but a second option could also be defended as acceptable.
-- "valid" — the marked answer is correct and clearly the only defensible choice.
+Mark VALID (true) only when:
+- The marked answer is correct for the item.
+- For multiple choice: exactly ONE option is defensible and it is the marked one. If a second option could also be accepted, the key is INVALID.
+- For Key Word Transformation: the completed sentence preserves the original meaning exactly, uses the key word unchanged, is grammatical, and respects the word limit (no double negatives or meaning shifts).
+- For True/False/Not Given: the marked verdict follows STRICTLY from the passage — True only if the passage supports the statement, False only if the passage contradicts it, Not Given only if the passage gives no information to decide. A statement that is merely absent must be Not Given, NOT False; a statement the passage settles must be True or False, NOT Not Given.
+- For Matching Headings: the marked heading summarises the paragraph's MAIN idea and no other heading fits its main idea as well or better.
+
+Mark INVALID (false) when the marked answer is wrong, ambiguous, ungrammatical, breaks the task rules, or when another option is equally or more correct.
 
 Reply with strict JSON only:
-{ "verdicts": { "<key>": "valid"|"ambiguous"|"wrong", ... }, "corrections": { "<key>": "<option>" } }
-
-For every key whose verdict is "wrong", add it to "corrections" naming the option that is the BEST correct answer for the item, copied EXACTLY as written. Omit a key from "corrections" ONLY when none of the given options can be defended as correct (the item itself is broken).`;
+{ "verdicts": { "<key>": true|false, ... } }`;
 }
 
 function keyCheckSignal() {
-  const timeoutMs = Number(process.env.AI_KEY_CHECK_TIMEOUT_MS ?? "12000");
-  return AbortSignal.timeout(Number.isFinite(timeoutMs) ? timeoutMs : 12000);
+  const timeoutMs = Number(process.env.AI_KEY_CHECK_TIMEOUT_MS ?? "8000");
+  return AbortSignal.timeout(Number.isFinite(timeoutMs) ? timeoutMs : 8000);
 }
-
-// The key check is a JUDGE call: tiny output, so a stronger model costs pennies
-// and ~the same latency — and it has to out-judge the generator. Haiku misfired
-// on Spanish B1 cloze (self-contradicting verdicts, corrections that were
-// themselves ungrammatical); Sonnet produced zero false flags on clean items
-// and caught + corrected a planted wrong key in probes. Generation stays on the
-// fast GENERATION_MODEL; override per-env if needed.
-const KEY_CHECK_MODEL =
-  process.env.OPENROUTER_KEY_CHECK_MODEL ?? "anthropic/claude-sonnet-4.6";
 
 export function collectKeyCheckItems(exercise: Exercise): KeyCheckItem[] {
   const items: KeyCheckItem[] = [];
@@ -314,7 +304,7 @@ export function collectKeyCheckItems(exercise: Exercise): KeyCheckItem[] {
       exercise.items.forEach((item, index) => {
         items.push({
           key: `item${index + 1}`,
-          question: `Key word transformation. Original sentence: "${item.originalSentence}". The key word "${item.keyWord}" must be used unchanged. The completed second sentence reads: "${item.startFragment} ${item.correctAnswer} ${item.endFragment}". Gap word limit: ${item.wordLimit[0]}-${item.wordLimit[1]} words including the key word. Mark wrong ONLY if the completed sentence changes the original meaning, is ungrammatical, or drops/inflects the key word. Minor rewording (articles, pronouns, singular/plural, synonyms outside the gap) that preserves the meaning is valid — real mark schemes accept it. If wrong, the correction must be ONLY the replacement gap phrase.`,
+          question: `Key word transformation. Original sentence: "${item.originalSentence}". The key word "${item.keyWord}" must be used unchanged. The completed second sentence reads: "${item.startFragment} ${item.correctAnswer} ${item.endFragment}". Gap word limit: ${item.wordLimit[0]}-${item.wordLimit[1]} words including the key word.`,
           markedAnswer: item.correctAnswer,
         });
       });
@@ -352,18 +342,11 @@ export function collectKeyCheckItems(exercise: Exercise): KeyCheckItem[] {
   return items;
 }
 
-export interface KeyAudit {
-  /** true = usable key ("valid"/"ambiguous"/no verdict); false = judged "wrong". */
-  valid: Record<string, boolean>;
-  /** For "wrong" MC keys: the option the checker says IS correct (re-key locally). */
-  corrections: Record<string, string>;
-}
-
 export async function verifyGeneratedKey(
   items: KeyCheckItem[],
   language: ExamLanguage = "en",
-): Promise<KeyAudit> {
-  if (items.length === 0) return { valid: {}, corrections: {} };
+): Promise<Record<string, boolean>> {
+  if (items.length === 0) return {};
 
   const itemBlock = items
     .map(
@@ -377,64 +360,22 @@ export async function verifyGeneratedKey(
   const prompt = `${keyCheckSystem(language)}\n\nItems:\n${itemBlock}\n\nReturn strict JSON only.`;
 
   try {
-    const parsed = await chatJson<{
-      verdicts?: Record<string, unknown>;
-      corrections?: Record<string, unknown>;
-    }>({
-      model: KEY_CHECK_MODEL,
+    const parsed = await chatJson<{ verdicts?: Record<string, unknown> }>({
       prompt,
       temperature: 0.1,
       signal: keyCheckSignal(),
     });
     const verdicts = parsed.verdicts ?? {};
-    const rawCorrections = parsed.corrections ?? {};
-    const valid: Record<string, boolean> = {};
-    const corrections: Record<string, string> = {};
-    const ambiguous: string[] = [];
+    const out: Record<string, boolean> = {};
     for (const item of items) {
-      // Normalize before comparing: a capitalized "Wrong" or padded verdict
-      // string must not silently count as valid and disable the audit.
-      const rawVerdict = verdicts[item.key];
-      const verdict =
-        rawVerdict === false ? "wrong" : String(rawVerdict ?? "").trim().toLowerCase();
-      // Only a genuinely mis-keyed answer ("wrong", or a legacy boolean false)
-      // rejects — that is the catastrophic case. "ambiguous" (a defensible
-      // second option) is tolerated: rejecting it doubled generation latency
-      // for MC-cloze parts whose fresh attempts were routinely flagged, while
-      // every non-key-checked part ships unchecked.
-      valid[item.key] = verdict !== "wrong";
-      if (verdict === "ambiguous") ambiguous.push(item.key);
-      if (!valid[item.key]) {
-        const correction = rawCorrections[item.key];
-        if (typeof correction === "string" && correction.trim()) {
-          const trimmed = correction.trim();
-          if (trimmed === item.markedAnswer) {
-            // The checker named the already-marked answer as the correct one —
-            // a self-contradicting verdict. Treat it as confirmation.
-            console.warn("[verifyGeneratedKey] self-contradicting verdict treated as valid", {
-              key: item.key,
-            });
-            valid[item.key] = true;
-          } else {
-            corrections[item.key] = trimmed;
-          }
-        }
-      }
+      // Default to VALID when the checker omits a verdict — only an explicit
+      // `false` rejects, so a vague checker never blocks an otherwise-good item.
+      out[item.key] = verdicts[item.key] !== false;
     }
-    if (ambiguous.length > 0) {
-      console.warn("[verifyGeneratedKey] tolerating ambiguous keys", { keys: ambiguous });
-    }
-    return { valid, corrections };
-  } catch (error) {
-    // Best-effort: if the checker is down or times out, do not block generation
-    // — but never silently: an unlogged degrade here hides a dead judge model.
-    console.error("[verifyGeneratedKey] check failed, shipping unaudited", {
-      message: error instanceof Error ? error.message : String(error),
-    });
-    return {
-      valid: Object.fromEntries(items.map((i) => [i.key, true])),
-      corrections: {},
-    };
+    return out;
+  } catch {
+    // Best-effort: if the checker is down or times out, do not block generation.
+    return Object.fromEntries(items.map((i) => [i.key, true]));
   }
 }
 

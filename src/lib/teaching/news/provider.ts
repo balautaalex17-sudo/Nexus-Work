@@ -2,7 +2,6 @@ import "server-only";
 
 import { chatJson } from "@/lib/gemini/client";
 import { runWithConcurrency } from "@/lib/concurrency";
-import { bingLocale, learnLangName } from "@/lib/teaching/language";
 
 // News provider seam — KEYLESS, multi-source for real variety + non-mainstream
 // reach (A2). Discovery combines:
@@ -23,13 +22,9 @@ export interface RawNewsItem {
   source: string;
   url: string;
   imageUrl: string | null;
-  /** RSS <pubDate> as ISO, when the item carried one. */
-  publishedAt?: string | null;
 }
 
-// Pool > the feed's selection max (14) so rankAndSelect keeps slack to prefer
-// per-host diversity + interest over mere availability.
-const CANDIDATES = 18;
+const CANDIDATES = 14; // merged pool across sources; feed levels + ranks → 9
 
 // Curated keyless RSS from independent / specialist / non-mainstream outlets.
 // Whole-publication feeds, filtered to the topic by title-term overlap before
@@ -79,16 +74,6 @@ export interface Candidate {
   /** The feed's own <description> snippet — a factual seed for leveling that does
    *  not depend on enrich succeeding. */
   description: string | null;
-  /** RSS <pubDate> as ISO, or null when absent/unparseable (never fabricated). */
-  pubDate: string | null;
-}
-
-// RFC-822 <pubDate> → ISO; null on absence or an unparseable value.
-function parsePubDate(it: string): string | null {
-  const raw = decodeEntities(stripCdata((it.match(/<pubDate>([\s\S]*?)<\/pubDate>/i) || [])[1] || ""));
-  if (!raw) return null;
-  const d = new Date(raw);
-  return Number.isNaN(d.getTime()) ? null : d.toISOString();
 }
 
 // Bing News RSS hands every item a <News:Image> thumbnail (a th?id=… URL). The
@@ -139,7 +124,7 @@ function parseRssItems(xml: string): Candidate[] {
       decodeEntities(stripCdata((it.match(/<News:Source>([\s\S]*?)<\/News:Source>/i) || [])[1] || "")) || null;
     const description =
       decodeEntities(stripCdata((it.match(/<description>([\s\S]*?)<\/description>/) || [])[1] || "")) || null;
-    out.push({ title, link, thumb: extractImage(it), sourceName, description, pubDate: parsePubDate(it) });
+    out.push({ title, link, thumb: extractImage(it), sourceName, description });
   }
   return out;
 }
@@ -147,10 +132,9 @@ function parseRssItems(xml: string): Candidate[] {
 // AI-expand a topic into a few SPECIFIC / niche search angles that surface
 // different publishers (incl. specialist outlets) on the SAME subject. Always
 // includes the original topic. Graceful: on failure, returns just the topic.
-async function expandQueries(topic: string, language: string): Promise<string[]> {
+async function expandQueries(topic: string): Promise<string[]> {
   try {
-    const inLang = language === "en" ? "" : ` Write the queries in ${learnLangName(language)}.`;
-    const prompt = `A curious learner wants news about "${topic}". Give 2 alternative news SEARCH QUERIES that surface DIFFERENT and more SPECIFIC angles on the SAME subject — use concrete named entities, sub-topics, specialist or technical terms a niche outlet would use (not generic words).${inLang} Do NOT change the subject, and do NOT return a single brand or website name. Return JSON exactly: {"queries":["...","..."]}.`;
+    const prompt = `A curious learner wants news about "${topic}". Give 2 alternative news SEARCH QUERIES that surface DIFFERENT and more SPECIFIC angles on the SAME subject — use concrete named entities, sub-topics, specialist or technical terms a niche outlet would use (not generic words). Do NOT change the subject, and do NOT return a single brand or website name. Return JSON exactly: {"queries":["...","..."]}.`;
     const out = await chatJson<{ queries?: string[] }>({ prompt, temperature: 0.6, maxTokens: 200 });
     const extra = Array.isArray(out.queries)
       ? out.queries.map((q) => String(q ?? "").trim()).filter(Boolean).slice(0, 2)
@@ -161,17 +145,16 @@ async function expandQueries(topic: string, language: string): Promise<string[]>
   }
 }
 
-// One Bing News RSS query → de-duplicated candidates in the requested language. A
-// failed query returns [] (degrades to the other queries), never throws.
-async function bingCandidates(query: string, language: string): Promise<Candidate[]> {
-  const loc = bingLocale(language);
-  const params = new URLSearchParams({ q: query, format: "rss", cc: loc.cc, mkt: loc.mkt, setlang: loc.setlang });
+// One Bing News RSS query → de-duplicated English candidates. A failed query
+// returns [] (degrades to the other queries), never throws.
+async function bingCandidates(query: string): Promise<Candidate[]> {
+  const params = new URLSearchParams({ q: query, format: "rss", cc: "US", mkt: "en-US", setlang: "en-US" });
   try {
     const res = await fetch(`https://www.bing.com/news/search?${params.toString()}`, {
       headers: {
         "user-agent":
           "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
-        "accept-language": `${loc.setlang},${language};q=0.9`,
+        "accept-language": "en-US,en;q=0.9",
       },
       cache: "no-store",
       signal: AbortSignal.timeout(6000),
@@ -180,9 +163,7 @@ async function bingCandidates(query: string, language: string): Promise<Candidat
     const seen = new Set<string>();
     const out: Candidate[] = [];
     for (const c of parseRssItems(await res.text())) {
-      // For English we drop localized leaks; for other languages the localized
-      // (accented, non-ASCII) items are exactly what we want, so skip the filter.
-      if (language === "en" && !isEnglishish(c.title)) continue;
+      if (!isEnglishish(c.title)) continue;
       const norm = c.title.toLowerCase().replace(/\s+/g, " ");
       if (seen.has(norm)) continue;
       seen.add(norm);
@@ -204,8 +185,7 @@ function topicTerms(topic: string): string[] {
 // Pull recent items from the curated niche feeds and keep only those whose title
 // matches the topic (term overlap). Off-topic niche stories never enter a topic
 // feed; a topic with no niche match simply gets none. All graceful.
-async function nicheCandidates(topic: string, language: string): Promise<Candidate[]> {
-  if (language !== "en") return []; // the curated niche outlets are English-only
+async function nicheCandidates(topic: string): Promise<Candidate[]> {
   const terms = topicTerms(topic);
   if (terms.length === 0) return [];
   const lists = await runWithConcurrency(NICHE_FEEDS, NICHE_FEEDS.length, async (url) => {
@@ -243,17 +223,13 @@ async function nicheCandidates(topic: string, language: string): Promise<Candida
  * Bing thumbnail + source + description, so the feed can level headlines and
  * enrich photos in parallel (feed.ts). Returns up to CANDIDATES items.
  */
-export async function fetchCandidates(topic: string, language = "en"): Promise<Candidate[]> {
+export async function fetchCandidates(topic: string): Promise<Candidate[]> {
   const t = topic.trim();
 
   // Expand + fetch the base query + niche feeds concurrently (hide AI latency).
-  const [queries, baseList, nicheList] = await Promise.all([
-    expandQueries(t, language),
-    bingCandidates(t, language),
-    nicheCandidates(t, language),
-  ]);
+  const [queries, baseList, nicheList] = await Promise.all([expandQueries(t), bingCandidates(t), nicheCandidates(t)]);
   const extraQueries = queries.filter((q) => q && q !== t);
-  const extraLists = await Promise.all(extraQueries.map((q) => bingCandidates(q, language)));
+  const extraLists = await Promise.all(extraQueries.map((q) => bingCandidates(q)));
   // Niche first in the round-robin so non-mainstream stories are represented even
   // when Bing returns a full pool; interest ranking decides final inclusion.
   const lists = [nicheList, baseList, ...extraLists];

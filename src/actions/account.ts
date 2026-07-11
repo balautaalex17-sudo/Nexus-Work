@@ -3,7 +3,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { logAuditEvent } from "@/lib/security/auditLog";
 import { safeActionError } from "@/lib/errors";
 import type { AuthState } from "@/app/(auth)/actions";
 
@@ -104,17 +103,6 @@ export async function deleteAccountAction(_: AuthState, formData: FormData): Pro
   if (confirmEmail.toLowerCase() !== String(email).toLowerCase()) {
     return { error: "The email you typed does not match your account email." };
   }
-
-  // Audit BEFORE the destructive call, while the actor/email still exist. The
-  // audit_log row has no FK, so it survives the user row being cascaded away.
-  // logAuditEvent never throws, so it cannot block the deletion.
-  await logAuditEvent({
-    actorId: userId,
-    action: "account.delete",
-    targetType: "user",
-    targetId: userId,
-    metadata: { email },
-  });
 
   try {
     const admin = createAdminClient();

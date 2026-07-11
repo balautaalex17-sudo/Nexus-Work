@@ -1,6 +1,5 @@
 "use client";
 
-import { useTranslations } from "next-intl";
 import { Check } from "@phosphor-icons/react/dist/ssr";
 import { Ring } from "./Ring";
 
@@ -8,7 +7,6 @@ import { Ring } from "./Ring";
 // "did I show up today" pressure without a number-go-up casino feel.
 
 export function DailyGoalRing({ done, target }: { done: number; target: number }) {
-  const t = useTranslations("learn");
   const value = target > 0 ? done / target : 0;
   const complete = done >= target && target > 0;
 
@@ -25,7 +23,7 @@ export function DailyGoalRing({ done, target }: { done: number; target: number }
         )}
       </Ring>
       <span className="text-[11px] font-bold uppercase tracking-wider text-[#A6A192]">
-        {complete ? t("goal.done") : t("goal.today")}
+        {complete ? "Goal done" : "Today’s goal"}
       </span>
     </div>
   );

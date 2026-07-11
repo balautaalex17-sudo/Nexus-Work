@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
 import { BookmarkSimple, Check } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import { reader, type WordStatus } from "@/lib/teaching/stub";
@@ -10,13 +9,13 @@ import { reader, type WordStatus } from "@/lib/teaching/stub";
 // gloss + save; words render subtly by status (new / learning / known). Gloss on
 // TAP, never pre-taught. Stub glossary until the graph powers real coverage.
 
+const STATUS_LABEL: Record<WordStatus, string> = {
+  new: "New word",
+  learning: "Learning",
+  known: "Known",
+};
+
 export function Reader({ onDone }: { onDone: () => void }) {
-  const t = useTranslations("learn");
-  const statusLabel: Record<WordStatus, string> = {
-    new: t("reader.statusNew"),
-    learning: t("reader.statusLearning"),
-    known: t("reader.statusKnown"),
-  };
   const [active, setActive] = useState<string | null>(null);
   const [saved, setSaved] = useState<Set<string>>(new Set());
 
@@ -51,7 +50,7 @@ export function Reader({ onDone }: { onDone: () => void }) {
           {open && (
             <span className="bubble-in absolute left-1/2 top-full z-20 mt-1.5 w-44 -translate-x-1/2 rounded-2xl border border-[#DED8CF] bg-[#FEFEFA] p-3 text-left shadow-float">
               <span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-[#A6A192]">
-                {statusLabel[entry.status]}
+                {STATUS_LABEL[entry.status]}
               </span>
               <span className="block font-display text-base font-bold text-[#2C2C24]">{entry.gloss}</span>
               <button
@@ -64,11 +63,11 @@ export function Reader({ onDone }: { onDone: () => void }) {
               >
                 {isSaved ? (
                   <>
-                    <Check size={13} weight="bold" /> {t("reader.saved")}
+                    <Check size={13} weight="bold" /> Saved
                   </>
                 ) : (
                   <>
-                    <BookmarkSimple size={13} weight="bold" /> {t("reader.saveWord")}
+                    <BookmarkSimple size={13} weight="bold" /> Save word
                   </>
                 )}
               </button>
@@ -80,7 +79,7 @@ export function Reader({ onDone }: { onDone: () => void }) {
 
   return (
     <div onClick={() => setActive(null)}>
-      <p className="eyebrow">{t("reader.eyebrow")}</p>
+      <p className="eyebrow">Read</p>
       <h2 className="font-display text-2xl font-bold text-[#2C2C24]">{reader.title}</h2>
 
       <div className="mt-3 space-y-4 font-display text-[1.12rem] leading-[1.9] text-[#2C2C24]">
@@ -91,10 +90,10 @@ export function Reader({ onDone }: { onDone: () => void }) {
         ))}
       </div>
 
-      <p className="mt-4 text-sm text-[#78786C]">{t("reader.tapHintUnderlined")}</p>
+      <p className="mt-4 text-sm text-[#78786C]">Tap any underlined word for a translation.</p>
 
       <button type="button" className="submit-btn mt-5" onClick={onDone}>
-        {t("reader.continue")}
+        Continue
       </button>
     </div>
   );

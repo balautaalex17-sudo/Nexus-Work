@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
 import { ArrowRight, Play } from "@phosphor-icons/react/dist/ssr";
 
 // The frictionless one-tap entry (Trigger → Action). A single big, breathing CTA
@@ -18,7 +17,6 @@ export function SessionEntry({
   minutes: number;
   resume?: boolean;
 }) {
-  const t = useTranslations("learn");
   const router = useRouter();
   const [going, setGoing] = useState(false);
 
@@ -39,10 +37,10 @@ export function SessionEntry({
         </span>
         <span className="min-w-0">
           <span className="block font-display text-lg font-bold leading-tight">
-            {resume ? t("sessionEntry.resume") : t("sessionEntry.start")}
+            {resume ? "Resume your lesson" : "Start today’s session"}
           </span>
           <span className="block truncate text-sm text-white/80">
-            {t("sessionEntry.meta", { minutes, topic })}
+            ~{minutes} min · {topic}
           </span>
         </span>
         <ArrowRight size={20} weight="bold" aria-hidden className="ml-2 flex-none transition-transform group-hover:translate-x-0.5" />
