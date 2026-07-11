@@ -38,6 +38,13 @@ function writeLocalDone(done: Record<string, string>) {
 type TourContextValue = {
   /** Pages declare their applicable tours (priority order). */
   register: (tours: TourKey[]) => void;
+  /**
+   * Unmount cleanup for StartTour. Only removes the registration if it is
+   * still the current one — during route transitions the NEW page's register
+   * can run before the OLD page's cleanup, and that cleanup must not wipe or
+   * cancel the tour the new page just started.
+   */
+  unregister: (tours: TourKey[]) => void;
   /** "?" button: replay the first registered tour for the current page. */
   replay: () => void;
   hasCurrentTour: boolean;
@@ -58,21 +65,38 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const doneRef = useRef<Record<string, string>>({});
   const registeredRef = useRef<TourKey[]>([]);
   const syncedRef = useRef(false);
+  // Ref mirrors of active/run: register() and the auto-start logic run inside
+  // event/effect callbacks where the state values would be stale closures.
+  const activeRef = useRef<TourKey | null>(null);
+  const runRef = useRef(false);
 
   const startTour = useCallback((tour: TourKey) => {
     if (TOURS[tour].length === 0) return;
+    activeRef.current = tour;
+    runRef.current = true;
     setActive(tour);
     setStepIndex(0);
     setRun(true);
   }, []);
 
+  // Stop the current tour WITHOUT marking it done — it re-offers on the next
+  // visit. Used when the user navigates away mid-tour: the old page's tour
+  // must not keep rendering its tooltip over the new page.
+  const cancelTour = useCallback(() => {
+    activeRef.current = null;
+    runRef.current = false;
+    setRun(false);
+    setActive(null);
+    setStepIndex(0);
+  }, []);
+
   const maybeAutoStart = useCallback(() => {
-    if (!syncedRef.current || run) return;
+    if (!syncedRef.current || runRef.current) return;
     const next = registeredRef.current.find(
       (k) => !doneRef.current[k] && TOURS[k].length > 0,
     );
     if (next) startTour(next);
-  }, [run, startTour]);
+  }, [startTour]);
 
   // Background server sync (server wins for cross-device state).
   useEffect(() => {
@@ -94,9 +118,28 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const register = useCallback(
     (tours: TourKey[]) => {
       registeredRef.current = tours;
+      // A different page took over while another page's tour is still on
+      // screen: cancel the stale tour so it can't float its tooltip over
+      // unrelated pages, then let the new page's tour start.
+      if (activeRef.current && !tours.includes(activeRef.current)) {
+        cancelTour();
+      }
       maybeAutoStart();
     },
-    [maybeAutoStart],
+    [maybeAutoStart, cancelTour],
+  );
+
+  const unregister = useCallback(
+    (tours: TourKey[]) => {
+      // Ignore stale cleanups: only the page whose list is still current may
+      // clear it (and cancel its own still-running tour).
+      if (JSON.stringify(registeredRef.current) !== JSON.stringify(tours)) return;
+      registeredRef.current = [];
+      if (activeRef.current && tours.includes(activeRef.current)) {
+        cancelTour();
+      }
+    },
+    [cancelTour],
   );
 
   const replay = useCallback(() => {
@@ -105,6 +148,8 @@ export function TourProvider({ children }: { children: ReactNode }) {
   }, [startTour]);
 
   const finish = useCallback((tour: TourKey) => {
+    activeRef.current = null;
+    runRef.current = false;
     setRun(false);
     setActive(null);
     doneRef.current = { ...doneRef.current, [tour]: new Date().toISOString() };
@@ -161,7 +206,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
     : [];
 
   return (
-    <TourContext.Provider value={{ register, replay, hasCurrentTour: registeredRef.current.length > 0 }}>
+    <TourContext.Provider value={{ register, unregister, replay, hasCurrentTour: registeredRef.current.length > 0 }}>
       {children}
       {active ? (
         <Joyride
