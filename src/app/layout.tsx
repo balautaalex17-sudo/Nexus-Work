@@ -44,9 +44,14 @@ export async function generateMetadata(): Promise<Metadata> {
 // viewport-fit=cover opts into the full screen on notched devices so the
 // env(safe-area-inset-*) padding (globals.css / PaperShell) can take effect;
 // themeColor tints the mobile browser/standalone chrome to match the paper bg.
+// Pinch-zoom is locked (maximumScale + userScalable) for a native-app feel —
+// Android/Samsung Internet respect this; iOS Safari ignores user-scalable by
+// design, so it has no effect there.
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
   viewportFit: "cover",
   themeColor: "#fdfcf8",
 };

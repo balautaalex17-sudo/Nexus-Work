@@ -83,12 +83,14 @@ export default async function LandingPage() {
           <>
             <Link
               href="/login"
-              className="border-b-0 whitespace-nowrap px-2 max-lg:py-3 text-sm font-bold text-[#2C2C24]/80 hover:text-[#5D7052] sm:px-3"
+              className="border-b-0 whitespace-nowrap px-2 max-lg:py-3 text-xs sm:text-sm font-bold text-[#2C2C24]/80 hover:text-[#5D7052] sm:px-3"
             >
               {t("nav.logIn")}
             </Link>
             <Link href="/signup">
-              <Button size="sm">{t("nav.signUp")}</Button>
+              <Button size="sm" className="max-sm:!px-4 max-sm:!text-xs">
+                {t("nav.signUp")}
+              </Button>
             </Link>
           </>
         }

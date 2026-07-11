@@ -102,6 +102,11 @@ body {
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  /* Defensive: page-level horizontal overflow is always a bug in this app;
+     internal scroll rails have their own overflow-x-auto containers and are
+     unaffected. `clip` (not `hidden`) so this never becomes a scroll
+     container and doesn't break position:sticky. */
+  overflow-x: clip;
 }
 
 /* Grain texture — fixed paper-like noise overlay across the whole app */
