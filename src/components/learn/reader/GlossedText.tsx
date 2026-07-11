@@ -150,7 +150,7 @@ function WordBubble({
       <span className="flex items-center justify-between gap-2">
         <span className="block font-display text-base font-bold text-[#2C2C24]">{word}</span>
         {status && statusLabel && (
-          <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-[#A6A192]">
+          <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-[#6E6A5B]">
             {statusLabel}
           </span>
         )}
@@ -159,10 +159,10 @@ function WordBubble({
       <span className="mt-0.5 block font-semibold text-[#5D7052]">{gloss}</span>
 
       {entryObj?.partOfSpeech && (
-        <span className="mt-1 block text-[11px] italic text-[#A6A192]">{entryObj.partOfSpeech}</span>
+        <span className="mt-1 block text-[11px] italic text-[#6E6A5B]">{entryObj.partOfSpeech}</span>
       )}
       {entryObj?.example && (
-        <span className="mt-1 block text-sm italic leading-snug text-[#78786C]">“{entryObj.example}”</span>
+        <span className="mt-1 block text-sm italic leading-snug text-[#676256]">“{entryObj.example}”</span>
       )}
 
       <span className="mt-2 flex items-center gap-3">
@@ -185,7 +185,7 @@ function WordBubble({
           <button
             type="button"
             onClick={onRetry}
-            className="text-xs font-bold text-[#A6A192] transition-colors hover:text-[#45403A]"
+            className="text-xs font-bold text-[#6E6A5B] transition-colors hover:text-[#45403A]"
           >
             {moreLabel}
           </button>

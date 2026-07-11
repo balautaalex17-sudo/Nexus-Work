@@ -367,7 +367,7 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
                                 ? "ld-step-dot-active bg-[#5D7052] text-white"
                                 : s.done
                                   ? "bg-[#5D7052]/15 text-[#5D7052]"
-                                  : "border border-[#DED8CF] bg-[#FEFEFA] text-[#A6A192]",
+                                  : "border border-[#DED8CF] bg-[#FEFEFA] text-[#6E6A5B]",
                             )}
                           >
                             {s.done && !s.active ? <Check size={11} weight="bold" aria-hidden /> : i + 1}
@@ -394,7 +394,7 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
                     ))}
                   </ol>
                   <div className="ld-caption-card mt-2.5 flex items-start gap-2.5 rounded-xl border border-[#EFE9DE] bg-[#FEFEFA]/70 px-3 py-2.5">
-                    <Lightbulb size={16} weight="fill" color="#C18C5D" aria-hidden className="mt-0.5 flex-none" />
+                    <Lightbulb size={16} weight="fill" color="#8F5E35" aria-hidden className="mt-0.5 flex-none" />
                     <p key={captionKey} className="ld-pose-in m-0 text-[13px] font-medium leading-snug text-[#65645C] sm:text-sm">
                       {t(`learnDemo.captions.${captionKey}`)}
                     </p>

@@ -218,12 +218,12 @@ export function ArticleReader({
                 onError={() => setImgFailed(true)}
                 className="aspect-[16/9] w-full rounded-[1.5rem] object-cover ring-1 ring-inset ring-black/[0.06]"
               />
-              <p className="mt-1.5 text-xs text-[#A6A192]">{t("reader.imageCredit", { source: article.source })}</p>
+              <p className="mt-1.5 text-xs text-[#6E6A5B]">{t("reader.imageCredit", { source: article.source })}</p>
             </div>
           )}
 
           {saveNotice && (
-            <p className="mb-4 rounded-full border border-[#C18C5D]/40 bg-[#C18C5D]/[0.08] px-4 py-2 text-center text-sm font-semibold text-[#8a6540]">
+            <p className="mb-4 rounded-full border border-[#8F5E35]/40 bg-[#8F5E35]/[0.08] px-4 py-2 text-center text-sm font-semibold text-[#8a6540]">
               {saveNotice}
             </p>
           )}
@@ -234,7 +234,7 @@ export function ArticleReader({
             ))}
           </div>
 
-          <p className="mt-4 text-sm text-[#78786C]">{t("reader.tapHint")}</p>
+          <p className="mt-4 text-sm text-[#676256]">{t("reader.tapHint")}</p>
 
           {article.sourceUrl && (
             <a
@@ -329,7 +329,7 @@ function ArticleBlockView({
         <p className="-mt-3 font-display text-lg italic leading-relaxed text-[#2C2C24]">
           <GlossedText text={block.text} pathKey={pathKey} ctx={ctx} />
         </p>
-        {block.by && <p className="mt-2 text-sm text-[#78786C]">— {block.by}</p>}
+        {block.by && <p className="mt-2 text-sm text-[#676256]">— {block.by}</p>}
       </div>
     );
   }

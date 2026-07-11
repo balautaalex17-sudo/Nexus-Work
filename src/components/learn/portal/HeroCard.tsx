@@ -50,9 +50,9 @@ export function HeroCard({
               {category}
             </span>
           )}
-          <h3 className="font-display text-xl font-bold leading-snug text-[#F5F1E6] line-clamp-3 sm:text-2xl">
+          <h2 className="font-display text-xl font-bold leading-snug text-[#F5F1E6] line-clamp-3 sm:text-2xl">
             {item.title}
-          </h3>
+          </h2>
           <MetaRow item={item} locale={locale} minutesLabel={t("feed.readMinutes", { minutes: item.minutes })} dark />
         </div>
       </Link>
@@ -92,9 +92,9 @@ export function HeroCard({
       />
 
       <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
-        <h3 className="font-display text-[1.45rem] font-bold leading-tight text-white line-clamp-3 sm:text-[1.8rem] lg:text-[2rem] [text-shadow:0_1px_12px_rgba(0,0,0,0.35)]">
+        <h2 className="font-display text-[1.45rem] font-bold leading-tight text-white line-clamp-3 sm:text-[1.8rem] lg:text-[2rem] [text-shadow:0_1px_12px_rgba(0,0,0,0.35)]">
           {item.title}
-        </h3>
+        </h2>
         <MetaRow
           item={item}
           locale={locale}

@@ -24,7 +24,7 @@ const statusClass = {
 export async function AssignmentList({ assignments }: { assignments: StudentAssignmentRow[] }) {
   const t = await getTranslations("classroom");
   if (!assignments.length) {
-    return <p className="text-[#78786C]">{t("noAssignments")}</p>;
+    return <p className="text-[#676256]">{t("noAssignments")}</p>;
   }
 
   return (
@@ -39,9 +39,9 @@ export async function AssignmentList({ assignments }: { assignments: StudentAssi
                   {a.exam ? `${a.exam} · ` : ""}
                   {label}
                 </p>
-                <p className="text-xs text-[#78786C]">{a.className}</p>
+                <p className="text-xs text-[#676256]">{a.className}</p>
                 {a.deadline ? (
-                  <p className="mt-1 text-xs text-[#78786C]">
+                  <p className="mt-1 text-xs text-[#676256]">
                     {t("homeworkDueBy", { time: new Date(a.deadline).toLocaleString() })}
                   </p>
                 ) : null}

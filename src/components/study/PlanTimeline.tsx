@@ -32,7 +32,7 @@ export async function PlanTimeline({ view }: { view: CommittedPlanView }) {
               <p className="font-display text-xl font-bold text-[#2C2C24]">
                 {isCurrent ? t("thisWeek") : t("week", { n: i + 1 })}
               </p>
-              <span className="text-xs font-bold uppercase tracking-widest text-[#78786C]">
+              <span className="text-xs font-bold uppercase tracking-widest text-[#676256]">
                 {view.weekDateRanges[i]}
               </span>
             </div>

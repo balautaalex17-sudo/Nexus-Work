@@ -70,7 +70,7 @@ export default async function LearnHome({
         animate
         blobs={[
           { color: "#5D7052", size: 440, top: "56px", left: "-170px", opacity: 0.06, shape: 0 },
-          { color: "#C18C5D", size: 300, bottom: "10%", right: "-8%", opacity: 0.07, shape: 2 },
+          { color: "#8F5E35", size: 300, bottom: "10%", right: "-8%", opacity: 0.07, shape: 2 },
         ]}
       />
       {/* Wider on desktop so the full-width feed grid has room; on phones the

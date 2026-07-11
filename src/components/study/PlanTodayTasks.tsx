@@ -62,7 +62,7 @@ export function PlanTodayTasks({ view, today }: { view: CommittedPlanView; today
     return (
       <Card shapeIndex={2} className="p-6 text-center">
         <p className="font-display text-xl text-[#2C2C24]">{t("todayEmptyTitle")}</p>
-        <p className="mt-1 text-sm text-[#78786C]">{t("todayEmptyBody")}</p>
+        <p className="mt-1 text-sm text-[#676256]">{t("todayEmptyBody")}</p>
       </Card>
     );
   }
@@ -87,7 +87,7 @@ export function PlanTodayTasks({ view, today }: { view: CommittedPlanView; today
               className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors ${
                 done
                   ? "border-[#5D7052] bg-[#5D7052] text-white"
-                  : "border-[#C18C5D] bg-[#FFFCF4] hover:border-[#5D7052]"
+                  : "border-[#8F5E35] bg-[#FFFCF4] hover:border-[#5D7052]"
               }`}
             >
               {done ? <Check size={18} weight="bold" aria-hidden /> : null}
@@ -96,10 +96,10 @@ export function PlanTodayTasks({ view, today }: { view: CommittedPlanView; today
               <p className={`font-bold text-[#2C2C24] ${done ? "line-through decoration-[#5D7052]/40" : ""}`}>
                 {title}
               </p>
-              <p className="text-sm text-[#78786C]">{detail}</p>
+              <p className="text-sm text-[#676256]">{detail}</p>
             </div>
             <div className="flex shrink-0 items-center gap-3">
-              <span className="hidden text-xs font-semibold text-[#A6A192] sm:inline">
+              <span className="hidden text-xs font-semibold text-[#6E6A5B] sm:inline">
                 {t("estMinutes", { count: task.estMinutes })}
               </span>
               <Link href={hrefFor(task)}>

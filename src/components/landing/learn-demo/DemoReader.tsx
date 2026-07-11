@@ -200,7 +200,7 @@ export function DemoReader({
         </div>
 
         {/* The real reader's tap-hint line — doubles as the demo instruction. */}
-        <p className="mt-4 text-sm text-[#78786C]">{t("learnDemo.tapHint")}</p>
+        <p className="mt-4 text-sm text-[#676256]">{t("learnDemo.tapHint")}</p>
 
         {/* Mobile: the sidebar card flows here, after the body, like the real reader. */}
         <div className="mt-6 lg:hidden">

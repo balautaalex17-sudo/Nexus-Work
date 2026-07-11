@@ -50,7 +50,7 @@ export function WarmRetrieval({
       <p className="eyebrow">
         {t("warmUpCounter", { current: i + 1, total: cards.length })}
       </p>
-      <p className="mt-1 text-sm text-[#78786C]">{t("warmUpSubtitle")}</p>
+      <p className="mt-1 text-sm text-[#676256]">{t("warmUpSubtitle")}</p>
 
       <div className="mx-auto mt-5 max-w-sm">
         <button

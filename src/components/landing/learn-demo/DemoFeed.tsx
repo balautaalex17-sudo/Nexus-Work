@@ -65,7 +65,7 @@ export function DemoFeed({
           <MagnifyingGlass
             size={20}
             weight="bold"
-            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#A6A192]"
+            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#6E6A5B]"
             aria-hidden
           />
         )}
@@ -75,7 +75,7 @@ export function DemoFeed({
           disabled={searching}
           placeholder={t("learnDemo.searchPlaceholder")}
           aria-label={t("learnDemo.searchPlaceholder")}
-          className="w-full rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-3 pl-12 pr-4 text-[#2C2C24] outline-none transition-shadow placeholder:text-[#A6A192] focus:border-[#5D7052] focus:shadow-[0_0_0_3px_rgba(93,112,82,0.12)] disabled:opacity-70"
+          className="w-full rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-3 pl-12 pr-4 text-[#2C2C24] outline-none transition-shadow placeholder:text-[#6E6A5B] focus:border-[#5D7052] focus:shadow-[0_0_0_3px_rgba(93,112,82,0.12)] disabled:opacity-70"
         />
       </form>
       {searchState !== "idle" && (

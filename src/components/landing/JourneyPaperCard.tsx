@@ -156,9 +156,9 @@ export function JourneyPaperCard({ shown, step }: { shown: boolean; step: number
             </span>
             <span className="font-display text-[15px] font-semibold text-[#2C2C24]">Reading &amp; Use of English</span>
           </div>
-          <p className="text-xs text-[#A6A192]">{t("journeyCard.questions", { range: "1–8" })}</p>
+          <p className="text-xs text-[#6E6A5B]">{t("journeyCard.questions", { range: "1–8" })}</p>
           <p className="mt-4 text-[15px] leading-relaxed text-[#2C2C24]">
-            <span className="mr-2 font-bold text-[#78786C]">1</span>
+            <span className="mr-2 font-bold text-[#676256]">1</span>
             The new policy aims to{" "}
             <span
               className={cn(
@@ -196,7 +196,7 @@ export function JourneyPaperCard({ shown, step }: { shown: boolean; step: number
                           ? "border-2 border-[#5D7052] text-[#5D7052]"
                           : bChosen
                             ? "bg-[#5D7052] text-white"
-                            : "border border-[#DED8CF] text-[#78786C]",
+                            : "border border-[#DED8CF] text-[#676256]",
                     )}
                   >
                     {opt.letter}
@@ -223,7 +223,7 @@ export function JourneyPaperCard({ shown, step }: { shown: boolean; step: number
             <span
               className={cn(
                 "font-semibold tabular-nums transition-colors duration-300",
-                step === 4 ? "text-[#5D7052]" : "text-[#A6A192]",
+                step === 4 ? "text-[#5D7052]" : "text-[#6E6A5B]",
               )}
             >
               {progress} / 56
@@ -232,7 +232,7 @@ export function JourneyPaperCard({ shown, step }: { shown: boolean; step: number
               ref={nextRef}
               className={cn(
                 "rounded-md px-1 font-semibold transition-colors duration-300",
-                step === 4 ? "bg-[#5D7052]/10 text-[#5D7052]" : "text-[#78786C]",
+                step === 4 ? "bg-[#5D7052]/10 text-[#5D7052]" : "text-[#676256]",
               )}
             >
               {t("journeyCard.nextQuestion")} →
@@ -259,7 +259,7 @@ export function JourneyPaperCard({ shown, step }: { shown: boolean; step: number
               After verbs like <span className="font-semibold">aim</span>, we use the{" "}
               <span className="font-semibold">-ing</span> form (gerund) of the verb.
             </p>
-            <span className="mt-3 inline-block rounded-full border border-[#DED8CF] bg-white px-3 py-1 text-[11px] font-semibold text-[#78786C]">
+            <span className="mt-3 inline-block rounded-full border border-[#DED8CF] bg-white px-3 py-1 text-[11px] font-semibold text-[#676256]">
               {t("journeyCard.tag")}
             </span>
           </div>

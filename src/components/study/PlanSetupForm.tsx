@@ -19,7 +19,7 @@ import { Input } from "@/components/ui/Input";
 // (it isn't part of the commitment). Reuses the `settings` + `dashboard.diagnostics`
 // namespaces for shared labels; `dashboard.plan` for the availability + commit copy.
 
-const labelClass = "mb-2 ml-5 block text-xs font-bold uppercase tracking-wider text-[#78786C]";
+const labelClass = "mb-2 ml-5 block text-xs font-bold uppercase tracking-wider text-[#676256]";
 const selectClass =
   "h-12 w-full rounded-full border border-[#DED8CF] bg-white/60 px-5 text-sm text-[#2C2C24] outline-none transition-all duration-200 focus-visible:border-[#5D7052] focus-visible:ring-2 focus-visible:ring-[#5D7052]/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FDFCF8]";
 

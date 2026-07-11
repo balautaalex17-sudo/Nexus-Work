@@ -35,7 +35,7 @@ export async function AnswerExplanations({
   return (
     <div className="mx-auto mt-10 w-full max-w-[960px]">
       <h2 className="font-display text-2xl text-[#2C2C24]">{t("answers.title")}</h2>
-      <p className="mb-4 text-sm text-[#78786C]">{t("answers.subtitle")}</p>
+      <p className="mb-4 text-sm text-[#676256]">{t("answers.subtitle")}</p>
       <div className="flex flex-col gap-3">
         {keys.map((key) => {
           const details = describeExerciseItem(exercise, key);

@@ -92,7 +92,7 @@ export function MistakePracticeSession({
             <div>
               <h2 className="font-display text-3xl text-[#2C2C24]">{drillTitle}</h2>
               {drillDescription ? (
-                <p className="mt-1 text-sm text-[#78786C]">{drillDescription}</p>
+                <p className="mt-1 text-sm text-[#676256]">{drillDescription}</p>
               ) : null}
             </div>
             <span className="rounded-full bg-[#A85448]/10 px-4 py-1.5 text-xs font-bold text-[#A85448]">
@@ -102,7 +102,7 @@ export function MistakePracticeSession({
             </span>
           </div>
           <div className="mt-5">
-            <div className="mb-2 flex items-center justify-between gap-3 text-xs font-bold uppercase tracking-widest text-[#78786C]">
+            <div className="mb-2 flex items-center justify-between gap-3 text-xs font-bold uppercase tracking-widest text-[#676256]">
               <span>{t("session.answered")}</span>
               <span>
                 {answeredCount} / {keyedMistakes.length}
@@ -115,7 +115,7 @@ export function MistakePracticeSession({
               />
             </div>
             {checkedCount > 0 ? (
-              <p className="mt-3 text-sm text-[#78786C]">
+              <p className="mt-3 text-sm text-[#676256]">
                 {t("session.checkedThisRound", { count: checkedCount })}
               </p>
             ) : null}
@@ -145,7 +145,7 @@ export function MistakePracticeSession({
                     - {t("session.question", { number: mistake.questionNumber })}
                   </p>
                   <h2 className="font-display text-2xl text-[#2C2C24]">{mistake.prompt}</h2>
-                  <p className="mt-1 text-sm text-[#78786C]">
+                  <p className="mt-1 text-sm text-[#676256]">
                     {t("session.fromExam", { title: mistake.title, exam: mistake.exam })}
                   </p>
                 </div>
@@ -222,7 +222,7 @@ export function MistakePracticeSession({
               )}
 
               {status === false ? (
-                <p className="text-sm text-[#78786C]">
+                <p className="text-sm text-[#676256]">
                   {t("session.expected")}{" "}
                   <span className="font-mono font-bold text-[#5D7052]">{mistake.correctAnswer}</span>
                 </p>

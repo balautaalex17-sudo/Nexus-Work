@@ -307,7 +307,7 @@ export function ExploreFeed({
                 <MagnifyingGlass
                   size={20}
                   weight="bold"
-                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#A6A192]"
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#6E6A5B]"
                   aria-hidden
                 />
                 <input
@@ -315,14 +315,14 @@ export function ExploreFeed({
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={t("feed.searchPlaceholder")}
                   aria-label={t("feed.searchAriaLabel")}
-                  className="w-full rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-3.5 pl-12 pr-10 text-[#2C2C24] outline-none transition-shadow placeholder:text-[#A6A192] focus:border-[#5D7052] focus:shadow-[0_0_0_3px_rgba(93,112,82,0.12)]"
+                  className="w-full rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-3.5 pl-12 pr-10 text-[#2C2C24] outline-none transition-shadow placeholder:text-[#6E6A5B] focus:border-[#5D7052] focus:shadow-[0_0_0_3px_rgba(93,112,82,0.12)]"
                 />
                 {query && (
                   <button
                     type="button"
                     onClick={() => setQuery("")}
                     aria-label={t("feed.clearSearch")}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#A6A192] transition-colors hover:text-[#45403A]"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#6E6A5B] transition-colors hover:text-[#45403A]"
                   >
                     <X size={16} weight="bold" aria-hidden />
                   </button>
@@ -349,7 +349,7 @@ export function ExploreFeed({
                 type="button"
                 onClick={dismissNudge}
                 aria-label={t("feed.dismiss")}
-                className="flex-none rounded-full p-1 text-[#A6A192] transition-colors hover:text-[#45403A] max-lg:flex max-lg:h-10 max-lg:w-10 max-lg:items-center max-lg:justify-center"
+                className="flex-none rounded-full p-1 text-[#6E6A5B] transition-colors hover:text-[#45403A] max-lg:flex max-lg:h-10 max-lg:w-10 max-lg:items-center max-lg:justify-center"
               >
                 <X size={16} weight="bold" aria-hidden />
               </button>
@@ -389,7 +389,7 @@ export function ExploreFeed({
               <RefreshButton onClick={refresh} disabled={refreshing || cooling} spinning={refreshing} />
             </div>
           </div>
-          {refreshNote && <p className="text-xs font-semibold text-[#A6A192]">{refreshNote}</p>}
+          {refreshNote && <p className="text-xs font-semibold text-[#6E6A5B]">{refreshNote}</p>}
         </>
       )}
 

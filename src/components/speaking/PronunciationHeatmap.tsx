@@ -16,7 +16,7 @@ export interface HeatmapWord {
 
 function tint(accuracy: number, errorType: string): { bg: string; color: string } {
   if (errorType === "Omission" || errorType === "Insertion") {
-    return { bg: "rgba(120,120,108,0.12)", color: "#78786C" };
+    return { bg: "rgba(120,120,108,0.12)", color: "#676256" };
   }
   if (accuracy >= 80) return { bg: "rgba(93,112,82,0.14)", color: "#3F5238" };
   if (accuracy >= 60) return { bg: "rgba(193,140,93,0.16)", color: "#8A5A2B" };
@@ -46,7 +46,7 @@ export function PronunciationHeatmap({ words }: { words: HeatmapWord[] }) {
     <div className="rounded-2xl border border-[#DED8CF] bg-[#FFFCF4] p-6">
       <p className="eyebrow mb-1">{t("heatmap.eyebrow")}</p>
       <h3 className="font-display text-xl text-[#2C2C24]">{t("heatmap.title")}</h3>
-      <p className="mt-1 text-sm text-[#78786C]">{t("heatmap.hint")}</p>
+      <p className="mt-1 text-sm text-[#676256]">{t("heatmap.hint")}</p>
       <div className="mt-4 flex flex-wrap gap-1.5">
         {words.map((w, i) => {
           const tone = tint(w.accuracy, w.errorType);
@@ -64,7 +64,7 @@ export function PronunciationHeatmap({ words }: { words: HeatmapWord[] }) {
           );
         })}
       </div>
-      <div className="mt-4 flex flex-wrap gap-4 text-xs text-[#78786C]">
+      <div className="mt-4 flex flex-wrap gap-4 text-xs text-[#676256]">
         <span className="flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-full" style={{ background: "rgba(93,112,82,0.6)" }} /> {t("heatmap.legendClear")}
         </span>

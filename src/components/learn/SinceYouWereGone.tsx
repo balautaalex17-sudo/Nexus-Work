@@ -8,7 +8,7 @@ import type { RecapItem } from "@/lib/teaching/stub";
 // progress, a real next-content teaser).
 
 function icon(kind: RecapItem["kind"]) {
-  if (kind === "reviews") return <ArrowClockwise size={18} weight="bold" className="text-[#C18C5D]" />;
+  if (kind === "reviews") return <ArrowClockwise size={18} weight="bold" className="text-[#8F5E35]" />;
   if (kind === "improved") return <TrendUp size={18} weight="bold" className="text-[#5D7052]" />;
   return <BookOpen size={18} weight="bold" className="text-[#183F73]" />;
 }

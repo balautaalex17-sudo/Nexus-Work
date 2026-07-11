@@ -31,7 +31,7 @@ export function DemoVocab({ saved }: { saved: SavedWord[] }) {
         <div key={word} className="rounded-2xl border border-[#DED8CF] bg-[#FEFEFA] px-3.5 py-2.5 shadow-soft">
           <div className="flex items-center justify-between gap-3">
             <span className="font-display text-[15px] font-bold text-[#2C2C24]">{word}</span>
-            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#A6A192]">{t("learnDemo.learning")}</span>
+            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#6E6A5B]">{t("learnDemo.learning")}</span>
           </div>
           <p className="mt-0.5 text-sm font-semibold text-[#5D7052]">{gloss}</p>
         </div>

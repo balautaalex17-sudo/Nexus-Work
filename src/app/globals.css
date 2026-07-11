@@ -11,7 +11,12 @@
   --primary-soft: rgba(93, 112, 82, 0.1);
   --primary-hover: #486040;
 
-  --secondary: #c18c5d;
+  /* Darkened from #c18c5d (2026-07-11, a11y pass): the original clay failed
+     WCAG AA contrast (2.85:1) for the small bold-caps text it's used for
+     everywhere (.eyebrow, part labels, the loading label, nav accents). This
+     value keeps the same hue/warmth but clears 4.5:1 against the cream
+     background. --secondary-soft is an independent rgba wash (unaffected). */
+  --secondary: #8f5e35;
   --secondary-foreground: #ffffff;
   --secondary-soft: rgba(193, 140, 93, 0.12);
 
@@ -19,7 +24,8 @@
   --accent-foreground: #4a4a40;
 
   --muted: #f0ebe5;
-  --muted-foreground: #78786c;
+  /* a11y pass 2026-07-11: #78786c was a near-miss (4.41:1 vs 4.5:1 required) */
+  --muted-foreground: #676256;
 
   --border: #ded8cf;
   --destructive: #a85448;

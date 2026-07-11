@@ -40,7 +40,7 @@ export function GetStartedChecklist() {
     <Card tone="stone" shapeIndex={2} className="space-y-3">
       <div className="flex items-baseline justify-between">
         <p className="eyebrow">{t("checklist.eyebrow")}</p>
-        <span className="text-xs font-bold text-[#78786C]">
+        <span className="text-xs font-bold text-[#676256]">
           {t("checklist.progress", { done: doneCount, total: ITEMS.length })}
         </span>
       </div>
@@ -60,7 +60,7 @@ export function GetStartedChecklist() {
               <span
                 className={cn(
                   "text-sm",
-                  done ? "text-[#A6A192] line-through" : "font-semibold text-[#45403A]",
+                  done ? "text-[#6E6A5B] line-through" : "font-semibold text-[#45403A]",
                 )}
               >
                 {t(item.labelKey)}

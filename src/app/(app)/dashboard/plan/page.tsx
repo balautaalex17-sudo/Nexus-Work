@@ -60,7 +60,7 @@ export default async function StudyPlanPage() {
         <Card shapeIndex={3} className="py-12 text-center">
           <p className="eyebrow mb-3">{t("eyebrow")}</p>
           <h1 className="mb-3 font-display text-3xl text-[#2C2C24]">{t("noDateTitle")}</h1>
-          <p className="mx-auto mb-8 max-w-xl text-[#78786C]">{t("noDateBody")}</p>
+          <p className="mx-auto mb-8 max-w-xl text-[#676256]">{t("noDateBody")}</p>
           <PlanSetupForm initialExam={saved.exam} initialLevel={saved.level} initialDate={setupDate} />
         </Card>
       </Section>
@@ -74,7 +74,7 @@ export default async function StudyPlanPage() {
         <Card shapeIndex={5} className="py-12 text-center">
           <p className="eyebrow mb-3">{t("eyebrow")}</p>
           <h1 className="mb-3 font-display text-3xl text-[#2C2C24]">{t("passedTitle")}</h1>
-          <p className="mx-auto mb-8 max-w-xl text-[#78786C]">{t("passedBody")}</p>
+          <p className="mx-auto mb-8 max-w-xl text-[#676256]">{t("passedBody")}</p>
           <PlanSetupForm
             initialExam={saved.exam}
             initialLevel={saved.level}

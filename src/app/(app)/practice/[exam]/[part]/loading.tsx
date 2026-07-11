@@ -59,7 +59,7 @@ export default function PracticeLoading() {
         <h1 className="font-display text-3xl md:text-4xl font-bold text-[#2C2C24] mb-3">
           {copy.title}
         </h1>
-        <p className="text-[#78786C] mb-6">{copy.description}</p>
+        <p className="text-[#676256] mb-6">{copy.description}</p>
         <KangarooLoader
           expectedMs={
             !part ? 12000 : isListeningSlug(part) ? 30000 : isSpeakingSlug(part) ? 15000 : 12000

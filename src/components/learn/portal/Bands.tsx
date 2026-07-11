@@ -78,7 +78,7 @@ export function CategoryColumns({
                 size={16}
                 weight="bold"
                 aria-hidden
-                className="flex-none text-[#A6A192] transition-colors group-hover:text-[#5D7052]"
+                className="flex-none text-[#6E6A5B] transition-colors group-hover:text-[#5D7052]"
               />
             </button>
             <div className="mt-1 divide-y divide-[#EDE8E1]">

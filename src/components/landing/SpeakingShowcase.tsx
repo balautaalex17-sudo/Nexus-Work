@@ -72,14 +72,14 @@ export function SpeakingShowcase() {
               />
             ))}
           </div>
-          <p className="mt-2 text-right text-[11px] font-semibold tabular-nums text-[#A6A192]">0:12</p>
+          <p className="mt-2 text-right text-[11px] font-semibold tabular-nums text-[#6E6A5B]">0:12</p>
         </div>
         <div className="rounded-2xl border border-[#ECE6DC] bg-white/70 p-4 lg:p-5">
           <div className="flex items-center gap-2">
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#183F73]/10 text-[11px]">
               🎓
             </span>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#A6A192]">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#6E6A5B]">
               {t("speaking.examiner")}
             </span>
           </div>
@@ -97,7 +97,7 @@ export function SpeakingShowcase() {
               key={i}
               className={
                 w === "technology"
-                  ? "rounded-md bg-[#C18C5D]/20 px-1.5 font-semibold text-[#9A6A3A]"
+                  ? "rounded-md bg-[#8F5E35]/20 px-1.5 font-semibold text-[#9A6A3A]"
                   : "text-[#5C5C50]"
               }
             >
@@ -107,11 +107,11 @@ export function SpeakingShowcase() {
         </p>
 
         <div className="mt-6">
-          <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-[#A6A192]">
+          <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-[#6E6A5B]">
             <span>{t("speaking.pronunciation")}</span>
             <span className="text-[#5D7052]">{t("speaking.scoreLabel", { pct: 78 })}</span>
           </div>
-          <div className="relative mt-2 h-2.5 rounded-full bg-gradient-to-r from-[#A85448] via-[#C18C5D] to-[#5D7052]">
+          <div className="relative mt-2 h-2.5 rounded-full bg-gradient-to-r from-[#A85448] via-[#8F5E35] to-[#5D7052]">
             <span
               className="heat-marker absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#5D7052] bg-white shadow"
               style={{ left: shown ? "78%" : "0%" }}
@@ -119,7 +119,7 @@ export function SpeakingShowcase() {
             />
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <span className="text-[12px] text-[#78786C]">
+            <span className="text-[12px] text-[#676256]">
               {t("speaking.focusSound")} <span className="font-mono font-semibold text-[#2C2C24]">/tek/</span>{" "}
               {t("speaking.inWord")} technology
             </span>

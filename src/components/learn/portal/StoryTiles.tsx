@@ -134,9 +134,9 @@ export function StoryCard({ item }: { item: FeedArticle }) {
         {category && (
           <p className="mb-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#5D7052]">{category}</p>
         )}
-        <h3 className="font-display text-[1.05rem] font-bold leading-snug text-[#2C2C24] line-clamp-3">
+        <h2 className="font-display text-[1.05rem] font-bold leading-snug text-[#2C2C24] line-clamp-3">
           {item.title}
-        </h3>
+        </h2>
         <MetaRow item={item} locale={locale} minutesLabel={t("feed.readMinutes", { minutes: item.minutes })} small />
       </div>
     </Link>
@@ -158,7 +158,7 @@ export function CompactStoryRow({ item }: { item: FeedArticle }) {
         {category && (
           <p className="mb-0.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#5D7052]">{category}</p>
         )}
-        <h3 className="font-display text-[15px] font-bold leading-snug text-[#2C2C24] line-clamp-3">{item.title}</h3>
+        <h2 className="font-display text-[15px] font-bold leading-snug text-[#2C2C24] line-clamp-3">{item.title}</h2>
         <MetaRow item={item} locale={locale} minutesLabel={t("feed.readMinutes", { minutes: item.minutes })} small />
       </div>
       <Thumb item={item} className="h-[72px] w-[96px] rounded-xl" />
@@ -190,7 +190,7 @@ export function ListRow({
         {category && (
           <p className="mb-0.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#5D7052]">{category}</p>
         )}
-        <h3 className="font-display text-[15px] font-bold leading-snug text-[#2C2C24] line-clamp-2">{item.title}</h3>
+        <h2 className="font-display text-[15px] font-bold leading-snug text-[#2C2C24] line-clamp-2">{item.title}</h2>
         <MetaRow item={item} locale={locale} minutesLabel={t("feed.readMinutes", { minutes: item.minutes })} small />
       </div>
       <BookmarkButton saved={saved} onToggle={() => onToggleSave(item)} />

@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
 
 const initialState: AuthState = {};
-const labelClass = "mb-2 ml-5 block text-xs font-bold uppercase tracking-wider text-[#78786C]";
+const labelClass = "mb-2 ml-5 block text-xs font-bold uppercase tracking-wider text-[#676256]";
 
 export function AccountSecurity() {
   const t = useTranslations("settings");
@@ -19,7 +19,7 @@ export function AccountSecurity() {
     <Card shapeIndex={2} className="flex flex-col gap-6">
       <div>
         <h2 className="font-display text-xl text-[#2C2C24]">{t("account.security.heading")}</h2>
-        <p className="text-sm text-[#78786C]">{t("account.security.body")}</p>
+        <p className="text-sm text-[#676256]">{t("account.security.body")}</p>
       </div>
 
       <form action={formAction} className="flex flex-col gap-5">

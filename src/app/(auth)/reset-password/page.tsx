@@ -12,7 +12,7 @@ export default async function ResetPasswordPage() {
       <BlobField
         blobs={[
           { shape: 0, color: "#5D7052", size: 460, top: "-140px", left: "-150px", opacity: 0.18 },
-          { shape: 4, color: "#C18C5D", size: 360, bottom: "-140px", right: "-120px", opacity: 0.18 },
+          { shape: 4, color: "#8F5E35", size: 360, bottom: "-140px", right: "-120px", opacity: 0.18 },
         ]}
       />
       <header className="px-4 pt-8 sm:px-6 lg:px-8">
@@ -30,11 +30,11 @@ export default async function ResetPasswordPage() {
           <h1 className="mb-3 font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
             {t("reset.title")}
           </h1>
-          <p className="mb-8 text-[#78786C]">
+          <p className="mb-8 text-[#676256]">
             {t("reset.intro")}
           </p>
           <PasswordResetRequestForm />
-          <p className="mt-8 border-t border-dashed border-[#DED8CF] pt-6 text-sm text-[#78786C]">
+          <p className="mt-8 border-t border-dashed border-[#DED8CF] pt-6 text-sm text-[#676256]">
             {t("reset.remembered")}{" "}
             <Link href="/login" className="font-bold text-[#5D7052]">
               {t("reset.backToLogin")}

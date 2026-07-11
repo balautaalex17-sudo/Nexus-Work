@@ -28,7 +28,7 @@ const variants: Record<Variant, string> = {
   primary:
     "bg-[#5D7052] text-[#F3F4F1] shadow-soft hover:bg-[#486040] hover:scale-[1.04] hover:shadow-[0_6px_24px_-4px_rgba(93,112,82,0.3)]",
   outline:
-    "bg-transparent text-[#C18C5D] border-2 border-[#C18C5D] hover:bg-[#C18C5D]/10 hover:scale-[1.04]",
+    "bg-transparent text-[#8F5E35] border-2 border-[#8F5E35] hover:bg-[#8F5E35]/10 hover:scale-[1.04]",
   ghost:
     "bg-transparent text-[#5D7052] hover:bg-[#5D7052]/10",
 };

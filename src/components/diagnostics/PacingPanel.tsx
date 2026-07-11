@@ -66,12 +66,12 @@ export async function PacingPanel({ rows }: { rows: PacingRow[] }) {
 
   return (
     <div className="rounded-2xl border border-[#DED8CF] bg-[#FFFCF4] p-6 md:p-8">
-      <p className="text-sm text-[#78786C]">{t("intro")}</p>
+      <p className="text-sm text-[#676256]">{t("intro")}</p>
       <div className="mt-5 space-y-4">
         {groups.map((g) => {
           const ratio = g.budgetSec > 0 ? g.avgSec / g.budgetSec : 0;
           const over = g.avgSec > g.budgetSec;
-          const color = over ? "#A85448" : ratio > 0.85 ? "#C18C5D" : "#5D7052";
+          const color = over ? "#A85448" : ratio > 0.85 ? "#8F5E35" : "#5D7052";
           return (
             <div key={g.key} className="grid grid-cols-[150px_1fr_auto] items-center gap-3">
               <span className="text-sm font-bold text-[#2C2C24]">
@@ -85,13 +85,13 @@ export async function PacingPanel({ rows }: { rows: PacingRow[] }) {
               </span>
               <span className="whitespace-nowrap text-right text-sm font-bold" style={{ color }}>
                 {fmt(g.avgSec)} / {fmt(g.budgetSec)}
-                <span className="ml-1 font-normal text-[#78786C]">{over ? t("over") : t("onPace")}</span>
+                <span className="ml-1 font-normal text-[#676256]">{over ? t("over") : t("onPace")}</span>
               </span>
             </div>
           );
         })}
       </div>
-      <p className="mt-5 text-xs text-[#78786C]">{t("footnote")}</p>
+      <p className="mt-5 text-xs text-[#676256]">{t("footnote")}</p>
     </div>
   );
 }

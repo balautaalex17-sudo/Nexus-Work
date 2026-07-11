@@ -30,7 +30,7 @@ export function AssignCustomTestForm({
   if (!tests.length) {
     return (
       <div className="flex flex-col items-start gap-3">
-        <p className="text-sm text-[#78786C]">{t("assignTestNone")}</p>
+        <p className="text-sm text-[#676256]">{t("assignTestNone")}</p>
         <Link href="/practice/builder">
           <Button size="sm" variant="outline">{t("assignTestBuild")}</Button>
         </Link>
@@ -60,7 +60,7 @@ export function AssignCustomTestForm({
   return (
     <form onSubmit={submit} className="flex flex-col gap-3">
       <label className="flex flex-col gap-1">
-        <span className="ml-5 text-xs font-bold uppercase tracking-wider text-[#78786C]">
+        <span className="ml-5 text-xs font-bold uppercase tracking-wider text-[#676256]">
           {t("assignTestSelect")}
         </span>
         <select className={selectClass} value={testId} onChange={(e) => setTestId(e.target.value)}>
@@ -70,7 +70,7 @@ export function AssignCustomTestForm({
         </select>
       </label>
       <label className="flex flex-col gap-1">
-        <span className="ml-5 text-xs font-bold uppercase tracking-wider text-[#78786C]">
+        <span className="ml-5 text-xs font-bold uppercase tracking-wider text-[#676256]">
           {t("assignDeadline")}
         </span>
         <Input type="datetime-local" value={deadline} onChange={(e) => setDeadline(e.target.value)} />

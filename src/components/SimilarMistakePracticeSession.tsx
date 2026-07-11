@@ -127,7 +127,7 @@ function CorrectionReview({
           >
             {accepted ? t("session.correct") : t("similar.needsWork")}
           </span>
-          <span className="text-xs font-bold uppercase tracking-widest text-[#78786C]">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#676256]">
             {entry.source.partName}
           </span>
         </div>
@@ -136,13 +136,13 @@ function CorrectionReview({
         </p>
         <div className="mt-3 grid gap-2 text-sm md:grid-cols-2">
           <p>
-            <span className="font-bold uppercase tracking-wider text-[#78786C]">{t("similar.youWrote")} </span>
+            <span className="font-bold uppercase tracking-wider text-[#676256]">{t("similar.youWrote")} </span>
             <span className={accepted ? "font-bold text-[#5D7052]" : "font-bold text-[#A85448]"}>
               {yourAnswer || t("similar.blank")}
             </span>
           </p>
           <p>
-            <span className="font-bold uppercase tracking-wider text-[#78786C]">{t("similar.answer")} </span>
+            <span className="font-bold uppercase tracking-wider text-[#676256]">{t("similar.answer")} </span>
             <span className="font-bold text-[#5D7052]">{result?.correctAnswer}</span>
           </p>
         </div>
@@ -173,7 +173,7 @@ function CorrectionReview({
             {t("similar.correctGroup", { count: correct.length })}
           </p>
           {correct.length === 0 ? (
-            <p className="text-sm text-[#78786C]">{t("similar.noneRound")}</p>
+            <p className="text-sm text-[#676256]">{t("similar.noneRound")}</p>
           ) : (
             <div className="space-y-3">{correct.map((entry) => renderRow(entry, true))}</div>
           )}
@@ -184,7 +184,7 @@ function CorrectionReview({
             {t("similar.needsWorkGroup", { count: mistakes.length })}
           </p>
           {mistakes.length === 0 ? (
-            <p className="text-sm text-[#78786C]">{t("similar.perfectSet")}</p>
+            <p className="text-sm text-[#676256]">{t("similar.perfectSet")}</p>
           ) : (
             <div className="space-y-3">{mistakes.map((entry) => renderRow(entry, false))}</div>
           )}
@@ -325,7 +325,7 @@ export function SimilarMistakePracticeSession({
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="font-display text-3xl text-[#2C2C24]">{title}</h2>
-            {description ? <p className="mt-1 text-sm text-[#78786C]">{description}</p> : null}
+            {description ? <p className="mt-1 text-sm text-[#676256]">{description}</p> : null}
           </div>
           <span className="rounded-full bg-[#5D7052]/10 px-4 py-1.5 text-xs font-bold text-[#5D7052]">
             {t("similar.freshCount", { count: mistakes.length })}
@@ -333,7 +333,7 @@ export function SimilarMistakePracticeSession({
         </div>
         {drills.length > 0 ? (
           <div className="mt-5">
-            <div className="mb-2 flex items-center justify-between gap-3 text-xs font-bold uppercase tracking-widest text-[#78786C]">
+            <div className="mb-2 flex items-center justify-between gap-3 text-xs font-bold uppercase tracking-widest text-[#676256]">
               <span>{t("session.answered")}</span>
               <span>
                 {answeredCount} / {drills.length}
@@ -364,7 +364,7 @@ export function SimilarMistakePracticeSession({
             </span>
           </div>
           <p className="eyebrow mb-2">{t("similar.generating")}</p>
-          <p className="mb-6 text-[#78786C]">
+          <p className="mb-6 text-[#676256]">
             {t("similar.generatingBody")}
           </p>
           <div className="space-y-3">
@@ -390,7 +390,7 @@ export function SimilarMistakePracticeSession({
             <CircleNotch className="h-6 w-6 animate-spin text-[#5D7052]" weight="bold" aria-hidden />
           </div>
           <p className="eyebrow mb-1">{t("similar.grading")}</p>
-          <p className="text-[#78786C]">{t("similar.gradingBody")}</p>
+          <p className="text-[#676256]">{t("similar.gradingBody")}</p>
         </div>
       ) : null}
 
@@ -422,7 +422,7 @@ export function SimilarMistakePracticeSession({
                     <h3 className="font-display text-2xl text-[#2C2C24]">
                       {renderPromptWithBlanks(entry.drill.prompt)}
                     </h3>
-                    <p className="mt-1 text-sm text-[#78786C]">
+                    <p className="mt-1 text-sm text-[#676256]">
                       {t("similar.basedOn", { title: entry.source.title })}
                     </p>
                   </div>

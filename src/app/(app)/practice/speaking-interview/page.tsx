@@ -37,7 +37,7 @@ export default async function SpeakingInterviewPage() {
         <Card shapeIndex={3} className="py-12 text-center">
           <p className="eyebrow mb-3 text-[#A85448]">{t("errorEyebrow")}</p>
           <h1 className="mb-3 font-display text-3xl text-[#2C2C24]">{t("errorHeading")}</h1>
-          <p className="mx-auto mb-6 max-w-xl text-[#78786C]">{t("errorBody")}</p>
+          <p className="mx-auto mb-6 max-w-xl text-[#676256]">{t("errorBody")}</p>
           <Link href="/practice/speaking-interview">
             <Button>{t("tryAgain")}</Button>
           </Link>

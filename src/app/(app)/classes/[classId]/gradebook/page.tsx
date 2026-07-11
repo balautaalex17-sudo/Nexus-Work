@@ -38,22 +38,22 @@ export default async function GradebookPage({ params }: GradebookPageProps) {
       <h1 className="mb-1 font-display text-4xl font-bold tracking-tight text-[#2C2C24]">
         {t("gradebookTitle")}
       </h1>
-      <p className="mb-6 text-sm text-[#78786C]">{gradebook.className}</p>
+      <p className="mb-6 text-sm text-[#676256]">{gradebook.className}</p>
 
       {gradebook.assignments.length === 0 || gradebook.students.length === 0 ? (
-        <Card shapeIndex={3} className="text-[#78786C]">{t("gradebookEmpty")}</Card>
+        <Card shapeIndex={3} className="text-[#676256]">{t("gradebookEmpty")}</Card>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] border-collapse text-sm">
             <thead>
-              <tr className="border-b border-[#DED8CF] text-left text-xs font-bold uppercase tracking-wider text-[#78786C]">
+              <tr className="border-b border-[#DED8CF] text-left text-xs font-bold uppercase tracking-wider text-[#676256]">
                 <th className="sticky left-0 bg-[#FDFCF8] py-3 pr-4">{t("gradebookStudent")}</th>
                 {gradebook.assignments.map((a) => (
                   <th key={a.id} className="px-3 py-3 text-center">
                     <span className="block text-[#2C2C24]">
                       {a.part ? PART_NAMES[a.part] ?? a.part : t("customTest")}
                     </span>
-                    {a.exam ? <span className="block font-normal normal-case text-[#78786C]">{a.exam}</span> : null}
+                    {a.exam ? <span className="block font-normal normal-case text-[#676256]">{a.exam}</span> : null}
                   </th>
                 ))}
               </tr>

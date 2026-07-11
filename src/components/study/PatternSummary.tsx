@@ -34,7 +34,7 @@ export function PatternSummary() {
         <div>
           <p className="eyebrow mb-1">{t("eyebrow")}</p>
           <h3 className="font-display text-2xl text-[#2C2C24]">{t("title")}</h3>
-          <p className="mt-1 max-w-xl text-sm text-[#78786C]">{t("description")}</p>
+          <p className="mt-1 max-w-xl text-sm text-[#676256]">{t("description")}</p>
         </div>
         <Button type="button" variant="outline" size="sm" onClick={analyse} disabled={pending}>
           {pending ? t("analysing") : result ? t("reAnalyse") : t("findPatterns")}
@@ -49,7 +49,7 @@ export function PatternSummary() {
 
       {result ? (
         result.groups.length === 0 ? (
-          <p className="mt-5 text-sm text-[#78786C]">{t("noPattern")}</p>
+          <p className="mt-5 text-sm text-[#676256]">{t("noPattern")}</p>
         ) : (
           <>
             {result.summary ? (
@@ -67,7 +67,7 @@ export function PatternSummary() {
                     </span>
                   </div>
                   {g.examples.length > 0 ? (
-                    <p className="mt-1 text-xs text-[#78786C]">{t("examples", { examples: g.examples.join(", ") })}</p>
+                    <p className="mt-1 text-xs text-[#676256]">{t("examples", { examples: g.examples.join(", ") })}</p>
                   ) : null}
                   <Link
                     href={`/practice/${g.sampleExam}/${g.samplePart}`}

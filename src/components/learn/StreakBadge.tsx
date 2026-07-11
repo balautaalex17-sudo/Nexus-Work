@@ -30,7 +30,7 @@ export function StreakBadge({ streak, atRisk = false, freezeTokens = 0, classNam
     <div
       className={cn(
         "inline-flex items-center gap-3 rounded-[1.5rem] border px-4 py-2.5",
-        atRisk ? "streak-at-risk border-[#C18C5D]/50 bg-[#C18C5D]/10" : "border-[#DED8CF]/70 bg-[#FEFEFA]",
+        atRisk ? "streak-at-risk border-[#8F5E35]/50 bg-[#8F5E35]/10" : "border-[#DED8CF]/70 bg-[#FEFEFA]",
         className,
       )}
     >
@@ -49,7 +49,7 @@ export function StreakBadge({ streak, atRisk = false, freezeTokens = 0, classNam
         {bloom ? (
           <g transform="translate(20 8)" className="bloom-pop">
             {[0, 72, 144, 216, 288].map((a) => (
-              <ellipse key={a} cx={0} cy={-4} rx={2.6} ry={4.4} fill="#C18C5D" transform={`rotate(${a})`} />
+              <ellipse key={a} cx={0} cy={-4} rx={2.6} ry={4.4} fill="#8F5E35" transform={`rotate(${a})`} />
             ))}
             <circle cx={0} cy={0} r={2.6} fill="#F0EBE5" />
           </g>
@@ -61,14 +61,14 @@ export function StreakBadge({ streak, atRisk = false, freezeTokens = 0, classNam
       <div className="leading-tight">
         <p className="font-display text-2xl font-bold text-[#2C2C24]">
           {streak}
-          <span className="ml-1 text-sm font-semibold text-[#78786C]">
+          <span className="ml-1 text-sm font-semibold text-[#676256]">
             {t("streak.dayUnit", { count: streak })}
           </span>
         </p>
         {atRisk ? (
           <p className="text-xs font-bold text-[#A85448]">{t("streak.saveBeforeMidnight")}</p>
         ) : (
-          <p className="text-xs font-semibold text-[#78786C]">
+          <p className="text-xs font-semibold text-[#676256]">
             {t("streak.label")}
             {freezeTokens > 0 ? ` · ${t("streak.freeze", { count: freezeTokens })}` : ""}
           </p>

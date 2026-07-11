@@ -45,7 +45,7 @@ const vocabCache = new Map<string, VocabCacheEntry>();
 // the words about to be forgotten surfaced up front instead of behind a count.
 
 const STATUS_CLS: Record<WordStatus, string> = {
-  new: "bg-[#C18C5D]/15 text-[#C18C5D]",
+  new: "bg-[#8F5E35]/15 text-[#8F5E35]",
   learning: "bg-[#5D7052]/15 text-[#5D7052]",
   known: "bg-[#183F73]/12 text-[#183F73]",
 };
@@ -180,7 +180,7 @@ export function VocabularyTab({
 
   const languageBar = (
     <div className="flex items-center gap-2">
-      <span className="text-xs font-bold uppercase tracking-wider text-[#A6A192]">{t("vocab.languageLabel")}</span>
+      <span className="text-xs font-bold uppercase tracking-wider text-[#6E6A5B]">{t("vocab.languageLabel")}</span>
       <LanguageSelect language={language} onChange={onLanguageChange} />
     </div>
   );
@@ -232,14 +232,14 @@ export function VocabularyTab({
       </div>
 
       {dueReviews.length > 0 && (
-        <div className="rounded-[1.25rem] border border-[#C18C5D]/30 bg-[#C18C5D]/[0.06] p-4">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#C18C5D]">{t("vocab.dueTodayTitle")}</p>
+        <div className="rounded-[1.25rem] border border-[#8F5E35]/30 bg-[#8F5E35]/[0.06] p-4">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#8F5E35]">{t("vocab.dueTodayTitle")}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {dueReviews.slice(0, 8).map((r) => (
               <Link
                 key={r.lemma}
                 href={`/learn/review?lang=${language}`}
-                className="rounded-full border border-[#C18C5D]/40 bg-[#FEFEFA] px-3 py-1 text-sm font-semibold text-[#45403A] transition-colors hover:border-[#C18C5D]"
+                className="rounded-full border border-[#8F5E35]/40 bg-[#FEFEFA] px-3 py-1 text-sm font-semibold text-[#45403A] transition-colors hover:border-[#8F5E35]"
               >
                 {r.word}
               </Link>
@@ -251,14 +251,14 @@ export function VocabularyTab({
       {unknown.words.length > 0 && (
         <div className="rounded-[1.25rem] border border-[#DED8CF]/70 bg-[#FEFEFA] p-4">
           <div className="flex items-baseline justify-between gap-3">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#A6A192]">{t("vocab.unknownTitle")}</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6A5B]">{t("vocab.unknownTitle")}</p>
             {unknown.totalCount > unknown.words.length && (
-              <span className="text-xs font-semibold text-[#A6A192]">
+              <span className="text-xs font-semibold text-[#6E6A5B]">
                 {t("vocab.unknownMore", { count: unknown.totalCount - unknown.words.length })}
               </span>
             )}
           </div>
-          <p className="mt-1 text-sm text-[#78786C]">{t("vocab.unknownHint")}</p>
+          <p className="mt-1 text-sm text-[#676256]">{t("vocab.unknownHint")}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {unknown.words.map((w) => (
               <button
@@ -272,7 +272,7 @@ export function VocabularyTab({
             ))}
           </div>
           {saveNotice && (
-            <p className="mt-3 rounded-full bg-[#C18C5D]/12 px-3 py-1.5 text-xs font-semibold text-[#8A5A2B]">
+            <p className="mt-3 rounded-full bg-[#8F5E35]/12 px-3 py-1.5 text-xs font-semibold text-[#8A5A2B]">
               {saveNotice}
             </p>
           )}
@@ -285,14 +285,14 @@ export function VocabularyTab({
             <MagnifyingGlass
               size={16}
               weight="bold"
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A6A192]"
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6E6A5B]"
               aria-hidden
             />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("vocab.searchPlaceholder")}
-              className="w-full rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-2.5 pl-9 pr-4 text-sm text-[#2C2C24] outline-none transition-shadow placeholder:text-[#A6A192] focus:border-[#5D7052] focus:shadow-[0_0_0_3px_rgba(93,112,82,0.12)]"
+              className="w-full rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-2.5 pl-9 pr-4 text-sm text-[#2C2C24] outline-none transition-shadow placeholder:text-[#6E6A5B] focus:border-[#5D7052] focus:shadow-[0_0_0_3px_rgba(93,112,82,0.12)]"
             />
           </div>
           <select
@@ -322,7 +322,7 @@ export function VocabularyTab({
       )}
 
       {filtered.length === 0 && words.length > 0 && (
-        <p className="rounded-[1.25rem] border border-dashed border-[#DED8CF] bg-[#FEFEFA] px-6 py-8 text-center text-sm text-[#78786C]">
+        <p className="rounded-[1.25rem] border border-dashed border-[#DED8CF] bg-[#FEFEFA] px-6 py-8 text-center text-sm text-[#676256]">
           {t("vocab.noResults")}
         </p>
       )}
@@ -333,7 +333,7 @@ export function VocabularyTab({
             <div className="flex items-center justify-between gap-3 border-b border-[#DED8CF] pb-2">
               <h2 className="flex items-baseline gap-2.5 font-display text-lg font-bold text-[#2C2C24]">
                 {topicLabel(topic, t("vocab.noTopic"))}
-                <span className="text-sm font-semibold text-[#A6A192]">{items.length}</span>
+                <span className="text-sm font-semibold text-[#6E6A5B]">{items.length}</span>
               </h2>
               {topic && (
                 <Link
@@ -355,11 +355,11 @@ export function VocabularyTab({
                     </span>
                   </div>
                   {w.gloss && <p className="mt-0.5 text-sm font-semibold text-[#5D7052]">{w.gloss}</p>}
-                  {w.sentence && <p className="mt-2 text-sm italic leading-snug text-[#78786C]">“{w.sentence}”</p>}
+                  {w.sentence && <p className="mt-2 text-sm italic leading-snug text-[#676256]">“{w.sentence}”</p>}
                   {w.articleId && w.articleTitle && (
                     <Link
                       href={`/learn/read/${w.articleId}`}
-                      className="mt-2 block truncate text-xs font-semibold text-[#A6A192] hover:text-[#5D7052] hover:underline"
+                      className="mt-2 block truncate text-xs font-semibold text-[#6E6A5B] hover:text-[#5D7052] hover:underline"
                     >
                       {t("vocab.seenIn", { title: w.articleTitle })}
                     </Link>
@@ -380,7 +380,7 @@ function Stat({ value, label, accent = false }: { value: string | number; label:
       <p className={cn("font-display text-xl font-bold leading-none", accent ? "text-[#5D7052]" : "text-[#2C2C24]")}>
         {value}
       </p>
-      <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-[#A6A192]">{label}</p>
+      <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-[#6E6A5B]">{label}</p>
     </div>
   );
 }
@@ -410,7 +410,7 @@ function VocabEmpty() {
         <BookmarkSimple size={22} weight="bold" aria-hidden />
       </span>
       <p className="mt-3 font-display text-xl font-bold text-[#2C2C24]">{t("vocab.emptyTitle")}</p>
-      <p className="mx-auto mt-1 max-w-sm text-sm text-[#78786C]">
+      <p className="mx-auto mt-1 max-w-sm text-sm text-[#676256]">
         {t("vocab.emptyBody")}
       </p>
     </div>

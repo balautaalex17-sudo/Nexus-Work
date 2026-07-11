@@ -11,7 +11,7 @@ import { writingRubricSpec } from "@/lib/exercises/writingRubric";
 function bandTone(band: number, scaleMax: number) {
   const ratio = scaleMax > 0 ? band / scaleMax : 0;
   if (ratio >= 0.75) return { fill: "bg-[#5D7052]", text: "text-[#5D7052]" };
-  if (ratio >= 0.55) return { fill: "bg-[#C18C5D]", text: "text-[#9A6730]" };
+  if (ratio >= 0.55) return { fill: "bg-[#8F5E35]", text: "text-[#9A6730]" };
   if (ratio >= 0.2) return { fill: "bg-[#A85448]/70", text: "text-[#A85448]" };
   return { fill: "bg-[#A85448]", text: "text-[#A85448]" };
 }
@@ -54,10 +54,10 @@ export function WritingFeedbackPanel({ feedback, exam }: WritingFeedbackPanelPro
                 </h3>
                 <span className={`font-display text-3xl font-bold ${tone.text}`}>
                   {band}
-                  <span className="text-base text-[#DED8CF]"> {t("outOf", { max: spec.scaleMax })}</span>
+                  <span className="text-base text-[#6E6A5B]"> {t("outOf", { max: spec.scaleMax })}</span>
                 </span>
               </div>
-              <p className="text-xs text-[#78786C] mb-4">{t(`criteria.${criterion.id}Description`)}</p>
+              <p className="text-xs text-[#676256] mb-4">{t(`criteria.${criterion.id}Description`)}</p>
               <div className="flex h-3 gap-1.5">
                 {Array.from({ length: spec.scaleMax }, (_, i) => (
                   <span
@@ -90,7 +90,7 @@ export function WritingFeedbackPanel({ feedback, exam }: WritingFeedbackPanelPro
 
         {feedback.priorities && feedback.priorities.length > 0 ? (
           <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#78786C]">
+            <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#676256]">
               {t("focusNext")}
             </p>
             <ol className="space-y-2">
@@ -110,7 +110,7 @@ export function WritingFeedbackPanel({ feedback, exam }: WritingFeedbackPanelPro
       <div className="space-y-3">
         <div>
           <p className="eyebrow mb-2">{t("detailedNotes")}</p>
-          <p className="text-sm text-[#78786C]">{t("detailedNotesHint")}</p>
+          <p className="text-sm text-[#676256]">{t("detailedNotesHint")}</p>
         </div>
         {spec.criteria.map((criterion) => {
           const notes = notesOf(criterion.id);
@@ -131,7 +131,7 @@ export function WritingFeedbackPanel({ feedback, exam }: WritingFeedbackPanelPro
                   <span className="font-display text-lg text-[#2C2C24]">
                     {t(`criteria.${criterion.id}`)}
                   </span>
-                  <span className="text-xs uppercase tracking-widest text-[#78786C] font-bold">
+                  <span className="text-xs uppercase tracking-widest text-[#676256] font-bold">
                     {t("noteCount", { count: notes.length })}
                   </span>
                 </div>
@@ -144,7 +144,7 @@ export function WritingFeedbackPanel({ feedback, exam }: WritingFeedbackPanelPro
               </summary>
               <div className="mt-4 grid gap-3">
                 {notes.length === 0 ? (
-                  <p className="rounded-2xl border border-[#DED8CF]/70 bg-[#FDFCF8] p-4 text-sm text-[#78786C]">
+                  <p className="rounded-2xl border border-[#DED8CF]/70 bg-[#FDFCF8] p-4 text-sm text-[#676256]">
                     {t("noNotes")}
                   </p>
                 ) : (
@@ -159,7 +159,7 @@ export function WritingFeedbackPanel({ feedback, exam }: WritingFeedbackPanelPro
                         >
                           {index + 1}
                         </span>
-                        <span className="text-xs font-bold uppercase tracking-widest text-[#78786C]">
+                        <span className="text-xs font-bold uppercase tracking-widest text-[#676256]">
                           {t("examinerNote")}
                         </span>
                       </div>
@@ -178,7 +178,7 @@ export function WritingFeedbackPanel({ feedback, exam }: WritingFeedbackPanelPro
         <div className="space-y-3">
           <div>
             <p className="eyebrow mb-2">{t("sentenceRewrites")}</p>
-            <p className="text-sm text-[#78786C]">{t("sentenceRewritesHint")}</p>
+            <p className="text-sm text-[#676256]">{t("sentenceRewritesHint")}</p>
           </div>
           <div className="grid gap-3">
             {feedback.rewrites.map((rewrite, index) => (
@@ -190,7 +190,7 @@ export function WritingFeedbackPanel({ feedback, exam }: WritingFeedbackPanelPro
                   {rewrite.original}
                 </p>
                 <p className="mt-2 font-semibold text-[#2C2C24]">{rewrite.improved}</p>
-                <p className="mt-2 text-xs text-[#78786C]">{rewrite.why}</p>
+                <p className="mt-2 text-xs text-[#676256]">{rewrite.why}</p>
               </article>
             ))}
           </div>
@@ -203,7 +203,7 @@ export function WritingFeedbackPanel({ feedback, exam }: WritingFeedbackPanelPro
           <p className="eyebrow">{t("modelParagraphs")}</p>
           {feedback.modelParagraphs.opening ? (
             <div>
-              <p className="mb-1 text-xs font-bold uppercase tracking-widest text-[#78786C]">
+              <p className="mb-1 text-xs font-bold uppercase tracking-widest text-[#676256]">
                 {t("opening")}
               </p>
               {/* Model paragraph text is AI output — rendered verbatim (R6). */}
@@ -214,7 +214,7 @@ export function WritingFeedbackPanel({ feedback, exam }: WritingFeedbackPanelPro
           ) : null}
           {feedback.modelParagraphs.closing ? (
             <div>
-              <p className="mb-1 text-xs font-bold uppercase tracking-widest text-[#78786C]">
+              <p className="mb-1 text-xs font-bold uppercase tracking-widest text-[#676256]">
                 {t("closing")}
               </p>
               <p className="text-sm leading-relaxed text-[#4A4A40]">

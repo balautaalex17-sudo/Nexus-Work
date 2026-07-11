@@ -44,7 +44,7 @@ export default async function TheoryPage() {
         animate
         blobs={[
           { color: "#5D7052", size: 360, top: "-8%", left: "-10%", opacity: 0.07, shape: 0 },
-          { color: "#C18C5D", size: 300, bottom: "10%", right: "-8%", opacity: 0.07, shape: 2 },
+          { color: "#8F5E35", size: 300, bottom: "10%", right: "-8%", opacity: 0.07, shape: 2 },
         ]}
       />
       <Section maxWidth="xl" className="!pt-6">

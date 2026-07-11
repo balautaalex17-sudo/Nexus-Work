@@ -76,11 +76,11 @@ export default async function SpeakingAttemptPage({ params }: SpeakingAttemptPag
       <BlobField
         blobs={[
           { shape: 0, color: "#5D7052", size: 320, top: "-100px", right: "10%", opacity: 0.12 },
-          { shape: 4, color: "#C18C5D", size: 240, bottom: "-80px", left: "-60px", opacity: 0.18 },
+          { shape: 4, color: "#8F5E35", size: 240, bottom: "-80px", left: "-60px", opacity: 0.18 },
         ]}
       />
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 text-sm">
-        <div className="flex flex-wrap items-baseline gap-2 text-[#78786C]">
+        <div className="flex flex-wrap items-baseline gap-2 text-[#676256]">
           <span className="rounded-full bg-[#E6DCCD] px-3 py-1 text-xs font-bold text-[#4A4A40]">
             {exercise.exam}
           </span>
@@ -118,7 +118,7 @@ export default async function SpeakingAttemptPage({ params }: SpeakingAttemptPag
                 </p>
               </div>
               {notes.length > 0 ? (
-                <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-[#78786C]">
+                <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-[#676256]">
                   {notes.map((note, i) => (
                     <li key={i}>{note}</li>
                   ))}
@@ -141,7 +141,7 @@ export default async function SpeakingAttemptPage({ params }: SpeakingAttemptPag
       <Card shapeIndex={3} className="px-6 py-6">
         <p className="eyebrow mb-3">{t("transcript")}</p>
         {feedback.turnFeedback.length > 0 ? (
-          <p className="mb-3 text-sm text-[#78786C]">{t("turnsAnnotated")}</p>
+          <p className="mb-3 text-sm text-[#676256]">{t("turnsAnnotated")}</p>
         ) : null}
         <div className="space-y-3">
           {(() => {
@@ -163,7 +163,7 @@ export default async function SpeakingAttemptPage({ params }: SpeakingAttemptPag
                   </p>
                   <p className="text-[#2C2C24]">{turn.text}</p>
                   {annotation?.note ? (
-                    <p className="mt-1 rounded-xl border-l-2 border-[#C18C5D] bg-[#C18C5D]/[0.08] px-3 py-1.5 text-sm text-[#9A6730]">
+                    <p className="mt-1 rounded-xl border-l-2 border-[#8F5E35] bg-[#8F5E35]/[0.08] px-3 py-1.5 text-sm text-[#9A6730]">
                       {annotation.note}
                     </p>
                   ) : null}

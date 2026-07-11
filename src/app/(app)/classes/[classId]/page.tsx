@@ -44,13 +44,13 @@ export default async function ClassRosterPage({ params }: RosterPageProps) {
           <h1 className="font-display text-4xl font-bold tracking-tight text-[#2C2C24]">
             {classRow.name}
           </h1>
-          <p className="mt-1 text-sm text-[#78786C]">
+          <p className="mt-1 text-sm text-[#676256]">
             {t("members", { count: classRow.memberCount ?? roster.length })}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-2 rounded-2xl bg-[#F0EBE5] px-4 py-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#78786C]">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#676256]">
               {t("classCode")}
             </span>
             <span className="font-mono text-lg font-bold tracking-[0.2em] text-[#2C2C24]">
@@ -69,12 +69,12 @@ export default async function ClassRosterPage({ params }: RosterPageProps) {
       <h2 className="mb-4 font-display text-2xl text-[#2C2C24]">{t("rosterTitle")}</h2>
 
       {roster.length === 0 ? (
-        <Card shapeIndex={3} className="text-[#78786C]">{t("rosterEmpty")}</Card>
+        <Card shapeIndex={3} className="text-[#676256]">{t("rosterEmpty")}</Card>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[520px] border-collapse text-sm">
             <thead>
-              <tr className="border-b border-[#DED8CF] text-left text-xs font-bold uppercase tracking-wider text-[#78786C]">
+              <tr className="border-b border-[#DED8CF] text-left text-xs font-bold uppercase tracking-wider text-[#676256]">
                 <th className="py-3 pr-4">{t("rosterTitle")}</th>
                 <th className="py-3 pr-4">{t("rosterLevel")}</th>
                 <th className="py-3 pr-4">{t("rosterTarget")}</th>
@@ -90,7 +90,7 @@ export default async function ClassRosterPage({ params }: RosterPageProps) {
                   </td>
                   <td className="py-3 pr-4 text-[#4A4A40]">{r.cefrLevel || "—"}</td>
                   <td className="py-3 pr-4 text-[#4A4A40]">{r.targetExam || "—"}</td>
-                  <td className="py-3 pr-4 text-[#78786C]">
+                  <td className="py-3 pr-4 text-[#676256]">
                     {new Date(r.joinedAt).toLocaleDateString()}
                   </td>
                   <td className="py-3 text-right">
@@ -123,7 +123,7 @@ export default async function ClassRosterPage({ params }: RosterPageProps) {
         <div>
           <h2 className="mb-4 font-display text-2xl text-[#2C2C24]">{t("assignmentsTitle")}</h2>
           {assignments.length === 0 ? (
-            <Card shapeIndex={4} className="text-[#78786C]">{t("assignmentsEmpty")}</Card>
+            <Card shapeIndex={4} className="text-[#676256]">{t("assignmentsEmpty")}</Card>
           ) : (
             <div className="flex flex-col gap-3">
               {assignments.map((a) => (
@@ -134,7 +134,7 @@ export default async function ClassRosterPage({ params }: RosterPageProps) {
                       {a.part ? PART_NAMES[a.part] ?? a.part : t("customTest")}
                     </p>
                     {a.deadline ? (
-                      <p className="text-xs text-[#78786C]">
+                      <p className="text-xs text-[#676256]">
                         {t("homeworkDueBy", { time: new Date(a.deadline).toLocaleString() })}
                       </p>
                     ) : null}

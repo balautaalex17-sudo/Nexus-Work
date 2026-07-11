@@ -28,7 +28,7 @@ export async function SkillBreakdown({ skills }: SkillBreakdownProps) {
           <div className="flex items-center justify-between gap-3 border-b border-dashed border-[#DED8CF] px-5 py-4">
             <div>
               <p className="font-display text-lg font-bold text-[#2C2C24]">{skill.label}</p>
-              <p className="text-xs text-[#78786C]">
+              <p className="text-xs text-[#676256]">
                 {skill.hasData ? t("attempts", { count: skill.attempts }) : t("notAttempted")}
               </p>
             </div>
@@ -37,7 +37,7 @@ export async function SkillBreakdown({ skills }: SkillBreakdownProps) {
                 {skill.accuracyPct}%
               </span>
             ) : (
-              <span className="text-sm text-[#78786C]">—</span>
+              <span className="text-sm text-[#676256]">—</span>
             )}
           </div>
 
@@ -48,13 +48,13 @@ export async function SkillBreakdown({ skills }: SkillBreakdownProps) {
                   <tr key={sub.part}>
                     <td className="pl-5">
                       <span className="font-semibold text-[#2C2C24]">{formatPartLabel(sub.part)}</span>
-                      <span className="block text-[#78786C]">{sub.partName}</span>
+                      <span className="block text-[#676256]">{sub.partName}</span>
                     </td>
                     <td className="pr-5 text-right">
                       <span className={`font-display font-bold ${accuracyTone(sub.accuracyPct)}`}>
                         {sub.accuracyPct}%
                       </span>
-                      <span className="block text-xs text-[#78786C]">
+                      <span className="block text-xs text-[#676256]">
                         {t("attempts", { count: sub.attempts })}
                       </span>
                     </td>
@@ -63,7 +63,7 @@ export async function SkillBreakdown({ skills }: SkillBreakdownProps) {
               </tbody>
             </table>
           ) : (
-            <div className="px-5 py-6 text-sm text-[#78786C]">
+            <div className="px-5 py-6 text-sm text-[#676256]">
               {t("takePaper", { skill: skill.label })}
             </div>
           )}

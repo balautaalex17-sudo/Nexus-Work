@@ -32,14 +32,14 @@ export default async function ClassInsightsPage({ params }: InsightsPageProps) {
         <h1 className="font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
           {t("insightsTitle")}
         </h1>
-        <p className="mt-2 text-sm text-[#78786C]">
+        <p className="mt-2 text-sm text-[#676256]">
           {data.className} · {t("members", { count: data.memberCount })}
         </p>
       </Section>
 
       {!diag.hasData ? (
         <Section maxWidth="2xl" spacing="sm">
-          <Card shapeIndex={3} className="text-[#78786C]">{t("insightsEmpty")}</Card>
+          <Card shapeIndex={3} className="text-[#676256]">{t("insightsEmpty")}</Card>
         </Section>
       ) : (
         <>

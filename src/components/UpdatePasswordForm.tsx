@@ -22,7 +22,7 @@ export function UpdatePasswordForm() {
       <div>
         <label
           htmlFor="password"
-          className="mb-2 ml-5 block text-xs font-bold uppercase tracking-wider text-[#78786C]"
+          className="mb-2 ml-5 block text-xs font-bold uppercase tracking-wider text-[#676256]"
         >
           {t("update.newPassword")}
         </label>
@@ -38,7 +38,7 @@ export function UpdatePasswordForm() {
       <div>
         <label
           htmlFor="confirmPassword"
-          className="mb-2 ml-5 block text-xs font-bold uppercase tracking-wider text-[#78786C]"
+          className="mb-2 ml-5 block text-xs font-bold uppercase tracking-wider text-[#676256]"
         >
           {t("update.confirmPassword")}
         </label>

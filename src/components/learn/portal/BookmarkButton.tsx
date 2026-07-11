@@ -37,7 +37,7 @@ export function BookmarkButton({
         "flex h-9 w-9 flex-none items-center justify-center rounded-full transition-[transform,colors] duration-100 active:scale-90",
         dark
           ? "bg-black/35 text-white backdrop-blur-sm hover:bg-black/55"
-          : "text-[#A6A192] hover:bg-[#5D7052]/10 hover:text-[#5D7052]",
+          : "text-[#6E6A5B] hover:bg-[#5D7052]/10 hover:text-[#5D7052]",
         saved && (dark ? "text-[#F5D9A8]" : "text-[#5D7052]"),
         className,
       )}

@@ -35,7 +35,7 @@ export function PlanDriftNotice({ drift }: { drift: DriftResult }) {
   };
 
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-[#C18C5D]/30 bg-[#C18C5D]/10 px-4 py-3">
+    <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-[#8F5E35]/30 bg-[#8F5E35]/10 px-4 py-3">
       <p className="min-w-0 flex-1 text-sm font-semibold text-[#9A6A3D]">
         {t("driftMessage", {
           committed: diagnosticSkillLabels[drift.committedWeakest],

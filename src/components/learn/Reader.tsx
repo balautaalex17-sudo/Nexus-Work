@@ -40,7 +40,7 @@ export function Reader({ onDone }: { onDone: () => void }) {
             }}
             className={cn(
               "reader-word",
-              entry.status === "new" && "border-b-2 border-[#C18C5D]/70",
+              entry.status === "new" && "border-b-2 border-[#8F5E35]/70",
               entry.status === "learning" && "border-b-2 border-dotted border-[#5D7052]/80",
               isSaved && "bg-[#5D7052]/12",
             )}
@@ -50,7 +50,7 @@ export function Reader({ onDone }: { onDone: () => void }) {
 
           {open && (
             <span className="bubble-in absolute left-1/2 top-full z-20 mt-1.5 w-44 -translate-x-1/2 rounded-2xl border border-[#DED8CF] bg-[#FEFEFA] p-3 text-left shadow-float">
-              <span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-[#A6A192]">
+              <span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-[#6E6A5B]">
                 {statusLabel[entry.status]}
               </span>
               <span className="block font-display text-base font-bold text-[#2C2C24]">{entry.gloss}</span>
@@ -91,7 +91,7 @@ export function Reader({ onDone }: { onDone: () => void }) {
         ))}
       </div>
 
-      <p className="mt-4 text-sm text-[#78786C]">{t("reader.tapHintUnderlined")}</p>
+      <p className="mt-4 text-sm text-[#676256]">{t("reader.tapHintUnderlined")}</p>
 
       <button type="button" className="submit-btn mt-5" onClick={onDone}>
         {t("reader.continue")}

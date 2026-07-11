@@ -44,7 +44,7 @@ export default async function ReadPage({ params }: { params: Promise<{ id: strin
     return (
       <Section maxWidth="xl" className="!pt-16 pb-12 text-center">
         <p className="font-display text-2xl font-bold text-[#2C2C24]">{t("reader.unavailableTitle")}</p>
-        <p className="mt-2 text-[#78786C]">{t("reader.unavailableBody")}</p>
+        <p className="mt-2 text-[#676256]">{t("reader.unavailableBody")}</p>
         <Link href="/learn" className="begin-button mt-6 inline-flex">
           {t("reader.backToFeedLink")}
         </Link>

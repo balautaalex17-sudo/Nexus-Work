@@ -59,7 +59,7 @@ export function ListeningBlock({ onDone }: { onDone: () => void }) {
     <div>
       <p className="eyebrow">{t("reader.listen")}</p>
       <h2 className="font-display text-2xl font-bold text-[#2C2C24]">{listening.title}</h2>
-      <p className="text-sm text-[#78786C]">{listening.speaker}</p>
+      <p className="text-sm text-[#676256]">{listening.speaker}</p>
 
       <div className="audio-player mt-4">
         <button

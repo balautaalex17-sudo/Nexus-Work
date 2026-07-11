@@ -24,7 +24,7 @@ const tones: Record<Tone, string> = {
   stone: "bg-[#F0EBE5]/40",
   sand: "bg-[#E6DCCD]/40",
   moss: "bg-[#5D7052] text-[#F3F4F1]",
-  clay: "bg-[#C18C5D] text-white",
+  clay: "bg-[#8F5E35] text-white",
 };
 
 // Mobile vertical rhythm is tightened so phone screens feel dense and

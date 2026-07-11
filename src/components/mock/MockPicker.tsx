@@ -67,7 +67,7 @@ export function MockPicker() {
         <p className="eyebrow">{t("levelLabel")}</p>
         {EXAM_FAMILIES.map((family) => (
           <div key={family.labelKey}>
-            <p className="mb-3 text-xs font-bold uppercase tracking-widest text-[#78786C]">
+            <p className="mb-3 text-xs font-bold uppercase tracking-widest text-[#676256]">
               {tp(family.labelKey)}
             </p>
             <div className="flex flex-wrap gap-3">
@@ -96,7 +96,7 @@ export function MockPicker() {
       </div>
 
       {pending ? (
-        <div className="mb-6 flex items-center gap-3 rounded-full border border-[#DED8CF]/60 bg-white/80 px-6 py-3 text-sm text-[#78786C] shadow-soft">
+        <div className="mb-6 flex items-center gap-3 rounded-full border border-[#DED8CF]/60 bg-white/80 px-6 py-3 text-sm text-[#676256] shadow-soft">
           <span className="h-2 w-2 animate-pulse rounded-full bg-[#5D7052]" />
           {t("generating")}
         </div>
@@ -111,8 +111,8 @@ export function MockPicker() {
         {templates.map((template, i) => (
           <Card key={template.id} shapeIndex={i + 1} className="flex h-full flex-col p-6">
             <p className="eyebrow mb-1">{t(`templates.${template.metaKey}`)}</p>
-            <h3 className="font-display text-2xl text-[#2C2C24]">{t(`templates.${template.titleKey}`)}</h3>
-            <p className="mt-2 flex-1 text-sm text-[#78786C]">{t(`templates.${template.blurbKey}`)}</p>
+            <h2 className="font-display text-2xl text-[#2C2C24]">{t(`templates.${template.titleKey}`)}</h2>
+            <p className="mt-2 flex-1 text-sm text-[#676256]">{t(`templates.${template.blurbKey}`)}</p>
             <div className="mt-5">
               <Button size="sm" onClick={() => start(template.id)} disabled={pending}>
                 {t("startMock", { exam: EXAM_REGISTRY[exam].display.title })}

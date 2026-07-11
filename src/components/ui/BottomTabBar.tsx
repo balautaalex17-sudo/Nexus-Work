@@ -60,7 +60,7 @@ export function BottomTabBar({ links }: { links: NavLink[] }) {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-bold leading-none transition-colors border-b-0",
-                  active ? "text-[#5D7052]" : "text-[#78786C]",
+                  active ? "text-[#5D7052]" : "text-[#676256]",
                 )}
               >
                 <span

@@ -207,7 +207,7 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
       <Card shapeIndex={1} className="py-16 text-center">
         <p className="eyebrow mb-3">{t("title")}</p>
         <h2 className="mb-3 font-display text-4xl text-[#2C2C24]">{t("library.emptyHeading")}</h2>
-        <p className="mx-auto mb-6 max-w-md text-[#78786C]">{t("library.emptyBody")}</p>
+        <p className="mx-auto mb-6 max-w-md text-[#676256]">{t("library.emptyBody")}</p>
         <Link href="/practice">
           <Button>{t("papers.empty.cta")}</Button>
         </Link>
@@ -244,7 +244,7 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
             <h2 className="font-display text-2xl leading-tight text-[#2C2C24]">
               {t("library.pickBelow")}
             </h2>
-            <p className="mt-1 text-sm leading-relaxed text-[#78786C]">
+            <p className="mt-1 text-sm leading-relaxed text-[#676256]">
               {t("library.pickBody")}
             </p>
           </div>
@@ -311,7 +311,7 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
                     {group.exam} - {partLabel(group.exam, group.part)}
                   </p>
                   <h2 className="font-display text-3xl text-[#2C2C24]">{group.partName}</h2>
-                  <p className="mt-2 text-sm text-[#78786C]">
+                  <p className="mt-2 text-sm text-[#676256]">
                     {t("library.partSummary", {
                       mistakes: group.rows.length,
                       papers: papers.length,
@@ -348,7 +348,7 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
                   </Link>
                   <Link
                     href={`/dashboard/mistakes?mode=drill&level=${group.exam}&part=${group.part}&practice=exact`}
-                    className="text-sm font-bold text-[#78786C] underline underline-offset-2 hover:text-[#2C2C24]"
+                    className="text-sm font-bold text-[#676256] underline underline-offset-2 hover:text-[#2C2C24]"
                   >
                     {t("library.practiceExactPart")}
                   </Link>
@@ -459,12 +459,12 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
                           <p className="font-display text-xl leading-snug text-[#2C2C24]">
                             {mistake.prompt}
                           </p>
-                          <p className="mt-1 text-sm text-[#78786C]">
+                          <p className="mt-1 text-sm text-[#676256]">
                             {t("library.fromPaper", { title: mistake.title, date: formatDate(mistake.created_at) })}
                           </p>
                           <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
                             <p>
-                              <span className="mr-2 text-xs font-bold uppercase tracking-wider text-[#78786C]">
+                              <span className="mr-2 text-xs font-bold uppercase tracking-wider text-[#676256]">
                                 {isWritingFeedback ? t("library.yourBand") : t("library.youWrote")}
                               </span>
                               <span className="break-words font-mono font-bold text-[#A85448]">
@@ -472,7 +472,7 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
                               </span>
                             </p>
                             <p>
-                              <span className="mr-2 text-xs font-bold uppercase tracking-wider text-[#78786C]">
+                              <span className="mr-2 text-xs font-bold uppercase tracking-wider text-[#676256]">
                                 {isWritingFeedback ? t("library.goal") : t("library.expected")}
                               </span>
                               <span className="break-words font-mono font-bold text-[#5D7052]">

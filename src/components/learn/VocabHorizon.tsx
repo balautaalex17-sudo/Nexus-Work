@@ -14,11 +14,11 @@ export function VocabHorizon({ words, calibrating }: { words: number; calibratin
   const value = Math.min(1, words / 3000); // visual fill toward a B2-ish ceiling
 
   return (
-    <Ring value={value} size={140} stroke={12} gradientId="vocab-ring" from="#C18C5D" to="#5D7052">
+    <Ring value={value} size={140} stroke={12} gradientId="vocab-ring" from="#8F5E35" to="#5D7052">
       {calibrating ? (
         <div>
           <p className="font-display text-2xl font-bold leading-none text-[#2C2C24]">~{words}</p>
-          <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#A6A192]">
+          <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#6E6A5B]">
             {t("vocabHorizon.calibrating")}
           </p>
         </div>

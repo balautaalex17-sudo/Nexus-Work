@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
 
 const initialState: AuthState = {};
-const labelClass = "mb-2 ml-5 block text-xs font-bold uppercase tracking-wider text-[#78786C]";
+const labelClass = "mb-2 ml-5 block text-xs font-bold uppercase tracking-wider text-[#5A5648]";
 
 export function AccountDataControls({ email }: { email: string }) {
   const t = useTranslations("settings");
@@ -45,7 +45,7 @@ export function AccountDataControls({ email }: { email: string }) {
     <Card shapeIndex={3} tone="sand" className="flex flex-col gap-6">
       <div>
         <h2 className="font-display text-xl text-[#2C2C24]">{t("account.data.heading")}</h2>
-        <p className="text-sm text-[#78786C]">{t("account.data.body")}</p>
+        <p className="text-sm text-[#5A5648]">{t("account.data.body")}</p>
       </div>
 
       <div className="flex flex-col gap-2">
@@ -55,7 +55,7 @@ export function AccountDataControls({ email }: { email: string }) {
           size="sm"
           onClick={handleExport}
           disabled={exporting}
-          className="self-start"
+          className="self-start !text-[#5A5648] !border-[#5A5648] hover:!bg-[#5A5648]/10"
         >
           {exporting ? t("account.data.preparing") : t("account.data.export")}
         </Button>
@@ -65,7 +65,7 @@ export function AccountDataControls({ email }: { email: string }) {
       <div className="flex flex-col gap-4 rounded-3xl border border-[#A85448]/30 bg-[#A85448]/5 p-5">
         <div>
           <h3 className="font-bold text-[#A85448]">{t("account.data.deleteHeading")}</h3>
-          <p className="text-sm text-[#78786C]">{t("account.data.deleteBody")}</p>
+          <p className="text-sm text-[#5A5648]">{t("account.data.deleteBody")}</p>
         </div>
         <form action={delAction} className="flex flex-col gap-3">
           <label htmlFor="confirmEmail" className={labelClass}>

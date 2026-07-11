@@ -29,7 +29,7 @@ function Row({ titles }: { titles: string[] }) {
           key={i}
           className="mx-3 inline-flex items-center gap-3 whitespace-nowrap rounded-full border border-[#E6DCCD] bg-[#FFFDF8] px-5 py-2.5 text-[14px] font-medium text-[#5C5C50]"
         >
-          <span className="h-1.5 w-1.5 flex-none rounded-full bg-[#C18C5D]" aria-hidden />
+          <span className="h-1.5 w-1.5 flex-none rounded-full bg-[#8F5E35]" aria-hidden />
           {t}
         </span>
       ))}

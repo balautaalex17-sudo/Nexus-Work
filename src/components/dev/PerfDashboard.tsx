@@ -191,7 +191,7 @@ function BrowserMetricsSection({ metrics }: { metrics: Metric[] }) {
   return (
     <div>
       <p className="text-sm font-bold text-[#2C2C24]">Browser metrics</p>
-      <p className="mt-0.5 text-xs text-[#A6A192]">
+      <p className="mt-0.5 text-xs text-[#6E6A5B]">
         Web Vitals finalize as you interact / navigate; some values are Chrome-only.
       </p>
 
@@ -211,13 +211,13 @@ function BrowserMetricsSection({ metrics }: { metrics: Metric[] }) {
                 key={group}
                 className="rounded-[1.25rem] border border-[#DED8CF] bg-[#FEFEFA] p-4 shadow-soft"
               >
-                <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#A6A192]">{group}</p>
+                <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#6E6A5B]">{group}</p>
                 <div className="mt-2 space-y-1.5">
                   {nameKeys.map((name) => {
                     const devices = names.get(name)!;
                     return (
                       <div key={name} className="flex items-baseline justify-between gap-2">
-                        <span className="min-w-0 flex-1 truncate text-xs text-[#78786C]">{name}</span>
+                        <span className="min-w-0 flex-1 truncate text-xs text-[#676256]">{name}</span>
                         <span className="flex flex-none items-center gap-2">
                           {devices.desktop && <MetricValue metric={devices.desktop} />}
                           {devices.mobile && <MetricValue metric={devices.mobile} />}
@@ -249,7 +249,7 @@ function DeviceStat({
   const last = rows[0]?.ms ?? null;
   return (
     <div className="flex items-baseline gap-2">
-      <span className="w-14 flex-none text-xs font-semibold text-[#A6A192]">
+      <span className="w-14 flex-none text-xs font-semibold text-[#6E6A5B]">
         {device === "mobile" ? "📱 Mob" : "🖥 Desk"}
       </span>
       {last !== null ? (
@@ -259,7 +259,7 @@ function DeviceStat({
       ) : (
         <span className="font-display text-lg font-bold text-[#C9C3B6]">—</span>
       )}
-      <span className="text-[11px] text-[#78786C]">
+      <span className="text-[11px] text-[#676256]">
         n {rows.length}
         {ms.length > 0 && ` · med ${fmt(median(ms))} · max ${fmt(Math.max(...ms))}`}
       </span>
@@ -395,7 +395,7 @@ function RunTestPanel() {
     <div className="rounded-[1.5rem] border border-[#DED8CF] bg-[#FBFAF4] p-5 shadow-soft">
       <div>
         <p className="text-sm font-bold text-[#2C2C24]">Run test</p>
-        <p className="text-xs text-[#78786C]">
+        <p className="text-xs text-[#676256]">
           Benchmarks generation for the selected parts + a fresh news feed. Tags the current
           viewport{device && <span className="font-semibold"> ({device})</span>}. Each run is a
           real AI/API call; listening gens take up to ~90s each, and some speaking parts generate
@@ -473,7 +473,7 @@ function RunTestPanel() {
       {/* Part multi-select, grouped by paper. */}
       <div className="mt-3 rounded-[1.25rem] border border-[#DED8CF] bg-[#FEFEFA] p-4">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#A6A192]">
+          <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#6E6A5B]">
             Parts ({chosen.length}/{parts.length})
           </p>
           <div className="flex gap-3 text-xs font-bold">
@@ -489,7 +489,7 @@ function RunTestPanel() {
               type="button"
               disabled={running}
               onClick={() => setSelected(new Set())}
-              className="text-[#78786C] transition-colors hover:text-[#45403A] disabled:opacity-50"
+              className="text-[#676256] transition-colors hover:text-[#45403A] disabled:opacity-50"
             >
               None
             </button>
@@ -498,7 +498,7 @@ function RunTestPanel() {
         <div className="mt-2 space-y-2">
           {GROUP_ORDER.filter((g) => parts.some((p) => p.group === g)).map((group) => (
             <div key={group} className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-              <span className="w-28 flex-none text-xs font-semibold text-[#78786C]">
+              <span className="w-28 flex-none text-xs font-semibold text-[#676256]">
                 {GROUP_LABELS[group]}
               </span>
               {parts
@@ -543,7 +543,7 @@ function RunTestPanel() {
             Stop
           </button>
         )}
-        <span className="text-xs font-semibold text-[#78786C]">
+        <span className="text-xs font-semibold text-[#676256]">
           {chosen.length} part{chosen.length === 1 ? "" : "s"} × {runs} run
           {runs === 1 ? "" : "s"} + {runs} feed{articles ? ` + ${runs} article` : ""} ={" "}
           {totalCalls} AI calls
@@ -648,7 +648,7 @@ function LoadSimPanel() {
   return (
     <div className="rounded-[1.5rem] border border-[#DED8CF] bg-[#FBFAF4] p-5 shadow-soft">
       <p className="text-sm font-bold text-[#2C2C24]">Simulate load</p>
-      <p className="text-xs text-[#78786C]">
+      <p className="text-xs text-[#676256]">
         Fires virtual users at this server (dashboard, learn, practice with MOCKED exercise
         generation — zero OpenRouter/Azure spend). All VUs replay your session, so auth + DB +
         rendering run for real. One laptop generates and serves, and the dev server is slower
@@ -735,7 +735,7 @@ function LoadSimPanel() {
               },
             ].map((cell) => (
               <div key={cell.label} className="rounded-[1rem] border border-[#DED8CF] bg-[#FEFEFA] p-3">
-                <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#A6A192]">
+                <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#6E6A5B]">
                   {cell.label}
                 </p>
                 <p className="font-display text-lg font-bold text-[#2C2C24] tabular-nums">{cell.value}</p>
@@ -752,16 +752,16 @@ function LoadSimPanel() {
                   className="flex items-center justify-between gap-3 border-b border-[#EDE8E1] px-4 py-2 text-xs last:border-b-0"
                 >
                   <span className="min-w-0 flex-1 truncate font-semibold text-[#45403A]">{r.path}</span>
-                  <span className="flex-none text-[#78786C]">×{r.count}</span>
+                  <span className="flex-none text-[#676256]">×{r.count}</span>
                   <span className="flex-none font-bold tabular-nums text-[#2C2C24]">{r.avgMs}ms avg</span>
-                  <span className={`flex-none tabular-nums ${r.errors > 0 ? "font-bold text-[#A85448]" : "text-[#A6A192]"}`}>
+                  <span className={`flex-none tabular-nums ${r.errors > 0 ? "font-bold text-[#A85448]" : "text-[#6E6A5B]"}`}>
                     {r.errors} err
                   </span>
                 </div>
               ))}
           </div>
 
-          <p className="text-xs font-semibold text-[#78786C]">
+          <p className="text-xs font-semibold text-[#676256]">
             {running
               ? `Running — ${Math.round(snap.elapsedSec)}s / ${snap.durationSec}s, ${snap.total} requests so far`
               : `Finished — ${snap.total} requests`}
@@ -777,7 +777,7 @@ function LoadSimPanel() {
 
       {/* What each scale really needs beyond this laptop — the caps are known,
           so this is arithmetic, not measurement. */}
-      <div className="mt-4 rounded-[1rem] border border-dashed border-[#DED8CF] bg-[#FEFEFA]/60 p-3 text-xs text-[#78786C]">
+      <div className="mt-4 rounded-[1rem] border border-dashed border-[#DED8CF] bg-[#FEFEFA]/60 p-3 text-xs text-[#676256]">
         <p className="font-bold text-[#45403A]">At real scale you would also need:</p>
         <p className="mt-1">
           <span className="font-semibold">~1k users:</span> current free tiers mostly hold; AI ≈
@@ -801,7 +801,7 @@ export function PerfDashboard() {
         <div>
           <p className="eyebrow text-[#5D7052]">Local perf tester · test@nexuswork.app</p>
           <h1 className="font-display text-2xl font-bold text-[#2C2C24]">Speed dashboard</h1>
-          <p className="mt-1 text-sm text-[#78786C]">
+          <p className="mt-1 text-sm text-[#676256]">
             Live client-perceived timings, split by device. Use the app in another tab, or hit
             Run test. Dev-only, in-memory, resets on reload.
           </p>
@@ -832,7 +832,7 @@ export function PerfDashboard() {
               key={key}
               className="rounded-[1.25rem] border border-[#DED8CF] bg-[#FEFEFA] p-4 shadow-soft"
             >
-              <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#A6A192]">{label}</p>
+              <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#6E6A5B]">{label}</p>
               <div className="mt-2 space-y-1.5">
                 <DeviceStat device="desktop" rows={desktop} category={key} />
                 <DeviceStat device="mobile" rows={mobile} category={key} />
@@ -848,7 +848,7 @@ export function PerfDashboard() {
           <p className="text-sm font-bold text-[#2C2C24]">Recent ({samples.length})</p>
         </div>
         {samples.length === 0 ? (
-          <p className="px-5 py-10 text-center text-sm text-[#A6A192]">
+          <p className="px-5 py-10 text-center text-sm text-[#6E6A5B]">
             No samples yet. Hit Run test, or generate an exercise / open a story / switch tabs.
           </p>
         ) : (
@@ -863,7 +863,7 @@ export function PerfDashboard() {
                 <span className="w-6 flex-none text-center text-sm" title={s.device} aria-hidden>
                   {s.device === "mobile" ? "📱" : "🖥"}
                 </span>
-                <span className="w-24 flex-none text-xs font-bold uppercase tracking-wide text-[#A6A192]">
+                <span className="w-24 flex-none text-xs font-bold uppercase tracking-wide text-[#6E6A5B]">
                   {s.category}
                 </span>
                 <span className="min-w-0 flex-1 truncate text-sm text-[#45403A]">{s.label}</span>

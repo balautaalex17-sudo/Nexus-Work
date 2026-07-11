@@ -129,7 +129,7 @@ export function IeltsListeningCompletion({
                 </p>
 
                 {isReview && !isRetrying && ok === false ? (
-                  <p style={{ margin: "8px 0 0", fontSize: "var(--text-xs, 12px)", color: "var(--ink-mid, #78786C)" }}>
+                  <p style={{ margin: "8px 0 0", fontSize: "var(--text-xs, 12px)", color: "var(--ink-mid, #676256)" }}>
                     {t("correctAnswer")} <strong>{item.answer}</strong>
                   </p>
                 ) : null}

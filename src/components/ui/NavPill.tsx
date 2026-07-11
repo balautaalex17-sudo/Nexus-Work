@@ -107,8 +107,9 @@ export function NavPill({
         </div>
 
         <div className="flex items-center gap-2 justify-self-end">
+          {/* a11y pass 2026-07-11: this text was #78786C (4.42:1), missed WCAG AA by a hair; darkened to #676256 */}
           {candidateEmail ? (
-            <span className="hidden lg:inline text-xs text-[#78786C] font-semibold px-3">
+            <span className="hidden lg:inline text-xs text-[#676256] font-semibold px-3">
               {candidateEmail}
             </span>
           ) : null}

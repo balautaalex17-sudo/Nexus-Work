@@ -10,7 +10,7 @@ import { useSingleRecording } from "@/components/speaking/useSingleRecording";
 type Phase = "idle" | "scoring" | "done";
 
 function ScoreBar({ label, value }: { label: string; value: number }) {
-  const color = value >= 80 ? "#5D7052" : value >= 60 ? "#C18C5D" : "#A85448";
+  const color = value >= 80 ? "#5D7052" : value >= 60 ? "#8F5E35" : "#A85448";
   return (
     <div>
       <div className="flex items-baseline justify-between text-sm">
@@ -82,7 +82,7 @@ export function ShadowingLoop() {
     <div className="rounded-2xl border border-[#DED8CF] bg-[#FFFCF4] p-6 md:p-8">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="eyebrow">{item.topic}</p>
-        <span className="text-sm text-[#78786C]">
+        <span className="text-sm text-[#676256]">
           {t("shadow.ofTotal", { index: index + 1, total: SHADOW_ITEMS.length })}
         </span>
       </div>
@@ -126,7 +126,7 @@ export function ShadowingLoop() {
 
       {phase === "done" && result ? (
         <div className="mt-6 space-y-3 rounded-xl border border-[#DED8CF] bg-white/70 p-4">
-          <p className="text-sm text-[#78786C]">{t("shadow.vsModel")}</p>
+          <p className="text-sm text-[#676256]">{t("shadow.vsModel")}</p>
           <ScoreBar label={t("shadow.pronunciation")} value={result.pron} />
           <ScoreBar label={t("shadow.accuracy")} value={result.accuracy} />
           <ScoreBar label={t("shadow.fluency")} value={result.fluency} />
@@ -134,7 +134,7 @@ export function ShadowingLoop() {
         </div>
       ) : null}
       {message ? (
-        <p className="mt-4 rounded-md border border-[#C18C5D]/30 bg-[#C18C5D]/10 px-4 py-3 text-sm text-[#4A4A40]">
+        <p className="mt-4 rounded-md border border-[#8F5E35]/30 bg-[#8F5E35]/10 px-4 py-3 text-sm text-[#4A4A40]">
           {message}
         </p>
       ) : null}

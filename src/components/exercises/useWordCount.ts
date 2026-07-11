@@ -38,7 +38,7 @@ export function wordCountClasses(tone: WordCountTone): string {
     case "in_range":
       return "bg-[#5D7052]/15 text-[#5D7052]";
     case "over":
-      return "bg-[#C18C5D]/20 text-[#9A6730]";
+      return "bg-[#8F5E35]/20 text-[#9A6730]";
     case "way_over":
       return "bg-[#A85448]/15 text-[#A85448]";
   }

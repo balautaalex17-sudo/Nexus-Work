@@ -60,7 +60,7 @@ export function ConfirmDialog({
         <h2 id="confirm-dialog-title" className="font-display text-3xl text-[#2C2C24]">
           {title}
         </h2>
-        <p className="mt-3 text-sm leading-relaxed text-[#78786C]">{description}</p>
+        <p className="mt-3 text-sm leading-relaxed text-[#676256]">{description}</p>
         <div className="mt-6 flex flex-wrap justify-end gap-3">
           <Button type="button" variant="ghost" disabled={pending} onClick={onCancel}>
             {cancelLabel ?? t("cancel")}

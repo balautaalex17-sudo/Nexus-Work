@@ -23,7 +23,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       <BlobField
         blobs={[
           { shape: 0, color: "#5D7052", size: 480, top: "-160px", left: "-160px", opacity: 0.18 },
-          { shape: 2, color: "#C18C5D", size: 380, bottom: "-160px", right: "-120px", opacity: 0.16 },
+          { shape: 2, color: "#8F5E35", size: 380, bottom: "-160px", right: "-120px", opacity: 0.16 },
         ]}
       />
       <header className="px-4 sm:px-6 lg:px-8 pt-8">
@@ -44,14 +44,14 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             notice={notice}
             noticeTone={noticeTone}
           />
-          <p className="mt-8 pt-6 border-t border-dashed border-[#DED8CF] text-sm text-[#78786C]">
+          <p className="mt-8 pt-6 border-t border-dashed border-[#DED8CF] text-sm text-[#676256]">
             {t("login.noAccount")}{" "}
             <Link href="/signup" className="font-bold text-[#5D7052]">
               {t("login.createOne")}
             </Link>
             .
           </p>
-          <p className="mt-3 text-sm text-[#78786C]">
+          <p className="mt-3 text-sm text-[#676256]">
             {t("login.forgotIntro")}{" "}
             <Link href="/reset-password" className="font-bold text-[#5D7052]">
               {t("login.resetLink")}

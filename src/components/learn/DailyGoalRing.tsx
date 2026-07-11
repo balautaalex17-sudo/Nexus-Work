@@ -20,11 +20,11 @@ export function DailyGoalRing({ done, target }: { done: number; target: number }
         ) : (
           <span className="font-display text-lg font-bold text-[#2C2C24]">
             {done}
-            <span className="text-[#A6A192]">/{target}</span>
+            <span className="text-[#6E6A5B]">/{target}</span>
           </span>
         )}
       </Ring>
-      <span className="text-[11px] font-bold uppercase tracking-wider text-[#A6A192]">
+      <span className="text-[11px] font-bold uppercase tracking-wider text-[#6E6A5B]">
         {complete ? t("goal.done") : t("goal.today")}
       </span>
     </div>

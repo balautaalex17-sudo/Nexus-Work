@@ -20,7 +20,7 @@ export default async function ReviewPage() {
         <Card shapeIndex={3} className="py-12 text-center">
           <p className="eyebrow mb-3">{t("eyebrow")}</p>
           <h1 className="mb-3 font-display text-3xl text-[#2C2C24]">{t("caughtUpTitle")}</h1>
-          <p className="mx-auto mb-6 max-w-xl text-[#78786C]">{t("caughtUpBody")}</p>
+          <p className="mx-auto mb-6 max-w-xl text-[#676256]">{t("caughtUpBody")}</p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link href="/practice">
               <Button>{t("startPaper")}</Button>

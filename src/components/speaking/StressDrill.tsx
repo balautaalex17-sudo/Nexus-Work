@@ -67,7 +67,7 @@ export function StressDrill() {
 
   return (
     <div className="rounded-2xl border border-[#DED8CF] bg-[#FFFCF4] p-6 md:p-8">
-      <p className="text-sm text-[#78786C]">
+      <p className="text-sm text-[#676256]">
         {t("stress.wordOfTotal", { index: index + 1, total: STRESS_WORDS.length })}
       </p>
 
@@ -77,16 +77,16 @@ export function StressDrill() {
             key={i}
             className={`font-display text-3xl md:text-4xl ${
               revealed && i === item.stressIndex
-                ? "font-bold text-[#183F73] underline decoration-[#C18C5D] decoration-4 underline-offset-4"
+                ? "font-bold text-[#183F73] underline decoration-[#8F5E35] decoration-4 underline-offset-4"
                 : "text-[#2C2C24]"
             }`}
           >
             {syl}
-            {i < item.syllables.length - 1 ? <span className="text-[#DED8CF]">·</span> : null}
+            {i < item.syllables.length - 1 ? <span className="text-[#6E6A5B]">·</span> : null}
           </span>
         ))}
       </div>
-      <p className="mt-1 text-sm text-[#78786C]">
+      <p className="mt-1 text-sm text-[#676256]">
         {revealed ? t("stress.stressSyllable", { n: item.stressIndex + 1 }) : t("stress.sayWord")}
       </p>
 
@@ -118,13 +118,13 @@ export function StressDrill() {
       {phase === "done" && score !== null ? (
         <div className="mt-5 rounded-xl border border-[#DED8CF] bg-white/70 p-4">
           <p className="font-display text-2xl font-bold text-[#183F73]">{score}%</p>
-          <p className="text-sm text-[#78786C]">
+          <p className="text-sm text-[#676256]">
             {score >= 80 ? t("stress.scoreClear") : score >= 60 ? t("stress.scoreClose") : t("stress.scoreTry")}
           </p>
         </div>
       ) : null}
       {message ? (
-        <p className="mt-4 rounded-md border border-[#C18C5D]/30 bg-[#C18C5D]/10 px-4 py-3 text-sm text-[#4A4A40]">
+        <p className="mt-4 rounded-md border border-[#8F5E35]/30 bg-[#8F5E35]/10 px-4 py-3 text-sm text-[#4A4A40]">
           {message}
         </p>
       ) : null}

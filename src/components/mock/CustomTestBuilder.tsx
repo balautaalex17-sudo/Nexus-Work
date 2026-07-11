@@ -139,7 +139,7 @@ export function CustomTestBuilder({ savedTests }: { savedTests: SavedCustomTest[
         <p className="eyebrow">{t("builder.levelLabel")}</p>
         {EXAM_FAMILIES.map((family) => (
           <div key={family.labelKey}>
-            <p className="mb-3 text-xs font-bold uppercase tracking-widest text-[#78786C]">
+            <p className="mb-3 text-xs font-bold uppercase tracking-widest text-[#676256]">
               {t(family.labelKey)}
             </p>
             <div className="flex flex-wrap gap-3">
@@ -197,7 +197,7 @@ export function CustomTestBuilder({ savedTests }: { savedTests: SavedCustomTest[
                       ) : null}
                     </span>
                     <span>
-                      <span className="block text-xs uppercase tracking-widest font-bold text-[#C18C5D]">
+                      <span className="block text-xs uppercase tracking-widest font-bold text-[#8F5E35]">
                         {view.label}
                       </span>
                       <span className="block text-[#2C2C24]">{view.name}</span>
@@ -233,14 +233,14 @@ export function CustomTestBuilder({ savedTests }: { savedTests: SavedCustomTest[
       <div>
         <p className="eyebrow mb-4">{t("builder.savedTests")}</p>
         {savedTests.length === 0 ? (
-          <p className="text-sm text-[#78786C]">{t("builder.noSavedTests")}</p>
+          <p className="text-sm text-[#676256]">{t("builder.noSavedTests")}</p>
         ) : (
           <div className="space-y-3">
             {savedTests.map((test) => (
               <Card key={test.id} shapeIndex={1} className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="font-display text-xl text-[#2C2C24]">{test.name}</p>
-                  <p className="mt-1 text-sm text-[#78786C]">
+                  <p className="mt-1 text-sm text-[#676256]">
                     {EXAM_REGISTRY[test.definition.exam].display.title} ·{" "}
                     {test.definition.parts
                       .map((p) => {

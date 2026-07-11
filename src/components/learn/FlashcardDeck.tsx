@@ -68,7 +68,7 @@ export function FlashcardDeck({ words }: { words: VocabularyWord[] }) {
           <ModeButton active={mode === "meaning"} onClick={() => setMode("meaning")} label={t("modeMeaning")} />
           <ModeButton active={mode === "cloze"} onClick={() => setMode("cloze")} label={t("modeCloze")} />
         </div>
-        <p className="text-sm font-semibold text-[#A6A192]">
+        <p className="text-sm font-semibold text-[#6E6A5B]">
           {t("progress", { current: index + 1, total: deck.length })}
         </p>
       </div>
@@ -102,11 +102,11 @@ export function FlashcardDeck({ words }: { words: VocabularyWord[] }) {
             <p className="font-display text-3xl font-bold text-[#2C2C24]">{current.word}</p>
             {current.gloss && <p className="text-base font-semibold text-[#5D7052]">{current.gloss}</p>}
             {current.sentence && (
-              <p className="mx-auto max-w-sm text-sm italic leading-snug text-[#78786C]">“{current.sentence}”</p>
+              <p className="mx-auto max-w-sm text-sm italic leading-snug text-[#676256]">“{current.sentence}”</p>
             )}
           </div>
         )}
-        {!revealed && <p className="text-xs font-bold uppercase tracking-wider text-[#A6A192]">{t("tapToReveal")}</p>}
+        {!revealed && <p className="text-xs font-bold uppercase tracking-wider text-[#6E6A5B]">{t("tapToReveal")}</p>}
       </button>
 
       <div className="flex items-center justify-between gap-2">

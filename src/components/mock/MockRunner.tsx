@@ -78,7 +78,7 @@ export function MockRunner({ session }: { session: MockSessionView }) {
 
   if (!paper || !paperProgress) {
     return (
-      <div className="mx-auto mt-12 max-w-xl px-6 text-center text-[#78786C]">
+      <div className="mx-auto mt-12 max-w-xl px-6 text-center text-[#676256]">
         {t("unexpectedState")}{" "}
         <button className="underline" onClick={() => router.push("/practice")}>
           {t("backToPractice")}
@@ -124,7 +124,7 @@ export function MockRunner({ session }: { session: MockSessionView }) {
         <div className="flex items-baseline gap-3">
           {/* paper.label is mock-definition config (exam terminology); kept English. */}
           <span className="font-display text-lg text-[#2C2C24]">{paper.label}</span>
-          <span className="text-sm text-[#78786C]">
+          <span className="text-sm text-[#676256]">
             {t("partOf", { current: partIndex + 1, total: totalParts })}
           </span>
         </div>
@@ -138,12 +138,12 @@ export function MockRunner({ session }: { session: MockSessionView }) {
         </div>
       </div>
 
-      <div className="mx-auto mb-4 w-full max-w-[960px] rounded-md border border-[#C18C5D]/30 bg-[#C18C5D]/10 px-5 py-3 text-sm text-[#4A4A40]">
+      <div className="mx-auto mb-4 w-full max-w-[960px] rounded-md border border-[#8F5E35]/30 bg-[#8F5E35]/10 px-5 py-3 text-sm text-[#4A4A40]">
         {t("timedBanner")}
       </div>
 
       {pending ? (
-        <div className="mx-auto mb-4 flex w-full max-w-3xl items-center gap-3 rounded-full border border-[#DED8CF]/60 bg-white/80 px-6 py-3 text-sm text-[#78786C] shadow-soft">
+        <div className="mx-auto mb-4 flex w-full max-w-3xl items-center gap-3 rounded-full border border-[#DED8CF]/60 bg-white/80 px-6 py-3 text-sm text-[#676256] shadow-soft">
           <span className="h-2 w-2 animate-pulse rounded-full bg-[#5D7052]" />
           {isSpeakingPaper ? t("savingSpeaking") : t("markingNext")}
         </div>
@@ -172,7 +172,7 @@ export function MockRunner({ session }: { session: MockSessionView }) {
           />
         )
       ) : (
-        <p className="mx-auto max-w-xl text-center text-[#78786C]">{t("partMissing")}</p>
+        <p className="mx-auto max-w-xl text-center text-[#676256]">{t("partMissing")}</p>
       )}
 
       {!isSpeakingPaper ? (

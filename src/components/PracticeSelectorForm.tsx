@@ -130,10 +130,10 @@ export function PracticeSelectorForm() {
                             <p className="font-display text-3xl font-bold text-[#2C2C24]">
                               {meta.title}
                             </p>
-                            <p className="mt-1 text-sm font-semibold text-[#C18C5D]">
+                            <p className="mt-1 text-sm font-semibold text-[#8F5E35]">
                               {meta.subtitle}
                             </p>
-                            <p className="mt-3 text-sm text-[#78786C]">
+                            <p className="mt-3 text-sm text-[#676256]">
                               {t(`exams.${meta.blurbKey}.blurb`)}
                             </p>
                           </div>
@@ -155,7 +155,7 @@ export function PracticeSelectorForm() {
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-[1.5rem] border border-[#DED8CF]/60 bg-white/70 px-6 py-4 shadow-soft">
             <div className="flex items-baseline gap-3">
               <span className="font-display text-3xl font-bold text-[#2C2C24]">{examMeta.title}</span>
-              <span className="text-sm font-semibold text-[#C18C5D]">{examMeta.subtitle}</span>
+              <span className="text-sm font-semibold text-[#8F5E35]">{examMeta.subtitle}</span>
             </div>
             <button
               type="button"
@@ -195,7 +195,7 @@ export function PracticeSelectorForm() {
                             {option.label.replace("Part ", "")}
                           </span>
                           <span className="flex-1">
-                            <span className="block text-xs uppercase tracking-widest font-bold text-[#C18C5D]">
+                            <span className="block text-xs uppercase tracking-widest font-bold text-[#8F5E35]">
                               {option.label}
                             </span>
                             <span className="block font-display text-lg text-[#2C2C24]">
@@ -225,12 +225,12 @@ export function PracticeSelectorForm() {
                     {genre ? t(`genres.${genre}`) : t("selector.writingFallback")}
                   </span>
                   {wordTarget ? (
-                    <span className="ml-auto text-sm text-[#78786C]">{wordTarget}</span>
+                    <span className="ml-auto text-sm text-[#676256]">{wordTarget}</span>
                   ) : null}
                 </Card>
               ) : (
                 <>
-                  <p className="text-sm text-[#78786C] mb-4">{t("selector.genrePick")}</p>
+                  <p className="text-sm text-[#676256] mb-4">{t("selector.genrePick")}</p>
                   <div className="flex flex-wrap gap-3">
                     {writingGenres.map((g) => {
                       const selected = genre === g;
@@ -251,7 +251,7 @@ export function PracticeSelectorForm() {
                     })}
                   </div>
                   {wordTarget ? (
-                    <p className="mt-4 text-xs text-[#78786C]">
+                    <p className="mt-4 text-xs text-[#676256]">
                       {t("selector.targetWordRange")}{" "}
                       <span className="font-bold text-[#2C2C24]">{wordTarget}</span>
                     </p>
@@ -266,7 +266,7 @@ export function PracticeSelectorForm() {
               shapeIndex={0}
               className="flex flex-wrap items-center justify-between gap-4 bg-white/85 backdrop-blur-md px-6 py-5"
             >
-              <p className="text-sm text-[#78786C]">
+              <p className="text-sm text-[#676256]">
                 <span className="font-bold text-[#2C2C24]">{examMeta.title}</span> -{" "}
                 {selectedPart?.label} -{" "}
                 <span className="font-display italic">{selectedPart?.name}</span>

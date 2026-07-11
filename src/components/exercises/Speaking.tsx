@@ -361,7 +361,7 @@ export function Speaking({
       <Card shapeIndex={1} className="px-6 py-8">
         <p className="eyebrow mb-2">{speaking.exam} · {t("labelSuffix")}</p>
         <h1 className="font-display text-2xl font-bold text-[#2C2C24] mb-1">{speaking.title}</h1>
-        <p className="text-sm text-[#78786C] mb-6">{t("intro")}</p>
+        <p className="text-sm text-[#676256] mb-6">{t("intro")}</p>
 
         {/* TOEFL integrated speaking: the reading passage + lecture audio the
             candidate synthesises, shown for the whole task (read + listen, then
@@ -392,7 +392,7 @@ export function Speaking({
               ) : (
                 <div
                   key={i}
-                  className="flex h-48 w-full items-center justify-center rounded-xl border border-[#DED8CF] bg-[#F5F1E8] p-4 text-center text-sm text-[#78786C]"
+                  className="flex h-48 w-full items-center justify-center rounded-xl border border-[#DED8CF] bg-[#F5F1E8] p-4 text-center text-sm text-[#676256]"
                 >
                   {/* "Photograph N:" is chrome; img.prompt is content (R6). */}
                   {t("photographLabel", { n: i + 1 })} {img.prompt}
@@ -431,7 +431,7 @@ export function Speaking({
             <p className="font-display text-lg font-bold text-[#2C2C24] mb-3">
               {speaking.topicCard}
             </p>
-            <p className="text-xs font-bold uppercase tracking-wide text-[#78786C] mb-2">
+            <p className="text-xs font-bold uppercase tracking-wide text-[#676256] mb-2">
               {t("cueCardSay")}
             </p>
             <ul className="mb-3 list-disc space-y-1 pl-5 text-sm text-[#2C2C24]">
@@ -439,7 +439,7 @@ export function Speaking({
                 <li key={i}>{p}</li>
               ))}
             </ul>
-            <p className="text-xs text-[#78786C]">
+            <p className="text-xs text-[#676256]">
               {t("cueCardRoundOff")} {speaking.roundOffQuestion}
             </p>
           </div>
@@ -504,10 +504,10 @@ export function Speaking({
               {isSpeaking ? t("keepGoing") : t("speakNow")}
             </div>
             {isLongTurn && candidateTurns === 0 ? (
-              <p className="text-xs text-[#78786C]">{t("longTurnHint")}</p>
+              <p className="text-xs text-[#676256]">{t("longTurnHint")}</p>
             ) : null}
             {isPart3 && candidateTurns === 0 ? (
-              <p className="text-xs text-[#78786C]">{t("discussionHint")}</p>
+              <p className="text-xs text-[#676256]">{t("discussionHint")}</p>
             ) : null}
             <div className="flex flex-wrap gap-2">
               <Button onClick={endTurnNow} variant="outline">

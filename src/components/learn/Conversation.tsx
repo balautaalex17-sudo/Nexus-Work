@@ -73,7 +73,7 @@ export function Conversation({ onComplete }: { onComplete: () => void }) {
               {[0, 1, 2].map((d) => (
                 <span
                   key={d}
-                  className="h-1.5 w-1.5 rounded-full bg-[#78786C]"
+                  className="h-1.5 w-1.5 rounded-full bg-[#676256]"
                   style={{ animation: `typing-dot 1.1s ${d * 0.18}s infinite ease-in-out` }}
                 />
               ))}
@@ -102,7 +102,7 @@ export function Conversation({ onComplete }: { onComplete: () => void }) {
             >
               {recording ? <Waveform size={26} weight="fill" /> : <Microphone size={26} weight="fill" />}
             </button>
-            <span className="text-xs font-semibold text-[#78786C]">
+            <span className="text-xs font-semibold text-[#676256]">
               {recording ? t("listening") : awaitingLearner ? t("tapToSpeak") : "…"}
             </span>
           </>

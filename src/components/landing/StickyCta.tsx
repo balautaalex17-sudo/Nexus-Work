@@ -58,7 +58,7 @@ export function StickyCta() {
             setShow(false);
           }}
           aria-label={t("cta.dismiss")}
-          className="flex h-7 w-7 max-lg:h-10 max-lg:w-10 flex-none items-center justify-center rounded-full text-[#A6A192] transition-colors hover:bg-[#5D7052]/10 hover:text-[#5C5C50]"
+          className="flex h-7 w-7 max-lg:h-10 max-lg:w-10 flex-none items-center justify-center rounded-full text-[#6E6A5B] transition-colors hover:bg-[#5D7052]/10 hover:text-[#5C5C50]"
         >
           <X size={14} weight="bold" aria-hidden />
         </button>

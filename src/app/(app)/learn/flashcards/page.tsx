@@ -28,7 +28,7 @@ export default async function FlashcardsPage({
         {words.length === 0 ? (
           <div className="rounded-[1.5rem] border border-dashed border-[#DED8CF] bg-[#FEFEFA] px-6 py-12 text-center">
             <p className="font-display text-xl font-bold text-[#2C2C24]">{t("emptyTitle")}</p>
-            <p className="mx-auto mt-1 max-w-sm text-sm text-[#78786C]">{t("emptyBody")}</p>
+            <p className="mx-auto mt-1 max-w-sm text-sm text-[#676256]">{t("emptyBody")}</p>
             <Link
               href="/learn?tab=vocab"
               className="mt-4 inline-block text-sm font-semibold text-[#5D7052] hover:underline"

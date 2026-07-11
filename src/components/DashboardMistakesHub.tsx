@@ -339,7 +339,7 @@ export function DashboardMistakesHub({
             <Card shapeIndex={3} className="space-y-4">
               <p className="eyebrow">{t("drillChoice.redo.eyebrow")}</p>
               <h2 className="font-display text-3xl text-[#2C2C24]">{t("drillChoice.redo.heading")}</h2>
-              <p className="text-sm text-[#78786C]">{t("drillChoice.redo.body")}</p>
+              <p className="text-sm text-[#676256]">{t("drillChoice.redo.body")}</p>
               <Button
                 type="button"
                 variant="outline"
@@ -425,7 +425,7 @@ export function DashboardMistakesHub({
             under the nav. */}
         <BlobField
           blobs={[
-            { shape: 2, color: "#C18C5D", size: 360, top: "64px", left: "60%", opacity: 0.18 },
+            { shape: 2, color: "#8F5E35", size: 360, top: "64px", left: "60%", opacity: 0.18 },
             { shape: 4, color: "#5D7052", size: 280, top: "72px", left: "-100px", opacity: 0.14 },
           ]}
         />
@@ -462,7 +462,7 @@ export function DashboardMistakesHub({
                     ? t("review.dueHeading", { count: dueQueue.length })
                     : t("review.caughtUpHeading")}
                 </h2>
-                <p className="mt-2 text-[#78786C]">
+                <p className="mt-2 text-[#676256]">
                   {dueQueue.length > 0 ? t("review.dueBody") : t("review.caughtUpBody")}
                 </p>
               </div>
@@ -477,7 +477,7 @@ export function DashboardMistakesHub({
                   <span aria-hidden className="h-5 w-px bg-[#DED8CF]" />
                   <button
                     type="button"
-                    className="text-sm font-bold text-[#78786C] underline underline-offset-2 hover:text-[#2C2C24] max-md:py-3 max-md:-my-3"
+                    className="text-sm font-bold text-[#676256] underline underline-offset-2 hover:text-[#2C2C24] max-md:py-3 max-md:-my-3"
                     onClick={() => navigate("review", level, undefined, "exact")}
                   >
                     {t("review.exactLink")}
@@ -502,22 +502,22 @@ export function DashboardMistakesHub({
                 </p>
               </Card>
               <Card shapeIndex={2} className="px-6 py-5">
-                <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#78786C]">
+                <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#676256]">
                   {t("stats.active")}
                 </p>
                 <p className="font-display text-4xl font-bold text-[#2C2C24]">
                   {activeMistakes.length}
                 </p>
-                <p className="mt-2 text-sm text-[#78786C]">{t("stats.activeNote")}</p>
+                <p className="mt-2 text-sm text-[#676256]">{t("stats.activeNote")}</p>
               </Card>
               <Card shapeIndex={4} className="px-6 py-5">
-                <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#78786C]">
+                <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#676256]">
                   {t("stats.resolved")}
                 </p>
                 <p className="font-display text-4xl font-bold text-[#5D7052]">
                   {resolvedMistakes.length}
                 </p>
-                <p className="mt-2 text-sm text-[#78786C]">{t("stats.resolvedNote")}</p>
+                <p className="mt-2 text-sm text-[#676256]">{t("stats.resolvedNote")}</p>
               </Card>
             </div>
           </Section>
@@ -534,7 +534,7 @@ export function DashboardMistakesHub({
             <div>
               <p className="eyebrow mb-2">{t("drillHome.eyebrow")}</p>
               <h2 className="font-display text-3xl text-[#2C2C24]">{t("drillHome.heading")}</h2>
-              <p className="mt-2 text-[#78786C]">{t("drillHome.note")}</p>
+              <p className="mt-2 text-[#676256]">{t("drillHome.note")}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <Button type="button" variant="outline" onClick={() => navigate("mistakes", level)}>
@@ -549,7 +549,7 @@ export function DashboardMistakesHub({
               <h2 className="mb-3 font-display text-4xl text-[#2C2C24]">
                 {t("drillHome.empty.heading")}
               </h2>
-              <p className="mx-auto mb-6 max-w-md text-[#78786C]">
+              <p className="mx-auto mb-6 max-w-md text-[#676256]">
                 {t("drillHome.empty.body")}
               </p>
               <Button type="button" onClick={() => navigate("mistakes", level)}>
@@ -563,7 +563,7 @@ export function DashboardMistakesHub({
                   <div>
                     <p className="eyebrow mb-2">{t("drillHome.customSet")}</p>
                     <h3 className="font-display text-2xl text-[#2C2C24]">{set.name}</h3>
-                    <p className="mt-2 text-sm text-[#78786C]">
+                    <p className="mt-2 text-sm text-[#676256]">
                       {t("drillHome.itemCount", { count: set.itemCount, date: formatDate(set.updated_at) })}
                     </p>
                   </div>
@@ -596,7 +596,7 @@ export function DashboardMistakesHub({
                 <p className="mb-3 font-display text-2xl text-[#2C2C24]">
                   {t("papers.empty.heading")}
                 </p>
-                <p className="mx-auto mb-6 max-w-md text-[#78786C]">
+                <p className="mx-auto mb-6 max-w-md text-[#676256]">
                   {t("papers.empty.body")}
                 </p>
                 <Link href="/practice">
@@ -627,15 +627,15 @@ export function DashboardMistakesHub({
                         </td>
                         <td>
                           <span className="font-semibold">{partLabel(paper.exam, paper.part)}</span>
-                          <span className="block text-[#78786C]">
+                          <span className="block text-[#676256]">
                             {partName(paper.exam, paper.part)}
                           </span>
                         </td>
-                        <td className="min-w-60 text-[#78786C]">{paper.title}</td>
+                        <td className="min-w-60 text-[#676256]">{paper.title}</td>
                         <td className="font-display font-bold">
                           {paper.score}
-                          <span className="text-[#DED8CF]"> / {paper.max_score}</span>
-                          <span className="block text-xs font-sans text-[#78786C]">
+                          <span className="text-[#6E6A5B]"> / {paper.max_score}</span>
+                          <span className="block text-xs font-sans text-[#676256]">
                             {scorePercent(paper.score, paper.max_score)}%
                           </span>
                         </td>

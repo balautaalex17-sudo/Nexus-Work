@@ -40,7 +40,7 @@ export default async function TeacherSubmissionPage({ params }: SubmissionPagePr
         <h1 className="font-display text-3xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
           {title}
         </h1>
-        <p className="mt-2 text-sm text-[#78786C]">
+        <p className="mt-2 text-sm text-[#676256]">
           <span className="mr-2 inline-flex rounded-full bg-[#E6DCCD] px-2.5 py-0.5 text-xs font-bold text-[#4A4A40]">
             {sub.exam}
           </span>

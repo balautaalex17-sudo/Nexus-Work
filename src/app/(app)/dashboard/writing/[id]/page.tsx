@@ -46,18 +46,18 @@ export default async function WritingAttemptPage({ params }: WritingAttemptPageP
         <BlobField
           blobs={[
             { shape: 0, color: "#5D7052", size: 320, top: "-100px", right: "10%", opacity: 0.12 },
-            { shape: 4, color: "#C18C5D", size: 240, bottom: "-80px", left: "-60px", opacity: 0.18 },
+            { shape: 4, color: "#8F5E35", size: 240, bottom: "-80px", left: "-60px", opacity: 0.18 },
           ]}
         />
         <div className="flex flex-wrap items-baseline justify-between gap-3 text-sm">
-          <div className="flex flex-wrap items-baseline gap-2 text-[#78786C]">
+          <div className="flex flex-wrap items-baseline gap-2 text-[#676256]">
             <span className="rounded-full bg-[#E6DCCD] px-3 py-1 text-xs font-bold text-[#4A4A40]">
               {exercise.exam}
             </span>
             <span className="rounded-full bg-[#5D7052]/10 px-3 py-1 text-xs font-bold text-[#5D7052]">
               {spec.selectorLabel}
             </span>
-            <span className="rounded-full bg-[#C18C5D]/15 px-3 py-1 text-xs font-bold text-[#9A6730]">
+            <span className="rounded-full bg-[#8F5E35]/15 px-3 py-1 text-xs font-bold text-[#9A6730]">
               {tg(exercise.genre)}
             </span>
             <span className="ml-2">{new Date(row.created_at).toLocaleString()}</span>
@@ -105,7 +105,7 @@ export default async function WritingAttemptPage({ params }: WritingAttemptPageP
           <Card shapeIndex={4} className="space-y-4">
             <div className="flex items-baseline justify-between">
               <p className="eyebrow">{t("yourResponse")}</p>
-              <span className="text-xs font-bold uppercase tracking-widest text-[#78786C]">
+              <span className="text-xs font-bold uppercase tracking-widest text-[#676256]">
                 {t("wordsLabel", { count: wordCount })}
               </span>
             </div>

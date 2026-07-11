@@ -99,7 +99,7 @@ export function JourneyShowcase() {
                       "flex h-7 w-7 flex-none items-center justify-center rounded-full text-xs font-bold transition-all duration-500",
                       done
                         ? "bg-[#5D7052] text-white shadow-[0_4px_12px_-4px_rgba(93,112,82,0.5)]"
-                        : "border border-[#DED8CF] text-[#A6A192]",
+                        : "border border-[#DED8CF] text-[#6E6A5B]",
                       current && "scale-110 ring-4 ring-[#5D7052]/20",
                     )}
                   >
@@ -126,7 +126,7 @@ export function JourneyShowcase() {
                   >
                     {step.title}
                   </h3>
-                  <p className="mt-0.5 text-sm text-[#78786C]">{step.body}</p>
+                  <p className="mt-0.5 text-sm text-[#676256]">{step.body}</p>
                 </div>
               </li>
             );
@@ -154,7 +154,7 @@ export function JourneyShowcase() {
                     "flex h-8 w-8 flex-none items-center justify-center rounded-full text-xs font-bold transition-all duration-500",
                     done
                       ? "bg-[#5D7052] text-white shadow-[0_4px_12px_-4px_rgba(93,112,82,0.5)]"
-                      : "border border-[#DED8CF] text-[#A6A192]",
+                      : "border border-[#DED8CF] text-[#6E6A5B]",
                     current && "scale-110 ring-4 ring-[#5D7052]/20",
                   )}
                 >
@@ -188,7 +188,7 @@ export function JourneyShowcase() {
           >
             {activeStep.title}
           </h3>
-          <p className="mt-0.5 text-sm text-[#78786C]">{activeStep.body}</p>
+          <p className="mt-0.5 text-sm text-[#676256]">{activeStep.body}</p>
         </div>
 
         <div className="mt-5">

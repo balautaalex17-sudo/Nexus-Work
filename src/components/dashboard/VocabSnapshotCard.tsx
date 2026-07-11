@@ -41,7 +41,7 @@ function Stat({ value, label }: { value: string | number; label: string }) {
   return (
     <div>
       <p className="font-display text-xl font-bold leading-none text-[#2C2C24]">{value}</p>
-      <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-[#A6A192]">{label}</p>
+      <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-[#6E6A5B]">{label}</p>
     </div>
   );
 }

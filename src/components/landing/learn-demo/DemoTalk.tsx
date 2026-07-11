@@ -25,14 +25,14 @@ export function DemoTalk({ talk }: { talk: DemoTalkExchange }) {
     <div className="space-y-4">
       <div className="space-y-2">
         <div className="bubble-in max-w-[85%] rounded-2xl rounded-tl-sm border border-[#DED8CF] bg-white p-3 text-[15px] text-[#2C2C24]">
-          <span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.12em] text-[#A6A192]">
+          <span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.12em] text-[#6E6A5B]">
             {t("learnDemo.talk.partnerLabel")}
           </span>
           {talk.question}
         </div>
         {stage >= 1 && (
           <div className="bubble-in ml-auto max-w-[85%] rounded-2xl rounded-tr-sm border border-[#5D7052]/25 bg-[#5D7052]/8 p-3 text-[15px] text-[#2C2C24]">
-            <span className="mb-1 block text-right text-[10px] font-bold uppercase tracking-[0.12em] text-[#A6A192]">
+            <span className="mb-1 block text-right text-[10px] font-bold uppercase tracking-[0.12em] text-[#6E6A5B]">
               {t("learnDemo.talk.youLabel")}
             </span>
             {talk.reply}
@@ -43,7 +43,7 @@ export function DemoTalk({ talk }: { talk: DemoTalkExchange }) {
       {stage >= 2 && (
         <div className="bubble-in space-y-3">
           <div className="rounded-2xl border border-[#DED8CF]/70 bg-[#FEFEFA] p-4">
-            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#A6A192]">{t("learnDemo.talk.youSaid")}</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#6E6A5B]">{t("learnDemo.talk.youSaid")}</p>
             <p className="m-0 mt-1 text-[1.02rem] leading-snug text-[#45403A]">
               {talk.recast.said.map((s, i) =>
                 s.type === "wrong" ? (
@@ -58,7 +58,7 @@ export function DemoTalk({ talk }: { talk: DemoTalkExchange }) {
           </div>
 
           <div className="flex justify-center">
-            <ArrowDown size={18} weight="bold" className="text-[#C18C5D]" aria-hidden />
+            <ArrowDown size={18} weight="bold" className="text-[#8F5E35]" aria-hidden />
           </div>
 
           <div className="rounded-2xl border border-[#5D7052]/30 bg-[#5D7052]/8 p-4">

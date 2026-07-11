@@ -37,7 +37,7 @@ export function FaqAccordion() {
             </button>
             <div className={cn("faq-answer px-5 sm:px-7", isOpen && "open")}>
               <div>
-                <p className="pb-5 text-[14px] leading-relaxed text-[#78786C]">{t(`faq.${key}.a`)}</p>
+                <p className="pb-5 text-[14px] leading-relaxed text-[#676256]">{t(`faq.${key}.a`)}</p>
               </div>
             </div>
           </div>

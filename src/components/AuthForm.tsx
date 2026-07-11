@@ -41,7 +41,7 @@ export function AuthForm({
       <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight text-[#2C2C24] mb-3">
         {title}
       </h1>
-      <p className="text-[#78786C] mb-8">{t("form.subtitle")}</p>
+      <p className="text-[#676256] mb-8">{t("form.subtitle")}</p>
       <form action={formAction} className="flex flex-col gap-5">
         {next ? <input type="hidden" name="next" value={next} /> : null}
         {notice ? (
@@ -52,7 +52,7 @@ export function AuthForm({
         <div>
           <label
             htmlFor="email"
-            className="block text-xs font-bold uppercase tracking-wider text-[#78786C] mb-2 ml-5"
+            className="block text-xs font-bold uppercase tracking-wider text-[#676256] mb-2 ml-5"
           >
             {t("form.email")}
           </label>
@@ -61,7 +61,7 @@ export function AuthForm({
         <div>
           <label
             htmlFor="password"
-            className="block text-xs font-bold uppercase tracking-wider text-[#78786C] mb-2 ml-5"
+            className="block text-xs font-bold uppercase tracking-wider text-[#676256] mb-2 ml-5"
           >
             {t("form.password")}
           </label>

@@ -9,7 +9,8 @@
     "lint": "next lint",
     "i18n:check": "node scripts/check-i18n-parity.mjs",
     "ui:audit": "node scripts/check-hardcoded-ui.mjs",
-    "theory:check": "node scripts/check-theory.mjs"
+    "theory:check": "node scripts/check-theory.mjs",
+    "test": "vitest run"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",
@@ -29,11 +30,13 @@
     "@types/react-dom": "^19.2.3",
     "@types/web-push": "^3.6.4",
     "autoprefixer": "^10.5.0",
+    "axe-core": "^4.12.1",
     "eslint": "^9.39.4",
     "eslint-config-next": "^15.5.18",
     "postcss": "^8.5.14",
     "supabase": "^2.100.1",
     "tailwindcss": "^3.4.19",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.10"
   }
 }

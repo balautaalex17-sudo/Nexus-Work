@@ -42,12 +42,12 @@ export default async function StudentProgressPage({ params }: StudentPageProps) 
         <h1 className="font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
           {title}
         </h1>
-        <p className="mt-2 text-sm text-[#78786C]">{t("readOnlyNote")}</p>
+        <p className="mt-2 text-sm text-[#676256]">{t("readOnlyNote")}</p>
       </Section>
 
       {!diag.hasData ? (
         <Section maxWidth="2xl" spacing="sm">
-          <Card shapeIndex={3} className="text-[#78786C]">{t("studentNoData")}</Card>
+          <Card shapeIndex={3} className="text-[#676256]">{t("studentNoData")}</Card>
         </Section>
       ) : (
         <>
@@ -110,7 +110,7 @@ export default async function StudentProgressPage({ params }: StudentPageProps) 
                     <p className="font-bold text-[#2C2C24]">
                       {p.exam} · {PART_NAMES[p.part as PartId] ?? p.part}
                     </p>
-                    <p className="text-xs text-[#78786C]">
+                    <p className="text-xs text-[#676256]">
                       {new Date(p.createdAt).toLocaleDateString()}
                     </p>
                   </div>

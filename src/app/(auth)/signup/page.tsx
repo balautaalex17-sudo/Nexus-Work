@@ -32,7 +32,7 @@ export default async function SignupPage() {
             action={signupAction}
             passwordAutoComplete="new-password"
           />
-          <p className="mt-8 pt-6 border-t border-dashed border-[#DED8CF] text-sm text-[#78786C]">
+          <p className="mt-8 pt-6 border-t border-dashed border-[#DED8CF] text-sm text-[#676256]">
             {t("signup.haveAccount")}{" "}
             <Link href="/login" className="font-bold text-[#5D7052]">
               {t("signup.logIn")}

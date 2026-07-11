@@ -15,9 +15,9 @@ const EXAMS: { code: string; sub: string; color: string }[] = [
   { code: "FCE", sub: "B2 First", color: "#2C2C24" },
   { code: "CAE", sub: "C1 Advanced", color: "#183F73" },
   { code: "CPE", sub: "C2 Proficiency", color: "#183F73" },
-  { code: "IELTS", sub: "Academic & General", color: "#C18C5D" },
+  { code: "IELTS", sub: "Academic & General", color: "#8F5E35" },
   { code: "TOEFL", sub: "iBT", color: "#2C2C24" },
-  { code: "DELE", sub: "Español A1–C2", color: "#C18C5D" },
+  { code: "DELE", sub: "Español A1–C2", color: "#8F5E35" },
   { code: "DELF", sub: "Français A1–C2", color: "#183F73" },
 ];
 
@@ -62,7 +62,7 @@ export function ExamConstellation() {
             <span className="font-display text-xl font-bold leading-none" style={{ color: exam.color }}>
               {exam.code}
             </span>
-            <span className="mt-1 text-[11px] font-medium uppercase tracking-wide text-[#A6A192]">
+            <span className="mt-1 text-[11px] font-medium uppercase tracking-wide text-[#6E6A5B]">
               {exam.sub}
             </span>
           </li>

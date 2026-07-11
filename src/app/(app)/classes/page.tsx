@@ -60,7 +60,7 @@ export default async function ClassesPage() {
             ))}
           </div>
         ) : isTeacher ? (
-          <p className="mb-6 text-[#78786C]">{t("teacherEmpty")}</p>
+          <p className="mb-6 text-[#676256]">{t("teacherEmpty")}</p>
         ) : null}
 
         <Card shapeIndex={2} tone="stone" className="max-w-xl">
@@ -87,7 +87,7 @@ export default async function ClassesPage() {
               <Card key={m.id} className="flex items-center justify-between gap-3">
                 <div>
                   <p className="font-bold text-[#2C2C24]">{m.name}</p>
-                  <p className="text-xs text-[#78786C]">
+                  <p className="text-xs text-[#676256]">
                     {t("joinedOn", { date: new Date(m.joinedAt).toLocaleDateString() })}
                   </p>
                 </div>
@@ -96,12 +96,12 @@ export default async function ClassesPage() {
             ))}
           </div>
         ) : (
-          <p className="mb-6 text-[#78786C]">{t("studentEmpty")}</p>
+          <p className="mb-6 text-[#676256]">{t("studentEmpty")}</p>
         )}
 
         <Card shapeIndex={4} className="max-w-xl">
           <p className="mb-1 font-bold text-[#2C2C24]">{t("joinTitle")}</p>
-          <p className="mb-3 text-sm text-[#78786C]">{t("joinBody")}</p>
+          <p className="mb-3 text-sm text-[#676256]">{t("joinBody")}</p>
           <JoinClassForm />
         </Card>
       </Section>

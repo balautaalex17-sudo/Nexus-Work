@@ -40,7 +40,7 @@ export function ReviewRunner({ language }: { language?: string }) {
           <CheckCircle size={24} weight="fill" aria-hidden />
         </span>
         <p className="mt-3 font-display text-xl font-bold text-[#2C2C24]">{t("nothingDue")}</p>
-        <p className="mx-auto mt-1 max-w-sm text-sm text-[#78786C]">
+        <p className="mx-auto mt-1 max-w-sm text-sm text-[#676256]">
           {t("nothingDueBody")}
         </p>
         <Link href="/learn" className="submit-btn mt-5">
@@ -59,7 +59,7 @@ export function ReviewRunner({ language }: { language?: string }) {
         <p className="mt-3 font-display text-2xl font-bold text-[#2C2C24]">
           {t("wordsReviewed", { count: reviewed })}
         </p>
-        <p className="mx-auto mt-1 max-w-sm text-sm text-[#78786C]">
+        <p className="mx-auto mt-1 max-w-sm text-sm text-[#676256]">
           {t("doneBody")}
         </p>
         <Link href="/learn" className="submit-btn mt-5">

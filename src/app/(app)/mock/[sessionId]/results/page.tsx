@@ -74,7 +74,7 @@ export default async function MockResultsPage({ params }: MockResultsPageProps) 
               >
                 <span className="font-semibold text-[#2C2C24]">
                   {partLabel({ exam: r.exam as Exam, part: r.part })}
-                  <span className="ml-2 font-normal text-[#78786C]">{r.title}</span>
+                  <span className="ml-2 font-normal text-[#676256]">{r.title}</span>
                 </span>
                 <span className="whitespace-nowrap font-display font-bold text-[#5D7052]">
                   {r.score} / {r.max_score} →
@@ -84,7 +84,7 @@ export default async function MockResultsPage({ params }: MockResultsPageProps) 
           </div>
         </div>
       ) : (
-        <p className="mt-8 text-sm text-[#78786C]">{t("noPapers")}</p>
+        <p className="mt-8 text-sm text-[#676256]">{t("noPapers")}</p>
       )}
 
       <div className="mt-8 flex flex-wrap gap-3">

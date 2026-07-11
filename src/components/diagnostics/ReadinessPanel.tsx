@@ -15,7 +15,7 @@ interface ReadinessPanelProps {
 function tone(pct: number): string {
   if (pct >= 75) return "#5D7052";
   if (pct >= 60) return "#183F73";
-  if (pct >= 45) return "#C18C5D";
+  if (pct >= 45) return "#8F5E35";
   return "#A85448";
 }
 
@@ -32,7 +32,7 @@ export async function ReadinessPanel({
     <div>
       <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
         <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-[#78786C]">
+          <p className="text-xs font-bold uppercase tracking-widest text-[#676256]">
             {t("examReadiness")}
           </p>
           <p className="font-display text-5xl font-bold" style={{ color: tone(overallReadiness) }}>

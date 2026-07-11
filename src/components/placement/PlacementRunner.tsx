@@ -80,7 +80,7 @@ export function PlacementRunner() {
 
   if (loading) {
     return (
-      <div className="rounded-2xl border border-[#DED8CF] bg-[#FFFCF4] p-8 text-center text-[#78786C]">{tc("loading")}</div>
+      <div className="rounded-2xl border border-[#DED8CF] bg-[#FFFCF4] p-8 text-center text-[#676256]">{tc("loading")}</div>
     );
   }
 
@@ -89,7 +89,7 @@ export function PlacementRunner() {
   if (!question) {
     return (
       <div className="rounded-2xl border border-[#DED8CF] bg-[#FFFCF4] p-8">
-        <p className="text-[#78786C]">{error ?? t("placement.unavailable")}</p>
+        <p className="text-[#676256]">{error ?? t("placement.unavailable")}</p>
       </div>
     );
   }
@@ -99,7 +99,7 @@ export function PlacementRunner() {
   return (
     <div className="mx-auto w-full max-w-xl">
       <div className="mb-5">
-        <div className="mb-2 flex items-center justify-between text-sm font-semibold text-[#78786C]">
+        <div className="mb-2 flex items-center justify-between text-sm font-semibold text-[#676256]">
           <span>{t("placement.question", { number: question.number })}</span>
           <span className="rounded-full bg-[#183F73]/8 px-2.5 py-0.5 text-xs font-bold text-[#183F73]">
             {question.level} · {SKILL_LABEL[question.skill] ?? question.skill}
@@ -129,7 +129,7 @@ export function PlacementRunner() {
             </button>
           ))}
         </div>
-        {submitting && <p className="mt-4 text-center text-sm font-semibold text-[#78786C]">{t("placement.checking")}</p>}
+        {submitting && <p className="mt-4 text-center text-sm font-semibold text-[#676256]">{t("placement.checking")}</p>}
         {error && <p className="mt-4 text-sm font-bold text-[#A85448]">{error}</p>}
       </div>
     </div>
@@ -150,13 +150,13 @@ function ResultView({
     <div className="rounded-2xl border border-[#DED8CF] bg-[#FFFCF4] p-6 md:p-8">
       <p className="eyebrow mb-2">{t("placement.estimatedLevel")}</p>
       <p className="font-display text-6xl font-bold text-[#183F73]">{result.level}</p>
-      <p className="mt-2 max-w-prose text-[#78786C]">
+      <p className="mt-2 max-w-prose text-[#676256]">
         {t("placement.basedOn", { correct: result.correctCount, total: result.total })}
       </p>
 
       {result.perSkillReadiness.length > 0 && (
         <div className="mt-7">
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#A6A192]">{t("placement.measuredReadiness")}</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#6E6A5B]">{t("placement.measuredReadiness")}</p>
           <div className="mt-3 space-y-4">
             {result.perSkillReadiness.map((s) => (
               <div key={s.skill}>
@@ -173,7 +173,7 @@ function ResultView({
               </div>
             ))}
           </div>
-          <p className="mt-3 text-xs leading-snug text-[#A6A192]">
+          <p className="mt-3 text-xs leading-snug text-[#6E6A5B]">
             {t("placement.measuredNote")}
           </p>
         </div>

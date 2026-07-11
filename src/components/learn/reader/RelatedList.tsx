@@ -19,13 +19,13 @@ export function RelatedList({ topic, articles }: { topic: string; articles: Feed
             className="group flex items-start gap-3 rounded-xl p-1.5 -m-1.5 transition-colors hover:bg-[#5D7052]/6 active:scale-[0.99]"
           >
             <span className="min-w-0 flex-1">
-              <span className="block text-[10px] font-bold uppercase tracking-[0.1em] text-[#A6A192]">
+              <span className="block text-[10px] font-bold uppercase tracking-[0.1em] text-[#6E6A5B]">
                 {a.sourceTopic ?? topic}
               </span>
               <span className="mt-0.5 line-clamp-2 block font-display text-sm font-bold leading-snug text-[#2C2C24] group-hover:text-[#5D7052]">
                 {a.title}
               </span>
-              <span className="mt-1 block text-xs text-[#78786C]">
+              <span className="mt-1 block text-xs text-[#676256]">
                 {a.source} · {t("feed.readMinutes", { minutes: a.minutes })}
               </span>
             </span>

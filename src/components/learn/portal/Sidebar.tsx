@@ -51,13 +51,13 @@ export function MostReadCard({ items }: { items: FeedArticle[] }) {
             href={`/learn/read/${item.id}`}
             className="group flex items-start gap-3 py-3 transition-opacity active:opacity-80"
           >
-            <span className="w-7 flex-none pt-0.5 font-display text-lg font-bold text-[#C9C2B4]">
+            <span className="w-7 flex-none pt-0.5 font-display text-lg font-bold text-[#6E6A5B]">
               {String(i + 1).padStart(2, "0")}
             </span>
             <div className="min-w-0 flex-1">
-              <h4 className="font-display text-sm font-bold leading-snug text-[#2C2C24] line-clamp-2 group-hover:text-[#5D7052]">
+              <h3 className="font-display text-sm font-bold leading-snug text-[#2C2C24] line-clamp-2 group-hover:text-[#5D7052]">
                 {item.title}
-              </h4>
+              </h3>
               <MetaRow
                 item={item}
                 locale={locale}
@@ -113,9 +113,9 @@ export function SavedCard({ items }: { items: SavedArticle[] }) {
             className="group flex items-center gap-3 py-3 transition-opacity active:opacity-80"
           >
             <div className="min-w-0 flex-1">
-              <h4 className="font-display text-sm font-bold leading-snug text-[#2C2C24] line-clamp-2 group-hover:text-[#5D7052]">
+              <h3 className="font-display text-sm font-bold leading-snug text-[#2C2C24] line-clamp-2 group-hover:text-[#5D7052]">
                 {a.title}
-              </h4>
+              </h3>
               <p className="mt-0.5 truncate text-xs font-medium text-[#65645C]">{a.source}</p>
             </div>
             <SideThumb image={a.image} size="h-11 w-12" />
@@ -123,7 +123,7 @@ export function SavedCard({ items }: { items: SavedArticle[] }) {
         ))}
       </div>
       {overflow > 0 && (
-        <p className="mt-2 text-xs font-semibold text-[#A6A192]">{t("portal.moreCount", { count: overflow })}</p>
+        <p className="mt-2 text-xs font-semibold text-[#6E6A5B]">{t("portal.moreCount", { count: overflow })}</p>
       )}
     </SideCard>
   );

@@ -104,7 +104,7 @@ export async function TheoryEntryView({ entry, related }: { entry: TheoryEntry; 
       </Link>
 
       <div>
-        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#78786C]">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#676256]">
           <span className="rounded-full bg-[#5D7052]/12 px-2.5 py-0.5 font-bold text-[#5D7052]">{entry.level}</span>
           <span>{theoryTopicLabel(entry.topic, lang)}</span>
         </div>
@@ -117,7 +117,7 @@ export async function TheoryEntryView({ entry, related }: { entry: TheoryEntry; 
       <div className="space-y-4 text-[1.05rem] leading-[1.85] text-[#2C2C24]">{renderBody(entry.body)}</div>
 
       <div className="rounded-[1.25rem] border border-[#DED8CF] bg-[#FEFEFA] p-5 shadow-soft">
-        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#A6A192]">{t("theory.examples")}</p>
+        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#6E6A5B]">{t("theory.examples")}</p>
         <ul className="mt-2 space-y-2">
           {entry.examples.map((ex, i) => (
             <li key={i} className="border-l-2 border-[#5D7052]/40 pl-3 text-[1.02rem] italic leading-snug text-[#45403A]">
@@ -129,7 +129,7 @@ export async function TheoryEntryView({ entry, related }: { entry: TheoryEntry; 
 
       {related.length > 0 && (
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#A6A192]">{t("theory.related")}</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#6E6A5B]">{t("theory.related")}</p>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {related.map((r) => (
               <Link
@@ -138,7 +138,7 @@ export async function TheoryEntryView({ entry, related }: { entry: TheoryEntry; 
                 className="group flex items-center justify-between gap-2 rounded-2xl border border-[#DED8CF] bg-[#FEFEFA] px-4 py-3 shadow-soft transition-colors hover:border-[#5D7052]/50"
               >
                 <span>
-                  <span className="block text-[10px] font-bold uppercase tracking-[0.1em] text-[#A6A192]">
+                  <span className="block text-[10px] font-bold uppercase tracking-[0.1em] text-[#6E6A5B]">
                     {r.level} · {theoryTopicLabel(r.topic, lang)}
                   </span>
                   <span className="block font-display font-bold text-[#2C2C24]">{r.title}</span>

@@ -10,7 +10,7 @@ import type { PlanProgressSummary } from "@/lib/study/planTypes";
 const VERDICT_STYLE: Record<NonNullable<PlanProgressSummary["verdict"]>, string> = {
   ahead: "bg-[#5D7052]/12 text-[#3f5a4a]",
   "on-track": "bg-[#183F73]/10 text-[#183F73]",
-  behind: "bg-[#C18C5D]/15 text-[#9A6A3D]",
+  behind: "bg-[#8F5E35]/15 text-[#9A6A3D]",
 };
 
 export async function PlanProgress({ data }: { data: PlanProgressSummary }) {
@@ -22,7 +22,7 @@ export async function PlanProgress({ data }: { data: PlanProgressSummary }) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2">
           {data.streakDays > 0 ? (
-            <Flame size={20} weight="fill" className="text-[#C18C5D]" aria-hidden />
+            <Flame size={20} weight="fill" className="text-[#8F5E35]" aria-hidden />
           ) : null}
           <span className="font-display text-2xl font-bold text-[#2C2C24]">
             {t("streakValue", { count: data.streakDays })}
@@ -53,7 +53,7 @@ export async function PlanProgress({ data }: { data: PlanProgressSummary }) {
         </div>
       </div>
 
-      <p className="mt-3 text-xs font-semibold text-[#A6A192]">
+      <p className="mt-3 text-xs font-semibold text-[#6E6A5B]">
         {t("adherenceLabel", { pct: data.adherencePct })}
       </p>
     </Card>

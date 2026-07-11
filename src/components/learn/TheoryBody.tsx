@@ -138,7 +138,7 @@ export function TheoryBody({
     <div className="space-y-5">
       {language !== undefined && onLanguageChange && (
         <div className="flex items-center gap-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#A6A192]">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#6E6A5B]">
             {t("vocab.languageLabel")}
           </span>
           <LanguageSelect language={currentLang} onChange={onLanguageChange} />
@@ -148,7 +148,7 @@ export function TheoryBody({
         <MagnifyingGlass
           size={20}
           weight="bold"
-          className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#A6A192]"
+          className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#6E6A5B]"
           aria-hidden
         />
         <input
@@ -156,14 +156,14 @@ export function TheoryBody({
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("theory.searchPlaceholder")}
           aria-label={t("theory.searchAria")}
-          className="w-full rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-3.5 pl-12 pr-10 text-[#2C2C24] outline-none transition-shadow placeholder:text-[#A6A192] focus:border-[#5D7052] focus:shadow-[0_0_0_3px_rgba(93,112,82,0.12)]"
+          className="w-full rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-3.5 pl-12 pr-10 text-[#2C2C24] outline-none transition-shadow placeholder:text-[#6E6A5B] focus:border-[#5D7052] focus:shadow-[0_0_0_3px_rgba(93,112,82,0.12)]"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery("")}
             aria-label={t("theory.clearSearch")}
-            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#A6A192] transition-colors hover:text-[#45403A]"
+            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#6E6A5B] transition-colors hover:text-[#45403A]"
           >
             <X size={16} weight="bold" aria-hidden />
           </button>
@@ -204,7 +204,7 @@ export function TheoryBody({
           <EmptyState />
         ) : (
           <div className="space-y-3">
-            <p className="text-sm text-[#78786C]">{t("theory.results", { count: results.length })}</p>
+            <p className="text-sm text-[#676256]">{t("theory.results", { count: results.length })}</p>
             <div className="grid gap-3 md:grid-cols-2">
               {results.map((e) => (
                 <EntryCard key={e.id} entry={e} lang={currentLang} showLevel />
@@ -221,9 +221,9 @@ export function TheoryBody({
               <div className="flex items-baseline justify-between gap-3 border-b border-[#DED8CF] pb-2">
                 <h2 className="flex items-baseline gap-2.5 font-display text-lg font-bold text-[#2C2C24]">
                   {g.level}
-                  <span className="text-sm font-semibold text-[#A6A192]">{levelName[g.level]}</span>
+                  <span className="text-sm font-semibold text-[#6E6A5B]">{levelName[g.level]}</span>
                 </h2>
-                <span className="flex-none text-xs font-semibold text-[#A6A192]">{g.entries.length}</span>
+                <span className="flex-none text-xs font-semibold text-[#6E6A5B]">{g.entries.length}</span>
               </div>
               <div className="grid gap-3 md:grid-cols-2">
                 {g.entries.map((e) => (
@@ -253,12 +253,12 @@ function EntryCard({
       className="group flex items-center justify-between gap-3 rounded-[1.25rem] border border-[#DED8CF] bg-[#FEFEFA] px-4 py-4 shadow-soft transition-colors hover:border-[#5D7052]/50 active:scale-[0.99]"
     >
       <span className="min-w-0">
-        <span className="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-[0.1em] text-[#A6A192]">
+        <span className="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-[0.1em] text-[#6E6A5B]">
           {showLevel && <span className="rounded-full bg-[#5D7052]/12 px-2 py-0.5 text-[#5D7052]">{entry.level}</span>}
           {theoryTopicLabel(entry.topic, lang)}
         </span>
         <span className="mt-1 block font-display text-lg font-bold leading-tight text-[#2C2C24]">{entry.title}</span>
-        <span className="mt-0.5 block line-clamp-2 text-sm leading-snug text-[#78786C]">{entry.summary}</span>
+        <span className="mt-0.5 block line-clamp-2 text-sm leading-snug text-[#676256]">{entry.summary}</span>
       </span>
       <ArrowRight size={18} weight="bold" className="flex-none text-[#5D7052]" aria-hidden />
     </Link>
@@ -270,7 +270,7 @@ function EmptyState() {
   return (
     <div className="rounded-[1.5rem] border border-dashed border-[#DED8CF] bg-[#FEFEFA] px-6 py-12 text-center">
       <p className="font-display text-xl font-bold text-[#2C2C24]">{t("theory.emptyTitle")}</p>
-      <p className="mx-auto mt-1 max-w-sm text-sm text-[#78786C]">{t("theory.emptyBody")}</p>
+      <p className="mx-auto mt-1 max-w-sm text-sm text-[#676256]">{t("theory.emptyBody")}</p>
     </div>
   );
 }

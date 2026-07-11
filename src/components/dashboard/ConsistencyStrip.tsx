@@ -31,7 +31,7 @@ export async function ConsistencyStrip({ week }: { week: WeekActivity }) {
           </div>
         ))}
       </div>
-      <p className="text-xs font-semibold text-[#A6A192]">{t("daysThisWeek", { count: week.activeCount })}</p>
+      <p className="text-xs font-semibold text-[#6E6A5B]">{t("daysThisWeek", { count: week.activeCount })}</p>
     </div>
   );
 }

@@ -24,7 +24,7 @@ export function RecastDiff({ recast = stubRecast, onDone }: { recast?: Recast; o
 
       <div className="mt-4 space-y-3">
         <div className="rounded-2xl border border-[#DED8CF]/70 bg-[#FEFEFA] p-4">
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#A6A192]">{t("youSaid")}</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#6E6A5B]">{t("youSaid")}</p>
           <p className="m-0 mt-1 text-[1.05rem] leading-snug text-[#45403A]">
             {recast.said.map((s, i) =>
               s.type === "wrong" ? (
@@ -39,7 +39,7 @@ export function RecastDiff({ recast = stubRecast, onDone }: { recast?: Recast; o
         </div>
 
         <div className="flex justify-center">
-          <ArrowDown size={20} weight="bold" className="text-[#C18C5D]" aria-hidden />
+          <ArrowDown size={20} weight="bold" className="text-[#8F5E35]" aria-hidden />
         </div>
 
         <div className="rounded-2xl border border-[#5D7052]/30 bg-[#5D7052]/8 p-4">

@@ -35,7 +35,7 @@ import { loadDemoArticles } from "@/lib/landing/demoBank";
 // value + color are static facts; label/sub are localized (via the `key`).
 const STATS: { value: number | string; suffix?: string; key: string; color: string }[] = [
   { value: 9, key: "exams", color: "#5D7052" },
-  { value: 3, key: "languages", color: "#C18C5D" },
+  { value: 3, key: "languages", color: "#8F5E35" },
   { value: 4, key: "skills", color: "#183F73" },
   { value: "A1–C2", key: "levels", color: "#5D7052" },
 ];
@@ -70,7 +70,7 @@ export default async function LandingPage() {
           animate
           blobs={[
             { shape: 0, color: "#5D7052", size: 520, top: "-120px", left: "-150px", opacity: 0.16 },
-            { shape: 2, color: "#C18C5D", size: 420, top: "150px", right: "-150px", opacity: 0.13 },
+            { shape: 2, color: "#8F5E35", size: 420, top: "150px", right: "-150px", opacity: 0.13 },
             { shape: 3, color: "#183F73", size: 340, top: "300px", left: "26%", opacity: 0.08 },
           ]}
         />
@@ -121,7 +121,7 @@ export default async function LandingPage() {
               })}
             </h1>
             <p className="lede mb-5 max-lg:mb-4 max-w-md lg:mb-4">{t("hero.lede")}</p>
-            <p className="mb-7 max-lg:mb-5 max-w-md text-sm text-[#78786C] lg:mb-5">{t("hero.subcopy")}</p>
+            <p className="mb-7 max-lg:mb-5 max-w-md text-sm text-[#676256] lg:mb-5">{t("hero.subcopy")}</p>
             <div className="mb-8 max-lg:mb-6 lg:mb-6">
               <ScopeChips />
             </div>
@@ -149,7 +149,7 @@ export default async function LandingPage() {
             <div className="hidden lg:block mt-9 border-t border-dashed border-[#E6DCCD] pt-7 lg:mt-6 lg:pt-5">
               <div className="flex flex-wrap items-center gap-x-8 gap-y-5 lg:gap-y-4">
                 <div>
-                  <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#A6A192]">
+                  <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#6E6A5B]">
                     {t("hero.everySkill")}
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -164,7 +164,7 @@ export default async function LandingPage() {
                   </div>
                 </div>
                 <div>
-                  <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#A6A192]">
+                  <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#6E6A5B]">
                     {t("hero.threeLanguages")}
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-[15px] font-semibold text-[#5C5C50]">
@@ -178,7 +178,7 @@ export default async function LandingPage() {
               </div>
             </div>
 
-            <p className="hidden lg:block mt-7 text-[13px] text-[#A6A192] lg:mt-5">
+            <p className="hidden lg:block mt-7 text-[13px] text-[#6E6A5B] lg:mt-5">
               {t("hero.alreadyPractising")}{" "}
               <Link href="/login" className="font-semibold text-[#5D7052] hover:text-[#486040]">
                 {t("nav.logIn")}
@@ -204,7 +204,7 @@ export default async function LandingPage() {
             <div className="border-t border-dashed border-[#E6DCCD] pt-7">
               <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
                 <div>
-                  <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#A6A192]">
+                  <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#6E6A5B]">
                     {t("hero.everySkill")}
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -219,7 +219,7 @@ export default async function LandingPage() {
                   </div>
                 </div>
                 <div>
-                  <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#A6A192]">
+                  <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#6E6A5B]">
                     {t("hero.threeLanguages")}
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-[15px] font-semibold text-[#5C5C50]">
@@ -233,7 +233,7 @@ export default async function LandingPage() {
               </div>
             </div>
 
-            <p className="mt-6 text-[13px] text-[#A6A192]">
+            <p className="mt-6 text-[13px] text-[#6E6A5B]">
               {t("hero.alreadyPractising")}{" "}
               <Link href="/login" className="font-semibold text-[#5D7052] hover:text-[#486040]">
                 {t("nav.logIn")}
@@ -317,7 +317,7 @@ export default async function LandingPage() {
                   {typeof stat.value === "number" ? <CountUp value={stat.value} suffix={stat.suffix} /> : stat.value}
                 </p>
                 <p className="mt-2 text-sm font-bold text-[#2C2C24]">{t(`stats.${stat.key}.label`)}</p>
-                <p className="text-xs text-[#A6A192]">{t(`stats.${stat.key}.sub`)}</p>
+                <p className="text-xs text-[#6E6A5B]">{t(`stats.${stat.key}.sub`)}</p>
               </div>
             ))}
           </div>
@@ -343,7 +343,7 @@ export default async function LandingPage() {
           animate
           blobs={[
             { shape: 4, color: "#5D7052", size: 460, top: "-120px", right: "-120px", opacity: 0.16 },
-            { shape: 1, color: "#C18C5D", size: 360, bottom: "-160px", left: "-100px", opacity: 0.16 },
+            { shape: 1, color: "#8F5E35", size: 360, bottom: "-160px", left: "-100px", opacity: 0.16 },
           ]}
         />
         <Reveal className="text-center">
@@ -379,7 +379,7 @@ export default async function LandingPage() {
       </Section>
 
       <footer className="px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 border-t border-dashed border-[#DED8CF] py-10 text-xs text-[#78786C]">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 border-t border-dashed border-[#DED8CF] py-10 text-xs text-[#676256]">
           <span className="font-display text-base italic text-[#2C2C24]">Nexus Work</span>
           <span>{t("footer.tagline")}</span>
         </div>

@@ -60,9 +60,9 @@ export async function DoThisNextCard({
           </span>
         ) : null}
       </div>
-      <p className="mt-3 max-w-2xl text-[#78786C]">{action.blurb}</p>
+      <p className="mt-3 max-w-2xl text-[#676256]">{action.blurb}</p>
       {showMinutes ? (
-        <p className="mt-1 text-xs font-semibold text-[#A6A192]">{t("aboutMinutes", { count: minutes! })}</p>
+        <p className="mt-1 text-xs font-semibold text-[#6E6A5B]">{t("aboutMinutes", { count: minutes! })}</p>
       ) : null}
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <Link href={action.href}>
@@ -74,7 +74,7 @@ export async function DoThisNextCard({
         {showPill ? (
           <Link
             href="/dashboard/review"
-            className="inline-flex items-center border-b-0 rounded-full bg-[#C18C5D]/15 px-3 py-1.5 text-xs font-bold text-[#9A6A3D] transition-colors hover:bg-[#C18C5D]/25"
+            className="inline-flex items-center border-b-0 rounded-full bg-[#8F5E35]/15 px-3 py-1.5 text-xs font-bold text-[#9A6A3D] transition-colors hover:bg-[#8F5E35]/25"
           >
             {t("dueReview", { count: dueReviewCount })}
           </Link>

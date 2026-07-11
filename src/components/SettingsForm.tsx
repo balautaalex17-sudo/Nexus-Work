@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
 
-const labelClass = "mb-2 ml-5 block text-xs font-bold uppercase tracking-wider text-[#78786C]";
+const labelClass = "mb-2 ml-5 block text-xs font-bold uppercase tracking-wider text-[#676256]";
 const selectClass =
   "h-12 w-full rounded-full border border-[#DED8CF] bg-white/60 px-5 text-sm text-[#2C2C24] outline-none transition-all duration-200 focus-visible:border-[#5D7052] focus-visible:ring-2 focus-visible:ring-[#5D7052]/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FDFCF8]";
 
@@ -19,7 +19,7 @@ function SectionBlock({ title, hint, children }: { title: string; hint?: string;
     <div className="flex flex-col gap-4">
       <div>
         <h2 className="font-display text-xl text-[#2C2C24]">{title}</h2>
-        {hint ? <p className="text-sm text-[#78786C]">{hint}</p> : null}
+        {hint ? <p className="text-sm text-[#676256]">{hint}</p> : null}
       </div>
       <div className="grid gap-5 sm:grid-cols-2">{children}</div>
     </div>

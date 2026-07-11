@@ -27,7 +27,7 @@ import type { CSSProperties } from "react";
 // float is `alternate` 0→dx); the dev assertion enforces rest±drift stays in band.
 
 const MOSS = "#5D7052";
-const CLAY = "#C18C5D";
+const CLAY = "#8F5E35";
 const INK = "#2C2C24";
 const NAVY = "#183F73";
 

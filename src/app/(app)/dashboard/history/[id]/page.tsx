@@ -27,7 +27,7 @@ export default async function HistoryReviewPage({ params }: HistoryPageProps) {
   return (
     <div className="px-4 sm:px-6 lg:px-8">
       <div className="mx-auto mb-6 flex w-full max-w-[960px] flex-wrap items-baseline justify-between gap-3 text-sm">
-        <span className="text-[#78786C]">
+        <span className="text-[#676256]">
           <span className="mr-2 inline-flex rounded-full bg-[#E6DCCD] px-2.5 py-0.5 text-xs font-bold text-[#4A4A40]">
             {attempt.row.exam}
           </span>

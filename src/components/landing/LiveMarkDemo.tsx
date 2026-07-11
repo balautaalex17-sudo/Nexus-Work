@@ -236,12 +236,12 @@ export function LiveMarkDemo() {
             </span>
             <span className="font-display text-[15px] font-semibold text-[#2C2C24]">{v.paper}</span>
           </div>
-          <p className="text-xs text-[#A6A192]">{v.range}</p>
-          <p className="mt-2 text-[13px] text-[#78786C]">{v.instruction}</p>
+          <p className="text-xs text-[#6E6A5B]">{v.range}</p>
+          <p className="mt-2 text-[13px] text-[#676256]">{v.instruction}</p>
 
           {/* Question */}
           <p className="mt-5 text-[15px] leading-relaxed text-[#2C2C24]">
-            <span className="mr-2 font-bold text-[#78786C]">{v.qNum}</span>
+            <span className="mr-2 font-bold text-[#676256]">{v.qNum}</span>
             {v.before}{" "}
             <span className="mx-0.5 inline-block min-w-[64px] border-b-2 border-[#DED8CF] align-middle" />{" "}
             {v.after}
@@ -270,7 +270,7 @@ export function LiveMarkDemo() {
                       "flex h-6 w-6 flex-none items-center justify-center rounded-full border text-[11px] font-bold transition-colors duration-300",
                       isChosen
                         ? "border-[#5D7052] bg-[#5D7052] text-white"
-                        : "border-[#DED8CF] text-[#78786C]",
+                        : "border-[#DED8CF] text-[#676256]",
                     )}
                   >
                     {LETTERS[i]}
@@ -302,7 +302,7 @@ export function LiveMarkDemo() {
 
           {/* Footer */}
           <div className="mt-5 flex items-center justify-between border-t border-[#F0EBE2] pt-4">
-            <span className="text-xs font-semibold tabular-nums text-[#A6A192]">{v.counter}</span>
+            <span className="text-xs font-semibold tabular-nums text-[#6E6A5B]">{v.counter}</span>
             <span
               className={cn(
                 "rounded-full px-4 py-1.5 text-xs font-bold transition-colors duration-300",
@@ -343,10 +343,10 @@ export function LiveMarkDemo() {
               <p className="text-[13px] font-bold text-[#5D7052]">{v.verdictTitle}</p>
               <p className="mt-1 text-[13px] leading-relaxed text-[#5C5C50]">{v.verdict}</p>
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="rounded-full border border-[#DED8CF] bg-white px-3 py-1 text-[11px] font-semibold text-[#78786C]">
+                <span className="rounded-full border border-[#DED8CF] bg-white px-3 py-1 text-[11px] font-semibold text-[#676256]">
                   {v.tag}
                 </span>
-                <span className="text-[11px] font-semibold text-[#A6A192]">{t("demo.addToNotes")}</span>
+                <span className="text-[11px] font-semibold text-[#6E6A5B]">{t("demo.addToNotes")}</span>
               </div>
             </div>
           </div>

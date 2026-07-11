@@ -19,7 +19,7 @@ export default async function WritingLoading() {
         <h1 className="mb-3 font-display text-3xl font-bold text-[#2C2C24] md:text-4xl">
           {t("loading.writingFeedback.title")}
         </h1>
-        <p className="mb-6 text-[#78786C]">{t("loading.writingFeedback.description")}</p>
+        <p className="mb-6 text-[#676256]">{t("loading.writingFeedback.description")}</p>
         <KangarooLoader expectedMs={15000} />
       </Card>
     </Section>

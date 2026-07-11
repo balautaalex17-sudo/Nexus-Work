@@ -56,7 +56,7 @@ export function MiniDrillPanel({ word, exam, partType }: MiniDrillPanelProps) {
   }
 
   if (state.status === "loading") {
-    return <p className="text-sm text-[#78786C]">{t("miniDrill.generating")}</p>;
+    return <p className="text-sm text-[#676256]">{t("miniDrill.generating")}</p>;
   }
 
   if (state.status === "error") {
@@ -144,7 +144,7 @@ export function MiniDrillPanel({ word, exam, partType }: MiniDrillPanelProps) {
             </button>
             <button
               type="button"
-              className="text-[#78786C] hover:underline"
+              className="text-[#676256] hover:underline"
               onClick={() => setState({ status: "idle" })}
             >
               {t("miniDrill.hide")}
