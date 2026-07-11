@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { PracticeSelectorForm } from "@/components/PracticeSelectorForm";
+import { StartTour } from "@/components/tours/StartTour";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
@@ -44,8 +45,9 @@ export default async function PracticeSelectorPage() {
 
   return (
     <>
+      <StartTour tours={["practice"]} />
       <PracticeSelectorForm />
-      <Section maxWidth="2xl" spacing="default">
+      <Section maxWidth="2xl" spacing="default" data-tour="practice-realism">
         <div className="mb-6">
           <p className="eyebrow mb-2">{t("sections.examRealismEyebrow")}</p>
           <h2 className="font-display text-2xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
@@ -56,7 +58,7 @@ export default async function PracticeSelectorPage() {
           {EXAM_REALISM.map((item, i) => card(item, i))}
         </div>
       </Section>
-      <Section maxWidth="2xl" spacing="default">
+      <Section maxWidth="2xl" spacing="default" data-tour="practice-content">
         <div className="mb-6">
           <p className="eyebrow mb-2">{t("sections.yourContentEyebrow")}</p>
           <h2 className="font-display text-2xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
@@ -67,7 +69,7 @@ export default async function PracticeSelectorPage() {
           {YOUR_CONTENT.map((item, i) => card(item, i))}
         </div>
       </Section>
-      <Section maxWidth="2xl" tone="stone" spacing="default">
+      <Section maxWidth="2xl" tone="stone" spacing="default" data-tour="practice-speaking">
         <div className="mb-6">
           <p className="eyebrow mb-2">{t("sections.speakingLabEyebrow")}</p>
           <h2 className="font-display text-2xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">

@@ -303,7 +303,14 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
         const papers = uniquePapers(group.rows);
 
         return (
-          <Card key={groupKey} id={groupKey} shapeIndex={groupIndex} lift className="p-0">
+          <Card
+            key={groupKey}
+            id={groupKey}
+            shapeIndex={groupIndex}
+            lift
+            className="p-0"
+            data-tour={groupIndex === 0 ? "mist-library" : undefined}
+          >
             <div className="p-6">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
@@ -338,7 +345,10 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
                   />
                 </button>
 
-                <div className="flex flex-wrap items-center gap-3 border-l border-[#DED8CF] pl-3">
+                <div
+                  className="flex flex-wrap items-center gap-3 border-l border-[#DED8CF] pl-3"
+                  data-tour={groupIndex === 0 ? "mist-practice" : undefined}
+                >
                   <Link
                     href={`/dashboard/mistakes?mode=drill&level=${group.exam}&part=${group.part}&practice=similar`}
                   >
@@ -407,7 +417,7 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
                 </div>
 
                 <div className="divide-y divide-[#DED8CF]/70">
-                  {group.rows.map((mistake) => {
+                  {group.rows.map((mistake, rowIndex) => {
                     const key = refKey(mistake);
                     const checked = selected.has(key);
                     const isWritingFeedback = mistake.kind === "writing_feedback";
@@ -493,6 +503,7 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
                             size="sm"
                             disabled={pending}
                             className="text-[#A85448] hover:bg-[#A85448]/10 hover:text-[#A85448]"
+                            data-tour={groupIndex === 0 && rowIndex === 0 ? "mist-dismiss" : undefined}
                             onClick={() => setMistakeToDelete(mistake)}
                           >
                             {t("library.deleteMistake")}

@@ -25,5 +25,22 @@
   "placement": {
     "intro": { "title": "Find your level", "body": "This test finds your level so Nexus can meet you there. Questions adapt to your answers — it gets harder when you're right, easier when you're not. Answer honestly; there's no penalty and nothing here counts against your progress." },
     "finish": { "title": "What happens after", "body": "When you finish, your level is saved to your profile and your dashboard and study plan calibrate to it." }
+  },
+  "practice": {
+    "intro": { "title": "Practise real papers", "body": "This is where you practise real exam papers — 20 exams across English, Spanish and French." },
+    "selector": { "title": "Pick exam and part", "body": "Pick your exam and a paper part. Each part is a real task type from the actual exam." },
+    "begin": { "title": "Begin", "body": "Hit Begin and a fresh, unique paper is generated for you — you'll never get the same one twice." },
+    "realism": { "title": "The real thing", "body": "Ready for the real thing? Timed mocks simulate full exam conditions, and the test builder lets you assemble a custom paper. You can also print worksheets as PDF." },
+    "content": { "title": "Your own content", "body": "Paste any text you're reading and turn it into exercises, or drill your own word list in context." },
+    "speaking": { "title": "Speaking lab", "body": "Live speaking practice with an AI examiner — full interviews, shadowing, and word-stress drills. Just talk; it listens and grades." }
+  },
+  "mistakes": {
+    "intro": { "title": "Your mistakes, collected", "body": "Every mistake you make is collected here so it never happens twice." },
+    "triage": { "title": "Today's focus", "body": "Your daily priorities: what to review today, picked automatically." },
+    "library": { "title": "The mistake library", "body": "Mistakes grouped by exam part. Expand a part to see each question you missed." },
+    "practice": { "title": "Fix a weak part", "body": "Two ways to fix a weak part: 'Practice similar' generates new questions targeting the same skill; 'Retry exact' replays the original questions." },
+    "drillsets": { "title": "Build your own drill set", "body": "Hand-pick specific mistakes from the library into a named drill set — your personal worksheet. Drill it as many times as you want; your sets live in the Drill sets view." },
+    "dismiss": { "title": "Remove a mistake", "body": "Done with a mistake, or it was a one-off typo? Dismiss it and it leaves the library and stops counting against your stats. This is how you keep the library honest." },
+    "review": { "title": "The review queue", "body": "Fixed mistakes come back for a check-up on a schedule — clear the queue and they're gone for good." }
   }
 }

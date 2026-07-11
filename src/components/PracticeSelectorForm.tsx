@@ -99,7 +99,7 @@ export function PracticeSelectorForm() {
   })).filter((paper) => paper.options.length > 0);
 
   return (
-    <Section maxWidth="2xl" spacing="sm">
+    <Section maxWidth="2xl" spacing="sm" data-tour="practice-selector">
       <p className="eyebrow mb-3">{t("selector.eyebrow")}</p>
       <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight text-[#2C2C24] mb-3">
         {t("selector.heading")}
@@ -261,7 +261,10 @@ export function PracticeSelectorForm() {
             </div>
           ) : null}
 
-          <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-4 z-30">
+          <div
+            className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-4 z-30"
+            data-tour="practice-begin"
+          >
             <Card
               shapeIndex={0}
               className="flex flex-wrap items-center justify-between gap-4 bg-white/85 backdrop-blur-md px-6 py-5"
