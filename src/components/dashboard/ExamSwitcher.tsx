@@ -70,7 +70,7 @@ export function ExamSwitcher({ current }: { current: Exam }) {
   const subtitle = EXAM_REGISTRY[value].display.subtitle;
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center gap-3" data-tour="dash-exam">
       <label htmlFor="dashboard-exam" className="eyebrow !mb-0 text-[#676256]">
         {t("label")}
       </label>

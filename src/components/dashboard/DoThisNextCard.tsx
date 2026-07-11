@@ -45,6 +45,7 @@ export async function DoThisNextCard({
       shapeIndex={SHAPE_BY_KIND[action.kind] ?? 2}
       className="reveal relative h-full overflow-hidden"
       style={{ "--reveal-delay": `${revealDelay}s` } as CSSProperties}
+      data-tour="dash-next"
     >
       <BlobField
         animate
