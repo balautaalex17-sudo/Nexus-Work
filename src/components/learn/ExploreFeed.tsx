@@ -479,7 +479,10 @@ function ForYouPortal({
   return (
     <div className="space-y-7">
       {hero && (
-        <div className="grid gap-3 lg:grid-cols-3 lg:gap-4">
+        // Explicit grid-cols-1: a bare auto track floors at the rows' nowrap-meta
+        // min-content and can overflow the container at large Android font scales;
+        // grid-cols-N compiles to minmax(0,1fr) which caps it.
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-3 lg:gap-4">
           <div className="lg:col-span-2">
             <HeroCard item={hero} fill saved={savedIds.has(hero.id)} onToggleSave={onToggleSave} />
           </div>
@@ -774,7 +777,7 @@ function Chip({ label, active, onClick }: { label: string; active: boolean; onCl
 function PortalSkeleton() {
   return (
     <div className="space-y-7">
-      <div className="grid gap-3 lg:grid-cols-3 lg:gap-4">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3 lg:gap-4">
         <div className="aspect-[16/10] animate-pulse rounded-[1.5rem] bg-[#EDE8E1] sm:aspect-[16/9] lg:col-span-2 lg:aspect-auto lg:min-h-[380px]" />
         <div className="flex flex-col gap-3">
           {Array.from({ length: 3 }).map((_, i) => (

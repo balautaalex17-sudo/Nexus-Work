@@ -47,7 +47,7 @@ export function StickyCta() {
         </span>
         <Link
           href="/signup"
-          className="rounded-full bg-[#5D7052] px-4 py-2 max-lg:px-5 max-lg:py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#486040]"
+          className="flex-none whitespace-nowrap rounded-full bg-[#5D7052] px-4 py-2 max-lg:px-5 max-lg:py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#486040]"
         >
           {t("cta.startFree")}
         </Link>

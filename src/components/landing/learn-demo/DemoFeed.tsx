@@ -112,7 +112,10 @@ export function DemoFeed({
         {/* "For you" band — hero + quick-scan rail, like the portal. */}
         <div className="mt-5">
           <SectionHeader title={t("learnDemo.forYou")} />
-          <div className="grid gap-3 lg:grid-cols-[1.6fr_1fr] lg:gap-4">
+          {/* Bare fr/auto tracks floor at content min-width, and the rows' nowrap
+              metas blow the track past the container at large Android font scales —
+              minmax(0,…) caps it. */}
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-4">
             <HeroCard story={hero} category={labelOf(hero)} onOpen={() => onOpenArticle(hero.id)} />
             <div className="flex flex-col gap-3">
               {rail.map((s) => (
@@ -201,7 +204,7 @@ function HeroCard({ story, category, onOpen }: { story: ShowcaseStory; category:
           <span className="mb-2 inline-flex rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#D8D3C4]">
             {category}
           </span>
-          <h3 className="font-display text-xl font-bold leading-snug text-[#F5F1E6] sm:text-2xl">{story.headline}</h3>
+          <h3 className="line-clamp-3 font-display text-xl font-bold leading-snug text-[#F5F1E6] sm:text-2xl">{story.headline}</h3>
         </div>
       </button>
     );
@@ -230,7 +233,9 @@ function HeroCard({ story, category, onOpen }: { story: ShowcaseStory; category:
       </span>
 
       <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
-        <h3 className="font-display text-[1.45rem] font-bold leading-tight text-white sm:text-[1.7rem] [text-shadow:0_1px_12px_rgba(0,0,0,0.35)]">
+        {/* Clamp mirrors the real portal HeroCard: live headlines can be 5+ lines
+            and would overflow the aspect-ratio card. */}
+        <h3 className="line-clamp-3 font-display text-[1.45rem] font-bold leading-tight text-white sm:text-[1.7rem] [text-shadow:0_1px_12px_rgba(0,0,0,0.35)]">
           {story.headline}
         </h3>
         <Meta story={story} overlay />
@@ -249,7 +254,7 @@ function CompactStoryRow({ story, category, onOpen }: { story: ShowcaseStory; ca
     >
       <div className="min-w-0 flex-1">
         <p className="mb-0.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#5D7052]">{category}</p>
-        <h3 className="font-display text-[15px] font-bold leading-snug text-[#2C2C24]">{story.headline}</h3>
+        <h3 className="line-clamp-3 font-display text-[15px] font-bold leading-snug text-[#2C2C24]">{story.headline}</h3>
         <Meta story={story} small />
       </div>
       <Thumb story={story} className="h-[72px] w-[96px] rounded-xl" />
@@ -268,7 +273,7 @@ function ListRow({ story, category, onOpen }: { story: ShowcaseStory; category: 
       <Thumb story={story} className="h-[64px] w-[88px] rounded-xl" />
       <div className="min-w-0 flex-1">
         <p className="mb-0.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#5D7052]">{category}</p>
-        <h3 className="font-display text-[15px] font-bold leading-snug text-[#2C2C24]">{story.headline}</h3>
+        <h3 className="line-clamp-3 font-display text-[15px] font-bold leading-snug text-[#2C2C24]">{story.headline}</h3>
         <Meta story={story} small />
       </div>
     </button>
