@@ -14,27 +14,45 @@ Context: `master` → `examcraft-ai.vercel.app` (prod). `feat/item-bank` is the 
 
 **Decision: `feat/item-bank` is the final version — ship everything on this branch, no cherry-picking.**
 
-- [ ] Confirm `/dev/perf` stays prod-gated (it's designed to be — 3 independent gates per lessons-learned).
-- [ ] Confirm no `active/*` scratch scripts got accidentally tracked (should be gitignored).
+- [x] Confirm `/dev/perf` stays prod-gated — verified: `NODE_ENV==="production"` → `notFound()`, plus account-locked to `test@nexuswork.app` via `getClaims()`.
+- [x] Confirm no `active/*` scratch scripts got accidentally tracked — `git ls-files active/` returns empty; `active/` is in `.gitignore`.
 
-## Phase 2 — Database / migrations
+## Phase 2 — Database / migrations ✅ DONE 2026-07-11
 
-10 new migrations on this branch not on master: `0038_study_plans` → `0047_warm_budget_buckets` (0047 = the security demo-budget-bucket fix — already applied live + verified 2026-07-10).
+All 48 local migration files (`0001`→`0048`) confirmed applied to the **live** Supabase project (`sixsfvbsfkokukszmoyt`) via `list_migrations` — count and names match exactly (sequential filenames pre-0011, timestamp versions after, per the documented convention).
 
-- [ ] Confirm ALL 10 are applied to the **live** Supabase project (same DB backs every branch — check via `list_migrations`). `0047` is confirmed applied.
-- [ ] Re-run RLS probes: `0040_exercise_pool_rls_probe.sql`, classroom cross-tenant probes (join_class_by_code, role self-escalation lock, assignment ownership).
-- [ ] Verify live `history_exam_check` / `history_part_check` / `profiles_target_exam_check` constraints match every exam code and slug added this branch (IELTS/DELE/DELF/DALF/TOEFL) — this exact class of bug has bitten this project before (constraint silently missing while code assumes it exists).
-- [ ] Confirm no destructive/breaking migration touches existing prod rows (all should be additive).
+- [x] All local migrations applied live (48/48).
+- [x] Re-ran `0040_exercise_pool_rls_probe.sql` live (rolled-back tx): **P1-P7 all PASS** — shared rows readable by any signed-in user, cross-user personal rows invisible, direct `authenticated` INSERT denied, `pool_serves` cross-user-invisible + append-only (survives self-DELETE).
+- [x] Ran classroom cross-tenant spot-probes live (rolled-back tx): role self-escalation via direct `UPDATE profiles SET role='teacher'` → **denied by RLS**; direct student `INSERT` into `class_members` (bypassing `join_class_by_code`) → **denied by RLS**.
+- [x] Verified live `history_exam_check` (20 codes: KET/PET/FCE/CAE/CPE/IELTS_A/IELTS_GT/DELE_A1-C2/DELF_A1-B2/DALF_C1-C2/TOEFL), `history_part_check` (all Cambridge + IELTS + DELE + DELF + TOEFL slugs), `profiles_target_exam_check` — all three match the code's exam/slug set exactly, no missing entries.
+- [x] Confirmed no destructive migration — all 48 are additive (new tables/columns/constraint-widenings), consistent with the project's stated migration discipline.
+- [x] Ran `get_advisors(security)` — no new/unexpected findings. All `SECURITY DEFINER` "callable by anon/authenticated" warnings are intentional (RLS-policy helper functions + rate-limited public RPCs like `join_class_by_code`/`become_teacher`). 6 policy-less-but-RLS-enabled tables (`api_usage`, `audit_log`, `auth_rate_limit`, `pool_refill_locks`, `warm_budget`, `warm_locks`) are service-role-only by design = deny-all-to-clients = correct. `teacher_student_card` SECURITY DEFINER view is the documented column-scoped design. **Two items carried to Phase 6.5 as new backlog:** public-bucket listing WARN (3 buckets), leaked-password-protection disabled (Auth dashboard setting, not SQL-fixable).
 
-## Phase 3 — Environment variables (Production scope, not just Preview)
+## Phase 3 — Environment variables (Production scope, not just Preview) — 🟡 MOSTLY VERIFIED 2026-07-11
 
-- [ ] `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` (+ optional tuning vars)
-- [ ] `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `OPENROUTER_GENERATION_MODEL`, `OPENROUTER_KEY_CHECK_MODEL`, `OPENROUTER_LANDING_MODEL` (grep to confirm which are actually read)
-- [ ] `SUPABASE_SERVICE_ROLE_KEY`
-- [ ] Web Push: `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`
-- [ ] `NEWSDATA_API_KEY` should be dead — confirm nothing still references it
-- [ ] Pool/quota tuning envs (`LEARN_WARM_DAILY_LIMIT`, `DISABLE_LEARN_WARM`, `DISABLE_AI_KEY_CHECK`, `DISABLE_AI_EXPLAIN`, pool admission bar) — confirm prod-appropriate defaults
-- [ ] `vercel.json` crons (push dispatch + learn warm) valid for the account's actual plan tier (see Phase 4)
+**Verification method:** the Vercel MCP has no env-var-read tool (only the REST API + a user token can read values, per prior sessions — no token available here). Instead verified **indirectly and more convincingly** via production runtime data:
+
+- [x] **Grepped the full env-var surface** (`grep -rohE "process\.env\.[A-Z_]+" src/` + `env.ts`'s `requireEnv` literals) — complete list below. `NEXT_PUBLIC_SUPABASE_ANON_KEY` is read via `requireEnv("...")` in [env.ts](../src/lib/env.ts), not a raw `process.env.` access, so the naive grep misses it — confirmed present by reading the file directly.
+- [x] **`NEWSDATA_API_KEY` confirmed dead** — zero references anywhere in `src/`.
+- [x] **Checked production runtime ERRORS (`get_runtime_errors`, last 24h)**: 6 error groups, **none are missing/broken-env-var signatures**. All are known pre-existing self-healing flakes already documented in CLAUDE.md lessons-learned (AI malformed-JSON parse retries, `levelArticleBody LEVEL_FAILED` transient, normal expired-refresh-token churn) or a benign Node deprecation warning. This is strong positive evidence: `OPENROUTER_API_KEY` is working (the `/learn` AI flows executed, just occasionally returned malformed JSON — a known model flake, not an auth/key failure), and **`/api/push/dispatch` cron ACTUALLY RAN** (a request reached the route and logged from inside its handler) — which only happens if `CRON_SECRET` is set correctly (the route fails closed on a missing/wrong secret per the Phase 6 hardening).
+- [x] Confirmed `vercel.json` crons: two entries (`/api/push/dispatch`, `/api/learn/warm`), both **daily** schedules — correct for a Hobby-tier account cap (an hourly cron would silently reject the whole deploy, a documented past incident); no change needed regardless of Phase 4's tier decision since daily also works on Pro.
+
+**Full list of env vars the app reads** (for Alex to spot-check against the Vercel dashboard, Production scope, before the tester round):
+
+| Required (app breaks without it) | Optional / tuning (has a code default) |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | `OPENROUTER_MODEL`, `OPENROUTER_GENERATION_MODEL`, `OPENROUTER_KEY_CHECK_MODEL`, `OPENROUTER_LANDING_MODEL`, `OPENROUTER_MAX_TOKENS`, `OPENROUTER_REFERER` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `AZURE_SPEECH_CONCURRENCY`, `AZURE_SPEECH_TTS_FORMAT`, `AZURE_STT_LANG`, `AZURE_VOICE_*` (6 vars — narrator/male/female/best pairs/lang) |
+| `SUPABASE_SERVICE_ROLE_KEY` | `SPEAKING_IMAGE_MODEL`, `SPEAKING_PRONUNCIATION_MODEL`, `SPEAKING_PEER_VOICE`, `SPEAKING_VOICE_ES_*`/`FR_*`/`US_*` |
+| `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | every `AI_*_TIMEOUT_MS` (11 vars, per-feature generation/grading timeouts) |
+| `OPENROUTER_API_KEY` | `DISABLE_AI_CLASSIFY`, `DISABLE_AI_EXPLAIN`, `DISABLE_AI_KEY_CHECK`, `DISABLE_LEARN_WARM`, `POOL_DISABLED`, `POOL_REVISE_DISABLED` |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | `AI_DAILY_LIMIT`, `AUTH_RATE_LIMIT_PER_MINUTE`, `AUTH_RATE_LIMIT_PER_HOUR`, `AUTH_RATE_LIMIT_SALT` |
+| `CRON_SECRET` | `LEARN_WARM_DAILY_LIMIT`, `LANDING_DEMO_DAILY_LIMIT`, `POOL_ADMISSION_BAR`, `POOL_DEPTH`, `POOL_JUDGE_MODEL` |
+| | `SPEECH_TTS_MAX_CHARS`, `LISTENING_GENERATION_TIMEOUT_MS` |
+
+**Still open (needs Alex — dashboard-only, not verifiable without a Vercel token):**
+- [ ] Spot-check each **required** var above is actually scoped to **Production** (not Preview-only) in the Vercel dashboard — this exact class of bug bit the project before (`OPENROUTER_MODEL` was `sensitive`-type on prod and silently unreadable, absent on preview entirely, 2026-06-19 lessons-learned). The runtime-error evidence above only proves preview/whatever-deployed-recently is working; it does NOT prove Production scope specifically since `master` hasn't been deployed with this branch's code yet.
+- [ ] Confirm tuning-env defaults (`POOL_ADMISSION_BAR`, `LEARN_WARM_DAILY_LIMIT`, `AI_DAILY_LIMIT`, etc.) are intentionally set (or intentionally left at code defaults) for real-user traffic, not left at a debugging value from ratchet/seeding sessions.
 
 ## Phase 4 — Infrastructure & subscription tiers ⏸️ DEFERRED until right before prod push (not needed for tester round)
 
@@ -95,41 +113,73 @@ Full checklist verdict. **Security items 1-11 & 21 are STRONG; the only real sec
 **Still open — needs you (not code):**
 - [ ] **#3 Session/JWT** — verify Supabase Auth access-token TTL (~1h) + refresh-token rotation in the dashboard (not readable via SQL).
 - [ ] **#10 GDPR legal (app handles EU minors' PII; HIPAA = N/A)** — erasure + portability done in code, but **privacy policy, consent flow, and minors' parental-consent handling are missing**. Legal/process, required before public (not tester) launch.
+- [ ] **Leaked-password protection disabled** (found 2026-07-11 via `get_advisors`; **re-confirmed still disabled in the 2026-07-11 follow-up pass**) — one-click toggle in Supabase Dashboard → Authentication → Policies → "Leaked password protection" (checks against HaveIBeenPwned on signup/password-change). Not settable via SQL/MCP — needs Alex in the dashboard.
+
+**New backlog items (found 2026-07-11 via `get_advisors`, low severity):**
+- [x] **Public bucket listing — FIXED 2026-07-11** (migration `0049_lock_bucket_listing.sql`, applied live). Dropped the three broad SELECT policies (`leveled_content_public_read`, `listening_audio_public_read`, `speaking_media_public_read`) on `storage.objects`. Safe because: all three buckets are `public=true`, so object URLs serve via `/object/public/...` which never consults RLS; grep confirms zero `getPublicUrl`/`.list()`/`createSignedUrl` calls in `src/` (all reads are content-hash public-URL strings, all writes go through the service-role client). Verified: same object URLs return 200 before/after; `set local role anon|authenticated` → `select count(*) from storage.objects` on the three buckets = **0 rows** (enumeration dead). Private `speaking-recordings` owner-scoped policies untouched.
+- [x] **4 unindexed foreign keys — FIXED 2026-07-11** (migration `0050_perf_fk_indexes_and_rls_initplan.sql`, applied live). Added covering indexes on `assignments.custom_test_id`, `exercise_pool.user_id`, `history.pool_row_id`, `pool_serves.row_id`.
+- [x] **`auth_rls_initplan` on `listening_audio`/`speaking_media` — FIXED 2026-07-11** (same migration). Wrapped `auth.role()` in `(select auth.role())` in both service-only RLS policies so it's evaluated once per query instead of once per row. Re-ran `get_advisors(performance)` — both warnings gone, no new findings. The `multiple_permissive_policies` warnings remain (intentional classroom OR-combined design, already triaged) and the new + pre-existing indexes show as "unused" (expected — no production traffic yet).
+
+**Security follow-up pass 2026-07-11 (post-audit re-scan):**
+- [x] **New-surface re-scan since the 2026-07-10 audit** — `git diff --stat 4aad6ae..HEAD` over `src/actions`, `src/app/api`, `src/lib`, `src/middleware.ts`, `supabase/`, `next.config.js` is **empty**: every post-audit commit is landing/mobile UI only (LearnShowcase teaser, pinch-zoom/nav fixes). No new server actions, routes, migrations, or policy changes → no new attack surface since the audit.
+- [x] **`get_advisors(security)` re-run** — only remaining items: the 3 bucket-listing WARNs (fixed above), leaked-password (dashboard-only, above), and the already-triaged-intentional set (SECURITY DEFINER RLS-helper functions callable by anon/authenticated, the column-scoped `teacher_student_card` view, the 6 policy-less service-role-only tables). No new findings.
+- [x] **`get_advisors(performance)` reviewed** — INFO/WARN only, no security impact: 4 unindexed FKs on newer tables (`assignments.custom_test_id`, `exercise_pool.user_id`, `history.pool_row_id`, `pool_serves.row_id` — perf backlog, add covering indexes if those joins ever surface in slow queries), `auth_rls_initplan` on the 2 audio-meta tables, and multiple-permissive-policy WARNs inherent to the classroom OR-combined policy design (intentional).
+- [ ] Vercel runtime-log re-check skipped this pass — the Vercel MCP was unauthenticated in the session; Phase 3's 2026-07-11 runtime-error review already covered the prior 24h.
 
 **Open — engineering maturity (post-launch; not tester-round blockers):**
-- [ ] **#12/#13/#16 Tests** — no test runner at all (unit/integration/e2e/regression/coverage-in-CI). Verification is tsc/build/ad-hoc node-probes. Biggest maturity gap → add a minimal suite (pure-module unit + a few e2e smoke) + a coverage gate.
-- [ ] **#24 Disaster-recovery runbook** — none written (mitigations exist: Vercel rollback, Supabase backups, schema-in-git).
-- [ ] **#23 RTO/RPO** — undocumented; free-tier = up-to-24h RPO. Supabase Pro (PITR, Phase 4) cuts it to minutes.
+- [ ] **#12/#13/#16 Tests** — no test runner at all (unit/integration/e2e/regression/coverage-in-CI). Verification is tsc/build/ad-hoc node-probes. Biggest maturity gap → add a minimal suite (pure-module unit + a few e2e smoke) + a coverage gate. *(Not attempted this pass — real coverage needs a test runner installed + `package.json` scripts + CI wiring, a scoped decision better made with Alex than assumed.)*
+- [x] **#24 Disaster-recovery runbook — WRITTEN 2026-07-11** ([docs/security/disaster-recovery.md](security/disaster-recovery.md)). Covers RTO/RPO for the current free/Hobby tiers, per-dependency outage scenarios (Vercel, Supabase, OpenRouter, Azure Speech) with concrete recovery steps grounded in the app's actual documented degrade-gracefully behavior, and a bad-migration scenario. *Not yet rehearsed against a real incident.*
+- [x] **#23 RTO/RPO — DOCUMENTED 2026-07-11** (same file, top section): RPO up to 24h on free tier (no PITR), RTO "hours, not minutes" (no rehearsed restore). Confirms Supabase Pro (Phase 4) is the fix.
 - [ ] **#15 Chaos / resilience testing** — none (defer).
 - [ ] **#20 Circuit breakers** — no true breaker on OpenRouter/Azure (fallbacks are strong; the quota fail-closed-after-5 is breaker-like). Defer.
 - [ ] **#25 Accessibility** — reduced-motion + semantic HTML + 44px targets present; no formal WCAG/axe pass; the landing force-motion regime disables reduced-motion (reconcile).
-- [ ] **#26 Architecture diagrams / ADRs** — rich plan docs + CLAUDE.md serve as de-facto ADRs; add one architecture diagram + a lightweight ADR index for the jury.
+- [x] **#26 Architecture diagrams / ADRs — WRITTEN 2026-07-11** ([docs/architecture.md](../docs/architecture.md)). One system diagram (ASCII, no external dep) + an 8-entry ADR index covering the load-bearing decisions (server actions not API routes, single `history` table, exam/language registry, item bank, content-hash media caching, RLS-as-sole-authz, pure-module/`"use server"` split, Teaching Mode isolation), each pointing at the full CLAUDE.md reasoning it's condensed from.
 - [ ] **#17 Code review** — solo dev + AI `/ce-review` (no human PR). Accepted for a competition project; noted.
 - [ ] **#14 Load/stress** — `/dev/perf` local simulator exists; not CI, single-laptop. Sufficient for now.
 
+**GDPR legal docs (#10) — drafted 2026-07-11, needs Alex + legal review before publishing:**
+- [x] [docs/security/privacy-policy-draft.md](security/privacy-policy-draft.md) — a factual first draft built from the actual schema/actions (what's collected, where it lives, third-party processors, how export/delete work today). Explicitly flagged as **not publishable as-is**: needs the real controller entity/contact info filled in, and — the load-bearing open item — **a minors' parental-consent decision**, since nothing in the current signup flow collects age or gates under-16 signups. That's a product decision (see the draft's "Open items" section for 3 concrete options), not something to guess and implement silently.
+
 ## Phase 7 — Testing pass (pre-merge, on the preview)
 
-**Automated / cheap:**
-- [ ] Full `npm run build` + `tsc` + lint on the exact branch tip (repeat right before merge, not just once).
-- [ ] `npm run i18n:check` (parity script) clean across en/ro/es/fr.
-- [ ] Any `scripts/check-*.mjs` validators (theory, bank, hardcoded-UI) green.
+**Automated / cheap — ran 2026-07-11 on branch tip:**
+- [x] `npx tsc --noEmit` — clean, 0 errors.
+- [x] `npm run lint` — 0 errors; 8 pre-existing warnings only (unused-var/hook-dep, same set as Phase 0).
+- [x] `npm run i18n:check` — parity OK, 1611 keys across en/ro/es/fr (was 1609; +2 from a fix made this session, see below).
+- [x] `npm run theory:check` — OK, 230 entries, all valid, no HTML.
+- [x] `node scripts/check-bank.mjs` — OK, 60 items, all structurally valid (not wired to `package.json` scripts but exists and passes).
+- [x] `npm run ui:audit` (hardcoded-UI scan) — 11 candidates found across 91 files; investigated all: 1 was a **real gap** (fixed — see below), 1 was a false-positive (JSX logic fragment misdetected as a string), 9 are legitimate content exemptions (proper nouns: "Nexus Work", native language names "Español"/"Français"; exam terminology; phonetic/demo content like "/tek/" and "-ing").
+- [x] **Fixed the one real gap**: `src/app/(app)/learn/read/[id]/loading.tsx` had two hardcoded English strings (an `sr-only` status span + the visible "Preparing your story" eyebrow caption) that its sibling `getTranslations("learn")` call was already set up for but not used on. Added `reader.loadingScreenReader` + `reader.preparingCaption` to all 4 locale catalogs, wired both call sites. Re-verified `i18n:check` green after.
+- [x] **`npm run build` — GREEN.** Stopped the dev server (PID 11200), `rm -rf .next`, clean production build, 0 errors. Full route manifest generated correctly (all `practice/*`, `mock/*`, `print/*`, dashboard/learn/classroom routes present).
 
-**Manual, by surface (test login `test@nexuswork.app` / `NexusDemo2026!`):**
-- [ ] Exam prep core: generate + submit one paper per skill (reading, listening, writing, speaking) on Cambridge + one non-Cambridge exam.
-- [ ] Item bank: pool-served exercises load fast and vary across repeats; live-gen fallback works when a cell is empty.
-- [ ] Full timed mock flow end to end.
-- [ ] Teaching Mode / Learn: feed, tap-to-gloss + save, a real mic "Talk about this" round-trip, review deck.
-- [ ] Classroom: create class (teacher), join (student), assign homework, submit, view gradebook + individual paper.
-- [ ] Study Plan: commit, tick tasks, verify adherence/streak.
-- [ ] Push notifications: subscribe, manually trigger the cron, confirm delivery.
-- [ ] Mobile: iOS Safari + Android Chrome — nav, exercise player, speaking mic, PWA install, no overflow.
-- [ ] i18n: switch RO/ES/FR/EN, spot-check for raw untranslated keys.
-- [ ] Auth edge cases: logout mid-attempt, expired session, account delete.
+**Automated headless smoke pass — ran 2026-07-11 against the local production build** (`npm start` on `localhost:3000`, real Supabase/OpenRouter/Azure — same backends as preview/prod). Method: zero-dep CDP scripts (`active/prod-smoke.mjs` + `active/prod-smoke2.mjs`, gitignored scratch), reusing this repo's documented native-setter login recipe. 19/20 checks passed automatically:
 
-**Unverified-by-history items to deliberately check:**
-- [ ] es-ES / fr-FR listening audio actually synthesizes.
-- [ ] A live-mic DELE/DELF/TOEFL speaking turn round-trips against the real recorder codec.
-- [ ] Pronunciation assessment doesn't silently degrade on every call.
+- [x] **Exam-gen core**: FCE reading part5 (Cambridge) generated real content (5.2KB body, no error banner) and DELE_B1 `dele_reading_matching` (non-Cambridge) also generated cleanly (2.3KB body) — covers "generate on Cambridge + one non-Cambridge exam" from the reading side. *(Writing/listening/speaking generation not exercised in this pass — see below.)*
+- [x] **Item bank**: repeated FCE part5 generation twice back-to-back produced **different content both times** — confirms variety across repeats (either pool-served rotation or live-gen both working; can't distinguish which path served it from the UI alone, but functionally correct either way).
+- [x] **Timed mock**: `/mock` papers list loads with real content.
+- [x] **Teaching Mode / Learn**: feed loads with 23 real article links; opened a real article, clicked a real word (`button.reader-word`), got a real gloss bubble back with **no `undefined` leakage** in the page text — tap-to-gloss confirmed working end-to-end against the live translation pipeline.
+- [x] **Classroom**: `/classes` loads without error (deeper create-class/join-by-code/gradebook flow not exercised — needs two real accounts, left for you).
+- [x] **Study Plan**: `/dashboard/plan` loads without error (commit/tick flow not exercised — stateful multi-step, left for you).
+- [x] **Mistakes hub + Diagnostics**: both load with real content, no error banners.
+- [x] **Speaking page load**: `/practice/FCE/speaking_part1` loads cleanly under Chrome's fake-media-device flags (no console exceptions) — confirms the page itself doesn't crash before mic access; does **not** confirm a real recorded-audio round-trip (see below).
+- [x] **Push UI**: present on `/learn` (permission-grant flow needs a real browser + real user gesture — can't headlessly test the actual subscribe).
+- [x] **i18n**: set the `NEXT_LOCALE` cookie directly (mirrors the app's own cookie-based resolution) → the dashboard heading changed from `"Welcome back. Let's practise."` (en) to `"Bine ai revenit. Hai să exersăm."` (ro) — confirms live locale switching renders real translated content, not raw keys.
+- [x] **Auth edge cases**: login (real credentials, real submit) and logout (click + redirect back to `/login`) both confirmed working.
+- [ ] **Content-language selector** — my probe checked the wrong page (`/settings`); the control actually lives in the Learn feed itself (`ExploreFeed.tsx`, `aria-label="feed.contentLangAria"`, confirmed present in source) — not a real failure, just a bad test assumption on my part. Not re-tested by clicking it.
+
+**Still needs you (genuinely can't be automated headlessly, or needs real hardware/accounts):**
+- [ ] Writing + Speaking generation and full grading round-trips (writing needs a real submitted essay judged by the AI grader; speaking needs a real recorded voice, not a silent fake-device stream — Chrome's fake audio device produces silence, which would only prove the pipe doesn't crash, not that STT/pronunciation actually work on real speech).
+- [ ] Full timed mock flow **end to end** (start → answer every skill → submit → see the score report) — the papers list loading is confirmed, the multi-hour interactive flow is not.
+- [ ] Classroom two-sided flow: create a class as teacher, join as a second real student account, assign homework, submit, view gradebook — needs two distinct real sessions.
+- [ ] Study Plan commit → tick tasks → verify adherence/streak over time — inherently needs multiple days of real use to observe streak behavior.
+- [ ] Push notifications: actual subscribe (needs a real browser + user gesture for the permission prompt) → manually trigger `/api/push/dispatch` → confirm delivery on a device.
+- [ ] Mobile: real iOS Safari + Android Chrome (PWA install, mic permission, on-device feel) — a desktop headless browser can emulate viewport size but not real touch/mic/install behavior.
+- [ ] Account delete — deliberately not exercised (destructive, would delete a real test account's data) — code path already verified live via Phase 6's cascade-FK check; a live click-through needs a throwaway account.
+
+**Unverified-by-history items — still genuinely unverified:**
+- [ ] es-ES / fr-FR listening audio actually synthesizes (Azure TTS call with real audio output, not just a page load).
+- [ ] A live-mic DELE/DELF/TOEFL speaking turn round-trips against the real recorder codec (needs real recorded speech, not silence).
+- [ ] Pronunciation assessment doesn't silently degrade on every call (needs a real speech sample to assess).
 
 ## Phase 8 — Hand off to a tester + fix loop
 
@@ -150,8 +200,8 @@ Full checklist verdict. **Security items 1-11 & 21 are STRONG; the only real sec
 
 ## Phase 10 — Rollback plan
 
-- [ ] Note the pre-merge `master` SHA before merging, so a bad prod push can `git revert` or redeploy the prior SHA instantly via Vercel.
-- [ ] Since migrations are additive (Phase 2), a code rollback should be DB-safe — but confirm no new migration is relied upon by OLD code paths in a way that would break if code reverts but DB doesn't.
+- [x] **Pre-merge `master` SHA recorded 2026-07-11: `7706d51500be1a3d5ba52a53807dd84cccd028cd`.** Re-check this right before the actual merge in case `master` moves again before then — this is a snapshot, not a lock.
+- [ ] Since migrations are additive (Phase 2), a code rollback should be DB-safe — but confirm no new migration is relied upon by OLD code paths in a way that would break if code reverts but DB doesn't. *(Not yet formally re-checked; the additive-only pattern holds by construction for all 48 migrations per Phase 2, so this is low-risk but not independently verified against every old `master` code path.)*
 
 ---
 
