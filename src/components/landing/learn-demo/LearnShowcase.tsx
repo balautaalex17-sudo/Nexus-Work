@@ -302,7 +302,7 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
         <p className="lede mx-auto mt-3 text-[15px] md:text-base">{t("learnDemo.lede")}</p>
         {/* The single trigger: says out loud that this is a live demo the
             visitor should drive, and doubles as the expand/collapse toggle. */}
-        <div className="mt-4 flex justify-center">
+        <div className="mt-4 flex justify-center md:mt-8">
           <DemoTeaser expanded={expanded} onToggle={expanded ? handleCollapse : handleExpand} />
         </div>
       </Reveal>
