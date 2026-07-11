@@ -3,8 +3,8 @@
   "nav": { "back": "Back", "next": "Next", "skip": "Skip", "done": "Got it" },
   "settings": {
     "intro": { "title": "Make Nexus yours", "body": "A quick look at the settings that matter most." },
+    "profile": { "title": "Your profile", "body": "Set your display name here. Your target exam is picked on the Dashboard, and your exam date lives in the Study Plan." },
     "languages": { "title": "Languages", "body": "Interface language changes the app; native language is what word translations and explanations use." },
-    "exam": { "title": "Your exam", "body": "Set your exam and date — the study plan and dashboard build around them." },
     "learning": { "title": "Learning preferences", "body": "Control explanations in your language, daily word-save limits, and your account data." }
   }
 }

@@ -13,4 +13,6 @@ export type TourStepDef = {
   spotlightClicks?: boolean;
   /** Tour-bus event that advances this step; when set the Next button is hidden. */
   advanceOn?: string;
+  /** Reserved for step tuning by later tours. */
+  disableBeacon?: boolean;
 };

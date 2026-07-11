@@ -69,7 +69,7 @@ export function SettingsForm({ profile }: { profile: Profile }) {
 
   return (
     <Card shapeIndex={1} className="flex flex-col gap-8">
-      <SectionBlock title={t("profile.title")} hint={t("profile.hint")}>
+      <SectionBlock title={t("profile.title")} hint={t("profile.hint")} dataTour="settings-profile">
         <div className="sm:col-span-2">
           <label htmlFor="displayName" className={labelClass}>
             {t("profile.displayName")}

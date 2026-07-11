@@ -156,7 +156,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
         // false (clicks allowed), so "not opted in" must explicitly block.
         blockTargetInteraction: !(s.spotlightClicks ?? false),
         // advanceOn steps hide the Next button (the app event advances them).
-        buttons: s.advanceOn ? INTERACTIVE_BUTTONS : undefined,
+        ...(s.advanceOn ? { buttons: INTERACTIVE_BUTTONS } : {}),
       }))
     : [];
 
