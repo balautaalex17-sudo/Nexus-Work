@@ -5,7 +5,7 @@ import type { ChartSpec } from "@/lib/exercises/types";
 // renders in the writing brief AND in the print/PDF path. The data is the
 // grader's ground truth, so what is drawn here is exactly what is marked.
 
-const PALETTE = ["#5D7052", "#183F73", "#C18C5D", "#A85448", "#9A6730", "#4A4A40"];
+const PALETTE = ["#5D7052", "#183F73", "#8F5E35", "#A85448", "#9A6730", "#4A4A40"];
 
 const W = 600;
 const H = 320;
@@ -52,7 +52,7 @@ function GridAndAxes({ max }: { max: number }) {
         return (
           <g key={t}>
             <line x1={M.left} y1={y} x2={M.left + PLOT_W} y2={y} stroke="#EDE7DC" strokeWidth={1} />
-            <text x={M.left - 6} y={y + 3} textAnchor="end" fontSize={10} fill="#78786C">
+            <text x={M.left - 6} y={y + 3} textAnchor="end" fontSize={10} fill="#676256">
               {Math.round(t * max)}
             </text>
           </g>
@@ -224,7 +224,7 @@ export function Chart({ spec }: { spec: ChartSpec }) {
     <figure className="rounded-[1.5rem] border border-[#DED8CF]/70 bg-white p-5">
       <figcaption className="mb-4 text-center font-display text-lg text-[#2C2C24]">
         {spec.title}
-        {spec.unit ? <span className="text-sm text-[#78786C]"> ({spec.unit})</span> : null}
+        {spec.unit ? <span className="text-sm text-[#676256]"> ({spec.unit})</span> : null}
       </figcaption>
       {spec.chartType === "table" ? <TableChart spec={spec} /> : <SvgChart spec={spec} max={max} />}
       {showLegend ? <Legend spec={spec} /> : null}

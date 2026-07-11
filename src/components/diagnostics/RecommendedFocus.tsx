@@ -16,7 +16,7 @@ export async function RecommendedFocus({ summary }: { summary: DashboardSummary 
         <h2 className="font-display text-3xl text-[#2C2C24]">
           {summary.weakestPart ? summary.weakestPart.partName : t("baseline")}
         </h2>
-        <p className="mt-2 text-[#78786C]">
+        <p className="mt-2 text-[#676256]">
           {summary.weakestPart
             ? t("weakDetail", {
                 accuracy: summary.weakestPart.accuracy,
@@ -27,7 +27,7 @@ export async function RecommendedFocus({ summary }: { summary: DashboardSummary 
       </div>
       <div className="space-y-4 p-6">
         <div className="rounded-md border border-[#DED8CF] bg-[#FFFCF4] p-4">
-          <p className="mb-1 text-xs font-bold uppercase tracking-widest text-[#78786C]">
+          <p className="mb-1 text-xs font-bold uppercase tracking-widest text-[#676256]">
             {t("strongestPart")}
           </p>
           <p className="font-display text-xl text-[#2C2C24]">

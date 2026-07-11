@@ -25,7 +25,7 @@ interface ScoreReportProps {
 function barColor(pct: number): string {
   if (pct >= 75) return "#5D7052";
   if (pct >= 60) return "#183F73";
-  if (pct >= 45) return "#C18C5D";
+  if (pct >= 45) return "#8F5E35";
   return "#A85448";
 }
 
@@ -43,10 +43,10 @@ export async function ScoreReport({
         <div>
           <p className="eyebrow mb-1">{t("statement")}</p>
           <h3 className="font-display text-2xl text-[#2C2C24]">{t("estimatedProfile", { exam })}</h3>
-          {caption ? <p className="mt-1 text-sm text-[#78786C]">{caption}</p> : null}
+          {caption ? <p className="mt-1 text-sm text-[#676256]">{caption}</p> : null}
         </div>
         <div className="text-right">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#78786C]">{t("overall")}</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-[#676256]">{t("overall")}</p>
           <p className="font-display text-3xl font-bold text-[#183F73]">{overallReadiness}%</p>
           <p className="text-sm font-bold text-[#4A4A40]">{overallBand}</p>
         </div>
@@ -74,7 +74,7 @@ export async function ScoreReport({
             ) : (
               <>
                 <span className="h-2.5 w-full rounded-full bg-[#EDE7DC]" />
-                <span className="whitespace-nowrap text-right text-sm text-[#78786C]">
+                <span className="whitespace-nowrap text-right text-sm text-[#676256]">
                   {t("noDataYet")}
                 </span>
               </>
@@ -83,7 +83,7 @@ export async function ScoreReport({
         ))}
       </div>
 
-      <p className="mt-5 text-xs text-[#78786C]">{t("disclaimer")}</p>
+      <p className="mt-5 text-xs text-[#676256]">{t("disclaimer")}</p>
     </div>
   );
 }

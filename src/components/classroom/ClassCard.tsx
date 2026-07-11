@@ -40,7 +40,7 @@ export function ClassCard({ classRow, shapeIndex }: { classRow: ClassRow; shapeI
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="font-display text-xl text-[#2C2C24]">{classRow.name}</h3>
-          <p className="text-sm text-[#78786C]">{t("members", { count: classRow.memberCount ?? 0 })}</p>
+          <p className="text-sm text-[#676256]">{t("members", { count: classRow.memberCount ?? 0 })}</p>
         </div>
         <Link href={`/classes/${classRow.id}`}>
           <Button size="sm" variant="outline">{t("openClass")}</Button>
@@ -48,7 +48,7 @@ export function ClassCard({ classRow, shapeIndex }: { classRow: ClassRow; shapeI
       </div>
 
       <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-[#F0EBE5] px-4 py-3">
-        <span className="text-xs font-bold uppercase tracking-wider text-[#78786C]">
+        <span className="text-xs font-bold uppercase tracking-wider text-[#676256]">
           {t("classCode")}
         </span>
         <span className="font-mono text-lg font-bold tracking-[0.2em] text-[#2C2C24]">{code}</span>

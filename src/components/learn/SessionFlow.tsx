@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Check, X } from "@phosphor-icons/react/dist/ssr";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
@@ -32,6 +33,7 @@ type Phase = (typeof STEPS)[number]["id"] | "reward";
 
 export function SessionFlow() {
   const router = useRouter();
+  const t = useTranslations("learn.session");
   const [phase, setPhase] = useState<Phase>("warm");
 
   const go = (p: Phase) => {
@@ -47,7 +49,7 @@ export function SessionFlow() {
         animate
         blobs={[
           { color: "#5D7052", size: 380, top: "-6%", left: "-10%", opacity: 0.08, shape: 0 },
-          { color: "#C18C5D", size: 320, bottom: "2%", right: "-8%", opacity: 0.08, shape: 2 },
+          { color: "#8F5E35", size: 320, bottom: "2%", right: "-8%", opacity: 0.08, shape: 2 },
         ]}
       />
 
@@ -57,8 +59,8 @@ export function SessionFlow() {
             <button
               type="button"
               onClick={() => router.push("/learn")}
-              aria-label="Exit session"
-              className="flex h-9 w-9 flex-none items-center justify-center rounded-full text-[#78786C] transition-colors hover:bg-black/5"
+              aria-label={t("exitSession")}
+              className="flex h-9 w-9 flex-none items-center justify-center rounded-full text-[#676256] transition-colors hover:bg-black/5"
             >
               <X size={18} weight="bold" aria-hidden />
             </button>
@@ -76,7 +78,7 @@ export function SessionFlow() {
                           ? "bg-[#5D7052] text-white"
                           : cur
                             ? "bg-[#5D7052]/15 text-[#5D7052] ring-2 ring-[#5D7052]/40"
-                            : "bg-[#F0EBE5] text-[#A6A192]",
+                            : "bg-[#F0EBE5] text-[#6E6A5B]",
                       )}
                     >
                       {done ? <Check size={12} weight="bold" /> : i + 1}
@@ -95,7 +97,7 @@ export function SessionFlow() {
                 onClick={() => go("speak")}
                 className="flex-none whitespace-nowrap text-xs font-bold text-[#5D7052]"
               >
-                Short on time?
+                {t("shortOnTime")}
               </button>
             ) : (
               <span className="w-9 flex-none" />

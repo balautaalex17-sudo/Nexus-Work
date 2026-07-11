@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import type { ReactNode } from "react";
@@ -11,12 +12,19 @@ import { theoryTopicLabel, type TheoryEntry } from "@/lib/teaching/theory/types"
 
 function renderInline(text: string): ReactNode[] {
   // Split keeping **bold** and `code` delimiters; everything else is plain text.
-  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, i) => {
+  return text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g).map((part, i) => {
     if (/^\*\*[^*]+\*\*$/.test(part)) {
       return (
         <strong key={i} className="font-bold text-[#2C2C24]">
           {part.slice(2, -2)}
         </strong>
+      );
+    }
+    if (/^\*[^*]+\*$/.test(part)) {
+      return (
+        <em key={i} className="italic">
+          {part.slice(1, -1)}
+        </em>
       );
     }
     if (/^`[^`]+`$/.test(part)) {
@@ -83,20 +91,22 @@ function renderBody(body: string): ReactNode[] {
   return out;
 }
 
-export function TheoryEntryView({ entry, related }: { entry: TheoryEntry; related: TheoryEntry[] }) {
+export async function TheoryEntryView({ entry, related }: { entry: TheoryEntry; related: TheoryEntry[] }) {
+  const t = await getTranslations("learn");
+  // Label the grammar topic in the entry's OWN language (a French entry reads as
+  // French); related entries share the entry's language.
+  const lang = entry.language ?? "en";
   return (
     <div className="reveal mx-auto w-full max-w-2xl space-y-6">
-      <Link
-        href="/learn/theory"
-        className="inline-flex items-center gap-1.5 text-sm font-bold text-[#5D7052] transition-colors hover:text-[#45403A]"
-      >
-        <ArrowLeft size={16} weight="bold" aria-hidden /> Theory
+      <Link href="/learn/theory" className="begin-button !px-5 !py-2 !text-xs">
+        <ArrowLeft size={14} weight="bold" aria-hidden />
+        {t("theory.backLink")}
       </Link>
 
       <div>
-        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#78786C]">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#676256]">
           <span className="rounded-full bg-[#5D7052]/12 px-2.5 py-0.5 font-bold text-[#5D7052]">{entry.level}</span>
-          <span>{theoryTopicLabel(entry.topic)}</span>
+          <span>{theoryTopicLabel(entry.topic, lang)}</span>
         </div>
         <h1 className="mt-3 font-display text-[var(--text-3xl)] font-bold leading-[1.15] text-[#2C2C24]">
           {entry.title}
@@ -107,7 +117,7 @@ export function TheoryEntryView({ entry, related }: { entry: TheoryEntry; relate
       <div className="space-y-4 text-[1.05rem] leading-[1.85] text-[#2C2C24]">{renderBody(entry.body)}</div>
 
       <div className="rounded-[1.25rem] border border-[#DED8CF] bg-[#FEFEFA] p-5 shadow-soft">
-        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#A6A192]">Examples</p>
+        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#6E6A5B]">{t("theory.examples")}</p>
         <ul className="mt-2 space-y-2">
           {entry.examples.map((ex, i) => (
             <li key={i} className="border-l-2 border-[#5D7052]/40 pl-3 text-[1.02rem] italic leading-snug text-[#45403A]">
@@ -119,7 +129,7 @@ export function TheoryEntryView({ entry, related }: { entry: TheoryEntry; relate
 
       {related.length > 0 && (
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#A6A192]">Related</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#6E6A5B]">{t("theory.related")}</p>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {related.map((r) => (
               <Link
@@ -128,8 +138,8 @@ export function TheoryEntryView({ entry, related }: { entry: TheoryEntry; relate
                 className="group flex items-center justify-between gap-2 rounded-2xl border border-[#DED8CF] bg-[#FEFEFA] px-4 py-3 shadow-soft transition-colors hover:border-[#5D7052]/50"
               >
                 <span>
-                  <span className="block text-[10px] font-bold uppercase tracking-[0.1em] text-[#A6A192]">
-                    {r.level} · {theoryTopicLabel(r.topic)}
+                  <span className="block text-[10px] font-bold uppercase tracking-[0.1em] text-[#6E6A5B]">
+                    {r.level} · {theoryTopicLabel(r.topic, lang)}
                   </span>
                   <span className="block font-display font-bold text-[#2C2C24]">{r.title}</span>
                 </span>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { CaretDown, Pause, Play } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import { listening } from "@/lib/teaching/stub";
@@ -18,6 +19,7 @@ function mmss(sec: number) {
 }
 
 export function ListeningBlock({ onDone }: { onDone: () => void }) {
+  const t = useTranslations("learn");
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0); // 0..100
   const [showText, setShowText] = useState(false);
@@ -55,16 +57,16 @@ export function ListeningBlock({ onDone }: { onDone: () => void }) {
 
   return (
     <div>
-      <p className="eyebrow">Listen</p>
+      <p className="eyebrow">{t("reader.listen")}</p>
       <h2 className="font-display text-2xl font-bold text-[#2C2C24]">{listening.title}</h2>
-      <p className="text-sm text-[#78786C]">{listening.speaker}</p>
+      <p className="text-sm text-[#676256]">{listening.speaker}</p>
 
       <div className="audio-player mt-4">
         <button
           type="button"
           className="audio-player__btn"
           onClick={toggle}
-          aria-label={playing ? "Pause" : "Play"}
+          aria-label={playing ? t("reader.pause") : t("reader.play")}
         >
           {playing ? <Pause size={15} weight="fill" /> : <Play size={15} weight="fill" />}
         </button>
@@ -81,7 +83,7 @@ export function ListeningBlock({ onDone }: { onDone: () => void }) {
         className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[#5D7052]"
       >
         <CaretDown size={14} weight="bold" className={cn("transition-transform", showText && "rotate-180")} />
-        {showText ? "Hide transcript" : "Show transcript"}
+        {showText ? t("reader.hideTranscript") : t("reader.showTranscript")}
       </button>
 
       {showText && (
@@ -96,7 +98,7 @@ export function ListeningBlock({ onDone }: { onDone: () => void }) {
 
       <div className="mt-6">
         <button type="button" className="submit-btn" onClick={onDone}>
-          Continue
+          {t("reader.continue")}
         </button>
       </div>
     </div>

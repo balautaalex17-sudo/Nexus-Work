@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { deleteAttemptAction } from "@/actions/history";
@@ -12,6 +13,8 @@ interface AttemptDeleteButtonProps {
 }
 
 export function AttemptDeleteButton({ attemptId, title }: AttemptDeleteButtonProps) {
+  const t = useTranslations("mistakes");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -35,9 +38,9 @@ export function AttemptDeleteButton({ attemptId, title }: AttemptDeleteButtonPro
       <ConfirmDialog
         open={confirmOpen}
         danger
-        title="Delete completed paper?"
-        description={`This will delete "${title}", its mistake log, and any drill-set questions from it.`}
-        confirmLabel="Delete paper"
+        title={t("deletePaper.title")}
+        description={t("deletePaper.description", { title })}
+        confirmLabel={t("deletePaper.confirm")}
         pending={pending}
         onCancel={() => setConfirmOpen(false)}
         onConfirm={deleteAttempt}
@@ -50,7 +53,7 @@ export function AttemptDeleteButton({ attemptId, title }: AttemptDeleteButtonPro
         className="text-[#A85448] hover:bg-[#A85448]/10 hover:text-[#A85448]"
         onClick={() => setConfirmOpen(true)}
       >
-        {pending ? "Deleting..." : "Delete"}
+        {pending ? tc("deleting") : tc("delete")}
       </Button>
       {error ? <span className="max-w-48 text-xs font-bold text-[#A85448]">{error}</span> : null}
     </div>

@@ -80,7 +80,7 @@ export function AudioStatusNotice({ status }: { status: AudioStatus }) {
         border: "1px solid var(--ink-mid, #DED8CF)",
         background: "var(--cream-soft, #FFFCF4)",
         fontSize: "var(--text-sm, 13px)",
-        color: "var(--ink-mid, #78786C)",
+        color: "var(--ink-mid, #676256)",
       }}
     >
       {isWarming ? (
@@ -353,7 +353,7 @@ export function SequencePlayer({ lineKeys, urls }: SequencePlayerProps) {
         {rate}×
       </button>
       <span className="audio-player__vol-wrap">
-        <span aria-hidden="true" style={{ fontSize: 13, color: "var(--ink-mid, #78786C)" }}>
+        <span aria-hidden="true" style={{ fontSize: 13, color: "var(--ink-mid, #676256)" }}>
           🔊
         </span>
         <input

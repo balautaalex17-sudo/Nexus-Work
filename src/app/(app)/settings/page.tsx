@@ -38,6 +38,11 @@ export default async function SettingsPage() {
       language: {
         explanationsInNativeLanguage: storedPrefs.language?.explanationsInNativeLanguage ?? false,
       },
+      // Must be threaded through: it carries onboarding state, topic,
+      // contentLanguage, and up to 50 saved articles. Omitting it means
+      // SettingsForm's save payload spreads `undefined` and the raw
+      // upsert in updateProfileAction wipes the whole learn bag.
+      learn: storedPrefs.learn,
     },
   };
 
@@ -46,7 +51,7 @@ export default async function SettingsPage() {
       <header className="mb-6">
         <p className="eyebrow mb-2 text-[#5D7052]">{t("eyebrow")}</p>
         <h1 className="font-display text-3xl md:text-4xl text-[#2C2C24]">{t("title")}</h1>
-        <p className="mt-2 text-[#78786C]">{t("subtitle")}</p>
+        <p className="mt-2 text-[#676256]">{t("subtitle")}</p>
       </header>
       <div className="flex flex-col gap-6">
         <SettingsForm profile={profile} />

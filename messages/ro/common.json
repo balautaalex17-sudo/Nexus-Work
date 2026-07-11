@@ -12,5 +12,22 @@
   "next": "Înainte",
   "close": "Închide",
   "continue": "Continuă",
-  "done": "Gata"
+  "done": "Gata",
+  "delete": "Șterge",
+  "deleting": "Se șterge…",
+  "remove": "Elimină",
+  "removing": "Se elimină…",
+  "dialog": {
+    "confirmDeletion": "Confirmă ștergerea",
+    "pleaseConfirm": "Confirmă",
+    "working": "Se procesează…",
+    "closeAria": "Închide confirmarea",
+    "confirm": "Confirmă"
+  },
+  "footer": {
+    "tagline": "Exersare independentă pentru examene în engleză, spaniolă și franceză — Cambridge, IELTS, TOEFL, DELE și DELF"
+  },
+  "meta": {
+    "description": "Exersare pentru Cambridge, IELTS, TOEFL, DELE și DELF — în engleză, spaniolă și franceză — corectată în clipa în care termini."
+  }
 }

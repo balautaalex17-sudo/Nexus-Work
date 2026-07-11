@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Microphone, Waveform } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import { conversation } from "@/lib/teaching/stub";
@@ -12,6 +13,7 @@ import { PartnerAvatar } from "./PartnerAvatar";
 // the live version reuses the speaking stack (VAD + Azure STT/TTS).
 
 export function Conversation({ onComplete }: { onComplete: () => void }) {
+  const t = useTranslations("learn.conversation");
   const [shown, setShown] = useState(1); // the opening partner turn is visible
   const [typing, setTyping] = useState(false);
   const [recording, setRecording] = useState(false);
@@ -43,8 +45,8 @@ export function Conversation({ onComplete }: { onComplete: () => void }) {
 
   return (
     <div>
-      <p className="eyebrow">Speak</p>
-      <h2 className="font-display text-2xl font-bold text-[#2C2C24]">Chat with your partner</h2>
+      <p className="eyebrow">{t("eyebrow")}</p>
+      <h2 className="font-display text-2xl font-bold text-[#2C2C24]">{t("title")}</h2>
 
       <div className="mt-4 space-y-3">
         {conversation.slice(0, shown).map((turn, i) =>
@@ -71,7 +73,7 @@ export function Conversation({ onComplete }: { onComplete: () => void }) {
               {[0, 1, 2].map((d) => (
                 <span
                   key={d}
-                  className="h-1.5 w-1.5 rounded-full bg-[#78786C]"
+                  className="h-1.5 w-1.5 rounded-full bg-[#676256]"
                   style={{ animation: `typing-dot 1.1s ${d * 0.18}s infinite ease-in-out` }}
                 />
               ))}
@@ -84,7 +86,7 @@ export function Conversation({ onComplete }: { onComplete: () => void }) {
       <div className="mt-6 flex flex-col items-center gap-2">
         {ended ? (
           <button type="button" className="submit-btn" onClick={onComplete}>
-            End &amp; see feedback
+            {t("endAndFeedback")}
           </button>
         ) : (
           <>
@@ -92,7 +94,7 @@ export function Conversation({ onComplete }: { onComplete: () => void }) {
               type="button"
               onClick={speak}
               disabled={!awaitingLearner}
-              aria-label="Hold to speak"
+              aria-label={t("holdToSpeak")}
               className={cn(
                 "flex h-16 w-16 items-center justify-center rounded-full text-white shadow-lift transition-transform",
                 recording ? "scale-110 bg-[#A85448]" : awaitingLearner ? "bg-[#5D7052] active:scale-95" : "bg-[#C9C2B5]",
@@ -100,8 +102,8 @@ export function Conversation({ onComplete }: { onComplete: () => void }) {
             >
               {recording ? <Waveform size={26} weight="fill" /> : <Microphone size={26} weight="fill" />}
             </button>
-            <span className="text-xs font-semibold text-[#78786C]">
-              {recording ? "Listening…" : awaitingLearner ? "Tap to speak" : "…"}
+            <span className="text-xs font-semibold text-[#676256]">
+              {recording ? t("listening") : awaitingLearner ? t("tapToSpeak") : "…"}
             </span>
           </>
         )}

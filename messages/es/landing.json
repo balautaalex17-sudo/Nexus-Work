@@ -1,0 +1,213 @@
+{
+  "nav": {
+    "logIn": "Iniciar sesión",
+    "signUp": "Registrarse",
+    "home": "Inicio"
+  },
+  "hero": {
+    "eyebrow": "Examen en vivo",
+    "headline": "Míralo <accent>enseñarte</accent>.",
+    "lede": "Corrige. Explica. Tú mejoras.",
+    "subcopy": "Exámenes completos de 9 pruebas en inglés, español y francés — generados al momento, corregidos en cuanto terminas y explicados para que la lección se te quede.",
+    "startPractising": "Empezar a practicar",
+    "seeHowItWorks": "Ver cómo funciona",
+    "everySkill": "Todas las destrezas",
+    "skills": {
+      "reading": "Comprensión lectora",
+      "writing": "Expresión escrita",
+      "listening": "Comprensión auditiva",
+      "speaking": "Expresión oral"
+    },
+    "threeLanguages": "Tres idiomas",
+    "alreadyPractising": "¿Ya estás practicando?"
+  },
+  "scope": {
+    "exams": "9 exámenes",
+    "levels": "A1–C2",
+    "markedInstantly": "Corregido al instante",
+    "freeToStart": "Gratis para empezar"
+  },
+  "demo": {
+    "chooseExam": "Elige un examen",
+    "submit": "Enviar",
+    "marked": "Corregido",
+    "addToNotes": "+ Añadir a las notas"
+  },
+  "exams": {
+    "eyebrow": "Diseñado para exámenes reales"
+  },
+  "learnDemo": {
+    "eyebrow": "Conoce Learn",
+    "heading": "Aprende inglés con noticias que <hl>de verdad quieres leer</hl>.",
+    "lede": "Toca cualquier palabra para una traducción instantánea, guárdala y mírala pasar a tu vocabulario — prueba la mini demo aquí abajo.",
+    "tabsAriaLabel": "Secciones de la demo",
+    "tabs": {
+      "feed": "Feed",
+      "reader": "Lector",
+      "vocabulary": "Vocabulario",
+      "talk": "Conversación"
+    },
+    "wordsSaved": "{count, plural, =0 {Ninguna palabra guardada aún} one {# palabra guardada} other {# palabras guardadas}}",
+    "topics": {
+      "space": "Espacio",
+      "science": "Ciencia",
+      "earth": "Planeta Tierra"
+    },
+    "demoByline": "Demo",
+    "teaserSubhead": "Un fragmento real de la app — artículos en vivo, traducción con un toque, tus propias palabras guardadas.",
+    "teaserButton": "Prueba la demo de Learn",
+    "collapseButton": "Contraer demo",
+    "save": "Guardar",
+    "saved": "Guardada",
+    "learning": "Aprendiendo",
+    "vocabEmptyTitle": "Aún no hay palabras",
+    "vocabEmptyBody": "Toca una palabra en el Lector para guardarla aquí.",
+    "talk": {
+      "partnerLabel": "Compañero",
+      "youLabel": "Tú",
+      "youSaid": "Dijiste",
+      "naturalWay": "La forma natural"
+    },
+    "readTime": "{minutes} min de lectura",
+    "searchPlaceholder": "Busca cualquier tema — espacio, fútbol, cocina…",
+    "searchEmpty": "No se encontraron historias sobre ese tema — prueba otra búsqueda.",
+    "forYou": "Para ti",
+    "latest": "Lo último",
+    "captions": {
+      "feed": "Esto es una demo en vivo de la app real — noticias reales, reescritas para estudiantes. Toca cualquier historia para abrirla.",
+      "reader": "Cada artículo se reescribe a tu nivel de inglés. Toca CUALQUIER palabra que no conozcas.",
+      "gloss": "Traducción instantánea en tu idioma, con el significado exacto de esta frase. Ahora pulsa Guardar.",
+      "saved": "¡Guardada! Abre la pestaña Vocabulario para ver dónde quedó tu palabra.",
+      "vocabulary": "Todo lo que guardas vive aquí — la repetición espaciada lo trae de vuelta antes de que lo olvides. Prueba la pestaña Conversación.",
+      "talk": "Al final hablas sobre lo que leíste — y recibes la formulación natural, con una corrección amable."
+    },
+    "demoBadge": "Demo en vivo — pruébalo tú mismo",
+    "tapHint": "Toca cualquier palabra para ver su traducción.",
+    "inBrief": "En resumen",
+    "steps": {
+      "open": "Abre una historia",
+      "tap": "Toca una palabra",
+      "save": "Guárdala",
+      "review": "Mira Vocabulario"
+    },
+    "searching": "Buscando noticias reales…",
+    "searchFailed": "La búsqueda en vivo está descansando — prueba una de las historias de abajo.",
+    "readerLoading": "Reescribiendo esta historia a tu nivel…",
+    "readerFailed": "No pudimos preparar esta historia ahora — elige otra.",
+    "retry": "Inténtalo de nuevo"
+  },
+  "marquee": {
+    "eyebrow": "Nuevo cada vez — nada que memorizar",
+    "title1": "El renovado interés por la fermentación",
+    "title2": "Breve historia de la cartografía",
+    "title3": "Por qué las ciudades son cada vez más silenciosas",
+    "title4": "La economía de la moda de segunda mano",
+    "title5": "Cómo se reconstruyen los arrecifes de coral",
+    "title6": "El arte perdido de escribir cartas",
+    "title7": "Cartografiar el fondo del océano profundo",
+    "title8": "La ciencia de la masa madre perfecta",
+    "title9": "¿Cuándo empezamos a medir el tiempo?",
+    "title10": "El regreso del tren nocturno"
+  },
+  "journey": {
+    "eyebrow": "Tu camino, un examen",
+    "heading": "Cada examen se convierte en progreso.",
+    "generated": {
+      "title": "Generado para ti",
+      "body": "Adaptado a tu nivel, tus objetivos y tus puntos débiles."
+    },
+    "marked": {
+      "title": "Corregido con explicación",
+      "body": "Instantáneo, claro y realmente útil."
+    },
+    "captured": {
+      "title": "Error registrado",
+      "body": "Lo recordamos para que no lo repitas."
+    },
+    "drilled": {
+      "title": "Practicado con cabeza",
+      "body": "Práctica dirigida que se afianza."
+    },
+    "readiness": {
+      "title": "Tu preparación sube",
+      "body": "Lo ves. Lo notas."
+    }
+  },
+  "journeyCard": {
+    "part": "Parte {n}",
+    "questions": "Preguntas {range}",
+    "nextQuestion": "Siguiente pregunta",
+    "whyCorrect": "Por qué esto es correcto",
+    "tag": "Gramática · Estructuras verbales",
+    "yourMistake": "Tu error",
+    "learnThis": "Aprende esto"
+  },
+  "speaking": {
+    "eyebrow": "Expresión oral que te responde",
+    "heading": "Un examinador en vivo, puntuando cada sonido.",
+    "examiner": "Examinador",
+    "pronunciation": "Pronunciación",
+    "scoreLabel": "Bien {pct}%",
+    "focusSound": "Sonido a trabajar:",
+    "inWord": "en",
+    "playMyAnswer": "Reproducir mi respuesta"
+  },
+  "differentiator": {
+    "text": "No es un banco de preguntas. Cada examen se escribe de cero y se corrige según el baremo real."
+  },
+  "stats": {
+    "exams": {
+      "label": "Exámenes",
+      "sub": "y subiendo"
+    },
+    "languages": {
+      "label": "Idiomas",
+      "sub": "EN · ES · FR"
+    },
+    "skills": {
+      "label": "Destrezas",
+      "sub": "Todas cubiertas"
+    },
+    "levels": {
+      "label": "Niveles",
+      "sub": "Una sola plataforma"
+    }
+  },
+  "faq": {
+    "eyebrow": "Preguntas, respondidas",
+    "heading": "Todo lo que podrías preguntar.",
+    "exams": {
+      "q": "¿Qué exámenes cubre?",
+      "a": "Cambridge (KET, PET, FCE, CAE, CPE), IELTS Academic y General, TOEFL iBT, DELE de español y DELF/DALF de francés — en las cuatro destrezas, de A1 a C2."
+    },
+    "free": {
+      "q": "¿Es gratis?",
+      "a": "Sí — puedes empezar a practicar gratis, sin tarjeta. Crea una cuenta para guardar tu historial, seguir tu preparación y practicar tus errores anteriores."
+    },
+    "accuracy": {
+      "q": "¿Qué precisión tiene la corrección?",
+      "a": "Las preguntas objetivas se corrigen con exactitud. La expresión escrita y oral se evalúan según el baremo oficial y los descriptores de banda del examen real, con comentarios que explican cada puntuación."
+    },
+    "account": {
+      "q": "¿Necesito una cuenta?",
+      "a": "Necesitas una cuenta gratuita para guardar tus intentos, ver tu progreso y que se recuerden tus errores para una práctica dirigida. Todo queda vinculado únicamente a tu cuenta."
+    },
+    "levels": {
+      "q": "¿Qué niveles puedo practicar?",
+      "a": "Todos los niveles, de A1 a C2. Los exámenes se generan para ajustarse a tu prueba y a tu nivel objetivo, así que la dificultad es la adecuada tanto si empiezas como si te presentas a un examen avanzado."
+    }
+  },
+  "cta": {
+    "eyebrow": "Listo cuando tú lo estés",
+    "heading": "Practica con propósito.<br></br>Un progreso que puedes <accent>notar</accent>.",
+    "lede": "Todos los exámenes. Todos los niveles. Corregido en cuanto terminas.",
+    "startFirstPaper": "Empieza tu primer examen — gratis",
+    "haveAccount": "Ya tengo una cuenta",
+    "stickyPrompt": "¿Listo para probar un examen real?",
+    "startFree": "Empezar gratis",
+    "dismiss": "Descartar"
+  },
+  "footer": {
+    "tagline": "Práctica independiente de exámenes para Cambridge, IELTS, TOEFL, DELE y DELF"
+  }
+}

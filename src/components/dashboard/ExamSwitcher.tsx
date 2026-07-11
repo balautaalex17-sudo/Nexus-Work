@@ -71,7 +71,7 @@ export function ExamSwitcher({ current }: { current: Exam }) {
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <label htmlFor="dashboard-exam" className="eyebrow !mb-0 text-[#78786C]">
+      <label htmlFor="dashboard-exam" className="eyebrow !mb-0 text-[#676256]">
         {t("label")}
       </label>
       <div className="relative">
@@ -96,10 +96,10 @@ export function ExamSwitcher({ current }: { current: Exam }) {
           aria-hidden
           weight="bold"
           size={14}
-          className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#78786C]"
+          className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#676256]"
         />
       </div>
-      <span className="text-sm font-semibold text-[#C18C5D]">
+      <span className="text-sm font-semibold text-[#8F5E35]">
         {pending ? t("saving") : subtitle}
       </span>
     </div>

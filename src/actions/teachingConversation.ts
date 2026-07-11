@@ -39,12 +39,15 @@ export async function startConversationAction(
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
 
-    const [article, exam, dueReviews] = await Promise.all([
-      getOrLevelArticle(articleId),
-      resolveExam(supabase, userId),
-      getDueReviews(supabase, userId, new Date(), 6),
-    ]);
+    const article = await getOrLevelArticle(articleId);
     if (!article) return { error: "Article not found." };
+
+    const [exam, dueReviews] = await Promise.all([
+      resolveExam(supabase, userId),
+      // Scoped to the article's own content language — a due Spanish word
+      // shouldn't surface as a discussion prompt in an English conversation.
+      getDueReviews(supabase, userId, new Date(), 6, article.language),
+    ]);
 
     const dueWords = dueReviews.map((r) => r.word).filter(Boolean).slice(0, 3);
     const seed = buildConversationSeed(

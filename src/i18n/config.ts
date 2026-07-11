@@ -33,6 +33,9 @@ export const NAMESPACES = [
   "print",
   "pwa",
   "classroom",
+  "mistakes",
+  "learn",
+  "landing",
 ] as const;
 
 // Cookie name next-intl + the resolver use as the SSR source of truth.

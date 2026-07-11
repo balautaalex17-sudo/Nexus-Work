@@ -21,7 +21,7 @@ export function PasswordResetRequestForm() {
       <div>
         <label
           htmlFor="email"
-          className="mb-2 ml-5 block text-xs font-bold uppercase tracking-wider text-[#78786C]"
+          className="mb-2 ml-5 block text-xs font-bold uppercase tracking-wider text-[#676256]"
         >
           {t("reset.emailLabel")}
         </label>

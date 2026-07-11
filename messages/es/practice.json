@@ -1,4 +1,29 @@
 {
+  "backToPractice": "Volver a practicar",
+  "result": "Resultado",
+  "unsupported": "Tipo de ejercicio no compatible.",
+  "answers": {
+    "title": "Por qué estas respuestas",
+    "subtitle": "Una breve explicación para cada pregunta.",
+    "q": "P{number}",
+    "correct": "Correcto",
+    "incorrect": "Incorrecto",
+    "answer": "Respuesta:",
+    "youWrote": "escribiste «{answer}»"
+  },
+  "placement": {
+    "unavailable": "La evaluación no está disponible ahora mismo. Inténtalo de nuevo más tarde.",
+    "question": "Pregunta {number}",
+    "checking": "Evaluando tu nivel…",
+    "estimatedLevel": "Tu nivel estimado",
+    "basedOn": "Según {correct} de {total} respuestas correctas en un conjunto adaptativo. Puedes cambiarlo cuando quieras en Ajustes.",
+    "measuredReadiness": "Preparación medida",
+    "measuredNote": "Aquí solo se miden Reading y Use of English. La preparación en Writing, Speaking y Listening proviene de tu práctica calificada: consulta tu diagnóstico.",
+    "seeDiagnostics": "Ver tu diagnóstico",
+    "startPractising": "Empezar a practicar",
+    "retake": "Repetir",
+    "starting": "Iniciando…"
+  },
   "selector": {
     "eyebrow": "Selector de práctica",
     "heading": "Prepara tu prueba.",
@@ -162,6 +187,13 @@
     "practiceSomethingElse": "Practicar otra cosa",
     "markingAnswers": "Corrigiendo tus respuestas...",
     "markingWriting": "Corrigiendo tu redacción..."
+  },
+  "whyThis": {
+    "label": "Elegido para ti",
+    "grammar": "trabaja {topic}",
+    "vocab": "incluye {count, plural, one {# palabra} other {# palabras}} que estás aprendiendo",
+    "topic": "sobre {topic}",
+    "difficulty": "{level, select, support {un ejercicio más suave} stretch {un desafío extra} other {nivel estándar}}"
   },
   "generationFailed": {
     "eyebrow": "No se pudo preparar la prueba",
@@ -360,8 +392,10 @@
       "readingUoe": "Reading & Use of English",
       "readingUoeBlurb": "Partes 1–7 en una sola prueba cronometrada, corregidas al final con un único envío.",
       "readingUoeMeta": "~60–90 min",
+      "reading": "Reading",
+      "readingBlurb": "Todas las tareas de reading en una sola prueba cronometrada, corregidas al final.",
       "listening": "Listening",
-      "listeningBlurb": "Las cuatro partes de listening con audio de IA, corregidas al final.",
+      "listeningBlurb": "Todas las partes de listening con audio de IA, corregidas al final.",
       "listeningMeta": "~30–40 min",
       "full": "Simulacro de examen completo",
       "fullBlurb": "Todas las pruebas en el orden oficial. El Speaking se incluye para FCE.",

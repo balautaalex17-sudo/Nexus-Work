@@ -43,7 +43,7 @@ export async function ExamCountdown({ hasExamDate, daysUntilExam, examName, paci
         <span
           className={cn(
             "mt-1 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold",
-            pacing === "gaining" ? "bg-[#5D7052]/[0.12] text-[#5D7052]" : "bg-[#C18C5D]/15 text-[#9A6A3D]",
+            pacing === "gaining" ? "bg-[#5D7052]/[0.12] text-[#5D7052]" : "bg-[#8F5E35]/15 text-[#9A6A3D]",
           )}
         >
           {pacingText}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import {
   generateContextualDrillAction,
@@ -21,6 +22,7 @@ interface MiniDrillPanelProps {
 }
 
 export function MiniDrillPanel({ word, exam, partType }: MiniDrillPanelProps) {
+  const t = useTranslations("mistakes");
   const [state, setState] = useState<MiniDrillState>({ status: "idle" });
   const [, startTransition] = useTransition();
 
@@ -48,13 +50,13 @@ export function MiniDrillPanel({ word, exam, partType }: MiniDrillPanelProps) {
         className="text-sm font-bold text-[#5D7052] hover:underline"
         onClick={fetchDrill}
       >
-        Practice &ldquo;{word}&rdquo; in a new sentence &rarr;
+        {t("miniDrill.practicePrompt", { word })}
       </button>
     );
   }
 
   if (state.status === "loading") {
-    return <p className="text-sm text-[#78786C]">Generating fresh practice&hellip;</p>;
+    return <p className="text-sm text-[#676256]">{t("miniDrill.generating")}</p>;
   }
 
   if (state.status === "error") {
@@ -66,7 +68,7 @@ export function MiniDrillPanel({ word, exam, partType }: MiniDrillPanelProps) {
           className="font-bold text-[#5D7052] hover:underline"
           onClick={fetchDrill}
         >
-          Try again
+          {t("miniDrill.tryAgain")}
         </button>
       </div>
     );
@@ -76,7 +78,7 @@ export function MiniDrillPanel({ word, exam, partType }: MiniDrillPanelProps) {
 
   return (
     <div className="rounded-md border border-[#DED8CF] bg-[#FDFCF8] p-4">
-      <p className="eyebrow mb-2">New context for &ldquo;{word}&rdquo;</p>
+      <p className="eyebrow mb-2">{t("miniDrill.newContext", { word })}</p>
       <p className="passage-text mb-3 text-base leading-relaxed">{drill.sentence}</p>
       <div className="grid gap-2">
         {drill.options.map((opt, i) => {
@@ -105,10 +107,10 @@ export function MiniDrillPanel({ word, exam, partType }: MiniDrillPanelProps) {
               />
               <span className="flex-1 text-[#4A4A40]">{opt}</span>
               {showCorrect ? (
-                <span className="text-xs font-bold text-[#5D7052]">Correct</span>
+                <span className="text-xs font-bold text-[#5D7052]">{t("miniDrill.correct")}</span>
               ) : null}
               {showWrongPick ? (
-                <span className="text-xs font-bold text-[#A85448]">Your pick</span>
+                <span className="text-xs font-bold text-[#A85448]">{t("miniDrill.yourPick")}</span>
               ) : null}
             </label>
           );
@@ -123,13 +125,13 @@ export function MiniDrillPanel({ word, exam, partType }: MiniDrillPanelProps) {
             disabled={pickedIndex === null}
             onClick={() => setState({ ...state, revealed: true })}
           >
-            Check
+            {t("miniDrill.check")}
           </button>
         </div>
       ) : (
         <div className="mt-4 space-y-3">
           <p className="rounded-md bg-[#E6DCCD]/50 p-3 text-sm text-[#4A4A40]">
-            <span className="font-bold">Why: </span>
+            <span className="font-bold">{t("why")} </span>
             {drill.explanation}
           </p>
           <div className="flex flex-wrap gap-4 text-sm">
@@ -138,14 +140,14 @@ export function MiniDrillPanel({ word, exam, partType }: MiniDrillPanelProps) {
               className="font-bold text-[#5D7052] hover:underline"
               onClick={fetchDrill}
             >
-              Try another sentence
+              {t("miniDrill.tryAnother")}
             </button>
             <button
               type="button"
-              className="text-[#78786C] hover:underline"
+              className="text-[#676256] hover:underline"
               onClick={() => setState({ status: "idle" })}
             >
-              Hide
+              {t("miniDrill.hide")}
             </button>
           </div>
         </div>

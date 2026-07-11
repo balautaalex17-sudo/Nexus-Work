@@ -129,7 +129,7 @@ export function IeltsListeningCompletion({
                 </p>
 
                 {isReview && !isRetrying && ok === false ? (
-                  <p style={{ margin: "8px 0 0", fontSize: "var(--text-xs, 12px)", color: "var(--ink-mid, #78786C)" }}>
+                  <p style={{ margin: "8px 0 0", fontSize: "var(--text-xs, 12px)", color: "var(--ink-mid, #676256)" }}>
                     {t("correctAnswer")} <strong>{item.answer}</strong>
                   </p>
                 ) : null}
@@ -150,14 +150,16 @@ export function IeltsListeningCompletion({
           })}
 
           {mode === "active" ? (
-            <button
-              type="button"
-              className="submit-btn"
-              disabled={submitting}
-              onClick={() => onSubmit?.(answers)}
-            >
-              {submitting ? t("marking") : t("submitPaper")}
-            </button>
+            <div className="exercise-submit-row md:contents">
+              <button
+                type="button"
+                className="submit-btn"
+                disabled={submitting}
+                onClick={() => onSubmit?.(answers)}
+              >
+                {submitting ? t("marking") : t("submitPaper")}
+              </button>
+            </div>
           ) : null}
         </div>
       </div>

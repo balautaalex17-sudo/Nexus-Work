@@ -50,7 +50,7 @@ export function InterviewSession({ parts }: { parts: SpeakingExercise[] }) {
       <Card shapeIndex={1} className="px-6 py-8 text-center">
         <p className="eyebrow mb-2">{t("interview.complete")}</p>
         <h2 className="font-display text-4xl font-bold text-[#183F73]">{pct}%</h2>
-        <p className="mt-1 text-[#78786C]">
+        <p className="mt-1 text-[#676256]">
           {t("interview.acrossAll", { score: totalScore, max: totalMax })}
         </p>
         <div className="mt-6 space-y-2 text-left">
@@ -90,7 +90,7 @@ export function InterviewSession({ parts }: { parts: SpeakingExercise[] }) {
                 ? "bg-[#5D7052]/15 text-[#5D7052]"
                 : i === current
                   ? "bg-[#183F73]/10 text-[#183F73]"
-                  : "bg-[#EDE7DC] text-[#78786C]"
+                  : "bg-[#EDE7DC] text-[#676256]"
             }`}
           >
             {partLabel(i)}

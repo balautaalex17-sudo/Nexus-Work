@@ -48,8 +48,8 @@ export default async function PracticePartPage({ params, searchParams }: Practic
           <p className="eyebrow mb-3 text-[#A85448]">{t("eyebrow")}</p>
           <h1 className="font-display text-3xl text-[#2C2C24] mb-3">{t("heading")}</h1>
           {/* generated.error is server/AI output — rendered verbatim (R6). */}
-          <p className="text-[#78786C] max-w-xl mx-auto mb-2">{generated.error}</p>
-          <p className="text-sm text-[#78786C] mb-6">{t("hint")}</p>
+          <p className="text-[#676256] max-w-xl mx-auto mb-2">{generated.error}</p>
+          <p className="text-sm text-[#676256] mb-6">{t("hint")}</p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <Link href="/practice">
               <Button variant="outline">{t("backToSelector")}</Button>
@@ -67,5 +67,12 @@ export default async function PracticePartPage({ params, searchParams }: Practic
   // exercise remounts PracticeSession cleanly rather than reusing stale answer
   // state from the previous questions.
   const variant = firstParam(search.r) ?? "base";
-  return <PracticeSession key={variant} exercise={generated.exercise} />;
+  return (
+    <PracticeSession
+      key={variant}
+      exercise={generated.exercise}
+      whyThis={generated.whyThis}
+      poolRowId={generated.poolRowId}
+    />
+  );
 }

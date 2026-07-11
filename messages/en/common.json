@@ -12,5 +12,22 @@
   "next": "Next",
   "close": "Close",
   "continue": "Continue",
-  "done": "Done"
+  "done": "Done",
+  "delete": "Delete",
+  "deleting": "Deleting…",
+  "remove": "Remove",
+  "removing": "Removing…",
+  "dialog": {
+    "confirmDeletion": "Confirm deletion",
+    "pleaseConfirm": "Please confirm",
+    "working": "Working…",
+    "closeAria": "Close confirmation",
+    "confirm": "Confirm"
+  },
+  "footer": {
+    "tagline": "Independent exam practice in English, Spanish, and French — Cambridge, IELTS, TOEFL, DELE, and DELF"
+  },
+  "meta": {
+    "description": "Practice for Cambridge, IELTS, TOEFL, DELE, and DELF — in English, Spanish, and French — marked the moment you finish."
+  }
 }

@@ -1,8 +1,27 @@
 import "server-only";
 
-// Default generation model. OpenRouter slug; override per-env with OPENROUTER_MODEL.
+// Default model. OpenRouter slug; override per-env with OPENROUTER_MODEL.
 // (The `gemini/` namespace is historical — calls go to OpenRouter, not Gemini.)
 export const MODEL_NAME = "anthropic/claude-haiku-4.5";
+
+// Fast model for exercise GENERATION only (reading/UoE/writing items, listening
+// transcripts, speaking seeds). Judges and graders — the answer-key check,
+// verifyAlternativeAnswers, writing/speaking grading, explanations — stay on
+// MODEL_NAME/OPENROUTER_MODEL. Measured on real prompts: haiku streams ~120
+// tok/s (a cloze = ~8s); gemini-3.5-flash returns the same JSON in ~5s with
+// answer keys the haiku examiner flags LESS often. Override per-env with
+// OPENROUTER_GENERATION_MODEL (set it to "anthropic/claude-haiku-4.5" to
+// restore the previous behavior).
+export const GENERATION_MODEL =
+  process.env.OPENROUTER_GENERATION_MODEL ?? "google/gemini-3.5-flash";
+
+// Per-attempt generation model: the first attempt uses the fast model; any
+// retry falls back to the default (strict) model, so an output that fails the
+// Zod/shape/key validators self-heals on the model with the strongest prompt
+// adherence instead of re-rolling the fast one.
+export function generationModelFor(attempt: number): string | undefined {
+  return attempt === 0 ? GENERATION_MODEL : undefined;
+}
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 
@@ -83,7 +102,7 @@ export async function chatCompletion({
   return text;
 }
 
-function stripJsonFence(text: string): string {
+export function stripJsonFence(text: string): string {
   const trimmed = text.trim();
   if (trimmed.startsWith("```")) {
     return trimmed.replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "").trim();
@@ -91,7 +110,7 @@ function stripJsonFence(text: string): string {
   return trimmed;
 }
 
-function extractFirstJsonObject(text: string): string | null {
+export function extractFirstJsonObject(text: string): string | null {
   let depth = 0;
   let start = -1;
   let inString = false;

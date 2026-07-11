@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { prefersReducedMotion } from "@/lib/motion";
 
@@ -118,6 +119,7 @@ const VARIANTS: Variant[] = [
 const LETTERS = ["A", "B", "C", "D"];
 
 export function LiveMarkDemo() {
+  const t = useTranslations("landing");
   const [vi, setVi] = useState(0);
   const [phase, setPhase] = useState<Phase>("ask");
   const [reduce, setReduce] = useState(false);
@@ -185,7 +187,11 @@ export function LiveMarkDemo() {
   return (
     <div className="flex w-full max-w-lg flex-col gap-5 lg:max-w-xl">
       {/* Exam tabs — see YOUR exam. Click to switch; the demo also auto-cycles. */}
-      <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Choose an exam">
+      <div
+        className="flex flex-wrap items-center gap-1.5 max-lg:!flex-nowrap max-lg:overflow-x-auto max-lg:no-scrollbar max-lg:snap-x max-lg:-mx-1 max-lg:px-1"
+        role="tablist"
+        aria-label={t("demo.chooseExam")}
+      >
         {VARIANTS.map((variant, i) => (
           <button
             key={variant.tab}
@@ -194,7 +200,7 @@ export function LiveMarkDemo() {
             aria-selected={i === vi}
             onClick={() => setVi(i)}
             className={cn(
-              "rounded-full px-3 py-1 text-[12px] font-bold transition-colors duration-200",
+              "rounded-full px-3 py-1 text-[12px] font-bold transition-colors duration-200 max-lg:snap-start max-lg:flex-none max-lg:px-4 max-lg:py-2 max-lg:text-[13px]",
               i === vi
                 ? "bg-[#5D7052] text-white"
                 : "bg-[#5D7052]/[0.07] text-[#5C5C50] hover:bg-[#5D7052]/15",
@@ -221,7 +227,7 @@ export function LiveMarkDemo() {
 
         <div
           ref={cardRef}
-          className="relative rounded-[1.75rem] border border-[#ECE6DC] bg-[#FFFDF8] p-6 shadow-[0_40px_80px_-32px_rgba(44,44,36,0.42)] sm:p-7 lg:p-8"
+          className="relative rounded-[1.75rem] border border-[#ECE6DC] bg-[#FFFDF8] p-6 shadow-[0_40px_80px_-32px_rgba(44,44,36,0.42)] sm:p-7 lg:p-9"
         >
           {/* Header */}
           <div className="mb-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
@@ -230,12 +236,12 @@ export function LiveMarkDemo() {
             </span>
             <span className="font-display text-[15px] font-semibold text-[#2C2C24]">{v.paper}</span>
           </div>
-          <p className="text-xs text-[#A6A192]">{v.range}</p>
-          <p className="mt-2 text-[13px] text-[#78786C]">{v.instruction}</p>
+          <p className="text-xs text-[#6E6A5B]">{v.range}</p>
+          <p className="mt-2 text-[13px] text-[#676256]">{v.instruction}</p>
 
           {/* Question */}
           <p className="mt-5 text-[15px] leading-relaxed text-[#2C2C24]">
-            <span className="mr-2 font-bold text-[#78786C]">{v.qNum}</span>
+            <span className="mr-2 font-bold text-[#676256]">{v.qNum}</span>
             {v.before}{" "}
             <span className="mx-0.5 inline-block min-w-[64px] border-b-2 border-[#DED8CF] align-middle" />{" "}
             {v.after}
@@ -251,7 +257,7 @@ export function LiveMarkDemo() {
                   key={i}
                   ref={i === v.correct ? correctRef : undefined}
                   className={cn(
-                    "flex items-center gap-3 rounded-xl border px-3 py-2 transition-colors duration-300",
+                    "flex items-center gap-3 rounded-xl border px-3 py-2 max-lg:py-2.5 transition-colors duration-300",
                     isCorrect
                       ? "border-[#5D7052]/40 bg-[#5D7052]/[0.07]"
                       : isChosen
@@ -264,7 +270,7 @@ export function LiveMarkDemo() {
                       "flex h-6 w-6 flex-none items-center justify-center rounded-full border text-[11px] font-bold transition-colors duration-300",
                       isChosen
                         ? "border-[#5D7052] bg-[#5D7052] text-white"
-                        : "border-[#DED8CF] text-[#78786C]",
+                        : "border-[#DED8CF] text-[#676256]",
                     )}
                   >
                     {LETTERS[i]}
@@ -296,7 +302,7 @@ export function LiveMarkDemo() {
 
           {/* Footer */}
           <div className="mt-5 flex items-center justify-between border-t border-[#F0EBE2] pt-4">
-            <span className="text-xs font-semibold tabular-nums text-[#A6A192]">{v.counter}</span>
+            <span className="text-xs font-semibold tabular-nums text-[#6E6A5B]">{v.counter}</span>
             <span
               className={cn(
                 "rounded-full px-4 py-1.5 text-xs font-bold transition-colors duration-300",
@@ -304,7 +310,7 @@ export function LiveMarkDemo() {
               )}
             >
               <span key={marked ? "marked" : "submit"} className="lm-label inline-block">
-                {marked ? "Marked ✓" : "Submit"}
+                {marked ? `${t("demo.marked")} ✓` : t("demo.submit")}
               </span>
             </span>
           </div>
@@ -337,10 +343,10 @@ export function LiveMarkDemo() {
               <p className="text-[13px] font-bold text-[#5D7052]">{v.verdictTitle}</p>
               <p className="mt-1 text-[13px] leading-relaxed text-[#5C5C50]">{v.verdict}</p>
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="rounded-full border border-[#DED8CF] bg-white px-3 py-1 text-[11px] font-semibold text-[#78786C]">
+                <span className="rounded-full border border-[#DED8CF] bg-white px-3 py-1 text-[11px] font-semibold text-[#676256]">
                   {v.tag}
                 </span>
-                <span className="text-[11px] font-semibold text-[#A6A192]">+ Add to notes</span>
+                <span className="text-[11px] font-semibold text-[#6E6A5B]">{t("demo.addToNotes")}</span>
               </div>
             </div>
           </div>

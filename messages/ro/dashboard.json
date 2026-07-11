@@ -65,6 +65,7 @@
     "thenOn": "Apoi: {skill}",
     "clearMistakes": "Rezolvă greșelile scadente",
     "eyebrow": "Plan de studiu",
+    "backToDashboard": "Înapoi la panou",
     "noDateTitle": "Setează data examenului",
     "noDateBody": "Alege examenul țintă și ziua în care îl susții. Construim un plan săptămână cu săptămână care îți vizează punctele slabe.",
     "todaysFocus": "Focusul de azi",
@@ -77,7 +78,64 @@
     "why": "De ce acest plan",
     "provenanceHistory": "{skill} este prioritizat — este punctul tău cel mai slab, la {pct}% în exercițiile recente.",
     "provenancePlacement": "{skill} este prioritizat — testul de plasare l-a evaluat la {pct}%.",
-    "provenanceNone": "Vom personaliza planul după ce faci câteva teste sau testul de plasare."
+    "provenanceNone": "Vom personaliza planul după ce faci câteva teste sau testul de plasare.",
+    "todayHeading": "Planul de azi",
+    "progressHeading": "Progresul tău",
+    "roadHeading": "Drumul spre ziua examenului",
+    "updatePlan": "Editează planul sau disponibilitatea",
+    "refreshPlan": "Reîmprospătează planul",
+    "refreshing": "Se actualizează…",
+    "commitCta": "Începe planul",
+    "daysPerWeekLabel": "Zile pe săptămână",
+    "daysPerWeekValue": "{count, plural, one {# zi pe săptămână} few {# zile pe săptămână} other {# de zile pe săptămână}}",
+    "minutesPerDayLabel": "Minute pe zi",
+    "minutesValue": "{count} min pe zi",
+    "errorNoExam": "Alege mai întâi un examen țintă.",
+    "errorNoDate": "Setează ziua în care vei da examenul.",
+    "errorGeneric": "Ceva n-a mers. Încearcă din nou.",
+    "streakValue": "{count, plural, =0 {Încă fără serie} one {serie de # zi} few {serie de # zile} other {serie de # de zile}}",
+    "verdictAhead": "Înaintea ritmului",
+    "verdictOnTrack": "În grafic",
+    "verdictBehind": "Puțin în urmă",
+    "weekSessionsLabel": "Săptămâna aceasta",
+    "weekSessionsValue": "{done} din {target} sesiuni",
+    "adherenceLabel": "{pct}% din zilele planificate, realizate până acum.",
+    "taperFocus": "Recapitulare mixtă + simulare cronometrată",
+    "weekActiveDays": "{count, plural, one {# zi activă} few {# zile active} other {# de zile active}}",
+    "driftMessage": "Planul tău pune accent pe {committed}, dar acum {current} e punctul tău cel mai slab. Reîmprospătează pentru a reorienta.",
+    "todayEmptyTitle": "Nimic rămas pentru azi.",
+    "todayEmptyBody": "Ești la zi — revino mâine sau ia-o înainte cu un test.",
+    "markDone": "Marchează ca făcut",
+    "markUndone": "Marchează ca nefăcut",
+    "estMinutes": "~{count} min",
+    "task": {
+      "review": {
+        "title": "Golește coada de recapitulare",
+        "detail": "{count, plural, one {# greșeală de rezolvat} few {# greșeli de rezolvat} other {# de greșeli de rezolvat}}",
+        "cta": "Recapitulează"
+      },
+      "drill": {
+        "title": "Exersează {partName}",
+        "detail": "Cea mai slabă parte a ta, la {pct}%.",
+        "cta": "Exersează"
+      },
+      "theory": {
+        "title": "Citește regula",
+        "detail": "O recapitulare scurtă de gramatică pentru focusul săptămânii.",
+        "cta": "Citește"
+      },
+      "paper": {
+        "title": "Fă un test de exersare",
+        "detail": "Menține-ți ritmul zilnic.",
+        "cta": "Începe"
+      },
+      "mock": {
+        "title": "Dă o simulare cronometrată",
+        "detail": "Exersare în condiții de examen pe măsură ce se apropie ziua.",
+        "cta": "Începe simularea"
+      }
+    },
+    "errorPastDate": "Alege o dată din viitor."
   },
   "review": {
     "eyebrow": "Recapitularea de azi",
@@ -89,6 +147,15 @@
     "lede": "Cele mai vechi greșeli nerezolvate, reluate. Răspunde corect aici și ies din coada de azi.",
     "sessionTitle": "Recapitularea de azi",
     "sessionDescription": "{count, plural, one {# greșeală de rezolvat} few {# greșeli de rezolvat} other {# de greșeli de rezolvat}}"
+  },
+  "vocab": {
+    "eyebrow": "Vocabulary",
+    "title": "Your words",
+    "known": "Known",
+    "learning": "Learning",
+    "thisWeek": "This week",
+    "reviewDue": "Review {count} words",
+    "keepReading": "Keep reading"
   },
   "diagnostics": {
     "emptyEyebrow": "Progres",

@@ -24,15 +24,17 @@ const tones: Record<Tone, string> = {
   stone: "bg-[#F0EBE5]/40",
   sand: "bg-[#E6DCCD]/40",
   moss: "bg-[#5D7052] text-[#F3F4F1]",
-  clay: "bg-[#C18C5D] text-white",
+  clay: "bg-[#8F5E35] text-white",
 };
 
 // Mobile vertical rhythm is tightened so phone screens feel dense and
-// intentional; the md: value is the unchanged desktop rhythm.
+// intentional; the md: value is the desktop rhythm, deliberately loose (the
+// page should read like a spacious, unhurried editorial layout rather than a
+// tightly packed one — mobile values are untouched by that pass).
 const spacings = {
-  sm: "py-5 md:py-8",
-  default: "py-6 md:py-14",
-  lg: "py-10 md:py-20",
+  sm: "py-5 md:py-10",
+  default: "py-6 md:py-20",
+  lg: "py-10 md:py-28",
 };
 
 export function Section({

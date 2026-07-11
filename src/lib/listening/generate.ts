@@ -1,7 +1,7 @@
 import "server-only";
 
 import { z } from "zod";
-import { chatJson, OpenRouterError } from "@/lib/gemini/client";
+import { chatJson, generationModelFor, OpenRouterError } from "@/lib/gemini/client";
 import { buildPrompt } from "@/lib/gemini/prompts";
 import { assignBritishVoices } from "@/lib/listening/voices";
 import { examVoiceLocale } from "@/lib/exams/registry";
@@ -146,6 +146,7 @@ async function generateListeningPart1({
           : "\nOutput strictly valid JSON with exact key names and exactly 8 extracts.");
 
       const parsed = await chatJson<unknown>({
+        model: generationModelFor(attempt),
         prompt,
         temperature: 0.75,
         topP: 0.9,
@@ -165,7 +166,7 @@ async function generateListeningPart1({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -258,6 +259,7 @@ async function generateListeningPart2({
           : "\nOutput strictly valid JSON: a single-speaker monologue in lines and exactly 10 sentences, each answer appearing verbatim in the monologue.");
 
       const parsed = await chatJson<unknown>({
+        model: generationModelFor(attempt),
         prompt,
         temperature: 0.7,
         topP: 0.9,
@@ -279,7 +281,7 @@ async function generateListeningPart2({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -389,6 +391,7 @@ async function generateListeningPart3({
           : "\nOutput strictly valid JSON: exactly 8 options, exactly 5 extracts, correctOption a single letter A-H, with no two extracts sharing the same letter.");
 
       const parsed = await chatJson<unknown>({
+        model: generationModelFor(attempt),
         prompt,
         temperature: 0.7,
         topP: 0.9,
@@ -414,7 +417,7 @@ async function generateListeningPart3({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -538,6 +541,7 @@ async function generateListeningPart4({
           : "\nOutput strictly valid JSON: exactly two speakers, exactly 7 questions with 3 options each, correctAnswer exactly matching one of that question's options.");
 
       const parsed = await chatJson<unknown>({
+        model: generationModelFor(attempt),
         prompt,
         temperature: 0.7,
         topP: 0.9,
@@ -559,7 +563,7 @@ async function generateListeningPart4({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -651,6 +655,7 @@ async function generateIeltsListeningCompletion({
           : "\nOutput strictly valid JSON: 1-2 speakers, a recording in lines, and exactly 10 items whose answers appear verbatim in the lines.");
 
       const parsed = await chatJson<unknown>({
+        model: generationModelFor(attempt),
         prompt,
         temperature: 0.7,
         topP: 0.9,
@@ -685,7 +690,7 @@ async function generateIeltsListeningCompletion({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -776,6 +781,7 @@ async function generateIeltsListeningMcq({
           : "\nOutput strictly valid JSON: 1-3 speakers, a recording in lines, and exactly 6 questions with 3-4 options each, correctAnswer matching one option exactly.");
 
       const parsed = await chatJson<unknown>({
+        model: generationModelFor(attempt),
         prompt,
         temperature: 0.7,
         topP: 0.9,
@@ -796,7 +802,7 @@ async function generateIeltsListeningMcq({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -886,6 +892,7 @@ async function generateDeleListeningMcq({
           : "\nOutput strictly valid JSON: 1-3 speakers, a Spanish recording in lines, and exactly 6 questions with 3-4 options each, correctAnswer matching one option exactly.");
 
       const parsed = await chatJson<unknown>({
+        model: generationModelFor(attempt),
         prompt,
         temperature: 0.7,
         topP: 0.9,
@@ -906,7 +913,7 @@ async function generateDeleListeningMcq({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -996,6 +1003,7 @@ async function generateDeleListeningMatching({
           : "\nOutput strictly valid JSON: exactly 8 Spanish options, exactly 5 extracts, correctOption a single letter A-H, with no two extracts sharing the same letter.");
 
       const parsed = await chatJson<unknown>({
+        model: generationModelFor(attempt),
         prompt,
         temperature: 0.7,
         topP: 0.9,
@@ -1021,7 +1029,7 @@ async function generateDeleListeningMatching({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -1118,6 +1126,7 @@ async function generateDelfListeningMcq({
           : "\nOutput strictly valid JSON: 1-3 speakers, a French recording in lines, and exactly 6 questions with 3-4 options each, correctAnswer matching one option exactly.");
 
       const parsed = await chatJson<unknown>({
+        model: generationModelFor(attempt),
         prompt,
         temperature: 0.7,
         topP: 0.9,
@@ -1138,7 +1147,7 @@ async function generateDelfListeningMcq({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -1227,6 +1236,7 @@ async function generateToeflListeningMcq({
           : "\nOutput strictly valid JSON: 1-3 speakers, an English lecture or campus conversation in lines, and exactly 6 questions with 3-4 options each, correctAnswer matching one option exactly.");
 
       const parsed = await chatJson<unknown>({
+        model: generationModelFor(attempt),
         prompt,
         temperature: 0.7,
         topP: 0.9,
@@ -1247,7 +1257,7 @@ async function generateToeflListeningMcq({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 
@@ -1337,6 +1347,7 @@ async function generateDelfListeningMatching({
           : "\nOutput strictly valid JSON: exactly 8 French options, exactly 5 extracts, correctOption a single letter A-H, with no two extracts sharing the same letter.");
 
       const parsed = await chatJson<unknown>({
+        model: generationModelFor(attempt),
         prompt,
         temperature: 0.7,
         topP: 0.9,
@@ -1362,7 +1373,7 @@ async function generateDelfListeningMatching({
       if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
         throw error;
       }
-      if (isTimeoutAbort(error)) break;
+      if (isTimeoutAbort(error) && attempt > 0) break;
     }
   }
 

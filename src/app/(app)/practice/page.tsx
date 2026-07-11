@@ -31,7 +31,7 @@ export default async function PracticeSelectorPage() {
     <Card key={item.href} shapeIndex={i + 1} className="flex h-full flex-col p-6">
       <p className="eyebrow mb-1">{t(`cards.${item.key}.eyebrow`)}</p>
       <h3 className="font-display text-2xl text-[#2C2C24]">{t(`cards.${item.key}.title`)}</h3>
-      <p className="mt-2 flex-1 text-sm text-[#78786C]">{t(`cards.${item.key}.blurb`)}</p>
+      <p className="mt-2 flex-1 text-sm text-[#676256]">{t(`cards.${item.key}.blurb`)}</p>
       <div className="mt-5">
         <Link href={item.href}>
           <Button variant="outline" size="sm">

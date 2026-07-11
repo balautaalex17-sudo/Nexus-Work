@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { ArrowClockwise, BookOpen, TrendUp } from "@phosphor-icons/react/dist/ssr";
 import { Card } from "@/components/ui/Card";
 import type { RecapItem } from "@/lib/teaching/stub";
@@ -7,16 +8,17 @@ import type { RecapItem } from "@/lib/teaching/stub";
 // progress, a real next-content teaser).
 
 function icon(kind: RecapItem["kind"]) {
-  if (kind === "reviews") return <ArrowClockwise size={18} weight="bold" className="text-[#C18C5D]" />;
+  if (kind === "reviews") return <ArrowClockwise size={18} weight="bold" className="text-[#8F5E35]" />;
   if (kind === "improved") return <TrendUp size={18} weight="bold" className="text-[#5D7052]" />;
   return <BookOpen size={18} weight="bold" className="text-[#183F73]" />;
 }
 
-export function SinceYouWereGone({ items }: { items: RecapItem[] }) {
+export async function SinceYouWereGone({ items }: { items: RecapItem[] }) {
   if (items.length === 0) return null;
+  const t = await getTranslations("learn");
   return (
     <Card shapeIndex={3} className="space-y-3">
-      <p className="eyebrow">Since you were gone</p>
+      <p className="eyebrow">{t("sinceGone.eyebrow")}</p>
       <ul className="space-y-2.5">
         {items.map((it, i) => (
           <li key={i} className="flex items-start gap-3">

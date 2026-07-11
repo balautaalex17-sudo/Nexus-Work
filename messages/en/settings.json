@@ -23,6 +23,33 @@
     "hint": "Interface language and where explanations appear.",
     "explanationsInNative": "Show explanations in my native language"
   },
+  "vocab": {
+    "title": "Vocabulary",
+    "hint": "How many new words you can add to active learning per day",
+    "dailyLimit": "Daily save limit"
+  },
+  "account": {
+    "data": {
+      "heading": "Data & privacy",
+      "body": "Export everything we store about you, or permanently delete your account.",
+      "export": "Export my data (JSON)",
+      "preparing": "Preparing…",
+      "deleteHeading": "Delete account",
+      "deleteBody": "This permanently deletes your account and all your practice history. This cannot be undone.",
+      "confirmLabel": "Type <email></email> to confirm",
+      "deleteButton": "Delete my account"
+    },
+    "security": {
+      "heading": "Security",
+      "body": "Change your password or sign out of every device.",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Confirm new password",
+      "update": "Update password",
+      "updating": "Updating…",
+      "signOutAll": "Sign out of all sessions"
+    }
+  },
   "save": "Save settings",
   "saving": "Saving...",
   "saved": "Settings saved."

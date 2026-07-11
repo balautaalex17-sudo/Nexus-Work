@@ -5,7 +5,16 @@ import { logoutAction } from "@/app/(auth)/actions";
 import { PaperShell } from "@/components/PaperShell";
 import { Button } from "@/components/ui/Button";
 import { SettingsNavButton } from "@/components/ui/SettingsNavButton";
+import { NavPerfTracker } from "@/components/dev/NavPerfTracker";
+import { DevPerfPill } from "@/components/dev/DevPerfPill";
+import { PerfMetricsCollector } from "@/components/dev/PerfMetricsCollector";
 import { createClient } from "@/lib/supabase/server";
+
+// Local perf tester: instrument in-app timing. Only in the tree in dev AND only
+// for the allowed account (test@nexuswork.app) — stripped from prod builds and
+// invisible/inert for every other login.
+const DEV = process.env.NODE_ENV !== "production";
+const PERF_EMAIL = "test@nexuswork.app";
 
 // Shared shell for the whole signed-in app (dashboard + practice). Keeping a
 // single layout means the nav shell stays mounted while navigating between
@@ -25,13 +34,15 @@ export default async function AppLayout({
   // Settings is account-level, so it sits as a gear button beside the brand
   // (leftSlot), not among the feature tabs. Nav labels come from the active
   // locale's catalog.
+  const perfOn = DEV && data.claims.email === PERF_EMAIL;
+
   const t = await getTranslations("nav");
   const tc = await getTranslations("common");
   const navLinks = [
     { href: "/dashboard", label: t("dashboard") },
-    { href: "/learn", label: t("learn") },
     { href: "/practice", label: t("practice") },
     { href: "/dashboard/mistakes", label: t("mistakes") },
+    { href: "/learn", label: t("learn") },
     { href: "/classes", label: t("classes") },
   ];
 
@@ -51,6 +62,9 @@ export default async function AppLayout({
         </form>
       }
     >
+      {perfOn && <NavPerfTracker />}
+      {perfOn && <DevPerfPill />}
+      {perfOn && <PerfMetricsCollector />}
       {children}
     </PaperShell>
   );

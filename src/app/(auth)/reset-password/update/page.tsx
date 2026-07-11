@@ -30,7 +30,7 @@ export default async function UpdatePasswordPage() {
           <h1 className="mb-3 font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
             {t("update.title")}
           </h1>
-          <p className="mb-8 text-[#78786C]">
+          <p className="mb-8 text-[#676256]">
             {t("update.intro")}
           </p>
           <UpdatePasswordForm />

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { generateExercise } from "@/lib/exercises/generate";
@@ -17,8 +18,14 @@ import {
 } from "@/lib/exercises/types";
 import { scoreExercise, totalsFromPerItem } from "@/lib/exercises/validators";
 import { isListeningSlug, isSpeakingSlug } from "@/lib/exams/slugs";
-import { languageProfile, examVoiceLocale } from "@/lib/exams/registry";
-import { assignBritishVoices } from "@/lib/listening/voices";
+import { languageProfile } from "@/lib/exams/registry";
+import { ensureIntegratedLectureVoice } from "@/lib/exercises/integratedVoice";
+import { servePoolExercise } from "@/lib/pool/serve";
+import { fillCell } from "@/lib/pool/fill";
+import { poolDisabled } from "@/lib/pool/config";
+import type { WhyThisFragment } from "@/lib/pool/poolFit";
+import { poolRowServeStats, flagPoolRow } from "@/lib/pool/store";
+import { calibrationVerdict } from "@/lib/pool/calibrationStats";
 import { normalizeMistakeLog, updateMistakeLog, updateSimilarPracticeLog } from "@/lib/exercises/mistakeLog";
 import { describeExerciseItem, PART_NAMES } from "@/lib/exercises/itemDetails";
 import {
@@ -35,6 +42,7 @@ import {
   type WritingGenre,
 } from "@/lib/exercises/writing";
 import { consumeAiQuota, quotaErrorMessage } from "@/lib/security/rateLimit";
+import { maybeMockExercise } from "@/lib/perf/aiMock";
 import { safeActionError } from "@/lib/errors";
 import { chatJson, OpenRouterError } from "@/lib/gemini/client";
 import type {
@@ -56,7 +64,10 @@ export async function generateExerciseAction(
   exam: Exam,
   part: PartId,
   genre?: string,
-): Promise<{ exercise: Exercise } | { error: string }> {
+): Promise<
+  | { exercise: Exercise; whyThis?: WhyThisFragment[]; poolRowId?: string }
+  | { error: string }
+> {
   const validExam = examSchema.safeParse(exam);
   const validPart = partSchema.safeParse(part);
   if (!validExam.success || !validPart.success) {
@@ -81,6 +92,12 @@ export async function generateExerciseAction(
       return { error: quotaErrorMessage(quota) };
     }
 
+    // Dev-only load-sim seam: requests tagged `x-ai-mock: 1` (sent only by the
+    // local load generator) replay a stored exercise instead of calling the AI.
+    // Returns null for every normal request; inert in production.
+    const mocked = await maybeMockExercise(supabase, exam, part);
+    if (mocked) return mocked;
+
     const resolvedGenre = isWritingPart(part) ? parseGenre(genre) : undefined;
 
     const { data: recent } = await supabase
@@ -96,6 +113,28 @@ export async function generateExerciseAction(
     const excludeTopicsInitial = Array.from(
       new Set((recent ?? []).map((row) => row.topic_normalized as string)),
     );
+
+    // Pool-first serve (all parts, all exams): a ready, fit-ranked bank row
+    // returns in <1s. Any miss/error falls through to live generation below,
+    // byte-identical to the pre-pool path. The single after() covers both the
+    // hit-refill and the miss-backfill; POOL_DISABLED gates serve AND refill.
+    if (!poolDisabled()) {
+      const served = await servePoolExercise(supabase, {
+        userId,
+        exam,
+        part,
+        genre: resolvedGenre ?? null,
+        excludeTitles: excludeTitlesInitial,
+        excludeTopics: excludeTopicsInitial,
+      });
+      // Boost when this user has (nearly) exhausted the cell's unseen rows —
+      // a miss or <=1 remaining grows the cell past the global depth target.
+      const boost = (served?.remainingUnseen ?? 0) <= 1;
+      after(() => fillCell(exam, part, resolvedGenre ?? null, { boost }));
+      if (served) {
+        return { exercise: served.exercise, whyThis: served.why, poolRowId: served.rowId };
+      }
+    }
 
     if (isListeningSlug(part)) {
       // TTS rendering is expensive; we do not retry on title/topic collisions for listening.
@@ -132,17 +171,23 @@ export async function generateExerciseAction(
       });
       const normalizedTopic = generated.topic.toLowerCase().replace(/\s+/g, " ").trim();
 
-      const { data: collision } = await supabase
-        .from("history")
-        .select("id")
-        .eq("user_id", userId)
-        .eq("exam", exam)
-        .eq("part", part)
-        .or(`title.eq.${generated.title},topic_normalized.eq.${normalizedTopic}`)
-        .limit(1)
-        .maybeSingle();
+      // Collision check: any prior attempt of this user with the same title OR
+      // topic. Two parameterized .eq() probes rather than an interpolated .or()
+      // filter string — title/topic are model-generated free text (commas,
+      // PostgREST operators) that would malform an interpolated filter.
+      const collisionBase = () =>
+        supabase
+          .from("history")
+          .select("id")
+          .eq("user_id", userId)
+          .eq("exam", exam)
+          .eq("part", part);
+      const [titleHit, topicHit] = await Promise.all([
+        collisionBase().eq("title", generated.title).limit(1).maybeSingle(),
+        collisionBase().eq("topic_normalized", normalizedTopic).limit(1).maybeSingle(),
+      ]);
 
-      if (!collision) break;
+      if (!titleHit.data && !topicHit.data) break;
 
       excludeTitles = [...excludeTitles, generated.title];
       excludeTopics = [...excludeTopics, normalizedTopic];
@@ -152,33 +197,7 @@ export async function generateExerciseAction(
       return { error: "Could not generate an exercise." };
     }
 
-    // TOEFL integrated writing: bake an en-US voice onto the lecture speaker so
-    // the content-hash audio cache stays stable on replay (the writing generate
-    // path does not assign voices the way the listening path does).
-    if (
-      generated.type === "writing_part1" &&
-      generated.integratedSource &&
-      !generated.integratedSource.lectureSpeaker.voiceId
-    ) {
-      const [withVoice] = await assignBritishVoices(
-        [{ speakers: [generated.integratedSource.lectureSpeaker] }],
-        { variation: "best", locale: examVoiceLocale(exam) },
-      );
-      const lectureSpeaker = withVoice.speakers[0];
-      generated = {
-        ...generated,
-        integratedSource: {
-          ...generated.integratedSource,
-          lectureSpeaker,
-          // Single-speaker lecture: pin each line to it so the baked en-US voice
-          // resolves (audioJobs matches by speakerId, else a generic narrator).
-          lectureLines: generated.integratedSource.lectureLines.map((line) => ({
-            ...line,
-            speakerId: lectureSpeaker.id,
-          })),
-        },
-      };
-    }
+    generated = await ensureIntegratedLectureVoice(generated, exam);
 
     return { exercise: exerciseSchema.parse(generated) };
   } catch (error) {
@@ -193,12 +212,40 @@ export async function generateExerciseAction(
   }
 }
 
+const poolRowIdSchema = z.string().uuid().optional();
+
+/**
+ * Post-submit calibration check (Instant Item Bank U9): does this row's
+ * aggregate serve-outcome stats look like an outlier? Runs from after() —
+ * after the response has gone out — so it must never throw and never affects
+ * what the learner sees.
+ */
+async function runPoolCalibrationCheck(rowId: string): Promise<void> {
+  try {
+    const stats = await poolRowServeStats(rowId);
+    if (!stats) return;
+    const verdict = calibrationVerdict(stats);
+    if (verdict) {
+      await flagPoolRow(rowId, verdict);
+    }
+  } catch (error) {
+    console.error("[pool] calibration check failed", {
+      rowId,
+      message: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
 export async function submitAttemptAction(input: {
   exercise: Exercise;
   userAnswers: Record<string, string> | Record<string, string[]>;
   elapsedSec?: number;
   /** When set, the attempt is a homework submission for this assignment. */
   assignmentId?: string;
+  /** Pool-served only (Instant Item Bank U9): the bank row this exercise came
+   * from. Attacker-controlled — verified against pool_serves below before it
+   * is ever trusted. */
+  poolRowId?: string;
 }): Promise<{ id: string; score: number; maxScore: number } | { error: string }> {
   try {
     const supabase = await createClient();
@@ -257,6 +304,24 @@ export async function submitAttemptAction(input: {
       assignmentId = input.assignmentId;
     }
 
+    // Instant Item Bank U9 calibration seam: a poolRowId is attacker-controlled
+    // client input, so it's trusted ONLY when a pool_serves row proves this
+    // exact user was genuinely served this exact row. RLS already scopes the
+    // select to the caller's own rows; a returned row IS the proof. A forged
+    // or stale id just fails this check — not an error worth surfacing, the
+    // attempt simply isn't linked for calibration.
+    let poolRowId: string | null = null;
+    const poolRowIdParsed = poolRowIdSchema.safeParse(input.poolRowId);
+    if (poolRowIdParsed.success && poolRowIdParsed.data) {
+      const { data: servedRow } = await supabase
+        .from("pool_serves")
+        .select("row_id")
+        .eq("user_id", user.id)
+        .eq("row_id", poolRowIdParsed.data)
+        .maybeSingle();
+      if (servedRow) poolRowId = poolRowIdParsed.data;
+    }
+
     // The score -> verify -> explain -> insert pipeline is shared with the timed
     // mock (see persistAttempt). Same scoring, mistake-log, and cached
     // explanations whether a part is practised standalone or inside a mock.
@@ -267,8 +332,16 @@ export async function submitAttemptAction(input: {
       userAnswers: input.userAnswers,
       elapsedSec: input.elapsedSec,
       assignmentId,
+      poolRowId,
     });
     if ("error" in result) return result;
+
+    // Post-response calibration check (U9): read this row's aggregate serve
+    // stats and flag it if they look like an outlier. Never affects the
+    // response — after() runs once the client already has the result.
+    if (poolRowId) {
+      after(() => runPoolCalibrationCheck(poolRowId));
+    }
 
     revalidatePath("/dashboard");
     revalidatePath("/dashboard/history");

@@ -35,7 +35,7 @@ export function WritingBrief({ exercise }: WritingBriefProps) {
           {writingWordTarget(exercise.exam, part)}
         </span>
         {showGenre ? (
-          <span className="rounded-full bg-[#C18C5D]/15 px-3 py-1 text-xs font-bold text-[#9A6730]">
+          <span className="rounded-full bg-[#8F5E35]/15 px-3 py-1 text-xs font-bold text-[#9A6730]">
             {tg(exercise.genre)}
           </span>
         ) : null}
@@ -80,7 +80,7 @@ export function WritingBrief({ exercise }: WritingBriefProps) {
               key={source.id}
               className="rounded-[1.5rem] border border-[#DED8CF]/60 bg-[#FDFCF8] p-5"
             >
-              <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#C18C5D]">
+              <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#8F5E35]">
                 {t("text", { id: source.id })}
               </p>
               <p className="passage-text" style={{ fontSize: "1rem", lineHeight: 1.7 }}>
@@ -100,7 +100,7 @@ export function WritingBrief({ exercise }: WritingBriefProps) {
                 key={`${picture}-${index}`}
                 className="rounded-[1.5rem] border border-[#DED8CF]/70 bg-[#FDFCF8] p-4"
               >
-                <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#C18C5D]">
+                <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#8F5E35]">
                   {t("picture", { n: index + 1 })}
                 </p>
                 <p className="text-sm leading-relaxed text-[#4A4A40]">{picture}</p>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 import { getClassDiagnostics } from "@/lib/classroom/classDiagnostics";
 import { ReadinessPanel } from "@/components/diagnostics/ReadinessPanel";
 import { ScoreReport, type ScoreReportSkill } from "@/components/diagnostics/ScoreReport";
@@ -24,20 +25,21 @@ export default async function ClassInsightsPage({ params }: InsightsPageProps) {
   return (
     <>
       <Section maxWidth="2xl" spacing="sm">
-        <Link href={`/classes/${classId}`} className="mb-4 inline-block text-sm font-bold text-[#5D7052]">
-          ← {t("backToRoster")}
+        <Link href={`/classes/${classId}`} className="begin-button !px-5 !py-2 !text-xs mb-4">
+          <ArrowLeft size={14} weight="bold" aria-hidden />
+          {t("backToRoster")}
         </Link>
         <h1 className="font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
           {t("insightsTitle")}
         </h1>
-        <p className="mt-2 text-sm text-[#78786C]">
+        <p className="mt-2 text-sm text-[#676256]">
           {data.className} · {t("members", { count: data.memberCount })}
         </p>
       </Section>
 
       {!diag.hasData ? (
         <Section maxWidth="2xl" spacing="sm">
-          <Card shapeIndex={3} className="text-[#78786C]">{t("insightsEmpty")}</Card>
+          <Card shapeIndex={3} className="text-[#676256]">{t("insightsEmpty")}</Card>
         </Section>
       ) : (
         <>

@@ -1,81 +1,374 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { ArrowsClockwise, BookmarkSimple } from "@phosphor-icons/react/dist/ssr";
+import { ArrowsClockwise, BookmarkSimple, MagnifyingGlass, Play } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
-import type { VocabHorizonData, VocabularyStats, VocabularyWord, WordStatus } from "@/lib/teaching/feedTypes";
-import { getVocabularyAction } from "@/actions/teaching";
+import type {
+  DueReview,
+  UnknownWord,
+  VocabHorizonData,
+  VocabularyStats,
+  VocabularyWord,
+  WordStatus,
+} from "@/lib/teaching/feedTypes";
+import { getDueReviewsAction, getVocabularyAction, saveWordAction } from "@/actions/teaching";
+import { LanguageSelect } from "./ExploreFeed";
 
 const EMPTY_HORIZON: VocabHorizonData = { wordsKnown: 0, learning: 0, eRVS: null, dueCount: 0 };
+
+// VocabularyTab unmounts whenever `tab` flips away from "vocab" in ExploreFeed
+// (it's only rendered while active), so its useState reset on every tab switch
+// meant re-fetching from scratch each time you tapped back into Vocabulary —
+// same remount problem as ExploreFeed's own feed bundle. Same fix: a
+// module-level cache (survives the unmount) keyed by language, TTL matching
+// the app's staleTimes.dynamic convention.
+const VOCAB_CACHE_TTL_MS = 30_000;
+type VocabCacheEntry = {
+  words: VocabularyWord[];
+  stats: VocabularyStats;
+  horizon: VocabHorizonData;
+  dueReviews: DueReview[];
+  unknown: { words: UnknownWord[]; totalCount: number };
+  savedAt: number;
+};
+const vocabCache = new Map<string, VocabCacheEntry>();
 
 // The Vocabulary tab — every word the learner saved from articles, with its L1
 // gloss, status, and the sentence it came from, backed by the real Personal
 // Language Graph. Counts are honest (no fabricated "words known"). A lookup never
 // dead-ends: saved words feed review (and become speaking targets).
+//
+// Reframed from a flat save-order list into a map of what the learner has
+// actually read: grouped by the topic of the article each word came from, with
+// the words about to be forgotten surfaced up front instead of behind a count.
 
-const STATUS: Record<WordStatus, { label: string; cls: string }> = {
-  new: { label: "New", cls: "bg-[#C18C5D]/15 text-[#C18C5D]" },
-  learning: { label: "Learning", cls: "bg-[#5D7052]/15 text-[#5D7052]" },
-  known: { label: "Known", cls: "bg-[#183F73]/12 text-[#183F73]" },
+const STATUS_CLS: Record<WordStatus, string> = {
+  new: "bg-[#8F5E35]/15 text-[#8F5E35]",
+  learning: "bg-[#5D7052]/15 text-[#5D7052]",
+  known: "bg-[#183F73]/12 text-[#183F73]",
 };
 
-export function VocabularyTab() {
+type StatusFilter = "all" | "learning" | "known";
+
+function topicLabel(topic: string, fallback: string): string {
+  if (!topic) return fallback;
+  return topic.charAt(0).toUpperCase() + topic.slice(1);
+}
+
+export function VocabularyTab({
+  language,
+  onLanguageChange,
+}: {
+  language: string;
+  onLanguageChange: (code: string) => void;
+}) {
+  const t = useTranslations("learn");
+  const statusLabel: Record<WordStatus, string> = {
+    new: t("vocab.statusNew"),
+    learning: t("vocab.statusLearning"),
+    known: t("vocab.statusKnown"),
+  };
   const [words, setWords] = useState<VocabularyWord[]>([]);
   const [stats, setStats] = useState<VocabularyStats>({ known: 0, learning: 0, thisWeek: 0 });
   const [horizon, setHorizon] = useState<VocabHorizonData>(EMPTY_HORIZON);
+  const [dueReviews, setDueReviews] = useState<DueReview[]>([]);
+  const [unknown, setUnknown] = useState<{ words: UnknownWord[]; totalCount: number }>({ words: [], totalCount: 0 });
   const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [topicFilter, setTopicFilter] = useState<string>("all");
+  const [saveNotice, setSaveNotice] = useState<string | null>(null);
 
   useEffect(() => {
+    const cached = vocabCache.get(language);
+    if (cached) {
+      // Instant re-render from the last fetch — no skeleton flash on a tab
+      // switch back into Vocabulary this session.
+      setWords(cached.words);
+      setStats(cached.stats);
+      setHorizon(cached.horizon);
+      setDueReviews(cached.dueReviews);
+      setUnknown(cached.unknown);
+      setLoading(false);
+      if (Date.now() - cached.savedAt < VOCAB_CACHE_TTL_MS) return;
+      // Stale — keep showing it while quietly revalidating in the background.
+    } else {
+      setLoading(true);
+    }
+
     let cancelled = false;
-    getVocabularyAction().then((res) => {
+    Promise.all([getVocabularyAction(language), getDueReviewsAction(language)]).then(([vocabRes, dueRes]) => {
       if (cancelled) return;
-      if (!("error" in res)) {
-        setWords(res.words);
-        setStats(res.stats);
-        setHorizon(res.horizon);
+      if (!("error" in vocabRes)) {
+        setWords(vocabRes.words);
+        setStats(vocabRes.stats);
+        setHorizon(vocabRes.horizon);
+        setUnknown(vocabRes.unknown);
+        vocabCache.set(language, {
+          words: vocabRes.words,
+          stats: vocabRes.stats,
+          horizon: vocabRes.horizon,
+          dueReviews: !("error" in dueRes) ? dueRes.reviews : (cached?.dueReviews ?? []),
+          unknown: vocabRes.unknown,
+          savedAt: Date.now(),
+        });
       }
+      if (!("error" in dueRes)) setDueReviews(dueRes.reviews);
       setLoading(false);
     });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [language]);
 
-  if (loading) return <VocabSkeleton />;
-  if (words.length === 0 && horizon.dueCount === 0) return <VocabEmpty />;
+  const saveUnknown = (w: UnknownWord) => {
+    setSaveNotice(null);
+    void saveWordAction({ word: w.word, context: w.context || undefined, language: w.language }).then((res) => {
+      if (!("error" in res) && res.confirmed) {
+        setUnknown((prev) => {
+          const next = {
+            words: prev.words.filter((x) => x.lemma !== w.lemma),
+            totalCount: Math.max(0, prev.totalCount - 1),
+          };
+          const entry = vocabCache.get(language);
+          if (entry) entry.unknown = next;
+          return next;
+        });
+        return;
+      }
+      if ("error" in res && res.limitReached) {
+        setSaveNotice(t("vocab.unknownLimitReached", { count: res.limit ?? 0 }));
+      } else if ("error" in res) {
+        setSaveNotice(t("vocab.unknownSaveError"));
+      }
+    });
+  };
+
+  const topics = useMemo(() => {
+    const present = new Set(words.map((w) => w.topic));
+    return Array.from(present).sort((a, b) => (a || "￿").localeCompare(b || "￿"));
+  }, [words]);
+
+  const q = query.trim().toLowerCase();
+  const filtered = useMemo(() => {
+    return words.filter((w) => {
+      if (statusFilter !== "all" && w.status !== statusFilter) return false;
+      if (topicFilter !== "all" && w.topic !== topicFilter) return false;
+      if (q && !w.word.toLowerCase().includes(q) && !w.gloss.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [words, statusFilter, topicFilter, q]);
+
+  const groups = useMemo(() => {
+    const by = new Map<string, VocabularyWord[]>();
+    for (const w of filtered) {
+      const list = by.get(w.topic) ?? [];
+      list.push(w);
+      by.set(w.topic, list);
+    }
+    return Array.from(by.entries())
+      .sort(([topicA, itemsA], [topicB, itemsB]) => {
+        if (topicA === "" && topicB !== "") return 1;
+        if (topicB === "" && topicA !== "") return -1;
+        if (itemsB.length !== itemsA.length) return itemsB.length - itemsA.length;
+        return topicA.localeCompare(topicB);
+      })
+      .map(([topic, items]) => ({ topic, items }));
+  }, [filtered]);
+
+  const languageBar = (
+    <div className="flex items-center gap-2">
+      <span className="text-xs font-bold uppercase tracking-wider text-[#6E6A5B]">{t("vocab.languageLabel")}</span>
+      <LanguageSelect language={language} onChange={onLanguageChange} />
+    </div>
+  );
+
+  if (loading) {
+    return (
+      <div className="space-y-5">
+        {languageBar}
+        <VocabSkeleton />
+      </div>
+    );
+  }
+  if (words.length === 0 && horizon.dueCount === 0 && unknown.words.length === 0) {
+    return (
+      <div className="space-y-5">
+        {languageBar}
+        <VocabEmpty />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">
+      {languageBar}
       <div className="flex flex-wrap items-center gap-3">
-        <Stat value={horizon.wordsKnown.toLocaleString()} label="words known" />
+        <Stat value={horizon.wordsKnown.toLocaleString()} label={t("vocab.wordsKnown")} />
         <Stat
-          value={horizon.eRVS !== null ? `~${horizon.eRVS.toLocaleString()}` : "calibrating"}
-          label="est. vocabulary"
+          value={horizon.eRVS !== null ? `~${horizon.eRVS.toLocaleString()}` : t("vocab.calibrating")}
+          label={t("vocab.estVocabulary")}
         />
-        <Stat value={`+${stats.thisWeek}`} label="this week" accent />
-        {horizon.dueCount > 0 && (
-          <Link href="/learn/review" className="submit-btn ml-auto">
-            <ArrowsClockwise size={16} weight="bold" aria-hidden />
-            Review {horizon.dueCount}
-          </Link>
-        )}
+        <Stat value={`+${stats.thisWeek}`} label={t("vocab.thisWeek")} accent />
+        <div className="ml-auto flex items-center gap-2">
+          {words.length > 0 && (
+            <Link
+              href={`/learn/flashcards?lang=${language}`}
+              className="inline-flex items-center gap-2 rounded-full border-2 border-[#5D7052] px-7 py-3 text-sm font-bold text-[#5D7052] transition-colors hover:bg-[#5D7052] hover:text-white active:scale-[0.96]"
+            >
+              <Play size={14} weight="fill" aria-hidden />
+              {t("vocab.practiceAll")}
+            </Link>
+          )}
+          {horizon.dueCount > 0 && (
+            <Link href={`/learn/review?lang=${language}`} className="submit-btn">
+              <ArrowsClockwise size={16} weight="bold" aria-hidden />
+              {t("vocab.review", { count: horizon.dueCount })}
+            </Link>
+          )}
+        </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        {words.map((w) => {
-          const s = STATUS[w.status];
-          return (
-            <div key={w.word} className="rounded-[1.25rem] border border-[#DED8CF]/70 bg-[#FEFEFA] p-4">
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-display text-lg font-bold text-[#2C2C24]">{w.word}</p>
-                <span className={cn("rounded-full px-2.5 py-0.5 text-[11px] font-bold", s.cls)}>{s.label}</span>
-              </div>
-              {w.gloss && <p className="mt-0.5 text-sm font-semibold text-[#5D7052]">{w.gloss}</p>}
-              {w.sentence && <p className="mt-2 text-sm italic leading-snug text-[#78786C]">“{w.sentence}”</p>}
+      {dueReviews.length > 0 && (
+        <div className="rounded-[1.25rem] border border-[#8F5E35]/30 bg-[#8F5E35]/[0.06] p-4">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#8F5E35]">{t("vocab.dueTodayTitle")}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {dueReviews.slice(0, 8).map((r) => (
+              <Link
+                key={r.lemma}
+                href={`/learn/review?lang=${language}`}
+                className="rounded-full border border-[#8F5E35]/40 bg-[#FEFEFA] px-3 py-1 text-sm font-semibold text-[#45403A] transition-colors hover:border-[#8F5E35]"
+              >
+                {r.word}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {unknown.words.length > 0 && (
+        <div className="rounded-[1.25rem] border border-[#DED8CF]/70 bg-[#FEFEFA] p-4">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6A5B]">{t("vocab.unknownTitle")}</p>
+            {unknown.totalCount > unknown.words.length && (
+              <span className="text-xs font-semibold text-[#6E6A5B]">
+                {t("vocab.unknownMore", { count: unknown.totalCount - unknown.words.length })}
+              </span>
+            )}
+          </div>
+          <p className="mt-1 text-sm text-[#676256]">{t("vocab.unknownHint")}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {unknown.words.map((w) => (
+              <button
+                key={w.lemma}
+                type="button"
+                onClick={() => saveUnknown(w)}
+                className="rounded-full border border-[#DED8CF] bg-white/60 px-3 py-1.5 text-sm font-semibold text-[#45403A] transition-colors hover:border-[#5D7052] hover:text-[#5D7052]"
+              >
+                {w.word}
+              </button>
+            ))}
+          </div>
+          {saveNotice && (
+            <p className="mt-3 rounded-full bg-[#8F5E35]/12 px-3 py-1.5 text-xs font-semibold text-[#8A5A2B]">
+              {saveNotice}
+            </p>
+          )}
+        </div>
+      )}
+
+      {words.length > 0 && (
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="relative flex-1">
+            <MagnifyingGlass
+              size={16}
+              weight="bold"
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6E6A5B]"
+              aria-hidden
+            />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t("vocab.searchPlaceholder")}
+              className="w-full rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-2.5 pl-9 pr-4 text-sm text-[#2C2C24] outline-none transition-shadow placeholder:text-[#6E6A5B] focus:border-[#5D7052] focus:shadow-[0_0_0_3px_rgba(93,112,82,0.12)]"
+            />
+          </div>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+            className="flex-none rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-2 pl-3 pr-7 text-sm font-semibold text-[#45403A] outline-none transition-colors focus:border-[#5D7052]"
+          >
+            <option value="all">{t("vocab.filterAllStatuses")}</option>
+            <option value="learning">{t("vocab.filterLearning")}</option>
+            <option value="known">{t("vocab.filterKnown")}</option>
+          </select>
+          {topics.length > 1 && (
+            <select
+              value={topicFilter}
+              onChange={(e) => setTopicFilter(e.target.value)}
+              className="flex-none rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-2 pl-3 pr-7 text-sm font-semibold text-[#45403A] outline-none transition-colors focus:border-[#5D7052]"
+            >
+              <option value="all">{t("vocab.filterAll")}</option>
+              {topics.map((tp) => (
+                <option key={tp} value={tp}>
+                  {topicLabel(tp, t("vocab.noTopic"))}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+      )}
+
+      {filtered.length === 0 && words.length > 0 && (
+        <p className="rounded-[1.25rem] border border-dashed border-[#DED8CF] bg-[#FEFEFA] px-6 py-8 text-center text-sm text-[#676256]">
+          {t("vocab.noResults")}
+        </p>
+      )}
+
+      <div className="space-y-7">
+        {groups.map(({ topic, items }) => (
+          <section key={topic || "__none"} className="space-y-3">
+            <div className="flex items-center justify-between gap-3 border-b border-[#DED8CF] pb-2">
+              <h2 className="flex items-baseline gap-2.5 font-display text-lg font-bold text-[#2C2C24]">
+                {topicLabel(topic, t("vocab.noTopic"))}
+                <span className="text-sm font-semibold text-[#6E6A5B]">{items.length}</span>
+              </h2>
+              {topic && (
+                <Link
+                  href={`/learn/flashcards?topic=${encodeURIComponent(topic)}&lang=${language}`}
+                  className="inline-flex flex-none items-center gap-1 rounded-full border border-[#5D7052]/40 px-3 py-1 text-xs font-bold text-[#5D7052] transition-colors hover:bg-[#5D7052] hover:text-white"
+                >
+                  <Play size={11} weight="fill" aria-hidden />
+                  {t("vocab.practiceTopic")}
+                </Link>
+              )}
             </div>
-          );
-        })}
+            <div className="grid gap-3 sm:grid-cols-2">
+              {items.map((w) => (
+                <div key={w.lemma} className="rounded-[1.25rem] border border-[#DED8CF]/70 bg-[#FEFEFA] p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-display text-lg font-bold text-[#2C2C24]">{w.word}</p>
+                    <span className={cn("rounded-full px-2.5 py-0.5 text-[11px] font-bold", STATUS_CLS[w.status])}>
+                      {statusLabel[w.status]}
+                    </span>
+                  </div>
+                  {w.gloss && <p className="mt-0.5 text-sm font-semibold text-[#5D7052]">{w.gloss}</p>}
+                  {w.sentence && <p className="mt-2 text-sm italic leading-snug text-[#676256]">“{w.sentence}”</p>}
+                  {w.articleId && w.articleTitle && (
+                    <Link
+                      href={`/learn/read/${w.articleId}`}
+                      className="mt-2 block truncate text-xs font-semibold text-[#6E6A5B] hover:text-[#5D7052] hover:underline"
+                    >
+                      {t("vocab.seenIn", { title: w.articleTitle })}
+                    </Link>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
     </div>
   );
@@ -87,7 +380,7 @@ function Stat({ value, label, accent = false }: { value: string | number; label:
       <p className={cn("font-display text-xl font-bold leading-none", accent ? "text-[#5D7052]" : "text-[#2C2C24]")}>
         {value}
       </p>
-      <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-[#A6A192]">{label}</p>
+      <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-[#6E6A5B]">{label}</p>
     </div>
   );
 }
@@ -110,14 +403,15 @@ function VocabSkeleton() {
 }
 
 function VocabEmpty() {
+  const t = useTranslations("learn");
   return (
     <div className="rounded-[1.5rem] border border-dashed border-[#DED8CF] bg-[#FEFEFA] px-6 py-12 text-center">
       <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#5D7052]/12 text-[#5D7052]">
         <BookmarkSimple size={22} weight="bold" aria-hidden />
       </span>
-      <p className="mt-3 font-display text-xl font-bold text-[#2C2C24]">No saved words yet</p>
-      <p className="mx-auto mt-1 max-w-sm text-sm text-[#78786C]">
-        Read a story and tap any word to translate it — save the ones you want to remember and they’ll appear here.
+      <p className="mt-3 font-display text-xl font-bold text-[#2C2C24]">{t("vocab.emptyTitle")}</p>
+      <p className="mx-auto mt-1 max-w-sm text-sm text-[#676256]">
+        {t("vocab.emptyBody")}
       </p>
     </div>
   );

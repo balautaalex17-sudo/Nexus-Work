@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 import { getGradebook, type GradebookCell } from "@/lib/classroom/gradebook";
 import { PART_NAMES } from "@/lib/exercises/itemDetails";
 import { Card } from "@/components/ui/Card";
@@ -30,28 +31,29 @@ export default async function GradebookPage({ params }: GradebookPageProps) {
 
   return (
     <Section maxWidth="2xl" spacing="sm">
-      <Link href={`/classes/${classId}`} className="mb-4 inline-block text-sm font-bold text-[#5D7052]">
-        ← {t("backToRoster")}
+      <Link href={`/classes/${classId}`} className="begin-button !px-5 !py-2 !text-xs mb-4">
+        <ArrowLeft size={14} weight="bold" aria-hidden />
+        {t("backToRoster")}
       </Link>
       <h1 className="mb-1 font-display text-4xl font-bold tracking-tight text-[#2C2C24]">
         {t("gradebookTitle")}
       </h1>
-      <p className="mb-6 text-sm text-[#78786C]">{gradebook.className}</p>
+      <p className="mb-6 text-sm text-[#676256]">{gradebook.className}</p>
 
       {gradebook.assignments.length === 0 || gradebook.students.length === 0 ? (
-        <Card shapeIndex={3} className="text-[#78786C]">{t("gradebookEmpty")}</Card>
+        <Card shapeIndex={3} className="text-[#676256]">{t("gradebookEmpty")}</Card>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] border-collapse text-sm">
             <thead>
-              <tr className="border-b border-[#DED8CF] text-left text-xs font-bold uppercase tracking-wider text-[#78786C]">
+              <tr className="border-b border-[#DED8CF] text-left text-xs font-bold uppercase tracking-wider text-[#676256]">
                 <th className="sticky left-0 bg-[#FDFCF8] py-3 pr-4">{t("gradebookStudent")}</th>
                 {gradebook.assignments.map((a) => (
                   <th key={a.id} className="px-3 py-3 text-center">
                     <span className="block text-[#2C2C24]">
                       {a.part ? PART_NAMES[a.part] ?? a.part : t("customTest")}
                     </span>
-                    {a.exam ? <span className="block font-normal normal-case text-[#78786C]">{a.exam}</span> : null}
+                    {a.exam ? <span className="block font-normal normal-case text-[#676256]">{a.exam}</span> : null}
                   </th>
                 ))}
               </tr>
@@ -64,9 +66,20 @@ export default async function GradebookPage({ params }: GradebookPageProps) {
                   </td>
                   {gradebook.assignments.map((a) => {
                     const cell = s.cells[a.id];
+                    const content = cellText(cell, t);
                     return (
                       <td key={a.id} className={`px-3 py-3 text-center ${cellClass(cell)}`}>
-                        {cellText(cell, t)}
+                        {cell.status === "submitted" && cell.historyId ? (
+                          <Link
+                            href={`/classes/${classId}/submission/${cell.historyId}`}
+                            title={t("viewPaper")}
+                            className="underline decoration-dotted underline-offset-4 transition-colors hover:text-[#5D7052] hover:decoration-solid"
+                          >
+                            {content}
+                          </Link>
+                        ) : (
+                          content
+                        )}
                       </td>
                     );
                   })}

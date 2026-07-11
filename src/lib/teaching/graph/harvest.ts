@@ -9,9 +9,9 @@ import { extractWords, normalizeWord } from "@/lib/teaching/words";
 
 const LETTERS_RE = /[\p{L}][\p{L}'‘’-]*/gu;
 
-export function harvestCandidates(paragraphs: string[]): string[] {
+export function harvestCandidates(paragraphs: string[], lang = "en"): string[] {
   const text = paragraphs.join("\n");
-  const candidates = extractWords(text); // lowercased, deduped, content words >= 3
+  const candidates = extractWords(text, lang); // lowercased, deduped, content words >= 3
 
   // Which normalized words ever appear with a lowercase initial (i.e. are real
   // words, not proper nouns / only-ever-capitalized tokens).

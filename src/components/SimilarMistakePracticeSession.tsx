@@ -2,6 +2,7 @@
 
 import { CircleNotch } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   generateSimilarDrillSetAction,
@@ -51,7 +52,7 @@ function renderPromptWithBlanks(text: string) {
   });
 }
 
-function renderPassageWithBlanks(text: string, kind: "choice" | "text") {
+function renderPassageWithBlanks(text: string, kind: "choice" | "text", missingLabel: string) {
   const parts = text.split(GAP_TOKEN_SPLIT_RE);
   return parts.map((segment, index) => {
     if (isGapTokenSegment(segment)) {
@@ -61,7 +62,7 @@ function renderPassageWithBlanks(text: string, kind: "choice" | "text") {
             key={index}
             className="mx-1 my-1 inline-flex items-center justify-center rounded-md border border-dashed border-[#5D7052]/50 bg-[#5D7052]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#5D7052]"
           >
-            Missing paragraph
+            {missingLabel}
           </span>
         );
       }
@@ -97,6 +98,7 @@ function CorrectionReview({
   score: number;
   maxScore: number;
 }) {
+  const t = useTranslations("mistakes");
   const correct = drills.filter((entry) => results[refKey(entry.ref)]?.accepted);
   const mistakes = drills.filter((entry) => {
     const result = results[refKey(entry.ref)];
@@ -123,9 +125,9 @@ function CorrectionReview({
               accepted ? "bg-[#5D7052]/10 text-[#5D7052]" : "bg-[#A85448]/10 text-[#A85448]",
             )}
           >
-            {accepted ? "Correct" : "Needs work"}
+            {accepted ? t("session.correct") : t("similar.needsWork")}
           </span>
-          <span className="text-xs font-bold uppercase tracking-widest text-[#78786C]">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#676256]">
             {entry.source.partName}
           </span>
         </div>
@@ -134,13 +136,13 @@ function CorrectionReview({
         </p>
         <div className="mt-3 grid gap-2 text-sm md:grid-cols-2">
           <p>
-            <span className="font-bold uppercase tracking-wider text-[#78786C]">You wrote </span>
+            <span className="font-bold uppercase tracking-wider text-[#676256]">{t("similar.youWrote")} </span>
             <span className={accepted ? "font-bold text-[#5D7052]" : "font-bold text-[#A85448]"}>
-              {yourAnswer || "(blank)"}
+              {yourAnswer || t("similar.blank")}
             </span>
           </p>
           <p>
-            <span className="font-bold uppercase tracking-wider text-[#78786C]">Answer </span>
+            <span className="font-bold uppercase tracking-wider text-[#676256]">{t("similar.answer")} </span>
             <span className="font-bold text-[#5D7052]">{result?.correctAnswer}</span>
           </p>
         </div>
@@ -157,21 +159,21 @@ function CorrectionReview({
     <div className="app-card mt-8">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="eyebrow mb-2">Correction review</p>
-          <h3 className="font-display text-3xl text-[#2C2C24]">What changed this round.</h3>
+          <p className="eyebrow mb-2">{t("similar.correctionReview")}</p>
+          <h3 className="font-display text-3xl text-[#2C2C24]">{t("similar.whatChanged")}</h3>
         </div>
         <span className="rounded-full bg-[#5D7052]/10 px-4 py-1.5 text-sm font-bold text-[#5D7052]">
-          {score}/{maxScore} correct
+          {t("similar.scoreCorrect", { score, max: maxScore })}
         </span>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
         <section className="rounded-3xl border border-[#5D7052]/20 bg-[#5D7052]/5 p-4">
           <p className="mb-3 text-xs font-bold uppercase tracking-widest text-[#5D7052]">
-            Correct ({correct.length})
+            {t("similar.correctGroup", { count: correct.length })}
           </p>
           {correct.length === 0 ? (
-            <p className="text-sm text-[#78786C]">None this round.</p>
+            <p className="text-sm text-[#676256]">{t("similar.noneRound")}</p>
           ) : (
             <div className="space-y-3">{correct.map((entry) => renderRow(entry, true))}</div>
           )}
@@ -179,10 +181,10 @@ function CorrectionReview({
 
         <section className="rounded-3xl border border-[#A85448]/20 bg-[#A85448]/5 p-4">
           <p className="mb-3 text-xs font-bold uppercase tracking-widest text-[#A85448]">
-            Needs work ({mistakes.length})
+            {t("similar.needsWorkGroup", { count: mistakes.length })}
           </p>
           {mistakes.length === 0 ? (
-            <p className="text-sm text-[#78786C]">Nothing to review. Perfect set.</p>
+            <p className="text-sm text-[#676256]">{t("similar.perfectSet")}</p>
           ) : (
             <div className="space-y-3">{mistakes.map((entry) => renderRow(entry, false))}</div>
           )}
@@ -212,6 +214,7 @@ export function SimilarMistakePracticeSession({
   onOpenDrillSets,
   onOpenMistakes,
 }: SimilarMistakePracticeSessionProps) {
+  const t = useTranslations("mistakes");
   const refs = useMemo(
     () =>
       mistakes.map((mistake) => ({
@@ -226,7 +229,7 @@ export function SimilarMistakePracticeSession({
 
   const loadDrills = useCallback(async () => {
     if (refs.length === 0) {
-      setPhase({ kind: "error", message: "No mistakes selected." });
+      setPhase({ kind: "error", message: t("similar.noneSelected") });
       return;
     }
     setPhase({ kind: "loading" });
@@ -237,7 +240,7 @@ export function SimilarMistakePracticeSession({
       return;
     }
     setPhase({ kind: "ready", drills: result.drills });
-  }, [refs]);
+  }, [refs, t]);
 
   const redoSame = () => {
     if (phase.kind !== "graded") return;
@@ -260,10 +263,10 @@ export function SimilarMistakePracticeSession({
   const progressPercent = drills.length > 0 ? Math.round((answeredCount / drills.length) * 100) : 0;
   const gradeButtonLabel =
     phase.kind === "grading"
-      ? "Checking..."
+      ? t("session.checking")
       : drills.length > 0 && answeredCount > 0 && answeredCount < drills.length
-        ? `Grade ${answeredCount} answered`
-        : "Grade this drill";
+        ? t("similar.gradeAnswered", { count: answeredCount })
+        : t("session.gradeDrill");
 
   const grade = async () => {
     if (phase.kind !== "ready") return;
@@ -300,15 +303,15 @@ export function SimilarMistakePracticeSession({
   if (mistakes.length === 0) {
     return (
       <div className="mx-auto w-full max-w-4xl app-card text-center">
-        <p className="eyebrow mb-3">Similar practice</p>
-        <h2 className="font-display text-3xl text-[#2C2C24]">No mistakes available.</h2>
+        <p className="eyebrow mb-3">{t("similar.title")}</p>
+        <h2 className="font-display text-3xl text-[#2C2C24]">{t("similar.noneAvailable")}</h2>
         {onOpenMistakes ? (
           <Button type="button" className="mt-6" onClick={onOpenMistakes}>
-            Back to mistakes
+            {t("similar.backToMistakes")}
           </Button>
         ) : (
           <Link href="/dashboard/mistakes">
-            <Button className="mt-6">Back to mistakes</Button>
+            <Button className="mt-6">{t("similar.backToMistakes")}</Button>
           </Link>
         )}
       </div>
@@ -318,20 +321,20 @@ export function SimilarMistakePracticeSession({
   return (
     <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
       <div className="app-card mb-5">
-        <p className="eyebrow mb-2">Similar practice</p>
+        <p className="eyebrow mb-2">{t("similar.title")}</p>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="font-display text-3xl text-[#2C2C24]">{title}</h2>
-            {description ? <p className="mt-1 text-sm text-[#78786C]">{description}</p> : null}
+            {description ? <p className="mt-1 text-sm text-[#676256]">{description}</p> : null}
           </div>
           <span className="rounded-full bg-[#5D7052]/10 px-4 py-1.5 text-xs font-bold text-[#5D7052]">
-            {mistakes.length} fresh exercise{mistakes.length === 1 ? "" : "s"}
+            {t("similar.freshCount", { count: mistakes.length })}
           </span>
         </div>
         {drills.length > 0 ? (
           <div className="mt-5">
-            <div className="mb-2 flex items-center justify-between gap-3 text-xs font-bold uppercase tracking-widest text-[#78786C]">
-              <span>Answered</span>
+            <div className="mb-2 flex items-center justify-between gap-3 text-xs font-bold uppercase tracking-widest text-[#676256]">
+              <span>{t("session.answered")}</span>
               <span>
                 {answeredCount} / {drills.length}
               </span>
@@ -360,9 +363,9 @@ export function SimilarMistakePracticeSession({
               </span>
             </span>
           </div>
-          <p className="eyebrow mb-2">Generating fresh exercises</p>
-          <p className="mb-6 text-[#78786C]">
-            Building a brand-new set of similar exercises based on your mistakes...
+          <p className="eyebrow mb-2">{t("similar.generating")}</p>
+          <p className="mb-6 text-[#676256]">
+            {t("similar.generatingBody")}
           </p>
           <div className="space-y-3">
             {mistakes.map((mistake) => (
@@ -386,8 +389,8 @@ export function SimilarMistakePracticeSession({
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#5D7052]/10">
             <CircleNotch className="h-6 w-6 animate-spin text-[#5D7052]" weight="bold" aria-hidden />
           </div>
-          <p className="eyebrow mb-1">Grading your drill</p>
-          <p className="text-[#78786C]">Checking each answer...</p>
+          <p className="eyebrow mb-1">{t("similar.grading")}</p>
+          <p className="text-[#676256]">{t("similar.gradingBody")}</p>
         </div>
       ) : null}
 
@@ -395,7 +398,7 @@ export function SimilarMistakePracticeSession({
         <div className="app-card border border-[#A85448]/30 bg-[#A85448]/5">
           <p className="mb-4 text-sm font-bold text-[#A85448]">{phase.message}</p>
           <Button type="button" onClick={loadDrills}>
-            Try again
+            {t("miniDrill.tryAgain")}
           </Button>
         </div>
       ) : null}
@@ -414,18 +417,18 @@ export function SimilarMistakePracticeSession({
                 <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="eyebrow mb-2">
-                      {entry.source.exam} - {entry.source.partName} - Q{entry.source.questionNumber}
+                      {entry.source.exam} - {entry.source.partName} - {t("similar.qShort", { number: entry.source.questionNumber })}
                     </p>
                     <h3 className="font-display text-2xl text-[#2C2C24]">
                       {renderPromptWithBlanks(entry.drill.prompt)}
                     </h3>
-                    <p className="mt-1 text-sm text-[#78786C]">
-                      Based on: {entry.source.title}
+                    <p className="mt-1 text-sm text-[#676256]">
+                      {t("similar.basedOn", { title: entry.source.title })}
                     </p>
                   </div>
                   {result ? (
                     <span className={result.accepted ? "status-pass" : "status-fail"}>
-                      {result.accepted ? "Correct" : "Still wrong"}
+                      {result.accepted ? t("session.correct") : t("session.stillWrong")}
                     </span>
                   ) : (
                     <span className="rounded-full bg-[#E6DCCD] px-3 py-1 text-xs font-bold text-[#4A4A40]">
@@ -442,7 +445,7 @@ export function SimilarMistakePracticeSession({
 
                 {entry.drill.context ? (
                   <p className="passage-text mb-4 whitespace-pre-wrap text-base">
-                    {renderPassageWithBlanks(entry.drill.context, entry.drill.kind)}
+                    {renderPassageWithBlanks(entry.drill.context, entry.drill.kind, t("similar.missingParagraph"))}
                   </p>
                 ) : null}
 
@@ -481,7 +484,7 @@ export function SimilarMistakePracticeSession({
                     className="answer-input mb-4"
                     value={value}
                     disabled={disabled}
-                    placeholder="Type your answer"
+                    placeholder={t("session.typeAnswer")}
                     spellCheck={false}
                     onChange={(event) =>
                       setAnswers((prev) => ({ ...prev, [key]: event.target.value }))
@@ -493,11 +496,11 @@ export function SimilarMistakePracticeSession({
                 {result ? (
                   <div className="mt-4 rounded-md bg-[#E6DCCD]/50 p-4 text-sm text-[#4A4A40]">
                     <p>
-                      <span className="font-bold">Answer: </span>
+                      <span className="font-bold">{t("similar.answer")}: </span>
                       {result.correctAnswer}
                     </p>
                     <p className="mt-2">
-                      <span className="font-bold">Why: </span>
+                      <span className="font-bold">{t("why")} </span>
                       {result.explanation}
                     </p>
                   </div>
@@ -522,7 +525,7 @@ export function SimilarMistakePracticeSession({
         <div className="sticky bottom-4 mt-8 rounded-[2rem] border border-[#DED8CF] bg-[#FFFCF4]/95 p-3 shadow-soft backdrop-blur">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3 px-2 text-sm font-bold text-[#4A4A40]">
             <span>
-              Answered {answeredCount} of {drills.length}
+              {t("session.answeredOf", { answered: answeredCount, total: drills.length })}
             </span>
           </div>
           <div className="mb-3 h-2 overflow-hidden rounded-full bg-[#DED8CF]/70">
@@ -535,23 +538,23 @@ export function SimilarMistakePracticeSession({
             <div className="flex flex-wrap gap-2">
               {onOpenDrillSets ? (
                 <Button type="button" variant="ghost" size="sm" onClick={onOpenDrillSets}>
-                  &larr; Drill Sets
+                  &larr; {t("tab.drill")}
                 </Button>
               ) : (
                 <Link href="/dashboard/mistakes?mode=drill">
                   <Button type="button" variant="ghost" size="sm">
-                    &larr; Drill Sets
+                    &larr; {t("tab.drill")}
                   </Button>
                 </Link>
               )}
               {onOpenMistakes ? (
                 <Button type="button" variant="ghost" size="sm" onClick={onOpenMistakes}>
-                  &larr; Mistakes
+                  &larr; {t("title")}
                 </Button>
               ) : (
                 <Link href="/dashboard/mistakes">
                   <Button type="button" variant="ghost" size="sm">
-                    &larr; Mistakes
+                    &larr; {t("title")}
                   </Button>
                 </Link>
               )}
@@ -559,7 +562,7 @@ export function SimilarMistakePracticeSession({
             <div className="flex flex-wrap justify-end gap-2">
               <Link href="/practice">
                 <Button type="button" variant="outline" size="sm">
-                  Practice something else
+                  {t("session.practiceElse")}
                 </Button>
               </Link>
               <button
@@ -577,29 +580,29 @@ export function SimilarMistakePracticeSession({
 
       {phase.kind === "graded" ? (
         <div className="app-card mt-8">
-          <p className="eyebrow mb-3">What next?</p>
+          <p className="eyebrow mb-3">{t("similar.whatNext")}</p>
           <div className="grid gap-3 sm:grid-cols-3">
             <Link href="/practice" className="block">
               <Button type="button" variant="outline" className="w-full">
-                Do another test
+                {t("similar.doAnother")}
               </Button>
             </Link>
             <Button type="button" variant="outline" className="w-full" onClick={redoSame}>
-              Redo this one
+              {t("similar.redoThis")}
             </Button>
             <Button type="button" className="w-full" onClick={loadDrills}>
-              Create a similar one
+              {t("similar.createSimilar")}
             </Button>
           </div>
           <div className="mt-4 text-center">
             {onOpenDrillSets ? (
               <Button type="button" variant="ghost" size="sm" onClick={onOpenDrillSets}>
-                Back to drill sets
+                {t("similar.backToDrillSets")}
               </Button>
             ) : (
               <Link href="/dashboard/mistakes?mode=drill">
                 <Button type="button" variant="ghost" size="sm">
-                  Back to drill sets
+                  {t("similar.backToDrillSets")}
                 </Button>
               </Link>
             )}

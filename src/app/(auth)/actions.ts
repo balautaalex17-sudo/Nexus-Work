@@ -27,8 +27,15 @@ export async function loginAction(_: AuthState, formData: FormData): Promise<Aut
     return { error: friendlyLoginError(error) };
   }
 
+  // Only same-origin absolute paths. Reject protocol-relative ("//host") and
+  // the backslash variant ("/\host" — browsers normalise "\" to "/" in the
+  // Location path, yielding scheme-relative "//host"), plus any explicit scheme.
   const isSafeRedirect =
-    next.startsWith("/") && !next.startsWith("//") && !next.includes("://");
+    next.startsWith("/") &&
+    !next.startsWith("//") &&
+    !next.startsWith("/\\") &&
+    !next.includes("\\") &&
+    !next.includes("://");
   redirect(isSafeRedirect ? next : "/dashboard");
 }
 

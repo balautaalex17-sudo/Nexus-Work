@@ -25,7 +25,7 @@ export async function ProgressChart({ points }: ProgressChartProps) {
   const t = await getTranslations("dashboard.progressChart");
   if (points.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-[#DED8CF] bg-[#FFFCF4] px-6 py-10 text-center text-[#78786C]">
+      <div className="rounded-xl border border-dashed border-[#DED8CF] bg-[#FFFCF4] px-6 py-10 text-center text-[#676256]">
         {t("empty")}
       </div>
     );
@@ -69,7 +69,7 @@ export async function ProgressChart({ points }: ProgressChartProps) {
             stroke="#EDE7DC"
             strokeWidth={1}
           />
-          <text x={PAD_L - 8} y={y(g) + 4} textAnchor="end" fontSize={11} fill="#78786C">
+          <text x={PAD_L - 8} y={y(g) + 4} textAnchor="end" fontSize={11} fill="#676256">
             {g}
           </text>
         </g>
@@ -83,7 +83,7 @@ export async function ProgressChart({ points }: ProgressChartProps) {
           <circle cx={x(i)} cy={y(p.accuracyPct)} r={3.5} fill="#183F73" />
           {/* label every point when few, else every other to avoid crowding */}
           {n <= 8 || i % 2 === 0 ? (
-            <text x={x(i)} y={H - 12} textAnchor="middle" fontSize={10} fill="#78786C">
+            <text x={x(i)} y={H - 12} textAnchor="middle" fontSize={10} fill="#676256">
               {fmtWeek(p.weekStart)}
             </text>
           ) : null}

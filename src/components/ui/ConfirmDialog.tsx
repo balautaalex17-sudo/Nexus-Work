@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/Button";
 
@@ -19,13 +20,14 @@ export function ConfirmDialog({
   open,
   title,
   description,
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
+  confirmLabel,
+  cancelLabel,
   pending = false,
   danger = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const t = useTranslations("common");
   useEffect(() => {
     if (!open) return;
 
@@ -49,19 +51,19 @@ export function ConfirmDialog({
       <button
         type="button"
         className="absolute inset-0 cursor-default"
-        aria-label="Close confirmation"
+        aria-label={t("dialog.closeAria")}
         disabled={pending}
         onClick={onCancel}
       />
       <div className="relative w-full max-w-md rounded-[2rem] border border-[#DED8CF] bg-[#FFFCF4] p-6 shadow-[0_24px_80px_-32px_rgba(44,44,36,0.45)]">
-        <p className="eyebrow mb-2">{danger ? "Confirm deletion" : "Please confirm"}</p>
+        <p className="eyebrow mb-2">{danger ? t("dialog.confirmDeletion") : t("dialog.pleaseConfirm")}</p>
         <h2 id="confirm-dialog-title" className="font-display text-3xl text-[#2C2C24]">
           {title}
         </h2>
-        <p className="mt-3 text-sm leading-relaxed text-[#78786C]">{description}</p>
+        <p className="mt-3 text-sm leading-relaxed text-[#676256]">{description}</p>
         <div className="mt-6 flex flex-wrap justify-end gap-3">
           <Button type="button" variant="ghost" disabled={pending} onClick={onCancel}>
-            {cancelLabel}
+            {cancelLabel ?? t("cancel")}
           </Button>
           <Button
             type="button"
@@ -73,7 +75,7 @@ export function ConfirmDialog({
             }
             onClick={onConfirm}
           >
-            {pending ? "Working..." : confirmLabel}
+            {pending ? t("dialog.working") : (confirmLabel ?? t("dialog.confirm"))}
           </Button>
         </div>
       </div>

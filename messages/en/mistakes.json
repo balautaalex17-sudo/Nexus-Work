@@ -1,0 +1,243 @@
+{
+  "title": "Mistakes",
+  "tab": {
+    "mistakes": "Mistakes",
+    "drill": "Drill Sets",
+    "papers": "Completed Papers"
+  },
+  "filter": {
+    "allLevels": "All levels"
+  },
+  "hero": {
+    "eyebrow": {
+      "papers": "Completed papers",
+      "drill": "Drill sets",
+      "mistakes": "Mistakes"
+    },
+    "heading": {
+      "papers": "Every full paper you submitted.",
+      "drill": "Your custom drills from selected mistakes.",
+      "mistakes": "Mistakes grouped by level and part."
+    },
+    "lede": "Mistakes are individual stored questions. Completed Papers are full submitted exercises. Drill Sets are reusable practice sets you build from mistakes."
+  },
+  "explainer": {
+    "summary": "How mistakes and drilling work",
+    "mistakes": {
+      "heading": "Mistakes",
+      "body": "Every auto-marked question you get wrong is saved here as one mistake, grouped by level and part — what you wrote next to the expected answer.",
+      "active": "Active",
+      "arrow": "answer it right again",
+      "resolved": "Resolved",
+      "note": "Nothing is removed automatically — they stay until you delete them. Writing feedback is tracked separately and isn’t drillable."
+    },
+    "drilling": {
+      "heading": "Drilling",
+      "intro": "Tick mistakes into a reusable <b>Drill Set</b>, or use “Practice similar for this part” to drill a whole part at once. Two ways to drill:",
+      "similar": "<b>Practice similar</b> — fresh exercises from the same weak spot, so you learn the skill, not the answer. Keeps an attempted/correct tally.",
+      "redo": "<b>Redo originals</b> — replay the exact questions you missed. Getting one right resolves the mistake."
+    }
+  },
+  "review": {
+    "eyebrow": "Today's review",
+    "dueHeading": "{count, plural, one {# mistake is} other {# mistakes are}} due for review.",
+    "dueBody": "Fresh practice on your weak spots, picked for you — no set to choose.",
+    "caughtUpHeading": "You're all caught up.",
+    "caughtUpBody": "No reviews due right now. Come back tomorrow, or browse the library below.",
+    "cta": "Review now",
+    "exactLink": "Redo the exact questions instead",
+    "title": "Today's review",
+    "similarDesc": "{count, plural, one {# mistake} other {# mistakes}} due today, in fresh contexts.",
+    "exactDesc": "{count, plural, one {# mistake} other {# mistakes}} due today — the exact questions you missed."
+  },
+  "stats": {
+    "stored": "Stored mistakes",
+    "storedLevel": "{level} only.",
+    "storedAll": "All levels.",
+    "active": "Active",
+    "activeNote": "Still worth drilling.",
+    "resolved": "Resolved",
+    "resolvedNote": "Kept until you delete them."
+  },
+  "drillHome": {
+    "eyebrow": "Drill Sets",
+    "heading": "Reusable mistake practice.",
+    "note": "Create new sets from the Mistakes tab by selecting individual mistakes.",
+    "practiceMore": "Practice more",
+    "chooseMistakes": "Choose mistakes",
+    "empty": {
+      "eyebrow": "No drill sets yet",
+      "heading": "Build one from Mistakes.",
+      "body": "Pick any individual mistakes, name the set, then drill it whenever you want.",
+      "cta": "Create a drill set"
+    },
+    "customSet": "Custom set",
+    "itemCount": "{count, plural, one {# selected mistake} other {# selected mistakes}} - updated {date}",
+    "practiceSimilar": "Practice similar",
+    "redoOriginals": "Redo originals"
+  },
+  "drillChoice": {
+    "lede": "Choose whether to practise the same weak spots in fresh contexts or redo the original missed questions.",
+    "similar": {
+      "eyebrow": "Recommended",
+      "heading": "Practice similar",
+      "body": "Fresh mini exercises based on the same mistake pattern, word, structure, or reading move.",
+      "cta": "Practice similar"
+    },
+    "redo": {
+      "eyebrow": "Review mode",
+      "heading": "Redo originals",
+      "body": "Re-answer the exact questions you missed in completed papers.",
+      "cta": "Redo originals"
+    }
+  },
+  "unavailable": "{count, plural, one {# saved item is} other {# saved items are}} no longer available because the mistake or completed paper was deleted.",
+  "group": {
+    "levelPart": "{level} {partName}",
+    "level": "{level} mistakes",
+    "selected": "Selected mistakes"
+  },
+  "papers": {
+    "empty": {
+      "heading": "No completed papers here.",
+      "body": "Complete a paper and it will appear here for review.",
+      "cta": "Choose a paper"
+    },
+    "table": {
+      "date": "Date",
+      "level": "Level",
+      "part": "Part",
+      "title": "Title",
+      "score": "Score",
+      "actions": "Actions"
+    },
+    "openFeedback": "Open feedback",
+    "reviewPaper": "Review paper",
+    "viewMistakes": "View mistakes"
+  },
+  "library": {
+    "emptyHeading": "No mistakes here.",
+    "emptyBody": "Pick another level or complete a paper. Individual mistakes will appear here grouped by part.",
+    "deleteTitle": "Delete question {number}?",
+    "deleteTitleFallback": "Delete mistake?",
+    "deleteDescription": "The completed paper will stay in your history, but this mistake will be removed from the mistake library and any drill sets that use it.",
+    "deleteConfirm": "Delete mistake",
+    "createSet": "Create drill set",
+    "selectedCount": "{count} selected",
+    "pickBelow": "Pick mistakes below.",
+    "pickBody": "Save selected auto-marked questions into a reusable drill. Writing feedback is tracked here separately.",
+    "addTo": "Add to",
+    "newSet": "New drill set",
+    "setName": "Set name",
+    "setNamePlaceholder": "e.g. CAE Part 3 fixes",
+    "appendNote": "Selected mistakes will be appended to the existing set.",
+    "saving": "Saving...",
+    "createSetCta": "Create set",
+    "addToSet": "Add to set",
+    "created": "Drill set created.",
+    "added": "Mistakes added to drill set.",
+    "deleted": "Mistake deleted.",
+    "partSummary": "{mistakes, plural, one {# stored mistake} other {# stored mistakes}} from {papers, plural, one {# completed paper} other {# completed papers}}.",
+    "activeCount": "{count} active",
+    "resolvedCount": "{count} resolved",
+    "collapse": "Collapse part",
+    "expand": "Expand part",
+    "practiceSimilarPart": "Practice similar for this part",
+    "practiceExactPart": "Redo the mistakes",
+    "practiceExactDesc": "{count, plural, one {# question} other {# questions}} you got wrong in this part — answer them again exactly as asked.",
+    "trackedOnly": "Tracked only",
+    "selectPart": "Select part",
+    "clearPart": "Clear part",
+    "viewPapers": "View completed papers for this part",
+    "openWritingFeedback": "Open writing feedback",
+    "openPaperFull": "Open completed paper",
+    "add": "Add",
+    "resolved": "Resolved",
+    "active": "Active",
+    "criterion": "Criterion",
+    "question": "Question {number}",
+    "writingFeedback": "Writing feedback",
+    "similarTally": "{attempted} similar - {correct} correct",
+    "fromPaper": "From {title} - {date}",
+    "yourBand": "Your band",
+    "youWrote": "You wrote",
+    "goal": "Goal",
+    "expected": "Expected",
+    "openPaper": "Open paper",
+    "deleteMistake": "Delete mistake"
+  },
+  "deletePaper": {
+    "title": "Delete completed paper?",
+    "description": "This will delete \"{title}\", its mistake log, and any drill-set questions from it.",
+    "confirm": "Delete paper"
+  },
+  "deleteSet": {
+    "title": "Delete drill set?",
+    "description": "This will delete \"{name}\". Your mistakes and completed papers will stay saved.",
+    "confirm": "Delete set"
+  },
+  "miniDrill": {
+    "practicePrompt": "Practice “{word}” in a new sentence →",
+    "generating": "Generating fresh practice…",
+    "tryAgain": "Try again",
+    "newContext": "New context for “{word}”",
+    "correct": "Correct",
+    "yourPick": "Your pick",
+    "check": "Check",
+    "tryAnother": "Try another sentence",
+    "hide": "Hide"
+  },
+  "why": "Why:",
+  "session": {
+    "currentDrill": "Current drill",
+    "mistakeCount": "{count, plural, one {# mistake} other {# mistakes}}",
+    "questionCount": "{count, plural, one {# question} other {# questions}}",
+    "answered": "Answered",
+    "checkedThisRound": "{count, plural, one {Checked # item this round.} other {Checked # items this round.}}",
+    "question": "Question {number}",
+    "fromExam": "From {title} - {exam}",
+    "correct": "Correct",
+    "stillWrong": "Still wrong",
+    "showSource": "Show source text",
+    "typeAnswer": "Type your answer",
+    "expected": "Expected:",
+    "answeredOf": "Answered {answered} of {total}",
+    "latestScore": "Latest score: {score}/{max}",
+    "practiceElse": "Practice something else",
+    "checking": "Checking...",
+    "gradeDrill": "Grade this drill",
+    "gapMissed": "Gap {number}, the question you missed",
+    "gapOther": "other gap"
+  },
+  "similar": {
+    "title": "Similar practice",
+    "noneAvailable": "No mistakes available.",
+    "backToMistakes": "Back to mistakes",
+    "freshCount": "{count, plural, one {# fresh exercise} other {# fresh exercises}}",
+    "generating": "Generating fresh exercises",
+    "generatingBody": "Building a brand-new set of similar exercises based on your mistakes...",
+    "grading": "Grading your drill",
+    "gradingBody": "Checking each answer...",
+    "noneSelected": "No mistakes selected.",
+    "gradeAnswered": "Grade {count} answered",
+    "qShort": "Q{number}",
+    "basedOn": "Based on: {title}",
+    "missingParagraph": "Missing paragraph",
+    "answer": "Answer",
+    "needsWork": "Needs work",
+    "youWrote": "You wrote",
+    "blank": "(blank)",
+    "correctionReview": "Correction review",
+    "whatChanged": "What changed this round.",
+    "scoreCorrect": "{score}/{max} correct",
+    "correctGroup": "Correct ({count})",
+    "noneRound": "None this round.",
+    "needsWorkGroup": "Needs work ({count})",
+    "perfectSet": "Nothing to review. Perfect set.",
+    "whatNext": "What next?",
+    "doAnother": "Do another test",
+    "redoThis": "Redo this one",
+    "createSimilar": "Create a similar one",
+    "backToDrillSets": "Back to drill sets"
+  }
+}

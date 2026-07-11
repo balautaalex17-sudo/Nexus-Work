@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
@@ -25,6 +26,8 @@ const SKILL_LABEL: Record<string, string> = {
 };
 
 export function PlacementRunner() {
+  const t = useTranslations("practice");
+  const tc = useTranslations("common");
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [question, setQuestion] = useState<PlacementQuestion | null>(null);
   const [result, setResult] = useState<PlacementResult | null>(null);
@@ -77,7 +80,7 @@ export function PlacementRunner() {
 
   if (loading) {
     return (
-      <div className="rounded-2xl border border-[#DED8CF] bg-[#FFFCF4] p-8 text-center text-[#78786C]">Loading…</div>
+      <div className="rounded-2xl border border-[#DED8CF] bg-[#FFFCF4] p-8 text-center text-[#676256]">{tc("loading")}</div>
     );
   }
 
@@ -86,7 +89,7 @@ export function PlacementRunner() {
   if (!question) {
     return (
       <div className="rounded-2xl border border-[#DED8CF] bg-[#FFFCF4] p-8">
-        <p className="text-[#78786C]">{error ?? "The assessment is unavailable right now. Please try again later."}</p>
+        <p className="text-[#676256]">{error ?? t("placement.unavailable")}</p>
       </div>
     );
   }
@@ -96,8 +99,8 @@ export function PlacementRunner() {
   return (
     <div className="mx-auto w-full max-w-xl">
       <div className="mb-5">
-        <div className="mb-2 flex items-center justify-between text-sm font-semibold text-[#78786C]">
-          <span>Question {question.number}</span>
+        <div className="mb-2 flex items-center justify-between text-sm font-semibold text-[#676256]">
+          <span>{t("placement.question", { number: question.number })}</span>
           <span className="rounded-full bg-[#183F73]/8 px-2.5 py-0.5 text-xs font-bold text-[#183F73]">
             {question.level} · {SKILL_LABEL[question.skill] ?? question.skill}
           </span>
@@ -126,7 +129,7 @@ export function PlacementRunner() {
             </button>
           ))}
         </div>
-        {submitting && <p className="mt-4 text-center text-sm font-semibold text-[#78786C]">Checking your level…</p>}
+        {submitting && <p className="mt-4 text-center text-sm font-semibold text-[#676256]">{t("placement.checking")}</p>}
         {error && <p className="mt-4 text-sm font-bold text-[#A85448]">{error}</p>}
       </div>
     </div>
@@ -142,18 +145,18 @@ function ResultView({
   onRetake: () => void;
   retaking: boolean;
 }) {
+  const t = useTranslations("practice");
   return (
     <div className="rounded-2xl border border-[#DED8CF] bg-[#FFFCF4] p-6 md:p-8">
-      <p className="eyebrow mb-2">Your estimated level</p>
+      <p className="eyebrow mb-2">{t("placement.estimatedLevel")}</p>
       <p className="font-display text-6xl font-bold text-[#183F73]">{result.level}</p>
-      <p className="mt-2 max-w-prose text-[#78786C]">
-        Based on {result.correctCount} of {result.total} correct across an adaptive set. You can change it any
-        time in Settings.
+      <p className="mt-2 max-w-prose text-[#676256]">
+        {t("placement.basedOn", { correct: result.correctCount, total: result.total })}
       </p>
 
       {result.perSkillReadiness.length > 0 && (
         <div className="mt-7">
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#A6A192]">Measured readiness</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#6E6A5B]">{t("placement.measuredReadiness")}</p>
           <div className="mt-3 space-y-4">
             {result.perSkillReadiness.map((s) => (
               <div key={s.skill}>
@@ -170,9 +173,8 @@ function ResultView({
               </div>
             ))}
           </div>
-          <p className="mt-3 text-xs leading-snug text-[#A6A192]">
-            Only Reading and Use of English are measured here. Writing, Speaking, and Listening readiness come
-            from your graded practice — see your diagnostics.
+          <p className="mt-3 text-xs leading-snug text-[#6E6A5B]">
+            {t("placement.measuredNote")}
           </p>
         </div>
       )}
@@ -193,13 +195,13 @@ function ResultView({
 
       <div className="mt-7 flex flex-wrap gap-3">
         <Link href="/dashboard">
-          <Button>See your diagnostics</Button>
+          <Button>{t("placement.seeDiagnostics")}</Button>
         </Link>
         <Link href="/practice">
-          <Button variant="outline">Start practising</Button>
+          <Button variant="outline">{t("placement.startPractising")}</Button>
         </Link>
         <Button variant="ghost" onClick={onRetake} disabled={retaking}>
-          {retaking ? "Starting…" : "Retake"}
+          {retaking ? t("placement.starting") : t("placement.retake")}
         </Button>
       </div>
     </div>

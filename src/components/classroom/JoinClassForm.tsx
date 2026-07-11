@@ -57,7 +57,7 @@ export function JoinClassForm() {
           {pending ? t("joining") : t("joinButton")}
         </Button>
       </div>
-      <p className="ml-5 text-xs text-[#78786C]">{t("consentBody")}</p>
+      <p className="ml-5 text-xs text-[#676256]">{t("consentBody")}</p>
       {feedback ? (
         <p
           className={

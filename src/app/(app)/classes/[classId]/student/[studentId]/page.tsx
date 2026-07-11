@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 import { getStudentView } from "@/lib/classroom/studentView";
 import { ReadinessPanel } from "@/components/diagnostics/ReadinessPanel";
 import { ScoreReport, type ScoreReportSkill } from "@/components/diagnostics/ScoreReport";
 import { SkillBreakdown } from "@/components/diagnostics/SkillBreakdown";
 import { ProgressChart } from "@/components/diagnostics/ProgressChart";
+import { PART_NAMES } from "@/lib/exercises/itemDetails";
+import type { PartId } from "@/lib/exercises/types";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
 
@@ -32,21 +35,19 @@ export default async function StudentProgressPage({ params }: StudentPageProps) 
   return (
     <>
       <Section maxWidth="2xl" spacing="sm">
-        <Link
-          href={`/classes/${classId}`}
-          className="mb-4 inline-block text-sm font-bold text-[#5D7052]"
-        >
-          ← {t("backToRoster")}
+        <Link href={`/classes/${classId}`} className="begin-button !px-5 !py-2 !text-xs mb-4">
+          <ArrowLeft size={14} weight="bold" aria-hidden />
+          {t("backToRoster")}
         </Link>
         <h1 className="font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
           {title}
         </h1>
-        <p className="mt-2 text-sm text-[#78786C]">{t("readOnlyNote")}</p>
+        <p className="mt-2 text-sm text-[#676256]">{t("readOnlyNote")}</p>
       </Section>
 
       {!diag.hasData ? (
         <Section maxWidth="2xl" spacing="sm">
-          <Card shapeIndex={3} className="text-[#78786C]">{t("studentNoData")}</Card>
+          <Card shapeIndex={3} className="text-[#676256]">{t("studentNoData")}</Card>
         </Section>
       ) : (
         <>
@@ -90,6 +91,38 @@ export default async function StudentProgressPage({ params }: StudentPageProps) 
           ) : null}
         </>
       )}
+
+      {view.papers.length > 0 ? (
+        <Section maxWidth="2xl" spacing="sm">
+          <h2 className="mb-4 font-display text-2xl text-[#2C2C24]">
+            {t("completedPapersTitle")}
+          </h2>
+          <div className="flex flex-col gap-3">
+            {view.papers.map((p) => (
+              <Link
+                key={p.id}
+                href={`/classes/${classId}/student/${studentId}/paper/${p.id}`}
+                title={t("viewPaper")}
+                className="group"
+              >
+                <Card className="flex items-center justify-between gap-3 transition-colors group-hover:border-[#5D7052]/50">
+                  <div>
+                    <p className="font-bold text-[#2C2C24]">
+                      {p.exam} · {PART_NAMES[p.part as PartId] ?? p.part}
+                    </p>
+                    <p className="text-xs text-[#676256]">
+                      {new Date(p.createdAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <span className="shrink-0 font-bold text-[#4A4A40]">
+                    {p.score}/{p.maxScore}
+                  </span>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        </Section>
+      ) : null}
     </>
   );
 }

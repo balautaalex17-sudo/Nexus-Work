@@ -16,36 +16,36 @@ export async function StatCards({ summary }: { summary: DashboardSummary }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <Card shapeIndex={0} className="px-6 py-5">
-        <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#78786C]">
+        <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#676256]">
           {t("overallAccuracy")}
         </p>
         <p className="font-display text-4xl font-bold text-[#183F73]">{summary.accuracy}%</p>
-        <p className="mt-2 text-sm text-[#78786C]">
+        <p className="mt-2 text-sm text-[#676256]">
           {t("marksBanked", { score: summary.totalScore, max: summary.totalMax })}
         </p>
       </Card>
       <Card shapeIndex={5} className="px-6 py-5">
-        <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#78786C]">
+        <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#676256]">
           {t("recentTrend")}
         </p>
         <p className="font-display text-4xl font-bold text-[#5D7052]">{summary.lastAccuracy}%</p>
-        <p className="mt-2 text-sm text-[#78786C]">{tTrend(trend.key, trend.values)}</p>
+        <p className="mt-2 text-sm text-[#676256]">{tTrend(trend.key, trend.values)}</p>
       </Card>
       <Card shapeIndex={2} className="px-6 py-5">
-        <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#78786C]">
+        <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#676256]">
           {t("unresolvedMistakes")}
         </p>
         <p className="font-display text-4xl font-bold text-[#A85448]">
           {summary.unresolvedMistakes}
         </p>
-        <p className="mt-2 text-sm text-[#78786C]">{t("unresolvedHint")}</p>
+        <p className="mt-2 text-sm text-[#676256]">{t("unresolvedHint")}</p>
       </Card>
       <Card shapeIndex={3} className="px-6 py-5">
-        <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#78786C]">
+        <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#676256]">
           {t("completedPapers")}
         </p>
         <p className="font-display text-4xl font-bold text-[#2C2C24]">{summary.totalAttempts}</p>
-        <p className="mt-2 text-sm text-[#78786C]">
+        <p className="mt-2 text-sm text-[#676256]">
           {nextFocus ? t("nextFocus", { part: nextFocus.partName }) : t("startWithOne")}
         </p>
       </Card>

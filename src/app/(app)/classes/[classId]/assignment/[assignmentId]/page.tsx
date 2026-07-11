@@ -61,7 +61,7 @@ export default async function AssignmentPage({ params }: AssignmentPageProps) {
         <Card shapeIndex={3} className="py-12 text-center">
           <p className="eyebrow mb-3 text-[#A85448]">{t("homeworkClosedEyebrow")}</p>
           <h1 className="mb-3 font-display text-3xl text-[#2C2C24]">{t("homeworkClosedTitle")}</h1>
-          <p className="mx-auto mb-6 max-w-xl text-[#78786C]">
+          <p className="mx-auto mb-6 max-w-xl text-[#676256]">
             {t("homeworkClosedAt", { time: new Date(deadline).toLocaleString() })}
           </p>
           <Link href={`/classes/${classId}`}>
@@ -78,7 +78,7 @@ export default async function AssignmentPage({ params }: AssignmentPageProps) {
       <Section maxWidth="lg" spacing="sm">
         <Card shapeIndex={3} className="py-12 text-center">
           <h1 className="mb-3 font-display text-3xl text-[#2C2C24]">{t("homeworkGenFailed")}</h1>
-          <p className="mx-auto mb-6 max-w-xl text-[#78786C]">{generated.error}</p>
+          <p className="mx-auto mb-6 max-w-xl text-[#676256]">{generated.error}</p>
           <Link href={`/classes/${classId}`}>
             <Button variant="outline">{t("backToClasses")}</Button>
           </Link>
@@ -92,7 +92,7 @@ export default async function AssignmentPage({ params }: AssignmentPageProps) {
       <Section maxWidth="lg" spacing="sm">
         <p className="eyebrow mb-1">{t("homeworkEyebrow")}</p>
         {deadline ? (
-          <p className="text-sm text-[#78786C]">
+          <p className="text-sm text-[#676256]">
             {t("homeworkDueBy", { time: new Date(deadline).toLocaleString() })}
           </p>
         ) : null}

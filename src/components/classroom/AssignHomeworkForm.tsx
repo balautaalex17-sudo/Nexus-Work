@@ -58,7 +58,7 @@ export function AssignHomeworkForm({ classId }: { classId: string }) {
     <form onSubmit={submit} className="flex flex-col gap-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="flex flex-col gap-1">
-          <span className="ml-5 text-xs font-bold uppercase tracking-wider text-[#78786C]">
+          <span className="ml-5 text-xs font-bold uppercase tracking-wider text-[#676256]">
             {t("assignExam")}
           </span>
           <select
@@ -72,7 +72,7 @@ export function AssignHomeworkForm({ classId }: { classId: string }) {
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="ml-5 text-xs font-bold uppercase tracking-wider text-[#78786C]">
+          <span className="ml-5 text-xs font-bold uppercase tracking-wider text-[#676256]">
             {t("assignPart")}
           </span>
           <select className={selectClass} value={part} onChange={(e) => setPart(e.target.value)}>
@@ -83,7 +83,7 @@ export function AssignHomeworkForm({ classId }: { classId: string }) {
         </label>
       </div>
       <label className="flex flex-col gap-1">
-        <span className="ml-5 text-xs font-bold uppercase tracking-wider text-[#78786C]">
+        <span className="ml-5 text-xs font-bold uppercase tracking-wider text-[#676256]">
           {t("assignDeadline")}
         </span>
         <Input

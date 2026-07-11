@@ -111,7 +111,7 @@ export function FromTextForm() {
                 }`}
               >
                 <span className="block font-display text-lg text-[#2C2C24]">{t(TYPE_KEY[id].label)}</span>
-                <span className="mt-1 block text-sm text-[#78786C]">{t(TYPE_KEY[id].blurb)}</span>
+                <span className="mt-1 block text-sm text-[#676256]">{t(TYPE_KEY[id].blurb)}</span>
               </button>
             );
           })}
@@ -128,7 +128,7 @@ export function FromTextForm() {
           placeholder={t("textPlaceholder")}
           className="w-full rounded-2xl border border-[#DED8CF] bg-white/80 px-5 py-4 text-[#2C2C24] outline-none focus:border-[#5D7052]"
         />
-        <p className="mt-2 text-xs text-[#78786C]">{t("charCount", { count: text.trim().length })}</p>
+        <p className="mt-2 text-xs text-[#676256]">{t("charCount", { count: text.trim().length })}</p>
       </div>
 
       {error ? (
@@ -138,7 +138,7 @@ export function FromTextForm() {
       ) : null}
 
       <Card shapeIndex={0} className="flex flex-wrap items-center justify-between gap-4 bg-white/85 px-6 py-5">
-        <p className="text-sm text-[#78786C]">
+        <p className="text-sm text-[#676256]">
           <span className="font-bold text-[#2C2C24]">{exam}</span> ·{" "}
           <span className="font-display italic">{t(TYPE_KEY[type].label)}</span>
         </p>
