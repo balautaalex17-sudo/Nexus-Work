@@ -4,13 +4,13 @@ import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
-// The Learn Showcase's persistent header: a premium invitation that stays put
-// whether the demo is open or closed, doubling as the expand/collapse toggle.
-// Left-aligned content, a live-pulse dot echoing the badge above the frame, and
-// a circular moss chevron chip that fills on hover and rotates to point UP once
-// the demo is open (the "pull the demo back up" control). The 0fr->1fr collapse
-// mechanics own the frame's height below it; this component only owns its own
-// hover/idle look. No preview card, no network dependency.
+// The Learn Showcase's single trigger — a small pill that doubles as the
+// expand/collapse toggle for the frame below. Hover plays the "interactive
+// hover button" mechanic (magicui.design/docs/components/interactive-hover-
+// button): a dot behind the label expands to fill the pill solid moss while
+// the live-pulse label slides right and fades, and a second white label +
+// chevron slides in from the right over the fill. The chevron's rotation is
+// driven by `expanded`, independent of hover.
 
 export function DemoTeaser({ expanded, onToggle }: { expanded: boolean; onToggle: () => void }) {
   const t = useTranslations("landing");
@@ -20,28 +20,35 @@ export function DemoTeaser({ expanded, onToggle }: { expanded: boolean; onToggle
       type="button"
       onClick={onToggle}
       aria-expanded={expanded}
-      className="ld-teaser group relative flex w-full items-center justify-between gap-4 overflow-hidden rounded-[1.5rem] border border-[#DED8CF] bg-[#FEFEFA] px-5 py-5 text-left shadow-soft transition-colors hover:border-[#5D7052]/45 sm:px-7 md:py-7"
+      className="ld-trigger group relative overflow-hidden rounded-full border border-[#5D7052]/25 bg-[#5D7052]/10 px-4 py-1.5 text-[13px] font-bold text-[#5D7052] transition-colors duration-300 hover:border-[#5D7052] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5D7052]"
     >
-      {/* Moss sheen that sweeps in on hover — a single subtle wash, not a loop. */}
-      <span className="ld-teaser-sheen pointer-events-none absolute inset-0" aria-hidden />
+      {/* The fill: a small dot at rest, expands to cover the whole pill on
+          hover (clipped by the button's overflow-hidden) — the mechanic's
+          core illusion. */}
+      <span
+        aria-hidden
+        className="absolute left-[18%] top-1/2 z-0 h-2 w-2 -translate-y-1/2 rounded-full bg-[#5D7052] transition-all duration-300 group-hover:left-0 group-hover:top-0 group-hover:h-full group-hover:w-full group-hover:translate-y-0 group-hover:scale-[1.8]"
+      />
 
-      <span className="relative flex min-w-0 flex-col items-start gap-1.5">
-        <span className="inline-flex items-center gap-2">
-          <span className="relative flex h-2 w-2 flex-none" aria-hidden>
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#5D7052] opacity-50" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#5D7052]" />
-          </span>
-          <span className="font-display text-[18px] font-semibold text-[#2C2C24] transition-colors group-hover:text-[#3F4F37] md:text-[20px]">
-            {t("learnDemo.teaserButton")}
-          </span>
+      {/* Default label: live-pulse dot + copy — slides right and fades on
+          hover. Carries an invisible chevron so the button's intrinsic
+          width already fits the reveal label below (no layout shift). */}
+      <span className="relative z-10 inline-flex translate-x-0 items-center gap-2 opacity-100 transition-all duration-300 group-hover:translate-x-3 group-hover:opacity-0">
+        <span className="relative flex h-2 w-2 flex-none" aria-hidden>
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#5D7052] opacity-50" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-[#5D7052]" />
         </span>
-        <span className="text-[14px] font-medium leading-relaxed text-[#78786C]">{t("learnDemo.teaserSubhead")}</span>
+        {t("learnDemo.demoBadge")}
+        <CaretDown weight="bold" className={cn("invisible h-3.5 w-3.5 flex-none", expanded && "rotate-180")} aria-hidden />
       </span>
 
-      <span className="ld-teaser-chip relative flex h-10 w-10 flex-none items-center justify-center rounded-full border border-[#5D7052]/25 bg-[#5D7052]/10">
+      {/* Hover label: same copy in white + a chevron — slides in from the
+          right over the filled dot. */}
+      <span className="pointer-events-none absolute inset-0 z-10 flex -translate-x-3 items-center justify-center gap-2 text-white opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100">
+        {t("learnDemo.demoBadge")}
         <CaretDown
           weight="bold"
-          className={cn("faq-chevron h-4 w-4 text-[#5D7052] transition-colors group-hover:text-white", expanded && "open")}
+          className={cn("h-3.5 w-3.5 flex-none transition-transform duration-300", expanded && "rotate-180")}
           aria-hidden
         />
       </span>

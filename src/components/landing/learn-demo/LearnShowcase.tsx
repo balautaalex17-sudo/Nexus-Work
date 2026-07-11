@@ -325,26 +325,17 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
           })}
         </h2>
         <p className="lede mx-auto mt-3 text-[15px] md:text-base">{t("learnDemo.lede")}</p>
-        {/* Says out loud that this is a live demo the visitor should drive. */}
-        <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#5D7052]/25 bg-[#5D7052]/10 px-4 py-1.5 text-[13px] font-bold text-[#5D7052]">
-          <span className="relative flex h-2 w-2" aria-hidden>
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#5D7052] opacity-50" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#5D7052]" />
-          </span>
-          {t("learnDemo.demoBadge")}
-        </span>
+        {/* The single trigger: says out loud that this is a live demo the
+            visitor should drive, and doubles as the expand/collapse toggle. */}
+        <div className="mt-4 flex justify-center">
+          <DemoTeaser expanded={expanded} onToggle={expanded ? handleCollapse : handleExpand} />
+        </div>
       </Reveal>
 
       <Reveal delay={0.12}>
         {/* Full Section width — the demo is the star of this band once expanded. */}
         <div ref={shellRef} className="relative mx-auto">
-          {/* Persistent header: the teaser card stays put whether the demo is
-              open or closed and doubles as the expand/collapse toggle — its
-              chevron points down when closed and rotates up when open (the
-              "pull the demo back up" control). */}
-          <DemoTeaser expanded={expanded} onToggle={expanded ? handleCollapse : handleExpand} />
-
-          {/* Full interactive frame — expands below the persistent teaser; `inert`
+          {/* Full interactive frame — expands below the trigger above; `inert`
               while collapsed so its controls drop out of the tab order and the
               a11y tree while the CSS collapse animates it to zero height. */}
           <div className={cn("ld-collapse", expanded && "open")} inert={!expanded}>
