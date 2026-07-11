@@ -190,17 +190,19 @@ Full checklist verdict. **Security items 1-11 & 21 are STRONG; the only real sec
 - [ ] Fix-iterate loop: tester reports an issue → triage severity → fix on `feat/item-bank` (or a short-lived sub-branch off it) → push → confirm on preview → tester re-verifies → repeat.
 - [ ] Set an explicit exit condition for this loop (e.g. "no new blocking issues for 2 days" or a fixed number of test sessions) so it doesn't run indefinitely and delay the prod push.
 
-## Phase 9 — Merge + deploy
+## Phase 9 — Merge + deploy ✅ DONE 2026-07-11
 
-- [ ] Final `git diff master...feat/item-bank --stat` re-check right before merge.
-- [ ] Merge to `master` — needs explicit sign-off given blast radius.
-- [ ] Confirm the **production** Vercel deployment builds green (prod-scoped env vars only bite here).
-- [ ] Post-deploy smoke test directly on the production domain (not preview) — repeat a thin slice of Phase 7's manual checks.
-- [ ] Watch runtime logs/errors on production for the first hour after go-live.
+**Second attempt today.** The first promotion (earlier the same day) was reverted (`7706d51`, "Rolled feat/item-bank onto master by mistake before it had a real production readiness pass") because master's tip at that point was a *revert* commit, not a fast-forward point — a plain `git merge` would have produced a broken hybrid (files the revert touched but no later commit re-touched would have silently stayed reverted). Alex explicitly re-authorized ("push everything to production") after being shown the revert commit and the still-open Phase 7/8 manual-QA gaps.
+
+- [x] Re-checked `git diff master...feat/item-bank --stat` right before merge — confirmed master unmoved since the Phase 10 snapshot (`7706d51` exactly).
+- [x] Merged to `master` via a full-tree checkout (`git checkout feat/item-bank -- .` + pruned the 7 stale files feat/item-bank's own history had already deleted) instead of a plain 3-way merge, so the resulting merge commit (`79649f4`, two parents: `7706d51` + `1615478`) is a **provably exact** copy of `feat/item-bank`'s tree (`git diff master feat/item-bank` — empty). Explicit sign-off given per this file's own Phase 9 rule.
+- [x] Confirmed the **production** Vercel deployment (`dpl_5eQCegniotGqQMbdZXqEtHMi3EQm`, commit `79649f4`) built **READY** (~2 min build), aliased to `examcraft-ai.vercel.app`.
+- [x] Post-deploy smoke test directly on the production domain: `/` → 200 (title "Nexus Work"), `/login` → 200.
+- [x] `get_runtime_errors` (production, last 30m post-deploy) — **no runtime errors found.** *(Only the first ~30 minutes checked here — continue watching for the rest of the first hour.)*
 
 ## Phase 10 — Rollback plan
 
-- [x] **Pre-merge `master` SHA recorded 2026-07-11: `7706d51500be1a3d5ba52a53807dd84cccd028cd`.** Re-check this right before the actual merge in case `master` moves again before then — this is a snapshot, not a lock.
+- [x] **Pre-merge `master` SHA recorded 2026-07-11: `7706d51500be1a3d5ba52a53807dd84cccd028cd`** — confirmed unmoved right before the actual merge. `master` is now at `79649f4` (merge commit, parents `7706d51` + `1615478`). To roll back: `git revert -m 1 79649f4` (keeps history, reverts to the `7706d51` tree) or re-run today's same "revert to an older tree via a forward commit" pattern, then push — no force-push needed either way.
 - [ ] Since migrations are additive (Phase 2), a code rollback should be DB-safe — but confirm no new migration is relied upon by OLD code paths in a way that would break if code reverts but DB doesn't. *(Not yet formally re-checked; the additive-only pattern holds by construction for all 48 migrations per Phase 2, so this is low-risk but not independently verified against every old `master` code path.)*
 
 ---
