@@ -110,8 +110,8 @@
       "body": "Every mistake you make is collected here so it never happens twice."
     },
     "triage": {
-      "title": "Today's focus",
-      "body": "Your daily priorities: what to review today, picked automatically."
+      "title": "Your mistake hub",
+      "body": "Every mistake is tracked automatically. Switch views up here: browse your mistake library, run drills, or clear what's due for review."
     },
     "library": {
       "title": "The mistake library",

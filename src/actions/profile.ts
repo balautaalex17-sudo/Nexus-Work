@@ -43,7 +43,24 @@ export async function updateProfileAction(
     if (v.targetExam !== undefined) row.target_exam = v.targetExam;
     if (v.examDate !== undefined) row.exam_date = v.examDate;
     if (v.cefrLevel !== undefined) row.cefr_level = v.cefrLevel;
-    if (v.preferences !== undefined) row.preferences = v.preferences;
+    if (v.preferences !== undefined) {
+      // `tours` is SERVER-OWNED: it is written only by markTourDoneAction's
+      // read-merge, never by a Settings save. A Settings form submits a
+      // page-load-time snapshot of the whole preferences bag, so writing it
+      // as-is here would revert any tour completed since the page loaded —
+      // preserve whatever is currently in the DB instead of trusting the
+      // incoming value.
+      const { data: currentRow } = await supabase
+        .from("profiles")
+        .select("preferences")
+        .eq("id", userId)
+        .maybeSingle();
+      const currentTours = (currentRow?.preferences as { tours?: Record<string, string> } | null)
+        ?.tours;
+      row.preferences = currentTours
+        ? { ...v.preferences, tours: currentTours }
+        : v.preferences;
+    }
 
     const { error } = await supabase.from("profiles").upsert(row, { onConflict: "id" });
     if (error) {

@@ -100,9 +100,11 @@ export function ExploreFeed({
   const [cooling, setCooling] = useState(false);
   const [refreshNote, setRefreshNote] = useState<string | null>(null);
   const hidden = useHideOnScroll();
-  // Set right before a USER-INITIATED search submits (not chip clicks, not the
-  // initial mount) so the tour-walkthrough "learn:feedLoaded" event fires only
-  // on that success path — read+cleared at the top of the next effect run.
+  // Set inside openTopic() — every USER-INITIATED topic fetch (search submit,
+  // a chip/tag/tile click) — so the tour-walkthrough "learn:feedLoaded" event
+  // fires on any of those success paths. Initial mount and background
+  // refreshes never call openTopic, so they never set it. Read+cleared at the
+  // top of the next effect run.
   const searchIntentRef = useRef(false);
 
   useEffect(() => {
@@ -218,6 +220,14 @@ export function ExploreFeed({
     setMode("foryou");
   };
   const openTopic = (next: string) => {
+    // openTopic is the single choke point for every USER-INITIATED topic
+    // fetch — search submit, a suggested topic chip, a trending tag, a
+    // subtopic/category tile, the empty-state "browse" button — so marking
+    // the tour-walkthrough intent here (rather than only in `submit`) makes
+    // every one of those success paths advance the "learnFeed" tour's search
+    // step, not just a typed search. Initial mount and background refreshes
+    // never call openTopic, so they can't set this flag.
+    searchIntentRef.current = true;
     setTopic(next);
     setQuery("");
     setMode("topic");
@@ -227,10 +237,7 @@ export function ExploreFeed({
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const q = query.trim();
-    if (q) {
-      searchIntentRef.current = true;
-      openTopic(q);
-    }
+    if (q) openTopic(q);
   };
   const changeLevel = (lvl: string) => {
     setLevel(lvl);

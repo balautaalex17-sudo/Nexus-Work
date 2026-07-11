@@ -44,7 +44,10 @@ export default async function SettingsPage() {
       // SettingsForm's save payload spreads `undefined` and the raw
       // upsert in updateProfileAction wipes the whole learn bag.
       learn: storedPrefs.learn,
-      tours: storedPrefs.tours,
+      // `tours` is deliberately NOT threaded here — it is server-owned
+      // (written only by markTourDoneAction) and updateProfileAction
+      // preserves the DB's current value on every Settings save regardless
+      // of what this profile snapshot carries.
     },
   };
 

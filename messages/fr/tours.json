@@ -110,8 +110,8 @@
       "body": "Chaque erreur que vous faites est rassemblée ici pour qu'elle ne se reproduise jamais."
     },
     "triage": {
-      "title": "Objectif du jour",
-      "body": "Vos priorités du jour : ce qu'il faut réviser aujourd'hui, choisi automatiquement."
+      "title": "Votre centre d'erreurs",
+      "body": "Chaque erreur est suivie automatiquement. Changez de vue ici : parcourez votre bibliothèque d'erreurs, faites des exercices ou révisez ce qui est dû."
     },
     "library": {
       "title": "La bibliothèque d'erreurs",

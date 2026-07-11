@@ -57,7 +57,10 @@ export function SettingsForm({ profile }: { profile: Profile }) {
       preferences: {
         language: { explanationsInNativeLanguage: explainNative },
         learn: { ...profile.preferences.learn, dailySaveLimit },
-        tours: profile.preferences.tours,
+        // `tours` intentionally omitted: it is server-owned (written only by
+        // markTourDoneAction) and updateProfileAction preserves the DB's
+        // current value on every save, so a stale client snapshot here would
+        // never be honored anyway.
       },
     };
     startTransition(async () => {

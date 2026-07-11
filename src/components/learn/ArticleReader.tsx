@@ -259,7 +259,7 @@ export function ArticleReader({
             <RelatedList topic={article.topic} articles={related} />
             <InBriefCard keyPoints={article.keyPoints} />
             <TagChips tags={article.tags} />
-            <TalkPromoCard articleId={articleId} />
+            <TalkPromoCard articleId={articleId} tourAnchor />
           </div>
 
           <div className="mt-6">

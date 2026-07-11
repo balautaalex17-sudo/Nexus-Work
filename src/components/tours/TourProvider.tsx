@@ -20,6 +20,17 @@ const INTERACTIVE_BUTTONS: ButtonType[] = ["back", "skip"];
 
 const LS_KEY = "nexus.tours.done";
 
+// Resolve a selector to the first VISIBLE matching element when several nodes
+// share one anchor (mobile/desktop duplicate renders keep both in the DOM,
+// CSS-hidden per viewport). Falls back to the raw selector when zero or one
+// match exists so lazily-mounted targets keep Joyride's own resolution.
+function visibleTarget(selector: string): string | HTMLElement {
+  if (typeof document === "undefined") return selector;
+  const matches = Array.from(document.querySelectorAll<HTMLElement>(selector));
+  if (matches.length <= 1) return selector;
+  return matches.find((el) => el.offsetParent !== null) ?? selector;
+}
+
 function readLocalDone(): Record<string, string> {
   try {
     return JSON.parse(window.localStorage.getItem(LS_KEY) ?? "{}") as Record<string, string>;
@@ -193,7 +204,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
 
   const steps: Step[] = active
     ? TOURS[active].map((s) => ({
-        target: s.target,
+        target: visibleTarget(s.target),
         title: t(`${active}.${s.key}.title`),
         content: t(`${active}.${s.key}.body`),
         placement: s.placement ?? "auto",

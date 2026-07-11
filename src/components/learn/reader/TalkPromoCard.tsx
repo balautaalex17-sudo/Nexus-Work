@@ -10,9 +10,10 @@ export function TalkPromoCard({
 }: {
   articleId: string;
   /** This component mounts twice per page (mobile inline + desktop sidebar,
-   * toggled by CSS not conditional rendering) — only ONE call site should carry
-   * the walkthrough-tour anchor, or a duplicate `data-tour` selector could
-   * resolve to the hidden instance. */
+   * toggled by CSS not conditional rendering) — BOTH call sites carry the
+   * walkthrough-tour anchor so the currently-visible one is always found;
+   * TourProvider's `visibleTarget` resolves the duplicate `data-tour` selector
+   * to whichever instance is actually rendered for the viewport. */
   tourAnchor?: boolean;
 }) {
   const t = useTranslations("learn");

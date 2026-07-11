@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { MistakeDismissButton } from "@/components/MistakeDismissButton";
 import type { Exam } from "@/lib/exercises/types";
 import { isWritingPart, writingExamSpec } from "@/lib/exercises/writing";
 import { cn } from "@/lib/utils";
@@ -444,28 +445,31 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
                           </label>
                         ) : null}
                         <div>
-                          <div className="mb-2 flex flex-wrap gap-2">
-                            <span className={mistake.resolved ? "status-pass" : "status-fail"}>
-                              {mistake.resolved ? t("library.resolved") : t("library.active")}
-                            </span>
-                            <span className="rounded-full bg-[#E6DCCD] px-3 py-1 text-xs font-bold text-[#4A4A40]">
-                              {isWritingFeedback
-                                ? t("library.criterion")
-                                : t("library.question", { number: mistake.questionNumber })}
-                            </span>
-                            {isWritingFeedback ? (
-                              <span className="rounded-full bg-[#183F73]/10 px-3 py-1 text-xs font-bold text-[#183F73]">
-                                {t("library.writingFeedback")}
+                          <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
+                            <div className="flex flex-wrap gap-2">
+                              <span className={mistake.resolved ? "status-pass" : "status-fail"}>
+                                {mistake.resolved ? t("library.resolved") : t("library.active")}
                               </span>
-                            ) : null}
-                            {mistake.similarPractice?.attempted ? (
-                              <span className="rounded-full bg-[#5D7052]/10 px-3 py-1 text-xs font-bold text-[#5D7052]">
-                                {t("library.similarTally", {
-                                  attempted: mistake.similarPractice.attempted,
-                                  correct: mistake.similarPractice.correct,
-                                })}
+                              <span className="rounded-full bg-[#E6DCCD] px-3 py-1 text-xs font-bold text-[#4A4A40]">
+                                {isWritingFeedback
+                                  ? t("library.criterion")
+                                  : t("library.question", { number: mistake.questionNumber })}
                               </span>
-                            ) : null}
+                              {isWritingFeedback ? (
+                                <span className="rounded-full bg-[#183F73]/10 px-3 py-1 text-xs font-bold text-[#183F73]">
+                                  {t("library.writingFeedback")}
+                                </span>
+                              ) : null}
+                              {mistake.similarPractice?.attempted ? (
+                                <span className="rounded-full bg-[#5D7052]/10 px-3 py-1 text-xs font-bold text-[#5D7052]">
+                                  {t("library.similarTally", {
+                                    attempted: mistake.similarPractice.attempted,
+                                    correct: mistake.similarPractice.correct,
+                                  })}
+                                </span>
+                              ) : null}
+                            </div>
+                            <MistakeDismissButton attemptId={mistake.attemptId} itemKey={mistake.itemKey} />
                           </div>
                           <p className="font-display text-xl leading-snug text-[#2C2C24]">
                             {mistake.prompt}
