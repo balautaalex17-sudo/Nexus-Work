@@ -1,217 +1,217 @@
 {
-  "helpLabel": "Show me around this page",
+  "helpLabel": "Arată-mi cum funcționează această pagină",
   "nav": {
-    "back": "Back",
-    "next": "Next",
-    "skip": "Skip",
-    "done": "Got it"
+    "back": "Înapoi",
+    "next": "Înainte",
+    "skip": "Sari peste",
+    "done": "Am înțeles"
   },
   "settings": {
     "intro": {
-      "title": "Make Nexus yours",
-      "body": "A quick look at the settings that matter most."
+      "title": "Personalizează Nexus",
+      "body": "O privire rapidă asupra setărilor care contează cel mai mult."
     },
     "profile": {
-      "title": "Your profile",
-      "body": "Set your display name here. Your target exam is picked on the Dashboard, and your exam date lives in the Study Plan."
+      "title": "Profilul tău",
+      "body": "Setează-ți aici numele afișat. Examenul țintă se alege din Panou, iar data examenului se află în Planul de studiu."
     },
     "languages": {
-      "title": "Languages",
-      "body": "Interface language changes the app; native language is what word translations and explanations use."
+      "title": "Limbi",
+      "body": "Limba interfeței schimbă aplicația; limba maternă este cea folosită pentru traducerile de cuvinte și explicații."
     },
     "learning": {
-      "title": "Learning preferences",
-      "body": "Control explanations in your language, daily word-save limits, and your account data."
+      "title": "Preferințe de învățare",
+      "body": "Controlează explicațiile în limba ta, limitele zilnice de salvare a cuvintelor și datele contului tău."
     }
   },
   "dashboard": {
     "intro": {
-      "title": "Welcome to Nexus!",
-      "body": "This is your Dashboard — everything here updates automatically as you practise. Let's take a quick look."
+      "title": "Bine ai venit în Nexus!",
+      "body": "Acesta este Panoul tău — totul de aici se actualizează automat pe măsură ce exersezi. Hai să aruncăm o privire rapidă."
     },
     "exam": {
-      "title": "Your exam",
-      "body": "You're preparing for this exam. Switch it anytime — every number on this page rescopes to the exam you pick."
+      "title": "Examenul tău",
+      "body": "Te pregătești pentru acest examen. Schimbă-l oricând — fiecare cifră de pe această pagină se recalculează pentru examenul ales."
     },
     "next": {
-      "title": "Do this next",
-      "body": "Never wonder what to study. This card always shows your single best next action, based on your weakest skill and due reviews."
+      "title": "Următorul pas",
+      "body": "Nu te mai întreba niciodată ce să studiezi. Acest card îți arată mereu cea mai bună acțiune următoare, bazată pe cea mai slabă competență a ta și pe recapitulările scadente."
     },
     "readiness": {
-      "title": "Exam readiness",
-      "body": "Your readiness, per skill. Untested skills don't drag you down — practise each skill once to unlock the full picture."
+      "title": "Pregătire pentru examen",
+      "body": "Pregătirea ta, pe fiecare competență. Competențele netestate nu îți scad scorul — exersează fiecare competență o dată ca să deblochezi imaginea completă."
     },
     "progress": {
-      "title": "Your progress",
-      "body": "Your score trend and totals over time. Every paper you complete lands here."
+      "title": "Progresul tău",
+      "body": "Tendința scorurilor tale și totalurile în timp. Fiecare probă pe care o termini ajunge aici."
     },
     "papers": {
-      "title": "Completed papers",
-      "body": "Reopen any past paper from here to review answers and explanations. Tip: the ? button top-right replays this tour."
+      "title": "Probe finalizate",
+      "body": "Redeschide de aici orice probă trecută pentru a revedea răspunsurile și explicațiile. Sfat: butonul ? din dreapta sus reia acest tur."
     }
   },
   "dashboardEmpty": {
     "intro": {
-      "title": "Welcome to Nexus!",
-      "body": "This dashboard will fill with your progress automatically — but right now it's empty because you haven't done anything yet. Let's fix that."
+      "title": "Bine ai venit în Nexus!",
+      "body": "Acest panou se va umple automat cu progresul tău — dar acum e gol pentru că încă n-ai făcut nimic. Hai să rezolvăm asta."
     },
     "exam": {
-      "title": "Pick your exam",
-      "body": "First, make sure this shows the exam you're actually preparing for — everything gets built around it."
+      "title": "Alege-ți examenul",
+      "body": "Mai întâi, asigură-te că aici apare examenul pentru care te pregătești cu adevărat — totul se construiește în jurul lui."
     },
     "empty": {
-      "title": "Two ways to start",
-      "body": "Two ways to start, and one is smarter:"
+      "title": "Două moduri de a începe",
+      "body": "Două moduri de a începe, iar unul e mai inteligent:"
     },
     "placement": {
-      "title": "Find your level",
-      "body": "Not sure of your level? Take the placement test — about 10 minutes, it adapts to your answers, estimates your level per skill, and seeds your study plan. Strongly recommended as your first step."
+      "title": "Află-ți nivelul",
+      "body": "Nu ești sigur de nivelul tău? Dă testul de plasare — durează circa 10 minute, se adaptează la răspunsurile tale, îți estimează nivelul pe fiecare competență și pornește planul tău de studiu. Recomandat cu tărie ca prim pas."
     },
     "practice": {
-      "title": "Or dive right in",
-      "body": "Already know your level? Jump straight into a real paper instead. Either way, come back here and this page will be alive."
+      "title": "Sau sari direct în acțiune",
+      "body": "Îți știi deja nivelul? Sari direct la o probă reală. Oricum ai alege, revino aici și pagina asta va prinde viață."
     }
   },
   "placement": {
     "intro": {
-      "title": "Find your level",
-      "body": "This test finds your level so Nexus can meet you there. Questions adapt to your answers — it gets harder when you're right, easier when you're not. Answer honestly; there's no penalty and nothing here counts against your progress."
+      "title": "Află-ți nivelul",
+      "body": "Acest test îți găsește nivelul, ca Nexus să vină la tine acolo unde ești. Întrebările se adaptează la răspunsurile tale — devin mai grele când răspunzi corect, mai ușoare când greșești. Răspunde sincer; nu există penalizări și nimic de aici nu contează împotriva progresului tău."
     },
     "finish": {
-      "title": "What happens after",
-      "body": "When you finish, your level is saved to your profile and your dashboard and study plan calibrate to it."
+      "title": "Ce se întâmplă după",
+      "body": "Când termini, nivelul tău este salvat în profil, iar panoul și planul de studiu se calibrează după el."
     }
   },
   "practice": {
     "intro": {
-      "title": "Practise real papers",
-      "body": "This is where you practise real exam papers — 20 exams across English, Spanish and French."
+      "title": "Exersează probe reale",
+      "body": "Aici exersezi probe reale de examen — 20 de examene în engleză, spaniolă și franceză."
     },
     "selector": {
-      "title": "Pick exam and part",
-      "body": "Pick your exam and a paper part — each part is a real task type from the actual exam. Then hit Begin: a fresh, unique paper is generated for you. You'll never get the same one twice."
+      "title": "Alege examenul și partea",
+      "body": "Alege-ți examenul și o parte a probei — fiecare parte este un tip real de sarcină din examenul propriu-zis. Apoi apasă Începe proba: o probă nouă, unică, este generată pentru tine. Nu vei primi niciodată aceeași probă de două ori."
     },
     "realism": {
-      "title": "The real thing",
-      "body": "Ready for the real thing? Timed mocks simulate full exam conditions, and the test builder lets you assemble a custom paper. You can also print worksheets as PDF."
+      "title": "Ca la examenul real",
+      "body": "Ești pregătit pentru varianta reală? Simulările cronometrate reproduc condițiile complete de examen, iar constructorul de teste îți permite să îți asamblezi o probă personalizată. Poți și să tipărești fișe de lucru ca PDF."
     },
     "content": {
-      "title": "Your own content",
-      "body": "Paste any text you're reading and turn it into exercises, or drill your own word list in context."
+      "title": "Conținutul tău propriu",
+      "body": "Lipește orice text pe care îl citești și transformă-l în exerciții, sau exersează-ți propria listă de cuvinte în context."
     },
     "speaking": {
-      "title": "Speaking lab",
-      "body": "Live speaking practice with an AI examiner — full interviews, shadowing, and word-stress drills. Just talk; it listens and grades."
+      "title": "Laborator de Speaking",
+      "body": "Exersare live de Speaking cu un examinator AI — interviuri complete, shadowing și exerciții de accentuare a cuvintelor. Pur și simplu vorbește; te ascultă și te notează."
     }
   },
   "mistakes": {
     "intro": {
-      "title": "Your mistakes, collected",
-      "body": "Every mistake you make is collected here so it never happens twice."
+      "title": "Greșelile tale, colectate",
+      "body": "Fiecare greșeală pe care o faci este colectată aici, ca să nu se mai repete."
     },
     "triage": {
-      "title": "Today's focus",
-      "body": "Your daily priorities: what to review today, picked automatically."
+      "title": "Focusul de azi",
+      "body": "Prioritățile tale zilnice: ce ai de recapitulat azi, alese automat."
     },
     "library": {
-      "title": "The mistake library",
-      "body": "Mistakes grouped by exam part. Expand a part to see each question you missed."
+      "title": "Biblioteca de greșeli",
+      "body": "Greșeli grupate pe partea de examen. Extinde o parte ca să vezi fiecare întrebare la care ai greșit."
     },
     "practice": {
-      "title": "Fix a weak part",
-      "body": "Two ways to fix a weak part: 'Practice similar' generates new questions targeting the same skill; 'Retry exact' replays the original questions."
+      "title": "Repară o parte slabă",
+      "body": "Două moduri de a repara o parte slabă: „Exersează similar” generează întrebări noi care vizează aceeași competență; „Exersează greșelile” reia exact întrebările originale."
     },
     "drillsets": {
-      "title": "Build your own drill set",
-      "body": "Hand-pick specific mistakes from the library into a named drill set — your personal worksheet. Drill it as many times as you want; your sets live in the Drill sets view."
+      "title": "Construiește-ți propriul set de exersare",
+      "body": "Alege manual greșeli specifice din bibliotecă într-un set de exersare denumit — fișa ta personală de lucru. Exersează-l de câte ori vrei; seturile tale se află în vizualizarea Seturi de exersare."
     },
     "dismiss": {
-      "title": "Remove a mistake",
-      "body": "Expand a part and every mistake has a Dismiss control. Done with it, or was it a one-off typo? Dismiss it and it leaves the library and stops counting against your stats. This is how you keep the library honest."
+      "title": "Elimină o greșeală",
+      "body": "Extinde o parte și fiecare greșeală are un control de ștergere. Ai rezolvat-o, sau a fost doar o greșeală de tipar întâmplătoare? Șterge-o și ea iese din bibliotecă și nu mai contează în statisticile tale. Așa îți păstrezi biblioteca onestă."
     },
     "review": {
-      "title": "The review queue",
-      "body": "Fixed mistakes come back for a check-up on a schedule — clear the queue and they're gone for good."
+      "title": "Coada de recapitulare",
+      "body": "Greșelile rezolvate revin pentru o verificare, după un program — golește coada și dispar definitiv."
     }
   },
   "classesNeutral": {
     "intro": {
-      "title": "Classes",
-      "body": "Classes connect learners with teachers. Right now you're neither — and you can become either, or both."
+      "title": "Clase",
+      "body": "Clasele conectează elevii cu profesorii. Momentan nu ești niciunul dintre ei — poți deveni oricare, sau chiar amândouă."
     },
     "join": {
-      "title": "Join a class",
-      "body": "Got a code from a teacher? Enter it here and their assignments will show up for you."
+      "title": "Alătură-te unei clase",
+      "body": "Ai primit un cod de la un profesor? Introdu-l aici și temele lui vor apărea pentru tine."
     },
     "assignments": {
-      "title": "Your homework",
-      "body": "Homework from your teachers will appear here with deadlines — empty until you join a class."
+      "title": "Temele tale",
+      "body": "Temele de la profesorii tăi vor apărea aici cu termene limită — gol până te alături unei clase."
     },
     "create": {
-      "title": "Or be the teacher",
-      "body": "Create a class and you get teacher tools — roster, homework assignment, and a gradebook. Creating your first class upgrades your account automatically."
+      "title": "Sau fii tu profesorul",
+      "body": "Creează o clasă și primești instrumente de profesor — listă de elevi, atribuire de teme și catalog. Crearea primei tale clase îți actualizează automat contul."
     }
   },
   "classesStudent": {
     "card": {
-      "title": "You're in!",
-      "body": "Open the class to see details."
+      "title": "Ești înăuntru!",
+      "body": "Deschide clasa pentru detalii."
     },
     "assignments": {
-      "title": "Assignments",
-      "body": "Homework and deadlines from your teacher live here — completed work grades itself."
+      "title": "Teme",
+      "body": "Temele și termenele limită de la profesorul tău se află aici — lucrările finalizate se corectează singure."
     },
     "another": {
-      "title": "More classes",
-      "body": "You can be in several classes at once."
+      "title": "Mai multe clase",
+      "body": "Poți fi în mai multe clase în același timp."
     }
   },
   "classesTeacher": {
     "card": {
-      "title": "Your class",
-      "body": "Open it for the roster and each student's live progress. Share the join code inside — students enter it to join."
+      "title": "Clasa ta",
+      "body": "Deschide-o pentru lista de elevi și progresul live al fiecăruia. Distribuie codul de alăturare din interior — elevii îl introduc pentru a se alătura."
     },
     "assign": {
-      "title": "Assign homework",
-      "body": "Inside the class you can assign any part of any exam, or a custom test, with a deadline."
+      "title": "Atribuie o temă",
+      "body": "În interiorul clasei poți atribui orice parte a oricărui examen, sau un test personalizat, cu termen limită."
     },
     "gradebook": {
-      "title": "The gradebook",
-      "body": "Submissions grade themselves — open any cell to see the student's actual paper."
+      "title": "Catalogul",
+      "body": "Lucrările trimise se corectează singure — deschide orice celulă pentru a vedea proba reală a elevului."
     }
   },
   "learnFeed": {
     "intro": {
-      "title": "A different way to learn",
-      "body": "Learn is different from exam practice: read real news about things you actually like, and build vocabulary while you read. Let's generate your first article — for real."
+      "title": "Un mod diferit de a învăța",
+      "body": "Învață e diferit de exersarea pentru examen: citești știri reale despre lucruri care chiar îți plac și îți construiești vocabularul pe măsură ce citești. Hai să-ți generăm primul articol — chiar acum."
     },
     "search": {
-      "title": "Pick any topic",
-      "body": "Type any topic you're into — space, football, K-pop, anything — and hit search."
+      "title": "Alege orice subiect",
+      "body": "Scrie orice subiect îți place — spațiu, fotbal, K-pop, orice — și apasă căutare."
     },
     "open": {
-      "title": "Your generated feed",
-      "body": "These are real, current news stories rewritten at your level. Pick one that looks interesting and tap it."
+      "title": "Fluxul tău generat",
+      "body": "Acestea sunt știri reale, de actualitate, rescrise la nivelul tău. Alege una care pare interesantă și atinge-o."
     }
   },
   "learnFeedTabs": {
     "tabs": {
-      "title": "The full loop",
-      "body": "Your saved words live in Vocabulary; Theory is a full grammar notebook A1–C2. That's the loop: read → tap → save → talk."
+      "title": "Bucla completă",
+      "body": "Cuvintele tale salvate se află în Vocabular; Teorie este un caiet complet de gramatică de la A1 la C2. Asta e bucla: citește → atinge → salvează → vorbește."
     }
   },
   "learnReader": {
     "tap": {
-      "title": "Here's the magic",
-      "body": "Tap ANY word in the article."
+      "title": "Aici e magia",
+      "body": "Atinge ORICE cuvânt din articol."
     },
     "save": {
-      "title": "Save it",
-      "body": "That's an instant translation in your language. Tap save and this word enters your personal vocabulary — it'll come back for review at the right time."
+      "title": "Salvează-l",
+      "body": "Aceasta e o traducere instantanee în limba ta. Atinge salvează și acest cuvânt intră în vocabularul tău personal — va reveni pentru recapitulare la momentul potrivit."
     },
     "talk": {
-      "title": "Talk about it",
-      "body": "When you finish reading, talk about the story with an AI partner — it listens and gently corrects you after."
+      "title": "Vorbește despre asta",
+      "body": "Când termini de citit, vorbește despre poveste cu un partener AI — te ascultă și te corectează blând după aceea."
     }
   }
 }

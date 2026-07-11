@@ -1,217 +1,217 @@
 {
-  "helpLabel": "Show me around this page",
+  "helpLabel": "Faites-moi visiter cette page",
   "nav": {
-    "back": "Back",
-    "next": "Next",
-    "skip": "Skip",
-    "done": "Got it"
+    "back": "Retour",
+    "next": "Suivant",
+    "skip": "Passer",
+    "done": "Compris"
   },
   "settings": {
     "intro": {
-      "title": "Make Nexus yours",
-      "body": "A quick look at the settings that matter most."
+      "title": "Personnalisez Nexus",
+      "body": "Un aperçu rapide des paramètres les plus importants."
     },
     "profile": {
-      "title": "Your profile",
-      "body": "Set your display name here. Your target exam is picked on the Dashboard, and your exam date lives in the Study Plan."
+      "title": "Votre profil",
+      "body": "Définissez ici votre nom affiché. Votre examen visé se choisit sur le tableau de bord, et la date de votre examen se trouve dans le Plan d'étude."
     },
     "languages": {
-      "title": "Languages",
-      "body": "Interface language changes the app; native language is what word translations and explanations use."
+      "title": "Langues",
+      "body": "La langue de l'interface change l'application ; la langue maternelle est celle utilisée pour les traductions de mots et les explications."
     },
     "learning": {
-      "title": "Learning preferences",
-      "body": "Control explanations in your language, daily word-save limits, and your account data."
+      "title": "Préférences d'apprentissage",
+      "body": "Gérez les explications dans votre langue, les limites quotidiennes de mots enregistrés et les données de votre compte."
     }
   },
   "dashboard": {
     "intro": {
-      "title": "Welcome to Nexus!",
-      "body": "This is your Dashboard — everything here updates automatically as you practise. Let's take a quick look."
+      "title": "Bienvenue sur Nexus !",
+      "body": "Voici votre tableau de bord — tout ici se met à jour automatiquement au fil de votre entraînement. Jetons-y un rapide coup d'œil."
     },
     "exam": {
-      "title": "Your exam",
-      "body": "You're preparing for this exam. Switch it anytime — every number on this page rescopes to the exam you pick."
+      "title": "Votre examen",
+      "body": "Vous vous préparez pour cet examen. Changez-le à tout moment — chaque chiffre de cette page se recalcule selon l'examen choisi."
     },
     "next": {
-      "title": "Do this next",
-      "body": "Never wonder what to study. This card always shows your single best next action, based on your weakest skill and due reviews."
+      "title": "À faire ensuite",
+      "body": "Ne vous demandez plus jamais quoi étudier. Cette carte affiche toujours votre meilleure action suivante, basée sur votre compétence la plus faible et vos révisions dues."
     },
     "readiness": {
-      "title": "Exam readiness",
-      "body": "Your readiness, per skill. Untested skills don't drag you down — practise each skill once to unlock the full picture."
+      "title": "Préparation à l'examen",
+      "body": "Votre préparation, par compétence. Les compétences non testées ne vous pénalisent pas — entraînez-vous une fois sur chacune pour débloquer le tableau complet."
     },
     "progress": {
-      "title": "Your progress",
-      "body": "Your score trend and totals over time. Every paper you complete lands here."
+      "title": "Votre progression",
+      "body": "L'évolution de vos scores et les totaux au fil du temps. Chaque épreuve terminée atterrit ici."
     },
     "papers": {
-      "title": "Completed papers",
-      "body": "Reopen any past paper from here to review answers and explanations. Tip: the ? button top-right replays this tour."
+      "title": "Épreuves terminées",
+      "body": "Rouvrez ici n'importe quelle épreuve passée pour revoir les réponses et les explications. Astuce : le bouton ? en haut à droite relance cette visite guidée."
     }
   },
   "dashboardEmpty": {
     "intro": {
-      "title": "Welcome to Nexus!",
-      "body": "This dashboard will fill with your progress automatically — but right now it's empty because you haven't done anything yet. Let's fix that."
+      "title": "Bienvenue sur Nexus !",
+      "body": "Ce tableau de bord se remplira automatiquement avec votre progression — mais pour l'instant il est vide, car vous n'avez encore rien fait. Réglons ça."
     },
     "exam": {
-      "title": "Pick your exam",
-      "body": "First, make sure this shows the exam you're actually preparing for — everything gets built around it."
+      "title": "Choisissez votre examen",
+      "body": "Assurez-vous d'abord que c'est bien l'examen que vous préparez réellement — tout est construit autour de lui."
     },
     "empty": {
-      "title": "Two ways to start",
-      "body": "Two ways to start, and one is smarter:"
+      "title": "Deux façons de commencer",
+      "body": "Deux façons de commencer, et l'une est plus maligne :"
     },
     "placement": {
-      "title": "Find your level",
-      "body": "Not sure of your level? Take the placement test — about 10 minutes, it adapts to your answers, estimates your level per skill, and seeds your study plan. Strongly recommended as your first step."
+      "title": "Découvrez votre niveau",
+      "body": "Pas sûr de votre niveau ? Passez le test de positionnement — environ 10 minutes, il s'adapte à vos réponses, estime votre niveau par compétence et amorce votre plan d'étude. Fortement recommandé comme première étape."
     },
     "practice": {
-      "title": "Or dive right in",
-      "body": "Already know your level? Jump straight into a real paper instead. Either way, come back here and this page will be alive."
+      "title": "Ou lancez-vous directement",
+      "body": "Vous connaissez déjà votre niveau ? Lancez-vous directement dans une épreuve réelle. Quel que soit votre choix, revenez ici et cette page prendra vie."
     }
   },
   "placement": {
     "intro": {
-      "title": "Find your level",
-      "body": "This test finds your level so Nexus can meet you there. Questions adapt to your answers — it gets harder when you're right, easier when you're not. Answer honestly; there's no penalty and nothing here counts against your progress."
+      "title": "Découvrez votre niveau",
+      "body": "Ce test trouve votre niveau pour que Nexus s'adapte à vous. Les questions s'ajustent à vos réponses — elles deviennent plus difficiles quand vous réussissez, plus faciles sinon. Répondez honnêtement ; il n'y a aucune pénalité et rien ici ne compte contre votre progression."
     },
     "finish": {
-      "title": "What happens after",
-      "body": "When you finish, your level is saved to your profile and your dashboard and study plan calibrate to it."
+      "title": "Ce qui se passe ensuite",
+      "body": "Une fois terminé, votre niveau est enregistré dans votre profil, et votre tableau de bord ainsi que votre plan d'étude s'y calibrent."
     }
   },
   "practice": {
     "intro": {
-      "title": "Practise real papers",
-      "body": "This is where you practise real exam papers — 20 exams across English, Spanish and French."
+      "title": "Entraînez-vous sur des épreuves réelles",
+      "body": "C'est ici que vous vous entraînez sur de vraies épreuves d'examen — 20 examens en anglais, espagnol et français."
     },
     "selector": {
-      "title": "Pick exam and part",
-      "body": "Pick your exam and a paper part — each part is a real task type from the actual exam. Then hit Begin: a fresh, unique paper is generated for you. You'll never get the same one twice."
+      "title": "Choisissez l'examen et la partie",
+      "body": "Choisissez votre examen et une partie de l'épreuve — chaque partie correspond à un vrai type de tâche de l'examen réel. Appuyez ensuite sur Commencer l'épreuve : une épreuve inédite et unique est générée pour vous. Vous n'obtiendrez jamais deux fois la même."
     },
     "realism": {
-      "title": "The real thing",
-      "body": "Ready for the real thing? Timed mocks simulate full exam conditions, and the test builder lets you assemble a custom paper. You can also print worksheets as PDF."
+      "title": "Les conditions réelles",
+      "body": "Prêt pour les conditions réelles ? Les simulations chronométrées reproduisent les conditions complètes de l'examen, et le créateur de tests vous permet d'assembler une épreuve sur mesure. Vous pouvez aussi imprimer des fiches de travail en PDF."
     },
     "content": {
-      "title": "Your own content",
-      "body": "Paste any text you're reading and turn it into exercises, or drill your own word list in context."
+      "title": "Votre propre contenu",
+      "body": "Collez n'importe quel texte que vous lisez pour le transformer en exercices, ou travaillez votre propre liste de mots en contexte."
     },
     "speaking": {
-      "title": "Speaking lab",
-      "body": "Live speaking practice with an AI examiner — full interviews, shadowing, and word-stress drills. Just talk; it listens and grades."
+      "title": "Labo de Speaking",
+      "body": "Entraînement au Speaking en direct avec un examinateur IA — entretiens complets, shadowing et exercices d'accentuation des mots. Parlez simplement ; il vous écoute et vous note."
     }
   },
   "mistakes": {
     "intro": {
-      "title": "Your mistakes, collected",
-      "body": "Every mistake you make is collected here so it never happens twice."
+      "title": "Vos erreurs, rassemblées",
+      "body": "Chaque erreur que vous faites est rassemblée ici pour qu'elle ne se reproduise jamais."
     },
     "triage": {
-      "title": "Today's focus",
-      "body": "Your daily priorities: what to review today, picked automatically."
+      "title": "Objectif du jour",
+      "body": "Vos priorités du jour : ce qu'il faut réviser aujourd'hui, choisi automatiquement."
     },
     "library": {
-      "title": "The mistake library",
-      "body": "Mistakes grouped by exam part. Expand a part to see each question you missed."
+      "title": "La bibliothèque d'erreurs",
+      "body": "Erreurs regroupées par partie d'examen. Développez une partie pour voir chaque question ratée."
     },
     "practice": {
-      "title": "Fix a weak part",
-      "body": "Two ways to fix a weak part: 'Practice similar' generates new questions targeting the same skill; 'Retry exact' replays the original questions."
+      "title": "Corrigez un point faible",
+      "body": "Deux façons de corriger un point faible : « Travailler similaire » génère de nouvelles questions ciblant la même compétence ; « Refaire les erreurs » reprend exactement les questions d'origine."
     },
     "drillsets": {
-      "title": "Build your own drill set",
-      "body": "Hand-pick specific mistakes from the library into a named drill set — your personal worksheet. Drill it as many times as you want; your sets live in the Drill sets view."
+      "title": "Créez votre propre set d'entraînement",
+      "body": "Sélectionnez à la main des erreurs précises de la bibliothèque pour former un set d'entraînement nommé — votre fiche de travail personnelle. Entraînez-vous dessus autant de fois que vous voulez ; vos sets se trouvent dans la vue Sets d'entraînement."
     },
     "dismiss": {
-      "title": "Remove a mistake",
-      "body": "Expand a part and every mistake has a Dismiss control. Done with it, or was it a one-off typo? Dismiss it and it leaves the library and stops counting against your stats. This is how you keep the library honest."
+      "title": "Supprimez une erreur",
+      "body": "Développez une partie et chaque erreur dispose d'un contrôle pour la supprimer. Vous la maîtrisez, ou ce n'était qu'une coquille isolée ? Supprimez-la et elle quitte la bibliothèque et ne compte plus dans vos statistiques. C'est ainsi que vous gardez la bibliothèque fidèle à la réalité."
     },
     "review": {
-      "title": "The review queue",
-      "body": "Fixed mistakes come back for a check-up on a schedule — clear the queue and they're gone for good."
+      "title": "La file de révision",
+      "body": "Les erreurs corrigées reviennent pour un contrôle selon un calendrier — videz la file et elles disparaissent pour de bon."
     }
   },
   "classesNeutral": {
     "intro": {
       "title": "Classes",
-      "body": "Classes connect learners with teachers. Right now you're neither — and you can become either, or both."
+      "body": "Les classes relient les apprenants aux enseignants. Pour l'instant vous n'êtes ni l'un ni l'autre — vous pouvez devenir l'un, l'autre, ou les deux."
     },
     "join": {
-      "title": "Join a class",
-      "body": "Got a code from a teacher? Enter it here and their assignments will show up for you."
+      "title": "Rejoindre une classe",
+      "body": "Vous avez reçu un code d'un enseignant ? Saisissez-le ici et ses devoirs apparaîtront pour vous."
     },
     "assignments": {
-      "title": "Your homework",
-      "body": "Homework from your teachers will appear here with deadlines — empty until you join a class."
+      "title": "Vos devoirs",
+      "body": "Les devoirs de vos enseignants apparaîtront ici avec leurs dates limites — vide tant que vous n'avez pas rejoint une classe."
     },
     "create": {
-      "title": "Or be the teacher",
-      "body": "Create a class and you get teacher tools — roster, homework assignment, and a gradebook. Creating your first class upgrades your account automatically."
+      "title": "Ou soyez l'enseignant",
+      "body": "Créez une classe et vous obtenez des outils d'enseignant — liste d'élèves, attribution de devoirs et carnet de notes. Créer votre première classe met à niveau votre compte automatiquement."
     }
   },
   "classesStudent": {
     "card": {
-      "title": "You're in!",
-      "body": "Open the class to see details."
+      "title": "Vous y êtes !",
+      "body": "Ouvrez la classe pour voir les détails."
     },
     "assignments": {
-      "title": "Assignments",
-      "body": "Homework and deadlines from your teacher live here — completed work grades itself."
+      "title": "Devoirs",
+      "body": "Les devoirs et dates limites de votre enseignant se trouvent ici — le travail terminé se corrige lui-même."
     },
     "another": {
-      "title": "More classes",
-      "body": "You can be in several classes at once."
+      "title": "D'autres classes",
+      "body": "Vous pouvez être dans plusieurs classes à la fois."
     }
   },
   "classesTeacher": {
     "card": {
-      "title": "Your class",
-      "body": "Open it for the roster and each student's live progress. Share the join code inside — students enter it to join."
+      "title": "Votre classe",
+      "body": "Ouvrez-la pour la liste des élèves et la progression en direct de chacun. Partagez le code d'accès qui s'y trouve — les élèves le saisissent pour rejoindre la classe."
     },
     "assign": {
-      "title": "Assign homework",
-      "body": "Inside the class you can assign any part of any exam, or a custom test, with a deadline."
+      "title": "Donnez un devoir",
+      "body": "Dans la classe, vous pouvez attribuer n'importe quelle partie de n'importe quel examen, ou un test personnalisé, avec une date limite."
     },
     "gradebook": {
-      "title": "The gradebook",
-      "body": "Submissions grade themselves — open any cell to see the student's actual paper."
+      "title": "Les notes",
+      "body": "Les copies rendues se corrigent elles-mêmes — ouvrez n'importe quelle cellule pour voir la copie réelle de l'élève."
     }
   },
   "learnFeed": {
     "intro": {
-      "title": "A different way to learn",
-      "body": "Learn is different from exam practice: read real news about things you actually like, and build vocabulary while you read. Let's generate your first article — for real."
+      "title": "Une autre façon d'apprendre",
+      "body": "Apprendre est différent de l'entraînement à l'examen : lisez de vraies actualités sur des sujets qui vous plaisent vraiment, et construisez votre vocabulaire en lisant. Générons votre premier article — pour de vrai."
     },
     "search": {
-      "title": "Pick any topic",
-      "body": "Type any topic you're into — space, football, K-pop, anything — and hit search."
+      "title": "Choisissez un sujet",
+      "body": "Tapez n'importe quel sujet qui vous intéresse — l'espace, le football, la K-pop, tout ce que vous voulez — et lancez la recherche."
     },
     "open": {
-      "title": "Your generated feed",
-      "body": "These are real, current news stories rewritten at your level. Pick one that looks interesting and tap it."
+      "title": "Votre fil généré",
+      "body": "Ce sont de vraies actualités récentes, réécrites à votre niveau. Choisissez-en une qui vous semble intéressante et touchez-la."
     }
   },
   "learnFeedTabs": {
     "tabs": {
-      "title": "The full loop",
-      "body": "Your saved words live in Vocabulary; Theory is a full grammar notebook A1–C2. That's the loop: read → tap → save → talk."
+      "title": "La boucle complète",
+      "body": "Vos mots enregistrés se trouvent dans Vocabulaire ; Théorie est un cahier de grammaire complet de A1 à C2. Voilà la boucle : lire → toucher → enregistrer → parler."
     }
   },
   "learnReader": {
     "tap": {
-      "title": "Here's the magic",
-      "body": "Tap ANY word in the article."
+      "title": "Voici la magie",
+      "body": "Touchez N'IMPORTE QUEL mot de l'article."
     },
     "save": {
-      "title": "Save it",
-      "body": "That's an instant translation in your language. Tap save and this word enters your personal vocabulary — it'll come back for review at the right time."
+      "title": "Enregistrez-le",
+      "body": "C'est une traduction instantanée dans votre langue. Touchez enregistrer et ce mot entre dans votre vocabulaire personnel — il reviendra pour être révisé au bon moment."
     },
     "talk": {
-      "title": "Talk about it",
-      "body": "When you finish reading, talk about the story with an AI partner — it listens and gently corrects you after."
+      "title": "Parlez-en",
+      "body": "Une fois votre lecture terminée, parlez de l'article avec un partenaire IA — il vous écoute et vous corrige en douceur ensuite."
     }
   }
 }
