@@ -43,5 +43,20 @@ export const TOURS: Record<TourKey, TourStepDef[]> = {
     { target: '[data-tour="mist-review"]', key: "review" },
   ],
   learnFeed: [], learnFeedTabs: [], learnReader: [],
-  classesNeutral: [], classesStudent: [], classesTeacher: [],
+  classesNeutral: [
+    { target: "body", key: "intro", placement: "center" },
+    { target: '[data-tour="cls-join"]', key: "join" },
+    { target: '[data-tour="cls-assignments"]', key: "assignments" },
+    { target: '[data-tour="cls-create"]', key: "create" },
+  ],
+  classesStudent: [
+    { target: '[data-tour="cls-mycard"]', key: "card" },
+    { target: '[data-tour="cls-assignments"]', key: "assignments" },
+    { target: '[data-tour="cls-join"]', key: "another" },
+  ],
+  classesTeacher: [
+    { target: '[data-tour="cls-teachcard"]', key: "card", placement: "bottom" },
+    { target: '[data-tour="cls-teachcard"]', key: "assign", placement: "bottom" },
+    { target: '[data-tour="cls-teachcard"]', key: "gradebook", placement: "bottom" },
+  ],
 };
