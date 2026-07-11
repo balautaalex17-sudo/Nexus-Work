@@ -21,7 +21,6 @@ import { DemoReader, type OpenWord, type ReaderView } from "./DemoReader";
 import { DemoVocab, type SavedWord } from "./DemoVocab";
 import { DemoTalk } from "./DemoTalk";
 import { DemoTeaser } from "./DemoTeaser";
-import { Mascot, type PoseKey } from "./Mascot";
 
 // "Learn Showcase" — a hands-on dashboard demo of the real Learn concept
 // (news-feed language acquisition), running on REAL content: the feed preloads
@@ -31,8 +30,7 @@ import { Mascot, type PoseKey } from "./Mascot";
 // action is unavailable, everything degrades to the 3 preset stories, so the
 // demo never breaks. Nothing is automated: a "live demo" badge invites the
 // visitor to drive, a numbered step strip shows the loop with the current step
-// highlighted, and a caption explains the idea behind the current step. A
-// kangaroo mascot docked on the frame swaps pose reactively.
+// highlighted, and a caption explains the idea behind the current step.
 
 type Tab = "feed" | "reader" | "vocabulary" | "talk";
 type StepKey = "open" | "tap" | "save" | "review";
@@ -82,7 +80,6 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
   const [openWord, setOpenWord] = useState<OpenWord | null>(null);
   const [saved, setSaved] = useState<SavedWord[]>([]);
   const [saveFlash, setSaveFlash] = useState(false);
-  const [inView, setInView] = useState(false);
   const [searchState, setSearchState] = useState<SearchState>("idle");
   // Live reader content, one entry per opened bank article (level+gloss cached
   // on the shared row server-side; cached here per session client-side).
@@ -94,7 +91,6 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
   const [visitedVocab, setVisitedVocab] = useState(false);
 
   const [tab, setTab] = useState<Tab>("feed");
-  const frameRef = useRef<HTMLDivElement>(null);
   // The persistent teaser+frame wrapper — the scroll-after-expand target, so
   // the teaser header stays in view (not scrolled off) once the demo opens.
   const shellRef = useRef<HTMLDivElement>(null);
@@ -131,16 +127,6 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
         }
       : null;
   const readerFailed = story.live && failedIds.has(story.id);
-
-  const pose: PoseKey = saveFlash
-    ? "pack"
-    : tab === "talk"
-      ? "marked"
-      : tab === "vocabulary"
-        ? "pack"
-        : tab === "reader" && openWord
-          ? "think"
-          : "read";
 
   // The caption explains the current step/idea, derived from the same state
   // the visitor drives — it always matches what is on screen.
@@ -278,17 +264,6 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
     { key: "review", done: visitedVocab && saved.length > 0, active: tab === "vocabulary" },
   ];
 
-  // The mascot's sprite/breathe loops only run while the frame is on screen.
-  useEffect(() => {
-    const el = frameRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([entry]) => setInView(Boolean(entry?.isIntersecting)), {
-      threshold: 0.15,
-    });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
   // After expanding, pull the teaser+frame shell up so the tab bar isn't
   // stranded below the fold — the persistent teaser header stays in view at
   // the top. Only fires when the shell's top is meaningfully below the nav (a
@@ -341,12 +316,7 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
           <div className={cn("ld-collapse", expanded && "open")} inert={!expanded}>
             {/* pt gap only shows when expanded (it collapses to 0 with the row). */}
             <div className="pt-6 md:pt-8">
-              {/* Mobile: mascot sits above the frame, centered, in normal flow. */}
-              <div className="mb-3 flex justify-center md:hidden">
-                <Mascot pose={pose} animate={inView} width={72} />
-              </div>
-
-              <div ref={frameRef} className="relative rounded-[1.5rem] border border-[#DED8CF] bg-[#FEFEFA] shadow-soft">
+              <div className="relative rounded-[1.5rem] border border-[#DED8CF] bg-[#FEFEFA] shadow-soft">
                 <div className="flex flex-col gap-3 border-b border-[#EFE9DE] p-3 sm:p-4 md:pr-24">
                   {/* Segmented control cloned from LearnSectionTabs (the real Learn nav). */}
                   <div
