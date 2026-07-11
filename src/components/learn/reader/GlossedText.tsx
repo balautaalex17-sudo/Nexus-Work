@@ -169,6 +169,7 @@ function WordBubble({
         <button
           type="button"
           onClick={onSave}
+          data-tour="learn-save"
           className="inline-flex items-center gap-1 text-xs font-bold text-[#5D7052]"
         >
           {saved ? (

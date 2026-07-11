@@ -15,6 +15,7 @@ import {
   wordEntryAction,
 } from "@/actions/teaching";
 import { normalizeWord } from "@/lib/teaching/words";
+import { emitTourEvent } from "@/components/tours/tourBus";
 import { BylineRow } from "@/components/learn/reader/BylineRow";
 import { GlossedText, type ActiveWord, type GlossContext } from "@/components/learn/reader/GlossedText";
 import { InBriefCard } from "@/components/learn/reader/InBriefCard";
@@ -121,6 +122,7 @@ export function ArticleReader({
       // already-fetched (or in-flight) occurrence reuses the cached entry.
       if (entries[id] === undefined) lookupEntry(id, word, sentence);
       setActive({ id, word, sentence, flip });
+      emitTourEvent("learn:glossOpened");
     },
     [active, entries, lookupEntry],
   );
@@ -228,7 +230,7 @@ export function ArticleReader({
             </p>
           )}
 
-          <div className="mt-5">
+          <div className="mt-5" data-tour="learn-article">
             {blocks.map((block, bi) => (
               <ArticleBlockView key={bi} block={block} blockIndex={bi} isFirst={bi === 0} ctx={glossCtx} />
             ))}
@@ -277,7 +279,7 @@ export function ArticleReader({
           <InBriefCard keyPoints={article.keyPoints} />
           <TagChips tags={article.tags} />
           <StayInformedCard />
-          <TalkPromoCard articleId={articleId} />
+          <TalkPromoCard articleId={articleId} tourAnchor />
         </aside>
       </div>
     </div>

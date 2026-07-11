@@ -42,7 +42,19 @@ export const TOURS: Record<TourKey, TourStepDef[]> = {
     { target: '[data-tour="mist-dismiss"]', key: "dismiss" },
     { target: '[data-tour="mist-review"]', key: "review" },
   ],
-  learnFeed: [], learnFeedTabs: [], learnReader: [],
+  learnFeed: [
+    { target: "body", key: "intro", placement: "center" },
+    { target: '[data-tour="learn-search"]', key: "search", spotlightClicks: true, advanceOn: "learn:feedLoaded" },
+    { target: '[data-tour="learn-feed"]', key: "open", spotlightClicks: true, advanceOn: "learn:articleOpened" },
+  ],
+  learnFeedTabs: [
+    { target: '[data-tour="learn-tabs"]', key: "tabs" },
+  ],
+  learnReader: [
+    { target: '[data-tour="learn-article"]', key: "tap", spotlightClicks: true, advanceOn: "learn:glossOpened" },
+    { target: '[data-tour="learn-save"]', key: "save" },
+    { target: '[data-tour="learn-talk"]', key: "talk" },
+  ],
   classesNeutral: [
     { target: "body", key: "intro", placement: "center" },
     { target: '[data-tour="cls-join"]', key: "join" },

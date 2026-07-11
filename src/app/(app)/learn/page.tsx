@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Section } from "@/components/ui/Section";
 import { BlobField } from "@/components/ui/BlobField";
+import { StartTour } from "@/components/tours/StartTour";
 import { ExploreFeed } from "@/components/learn/ExploreFeed";
 import { createClient } from "@/lib/supabase/server";
 import { contentLanguageForExam, isLearnLang, normalizeLearnLang } from "@/lib/teaching/language";
@@ -76,6 +77,7 @@ export default async function LearnHome({
       {/* Wider on desktop so the full-width feed grid has room; on phones the
           container is narrower than the cap, so the mobile layout is unchanged. */}
       <Section maxWidth="xl" className="!pt-6">
+        <StartTour tours={["learnFeed", "learnFeedTabs"]} />
         <ExploreFeed
           initialTopic={linkedTopic ?? initialTopic}
           initialLevel={initialLevel}

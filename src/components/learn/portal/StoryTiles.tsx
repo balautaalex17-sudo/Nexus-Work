@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Clock } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import type { FeedArticle } from "@/lib/teaching/feedTypes";
+import { emitTourEvent } from "@/components/tours/tourBus";
 import { BookmarkButton } from "./BookmarkButton";
 
 // The portal's story tiles (everything except the hero):
@@ -113,6 +114,7 @@ export function StoryCard({ item }: { item: FeedArticle }) {
   return (
     <Link
       href={`/learn/read/${item.id}`}
+      onClick={() => emitTourEvent("learn:articleOpened")}
       className="hover-lift group block overflow-hidden rounded-[1.25rem] bg-[#FEFEFA] shadow-soft transition-[transform,opacity] duration-100 active:scale-[0.98] active:opacity-90"
     >
       <div className="relative aspect-[16/10] w-full bg-[#EDE8E1] ring-1 ring-inset ring-black/[0.06]">
@@ -152,6 +154,7 @@ export function CompactStoryRow({ item }: { item: FeedArticle }) {
   return (
     <Link
       href={`/learn/read/${item.id}`}
+      onClick={() => emitTourEvent("learn:articleOpened")}
       className="hover-lift group flex flex-1 items-center gap-3 rounded-[1.25rem] bg-[#FEFEFA] p-3.5 shadow-soft transition-[transform,opacity] duration-100 active:scale-[0.98] active:opacity-90"
     >
       <div className="min-w-0 flex-1">
@@ -183,6 +186,7 @@ export function ListRow({
   return (
     <Link
       href={`/learn/read/${item.id}`}
+      onClick={() => emitTourEvent("learn:articleOpened")}
       className="group flex items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-[#FBFAF4] active:bg-[#F5F1E6]"
     >
       <Thumb item={item} className="h-[64px] w-[88px] rounded-xl" />

@@ -4,7 +4,17 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ChatCircle } from "@phosphor-icons/react/dist/ssr";
 
-export function TalkPromoCard({ articleId }: { articleId: string }) {
+export function TalkPromoCard({
+  articleId,
+  tourAnchor = false,
+}: {
+  articleId: string;
+  /** This component mounts twice per page (mobile inline + desktop sidebar,
+   * toggled by CSS not conditional rendering) — only ONE call site should carry
+   * the walkthrough-tour anchor, or a duplicate `data-tour` selector could
+   * resolve to the hidden instance. */
+  tourAnchor?: boolean;
+}) {
   const t = useTranslations("learn");
 
   return (
@@ -16,6 +26,7 @@ export function TalkPromoCard({ articleId }: { articleId: string }) {
       <p className="mt-1 text-sm leading-relaxed text-[#A8A395]">{t("reader.nowTalkBody")}</p>
       <Link
         href={`/learn/talk/${articleId}`}
+        {...(tourAnchor ? { "data-tour": "learn-talk" } : {})}
         className="mt-3.5 inline-flex items-center gap-2 rounded-full bg-[#F5F1E6] px-4 py-2.5 text-sm font-bold text-[#2C2C24] transition-colors hover:bg-white active:scale-[0.98]"
       >
         <ChatCircle size={16} weight="fill" aria-hidden />
