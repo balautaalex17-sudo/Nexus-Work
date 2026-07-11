@@ -228,11 +228,10 @@ export function TourProvider({ children }: { children: ReactNode }) {
           onEvent={handleEvent}
           locale={{
             back: t("nav.back"),
-            next: t("nav.next"),
-            // Joyride uses this SEPARATE key when showProgress is on; its
-            // {current}/{total} placeholders are Joyride's, not ICU — read the
-            // raw message so next-intl doesn't try to interpolate them.
-            nextWithProgress: t.raw("nav.nextWithProgress") as string,
+            // Progress is baked into the label ourselves (controlled mode
+            // knows the index) — Joyride's own nextWithProgress templating
+            // proved unreliable, silently falling back to English.
+            next: `${t("nav.next")} (${stepIndex + 1}/${steps.length})`,
             skip: t("nav.skip"),
             last: t("nav.done"),
           }}
@@ -243,8 +242,15 @@ export function TourProvider({ children }: { children: ReactNode }) {
             backgroundColor: "#FEFEFA",
             arrowColor: "#FEFEFA",
             overlayColor: "rgba(44, 44, 36, 0.55)",
-            showProgress: true,
+            showProgress: false,
             skipBeacon: true,
+            // Soft rounded spotlight cutout so the highlighted feature reads
+            // as a lifted card, matching the app's card radii.
+            spotlightRadius: 16,
+            spotlightPadding: 8,
+            // Scroll targets clear of the floating sticky nav (~90px tall
+            // incl. its top-4 offset) so the spotlight never lands under it.
+            scrollOffset: 120,
             buttons: ["back", "primary", "skip"],
           }}
           styles={{

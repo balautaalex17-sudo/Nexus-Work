@@ -70,7 +70,9 @@ export function ExamSwitcher({ current }: { current: Exam }) {
   const subtitle = EXAM_REGISTRY[value].display.subtitle;
 
   return (
-    <div className="flex flex-wrap items-center gap-3" data-tour="dash-exam">
+    // w-fit keeps the tour anchor hugging the visible control — a full-width
+    // row would center the tour tooltip over empty space.
+    <div className="flex w-fit flex-wrap items-center gap-3" data-tour="dash-exam">
       <label htmlFor="dashboard-exam" className="eyebrow !mb-0 text-[#676256]">
         {t("label")}
       </label>
