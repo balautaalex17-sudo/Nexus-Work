@@ -124,6 +124,11 @@ export const preferencesSchema = z
       })
       .partial()
       .optional(),
+    // Walkthrough-tour completion: tour key -> ISO date completed. MUST be
+    // declared here (zod strips undeclared keys on every Settings save) AND
+    // threaded through settings/page.tsx + SettingsForm's payload, or any
+    // Settings save wipes it (the preferences three-wiring rule).
+    tours: z.record(z.string(), z.string()).optional(),
   })
   .default({});
 export type ProfilePreferences = z.infer<typeof preferencesSchema>;
