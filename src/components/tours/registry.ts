@@ -29,7 +29,6 @@ export const TOURS: Record<TourKey, TourStepDef[]> = {
   practice: [
     { target: "body", key: "intro", placement: "center" },
     { target: '[data-tour="practice-selector"]', key: "selector" },
-    { target: '[data-tour="practice-begin"]', key: "begin" },
     { target: '[data-tour="practice-realism"]', key: "realism" },
     { target: '[data-tour="practice-content"]', key: "content" },
     { target: '[data-tour="practice-speaking"]', key: "speaking" },

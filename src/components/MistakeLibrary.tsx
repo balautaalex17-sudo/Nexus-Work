@@ -335,6 +335,7 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setOpenGroupKey(isOpen ? null : groupKey)}
+                  data-tour={groupIndex === 0 ? "mist-dismiss" : undefined}
                   className="inline-flex h-11 items-center gap-2 rounded-full border border-[#DED8CF] bg-white/70 px-6 text-sm font-bold text-[#4A4A40] transition hover:bg-[#E6DCCD]"
                 >
                   {isOpen ? t("library.collapse") : t("library.expand")}
@@ -417,7 +418,7 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
                 </div>
 
                 <div className="divide-y divide-[#DED8CF]/70">
-                  {group.rows.map((mistake, rowIndex) => {
+                  {group.rows.map((mistake) => {
                     const key = refKey(mistake);
                     const checked = selected.has(key);
                     const isWritingFeedback = mistake.kind === "writing_feedback";
@@ -503,7 +504,6 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
                             size="sm"
                             disabled={pending}
                             className="text-[#A85448] hover:bg-[#A85448]/10 hover:text-[#A85448]"
-                            data-tour={groupIndex === 0 && rowIndex === 0 ? "mist-dismiss" : undefined}
                             onClick={() => setMistakeToDelete(mistake)}
                           >
                             {t("library.deleteMistake")}
