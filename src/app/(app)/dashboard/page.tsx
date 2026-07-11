@@ -169,7 +169,7 @@ export default async function DashboardPage({
             </div>
           </Section>
 
-          <Section maxWidth="2xl" spacing="default" data-tour="dash-papers">
+          <Section maxWidth="2xl" spacing="default">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p className="eyebrow mb-2">{td("completedEyebrow")}</p>
@@ -183,7 +183,9 @@ export default async function DashboardPage({
                 </Button>
               </Link>
             </div>
-            <CompletedPapersTable history={summary.history} />
+            <div data-tour="dash-papers">
+              <CompletedPapersTable history={summary.history} />
+            </div>
           </Section>
         </>
       ) : (

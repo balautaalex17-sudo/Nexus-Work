@@ -420,7 +420,7 @@ export function DashboardMistakesHub({
   return (
     <>
       {mode === "mistakes" ? <StartTour tours={["mistakes"]} /> : null}
-      <Section maxWidth="2xl" spacing="sm" className="overflow-hidden" data-tour="mist-triage">
+      <Section maxWidth="2xl" spacing="sm" className="overflow-hidden">
         {/* Pixel-based top (not a negative value or %) so each blob's core sits
             below this section's top edge and its 64px blur feathers to ~zero
             exactly at that edge — a negative top lands the solid core on the
@@ -447,16 +447,20 @@ export function DashboardMistakesHub({
               : t("hero.heading.mistakes")}
         </h1>
         <p className="lede">{t("hero.lede")}</p>
-        <HubTabs activeMode={mode} onChange={(nextMode) => navigate(nextMode, level)} />
+        {/* Tour anchor on the tabs row (the "switch views" step), not the hero. */}
+        <div data-tour="mist-triage">
+          <HubTabs activeMode={mode} onChange={(nextMode) => navigate(nextMode, level)} />
+        </div>
         <LevelFilter activeLevel={level} onChange={(nextLevel) => navigate(mode, nextLevel)} />
       </Section>
 
       {mode === "mistakes" ? (
         <>
-          <Section maxWidth="2xl" spacing="sm" data-tour="mist-review">
+          <Section maxWidth="2xl" spacing="sm">
             <Card
               shapeIndex={1}
               className="flex flex-wrap items-center justify-between gap-6 px-6 py-6 md:px-8 md:py-8"
+              data-tour="mist-review"
             >
               <div>
                 <p className="eyebrow mb-2">{t("review.eyebrow")}</p>

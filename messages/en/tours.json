@@ -4,7 +4,8 @@
     "back": "Back",
     "next": "Next",
     "skip": "Skip",
-    "done": "Got it"
+    "done": "Got it",
+    "nextWithProgress": "Next ({current} of {total})"
   },
   "settings": {
     "intro": {
@@ -85,23 +86,23 @@
   "practice": {
     "intro": {
       "title": "Practise real papers",
-      "body": "This is where you practise real exam papers — 20 exams across English, Spanish and French."
+      "body": "20 exams across English, Spanish and French. Every paper is freshly generated and graded on the spot."
     },
     "selector": {
       "title": "Pick exam and part",
-      "body": "Pick your exam and a paper part — each part is a real task type from the actual exam. Then hit Begin: a fresh, unique paper is generated for you. You'll never get the same one twice."
+      "body": "Choose your exam and a paper part, then hit Begin. Every paper is brand new, never the same one twice."
     },
     "realism": {
-      "title": "The real thing",
-      "body": "Ready for the real thing? Timed mocks simulate full exam conditions, and the test builder lets you assemble a custom paper. You can also print worksheets as PDF."
+      "title": "Mocks, custom tests, PDFs",
+      "body": "Timed mocks reproduce real exam conditions. The test builder assembles a paper from any parts you pick. Worksheets print as PDF."
     },
     "content": {
       "title": "Your own content",
-      "body": "Paste any text you're reading and turn it into exercises, or drill your own word list in context."
+      "body": "Paste any text and turn it into exercises, or drill your own word list in context."
     },
     "speaking": {
       "title": "Speaking lab",
-      "body": "Live speaking practice with an AI examiner — full interviews, shadowing, and word-stress drills. Just talk; it listens and grades."
+      "body": "Live interviews, shadowing and word-stress drills with an AI examiner. It listens and grades you."
     }
   },
   "mistakes": {

@@ -229,6 +229,10 @@ export function TourProvider({ children }: { children: ReactNode }) {
           locale={{
             back: t("nav.back"),
             next: t("nav.next"),
+            // Joyride uses this SEPARATE key when showProgress is on; its
+            // {current}/{total} placeholders are Joyride's, not ICU — read the
+            // raw message so next-intl doesn't try to interpolate them.
+            nextWithProgress: t.raw("nav.nextWithProgress") as string,
             skip: t("nav.skip"),
             last: t("nav.done"),
           }}

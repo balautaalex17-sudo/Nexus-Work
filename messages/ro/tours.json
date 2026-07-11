@@ -4,7 +4,8 @@
     "back": "Înapoi",
     "next": "Înainte",
     "skip": "Sari peste",
-    "done": "Am înțeles"
+    "done": "Am înțeles",
+    "nextWithProgress": "Înainte ({current} din {total})"
   },
   "settings": {
     "intro": {
@@ -84,24 +85,24 @@
   },
   "practice": {
     "intro": {
-      "title": "Exersează probe reale",
-      "body": "Aici exersezi probe reale de examen — 20 de examene în engleză, spaniolă și franceză."
+      "title": "Exersează pe subiecte reale",
+      "body": "20 de examene în engleză, spaniolă și franceză. Fiecare subiect e generat pe loc și corectat instant."
     },
     "selector": {
-      "title": "Alege examenul și partea",
-      "body": "Alege-ți examenul și o parte a probei — fiecare parte este un tip real de sarcină din examenul propriu-zis. Apoi apasă Începe proba: o probă nouă, unică, este generată pentru tine. Nu vei primi niciodată aceeași probă de două ori."
+      "title": "Alege examenul și proba",
+      "body": "Alege examenul și o probă, apoi apasă Începe. Fiecare subiect e nou, niciodată același de două ori."
     },
     "realism": {
-      "title": "Ca la examenul real",
-      "body": "Ești pregătit pentru varianta reală? Simulările cronometrate reproduc condițiile complete de examen, iar constructorul de teste îți permite să îți asamblezi o probă personalizată. Poți și să tipărești fișe de lucru ca PDF."
+      "title": "Simulări, teste proprii, PDF",
+      "body": "Simulările cronometrate reproduc condițiile reale de examen. Constructorul de teste asamblează o probă din orice părți alegi. Fișele de lucru se tipăresc ca PDF."
     },
     "content": {
-      "title": "Conținutul tău propriu",
-      "body": "Lipește orice text pe care îl citești și transformă-l în exerciții, sau exersează-ți propria listă de cuvinte în context."
+      "title": "Conținutul tău",
+      "body": "Lipește orice text și transformă-l în exerciții sau exersează propria listă de cuvinte în context."
     },
     "speaking": {
-      "title": "Laborator de Speaking",
-      "body": "Exersare live de Speaking cu un examinator AI — interviuri complete, shadowing și exerciții de accentuare a cuvintelor. Pur și simplu vorbește; te ascultă și te notează."
+      "title": "Laboratorul de vorbire",
+      "body": "Interviuri live, shadowing și exerciții de accent cu un examinator AI. Te ascultă și te notează."
     }
   },
   "mistakes": {

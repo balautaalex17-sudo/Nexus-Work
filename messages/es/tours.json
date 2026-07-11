@@ -4,7 +4,8 @@
     "back": "Atrás",
     "next": "Siguiente",
     "skip": "Omitir",
-    "done": "Entendido"
+    "done": "Entendido",
+    "nextWithProgress": "Siguiente ({current} de {total})"
   },
   "settings": {
     "intro": {
@@ -84,24 +85,24 @@
   },
   "practice": {
     "intro": {
-      "title": "Practica con pruebas reales",
-      "body": "Aquí es donde practicas con pruebas de examen reales — 20 exámenes en inglés, español y francés."
+      "title": "Practica con exámenes reales",
+      "body": "20 exámenes de inglés, español y francés. Cada prueba se genera al momento y se corrige al instante."
     },
     "selector": {
       "title": "Elige examen y parte",
-      "body": "Elige tu examen y una parte de la prueba — cada parte es un tipo de tarea real del examen auténtico. Luego pulsa Empezar la prueba: se genera una prueba nueva y única para ti. Nunca recibirás la misma dos veces."
+      "body": "Elige tu examen y una parte, luego pulsa Empezar. Cada prueba es nueva, nunca la misma dos veces."
     },
     "realism": {
-      "title": "Como en el examen real",
-      "body": "¿Listo para lo real? Los simulacros cronometrados recrean las condiciones completas del examen, y el creador de tests te permite montar una prueba personalizada. También puedes imprimir fichas de trabajo en PDF."
+      "title": "Simulacros, tests propios, PDF",
+      "body": "Los simulacros cronometrados reproducen las condiciones reales del examen. El constructor de tests arma una prueba con las partes que elijas. Las fichas se imprimen en PDF."
     },
     "content": {
       "title": "Tu propio contenido",
-      "body": "Pega cualquier texto que estés leyendo y conviértelo en ejercicios, o practica tu propia lista de palabras en contexto."
+      "body": "Pega cualquier texto y conviértelo en ejercicios, o practica tu propia lista de palabras en contexto."
     },
     "speaking": {
-      "title": "Laboratorio de Speaking",
-      "body": "Práctica de Speaking en vivo con un examinador con IA — entrevistas completas, shadowing y ejercicios de acentuación de palabras. Solo habla; te escucha y te califica."
+      "title": "Laboratorio de speaking",
+      "body": "Entrevistas en vivo, shadowing y ejercicios de acento con un examinador de IA. Te escucha y te califica."
     }
   },
   "mistakes": {

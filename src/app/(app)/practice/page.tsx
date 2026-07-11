@@ -47,36 +47,38 @@ export default async function PracticeSelectorPage() {
     <>
       <StartTour tours={["practice"]} />
       <PracticeSelectorForm />
-      <Section maxWidth="2xl" spacing="default" data-tour="practice-realism">
+      <Section maxWidth="2xl" spacing="default">
         <div className="mb-6">
           <p className="eyebrow mb-2">{t("sections.examRealismEyebrow")}</p>
           <h2 className="font-display text-2xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
             {t("sections.examRealismHeading")}
           </h2>
         </div>
-        <div className="grid gap-5 md:grid-cols-2">
+        {/* Tour anchors sit on the card grids (not the full-width Sections) so
+            the spotlight hugs the actual feature cards instead of a padded band. */}
+        <div className="grid gap-5 md:grid-cols-2" data-tour="practice-realism">
           {EXAM_REALISM.map((item, i) => card(item, i))}
         </div>
       </Section>
-      <Section maxWidth="2xl" spacing="default" data-tour="practice-content">
+      <Section maxWidth="2xl" spacing="default">
         <div className="mb-6">
           <p className="eyebrow mb-2">{t("sections.yourContentEyebrow")}</p>
           <h2 className="font-display text-2xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
             {t("sections.yourContentHeading")}
           </h2>
         </div>
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid gap-5 md:grid-cols-2" data-tour="practice-content">
           {YOUR_CONTENT.map((item, i) => card(item, i))}
         </div>
       </Section>
-      <Section maxWidth="2xl" tone="stone" spacing="default" data-tour="practice-speaking">
+      <Section maxWidth="2xl" tone="stone" spacing="default">
         <div className="mb-6">
           <p className="eyebrow mb-2">{t("sections.speakingLabEyebrow")}</p>
           <h2 className="font-display text-2xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
             {t("sections.speakingLabHeading")}
           </h2>
         </div>
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-3" data-tour="practice-speaking">
           {SPEAKING_LAB.map((item, i) => card(item, i))}
         </div>
       </Section>

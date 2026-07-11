@@ -4,7 +4,8 @@
     "back": "Retour",
     "next": "Suivant",
     "skip": "Passer",
-    "done": "Compris"
+    "done": "Compris",
+    "nextWithProgress": "Suivant ({current} sur {total})"
   },
   "settings": {
     "intro": {
@@ -84,24 +85,24 @@
   },
   "practice": {
     "intro": {
-      "title": "Entraînez-vous sur des épreuves réelles",
-      "body": "C'est ici que vous vous entraînez sur de vraies épreuves d'examen — 20 examens en anglais, espagnol et français."
+      "title": "Entraînez-vous sur de vrais sujets",
+      "body": "20 examens d'anglais, d'espagnol et de français. Chaque sujet est généré à la volée et corrigé immédiatement."
     },
     "selector": {
-      "title": "Choisissez l'examen et la partie",
-      "body": "Choisissez votre examen et une partie de l'épreuve — chaque partie correspond à un vrai type de tâche de l'examen réel. Appuyez ensuite sur Commencer l'épreuve : une épreuve inédite et unique est générée pour vous. Vous n'obtiendrez jamais deux fois la même."
+      "title": "Choisissez examen et épreuve",
+      "body": "Choisissez votre examen et une épreuve, puis lancez. Chaque sujet est nouveau, jamais deux fois le même."
     },
     "realism": {
-      "title": "Les conditions réelles",
-      "body": "Prêt pour les conditions réelles ? Les simulations chronométrées reproduisent les conditions complètes de l'examen, et le créateur de tests vous permet d'assembler une épreuve sur mesure. Vous pouvez aussi imprimer des fiches de travail en PDF."
+      "title": "Simulations, tests sur mesure, PDF",
+      "body": "Les simulations chronométrées reproduisent les conditions réelles de l'examen. Le constructeur de tests assemble une épreuve à partir des parties de votre choix. Les fiches s'impriment en PDF."
     },
     "content": {
       "title": "Votre propre contenu",
-      "body": "Collez n'importe quel texte que vous lisez pour le transformer en exercices, ou travaillez votre propre liste de mots en contexte."
+      "body": "Collez n'importe quel texte pour le transformer en exercices, ou travaillez votre propre liste de mots en contexte."
     },
     "speaking": {
-      "title": "Labo de Speaking",
-      "body": "Entraînement au Speaking en direct avec un examinateur IA — entretiens complets, shadowing et exercices d'accentuation des mots. Parlez simplement ; il vous écoute et vous note."
+      "title": "Labo d'expression orale",
+      "body": "Entretiens en direct, shadowing et exercices d’accentuation avec un examinateur IA. Il vous écoute et vous note."
     }
   },
   "mistakes": {
