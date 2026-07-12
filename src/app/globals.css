@@ -557,6 +557,23 @@ section.landing-hero-fit {
   will-change: opacity, transform;
 }
 
+/* Visible-resting reveal: transform ONLY, never opacity. Use for
+   above-the-fold LCP content (the hero H1 column) — a `.reveal` element
+   rests at opacity 0, so Chrome ignores it as an LCP candidate and LCP
+   falls to whatever paints later. */
+@keyframes rise-in-flat {
+  from {
+    transform: translateY(14px);
+  }
+  to {
+    transform: none;
+  }
+}
+.reveal-flat {
+  animation: rise-in-flat 0.7s var(--ease-out) both;
+  animation-delay: var(--reveal-delay, 0s);
+}
+
 @keyframes blob-drift {
   from {
     transform: translate3d(0, 0, 0) scale(1);
@@ -1093,6 +1110,9 @@ section.landing-hero-fit {
     opacity: 1;
     transform: none;
     transition: none;
+    animation: none;
+  }
+  .reveal-flat {
     animation: none;
   }
   .blob-animate,
