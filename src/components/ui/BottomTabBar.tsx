@@ -2,8 +2,8 @@
 
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import Home01Icon from "@hugeicons/core-free-icons/Home01Icon";
-import Plant03Icon from "@hugeicons/core-free-icons/Plant03Icon";
-import Target01Icon from "@hugeicons/core-free-icons/Target01Icon";
+import Mortarboard02Icon from "@hugeicons/core-free-icons/Mortarboard02Icon";
+import Alert01Icon from "@hugeicons/core-free-icons/Alert01Icon";
 import UserMultipleIcon from "@hugeicons/core-free-icons/UserMultipleIcon";
 import BookOpen01Icon from "@hugeicons/core-free-icons/BookOpen01Icon";
 import Link from "next/link";
@@ -28,8 +28,8 @@ import type { NavLink } from "@/components/ui/NavPill";
 // glyphs for mistakes / classes; practice falls through to the book glyph.
 function iconFor(href: string): IconSvgElement {
   if (href === "/dashboard") return Home01Icon;
-  if (href === "/learn") return Plant03Icon;
-  if (href.startsWith("/dashboard/mistakes")) return Target01Icon;
+  if (href === "/learn") return Mortarboard02Icon;
+  if (href.startsWith("/dashboard/mistakes")) return Alert01Icon;
   if (href.startsWith("/classes")) return UserMultipleIcon;
   // practice (and any other) — the book glyph
   return BookOpen01Icon;
