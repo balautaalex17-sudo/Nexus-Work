@@ -34,6 +34,9 @@ function examinerVoiceId(locale = "en-GB"): string {
   if (locale === "fr-FR") {
     return (process.env.SPEAKING_VOICE_FR_EXAMINER ?? "").trim() || "fr-FR-VivienneMultilingualNeural";
   }
+  if (locale === "de-DE") {
+    return (process.env.SPEAKING_VOICE_DE_EXAMINER ?? "").trim() || "de-DE-SeraphinaMultilingualNeural";
+  }
   if (locale === "en-US") {
     return (process.env.SPEAKING_VOICE_US_EXAMINER ?? "").trim() || "en-US-AvaMultilingualNeural";
   }
@@ -53,6 +56,9 @@ function peerVoiceId(locale = "en-GB"): string {
   }
   if (locale === "fr-FR") {
     return (process.env.SPEAKING_VOICE_FR_PEER ?? "").trim() || "fr-FR-RemyMultilingualNeural";
+  }
+  if (locale === "de-DE") {
+    return (process.env.SPEAKING_VOICE_DE_PEER ?? "").trim() || "de-DE-FlorianMultilingualNeural";
   }
   const configured = (process.env.SPEAKING_PEER_VOICE ?? "").split(",")[0]?.trim();
   // Multilingual neural male — natural like the examiner, but a distinct voice and
