@@ -333,13 +333,13 @@ export function MistakeLibrary({ mistakes, drillSets, onDrillPart }: MistakeLibr
                   <span className="status-pass">{t("library.resolvedCount", { count: resolvedCount })}</span>
                 </div>
               </div>
-              <div className="mt-4 flex flex-wrap items-center gap-3">
+              <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                 <button
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setOpenGroupKey(isOpen ? null : groupKey)}
                   data-tour={groupIndex === 0 ? "mist-dismiss" : undefined}
-                  className="inline-flex h-11 items-center gap-2 rounded-full border border-[#DED8CF] bg-white/70 px-6 text-sm font-bold text-[#4A4A40] transition hover:bg-[#E6DCCD]"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#DED8CF] bg-white/70 px-6 text-sm font-bold text-[#4A4A40] transition hover:bg-[#E6DCCD]"
                 >
                   {isOpen ? t("library.collapse") : t("library.expand")}
                   <HugeiconsIcon icon={ChevronDownIcon} strokeWidth={2}
@@ -349,12 +349,13 @@ export function MistakeLibrary({ mistakes, drillSets, onDrillPart }: MistakeLibr
                 </button>
 
                 <div
-                  className="flex flex-wrap items-center gap-3 border-l border-[#DED8CF] pl-3"
+                  className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3 sm:border-l sm:border-[#DED8CF] sm:pl-3"
                   data-tour={groupIndex === 0 ? "mist-practice" : undefined}
                 >
                   <Button
                     type="button"
                     size="sm"
+                    className="w-full justify-center sm:w-auto"
                     onClick={() => onDrillPart(group.exam, group.part, "similar")}
                   >
                     {t("library.practiceSimilarPart")}
@@ -362,7 +363,7 @@ export function MistakeLibrary({ mistakes, drillSets, onDrillPart }: MistakeLibr
                   <button
                     type="button"
                     onClick={() => onDrillPart(group.exam, group.part, "exact")}
-                    className="text-sm font-bold text-[#676256] underline underline-offset-2 hover:text-[#2C2C24]"
+                    className="text-center text-sm font-bold text-[#676256] underline underline-offset-2 hover:text-[#2C2C24] sm:text-left"
                   >
                     {t("library.practiceExactPart")}
                   </button>
