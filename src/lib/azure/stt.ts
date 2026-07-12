@@ -1,17 +1,24 @@
 import "server-only";
 
 // Speech-to-text for candidate answers via Azure AI Speech (free F0 tier).
-// Drop-in replacement for the former ElevenLabs Scribe client: same
-// TranscribeParams shape, returns the recognized text.
+// Same TranscribeParams shape as the former ElevenLabs Scribe client; returns
+// the recognized text.
 //
-// KTD4 (see the migration plan): the browser's MediaRecorder produces
-// `audio/webm; codecs=opus`. Azure's short-audio REST endpoint documents
-// OGG-Opus and WAV; WebM acceptance is NOT guaranteed. We send the recorded
-// MIME as-is and let the caller degrade (empty transcript → examiner loop still
-// advances) on rejection. If WebM proves unsupported at runtime, the execution
-// fallback is Azure Fast Transcription or the OpenRouter Gemini audio path.
+// Uses Azure **Fast Transcription** (`/speechtotext/transcriptions:transcribe`,
+// on the `<region>.api.cognitive.microsoft.com` host), NOT the short-audio
+// `/conversation/cognitiveservices/v1` endpoint. This is the KTD4 fix: the
+// browser's MediaRecorder produces `audio/webm; codecs=opus`, and the
+// short-audio endpoint CANNOT decode a WebM container — it returns HTTP 200
+// `{"RecognitionStatus":"Success","DisplayText":""}` (empty text, no error), so
+// the candidate was never actually heard. Fast Transcription auto-detects the
+// container and transcribes WebM/Opus correctly, with no client change and the
+// same AZURE_SPEECH_KEY/region. Verified end-to-end against real recordings.
 
 const MAX_RETRIES = 3;
+
+// GA api-version for the Fast Transcription endpoint.
+const FAST_TRANSCRIPTION_API_VERSION =
+  process.env.AZURE_STT_API_VERSION ?? "2024-11-15";
 
 export class SttError extends Error {
   constructor(
@@ -38,9 +45,17 @@ interface TranscribeParams {
   signal?: AbortSignal;
 }
 
-interface AzureSttResponse {
-  RecognitionStatus?: string;
-  DisplayText?: string;
+interface AzureFastTranscriptionResponse {
+  durationMilliseconds?: number;
+  combinedPhrases?: Array<{ text?: string }>;
+}
+
+// A filename extension for the multipart field. Azure detects the real format
+// from the container bytes, so this is cosmetic — just derive it from the MIME
+// subtype (e.g. "audio/webm;codecs=opus" → "webm").
+function extForMime(mimeType: string): string {
+  const subtype = mimeType.split(";")[0]?.split("/")[1]?.trim() ?? "webm";
+  return subtype || "webm";
 }
 
 /**
@@ -61,9 +76,10 @@ async function toBlob(
 }
 
 /**
- * Transcribe a single recorded answer to text. Retries on 429/5xx with backoff
- * (same posture as the Azure TTS client). Returns the recognized text, or an
- * empty string when Azure recognizes no speech.
+ * Transcribe a single recorded answer to text via Azure Fast Transcription.
+ * Retries on 429/5xx with backoff (same posture as the Azure TTS client).
+ * Returns the recognized text, or an empty string when Azure recognizes no
+ * speech.
  */
 export async function transcribeSpeech({
   audio,
@@ -78,32 +94,37 @@ export async function transcribeSpeech({
   }
   const lang = language ?? process.env.AZURE_STT_LANG ?? "en-GB";
   const url =
-    `https://${region}.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1` +
-    `?language=${encodeURIComponent(lang)}`;
+    `https://${region}.api.cognitive.microsoft.com/speechtotext/transcriptions:transcribe` +
+    `?api-version=${encodeURIComponent(FAST_TRANSCRIPTION_API_VERSION)}`;
 
-  const body = await toBlob(audio, mimeType);
+  const blob = await toBlob(audio, mimeType);
   let lastError: SttError = new SttError("Azure transcription failed.");
 
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt += 1) {
+    // Multipart body: the audio file + a JSON `definition` naming the locale.
+    // Do NOT set Content-Type manually — fetch sets the multipart boundary.
+    const form = new FormData();
+    form.append("audio", blob, `answer.${extForMime(mimeType)}`);
+    form.append("definition", JSON.stringify({ locales: [lang] }));
+
     const response = await fetch(url, {
       method: "POST",
       headers: {
         "Ocp-Apim-Subscription-Key": apiKey,
-        "Content-Type": mimeType,
         Accept: "application/json",
       },
-      body,
+      body: form,
       signal: signal ?? AbortSignal.timeout(30000),
     });
 
     if (response.ok) {
-      const data = (await response.json()) as AzureSttResponse;
-      // RecognitionStatus "Success" carries DisplayText; "NoMatch" / others have
-      // no usable text → empty string so the examiner loop continues.
-      if (data.RecognitionStatus === "Success") {
-        return (data.DisplayText ?? "").trim();
-      }
-      return "";
+      const data = (await response.json()) as AzureFastTranscriptionResponse;
+      // combinedPhrases holds the full recognized text per locale; empty when
+      // Azure heard no speech → empty string so the examiner loop continues.
+      return (data.combinedPhrases ?? [])
+        .map((p) => p.text ?? "")
+        .join(" ")
+        .trim();
     }
 
     const errorBody = await response.text();
