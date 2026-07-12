@@ -8,7 +8,6 @@ import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
 import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import { cn } from "@/lib/utils";
-import { useHideOnScroll } from "@/lib/useHideOnScroll";
 import { emitTourEvent } from "@/components/tours/tourBus";
 import { useTours } from "@/components/tours/TourProvider";
 import { activeTopic, topics } from "@/lib/teaching/stub";
@@ -105,7 +104,6 @@ export function ExploreFeed({
   const [refreshing, setRefreshing] = useState(false);
   const [cooling, setCooling] = useState(false);
   const [refreshNote, setRefreshNote] = useState<string | null>(null);
-  const hidden = useHideOnScroll();
   // Set inside openTopic() — every USER-INITIATED topic fetch (search submit,
   // a chip/tag/tile click) — so the tour-walkthrough "learn:feedLoaded" event
   // fires on any of those success paths. Initial mount and background
@@ -325,14 +323,8 @@ export function ExploreFeed({
 
       {tab === "discover" && (
         <>
-          {/* Sticky on mobile so search stays reachable while scrolling; offset
-              clears the floating NavPill. Static on desktop. */}
-          <div
-            className={cn(
-              "sticky top-[calc(env(safe-area-inset-top)+4.25rem)] z-20 -mx-4 bg-[#fdfcf8]/85 px-4 py-2 backdrop-blur-md transition-transform duration-300 ease-out sm:static sm:mx-0 sm:translate-y-0 sm:bg-transparent sm:px-0 sm:py-0 sm:backdrop-blur-none",
-              hidden && "max-md:-translate-y-[250%]",
-            )}
-          >
+          {/* Normal in-flow content — scrolls away with the page, never sticky. */}
+          <div>
             <form onSubmit={submit} data-tour="learn-search" className="flex gap-2">
               <div className="relative flex-1">
                 <HugeiconsIcon icon={Search01Icon}
@@ -543,7 +535,7 @@ function ForYouPortal({
           {top.length > 0 && (
             <section>
               <SectionHeader title={t("portal.topRecommendations")} />
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {top.map((item) => (
                   <StoryCard key={item.id} item={item} />
                 ))}
@@ -596,7 +588,7 @@ function TopicPortal({
           {top.length > 0 && (
             <section>
               <SectionHeader title={t("portal.topTopicStories", { topic: cap(topic) })} />
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {top.map((item) => (
                   <StoryCard key={item.id} item={item} />
                 ))}
@@ -830,7 +822,7 @@ function PortalSkeleton() {
       <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-4">
           <div className="h-6 w-56 animate-pulse rounded bg-[#EDE8E1]" />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 3 }).map((_, i) => (
               <div key={i} className="overflow-hidden rounded-[1.25rem] bg-[#FEFEFA] shadow-soft">
                 <div className="aspect-[16/10] w-full animate-pulse bg-[#EDE8E1]" />

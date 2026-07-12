@@ -352,7 +352,7 @@ export function VocabularyTab({
                 </Link>
               )}
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {items.map((w) => (
                 <div key={w.lemma} className="rounded-[1.25rem] border border-[#DED8CF]/70 bg-[#FEFEFA] p-4">
                   <div className="flex items-center justify-between gap-2">
@@ -407,7 +407,7 @@ function VocabSkeleton() {
           <div key={i} className="h-14 w-28 animate-pulse rounded-[1.25rem] bg-[#E6DCCD]/60" />
         ))}
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="h-24 animate-pulse rounded-[1.25rem] bg-[#E6DCCD]/50" />
         ))}

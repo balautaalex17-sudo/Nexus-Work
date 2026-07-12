@@ -64,7 +64,7 @@ export function CategoryColumns({
   return (
     <section>
       <SectionHeader title={t("portal.exploreByCategory")} />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {groups.map((g) => (
           <div key={g.name} className="rounded-[1.25rem] border border-[#DED8CF] bg-[#FEFEFA] p-4 shadow-soft">
             <button
