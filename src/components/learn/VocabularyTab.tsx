@@ -209,30 +209,34 @@ export function VocabularyTab({
   return (
     <div className="space-y-5">
       {languageBar}
-      <div className="flex flex-wrap items-center gap-3">
-        <Stat value={horizon.wordsKnown.toLocaleString()} label={t("vocab.wordsKnown")} />
-        <Stat
-          value={horizon.eRVS !== null ? `~${horizon.eRVS.toLocaleString()}` : t("vocab.calibrating")}
-          label={t("vocab.estVocabulary")}
-        />
-        <Stat value={`+${stats.thisWeek}`} label={t("vocab.thisWeek")} accent />
-        <div className="ml-auto flex items-center gap-2">
-          {words.length > 0 && (
-            <Link
-              href={`/learn/flashcards?lang=${language}`}
-              className="inline-flex items-center gap-2 rounded-full border-2 border-[#5D7052] px-7 py-3 text-sm font-bold text-[#5D7052] transition-colors hover:bg-[#5D7052] hover:text-white active:scale-[0.96]"
-            >
-              <HugeiconsIcon icon={PlayIcon} size={14} strokeWidth={2.25} aria-hidden />
-              {t("vocab.practiceAll")}
-            </Link>
-          )}
-          {horizon.dueCount > 0 && (
-            <Link href={`/learn/review?lang=${language}`} className="submit-btn">
-              <HugeiconsIcon icon={ArrowReloadHorizontalIcon} size={16} strokeWidth={2} aria-hidden />
-              {t("vocab.review", { count: horizon.dueCount })}
-            </Link>
-          )}
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+          <Stat value={horizon.wordsKnown.toLocaleString()} label={t("vocab.wordsKnown")} />
+          <Stat
+            value={horizon.eRVS !== null ? `~${horizon.eRVS.toLocaleString()}` : t("vocab.calibrating")}
+            label={t("vocab.estVocabulary")}
+          />
+          <Stat value={`+${stats.thisWeek}`} label={t("vocab.thisWeek")} accent />
         </div>
+        {(words.length > 0 || horizon.dueCount > 0) && (
+          <div className="flex items-center gap-2 sm:ml-auto">
+            {words.length > 0 && (
+              <Link
+                href={`/learn/flashcards?lang=${language}`}
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border-2 border-[#5D7052] px-7 py-3 text-sm font-bold text-[#5D7052] transition-colors hover:bg-[#5D7052] hover:text-white active:scale-[0.96] sm:flex-none"
+              >
+                <HugeiconsIcon icon={PlayIcon} size={14} strokeWidth={2.25} aria-hidden />
+                {t("vocab.practiceAll")}
+              </Link>
+            )}
+            {horizon.dueCount > 0 && (
+              <Link href={`/learn/review?lang=${language}`} className="submit-btn flex-1 sm:flex-none">
+                <HugeiconsIcon icon={ArrowReloadHorizontalIcon} size={16} strokeWidth={2} aria-hidden />
+                {t("vocab.review", { count: horizon.dueCount })}
+              </Link>
+            )}
+          </div>
+        )}
       </div>
 
       {dueReviews.length > 0 && (
@@ -379,11 +383,18 @@ export function VocabularyTab({
 
 function Stat({ value, label, accent = false }: { value: string | number; label: string; accent?: boolean }) {
   return (
-    <div className="rounded-[1.25rem] border border-[#DED8CF]/60 bg-[#FEFEFA] px-4 py-2.5">
-      <p className={cn("font-display text-xl font-bold leading-none", accent ? "text-[#5D7052]" : "text-[#2C2C24]")}>
+    <div className="min-w-0 rounded-2xl border border-[#DED8CF]/60 bg-[#FEFEFA] px-2.5 py-2 sm:rounded-[1.25rem] sm:px-4 sm:py-2.5">
+      <p
+        className={cn(
+          "truncate font-display text-base font-bold leading-none sm:text-xl",
+          accent ? "text-[#5D7052]" : "text-[#2C2C24]",
+        )}
+      >
         {value}
       </p>
-      <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-[#6E6A5B]">{label}</p>
+      <p className="mt-1 text-[9.5px] font-bold uppercase leading-tight tracking-wide text-[#6E6A5B] sm:text-[11px] sm:tracking-wider">
+        {label}
+      </p>
     </div>
   );
 }
