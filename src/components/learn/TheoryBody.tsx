@@ -189,8 +189,9 @@ export function TheoryBody({
         )}
       </div>
 
-      {/* Topic filter — narrows to one grammar area across every level. */}
-      <div className="flex items-center justify-end gap-2">
+      {/* Topic filter — narrows to one grammar area across every level. Styled
+          as the same card family as the level accordions below it. */}
+      <div className="relative">
         <label className="sr-only" htmlFor="theory-topic">
           {t("theory.grammarArea")}
         </label>
@@ -198,7 +199,7 @@ export function TheoryBody({
           id="theory-topic"
           value={topic}
           onChange={(e) => setTopic(e.target.value as TheoryTopicId | "all")}
-          className="flex-none rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-2 pl-3 pr-7 text-sm font-semibold text-[#45403A] outline-none transition-colors focus:border-[#5D7052]"
+          className="w-full appearance-none rounded-[1.25rem] border border-[#DED8CF] bg-[#FEFEFA] px-4 py-4 text-left text-sm font-semibold text-[#45403A] shadow-soft outline-none transition-colors hover:border-[#5D7052]/50 focus:border-[#5D7052]"
           aria-label={t("theory.grammarArea")}
           title={t("theory.grammarAreaTitle")}
         >
@@ -209,6 +210,11 @@ export function TheoryBody({
             </option>
           ))}
         </select>
+        <HugeiconsIcon icon={ChevronDownIcon}
+          size={16} strokeWidth={2}
+          aria-hidden
+          className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#5D7052]"
+        />
       </div>
 
       {searching ? (
