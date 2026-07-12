@@ -38,6 +38,15 @@ const PAPER_TIME_MIN: Record<Exam, Record<PaperTimeKey, number>> = {
   DELF_B2: { reading_uoe: 70, writing: 60, listening: 40, speaking: 15 },
   DALF_C1: { reading_uoe: 90, writing: 150, listening: 40, speaking: 20 },
   DALF_C2: { reading_uoe: 90, writing: 210, listening: 45, speaking: 20 },
+  // Goethe-Zertifikat module times (Lesen/Schreiben/Hören/Sprechen);
+  // placeholders — Goethe is excluded from timed mocks (the mock guard gates
+  // on language !== "en").
+  GOETHE_A1: { reading_uoe: 25, writing: 20, listening: 20, speaking: 15 },
+  GOETHE_A2: { reading_uoe: 30, writing: 30, listening: 30, speaking: 15 },
+  GOETHE_B1: { reading_uoe: 65, writing: 60, listening: 40, speaking: 15 },
+  GOETHE_B2: { reading_uoe: 65, writing: 75, listening: 40, speaking: 15 },
+  GOETHE_C1: { reading_uoe: 65, writing: 75, listening: 40, speaking: 20 },
+  GOETHE_C2: { reading_uoe: 80, writing: 80, listening: 35, speaking: 15 },
   // TOEFL iBT section times (Reading 35, Writing ~29, Listening 36, Speaking 16).
   // Placeholders for now — TOEFL parts are not the Cambridge roster, so it is
   // excluded from the timed mock templates (full mock assembly is deferred).

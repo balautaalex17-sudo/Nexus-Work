@@ -208,6 +208,42 @@ function calibration(exam: Exam) {
         "Utilise des thèmes abstraits, techniques ou spécialisés sans simplification, y compris la prose académique et journalistique de qualité.",
         "Maîtrise de niveau C2 : lexique très riche et précis (y compris idiomes et nuances), structures complexes et variées, registre pleinement maîtrisé ; admet l'ironie, l'implicite et la connotation.",
       ].join("\n");
+    case "GOETHE_A1":
+      return [
+        "Zielniveau: Goethe-Zertifikat A1 (GER A1). Schreib alle Inhalte auf Deutsch.",
+        "Verwende sehr konkrete Alltagsthemen: Familie, Wohnung, Essen, Einkaufen, Uhrzeiten und Tagesablauf.",
+        "Sehr einfacher Wortschatz und Grammatik der Stufe A1: Präsens, sehr kurze einfache Sätze; vermeide Nebensätze, zusammengesetzte Zeiten und abstrakten Wortschatz.",
+      ].join("\n");
+    case "GOETHE_A2":
+      return [
+        "Zielniveau: Goethe-Zertifikat A2 (GER A2). Schreib alle Inhalte auf Deutsch.",
+        "Verwende Alltagsthemen: Tagesablauf, Freizeit, einfache Reisen, Arbeit und Schule.",
+        "Wortschatz und Grammatik der Stufe A2: Präsens, Perfekt und einfache Modalverben, etwas längere einfache Sätze; vermeide komplexe Strukturen und seltenen Wortschatz.",
+      ].join("\n");
+    case "GOETHE_B1":
+      return [
+        "Zielniveau: Goethe-Zertifikat B1 (GER B1). Schreib alle Inhalte auf Deutsch.",
+        "Verwende alltägliche und vertraute Themen: Alltag, Studium, Arbeit, Reisen, Hobbys und Zusammenleben.",
+        "Wortschatz und Grammatik der Stufe B1 mit mäßig komplexen Sätzen (Nebensätze mit weil/dass/wenn); vermeide seltene Redewendungen und sehr komplexe Strukturen.",
+      ].join("\n");
+    case "GOETHE_B2":
+      return [
+        "Zielniveau: Goethe-Zertifikat B2 (GER B2). Schreib alle Inhalte auf Deutsch.",
+        "Verwende allgemeine und teils abstrakte Themen: Gesellschaft, Technik, Umwelt, Kultur und Aktuelles.",
+        "Wortschatz und Grammatik der Stufe B2 mit gewisser lexikalischer Breite (Kollokationen), Passiv und Konjunktiv II; angemessenes Register (formell oder informell je nach Aufgabe); klare Konnektoren und Kohäsion.",
+      ].join("\n");
+    case "GOETHE_C1":
+      return [
+        "Zielniveau: Goethe-Zertifikat C1 (GER C1). Schreib alle Inhalte auf Deutsch.",
+        "Verwende abstrakte und fachliche Themen: Gesellschaft, Wissenschaft, Wirtschaft, Kultur, Aktuelles sowie akademische oder berufliche Kontexte.",
+        "Wortschatz und Grammatik der Stufe C1: breites, präzises Lexikon, komplexe Nebensatzstrukturen, Nominalstil, Nuancen und fortgeschrittene Kohäsion; durchgehend aufgabengerechtes Register.",
+      ].join("\n");
+    case "GOETHE_C2":
+      return [
+        "Zielniveau: Goethe-Zertifikat C2 (GER C2). Schreib alle Inhalte auf Deutsch.",
+        "Verwende abstrakte, technische oder spezialisierte Themen ohne Vereinfachung, einschließlich anspruchsvoller akademischer und journalistischer Prosa.",
+        "Beherrschung auf C2-Niveau: sehr reicher, präziser Wortschatz (einschließlich Idiomatik und Nuancen), vielfältige komplexe Strukturen, vollständig kontrolliertes Register; Ironie, Implikation und Konnotation sind zulässig.",
+      ].join("\n");
     case "TOEFL":
       return [
         "Target level is TOEFL iBT (write for a competitive score ~24-30 per section; CEFR B2-C1).",
@@ -247,6 +283,12 @@ export function keyWordBand(exam: Exam): [number, number] {
     case "DELF_B2":
     case "DALF_C1":
     case "DALF_C2":
+    case "GOETHE_A1":
+    case "GOETHE_A2":
+    case "GOETHE_B1":
+    case "GOETHE_B2":
+    case "GOETHE_C1":
+    case "GOETHE_C2":
     case "TOEFL":
       return [2, 5];
   }
@@ -277,21 +319,27 @@ function readingWordTarget(exam: Exam) {
     // word targets (kept so the inferred-return switch never yields undefined).
     case "DELE_A1":
     case "DELF_A1":
+    case "GOETHE_A1":
       return "180";
     case "DELE_A2":
     case "DELF_A2":
+    case "GOETHE_A2":
       return "280";
     case "DELE_B1":
     case "DELF_B1":
+    case "GOETHE_B1":
       return "400";
     case "DELE_B2":
     case "DELF_B2":
+    case "GOETHE_B2":
       return "500";
     case "DELE_C1":
     case "DALF_C1":
+    case "GOETHE_C1":
       return "650";
     case "DELE_C2":
     case "DALF_C2":
+    case "GOETHE_C2":
       return "750";
     // TOEFL academic reading passages run ~700 words (set inline by the reading
     // slug; kept so the inferred-return switch never yields undefined).

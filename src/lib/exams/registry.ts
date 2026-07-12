@@ -452,6 +452,65 @@ export const EXAM_REGISTRY: Record<Exam, ExamRegistryEntry> = {
     ],
     display: { title: "DALF C2", subtitle: "Français C2", blurbKey: "delf" },
   },
+  // Goethe-Zertifikat (Goethe-Institut) — the German exam family, full A1-C2
+  // ladder. CEFR-native (reuses the readiness/scale path); content generates in
+  // German (language:"de") with de-DE audio. v1 ships Writing (the exam-agnostic
+  // path with German specs); the goethe_* reading/listening/speaking task slugs
+  // are added in the next slice and join supportedParts then.
+  GOETHE_A1: {
+    scale: "cefr",
+    targetDescriptor: "A1",
+    language: "de",
+    voiceLocale: "de-DE",
+    family: "goethe",
+    supportedParts: ["writing_part1", "writing_part2"],
+    display: { title: "Goethe A1", subtitle: "Deutsch A1", blurbKey: "goethe" },
+  },
+  GOETHE_A2: {
+    scale: "cefr",
+    targetDescriptor: "A2",
+    language: "de",
+    voiceLocale: "de-DE",
+    family: "goethe",
+    supportedParts: ["writing_part1", "writing_part2"],
+    display: { title: "Goethe A2", subtitle: "Deutsch A2", blurbKey: "goethe" },
+  },
+  GOETHE_B1: {
+    scale: "cefr",
+    targetDescriptor: "B1",
+    language: "de",
+    voiceLocale: "de-DE",
+    family: "goethe",
+    supportedParts: ["writing_part1", "writing_part2"],
+    display: { title: "Goethe B1", subtitle: "Deutsch B1", blurbKey: "goethe" },
+  },
+  GOETHE_B2: {
+    scale: "cefr",
+    targetDescriptor: "B2",
+    language: "de",
+    voiceLocale: "de-DE",
+    family: "goethe",
+    supportedParts: ["writing_part1", "writing_part2"],
+    display: { title: "Goethe B2", subtitle: "Deutsch B2", blurbKey: "goethe" },
+  },
+  GOETHE_C1: {
+    scale: "cefr",
+    targetDescriptor: "C1",
+    language: "de",
+    voiceLocale: "de-DE",
+    family: "goethe",
+    supportedParts: ["writing_part1", "writing_part2"],
+    display: { title: "Goethe C1", subtitle: "Deutsch C1", blurbKey: "goethe" },
+  },
+  GOETHE_C2: {
+    scale: "cefr",
+    targetDescriptor: "C2",
+    language: "de",
+    voiceLocale: "de-DE",
+    family: "goethe",
+    supportedParts: ["writing_part1", "writing_part2"],
+    display: { title: "Goethe C2", subtitle: "Deutsch C2", blurbKey: "goethe" },
+  },
   // TOEFL iBT (ETS) — the first non-CEFR, non-IELTS exam. Scored 0-30 per section
   // (0-120 total) on the toefl_30 scale. English content with en-US audio. v1 is
   // built across the Phase-6.7 units: supportedParts grows per unit (reading →

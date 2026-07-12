@@ -56,6 +56,13 @@ export const WRITING_PART1_GENRE_BY_LEVEL: Record<Exam, WritingGenre> = {
   DELF_B2: "letter",
   DALF_C1: "letter",
   DALF_C2: "letter",
+  // Goethe Schreiben Teil 1 is a letter/email (Brief/E-Mail) responding to a situation.
+  GOETHE_A1: "letter",
+  GOETHE_A2: "letter",
+  GOETHE_B1: "letter",
+  GOETHE_B2: "letter",
+  GOETHE_C1: "letter",
+  GOETHE_C2: "letter",
   // TOEFL Task 1 is the integrated read+listen summary.
   TOEFL: "integrated_summary",
 };
@@ -84,6 +91,13 @@ export const WRITING_PART2_GENRES_BY_LEVEL: Record<Exam, WritingGenre[]> = {
   DELF_B2: ["essay"],
   DALF_C1: ["essay"],
   DALF_C2: ["essay"],
+  // Goethe Schreiben Teil 2 is an opinion text (Meinungstext / Forumsbeitrag).
+  GOETHE_A1: ["essay"],
+  GOETHE_A2: ["essay"],
+  GOETHE_B1: ["essay"],
+  GOETHE_B2: ["essay"],
+  GOETHE_C1: ["essay"],
+  GOETHE_C2: ["essay"],
   // TOEFL Task 2 is "Writing for an Academic Discussion".
   TOEFL: ["academic_discussion"],
 };
@@ -113,6 +127,14 @@ export const WRITING_WORD_RANGE: Record<Exam, Record<WritingPartId, [number, num
   DELF_B2: { writing_part1: [150, 180], writing_part2: [200, 280] },
   DALF_C1: { writing_part1: [200, 250], writing_part2: [200, 250] },
   DALF_C2: { writing_part1: [200, 250], writing_part2: [250, 300] },
+  // Goethe: B1 Teil 1 (E-Mail) ~80-110, Teil 2 (Forumsbeitrag) ~80-120;
+  // B2 Teil 1 ~100-140, Teil 2 (Meinungstext) ~150-200; C2 Teil 2 ~300+.
+  GOETHE_A1: { writing_part1: [25, 45], writing_part2: [30, 55] },
+  GOETHE_A2: { writing_part1: [40, 70], writing_part2: [60, 90] },
+  GOETHE_B1: { writing_part1: [80, 110], writing_part2: [80, 120] },
+  GOETHE_B2: { writing_part1: [100, 140], writing_part2: [150, 200] },
+  GOETHE_C1: { writing_part1: [120, 180], writing_part2: [230, 280] },
+  GOETHE_C2: { writing_part1: [150, 220], writing_part2: [300, 350] },
   // TOEFL: Task 1 (integrated) 150-225; Task 2 (academic discussion) "at least
   // 100" (generous upper bound).
   TOEFL: { writing_part1: [150, 225], writing_part2: [100, 160] },
@@ -646,6 +668,165 @@ export const WRITING_EXAM_SPECS: Record<Exam, Record<WritingPartId, WritingPartS
         "Rédige un essai d'opinion ou une appréciation critique sur le sujet, avec une argumentation solide, des nuances, de l'ironie ou de l'implicite le cas échéant, et une parfaite maîtrise du registre et de la cohésion (250-300 mots).",
     },
   },
+  // Goethe-Zertifikat — Schreiben. Teil 1 = a letter/email (Brief/E-Mail)
+  // responding to a situation; Teil 2 = an opinion text (Meinungstext /
+  // Forumsbeitrag). German task copy, difficulty calibrated per level.
+  GOETHE_A1: {
+    writing_part1: {
+      selectorLabel: "Teil 1",
+      selectorName: "Kurze Mitteilung",
+      examHeading: "SCHREIBEN - TEIL 1",
+      taskTypes: "kurze Mitteilung oder E-Mail zu einer Alltagssituation",
+      wordTarget: "25-45 Wörter",
+      minimumWords: 25,
+      allowedGenres: ["letter"],
+      fixedGenre: "letter",
+      promptInstruction:
+        "Schreib eine kurze Mitteilung oder E-Mail zu der angegebenen Situation. Beantworte alle Leitpunkte mit sehr einfachen, kurzen Sätzen (25-45 Wörter).",
+    },
+    writing_part2: {
+      selectorLabel: "Teil 2",
+      selectorName: "Kurzer Text",
+      examHeading: "SCHREIBEN - TEIL 2",
+      taskTypes: "sehr kurzer Text über ein vertrautes Thema",
+      wordTarget: "30-55 Wörter",
+      minimumWords: 30,
+      allowedGenres: ["essay"],
+      fixedGenre: "essay",
+      promptInstruction:
+        "Schreib einen sehr kurzen Text über das angegebene vertraute Thema. Verwende einfache Wörter und kurze Sätze im Präsens (30-55 Wörter).",
+    },
+  },
+  GOETHE_A2: {
+    writing_part1: {
+      selectorLabel: "Teil 1",
+      selectorName: "Kurze E-Mail",
+      examHeading: "SCHREIBEN - TEIL 1",
+      taskTypes: "kurze E-Mail oder Nachricht zu einer Alltagssituation",
+      wordTarget: "40-70 Wörter",
+      minimumWords: 40,
+      allowedGenres: ["letter"],
+      fixedGenre: "letter",
+      promptInstruction:
+        "Schreib eine kurze E-Mail zu der angegebenen Situation. Gehe auf alle Leitpunkte ein und benutze einfache Sätze der Niveaustufe A2 (40-70 Wörter).",
+    },
+    writing_part2: {
+      selectorLabel: "Teil 2",
+      selectorName: "Kurzer Meinungstext",
+      examHeading: "SCHREIBEN - TEIL 2",
+      taskTypes: "kurzer Meinungstext über ein alltägliches Thema",
+      wordTarget: "60-90 Wörter",
+      minimumWords: 60,
+      allowedGenres: ["essay"],
+      fixedGenre: "essay",
+      promptInstruction:
+        "Schreib einen kurzen Text mit deiner Meinung zum angegebenen Alltagsthema. Begründe deine Meinung einfach und klar (60-90 Wörter).",
+    },
+  },
+  GOETHE_B1: {
+    writing_part1: {
+      selectorLabel: "Teil 1",
+      selectorName: "E-Mail",
+      examHeading: "SCHREIBEN - TEIL 1",
+      taskTypes: "informelle oder halbformelle E-Mail zu einer Situation",
+      wordTarget: "80-110 Wörter",
+      minimumWords: 80,
+      allowedGenres: ["letter"],
+      fixedGenre: "letter",
+      promptInstruction:
+        "Schreib eine E-Mail zu der angegebenen Situation. Gehe auf alle Leitpunkte ein, strukturiere den Text mit Anrede und Gruß und verwende Sprache der Niveaustufe B1 (80-110 Wörter).",
+    },
+    writing_part2: {
+      selectorLabel: "Teil 2",
+      selectorName: "Forumsbeitrag",
+      examHeading: "SCHREIBEN - TEIL 2",
+      taskTypes: "Forumsbeitrag mit eigener Meinung zu einem Thema",
+      wordTarget: "80-120 Wörter",
+      minimumWords: 80,
+      allowedGenres: ["essay"],
+      fixedGenre: "essay",
+      promptInstruction:
+        "Schreib einen Forumsbeitrag zum angegebenen Thema. Äußere deine Meinung, begründe sie mit Beispielen und verbinde die Sätze mit passenden Konnektoren (80-120 Wörter).",
+    },
+  },
+  GOETHE_B2: {
+    writing_part1: {
+      selectorLabel: "Teil 1",
+      selectorName: "Formeller Brief",
+      examHeading: "SCHREIBEN - TEIL 1",
+      taskTypes: "formeller Brief oder formelle E-Mail (z. B. Beschwerde, Anfrage)",
+      wordTarget: "100-140 Wörter",
+      minimumWords: 100,
+      allowedGenres: ["letter"],
+      fixedGenre: "letter",
+      promptInstruction:
+        "Schreib einen formellen Brief oder eine formelle E-Mail zu der angegebenen Situation. Halte das formelle Register durch, gehe auf alle Leitpunkte ein und achte auf Kohäsion (100-140 Wörter).",
+    },
+    writing_part2: {
+      selectorLabel: "Teil 2",
+      selectorName: "Meinungstext",
+      examHeading: "SCHREIBEN - TEIL 2",
+      taskTypes: "argumentativer Meinungstext zu einem gesellschaftlichen Thema",
+      wordTarget: "150-200 Wörter",
+      minimumWords: 150,
+      allowedGenres: ["essay"],
+      fixedGenre: "essay",
+      promptInstruction:
+        "Schreib einen argumentativen Text zum angegebenen gesellschaftlichen Thema. Entwickle deine Position mit Argumenten und Beispielen, nutze variierte Konnektoren und Sprache der Niveaustufe B2 (150-200 Wörter).",
+    },
+  },
+  GOETHE_C1: {
+    writing_part1: {
+      selectorLabel: "Teil 1",
+      selectorName: "Formeller Text",
+      examHeading: "SCHREIBEN - TEIL 1",
+      taskTypes: "formeller Brief, Bericht oder Stellungnahme auf Grundlage einer Vorlage",
+      wordTarget: "120-180 Wörter",
+      minimumWords: 120,
+      allowedGenres: ["letter"],
+      fixedGenre: "letter",
+      promptInstruction:
+        "Schreib einen formellen Text auf Grundlage der angegebenen Situation. Wähle die relevanten Informationen aus, formuliere präzise und halte ein durchgehend angemessenes Register (120-180 Wörter).",
+    },
+    writing_part2: {
+      selectorLabel: "Teil 2",
+      selectorName: "Erörterung",
+      examHeading: "SCHREIBEN - TEIL 2",
+      taskTypes: "ausführliche Erörterung zu einem abstrakten oder gesellschaftlichen Thema",
+      wordTarget: "230-280 Wörter",
+      minimumWords: 230,
+      allowedGenres: ["essay"],
+      fixedGenre: "essay",
+      promptInstruction:
+        "Schreib eine Erörterung zum angegebenen Thema. Entwickle eine differenzierte Argumentation mit Gegenargumenten und einem begründeten Fazit; verwende komplexe Strukturen und präzisen Wortschatz der Niveaustufe C1 (230-280 Wörter).",
+    },
+  },
+  GOETHE_C2: {
+    writing_part1: {
+      selectorLabel: "Teil 1",
+      selectorName: "Leserbrief",
+      examHeading: "SCHREIBEN - TEIL 1",
+      taskTypes: "anspruchsvoller Leserbrief oder formeller Text zu einer Vorlage",
+      wordTarget: "150-220 Wörter",
+      minimumWords: 150,
+      allowedGenres: ["letter"],
+      fixedGenre: "letter",
+      promptInstruction:
+        "Schreib einen anspruchsvollen Leserbrief oder formellen Text zu der angegebenen Vorlage. Zeige stilistische Souveränität, nuancierten Wortschatz und vollkommene Registerkontrolle (150-220 Wörter).",
+    },
+    writing_part2: {
+      selectorLabel: "Teil 2",
+      selectorName: "Artikel / Essay",
+      examHeading: "SCHREIBEN - TEIL 2",
+      taskTypes: "ausgearbeiteter Artikel oder Essay zu einem komplexen Thema",
+      wordTarget: "300-350 Wörter",
+      minimumWords: 300,
+      allowedGenres: ["essay"],
+      fixedGenre: "essay",
+      promptInstruction:
+        "Schreib einen ausgearbeiteten Artikel oder Essay zum angegebenen komplexen Thema. Verlange von dir C2-Niveau: sehr reicher, präziser Wortschatz, variierte komplexe Syntax, nahtlose Kohäsion; Ironie und Nuancen sind willkommen (300-350 Wörter).",
+    },
+  },
   // TOEFL iBT — Writing section. Task 1 = the integrated read+listen summary
   // (writing_part1, integrated_summary genre, carries an integratedSource the
   // renderer shows + the lecture audio); Task 2 = Writing for an Academic
@@ -769,6 +950,18 @@ export const WRITING_LEVEL_RUBRIC: Record<Exam, string> = {
     "DALF C1 (Production Écrite) rubric, marking French at CEFR C1. Anchor bands: 5 = fully achieved with a wide, precise C1 range, complex structures, strong cohesion, and appropriate formal register in French; 3 = on task with some lapses in range or cohesion; 0 = off-task or below C1.",
   DALF_C2:
     "DALF C2 (Production Écrite) rubric, marking French at CEFR C2. Anchor bands: 5 = fully achieved with C2 mastery — rich precise lexis (including nuance and idiom), varied complex syntax, seamless cohesion, and fully controlled register in French; 3 = strong but with occasional imprecision; 0 = off-task or below C2.",
+  GOETHE_A1:
+    "Goethe-Zertifikat A1 (Schreiben) rubric, marking German at CEFR A1. Anchor bands: 5 = all content points covered in very simple but comprehensible German (present tense, short sentences); 3 = mostly on task with frequent basic errors that rarely block meaning; 0 = off-task or incomprehensible.",
+  GOETHE_A2:
+    "Goethe-Zertifikat A2 (Schreiben) rubric, marking German at CEFR A2. Anchor bands: 5 = all content points covered with simple connected sentences and adequate everyday vocabulary; 3 = on task with noticeable errors that occasionally strain meaning; 0 = off-task or below A2.",
+  GOETHE_B1:
+    "Goethe-Zertifikat B1 (Schreiben) rubric, marking German at CEFR B1. Anchor bands: 5 = fully achieved with clear structure (Anrede/Gruß where relevant), connected discourse, and solid B1 range; 3 = on task with lapses in accuracy or cohesion; 0 = off-task or below B1.",
+  GOETHE_B2:
+    "Goethe-Zertifikat B2 (Schreiben) rubric, marking German at CEFR B2. Anchor bands: 5 = fully achieved with appropriate register, varied connectors, and reliable complex structures in German; 3 = on task with some lapses in range, accuracy, or register; 0 = off-task or below B2.",
+  GOETHE_C1:
+    "Goethe-Zertifikat C1 (Schreiben) rubric, marking German at CEFR C1. Anchor bands: 5 = fully achieved with a wide, precise C1 range, complex subordination, strong cohesion, and consistently appropriate register in German; 3 = on task with occasional imprecision; 0 = off-task or below C1.",
+  GOETHE_C2:
+    "Goethe-Zertifikat C2 (Schreiben) rubric, marking German at CEFR C2. Anchor bands: 5 = fully achieved with C2 mastery — very rich precise lexis (including nuance and idiom), varied complex syntax, seamless cohesion, and fully controlled register in German; 3 = strong but with occasional imprecision; 0 = off-task or below C2.",
   // Interim string for the 0-5 grader; the TOEFL 0-5 holistic rubric spec
   // replaces it when the grader reads the rubric (U5).
   TOEFL:
