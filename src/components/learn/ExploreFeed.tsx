@@ -6,6 +6,7 @@ import { ArrowClockwise, ArrowRight, MagnifyingGlass, X } from "@phosphor-icons/
 import { cn } from "@/lib/utils";
 import { useHideOnScroll } from "@/lib/useHideOnScroll";
 import { emitTourEvent } from "@/components/tours/tourBus";
+import { useTours } from "@/components/tours/TourProvider";
 import { activeTopic, topics } from "@/lib/teaching/stub";
 import type { FeedArticle, FeedBundle, SavedArticle } from "@/lib/teaching/feedTypes";
 import {
@@ -96,6 +97,7 @@ export function ExploreFeed({
   const [visibleLatest, setVisibleLatest] = useState(LATEST_STEP);
   const [loading, setLoading] = useState(true);
   const [nudgeOpen, setNudgeOpen] = useState(false);
+  const { activeTour } = useTours();
   const [refreshing, setRefreshing] = useState(false);
   const [cooling, setCooling] = useState(false);
   const [refreshNote, setRefreshNote] = useState<string | null>(null);
@@ -362,7 +364,7 @@ export function ExploreFeed({
             </form>
           </div>
 
-          {nudgeOpen && (
+          {nudgeOpen && !activeTour && (
             <div className="flex items-start justify-between gap-3 rounded-[1.25rem] border border-[#DED8CF] bg-[#FEFEFA] px-4 py-3 shadow-soft">
               <p className="text-sm text-[#45403A]">
                 {t.rich("feed.nudge", {
