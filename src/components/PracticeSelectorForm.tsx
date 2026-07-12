@@ -100,11 +100,18 @@ export function PracticeSelectorForm() {
 
   return (
     <Section maxWidth="2xl" spacing="sm" data-tour="practice-selector">
-      <p className="eyebrow mb-3">{t("selector.eyebrow")}</p>
-      <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight text-[#2C2C24] mb-3">
-        {t("selector.heading")}
-      </h1>
-      <p className="lede mb-12">{t("selector.lede")}</p>
+      {/* The Section above spans the whole exam/part picker (spotlighted in
+          full) — but it can run well past the viewport, so the tour anchors
+          its tooltip to this small header instead (see spotlightTarget in
+          the registry: it dims/frames the full Section while the tooltip
+          attaches near this fixed-height block). */}
+      <div data-tour="practice-selector-heading">
+        <p className="eyebrow mb-3">{t("selector.eyebrow")}</p>
+        <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight text-[#2C2C24] mb-3">
+          {t("selector.heading")}
+        </h1>
+        <p className="lede mb-12">{t("selector.lede")}</p>
+      </div>
 
       {step === "exam" ? (
         <div className="space-y-12">

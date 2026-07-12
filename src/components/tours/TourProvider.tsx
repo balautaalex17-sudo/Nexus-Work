@@ -207,12 +207,20 @@ export function TourProvider({ children }: { children: ReactNode }) {
         target: visibleTarget(s.target),
         title: t(`${active}.${s.key}.title`),
         content: t(`${active}.${s.key}.body`),
-        placement: s.placement ?? "auto",
+        // "auto" resolves to floating-ui's autoPlacement, which computes
+        // against the target's rect at that instant — if that instant lands
+        // mid-scroll (we scroll to clear the sticky nav) it can pick "top"
+        // for a target near the page top, rendering the tooltip clipped
+        // above the viewport. "bottom" + the (non-auto) flip fallback below
+        // is stable: it prefers below (always room, the page continues),
+        // and flip only kicks in if bottom truly has none.
+        placement: s.placement ?? "bottom",
         // v3 inverts v2's spotlightClicks: blockTargetInteraction defaults to
         // false (clicks allowed), so "not opted in" must explicitly block.
         blockTargetInteraction: !(s.spotlightClicks ?? false),
         // advanceOn steps hide the Next button (the app event advances them).
         ...(s.advanceOn ? { buttons: INTERACTIVE_BUTTONS } : {}),
+        ...(s.spotlightTarget ? { spotlightTarget: visibleTarget(s.spotlightTarget) } : {}),
       }))
     : [];
 
@@ -226,6 +234,13 @@ export function TourProvider({ children }: { children: ReactNode }) {
           stepIndex={stepIndex}
           continuous
           onEvent={handleEvent}
+          // Viewport-relative positioning for the tooltip (not "absolute",
+          // which computes from the nearest positioned ancestor + that
+          // ancestor's scroll — this app wraps most sections in
+          // position:relative for its paper-grain z-layering, and combined
+          // with the scroll-to-target that runs on every step change, that
+          // math could go stale and clip the tooltip above the viewport).
+          floatingOptions={{ strategy: "fixed" }}
           locale={{
             back: t("nav.back"),
             // Progress is baked into the label ourselves (controlled mode

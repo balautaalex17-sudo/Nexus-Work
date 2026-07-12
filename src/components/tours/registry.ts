@@ -11,9 +11,17 @@ export const TOURS: Record<TourKey, TourStepDef[]> = {
     { target: "body", key: "intro", placement: "center" },
     { target: '[data-tour="dash-exam"]', key: "exam" },
     { target: '[data-tour="dash-next"]', key: "next" },
-    { target: '[data-tour="dash-readiness"]', key: "readiness" },
+    {
+      target: '[data-tour="dash-readiness-heading"]',
+      spotlightTarget: '[data-tour="dash-readiness"]',
+      key: "readiness",
+    },
     { target: '[data-tour="dash-progress"]', key: "progress" },
-    { target: '[data-tour="dash-papers"]', key: "papers" },
+    {
+      target: '[data-tour="dash-papers-heading"]',
+      spotlightTarget: '[data-tour="dash-papers"]',
+      key: "papers",
+    },
   ],
   dashboardEmpty: [
     { target: "body", key: "intro", placement: "center" },
@@ -28,7 +36,11 @@ export const TOURS: Record<TourKey, TourStepDef[]> = {
   ],
   practice: [
     { target: "body", key: "intro", placement: "center" },
-    { target: '[data-tour="practice-selector"]', key: "selector" },
+    {
+      target: '[data-tour="practice-selector-heading"]',
+      spotlightTarget: '[data-tour="practice-selector"]',
+      key: "selector",
+    },
     { target: '[data-tour="practice-realism"]', key: "realism" },
     { target: '[data-tour="practice-content"]', key: "content" },
     { target: '[data-tour="practice-speaking"]', key: "speaking" },
