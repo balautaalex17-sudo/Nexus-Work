@@ -14,6 +14,7 @@ import { delfListeningExemplarBlock } from "@/lib/listening/delfListeningExempla
 import { delfSpeakingExemplarBlock } from "@/lib/speaking/delfSpeakingExemplars";
 import { delfWritingExemplarBlock } from "@/lib/writing/delfWritingExemplars";
 import { toeflExemplarBlock } from "@/lib/exercises/toeflExemplars";
+import { goetheExemplarBlock } from "@/lib/gemini/goetheExemplars";
 import { isSpeakingSlug } from "@/lib/exams/slugs";
 import { examLanguage, languageProfile } from "@/lib/exams/registry";
 import { PART_INSTRUCTIONS, PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
@@ -997,7 +998,12 @@ export function buildPrompt(exam: Exam, part: PartId, options: BuildPromptOption
   // One real example per part, grounding the format. IELTS speaking/reading/
   // listening use their own task-type exemplars; Cambridge speaking uses the FCE
   // ones (empty for any part without an exemplar).
-  const exemplar = ieltsSpeaking
+  // Goethe parts resolve FIRST (before the generic `speaking` branch, which
+  // would otherwise serve goethe_speaking_* the English FCE exemplars — the
+  // dele_/delf_ lesson).
+  const exemplar = part.startsWith("goethe_")
+    ? goetheExemplarBlock(exam, part)
+    : ieltsSpeaking
     ? ieltsSpeakingExemplarBlock(part)
     : part.startsWith("dele_speaking_")
       ? deleSpeakingExemplarBlock(exam, part)
@@ -1031,9 +1037,11 @@ export function buildPrompt(exam: Exam, part: PartId, options: BuildPromptOption
         ? deleWritingExemplarBlock(exam, part)
         : writing && examLanguage(exam) === "fr"
           ? delfWritingExemplarBlock(exam, part)
-          : writing && exam === "TOEFL"
-            ? toeflExemplarBlock(part)
-            : "";
+          : writing && examLanguage(exam) === "de"
+            ? goetheExemplarBlock(exam, part)
+            : writing && exam === "TOEFL"
+              ? toeflExemplarBlock(part)
+              : "";
 
   // Content-language directive (empty for English exams ⇒ identical prompt; a
   // non-English exam like DELE/DELF injects its "write everything in {language}"
