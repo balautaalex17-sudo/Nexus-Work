@@ -355,7 +355,7 @@ export function MistakeLibrary({ mistakes, drillSets, onDrillPart }: MistakeLibr
                   <Button
                     type="button"
                     size="sm"
-                    className="w-full justify-center sm:w-auto"
+                    className="!h-auto min-h-11 w-full !whitespace-normal py-2.5 text-center !leading-snug sm:w-auto sm:!h-11 sm:!whitespace-nowrap sm:py-0 sm:!leading-none"
                     onClick={() => onDrillPart(group.exam, group.part, "similar")}
                   >
                     {t("library.practiceSimilarPart")}
