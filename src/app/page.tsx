@@ -114,7 +114,7 @@ export default async function LandingPage() {
               viewport beside the full demo card, at FULL readable type size (no
               zoom). Base/tablet spacing is untouched: below lg the hero stacks
               and scrolls, so it stays comfortably loose. */}
-          <div className="reveal hero-left-fit" style={{ "--reveal-delay": "0.05s" } as CSSProperties}>
+          <div className="reveal-flat hero-left-fit" style={{ "--reveal-delay": "0.05s" } as CSSProperties}>
             <h1 className="mb-6 max-lg:mb-4 font-display text-4xl font-bold leading-[1.06] tracking-tight text-[#2C2C24] md:text-5xl lg:mb-4 lg:text-6xl">
               {t.rich("hero.headline", {
                 accent: (chunks) => <span className="text-[#5D7052]">{chunks}</span>,

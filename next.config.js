@@ -57,7 +57,19 @@ const nextConfig = {
     },
   },
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    const immutableCache = {
+      key: "Cache-Control",
+      value: "public, max-age=31536000, immutable",
+    };
+    return [
+      { source: "/(.*)", headers: securityHeaders },
+      // Filename-versioned static assets — safe to cache forever, and this
+      // fixes Lighthouse's "efficient cache lifetimes" warning.
+      { source: "/mascot/:path*", headers: [immutableCache] },
+      { source: "/learn/news/:path*", headers: [immutableCache] },
+      { source: "/icons/:path*", headers: [immutableCache] },
+      { source: "/logo-emblem-96.webp", headers: [immutableCache] },
+    ];
   },
 };
 
