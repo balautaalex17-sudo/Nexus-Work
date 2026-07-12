@@ -4,18 +4,21 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
+import { PRELOAD_FONTS } from "@/lib/fontPreload";
 import "./globals.css";
 
+// Fraunces + Nunito are VARIABLE fonts on Google Fonts: omitting `weight`
+// loads the full variable wght axis in ONE file per style (2 for Fraunces
+// normal+italic, 1 for Nunito) instead of one file per weight — cuts the
+// shipped font files ~17 → ~5 and lets next/font preload them for LCP.
 const fraunces = Fraunces({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
   style: ["normal", "italic"],
   variable: "--font-display",
 });
 
 const nunito = Nunito({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-sans",
 });
 
@@ -65,6 +68,24 @@ export default async function RootLayout({
   return (
     <html lang={locale} className={`${fraunces.variable} ${nunito.variable} ${mono.variable}`}>
       <body>
+        {/* Manual font preloads: a webfont swap of a text element creates a NEW
+            LCP entry, so on slow networks LCP ≈ Fraunces arrival. next/font
+            injects no preload links on this dynamic root layout, and a
+            ReactDOM.preload() call from this server component only rides the
+            RSC flight payload as an :HL hint (verified — no literal tag in the
+            served HTML). Rendering the <link> elements as JSX makes React 19
+            hoist them into the streamed <head> as real tags. crossOrigin
+            "anonymous" is required for fonts or the browser double-fetches. */}
+        {PRELOAD_FONTS.map((href) => (
+          <link
+            key={href}
+            rel="preload"
+            href={href}
+            as="font"
+            type="font/woff2"
+            crossOrigin="anonymous"
+          />
+        ))}
         {/* Disable the browser's scroll restoration before paint so a reload
             always starts at the top (no flash of the previously-scrolled
             position). ScrollTop also calls scrollTo(0,0) as a belt-and-braces. */}
