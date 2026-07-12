@@ -1,5 +1,6 @@
 import { ArrowRight, Play } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import type { CSSProperties } from "react";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -10,17 +11,32 @@ import { NavPill } from "@/components/ui/NavPill";
 import { LiveMarkDemo } from "@/components/landing/LiveMarkDemo";
 import { HeroOrbs } from "@/components/landing/HeroOrbs";
 import { ScopeChips } from "@/components/landing/ScopeChips";
-import { LearnShowcase } from "@/components/landing/learn-demo/LearnShowcase";
 import { FreshMarquee } from "@/components/landing/FreshMarquee";
-import { FaqAccordion } from "@/components/landing/FaqAccordion";
 import { StickyCta } from "@/components/landing/StickyCta";
 import { ScrollProgress } from "@/components/landing/ScrollProgress";
 import { ScrollTop } from "@/components/landing/ScrollTop";
-import { ExamConstellation } from "@/components/landing/ExamConstellation";
-import { JourneyShowcase } from "@/components/landing/JourneyShowcase";
-import { SpeakingShowcase } from "@/components/landing/SpeakingShowcase";
 import { Reveal } from "@/components/landing/Reveal";
 import { CountUp } from "@/components/landing/CountUp";
+
+// Below-fold landing sections: chunk-split via next/dynamic (still
+// server-rendered — no `ssr: false`) so their JS doesn't sit in the landing's
+// first-load bundle and inflate hydration TBT. Above-fold/tiny pieces stay
+// static imports.
+const LearnShowcase = dynamic(() =>
+  import("@/components/landing/learn-demo/LearnShowcase").then((m) => m.LearnShowcase)
+);
+const JourneyShowcase = dynamic(() =>
+  import("@/components/landing/JourneyShowcase").then((m) => m.JourneyShowcase)
+);
+const SpeakingShowcase = dynamic(() =>
+  import("@/components/landing/SpeakingShowcase").then((m) => m.SpeakingShowcase)
+);
+const FaqAccordion = dynamic(() =>
+  import("@/components/landing/FaqAccordion").then((m) => m.FaqAccordion)
+);
+const ExamConstellation = dynamic(() =>
+  import("@/components/landing/ExamConstellation").then((m) => m.ExamConstellation)
+);
 import { createClient } from "@/lib/supabase/server";
 import { loadDemoArticles } from "@/lib/landing/demoBank";
 
