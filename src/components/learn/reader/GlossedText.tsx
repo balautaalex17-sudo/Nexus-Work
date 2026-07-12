@@ -135,8 +135,11 @@ function WordBubble({
   // fetched on open (see openWord) and takes priority once it lands — it's
   // the exact sense of the word AS USED in this sentence, not a flat
   // dictionary gloss. quickGloss (the instant pre-gloss batch) is only a
-  // placeholder while that request is in flight.
+  // placeholder while that request is in flight. Shown as still-refining
+  // (dots + a soft crossfade on arrival) so the swap reads as "getting more
+  // precise", not as the app changing its answer.
   const gloss = entryObj?.gloss ?? quickGloss ?? (entry === "loading" ? "…" : "—");
+  const refining = entry === "loading" && Boolean(quickGloss);
   const failed = entry === null;
 
   return (
@@ -156,7 +159,25 @@ function WordBubble({
         )}
       </span>
 
-      <span className="mt-0.5 block font-semibold text-[#5D7052]">{gloss}</span>
+      <span className="mt-0.5 flex flex-wrap items-center gap-1.5">
+        <span
+          key={entryObj ? "final" : "quick"}
+          className={cn("font-semibold text-[#5D7052]", entryObj && "lm-label")}
+        >
+          {gloss}
+        </span>
+        {refining && (
+          <span className="inline-flex items-center gap-0.5" aria-hidden="true">
+            {[0, 1, 2].map((d) => (
+              <span
+                key={d}
+                className="h-1 w-1 rounded-full bg-[#5D7052]/45"
+                style={{ animation: `typing-dot 1.1s ${d * 0.18}s infinite ease-in-out` }}
+              />
+            ))}
+          </span>
+        )}
+      </span>
 
       {entryObj?.partOfSpeech && (
         <span className="mt-1 block text-[11px] italic text-[#6E6A5B]">{entryObj.partOfSpeech}</span>
