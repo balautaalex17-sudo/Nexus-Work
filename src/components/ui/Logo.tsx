@@ -14,7 +14,7 @@ export function LogoMark({ size = 40, className }: LogoProps) {
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- small brand mark; a baked circular emblem PNG, no layout benefit from next/image */}
       <img
-        src="/logo-emblem.png"
+        src="/logo-emblem-96.webp"
         alt=""
         width={size}
         height={size}
