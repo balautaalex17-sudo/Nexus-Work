@@ -8,7 +8,7 @@
     "eyebrow": "Live paper",
     "headline": "Watch it <accent>teach</accent> you.",
     "lede": "It marks your answers and explains why, so you actually improve.",
-    "subcopy": "Full exam papers for 9 exams in English, Spanish, and French. Each one is generated fresh, marked the moment you finish, and explained so the lesson actually sticks.",
+    "subcopy": "Full exam papers for 9 exams in English, Spanish, and French. Each one is generated for you, marked the moment you finish, and explained so the lesson actually sticks.",
     "startPractising": "Start practising",
     "seeHowItWorks": "See how it works",
     "everySkill": "Every skill",
@@ -153,7 +153,7 @@
     "playMyAnswer": "Play my answer"
   },
   "differentiator": {
-    "text": "Not a question bank. Every paper is written fresh and marked to the real scheme."
+    "text": "Every paper is generated on the spot and marked to the real scheme, never recycled."
   },
   "stats": {
     "exams": {

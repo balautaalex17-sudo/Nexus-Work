@@ -8,7 +8,7 @@
     "eyebrow": "Examen en vivo",
     "headline": "Míralo <accent>enseñarte</accent>.",
     "lede": "Corrige tus respuestas y te explica por qué, para que mejores de verdad.",
-    "subcopy": "Exámenes completos de 9 pruebas en inglés, español y francés. Cada uno se genera al momento, se corrige en cuanto terminas y se explica para que la lección se te quede de verdad.",
+    "subcopy": "Exámenes completos de 9 pruebas en inglés, español y francés. Cada uno se genera especialmente para ti, se corrige en cuanto terminas y se explica para que la lección se te quede de verdad.",
     "startPractising": "Empezar a practicar",
     "seeHowItWorks": "Ver cómo funciona",
     "everySkill": "Todas las destrezas",
@@ -153,7 +153,7 @@
     "playMyAnswer": "Reproducir mi respuesta"
   },
   "differentiator": {
-    "text": "No es un banco de preguntas. Cada examen se escribe de cero y se corrige según el baremo real."
+    "text": "Cada examen se genera al momento y se corrige según el baremo real, nunca reciclado."
   },
   "stats": {
     "exams": {
