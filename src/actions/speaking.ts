@@ -83,9 +83,11 @@ const turnSchema = z.object({
   audioBase64: z.string().min(1),
   // Allowlist the media type — it flows into the stored object's Content-Type
   // (matches assessSchema below; defense-in-depth for the private bucket).
+  // Parameters like ";codecs=opus" are allowed (Chrome's MediaRecorder reports
+  // "audio/webm;codecs=opus", which a bare "audio/xxx" regex would reject).
   mimeType: z
     .string()
-    .regex(/^audio\/[a-z0-9.+-]+$/i)
+    .regex(/^audio\/[a-z0-9.+-]+(?:\s*;\s*[a-z0-9.+-]+=[a-z0-9.+-]+)*$/i)
     .default("audio/webm"),
 });
 
@@ -221,7 +223,10 @@ async function planTurn(
  */
 export async function speakingTurnAction(input: unknown): Promise<SpeakingTurnResult | SpeakingTurnError> {
   const parsed = turnSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, reason: "invalid_input" };
+  if (!parsed.success) {
+    console.error("speakingTurnAction invalid input:", parsed.error.flatten().fieldErrors);
+    return { ok: false, reason: "invalid_input" };
+  }
   if (!isSpeaking(parsed.data.exercise)) return { ok: false, reason: "not_speaking" };
 
   const exercise = exerciseSchema.parse(parsed.data.exercise) as SpeakingExercise;
@@ -530,9 +535,11 @@ const assessSchema = z.object({
   referenceText: z.string().trim().min(1).max(600),
   audioBase64: z.string().min(1),
   // Allowlist the media type — it flows into the outbound Content-Type header.
+  // Parameters like ";codecs=opus" are allowed (Chrome's MediaRecorder reports
+  // "audio/webm;codecs=opus", which a bare "audio/xxx" regex would reject).
   mimeType: z
     .string()
-    .regex(/^audio\/[a-z0-9.+-]+$/i)
+    .regex(/^audio\/[a-z0-9.+-]+(?:\s*;\s*[a-z0-9.+-]+=[a-z0-9.+-]+)*$/i)
     .default("audio/webm"),
 });
 
