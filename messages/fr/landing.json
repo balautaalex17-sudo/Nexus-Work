@@ -7,8 +7,8 @@
   "hero": {
     "eyebrow": "Épreuve en direct",
     "headline": "Regardez-le vous <accent>enseigner</accent>.",
-    "lede": "Il corrige. Il explique. Vous progressez.",
-    "subcopy": "Des épreuves complètes pour 9 examens en anglais, en espagnol et en français — générées à la volée, corrigées dès que vous terminez, et expliquées pour que la leçon reste.",
+    "lede": "Il corrige vos réponses et explique pourquoi, pour que vous progressiez vraiment.",
+    "subcopy": "Des épreuves complètes pour 9 examens en anglais, en espagnol et en français. Chacune est générée à la volée, corrigée dès que vous terminez, et expliquée pour que la leçon reste vraiment.",
     "startPractising": "Commencer à s’entraîner",
     "seeHowItWorks": "Voir comment ça marche",
     "everySkill": "Toutes les compétences",
@@ -39,7 +39,7 @@
   "learnDemo": {
     "eyebrow": "Découvrez Learn",
     "heading": "Apprenez l'anglais avec des actus que vous avez <hl>vraiment envie de lire</hl>.",
-    "lede": "Touchez n'importe quel mot pour une traduction instantanée, enregistrez-le et regardez-le rejoindre votre vocabulaire — essayez la mini démo ci-dessous.",
+    "lede": "Touchez n'importe quel mot pour une traduction instantanée, enregistrez-le et regardez-le rejoindre votre vocabulaire. Essayez la mini démo ci-dessous.",
     "tabsAriaLabel": "Sections de la démo",
     "tabs": {
       "feed": "Fil",
@@ -54,7 +54,7 @@
       "earth": "Planète Terre"
     },
     "demoByline": "Demo",
-    "teaserSubhead": "Un vrai morceau de l'appli — articles en direct, traduction en un clic, tes propres mots enregistrés.",
+    "teaserSubhead": "Un vrai morceau de l'appli : articles en direct, traduction en un clic, tes propres mots enregistrés.",
     "teaserButton": "Essayer la démo Learn",
     "collapseButton": "Réduire la démo",
     "save": "Enregistrer",
@@ -69,19 +69,19 @@
       "naturalWay": "La tournure naturelle"
     },
     "readTime": "{minutes} min de lecture",
-    "searchPlaceholder": "Cherchez n'importe quel sujet — espace, football, cuisine…",
-    "searchEmpty": "Aucun article trouvé sur ce sujet — essayez une autre recherche.",
+    "searchPlaceholder": "Cherchez n'importe quel sujet : espace, football, cuisine…",
+    "searchEmpty": "Aucun article trouvé sur ce sujet. Essayez une autre recherche.",
     "forYou": "Pour vous",
     "latest": "Les plus récents",
     "captions": {
-      "feed": "Ceci est une démo en direct de la vraie appli — de vraies actus, réécrites pour les apprenants. Touchez un article pour l'ouvrir.",
+      "feed": "Ceci est une démo en direct de la vraie appli : de vraies actus, réécrites pour les apprenants. Touchez un article pour l'ouvrir.",
       "reader": "Chaque article est réécrit à votre niveau d'anglais. Touchez N'IMPORTE QUEL mot inconnu.",
       "gloss": "Une traduction instantanée dans votre langue, avec le sens exact de cette phrase. Appuyez sur Enregistrer.",
       "saved": "Enregistré ! Ouvrez l'onglet Vocabulaire pour voir où votre mot a atterri.",
-      "vocabulary": "Tout ce que vous enregistrez vit ici — la répétition espacée le ramène avant que vous ne l'oubliiez. Essayez l'onglet Conversation.",
-      "talk": "Enfin, vous parlez de votre lecture — et recevez la tournure naturelle, une correction bienveillante à la fois."
+      "vocabulary": "Tout ce que vous enregistrez vit ici. La répétition espacée le ramène avant que vous ne l'oubliiez. Essayez l'onglet Conversation.",
+      "talk": "Enfin, vous parlez de votre lecture et recevez la tournure naturelle, avec des corrections bienveillantes."
     },
-    "demoBadge": "Démo en direct — testez-la vous-même",
+    "demoBadge": "Démo en direct. Testez-la vous-même",
     "tapHint": "Touchez n'importe quel mot pour le traduire.",
     "inBrief": "En bref",
     "steps": {
@@ -91,13 +91,13 @@
       "review": "Voir Vocabulaire"
     },
     "searching": "Recherche d'actualités réelles…",
-    "searchFailed": "La recherche en direct fait une pause — essayez l'un des articles ci-dessous.",
+    "searchFailed": "La recherche en direct fait une pause. Essayez l'un des articles ci-dessous.",
     "readerLoading": "Réécriture de cet article à votre niveau…",
-    "readerFailed": "Impossible de préparer cet article pour l'instant — choisissez-en un autre.",
+    "readerFailed": "Impossible de préparer cet article pour l'instant. Choisissez-en un autre.",
     "retry": "Réessayer"
   },
   "marquee": {
-    "eyebrow": "Inédit à chaque fois — rien à mémoriser",
+    "eyebrow": "Inédit à chaque fois, rien à mémoriser",
     "title1": "Le regain d’intérêt pour la fermentation",
     "title2": "Une brève histoire de la cartographie",
     "title3": "Pourquoi les villes deviennent plus silencieuses",
@@ -111,26 +111,26 @@
   },
   "journey": {
     "eyebrow": "Votre parcours, une épreuve",
-    "heading": "Chaque épreuve se transforme en progrès.",
+    "heading": "Chaque épreuve terminée fait grimper votre score de préparation.",
     "generated": {
-      "title": "Générée pour vous",
-      "body": "Adaptée à votre niveau, à vos objectifs et à vos points faibles."
+      "title": "Adaptée à votre niveau",
+      "body": "Adaptée à votre examen, à votre niveau cible et à vos erreurs récurrentes."
     },
     "marked": {
       "title": "Corrigée avec explication",
-      "body": "Immédiate, claire et vraiment utile."
+      "body": "Vous voyez votre score et pourquoi chaque réponse est correcte, tout de suite."
     },
     "captured": {
       "title": "Erreur enregistrée",
       "body": "Nous nous en souvenons pour que vous ne la répétiez pas."
     },
     "drilled": {
-      "title": "Travaillée intelligemment",
-      "body": "Un entraînement ciblé qui reste."
+      "title": "Un entraînement ciblé sur vos points faibles",
+      "body": "Nous travaillons exactement les types de questions où vous perdez des points."
     },
     "readiness": {
       "title": "Votre préparation monte",
-      "body": "Vous le voyez. Vous le sentez."
+      "body": "Regardez votre score de préparation grimper après chaque épreuve."
     }
   },
   "journeyCard": {
@@ -178,11 +178,11 @@
     "heading": "Tout ce que vous pourriez demander.",
     "exams": {
       "q": "Quels examens sont couverts ?",
-      "a": "Cambridge (KET, PET, FCE, CAE, CPE), IELTS Academic et General, TOEFL iBT, le DELE espagnol et le DELF/DALF français — pour les quatre compétences, de A1 à C2."
+      "a": "Cambridge (KET, PET, FCE, CAE, CPE), IELTS Academic et General, TOEFL iBT, le DELE espagnol et le DELF/DALF français, pour les quatre compétences, de A1 à C2."
     },
     "free": {
       "q": "Est-ce gratuit ?",
-      "a": "Oui — vous pouvez commencer à vous entraîner gratuitement, sans carte bancaire. Créez un compte pour enregistrer votre historique, suivre votre préparation et retravailler vos erreurs passées."
+      "a": "Oui, vous pouvez commencer à vous entraîner gratuitement, sans carte bancaire. Créez un compte pour enregistrer votre historique, suivre votre préparation et retravailler vos erreurs passées."
     },
     "accuracy": {
       "q": "Quelle est la précision de la correction ?",
@@ -198,10 +198,10 @@
     }
   },
   "cta": {
-    "eyebrow": "Prêt quand vous l’êtes",
-    "heading": "Entraînez-vous avec un but.<br></br>Des progrès que vous pouvez <accent>ressentir</accent>.",
-    "lede": "Tous les examens. Tous les niveaux. Corrigés dès que vous terminez.",
-    "startFirstPaper": "Commencez votre première épreuve — gratuit",
+    "eyebrow": "À vous de jouer",
+    "heading": "Entraînez-vous sur de vraies épreuves.<br></br>Regardez votre score <accent>grimper</accent>.",
+    "lede": "Tous les examens, tous les niveaux, corrigés dès que vous terminez.",
+    "startFirstPaper": "Commencez votre première épreuve, gratuit",
     "haveAccount": "J’ai déjà un compte",
     "stickyPrompt": "Prêt à essayer une vraie épreuve ?",
     "startFree": "Commencer gratuitement",

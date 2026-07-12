@@ -59,6 +59,9 @@ type TourContextValue = {
   /** "?" button: replay the first registered tour for the current page. */
   replay: () => void;
   hasCurrentTour: boolean;
+  /** The tour currently showing a tooltip, if any — lets a page suppress its
+   * own competing UI (banners, nudges) while a tour is walking it through. */
+  activeTour: TourKey | null;
 };
 
 const TourContext = createContext<TourContextValue | null>(null);
@@ -225,7 +228,9 @@ export function TourProvider({ children }: { children: ReactNode }) {
     : [];
 
   return (
-    <TourContext.Provider value={{ register, unregister, replay, hasCurrentTour: registeredRef.current.length > 0 }}>
+    <TourContext.Provider
+      value={{ register, unregister, replay, hasCurrentTour: registeredRef.current.length > 0, activeTour: active }}
+    >
       {children}
       {active ? (
         <Joyride

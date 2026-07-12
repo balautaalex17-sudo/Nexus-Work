@@ -7,8 +7,8 @@
   "hero": {
     "eyebrow": "Examen en vivo",
     "headline": "Míralo <accent>enseñarte</accent>.",
-    "lede": "Corrige. Explica. Tú mejoras.",
-    "subcopy": "Exámenes completos de 9 pruebas en inglés, español y francés — generados al momento, corregidos en cuanto terminas y explicados para que la lección se te quede.",
+    "lede": "Corrige tus respuestas y te explica por qué, para que mejores de verdad.",
+    "subcopy": "Exámenes completos de 9 pruebas en inglés, español y francés. Cada uno se genera al momento, se corrige en cuanto terminas y se explica para que la lección se te quede de verdad.",
     "startPractising": "Empezar a practicar",
     "seeHowItWorks": "Ver cómo funciona",
     "everySkill": "Todas las destrezas",
@@ -39,7 +39,7 @@
   "learnDemo": {
     "eyebrow": "Conoce Learn",
     "heading": "Aprende inglés con noticias que <hl>de verdad quieres leer</hl>.",
-    "lede": "Toca cualquier palabra para una traducción instantánea, guárdala y mírala pasar a tu vocabulario — prueba la mini demo aquí abajo.",
+    "lede": "Toca cualquier palabra para una traducción instantánea, guárdala y mírala pasar a tu vocabulario. Prueba la mini demo aquí abajo.",
     "tabsAriaLabel": "Secciones de la demo",
     "tabs": {
       "feed": "Feed",
@@ -54,7 +54,7 @@
       "earth": "Planeta Tierra"
     },
     "demoByline": "Demo",
-    "teaserSubhead": "Un fragmento real de la app — artículos en vivo, traducción con un toque, tus propias palabras guardadas.",
+    "teaserSubhead": "Un fragmento real de la app: artículos en vivo, traducción con un toque, tus propias palabras guardadas.",
     "teaserButton": "Prueba la demo de Learn",
     "collapseButton": "Contraer demo",
     "save": "Guardar",
@@ -69,19 +69,19 @@
       "naturalWay": "La forma natural"
     },
     "readTime": "{minutes} min de lectura",
-    "searchPlaceholder": "Busca cualquier tema — espacio, fútbol, cocina…",
-    "searchEmpty": "No se encontraron historias sobre ese tema — prueba otra búsqueda.",
+    "searchPlaceholder": "Busca cualquier tema: espacio, fútbol, cocina…",
+    "searchEmpty": "No se encontraron historias sobre ese tema. Prueba otra búsqueda.",
     "forYou": "Para ti",
     "latest": "Lo último",
     "captions": {
-      "feed": "Esto es una demo en vivo de la app real — noticias reales, reescritas para estudiantes. Toca cualquier historia para abrirla.",
+      "feed": "Esto es una demo en vivo de la app real: noticias reales, reescritas para estudiantes. Toca cualquier historia para abrirla.",
       "reader": "Cada artículo se reescribe a tu nivel de inglés. Toca CUALQUIER palabra que no conozcas.",
       "gloss": "Traducción instantánea en tu idioma, con el significado exacto de esta frase. Ahora pulsa Guardar.",
       "saved": "¡Guardada! Abre la pestaña Vocabulario para ver dónde quedó tu palabra.",
-      "vocabulary": "Todo lo que guardas vive aquí — la repetición espaciada lo trae de vuelta antes de que lo olvides. Prueba la pestaña Conversación.",
-      "talk": "Al final hablas sobre lo que leíste — y recibes la formulación natural, con una corrección amable."
+      "vocabulary": "Todo lo que guardas vive aquí. La repetición espaciada lo trae de vuelta antes de que lo olvides. Prueba la pestaña Conversación.",
+      "talk": "Al final hablas sobre lo que leíste y recibes la formulación natural, con correcciones amables."
     },
-    "demoBadge": "Demo en vivo — pruébalo tú mismo",
+    "demoBadge": "Demo en vivo. Pruébalo tú mismo",
     "tapHint": "Toca cualquier palabra para ver su traducción.",
     "inBrief": "En resumen",
     "steps": {
@@ -91,13 +91,13 @@
       "review": "Mira Vocabulario"
     },
     "searching": "Buscando noticias reales…",
-    "searchFailed": "La búsqueda en vivo está descansando — prueba una de las historias de abajo.",
+    "searchFailed": "La búsqueda en vivo está descansando. Prueba una de las historias de abajo.",
     "readerLoading": "Reescribiendo esta historia a tu nivel…",
-    "readerFailed": "No pudimos preparar esta historia ahora — elige otra.",
+    "readerFailed": "No pudimos preparar esta historia ahora. Elige otra.",
     "retry": "Inténtalo de nuevo"
   },
   "marquee": {
-    "eyebrow": "Nuevo cada vez — nada que memorizar",
+    "eyebrow": "Nuevo cada vez, nada que memorizar",
     "title1": "El renovado interés por la fermentación",
     "title2": "Breve historia de la cartografía",
     "title3": "Por qué las ciudades son cada vez más silenciosas",
@@ -111,26 +111,26 @@
   },
   "journey": {
     "eyebrow": "Tu camino, un examen",
-    "heading": "Cada examen se convierte en progreso.",
+    "heading": "Cada examen que terminas sube tu puntuación de preparación.",
     "generated": {
-      "title": "Generado para ti",
-      "body": "Adaptado a tu nivel, tus objetivos y tus puntos débiles."
+      "title": "Adaptado a tu nivel",
+      "body": "Se ajusta a tu examen, tu nivel objetivo y los errores que más repites."
     },
     "marked": {
       "title": "Corregido con explicación",
-      "body": "Instantáneo, claro y realmente útil."
+      "body": "Ves tu puntuación y por qué cada respuesta es correcta, al momento."
     },
     "captured": {
       "title": "Error registrado",
       "body": "Lo recordamos para que no lo repitas."
     },
     "drilled": {
-      "title": "Practicado con cabeza",
-      "body": "Práctica dirigida que se afianza."
+      "title": "Practicas justo lo que necesitas",
+      "body": "Practicamos exactamente los tipos de pregunta en los que fallas."
     },
     "readiness": {
       "title": "Tu preparación sube",
-      "body": "Lo ves. Lo notas."
+      "body": "Ves cómo sube tu puntuación de preparación después de cada examen."
     }
   },
   "journeyCard": {
@@ -178,11 +178,11 @@
     "heading": "Todo lo que podrías preguntar.",
     "exams": {
       "q": "¿Qué exámenes cubre?",
-      "a": "Cambridge (KET, PET, FCE, CAE, CPE), IELTS Academic y General, TOEFL iBT, DELE de español y DELF/DALF de francés — en las cuatro destrezas, de A1 a C2."
+      "a": "Cambridge (KET, PET, FCE, CAE, CPE), IELTS Academic y General, TOEFL iBT, DELE de español y DELF/DALF de francés, en las cuatro destrezas, de A1 a C2."
     },
     "free": {
       "q": "¿Es gratis?",
-      "a": "Sí — puedes empezar a practicar gratis, sin tarjeta. Crea una cuenta para guardar tu historial, seguir tu preparación y practicar tus errores anteriores."
+      "a": "Sí, puedes empezar a practicar gratis, sin tarjeta. Crea una cuenta para guardar tu historial, seguir tu preparación y practicar tus errores anteriores."
     },
     "accuracy": {
       "q": "¿Qué precisión tiene la corrección?",
@@ -198,10 +198,10 @@
     }
   },
   "cta": {
-    "eyebrow": "Listo cuando tú lo estés",
-    "heading": "Practica con propósito.<br></br>Un progreso que puedes <accent>notar</accent>.",
-    "lede": "Todos los exámenes. Todos los niveles. Corregido en cuanto terminas.",
-    "startFirstPaper": "Empieza tu primer examen — gratis",
+    "eyebrow": "Te toca a ti",
+    "heading": "Practica con exámenes reales.<br></br>Mira tu puntuación <accent>subir</accent>.",
+    "lede": "Todos los exámenes, todos los niveles, corregido en cuanto terminas.",
+    "startFirstPaper": "Empieza tu primer examen, gratis",
     "haveAccount": "Ya tengo una cuenta",
     "stickyPrompt": "¿Listo para probar un examen real?",
     "startFree": "Empezar gratis",

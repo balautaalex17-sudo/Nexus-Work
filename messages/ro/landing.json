@@ -7,8 +7,8 @@
   "hero": {
     "eyebrow": "Test în timp real",
     "headline": "Privește-l cum te <accent>învață</accent>.",
-    "lede": "Corectează. Explică. Tu progresezi.",
-    "subcopy": "Teste de examen complete pentru 9 examene în engleză, spaniolă și franceză — generate proaspăt, corectate în clipa în care termini și explicate ca lecția să rămână.",
+    "lede": "Corectează răspunsurile și îți explică de ce, ca să progresezi cu adevărat.",
+    "subcopy": "Teste de examen complete pentru 9 examene în engleză, spaniolă și franceză. Fiecare este generat proaspăt, corectat în clipa în care termini și explicat ca lecția chiar să rămână.",
     "startPractising": "Începe să exersezi",
     "seeHowItWorks": "Vezi cum funcționează",
     "everySkill": "Toate competențele",
@@ -39,7 +39,7 @@
   "learnDemo": {
     "eyebrow": "Descoperă Learn",
     "heading": "Învață engleza din știri pe care <hl>chiar vrei să le citești</hl>.",
-    "lede": "Atinge orice cuvânt pentru o traducere instantă, salvează-l și vezi cum intră în vocabularul tău — încearcă mini-demo-ul de mai jos.",
+    "lede": "Atinge orice cuvânt pentru o traducere instantă, salvează-l și vezi cum intră în vocabularul tău. Încearcă mini-demo-ul de mai jos.",
     "tabsAriaLabel": "Secțiunile demo",
     "tabs": {
       "feed": "Flux",
@@ -54,7 +54,7 @@
       "earth": "Planeta Pământ"
     },
     "demoByline": "Demo",
-    "teaserSubhead": "O bucată reală din aplicație — articole live, traducere cu un tap, cuvintele tale salvate.",
+    "teaserSubhead": "O bucată reală din aplicație: articole live, traducere cu un tap, cuvintele tale salvate.",
     "teaserButton": "Încearcă demo-ul Learn",
     "collapseButton": "Restrânge demo-ul",
     "save": "Salvează",
@@ -69,19 +69,19 @@
       "naturalWay": "Varianta naturală"
     },
     "readTime": "{minutes} min de citit",
-    "searchPlaceholder": "Caută orice subiect — spațiu, fotbal, gătit…",
-    "searchEmpty": "Nicio știre găsită pentru acest subiect — încearcă altă căutare.",
+    "searchPlaceholder": "Caută orice subiect: spațiu, fotbal, gătit…",
+    "searchEmpty": "Nicio știre găsită pentru acest subiect. Încearcă altă căutare.",
     "forYou": "Pentru tine",
     "latest": "Cele mai noi",
     "captions": {
-      "feed": "Acesta e un demo live al aplicației reale — știri adevărate, rescrise pentru cei care învață. Atinge orice articol ca să-l deschizi.",
+      "feed": "Acesta e un demo live al aplicației reale: știri adevărate, rescrise pentru cei care învață. Atinge orice articol ca să-l deschizi.",
       "reader": "Fiecare articol e rescris la nivelul tău de engleză. Atinge ORICE cuvânt pe care nu-l știi.",
       "gloss": "Traducere instant, în limba ta, cu sensul exact din propoziție. Acum apasă „Salvează”.",
       "saved": "Salvat! Deschide tabul Vocabular ca să vezi unde a ajuns cuvântul tău.",
-      "vocabulary": "Tot ce salvezi trăiește aici — repetarea spațiată îl readuce înainte să-l uiți. Încearcă și tabul Conversație.",
-      "talk": "La final vorbești despre ce ai citit — și primești formularea naturală, cu o corectură blândă."
+      "vocabulary": "Tot ce salvezi trăiește aici. Repetarea spațiată îl readuce înainte să-l uiți. Încearcă și tabul Conversație.",
+      "talk": "La final vorbești despre ce ai citit și primești formularea naturală, printr-o corectură blândă."
     },
-    "demoBadge": "Demo live — testează-l chiar tu",
+    "demoBadge": "Demo live. Testează-l chiar tu",
     "tapHint": "Atinge orice cuvânt pentru o traducere.",
     "inBrief": "Pe scurt",
     "steps": {
@@ -91,13 +91,13 @@
       "review": "Vezi Vocabularul"
     },
     "searching": "Căutăm știri reale…",
-    "searchFailed": "Căutarea live face o pauză — încearcă unul dintre articolele de mai jos.",
+    "searchFailed": "Căutarea live face o pauză. Încearcă unul dintre articolele de mai jos.",
     "readerLoading": "Rescriem acest articol la nivelul tău…",
-    "readerFailed": "Nu am putut pregăti acest articol acum — alege altul.",
+    "readerFailed": "Nu am putut pregăti acest articol acum. Alege altul.",
     "retry": "Încearcă din nou"
   },
   "marquee": {
-    "eyebrow": "Proaspăt de fiecare dată — nimic de memorat",
+    "eyebrow": "Proaspăt de fiecare dată, nimic de memorat",
     "title1": "Interesul reînnoit pentru fermentație",
     "title2": "O scurtă istorie a cartografiei",
     "title3": "De ce orașele devin mai liniștite",
@@ -111,26 +111,26 @@
   },
   "journey": {
     "eyebrow": "Parcursul tău, un singur test",
-    "heading": "Fiecare test se transformă în progres.",
+    "heading": "Fiecare test finalizat îți urcă scorul de pregătire.",
     "generated": {
-      "title": "Generat pentru tine",
-      "body": "Adaptat la nivelul, obiectivele și punctele tale slabe."
+      "title": "Adaptat nivelului tău",
+      "body": "Se potrivește examenului tău, nivelului țintă și greșelilor pe care le repeți."
     },
     "marked": {
       "title": "Corectat cu explicații",
-      "body": "Instant, clar și cu adevărat util."
+      "body": "Vezi scorul și de ce fiecare răspuns e corect, imediat."
     },
     "captured": {
       "title": "Greșeală reținută",
-      "body": "Ne amintim ca tu să nu repeți."
+      "body": "O reținem, ca să n-o repeți."
     },
     "drilled": {
-      "title": "Exersat inteligent",
-      "body": "Practică țintită care rămâne."
+      "title": "Exersezi exact ce trebuie",
+      "body": "Exersăm exact tipurile de întrebări la care ești slab."
     },
     "readiness": {
       "title": "Pregătirea crește",
-      "body": "O vezi. O simți."
+      "body": "Vezi scorul de pregătire crescând după fiecare test."
     }
   },
   "journeyCard": {
@@ -178,11 +178,11 @@
     "heading": "Tot ce ai putea întreba.",
     "exams": {
       "q": "Ce examene acoperă?",
-      "a": "Cambridge (KET, PET, FCE, CAE, CPE), IELTS Academic și General, TOEFL iBT, DELE (spaniolă) și DELF/DALF (franceză) — pentru toate cele patru competențe, de la A1 la C2."
+      "a": "Cambridge (KET, PET, FCE, CAE, CPE), IELTS Academic și General, TOEFL iBT, DELE (spaniolă) și DELF/DALF (franceză), pentru toate cele patru competențe, de la A1 la C2."
     },
     "free": {
       "q": "Este gratuit?",
-      "a": "Da — poți începe să exersezi gratuit, fără card. Creează un cont ca să-ți salvezi istoricul, să-ți urmărești pregătirea și să-ți exersezi greșelile trecute."
+      "a": "Da, poți începe să exersezi gratuit, fără card. Creează un cont ca să-ți salvezi istoricul, să-ți urmărești pregătirea și să-ți exersezi greșelile trecute."
     },
     "accuracy": {
       "q": "Cât de precisă este corectarea?",
@@ -198,10 +198,10 @@
     }
   },
   "cta": {
-    "eyebrow": "Gata când ești tu",
-    "heading": "Exersează cu un scop.<br></br>Progres pe care îl <accent>simți</accent>.",
-    "lede": "Orice examen. Orice nivel. Corectat în clipa în care termini.",
-    "startFirstPaper": "Începe primul tău test — gratuit",
+    "eyebrow": "Rândul tău",
+    "heading": "Exersează pe teste reale de examen.<br></br>Vezi-ți scorul cum <accent>urcă</accent>.",
+    "lede": "Orice examen, orice nivel, corectat în clipa în care termini.",
+    "startFirstPaper": "Începe primul tău test, gratuit",
     "haveAccount": "Am deja un cont",
     "stickyPrompt": "Gata să încerci un test real?",
     "startFree": "Începe gratuit",

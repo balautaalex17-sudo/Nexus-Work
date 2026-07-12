@@ -9,10 +9,8 @@ import { examSchema, type Exam } from "@/lib/exercises/types";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
-import { cn } from "@/lib/utils";
 import { DoThisNextCard } from "@/components/dashboard/DoThisNextCard";
 import { ExamSwitcher } from "@/components/dashboard/ExamSwitcher";
-import { LooseEndCard } from "@/components/dashboard/LooseEndCard";
 import { VocabSnapshotCard } from "@/components/dashboard/VocabSnapshotCard";
 import { PacingPanel } from "@/components/diagnostics/PacingPanel";
 import { ReadinessPanel } from "@/components/diagnostics/ReadinessPanel";
@@ -86,9 +84,9 @@ export default async function DashboardPage({
         </div>
       </Section>
 
-      {/* The single adaptive next step (+ one loose end when there is one) */}
+      {/* The single adaptive next step */}
       <Section maxWidth="2xl" spacing="sm">
-        <div className={cn("grid gap-5", focus.looseEnd && "md:grid-cols-2")}>
+        <div className="grid gap-5">
           <DoThisNextCard
             action={action}
             weakest={focus.weakest}
@@ -96,7 +94,6 @@ export default async function DashboardPage({
             minutes={focus.weakestMinutes}
             revealDelay={0.05}
           />
-          {focus.looseEnd ? <LooseEndCard looseEnd={focus.looseEnd} revealDelay={0.12} /> : null}
         </div>
       </Section>
 
