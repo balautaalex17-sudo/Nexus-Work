@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { MistakeDismissButton } from "@/components/MistakeDismissButton";
 import type { Exam } from "@/lib/exercises/types";
 import { isWritingPart, writingExamSpec } from "@/lib/exercises/writing";
 import { cn } from "@/lib/utils";
@@ -23,6 +24,7 @@ import { cn } from "@/lib/utils";
 interface MistakeLibraryProps {
   mistakes: MistakeRow[];
   drillSets: CustomDrillSetSummary[];
+  onDrillPart: (exam: Exam, part: string, practiceMode: "similar" | "exact") => void;
 }
 
 const partOrder: Record<string, number> = {
@@ -77,7 +79,7 @@ function partLabel(exam: Exam, part: string) {
   return part.replace("part", "Part ");
 }
 
-export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
+export function MistakeLibrary({ mistakes, drillSets, onDrillPart }: MistakeLibraryProps) {
   const t = useTranslations("mistakes");
   const router = useRouter();
   const [openGroupKey, setOpenGroupKey] = useState<string | null>(null);
@@ -303,7 +305,14 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
         const papers = uniquePapers(group.rows);
 
         return (
-          <Card key={groupKey} id={groupKey} shapeIndex={groupIndex} lift className="p-0">
+          <Card
+            key={groupKey}
+            id={groupKey}
+            shapeIndex={groupIndex}
+            lift
+            className="p-0"
+            data-tour={groupIndex === 0 ? "mist-library" : undefined}
+          >
             <div className="p-6">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
@@ -328,6 +337,7 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setOpenGroupKey(isOpen ? null : groupKey)}
+                  data-tour={groupIndex === 0 ? "mist-dismiss" : undefined}
                   className="inline-flex h-11 items-center gap-2 rounded-full border border-[#DED8CF] bg-white/70 px-6 text-sm font-bold text-[#4A4A40] transition hover:bg-[#E6DCCD]"
                 >
                   {isOpen ? t("library.collapse") : t("library.expand")}
@@ -338,20 +348,24 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
                   />
                 </button>
 
-                <div className="flex flex-wrap items-center gap-3 border-l border-[#DED8CF] pl-3">
-                  <Link
-                    href={`/dashboard/mistakes?mode=drill&level=${group.exam}&part=${group.part}&practice=similar`}
+                <div
+                  className="flex flex-wrap items-center gap-3 border-l border-[#DED8CF] pl-3"
+                  data-tour={groupIndex === 0 ? "mist-practice" : undefined}
+                >
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => onDrillPart(group.exam, group.part, "similar")}
                   >
-                    <Button type="button" size="sm">
-                      {t("library.practiceSimilarPart")}
-                    </Button>
-                  </Link>
-                  <Link
-                    href={`/dashboard/mistakes?mode=drill&level=${group.exam}&part=${group.part}&practice=exact`}
+                    {t("library.practiceSimilarPart")}
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => onDrillPart(group.exam, group.part, "exact")}
                     className="text-sm font-bold text-[#676256] underline underline-offset-2 hover:text-[#2C2C24]"
                   >
                     {t("library.practiceExactPart")}
-                  </Link>
+                  </button>
                 </div>
               </div>
             </div>
@@ -433,28 +447,31 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
                           </label>
                         ) : null}
                         <div>
-                          <div className="mb-2 flex flex-wrap gap-2">
-                            <span className={mistake.resolved ? "status-pass" : "status-fail"}>
-                              {mistake.resolved ? t("library.resolved") : t("library.active")}
-                            </span>
-                            <span className="rounded-full bg-[#E6DCCD] px-3 py-1 text-xs font-bold text-[#4A4A40]">
-                              {isWritingFeedback
-                                ? t("library.criterion")
-                                : t("library.question", { number: mistake.questionNumber })}
-                            </span>
-                            {isWritingFeedback ? (
-                              <span className="rounded-full bg-[#183F73]/10 px-3 py-1 text-xs font-bold text-[#183F73]">
-                                {t("library.writingFeedback")}
+                          <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
+                            <div className="flex flex-wrap gap-2">
+                              <span className={mistake.resolved ? "status-pass" : "status-fail"}>
+                                {mistake.resolved ? t("library.resolved") : t("library.active")}
                               </span>
-                            ) : null}
-                            {mistake.similarPractice?.attempted ? (
-                              <span className="rounded-full bg-[#5D7052]/10 px-3 py-1 text-xs font-bold text-[#5D7052]">
-                                {t("library.similarTally", {
-                                  attempted: mistake.similarPractice.attempted,
-                                  correct: mistake.similarPractice.correct,
-                                })}
+                              <span className="rounded-full bg-[#E6DCCD] px-3 py-1 text-xs font-bold text-[#4A4A40]">
+                                {isWritingFeedback
+                                  ? t("library.criterion")
+                                  : t("library.question", { number: mistake.questionNumber })}
                               </span>
-                            ) : null}
+                              {isWritingFeedback ? (
+                                <span className="rounded-full bg-[#183F73]/10 px-3 py-1 text-xs font-bold text-[#183F73]">
+                                  {t("library.writingFeedback")}
+                                </span>
+                              ) : null}
+                              {mistake.similarPractice?.attempted ? (
+                                <span className="rounded-full bg-[#5D7052]/10 px-3 py-1 text-xs font-bold text-[#5D7052]">
+                                  {t("library.similarTally", {
+                                    attempted: mistake.similarPractice.attempted,
+                                    correct: mistake.similarPractice.correct,
+                                  })}
+                                </span>
+                              ) : null}
+                            </div>
+                            <MistakeDismissButton attemptId={mistake.attemptId} itemKey={mistake.itemKey} />
                           </div>
                           <p className="font-display text-xl leading-snug text-[#2C2C24]">
                             {mistake.prompt}

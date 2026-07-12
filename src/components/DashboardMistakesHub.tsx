@@ -9,6 +9,7 @@ import { DrillSetDeleteButton } from "@/components/DrillSetDeleteButton";
 import { MistakeLibrary } from "@/components/MistakeLibrary";
 import { MistakePracticeSession } from "@/components/MistakePracticeSession";
 import { SimilarMistakePracticeSession } from "@/components/SimilarMistakePracticeSession";
+import { StartTour } from "@/components/tours/StartTour";
 import { BlobField } from "@/components/ui/BlobField";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -105,6 +106,7 @@ function HubTabs({
         <button
           key={id}
           type="button"
+          data-tour={id === "drill" ? "mist-drillsets" : undefined}
           className={cn(
             "rounded-full px-5 py-2 text-sm font-bold transition max-md:py-3",
             activeMode === id
@@ -417,6 +419,7 @@ export function DashboardMistakesHub({
 
   return (
     <>
+      {mode === "mistakes" ? <StartTour tours={["mistakes"]} /> : null}
       <Section maxWidth="2xl" spacing="sm" className="overflow-hidden">
         {/* Pixel-based top (not a negative value or %) so each blob's core sits
             below this section's top edge and its 64px blur feathers to ~zero
@@ -444,7 +447,10 @@ export function DashboardMistakesHub({
               : t("hero.heading.mistakes")}
         </h1>
         <p className="lede">{t("hero.lede")}</p>
-        <HubTabs activeMode={mode} onChange={(nextMode) => navigate(nextMode, level)} />
+        {/* Tour anchor on the tabs row (the "switch views" step), not the hero. */}
+        <div data-tour="mist-triage">
+          <HubTabs activeMode={mode} onChange={(nextMode) => navigate(nextMode, level)} />
+        </div>
         <LevelFilter activeLevel={level} onChange={(nextLevel) => navigate(mode, nextLevel)} />
       </Section>
 
@@ -454,6 +460,7 @@ export function DashboardMistakesHub({
             <Card
               shapeIndex={1}
               className="flex flex-wrap items-center justify-between gap-6 px-6 py-6 md:px-8 md:py-8"
+              data-tour="mist-review"
             >
               <div>
                 <p className="eyebrow mb-2">{t("review.eyebrow")}</p>
@@ -523,7 +530,13 @@ export function DashboardMistakesHub({
           </Section>
 
           <Section maxWidth="2xl" spacing="sm">
-            <MistakeLibrary mistakes={visibleMistakes} drillSets={drillSets} />
+            <MistakeLibrary
+              mistakes={visibleMistakes}
+              drillSets={drillSets}
+              onDrillPart={(exam, drillPart, drillPracticeMode) =>
+                navigate("drill", exam, undefined, drillPracticeMode, drillPart)
+              }
+            />
           </Section>
         </>
       ) : null}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { getArticleAction } from "@/actions/teaching";
 import { ArticleReader } from "@/components/learn/ArticleReader";
 import { Section } from "@/components/ui/Section";
+import { StartTour } from "@/components/tours/StartTour";
 import { createClient } from "@/lib/supabase/server";
 import { getArticleNeighbors, getRelatedArticles } from "@/lib/teaching/news/feed";
 import type { SavedArticle } from "@/lib/teaching/feedTypes";
@@ -61,6 +62,7 @@ export default async function ReadPage({ params }: { params: Promise<{ id: strin
 
   return (
     <Section maxWidth="xl" className="!pt-4 pb-12">
+      <StartTour tours={["learnReader"]} />
       <ArticleReader
         article={article}
         articleId={id}

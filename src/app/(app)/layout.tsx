@@ -8,6 +8,8 @@ import { SettingsNavButton } from "@/components/ui/SettingsNavButton";
 import { NavPerfTracker } from "@/components/dev/NavPerfTracker";
 import { DevPerfPill } from "@/components/dev/DevPerfPill";
 import { PerfMetricsCollector } from "@/components/dev/PerfMetricsCollector";
+import { TourProvider } from "@/components/tours/TourProvider";
+import { HelpButton } from "@/components/tours/HelpButton";
 import { createClient } from "@/lib/supabase/server";
 
 // Local perf tester: instrument in-app timing. Only in the tree in dev AND only
@@ -47,25 +49,30 @@ export default async function AppLayout({
   ];
 
   return (
-    <PaperShell
-      links={navLinks}
-      candidateEmail={data.claims.email ?? ""}
-      leftSlot={<SettingsNavButton />}
-      rightSlot={
-        <form action={logoutAction}>
-          {/* Icon-only on phones (keeps room for the brand wordmark in the slim
-              mobile top bar); icon + label from sm up. */}
-          <Button type="submit" variant="ghost" size="sm" aria-label={tc("logOut")}>
-            <SignOut size={18} weight="regular" aria-hidden />
-            <span className="hidden sm:inline">{tc("logOut")}</span>
-          </Button>
-        </form>
-      }
-    >
-      {perfOn && <NavPerfTracker />}
-      {perfOn && <DevPerfPill />}
-      {perfOn && <PerfMetricsCollector />}
-      {children}
-    </PaperShell>
+    <TourProvider>
+      <PaperShell
+        links={navLinks}
+        candidateEmail={data.claims.email ?? ""}
+        leftSlot={<SettingsNavButton />}
+        rightSlot={
+          <>
+            <HelpButton />
+            <form action={logoutAction}>
+              {/* Icon-only on phones (keeps room for the brand wordmark in the slim
+                  mobile top bar); icon + label from sm up. */}
+              <Button type="submit" variant="ghost" size="sm" aria-label={tc("logOut")}>
+                <SignOut size={18} weight="regular" aria-hidden />
+                <span className="hidden sm:inline">{tc("logOut")}</span>
+              </Button>
+            </form>
+          </>
+        }
+      >
+        {perfOn && <NavPerfTracker />}
+        {perfOn && <DevPerfPill />}
+        {perfOn && <PerfMetricsCollector />}
+        {children}
+      </PaperShell>
+    </TourProvider>
   );
 }

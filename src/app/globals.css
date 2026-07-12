@@ -132,6 +132,16 @@ body > * {
   z-index: 2;
 }
 
+/* react-joyride appends its overlay portal as a direct body child; the
+   body > * rule above would make that portal the overlay's containing block
+   (it sits at the END of body flow), shoving the page-dim/spotlight
+   thousands of px below the viewport. Keep the portal static so the
+   overlay's inset: 0 resolves against the document. */
+body > #react-joyride-portal {
+  position: static;
+  z-index: auto;
+}
+
 h1,
 h2,
 h3,

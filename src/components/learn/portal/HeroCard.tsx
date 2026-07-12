@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import type { FeedArticle } from "@/lib/teaching/feedTypes";
+import { emitTourEvent } from "@/components/tours/tourBus";
 import { BookmarkButton } from "./BookmarkButton";
 import { MetaRow, categoryOf } from "./StoryTiles";
 
@@ -38,6 +39,7 @@ export function HeroCard({
     return (
       <Link
         href={`/learn/read/${item.id}`}
+        onClick={() => emitTourEvent("learn:articleOpened")}
         className={cn(
           "hover-lift group flex flex-col overflow-hidden rounded-[1.5rem] bg-[#2E2A22] ring-1 ring-white/[0.07] transition-[transform,opacity] duration-100 active:scale-[0.99] active:opacity-90",
           fill && "h-full",
@@ -62,6 +64,7 @@ export function HeroCard({
   return (
     <Link
       href={`/learn/read/${item.id}`}
+      onClick={() => emitTourEvent("learn:articleOpened")}
       className={cn(
         "hover-lift group relative block overflow-hidden rounded-[1.5rem] bg-[#1C1915] transition-[transform,opacity] duration-100 active:scale-[0.99] active:opacity-90",
         fill ? "h-full min-h-[320px] sm:min-h-[380px]" : "aspect-[16/10] sm:aspect-[16/9]",

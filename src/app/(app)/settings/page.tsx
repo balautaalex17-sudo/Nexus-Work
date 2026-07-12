@@ -5,6 +5,7 @@ import { SettingsForm } from "@/components/SettingsForm";
 import { AccountSecurity } from "@/components/AccountSecurity";
 import { AccountDataControls } from "@/components/AccountDataControls";
 import { Section } from "@/components/ui/Section";
+import { StartTour } from "@/components/tours/StartTour";
 import { type Profile, type ProfilePreferences } from "@/lib/profile/types";
 
 export default async function SettingsPage() {
@@ -43,11 +44,16 @@ export default async function SettingsPage() {
       // SettingsForm's save payload spreads `undefined` and the raw
       // upsert in updateProfileAction wipes the whole learn bag.
       learn: storedPrefs.learn,
+      // `tours` is deliberately NOT threaded here — it is server-owned
+      // (written only by markTourDoneAction) and updateProfileAction
+      // preserves the DB's current value on every Settings save regardless
+      // of what this profile snapshot carries.
     },
   };
 
   return (
     <Section maxWidth="lg" spacing="sm">
+      <StartTour tours={["settings"]} />
       <header className="mb-6">
         <p className="eyebrow mb-2 text-[#5D7052]">{t("eyebrow")}</p>
         <h1 className="font-display text-3xl md:text-4xl text-[#2C2C24]">{t("title")}</h1>

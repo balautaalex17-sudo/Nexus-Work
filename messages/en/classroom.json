@@ -80,6 +80,7 @@
   "startHomework": "Start",
   "viewResult": "View result",
   "assignmentsHeading": "Your homework",
+  "assignmentsEmpty": "No assignments yet — homework from your teachers will land here once you join a class.",
 
   "gradebookTitle": "Gradebook",
   "gradebookEmpty": "No assignments or students yet.",

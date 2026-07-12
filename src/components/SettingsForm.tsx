@@ -14,9 +14,19 @@ const labelClass = "mb-2 ml-5 block text-xs font-bold uppercase tracking-wider t
 const selectClass =
   "h-12 w-full rounded-full border border-[#DED8CF] bg-white/60 px-5 text-sm text-[#2C2C24] outline-none transition-all duration-200 focus-visible:border-[#5D7052] focus-visible:ring-2 focus-visible:ring-[#5D7052]/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FDFCF8]";
 
-function SectionBlock({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+function SectionBlock({
+  title,
+  hint,
+  children,
+  dataTour,
+}: {
+  title: string;
+  hint?: string;
+  children: React.ReactNode;
+  dataTour?: string;
+}) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4" data-tour={dataTour}>
       <div>
         <h2 className="font-display text-xl text-[#2C2C24]">{title}</h2>
         {hint ? <p className="text-sm text-[#676256]">{hint}</p> : null}
@@ -47,6 +57,10 @@ export function SettingsForm({ profile }: { profile: Profile }) {
       preferences: {
         language: { explanationsInNativeLanguage: explainNative },
         learn: { ...profile.preferences.learn, dailySaveLimit },
+        // `tours` intentionally omitted: it is server-owned (written only by
+        // markTourDoneAction) and updateProfileAction preserves the DB's
+        // current value on every save, so a stale client snapshot here would
+        // never be honored anyway.
       },
     };
     startTransition(async () => {
@@ -58,7 +72,7 @@ export function SettingsForm({ profile }: { profile: Profile }) {
 
   return (
     <Card shapeIndex={1} className="flex flex-col gap-8">
-      <SectionBlock title={t("profile.title")} hint={t("profile.hint")}>
+      <SectionBlock title={t("profile.title")} hint={t("profile.hint")} dataTour="settings-profile">
         <div className="sm:col-span-2">
           <label htmlFor="displayName" className={labelClass}>
             {t("profile.displayName")}
@@ -73,7 +87,7 @@ export function SettingsForm({ profile }: { profile: Profile }) {
         </div>
       </SectionBlock>
 
-      <SectionBlock title={t("language.title")} hint={t("language.hint")}>
+      <SectionBlock title={t("language.title")} hint={t("language.hint")} dataTour="settings-languages">
         <div>
           <label htmlFor="uiLanguage" className={labelClass}>
             {t("interfaceLanguage")}
@@ -102,7 +116,7 @@ export function SettingsForm({ profile }: { profile: Profile }) {
         </label>
       </SectionBlock>
 
-      <SectionBlock title={t("vocab.title")} hint={t("vocab.hint")}>
+      <SectionBlock title={t("vocab.title")} hint={t("vocab.hint")} dataTour="settings-learning">
         <div>
           <label htmlFor="dailySaveLimit" className={labelClass}>
             {t("vocab.dailyLimit")}

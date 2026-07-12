@@ -1,0 +1,86 @@
+import type { TourKey, TourStepDef } from "./tourTypes";
+
+export const TOURS: Record<TourKey, TourStepDef[]> = {
+  settings: [
+    { target: "body", key: "intro", placement: "center" },
+    { target: '[data-tour="settings-profile"]', key: "profile" },
+    { target: '[data-tour="settings-languages"]', key: "languages" },
+    { target: '[data-tour="settings-learning"]', key: "learning" },
+  ],
+  dashboard: [
+    { target: "body", key: "intro", placement: "center" },
+    { target: '[data-tour="dash-exam"]', key: "exam" },
+    { target: '[data-tour="dash-next"]', key: "next" },
+    {
+      target: '[data-tour="dash-readiness-heading"]',
+      spotlightTarget: '[data-tour="dash-readiness"]',
+      key: "readiness",
+    },
+    { target: '[data-tour="dash-progress"]', key: "progress" },
+    {
+      target: '[data-tour="dash-papers-heading"]',
+      spotlightTarget: '[data-tour="dash-papers"]',
+      key: "papers",
+    },
+  ],
+  dashboardEmpty: [
+    { target: "body", key: "intro", placement: "center" },
+    { target: '[data-tour="dash-exam"]', key: "exam" },
+    { target: '[data-tour="dash-empty"]', key: "empty" },
+    { target: '[data-tour="dash-empty-placement"]', key: "placement" },
+    { target: '[data-tour="dash-empty-practice"]', key: "practice" },
+  ],
+  placement: [
+    { target: "body", key: "intro", placement: "center" },
+    { target: '[data-tour="placement-body"]', key: "finish" },
+  ],
+  practice: [
+    { target: "body", key: "intro", placement: "center" },
+    {
+      target: '[data-tour="practice-selector-heading"]',
+      spotlightTarget: '[data-tour="practice-selector"]',
+      key: "selector",
+    },
+    { target: '[data-tour="practice-realism"]', key: "realism" },
+    { target: '[data-tour="practice-content"]', key: "content" },
+    { target: '[data-tour="practice-speaking"]', key: "speaking" },
+  ],
+  mistakes: [
+    { target: "body", key: "intro", placement: "center" },
+    { target: '[data-tour="mist-triage"]', key: "triage" },
+    { target: '[data-tour="mist-library"]', key: "library" },
+    { target: '[data-tour="mist-practice"]', key: "practice" },
+    { target: '[data-tour="mist-drillsets"]', key: "drillsets" },
+    { target: '[data-tour="mist-dismiss"]', key: "dismiss" },
+    { target: '[data-tour="mist-review"]', key: "review" },
+  ],
+  learnFeed: [
+    { target: "body", key: "intro", placement: "center" },
+    { target: '[data-tour="learn-search"]', key: "search", spotlightClicks: true, advanceOn: "learn:feedLoaded" },
+    { target: '[data-tour="learn-feed"]', key: "open", spotlightClicks: true, advanceOn: "learn:articleOpened" },
+  ],
+  learnFeedTabs: [
+    { target: '[data-tour="learn-tabs"]', key: "tabs" },
+  ],
+  learnReader: [
+    { target: '[data-tour="learn-article"]', key: "tap", spotlightClicks: true, advanceOn: "learn:glossOpened" },
+    { target: '[data-tour="learn-save"]', key: "save" },
+    { target: '[data-tour="learn-talk"]', key: "talk" },
+  ],
+  classesNeutral: [
+    { target: "body", key: "intro", placement: "center" },
+    { target: '[data-tour="cls-join"]', key: "join" },
+    { target: '[data-tour="cls-assignments"]', key: "assignments" },
+    { target: '[data-tour="cls-create"]', key: "create" },
+  ],
+  classesStudent: [
+    { target: '[data-tour="cls-mycard"]', key: "card" },
+    { target: '[data-tour="cls-assignments"]', key: "assignments" },
+    { target: '[data-tour="cls-join"]', key: "another" },
+  ],
+  classesTeacher: [
+    { target: '[data-tour="cls-teachcard"]', key: "card", placement: "bottom" },
+    { target: '[data-tour="cls-teachcard"]', key: "assign", placement: "bottom" },
+    { target: '[data-tour="cls-teachcard"]', key: "gradebook", placement: "bottom" },
+  ],
+};

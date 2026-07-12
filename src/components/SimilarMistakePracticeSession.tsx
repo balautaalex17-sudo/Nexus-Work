@@ -52,20 +52,10 @@ function renderPromptWithBlanks(text: string) {
   });
 }
 
-function renderPassageWithBlanks(text: string, kind: "choice" | "text", missingLabel: string) {
+function renderPassageWithBlanks(text: string) {
   const parts = text.split(GAP_TOKEN_SPLIT_RE);
   return parts.map((segment, index) => {
     if (isGapTokenSegment(segment)) {
-      if (kind === "choice") {
-        return (
-          <span
-            key={index}
-            className="mx-1 my-1 inline-flex items-center justify-center rounded-md border border-dashed border-[#5D7052]/50 bg-[#5D7052]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#5D7052]"
-          >
-            {missingLabel}
-          </span>
-        );
-      }
       return (
         <span
           key={index}
@@ -445,7 +435,7 @@ export function SimilarMistakePracticeSession({
 
                 {entry.drill.context ? (
                   <p className="passage-text mb-4 whitespace-pre-wrap text-base">
-                    {renderPassageWithBlanks(entry.drill.context, entry.drill.kind, t("similar.missingParagraph"))}
+                    {renderPassageWithBlanks(entry.drill.context)}
                   </p>
                 ) : null}
 

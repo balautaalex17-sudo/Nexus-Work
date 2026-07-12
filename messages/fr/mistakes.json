@@ -222,7 +222,6 @@
     "gradeAnswered": "Corriger {count} répondues",
     "qShort": "Q{number}",
     "basedOn": "D’après : {title}",
-    "missingParagraph": "Paragraphe manquant",
     "answer": "Réponse",
     "needsWork": "À retravailler",
     "youWrote": "Vous avez écrit",

@@ -1,0 +1,218 @@
+{
+  "helpLabel": "Faites-moi visiter cette page",
+  "nav": {
+    "back": "Retour",
+    "next": "Suivant",
+    "skip": "Passer",
+    "done": "Compris",
+    "nextWithProgress": "Suivant ({current} sur {total})"
+  },
+  "settings": {
+    "intro": {
+      "title": "Personnalisez Nexus",
+      "body": "Un aperçu rapide des paramètres les plus importants."
+    },
+    "profile": {
+      "title": "Votre profil",
+      "body": "Définissez ici votre nom affiché. Votre examen visé se choisit sur le tableau de bord, et la date de votre examen se trouve dans le Plan d'étude."
+    },
+    "languages": {
+      "title": "Langues",
+      "body": "La langue de l'interface change l'application ; la langue maternelle est celle utilisée pour les traductions de mots et les explications."
+    },
+    "learning": {
+      "title": "Préférences d'apprentissage",
+      "body": "Gérez les explications dans votre langue, les limites quotidiennes de mots enregistrés et les données de votre compte."
+    }
+  },
+  "dashboard": {
+    "intro": {
+      "title": "Bienvenue sur Nexus !",
+      "body": "Voici votre tableau de bord — tout ici se met à jour automatiquement au fil de votre entraînement. Jetons-y un rapide coup d'œil."
+    },
+    "exam": {
+      "title": "Votre examen",
+      "body": "Vous vous préparez pour cet examen. Changez-le à tout moment — chaque chiffre de cette page se recalcule selon l'examen choisi."
+    },
+    "next": {
+      "title": "À faire ensuite",
+      "body": "Ne vous demandez plus jamais quoi étudier. Cette carte affiche toujours votre meilleure action suivante, basée sur votre compétence la plus faible et vos révisions dues."
+    },
+    "readiness": {
+      "title": "Préparation à l'examen",
+      "body": "Votre préparation, par compétence. Les compétences non testées ne vous pénalisent pas — entraînez-vous une fois sur chacune pour débloquer le tableau complet."
+    },
+    "progress": {
+      "title": "Votre progression",
+      "body": "L'évolution de vos scores et les totaux au fil du temps. Chaque épreuve terminée atterrit ici."
+    },
+    "papers": {
+      "title": "Épreuves terminées",
+      "body": "Rouvrez ici n'importe quelle épreuve passée pour revoir les réponses et les explications. Astuce : le bouton ? en haut à droite relance cette visite guidée."
+    }
+  },
+  "dashboardEmpty": {
+    "intro": {
+      "title": "Bienvenue sur Nexus !",
+      "body": "Ce tableau de bord se remplira automatiquement avec votre progression — mais pour l'instant il est vide, car vous n'avez encore rien fait. Réglons ça."
+    },
+    "exam": {
+      "title": "Choisissez votre examen",
+      "body": "Assurez-vous d'abord que c'est bien l'examen que vous préparez réellement — tout est construit autour de lui."
+    },
+    "empty": {
+      "title": "Deux façons de commencer",
+      "body": "Deux façons de commencer, et l'une est plus maligne :"
+    },
+    "placement": {
+      "title": "Découvrez votre niveau",
+      "body": "Pas sûr de votre niveau ? Passez le test de positionnement — environ 10 minutes, il s'adapte à vos réponses, estime votre niveau par compétence et amorce votre plan d'étude. Fortement recommandé comme première étape."
+    },
+    "practice": {
+      "title": "Ou lancez-vous directement",
+      "body": "Vous connaissez déjà votre niveau ? Lancez-vous directement dans une épreuve réelle. Quel que soit votre choix, revenez ici et cette page prendra vie."
+    }
+  },
+  "placement": {
+    "intro": {
+      "title": "Découvrez votre niveau",
+      "body": "Ce test trouve votre niveau pour que Nexus s'adapte à vous. Les questions s'ajustent à vos réponses — elles deviennent plus difficiles quand vous réussissez, plus faciles sinon. Répondez honnêtement ; il n'y a aucune pénalité et rien ici ne compte contre votre progression."
+    },
+    "finish": {
+      "title": "Ce qui se passe ensuite",
+      "body": "Une fois terminé, votre niveau est enregistré dans votre profil, et votre tableau de bord ainsi que votre plan d'étude s'y calibrent."
+    }
+  },
+  "practice": {
+    "intro": {
+      "title": "Entraînez-vous sur de vrais sujets",
+      "body": "20 examens d'anglais, d'espagnol et de français. Chaque sujet est généré à la volée et corrigé immédiatement."
+    },
+    "selector": {
+      "title": "Choisissez examen et épreuve",
+      "body": "Choisissez votre examen et une épreuve, puis lancez. Chaque sujet est nouveau, jamais deux fois le même."
+    },
+    "realism": {
+      "title": "Simulations, tests sur mesure, PDF",
+      "body": "Les simulations chronométrées reproduisent les conditions réelles de l'examen. Le constructeur de tests assemble une épreuve à partir des parties de votre choix. Les fiches s'impriment en PDF."
+    },
+    "content": {
+      "title": "Votre propre contenu",
+      "body": "Collez n'importe quel texte pour le transformer en exercices, ou travaillez votre propre liste de mots en contexte."
+    },
+    "speaking": {
+      "title": "Labo d'expression orale",
+      "body": "Entretiens en direct, shadowing et exercices d’accentuation avec un examinateur IA. Il vous écoute et vous note."
+    }
+  },
+  "mistakes": {
+    "intro": {
+      "title": "Vos erreurs, rassemblées",
+      "body": "Chaque erreur que vous faites est rassemblée ici pour qu'elle ne se reproduise jamais."
+    },
+    "triage": {
+      "title": "Votre centre d'erreurs",
+      "body": "Chaque erreur est suivie automatiquement. Changez de vue ici : parcourez votre bibliothèque d'erreurs, faites des exercices ou révisez ce qui est dû."
+    },
+    "library": {
+      "title": "La bibliothèque d'erreurs",
+      "body": "Erreurs regroupées par partie d'examen. Développez une partie pour voir chaque question ratée."
+    },
+    "practice": {
+      "title": "Corrigez un point faible",
+      "body": "Deux façons de corriger un point faible : « Travailler similaire » génère de nouvelles questions ciblant la même compétence ; « Refaire les erreurs » reprend exactement les questions d'origine."
+    },
+    "drillsets": {
+      "title": "Créez votre propre set d'entraînement",
+      "body": "Sélectionnez à la main des erreurs précises de la bibliothèque pour former un set d'entraînement nommé — votre fiche de travail personnelle. Entraînez-vous dessus autant de fois que vous voulez ; vos sets se trouvent dans la vue Sets d'entraînement."
+    },
+    "dismiss": {
+      "title": "Supprimez une erreur",
+      "body": "Développez une partie et chaque erreur dispose d'un contrôle pour la supprimer. Vous la maîtrisez, ou ce n'était qu'une coquille isolée ? Supprimez-la et elle quitte la bibliothèque et ne compte plus dans vos statistiques. C'est ainsi que vous gardez la bibliothèque fidèle à la réalité."
+    },
+    "review": {
+      "title": "La file de révision",
+      "body": "Les erreurs corrigées reviennent pour un contrôle selon un calendrier — videz la file et elles disparaissent pour de bon."
+    }
+  },
+  "classesNeutral": {
+    "intro": {
+      "title": "Classes",
+      "body": "Les classes relient les apprenants aux enseignants. Pour l'instant vous n'êtes ni l'un ni l'autre — vous pouvez devenir l'un, l'autre, ou les deux."
+    },
+    "join": {
+      "title": "Rejoindre une classe",
+      "body": "Vous avez reçu un code d'un enseignant ? Saisissez-le ici et ses devoirs apparaîtront pour vous."
+    },
+    "assignments": {
+      "title": "Vos devoirs",
+      "body": "Les devoirs de vos enseignants apparaîtront ici avec leurs dates limites — vide tant que vous n'avez pas rejoint une classe."
+    },
+    "create": {
+      "title": "Ou soyez l'enseignant",
+      "body": "Créez une classe et vous obtenez des outils d'enseignant — liste d'élèves, attribution de devoirs et carnet de notes. Créer votre première classe met à niveau votre compte automatiquement."
+    }
+  },
+  "classesStudent": {
+    "card": {
+      "title": "Vous y êtes !",
+      "body": "Ouvrez la classe pour voir les détails."
+    },
+    "assignments": {
+      "title": "Devoirs",
+      "body": "Les devoirs et dates limites de votre enseignant se trouvent ici — le travail terminé se corrige lui-même."
+    },
+    "another": {
+      "title": "D'autres classes",
+      "body": "Vous pouvez être dans plusieurs classes à la fois."
+    }
+  },
+  "classesTeacher": {
+    "card": {
+      "title": "Votre classe",
+      "body": "Ouvrez-la pour la liste des élèves et la progression en direct de chacun. Partagez le code d'accès qui s'y trouve — les élèves le saisissent pour rejoindre la classe."
+    },
+    "assign": {
+      "title": "Donnez un devoir",
+      "body": "Dans la classe, vous pouvez attribuer n'importe quelle partie de n'importe quel examen, ou un test personnalisé, avec une date limite."
+    },
+    "gradebook": {
+      "title": "Les notes",
+      "body": "Les copies rendues se corrigent elles-mêmes — ouvrez n'importe quelle cellule pour voir la copie réelle de l'élève."
+    }
+  },
+  "learnFeed": {
+    "intro": {
+      "title": "Une autre façon d'apprendre",
+      "body": "Apprendre est différent de l'entraînement à l'examen : lisez de vraies actualités sur des sujets qui vous plaisent vraiment, et construisez votre vocabulaire en lisant. Générons votre premier article — pour de vrai."
+    },
+    "search": {
+      "title": "Choisissez un sujet",
+      "body": "Tapez n'importe quel sujet qui vous intéresse — l'espace, le football, la K-pop, tout ce que vous voulez — et lancez la recherche."
+    },
+    "open": {
+      "title": "Votre fil généré",
+      "body": "Ce sont de vraies actualités récentes, réécrites à votre niveau. Choisissez-en une qui vous semble intéressante et touchez-la."
+    }
+  },
+  "learnFeedTabs": {
+    "tabs": {
+      "title": "La boucle complète",
+      "body": "Vos mots enregistrés se trouvent dans Vocabulaire ; Théorie est un cahier de grammaire complet de A1 à C2. Voilà la boucle : lire → toucher → enregistrer → parler."
+    }
+  },
+  "learnReader": {
+    "tap": {
+      "title": "Voici la magie",
+      "body": "Touchez N'IMPORTE QUEL mot de l'article."
+    },
+    "save": {
+      "title": "Enregistrez-le",
+      "body": "C'est une traduction instantanée dans votre langue. Touchez enregistrer et ce mot entre dans votre vocabulaire personnel — il reviendra pour être révisé au bon moment."
+    },
+    "talk": {
+      "title": "Parlez-en",
+      "body": "Une fois votre lecture terminée, parlez de l'article avec un partenaire IA — il vous écoute et vous corrige en douceur ensuite."
+    }
+  }
+}

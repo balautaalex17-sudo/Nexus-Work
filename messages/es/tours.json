@@ -1,0 +1,218 @@
+{
+  "helpLabel": "Muéstrame esta página",
+  "nav": {
+    "back": "Atrás",
+    "next": "Siguiente",
+    "skip": "Omitir",
+    "done": "Entendido",
+    "nextWithProgress": "Siguiente ({current} de {total})"
+  },
+  "settings": {
+    "intro": {
+      "title": "Haz que Nexus sea tuyo",
+      "body": "Un vistazo rápido a los ajustes más importantes."
+    },
+    "profile": {
+      "title": "Tu perfil",
+      "body": "Define aquí tu nombre visible. Tu examen objetivo se elige en el Panel, y la fecha de tu examen está en el Plan de estudio."
+    },
+    "languages": {
+      "title": "Idiomas",
+      "body": "El idioma de la interfaz cambia la aplicación; la lengua materna es la que se usa para las traducciones de palabras y las explicaciones."
+    },
+    "learning": {
+      "title": "Preferencias de aprendizaje",
+      "body": "Controla las explicaciones en tu idioma, los límites diarios de palabras guardadas y los datos de tu cuenta."
+    }
+  },
+  "dashboard": {
+    "intro": {
+      "title": "¡Bienvenido a Nexus!",
+      "body": "Este es tu Panel — todo aquí se actualiza automáticamente a medida que practicas. Echemos un vistazo rápido."
+    },
+    "exam": {
+      "title": "Tu examen",
+      "body": "Te estás preparando para este examen. Cámbialo cuando quieras — cada cifra de esta página se recalcula según el examen que elijas."
+    },
+    "next": {
+      "title": "Haz esto a continuación",
+      "body": "Nunca te preguntes qué estudiar. Esta tarjeta siempre muestra tu mejor próxima acción, según tu destreza más débil y tus repasos pendientes."
+    },
+    "readiness": {
+      "title": "Preparación para el examen",
+      "body": "Tu preparación, por destreza. Las destrezas no evaluadas no te penalizan — practica cada destreza una vez para desbloquear el panorama completo."
+    },
+    "progress": {
+      "title": "Tu progreso",
+      "body": "La tendencia de tu puntuación y los totales a lo largo del tiempo. Cada prueba que completas llega aquí."
+    },
+    "papers": {
+      "title": "Pruebas completadas",
+      "body": "Reabre cualquier prueba pasada desde aquí para revisar respuestas y explicaciones. Consejo: el botón ? de arriba a la derecha vuelve a mostrar este recorrido."
+    }
+  },
+  "dashboardEmpty": {
+    "intro": {
+      "title": "¡Bienvenido a Nexus!",
+      "body": "Este panel se irá llenando con tu progreso automáticamente — pero ahora mismo está vacío porque aún no has hecho nada. Vamos a solucionarlo."
+    },
+    "exam": {
+      "title": "Elige tu examen",
+      "body": "Primero, asegúrate de que aquí aparece el examen para el que realmente te estás preparando — todo se construye alrededor de él."
+    },
+    "empty": {
+      "title": "Dos formas de empezar",
+      "body": "Dos formas de empezar, y una es más inteligente:"
+    },
+    "placement": {
+      "title": "Descubre tu nivel",
+      "body": "¿No estás seguro de tu nivel? Haz la prueba de nivel — unos 10 minutos, se adapta a tus respuestas, estima tu nivel por destreza y da el punto de partida a tu plan de estudio. Muy recomendable como primer paso."
+    },
+    "practice": {
+      "title": "O lánzate directamente",
+      "body": "¿Ya conoces tu nivel? Empieza directamente con una prueba real. Elijas lo que elijas, vuelve aquí y esta página cobrará vida."
+    }
+  },
+  "placement": {
+    "intro": {
+      "title": "Descubre tu nivel",
+      "body": "Esta prueba encuentra tu nivel para que Nexus se adapte a ti. Las preguntas se ajustan a tus respuestas — se vuelven más difíciles cuando aciertas, más fáciles cuando fallas. Responde con sinceridad; no hay penalización y nada de esto cuenta en contra de tu progreso."
+    },
+    "finish": {
+      "title": "Qué pasa después",
+      "body": "Cuando termines, tu nivel se guarda en tu perfil, y tu panel y tu plan de estudio se calibran según él."
+    }
+  },
+  "practice": {
+    "intro": {
+      "title": "Practica con exámenes reales",
+      "body": "20 exámenes de inglés, español y francés. Cada prueba se genera al momento y se corrige al instante."
+    },
+    "selector": {
+      "title": "Elige examen y parte",
+      "body": "Elige tu examen y una parte, luego pulsa Empezar. Cada prueba es nueva, nunca la misma dos veces."
+    },
+    "realism": {
+      "title": "Simulacros, tests propios, PDF",
+      "body": "Los simulacros cronometrados reproducen las condiciones reales del examen. El constructor de tests arma una prueba con las partes que elijas. Las fichas se imprimen en PDF."
+    },
+    "content": {
+      "title": "Tu propio contenido",
+      "body": "Pega cualquier texto y conviértelo en ejercicios, o practica tu propia lista de palabras en contexto."
+    },
+    "speaking": {
+      "title": "Laboratorio de speaking",
+      "body": "Entrevistas en vivo, shadowing y ejercicios de acento con un examinador de IA. Te escucha y te califica."
+    }
+  },
+  "mistakes": {
+    "intro": {
+      "title": "Tus errores, recopilados",
+      "body": "Cada error que cometes se recopila aquí para que nunca vuelva a pasar."
+    },
+    "triage": {
+      "title": "Tu centro de errores",
+      "body": "Cada error se registra automáticamente. Cambia de vista aquí arriba: explora tu biblioteca de errores, haz ejercicios o repasa lo pendiente."
+    },
+    "library": {
+      "title": "La biblioteca de errores",
+      "body": "Errores agrupados por parte del examen. Despliega una parte para ver cada pregunta que fallaste."
+    },
+    "practice": {
+      "title": "Corrige un punto débil",
+      "body": "Dos formas de corregir un punto débil: «Practicar similar» genera preguntas nuevas centradas en la misma destreza; «Practicar errores» repite exactamente las preguntas originales."
+    },
+    "drillsets": {
+      "title": "Crea tu propio set de práctica",
+      "body": "Elige a mano errores concretos de la biblioteca para un set de práctica con nombre — tu ficha de trabajo personal. Practícalo tantas veces como quieras; tus sets están en la vista de Sets de práctica."
+    },
+    "dismiss": {
+      "title": "Elimina un error",
+      "body": "Despliega una parte y cada error tiene un control para descartarlo. ¿Ya lo dominas, o fue solo una errata puntual? Descártalo y sale de la biblioteca y deja de contar en tus estadísticas. Así mantienes la biblioteca fiel a la realidad."
+    },
+    "review": {
+      "title": "La cola de repaso",
+      "body": "Los errores corregidos vuelven para una revisión según un calendario — vacía la cola y desaparecen para siempre."
+    }
+  },
+  "classesNeutral": {
+    "intro": {
+      "title": "Clases",
+      "body": "Las clases conectan a estudiantes con profesores. Ahora mismo no eres ninguno de los dos — puedes convertirte en cualquiera de ellos, o en ambos."
+    },
+    "join": {
+      "title": "Únete a una clase",
+      "body": "¿Tienes un código de un profesor? Introdúcelo aquí y sus tareas aparecerán para ti."
+    },
+    "assignments": {
+      "title": "Tus tareas",
+      "body": "Las tareas de tus profesores aparecerán aquí con sus fechas límite — vacío hasta que te unas a una clase."
+    },
+    "create": {
+      "title": "O sé tú el profesor",
+      "body": "Crea una clase y obtienes herramientas de profesor — lista de alumnos, asignación de tareas y calificaciones. Crear tu primera clase actualiza tu cuenta automáticamente."
+    }
+  },
+  "classesStudent": {
+    "card": {
+      "title": "¡Ya estás dentro!",
+      "body": "Abre la clase para ver los detalles."
+    },
+    "assignments": {
+      "title": "Tareas",
+      "body": "Las tareas y fechas límite de tu profesor están aquí — el trabajo completado se corrige solo."
+    },
+    "another": {
+      "title": "Más clases",
+      "body": "Puedes estar en varias clases a la vez."
+    }
+  },
+  "classesTeacher": {
+    "card": {
+      "title": "Tu clase",
+      "body": "Ábrela para ver la lista de alumnos y el progreso en vivo de cada uno. Comparte el código de acceso que hay dentro — los alumnos lo introducen para unirse."
+    },
+    "assign": {
+      "title": "Asigna una tarea",
+      "body": "Dentro de la clase puedes asignar cualquier parte de cualquier examen, o un test personalizado, con fecha límite."
+    },
+    "gradebook": {
+      "title": "Las calificaciones",
+      "body": "Las entregas se corrigen solas — abre cualquier celda para ver la prueba real del alumno."
+    }
+  },
+  "learnFeed": {
+    "intro": {
+      "title": "Una forma distinta de aprender",
+      "body": "Aprende es distinto de la práctica de examen: lee noticias reales sobre cosas que de verdad te gustan y construye tu vocabulario mientras lees. Generemos tu primer artículo — de verdad."
+    },
+    "search": {
+      "title": "Elige cualquier tema",
+      "body": "Escribe cualquier tema que te interese — espacio, fútbol, K-pop, lo que sea — y pulsa buscar."
+    },
+    "open": {
+      "title": "Tu feed generado",
+      "body": "Estas son noticias reales y de actualidad reescritas a tu nivel. Elige una que te parezca interesante y tócala."
+    }
+  },
+  "learnFeedTabs": {
+    "tabs": {
+      "title": "El ciclo completo",
+      "body": "Tus palabras guardadas están en Vocabulario; Teoría es un cuaderno completo de gramática de A1 a C2. Ese es el ciclo: leer → tocar → guardar → hablar."
+    }
+  },
+  "learnReader": {
+    "tap": {
+      "title": "Aquí está la magia",
+      "body": "Toca CUALQUIER palabra del artículo."
+    },
+    "save": {
+      "title": "Guárdala",
+      "body": "Esa es una traducción instantánea en tu idioma. Toca guardar y esta palabra entra en tu vocabulario personal — volverá para repasarla en el momento justo."
+    },
+    "talk": {
+      "title": "Habla sobre ello",
+      "body": "Cuando termines de leer, habla sobre la historia con un compañero de IA — te escucha y te corrige con suavidad después."
+    }
+  }
+}

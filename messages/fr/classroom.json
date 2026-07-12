@@ -80,6 +80,7 @@
   "startHomework": "Commencer",
   "viewResult": "Voir le résultat",
   "assignmentsHeading": "Vos devoirs",
+  "assignmentsEmpty": "Pas encore de devoirs — les devoirs de vos professeurs apparaîtront ici quand vous rejoindrez une classe.",
 
   "gradebookTitle": "Notes",
   "gradebookEmpty": "Aucun devoir ni élève pour le moment.",

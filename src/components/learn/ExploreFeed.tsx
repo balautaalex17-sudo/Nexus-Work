@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowClockwise, ArrowRight, MagnifyingGlass, X } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import { useHideOnScroll } from "@/lib/useHideOnScroll";
+import { emitTourEvent } from "@/components/tours/tourBus";
 import { activeTopic, topics } from "@/lib/teaching/stub";
 import type { FeedArticle, FeedBundle, SavedArticle } from "@/lib/teaching/feedTypes";
 import {
@@ -99,6 +100,12 @@ export function ExploreFeed({
   const [cooling, setCooling] = useState(false);
   const [refreshNote, setRefreshNote] = useState<string | null>(null);
   const hidden = useHideOnScroll();
+  // Set inside openTopic() — every USER-INITIATED topic fetch (search submit,
+  // a chip/tag/tile click) — so the tour-walkthrough "learn:feedLoaded" event
+  // fires on any of those success paths. Initial mount and background
+  // refreshes never call openTopic, so they never set it. Read+cleared at the
+  // top of the next effect run.
+  const searchIntentRef = useRef(false);
 
   useEffect(() => {
     try {
@@ -119,6 +126,10 @@ export function ExploreFeed({
   useEffect(() => {
     const key = bundleCacheKey(mode, topic, level, language);
     const cached = bundleCache.get(key);
+    // Captured once per effect run so a later unrelated re-run (level/language
+    // change) never inherits a stale "this was a search" flag.
+    const isSearchResolve = searchIntentRef.current;
+    searchIntentRef.current = false;
 
     if (cached) {
       // Instant re-render from the last fetch — no skeleton flash on a tab
@@ -128,7 +139,10 @@ export function ExploreFeed({
       setVisibleLatest(LATEST_STEP);
       setLoading(false);
       setRefreshNote(null);
-      if (Date.now() - cached.savedAt < BUNDLE_CACHE_TTL_MS) return;
+      if (Date.now() - cached.savedAt < BUNDLE_CACHE_TTL_MS) {
+        if (isSearchResolve) emitTourEvent("learn:feedLoaded");
+        return;
+      }
       // Stale — keep showing it while quietly revalidating in the background.
     } else {
       setLoading(true);
@@ -148,6 +162,7 @@ export function ExploreFeed({
         setSaved(res.bundle.saved);
         bundleCache.set(key, { bundle: res.bundle, savedAt: Date.now() });
         setVisibleLatest(LATEST_STEP);
+        if (isSearchResolve) emitTourEvent("learn:feedLoaded");
       } else if (!cached) {
         setBundle(null);
         setVisibleLatest(LATEST_STEP);
@@ -205,6 +220,14 @@ export function ExploreFeed({
     setMode("foryou");
   };
   const openTopic = (next: string) => {
+    // openTopic is the single choke point for every USER-INITIATED topic
+    // fetch — search submit, a suggested topic chip, a trending tag, a
+    // subtopic/category tile, the empty-state "browse" button — so marking
+    // the tour-walkthrough intent here (rather than only in `submit`) makes
+    // every one of those success paths advance the "learnFeed" tour's search
+    // step, not just a typed search. Initial mount and background refreshes
+    // never call openTopic, so they can't set this flag.
+    searchIntentRef.current = true;
     setTopic(next);
     setQuery("");
     setMode("topic");
@@ -290,7 +313,9 @@ export function ExploreFeed({
         </h1>
       </div>
 
-      <LearnSectionTabs active={tab} items={sectionItems} />
+      <div data-tour="learn-tabs">
+        <LearnSectionTabs active={tab} items={sectionItems} />
+      </div>
 
       {tab === "discover" && (
         <>
@@ -302,7 +327,7 @@ export function ExploreFeed({
               hidden && "max-md:-translate-y-[250%]",
             )}
           >
-            <form onSubmit={submit} className="flex gap-2">
+            <form onSubmit={submit} data-tour="learn-search" className="flex gap-2">
               <div className="relative flex-1">
                 <MagnifyingGlass
                   size={20}
@@ -403,37 +428,43 @@ export function ExploreFeed({
           language={language}
           onLanguageChange={changeLanguage}
         />
-      ) : loading ? (
-        <PortalSkeleton />
-      ) : !bundle || bundle.feed.length === 0 ? (
-        <EmptyTopic
-          topic={mode === "foryou" ? t("feed.yourTopics") : topic}
-          onBrowse={() => openTopic("Space")}
-        />
-      ) : mode === "foryou" ? (
-        <ForYouPortal
-          bundle={bundle}
-          savedList={saved}
-          savedIds={savedIds}
-          onToggleSave={toggleSave}
-          onTopic={openTopic}
-          visibleLatest={visibleLatest}
-          onMoreLatest={() => setVisibleLatest((v) => v + LATEST_STEP)}
-          onRefresh={refresh}
-          refreshDisabled={refreshing || cooling}
-        />
       ) : (
-        <TopicPortal
-          topic={topic}
-          bundle={bundle}
-          savedIds={savedIds}
-          onToggleSave={toggleSave}
-          onTopic={openTopic}
-          visibleLatest={visibleLatest}
-          onMoreLatest={() => setVisibleLatest((v) => v + LATEST_STEP)}
-          onRefresh={refresh}
-          refreshDisabled={refreshing || cooling}
-        />
+        // Always present while tab==="discover" (loading/empty/populated) so the
+        // walkthrough-tour anchor never TARGET_NOT_FOUNDs mid-flow.
+        <div data-tour="learn-feed">
+          {loading ? (
+            <PortalSkeleton />
+          ) : !bundle || bundle.feed.length === 0 ? (
+            <EmptyTopic
+              topic={mode === "foryou" ? t("feed.yourTopics") : topic}
+              onBrowse={() => openTopic("Space")}
+            />
+          ) : mode === "foryou" ? (
+            <ForYouPortal
+              bundle={bundle}
+              savedList={saved}
+              savedIds={savedIds}
+              onToggleSave={toggleSave}
+              onTopic={openTopic}
+              visibleLatest={visibleLatest}
+              onMoreLatest={() => setVisibleLatest((v) => v + LATEST_STEP)}
+              onRefresh={refresh}
+              refreshDisabled={refreshing || cooling}
+            />
+          ) : (
+            <TopicPortal
+              topic={topic}
+              bundle={bundle}
+              savedIds={savedIds}
+              onToggleSave={toggleSave}
+              onTopic={openTopic}
+              visibleLatest={visibleLatest}
+              onMoreLatest={() => setVisibleLatest((v) => v + LATEST_STEP)}
+              onRefresh={refresh}
+              refreshDisabled={refreshing || cooling}
+            />
+          )}
+        </div>
       )}
     </div>
   );

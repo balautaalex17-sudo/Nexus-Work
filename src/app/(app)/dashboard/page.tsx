@@ -23,6 +23,7 @@ import { StatCards } from "@/components/diagnostics/StatCards";
 import { RecommendedFocus } from "@/components/diagnostics/RecommendedFocus";
 import { CompletedPapersTable } from "@/components/diagnostics/CompletedPapersTable";
 import { PatternSummary } from "@/components/study/PatternSummary";
+import { StartTour } from "@/components/tours/StartTour";
 
 // The Dashboard is the welcoming landing page (login lands here). It opens with a
 // greeting and the single adaptive "do this next" step, then shows the full
@@ -69,6 +70,7 @@ export default async function DashboardPage({
 
   return (
     <>
+      <StartTour tours={diag.hasData ? ["dashboard"] : ["dashboardEmpty"]} />
       {/* Welcoming greeting */}
       <Section maxWidth="2xl" spacing="sm">
         <p className="eyebrow mb-3">{t("eyebrow")}</p>
@@ -112,7 +114,7 @@ export default async function DashboardPage({
 
           <Section maxWidth="2xl" spacing="sm">
             <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
-              <Card shapeIndex={2} className="px-6 py-6">
+              <Card shapeIndex={2} className="px-6 py-6" data-tour="dash-readiness">
                 <ReadinessPanel
                   overallReadiness={diag.overallReadiness}
                   overallBand={diag.overallBand}
@@ -160,15 +162,18 @@ export default async function DashboardPage({
                   <p className="eyebrow mb-2">{td("progressEyebrow")}</p>
                   <h2 className="font-display text-3xl text-[#2C2C24]">{td("progressTitle")}</h2>
                 </div>
-                <Card shapeIndex={0} className="px-4 py-6 md:px-6">
+                <Card shapeIndex={0} className="px-4 py-6 md:px-6" data-tour="dash-progress">
                   <ProgressChart points={diag.progress} />
                 </Card>
               </div>
             </div>
           </Section>
 
-          <Section maxWidth="2xl" spacing="default">
-            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <Section maxWidth="2xl" spacing="default" data-tour="dash-papers">
+            {/* Tooltip anchors to this fixed-height header, not the table
+                below (which can run to many rows / off the bottom of the
+                viewport) — the Section still spotlights the whole block. */}
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-4" data-tour="dash-papers-heading">
               <div>
                 <p className="eyebrow mb-2">{td("completedEyebrow")}</p>
                 <h2 className="font-display text-3xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
@@ -186,15 +191,15 @@ export default async function DashboardPage({
         </>
       ) : (
         <Section maxWidth="lg" spacing="default">
-          <Card shapeIndex={3} className="py-12 text-center">
+          <Card shapeIndex={3} className="py-12 text-center" data-tour="dash-empty">
             <p className="eyebrow mb-3">{td("emptyEyebrow")}</p>
             <h2 className="mb-3 font-display text-3xl text-[#2C2C24]">{td("emptyTitle")}</h2>
             <p className="mx-auto mb-6 max-w-xl text-[#676256]">{td("emptyBody")}</p>
             <div className="flex flex-wrap justify-center gap-3">
-              <Link href="/placement">
+              <Link href="/placement" data-tour="dash-empty-placement">
                 <Button>{td("takePlacement")}</Button>
               </Link>
-              <Link href="/practice">
+              <Link href="/practice" data-tour="dash-empty-practice">
                 <Button variant="outline">{td("startPaper")}</Button>
               </Link>
             </div>
