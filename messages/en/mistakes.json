@@ -222,7 +222,6 @@
     "gradeAnswered": "Grade {count} answered",
     "qShort": "Q{number}",
     "basedOn": "Based on: {title}",
-    "missingParagraph": "Missing paragraph",
     "answer": "Answer",
     "needsWork": "Needs work",
     "youWrote": "You wrote",
