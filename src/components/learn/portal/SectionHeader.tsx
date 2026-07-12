@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
 
 // A portal section heading ("Top recommendations", "Latest news", …) with an
 // optional trailing link/action on the right — the mockups' recurring pattern.
@@ -20,7 +21,7 @@ export function SectionHeader({
             href={action.href}
             className="inline-flex flex-none items-center gap-1 text-sm font-bold text-[#5D7052] transition-colors hover:text-[#4A5A41]"
           >
-            {action.label} <ArrowRight size={14} weight="bold" aria-hidden />
+            {action.label} <HugeiconsIcon icon={ArrowRight01Icon} size={14} strokeWidth={2} aria-hidden />
           </Link>
         ) : (
           <button
@@ -28,7 +29,7 @@ export function SectionHeader({
             onClick={action.onClick}
             className="inline-flex flex-none items-center gap-1 text-sm font-bold text-[#5D7052] transition-colors hover:text-[#4A5A41]"
           >
-            {action.label} <ArrowRight size={14} weight="bold" aria-hidden />
+            {action.label} <HugeiconsIcon icon={ArrowRight01Icon} size={14} strokeWidth={2} aria-hidden />
           </button>
         ))}
     </div>

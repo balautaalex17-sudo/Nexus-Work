@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon";
 import type { CategoryGroup, FeedArticle } from "@/lib/teaching/feedTypes";
 import { SectionHeader } from "./SectionHeader";
 
@@ -63,7 +64,7 @@ export function CategoryColumns({
   return (
     <section>
       <SectionHeader title={t("portal.exploreByCategory")} />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {groups.map((g) => (
           <div key={g.name} className="rounded-[1.25rem] border border-[#DED8CF] bg-[#FEFEFA] p-4 shadow-soft">
             <button
@@ -74,9 +75,8 @@ export function CategoryColumns({
               <span className="font-display text-base font-bold text-[#2C2C24] group-hover:text-[#5D7052]">
                 {cap(g.name)}
               </span>
-              <ArrowUpRight
-                size={16}
-                weight="bold"
+              <HugeiconsIcon icon={ArrowUpRight01Icon}
+                size={16} strokeWidth={2}
                 aria-hidden
                 className="flex-none text-[#6E6A5B] transition-colors group-hover:text-[#5D7052]"
               />

@@ -2,7 +2,9 @@
 
 import { useState, type CSSProperties } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowRight, Check } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
+import Tick01Icon from "@hugeicons/core-free-icons/Tick01Icon";
 import { cn } from "@/lib/utils";
 import { interests } from "@/lib/teaching/stub";
 import { completeOnboardingAction } from "@/actions/teaching";
@@ -57,7 +59,7 @@ export function OnboardingFlow() {
               can never replay here. */}
           <button type="button" onClick={() => window.location.assign("/learn")} className="submit-btn">
             {t("done.start")}
-            <ArrowRight size={16} weight="bold" aria-hidden />
+            <HugeiconsIcon icon={ArrowRight01Icon} size={16} strokeWidth={2} aria-hidden />
           </button>
         </div>
         <div className="reveal mx-auto max-w-md text-left" style={delay(0.2)}>
@@ -89,7 +91,7 @@ export function OnboardingFlow() {
             className="submit-btn mt-7"
           >
             {t("continue")}
-            <ArrowRight size={16} weight="bold" aria-hidden />
+            <HugeiconsIcon icon={ArrowRight01Icon} size={16} strokeWidth={2} aria-hidden />
           </button>
         </div>
       )}
@@ -122,7 +124,7 @@ export function OnboardingFlow() {
             className="submit-btn mt-5"
           >
             {submitting ? t("level.submitting") : t("level.submit")}
-            <ArrowRight size={16} weight="bold" aria-hidden />
+            <HugeiconsIcon icon={ArrowRight01Icon} size={16} strokeWidth={2} aria-hidden />
           </button>
         </div>
       )}
@@ -154,7 +156,7 @@ function Chip({
           : "border-[#DED8CF] bg-[#FEFEFA] text-[#45403A] hover:border-[#5D7052]/50",
       )}
     >
-      {selected && <Check size={14} weight="bold" aria-hidden />}
+      {selected && <HugeiconsIcon icon={Tick01Icon} size={14} strokeWidth={2} aria-hidden />}
       {label}
     </button>
   );

@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Check, X } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import Tick01Icon from "@hugeicons/core-free-icons/Tick01Icon";
+import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
 import { BlobField } from "@/components/ui/BlobField";
@@ -62,7 +64,7 @@ export function SessionFlow() {
               aria-label={t("exitSession")}
               className="flex h-9 w-9 flex-none items-center justify-center rounded-full text-[#676256] transition-colors hover:bg-black/5"
             >
-              <X size={18} weight="bold" aria-hidden />
+              <HugeiconsIcon icon={Cancel01Icon} size={18} strokeWidth={2} aria-hidden />
             </button>
 
             <ol className="flex flex-1 items-center justify-center gap-1.5">
@@ -81,7 +83,7 @@ export function SessionFlow() {
                             : "bg-[#F0EBE5] text-[#6E6A5B]",
                       )}
                     >
-                      {done ? <Check size={12} weight="bold" /> : i + 1}
+                      {done ? <HugeiconsIcon icon={Tick01Icon} size={12} strokeWidth={2} /> : i + 1}
                     </span>
                     {i < STEPS.length - 1 && (
                       <span className={cn("h-0.5 w-4 rounded", i < stepIdx ? "bg-[#5D7052]" : "bg-[#E6DCCD]")} />

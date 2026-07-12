@@ -2,7 +2,9 @@
 
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
-import { Clock, MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon";
+import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
 import { cn } from "@/lib/utils";
 import type { ShowcaseStory } from "./demoData";
 
@@ -62,9 +64,8 @@ export function DemoFeed({
             className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 animate-spin rounded-full border-2 border-[#DED8CF] border-t-[#5D7052]"
           />
         ) : (
-          <MagnifyingGlass
-            size={20}
-            weight="bold"
+          <HugeiconsIcon icon={Search01Icon}
+            size={20} strokeWidth={2}
             className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#6E6A5B]"
             aria-hidden
           />
@@ -162,7 +163,7 @@ function Meta({ story, overlay = false, small = false }: { story: ShowcaseStory;
     >
       <span className="truncate">{source}</span>
       <span aria-hidden>·</span>
-      <Clock size={small ? 11 : 13} weight="bold" aria-hidden className="flex-none" />
+      <HugeiconsIcon icon={Clock01Icon} size={small ? 11 : 13} strokeWidth={2} aria-hidden className="flex-none" />
       <span className="whitespace-nowrap">{t("learnDemo.readTime", { minutes: story.minutes })}</span>
     </div>
   );

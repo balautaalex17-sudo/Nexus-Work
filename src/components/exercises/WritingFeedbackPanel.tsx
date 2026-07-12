@@ -1,6 +1,7 @@
 "use client";
 
-import { CaretRight } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ChevronRightIcon from "@hugeicons/core-free-icons/ChevronRightIcon";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { Exam } from "@/lib/exercises/types";
@@ -139,7 +140,7 @@ export function WritingFeedbackPanel({ feedback, exam }: WritingFeedbackPanelPro
                   className="text-[#5D7052] transition-transform duration-300 group-open:rotate-90"
                   aria-hidden
                 >
-                  <CaretRight size={16} weight="bold" />
+                  <HugeiconsIcon icon={ChevronRightIcon} size={16} strokeWidth={2} />
                 </span>
               </summary>
               <div className="mt-4 grid gap-3">

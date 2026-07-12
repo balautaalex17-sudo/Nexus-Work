@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { CaretDown } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ChevronDownIcon from "@hugeicons/core-free-icons/ChevronDownIcon";
 import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -332,29 +333,29 @@ export function MistakeLibrary({ mistakes, drillSets, onDrillPart }: MistakeLibr
                   <span className="status-pass">{t("library.resolvedCount", { count: resolvedCount })}</span>
                 </div>
               </div>
-              <div className="mt-4 flex flex-wrap items-center gap-3">
+              <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                 <button
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setOpenGroupKey(isOpen ? null : groupKey)}
                   data-tour={groupIndex === 0 ? "mist-dismiss" : undefined}
-                  className="inline-flex h-11 items-center gap-2 rounded-full border border-[#DED8CF] bg-white/70 px-6 text-sm font-bold text-[#4A4A40] transition hover:bg-[#E6DCCD]"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#DED8CF] bg-white/70 px-6 text-sm font-bold text-[#4A4A40] transition hover:bg-[#E6DCCD]"
                 >
                   {isOpen ? t("library.collapse") : t("library.expand")}
-                  <CaretDown
-                    weight="bold"
+                  <HugeiconsIcon icon={ChevronDownIcon} strokeWidth={2}
                     className={cn("faq-chevron h-4 w-4 text-[#5D7052]", isOpen && "open")}
                     aria-hidden
                   />
                 </button>
 
                 <div
-                  className="flex flex-wrap items-center gap-3 border-l border-[#DED8CF] pl-3"
+                  className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3 sm:border-l sm:border-[#DED8CF] sm:pl-3"
                   data-tour={groupIndex === 0 ? "mist-practice" : undefined}
                 >
                   <Button
                     type="button"
                     size="sm"
+                    className="!h-auto min-h-11 w-full !whitespace-normal py-2.5 text-center !leading-snug sm:w-auto sm:!h-11 sm:!whitespace-nowrap sm:py-0 sm:!leading-none"
                     onClick={() => onDrillPart(group.exam, group.part, "similar")}
                   >
                     {t("library.practiceSimilarPart")}
@@ -362,7 +363,7 @@ export function MistakeLibrary({ mistakes, drillSets, onDrillPart }: MistakeLibr
                   <button
                     type="button"
                     onClick={() => onDrillPart(group.exam, group.part, "exact")}
-                    className="text-sm font-bold text-[#676256] underline underline-offset-2 hover:text-[#2C2C24]"
+                    className="text-center text-sm font-bold text-[#676256] underline underline-offset-2 hover:text-[#2C2C24] sm:text-left"
                   >
                     {t("library.practiceExactPart")}
                   </button>

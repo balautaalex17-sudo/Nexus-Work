@@ -2,7 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { CaretDown, Pause, Play } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ChevronDownIcon from "@hugeicons/core-free-icons/ChevronDownIcon";
+import PauseIcon from "@hugeicons/core-free-icons/PauseIcon";
+import PlayIcon from "@hugeicons/core-free-icons/PlayIcon";
 import { cn } from "@/lib/utils";
 import { listening } from "@/lib/teaching/stub";
 
@@ -68,7 +71,7 @@ export function ListeningBlock({ onDone }: { onDone: () => void }) {
           onClick={toggle}
           aria-label={playing ? t("reader.pause") : t("reader.play")}
         >
-          {playing ? <Pause size={15} weight="fill" /> : <Play size={15} weight="fill" />}
+          {playing ? <HugeiconsIcon icon={PauseIcon} size={15} strokeWidth={2.25} /> : <HugeiconsIcon icon={PlayIcon} size={15} strokeWidth={2.25} />}
         </button>
         <span className="audio-player__time">{mmss(elapsed)}</span>
         <div className="h-1.5 min-w-[90px] flex-1 overflow-hidden rounded-full bg-[#E6DCCD]">
@@ -82,7 +85,7 @@ export function ListeningBlock({ onDone }: { onDone: () => void }) {
         onClick={() => setShowText((v) => !v)}
         className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[#5D7052]"
       >
-        <CaretDown size={14} weight="bold" className={cn("transition-transform", showText && "rotate-180")} />
+        <HugeiconsIcon icon={ChevronDownIcon} size={14} strokeWidth={2} className={cn("transition-transform", showText && "rotate-180")} />
         {showText ? t("reader.hideTranscript") : t("reader.showTranscript")}
       </button>
 

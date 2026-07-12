@@ -2,14 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import {
-  Export,
-  FacebookLogo,
-  LinkSimple,
-  ThumbsDown,
-  ThumbsUp,
-  XLogo,
-} from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import Share08Icon from "@hugeicons/core-free-icons/Share08Icon";
+import Facebook02Icon from "@hugeicons/core-free-icons/Facebook02Icon";
+import Link01Icon from "@hugeicons/core-free-icons/Link01Icon";
+import ThumbsDownIcon from "@hugeicons/core-free-icons/ThumbsDownIcon";
+import ThumbsUpIcon from "@hugeicons/core-free-icons/ThumbsUpIcon";
+import NewTwitterIcon from "@hugeicons/core-free-icons/NewTwitterIcon";
 import { cn } from "@/lib/utils";
 
 // Stateless — no server call, no persistence (deliberate plan decision: the
@@ -69,7 +68,7 @@ export function FeedbackShareRow({
                 onClick={() => setVoted(true)}
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#DED8CF] bg-[#FEFEFA] px-3 py-1.5 text-xs font-bold text-[#45403A] transition-colors hover:border-[#5D7052]/40 hover:text-[#5D7052] active:scale-[0.98]"
               >
-                <ThumbsUp size={13} weight="bold" aria-hidden />
+                <HugeiconsIcon icon={ThumbsUpIcon} size={13} strokeWidth={2} aria-hidden />
                 {t("reader.yes")}
               </button>
               <button
@@ -77,7 +76,7 @@ export function FeedbackShareRow({
                 onClick={() => setVoted(true)}
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#DED8CF] bg-[#FEFEFA] px-3 py-1.5 text-xs font-bold text-[#45403A] transition-colors hover:border-[#5D7052]/40 hover:text-[#5D7052] active:scale-[0.98]"
               >
-                <ThumbsDown size={13} weight="bold" aria-hidden />
+                <HugeiconsIcon icon={ThumbsDownIcon} size={13} strokeWidth={2} aria-hidden />
                 {t("reader.no")}
               </button>
             </div>
@@ -96,7 +95,7 @@ export function FeedbackShareRow({
                 aria-label={t("reader.shareArticle")}
                 className="flex h-9 w-9 items-center justify-center rounded-full border border-[#DED8CF] bg-[#FEFEFA] text-[#45403A] transition-colors hover:border-[#5D7052]/40 hover:text-[#5D7052] active:scale-[0.95]"
               >
-                <Export size={15} weight="bold" aria-hidden />
+                <HugeiconsIcon icon={Share08Icon} size={15} strokeWidth={2} aria-hidden />
               </button>
             )}
             <button
@@ -111,7 +110,7 @@ export function FeedbackShareRow({
                   : "border-[#DED8CF] bg-[#FEFEFA] text-[#45403A] hover:border-[#5D7052]/40 hover:text-[#5D7052]",
               )}
             >
-              <LinkSimple size={15} weight="bold" aria-hidden />
+              <HugeiconsIcon icon={Link01Icon} size={15} strokeWidth={2} aria-hidden />
             </button>
             <a
               href={`https://twitter.com/intent/tweet?url=${encoded}`}
@@ -120,7 +119,7 @@ export function FeedbackShareRow({
               aria-label={t("reader.shareOnX")}
               className="flex h-9 w-9 items-center justify-center rounded-full border border-[#DED8CF] bg-[#FEFEFA] text-[#45403A] transition-colors hover:border-[#5D7052]/40 hover:text-[#5D7052] active:scale-[0.95]"
             >
-              <XLogo size={15} weight="bold" aria-hidden />
+              <HugeiconsIcon icon={NewTwitterIcon} size={15} strokeWidth={2} aria-hidden />
             </a>
             <a
               href={`https://www.facebook.com/sharer/sharer.php?u=${encoded}`}
@@ -129,7 +128,7 @@ export function FeedbackShareRow({
               aria-label={t("reader.shareOnFacebook")}
               className="flex h-9 w-9 items-center justify-center rounded-full border border-[#DED8CF] bg-[#FEFEFA] text-[#45403A] transition-colors hover:border-[#5D7052]/40 hover:text-[#5D7052] active:scale-[0.95]"
             >
-              <FacebookLogo size={15} weight="bold" aria-hidden />
+              <HugeiconsIcon icon={Facebook02Icon} size={15} strokeWidth={2} aria-hidden />
             </a>
           </div>
         </div>

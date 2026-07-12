@@ -8,7 +8,7 @@
     "eyebrow": "Épreuve en direct",
     "headline": "Regardez-le vous <accent>enseigner</accent>.",
     "lede": "Il corrige vos réponses et explique pourquoi, pour que vous progressiez vraiment.",
-    "subcopy": "Des épreuves complètes pour 9 examens en anglais, en espagnol et en français. Chacune est générée à la volée, corrigée dès que vous terminez, et expliquée pour que la leçon reste vraiment.",
+    "subcopy": "Des épreuves complètes pour 9 examens en anglais, en espagnol et en français. Chacune est générée spécialement pour vous, corrigée dès que vous terminez, et expliquée pour que la leçon reste vraiment.",
     "startPractising": "Commencer à s’entraîner",
     "seeHowItWorks": "Voir comment ça marche",
     "everySkill": "Toutes les compétences",
@@ -153,7 +153,7 @@
     "playMyAnswer": "Écouter ma réponse"
   },
   "differentiator": {
-    "text": "Pas une banque de questions. Chaque épreuve est rédigée à neuf et corrigée selon le vrai barème."
+    "text": "Chaque épreuve est générée à la volée et corrigée selon le vrai barème, jamais recyclée."
   },
   "stats": {
     "exams": {

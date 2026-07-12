@@ -1,6 +1,7 @@
 "use client";
 
-import { GearSix } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import Settings02Icon from "@hugeicons/core-free-icons/Settings02Icon";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -55,7 +56,7 @@ export function SettingsNavButton({
           : "text-[#2C2C24]/70 hover:bg-[#5D7052]/5 hover:text-[#5D7052]",
       )}
     >
-      <GearSix size={18} weight="regular" aria-hidden="true" />
+      <HugeiconsIcon icon={Settings02Icon} size={18} aria-hidden="true" />
     </Link>
   );
 }

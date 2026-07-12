@@ -3,7 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { ArrowRight, MagnifyingGlass, X } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
+import ChevronDownIcon from "@hugeicons/core-free-icons/ChevronDownIcon";
+import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
+import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import { cn } from "@/lib/utils";
 import {
   theoryTopicLabel,
@@ -16,17 +20,21 @@ import { getTheoryContentAction } from "@/actions/teaching";
 import { LanguageSelect } from "./ExploreFeed";
 
 // The Theory notebook BODY — a language switcher (English/Spanish/French, same
-// control as Discover/Vocabulary) + search + level/topic controls + the grouped
-// (or searched) list of entries. Rendered BOTH as the Learn feed's in-page
-// "Theory" tab (so switching is instant, like Discover/Vocabulary) AND on the
-// standalone /learn/theory route. Takes lightweight list items (no markdown
-// body) so the client bundle stays small; a different language's items are
-// fetched on demand via getTheoryContentAction (the full entry arrays,
-// including every markdown body, never reach the client). Organized by CEFR
-// level (A1 → C2) to match the grammar syllabus; a level chip narrows to one
-// level, a topic <select> narrows to one grammar area, and search is its own
-// lens across everything. Only levels/topics that actually have entries are
-// shown. English, French, and Spanish all have full A1-C2 notebooks.
+// control as Discover/Vocabulary) + search + a topic filter + the grammar
+// syllabus as one COLLAPSIBLE ACCORDION PER CEFR LEVEL (A1 → C2). Rendered BOTH
+// as the Learn feed's in-page "Theory" tab (so switching is instant, like
+// Discover/Vocabulary) AND on the standalone /learn/theory route. Takes
+// lightweight list items (no markdown body) so the client bundle stays small; a
+// different language's items are fetched on demand via getTheoryContentAction
+// (the full entry arrays, including every markdown body, never reach the
+// client).
+//
+// Every level starts COLLAPSED: you see all six level headers (code + name +
+// lesson count) at a glance and tap the one you want — one tap to C2, no
+// scrolling through the whole syllabus. Search is its own flat lens across
+// everything; the topic <select> narrows to one grammar area within the
+// accordions. Only levels/topics that actually have entries are shown. English,
+// French, and Spanish all have full A1-C2 notebooks.
 
 const LEVELS: CefrLevel[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
@@ -87,9 +95,21 @@ export function TheoryBody({
     C2: t("theory.levelProficient"),
   };
 
-  const [level, setLevel] = useState<CefrLevel | "all">("all");
   const [topic, setTopic] = useState<TheoryTopicId | "all">("all");
   const [query, setQuery] = useState("");
+  // Which level accordions are open. All collapsed on load (and reset whenever
+  // the notebook language changes, since a new language brings new levels).
+  const [openLevels, setOpenLevels] = useState<Set<CefrLevel>>(() => new Set());
+  const toggleLevel = (l: CefrLevel) =>
+    setOpenLevels((prev) => {
+      const next = new Set(prev);
+      if (next.has(l)) next.delete(l);
+      else next.add(l);
+      return next;
+    });
+  useEffect(() => {
+    setOpenLevels(new Set());
+  }, [currentLang]);
 
   // Levels that actually have content, in CEFR order.
   const levels = useMemo(() => {
@@ -106,7 +126,7 @@ export function TheoryBody({
     [items, topic],
   );
 
-  // Search is its own lens, across all levels (ignores the level chip).
+  // Search is its own lens, across all levels (a flat result grid).
   const results = useMemo(() => {
     if (!searching) return [];
     return byTopic
@@ -119,12 +139,12 @@ export function TheoryBody({
       .sort((a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level));
   }, [byTopic, q, searching, currentLang]);
 
-  // Browse mode: a section per level (A1 → C2), each grouped/sorted by topic so
-  // related grammar points sit together. Empty levels are dropped.
+  // Browse mode: one accordion per level (A1 → C2), each grouped/sorted by topic
+  // so related grammar points sit together. Empty levels (after the topic
+  // filter) are dropped.
   const groups = useMemo(() => {
     if (searching) return [];
     return levels
-      .filter((l) => level === "all" || l === level)
       .map((l) => ({
         level: l,
         entries: byTopic
@@ -132,7 +152,7 @@ export function TheoryBody({
           .sort((a, b) => topics.indexOf(a.topic) - topics.indexOf(b.topic) || a.title.localeCompare(b.title)),
       }))
       .filter((g) => g.entries.length > 0);
-  }, [byTopic, levels, level, topics, searching]);
+  }, [byTopic, levels, topics, searching]);
 
   return (
     <div className="space-y-5">
@@ -145,9 +165,8 @@ export function TheoryBody({
         </div>
       )}
       <div className={cn("relative", switching && "opacity-60")}>
-        <MagnifyingGlass
-          size={20}
-          weight="bold"
+        <HugeiconsIcon icon={Search01Icon}
+          size={20} strokeWidth={2}
           className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#6E6A5B]"
           aria-hidden
         />
@@ -165,20 +184,14 @@ export function TheoryBody({
             aria-label={t("theory.clearSearch")}
             className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#6E6A5B] transition-colors hover:text-[#45403A]"
           >
-            <X size={16} weight="bold" aria-hidden />
+            <HugeiconsIcon icon={Cancel01Icon} size={16} strokeWidth={2} aria-hidden />
           </button>
         )}
       </div>
 
-      {/* One controls row — level chips (primary, matches the A1→C2 syllabus) +
-          a topic <select> to narrow a grammar area. */}
-      <div className="flex items-center gap-2">
-        <div className="no-scrollbar -mx-1 flex flex-1 gap-2 overflow-x-auto px-1 pb-1">
-          <Chip label={t("theory.allLevels")} active={level === "all"} onClick={() => setLevel("all")} />
-          {levels.map((l) => (
-            <Chip key={l} label={l} active={level === l} onClick={() => setLevel(l)} />
-          ))}
-        </div>
+      {/* Topic filter — narrows to one grammar area across every level. Styled
+          as the same card family as the level accordions below it. */}
+      <div className="relative">
         <label className="sr-only" htmlFor="theory-topic">
           {t("theory.grammarArea")}
         </label>
@@ -186,7 +199,7 @@ export function TheoryBody({
           id="theory-topic"
           value={topic}
           onChange={(e) => setTopic(e.target.value as TheoryTopicId | "all")}
-          className="flex-none rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-2 pl-3 pr-7 text-sm font-semibold text-[#45403A] outline-none transition-colors focus:border-[#5D7052]"
+          className="w-full appearance-none rounded-[1.25rem] border border-[#DED8CF] bg-[#FEFEFA] px-4 py-4 text-left text-sm font-semibold text-[#45403A] shadow-soft outline-none transition-colors hover:border-[#5D7052]/50 focus:border-[#5D7052]"
           aria-label={t("theory.grammarArea")}
           title={t("theory.grammarAreaTitle")}
         >
@@ -197,6 +210,11 @@ export function TheoryBody({
             </option>
           ))}
         </select>
+        <HugeiconsIcon icon={ChevronDownIcon}
+          size={16} strokeWidth={2}
+          aria-hidden
+          className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#5D7052]"
+        />
       </div>
 
       {searching ? (
@@ -215,23 +233,43 @@ export function TheoryBody({
       ) : groups.length === 0 ? (
         <EmptyState />
       ) : (
-        <div className="space-y-8">
-          {groups.map((g) => (
-            <section key={g.level} className="space-y-3">
-              <div className="flex items-baseline justify-between gap-3 border-b border-[#DED8CF] pb-2">
-                <h2 className="flex items-baseline gap-2.5 font-display text-lg font-bold text-[#2C2C24]">
-                  {g.level}
-                  <span className="text-sm font-semibold text-[#6E6A5B]">{levelName[g.level]}</span>
-                </h2>
-                <span className="flex-none text-xs font-semibold text-[#6E6A5B]">{g.entries.length}</span>
-              </div>
-              <div className="grid gap-3 md:grid-cols-2">
-                {g.entries.map((e) => (
-                  <EntryCard key={e.id} entry={e} lang={currentLang} />
-                ))}
-              </div>
-            </section>
-          ))}
+        <div className="space-y-3">
+          {groups.map((g) => {
+            const open = openLevels.has(g.level);
+            return (
+              <section key={g.level}>
+                <button
+                  type="button"
+                  onClick={() => toggleLevel(g.level)}
+                  aria-expanded={open}
+                  className={cn(
+                    "flex w-full items-center justify-between gap-3 rounded-[1.25rem] border bg-[#FEFEFA] px-4 py-4 text-left shadow-soft transition-colors hover:border-[#5D7052]/50 active:scale-[0.995]",
+                    open ? "border-[#5D7052]/50" : "border-[#DED8CF]",
+                  )}
+                >
+                  <span className="flex items-baseline gap-2.5">
+                    <span className="font-display text-lg font-bold text-[#2C2C24]">{g.level}</span>
+                    <span className="text-sm font-semibold text-[#6E6A5B]">{levelName[g.level]}</span>
+                  </span>
+                  <span className="flex flex-none items-center gap-3">
+                    <span className="text-xs font-semibold text-[#6E6A5B]">{g.entries.length}</span>
+                    <HugeiconsIcon icon={ChevronDownIcon}
+                      size={16} strokeWidth={2}
+                      aria-hidden
+                      className={cn("text-[#5D7052] transition-transform", open && "rotate-180")}
+                    />
+                  </span>
+                </button>
+                {open && (
+                  <div className="mt-3 grid gap-3 md:grid-cols-2">
+                    {g.entries.map((e) => (
+                      <EntryCard key={e.id} entry={e} lang={currentLang} />
+                    ))}
+                  </div>
+                )}
+              </section>
+            );
+          })}
         </div>
       )}
     </div>
@@ -260,7 +298,7 @@ function EntryCard({
         <span className="mt-1 block font-display text-lg font-bold leading-tight text-[#2C2C24]">{entry.title}</span>
         <span className="mt-0.5 block line-clamp-2 text-sm leading-snug text-[#676256]">{entry.summary}</span>
       </span>
-      <ArrowRight size={18} weight="bold" className="flex-none text-[#5D7052]" aria-hidden />
+      <HugeiconsIcon icon={ArrowRight01Icon} size={18} strokeWidth={2} className="flex-none text-[#5D7052]" aria-hidden />
     </Link>
   );
 }
@@ -272,23 +310,5 @@ function EmptyState() {
       <p className="font-display text-xl font-bold text-[#2C2C24]">{t("theory.emptyTitle")}</p>
       <p className="mx-auto mt-1 max-w-sm text-sm text-[#676256]">{t("theory.emptyBody")}</p>
     </div>
-  );
-}
-
-function Chip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn(
-        "whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition-colors max-lg:py-2.5",
-        active
-          ? "border-[#5D7052] bg-[#5D7052] text-white"
-          : "border-[#DED8CF] bg-[#FEFEFA] text-[#45403A] hover:border-[#5D7052]/50",
-      )}
-    >
-      {label}
-    </button>
   );
 }

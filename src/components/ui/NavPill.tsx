@@ -23,6 +23,10 @@ interface NavPillProps {
    *  floating offset. Used by the landing so the page opens with the nav at
    *  the top (sticky `top-4` shifts the pill down even at scroll 0). */
   flushTop?: boolean;
+  /** Skip the <400px brand-label hiding. Safe when leftSlot/rightSlot are
+   *  icon-only (the authenticated app shell) — the width guard exists only
+   *  for the landing's text auth links (Log in / Sign up in RO/ES). */
+  alwaysShowBrandLabel?: boolean;
 }
 
 export function NavPill({
@@ -33,6 +37,7 @@ export function NavPill({
   rightSlot,
   candidateEmail,
   flushTop = false,
+  alwaysShowBrandLabel = false,
 }: NavPillProps) {
   const router = useRouter();
   const [optimisticHref, setOptimisticHref] = useState<string | null>(null);
@@ -77,7 +82,14 @@ export function NavPill({
             <LogoMark size={36} />
             {/* Long-locale nav labels (RO "Autentificare"/ES "Iniciar sesión") need
                 the width on narrow phones; the LogoMark stays as the brand. */}
-            <span className="whitespace-nowrap hidden min-[400px]:inline">{brandLabel}</span>
+            <span
+              className={cn(
+                "whitespace-nowrap",
+                !alwaysShowBrandLabel && "hidden min-[400px]:inline",
+              )}
+            >
+              {brandLabel}
+            </span>
           </Link>
           {leftSlot}
         </div>

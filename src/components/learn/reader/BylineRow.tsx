@@ -1,7 +1,9 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { BookmarkSimple, Clock } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import Bookmark01Icon from "@hugeicons/core-free-icons/Bookmark01Icon";
+import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon";
 import { cn } from "@/lib/utils";
 
 export function BylineRow({
@@ -44,7 +46,7 @@ export function BylineRow({
         )}
         <span aria-hidden>·</span>
         <span className="inline-flex items-center gap-1">
-          <Clock size={12} weight="bold" aria-hidden />
+          <HugeiconsIcon icon={Clock01Icon} size={12} strokeWidth={2} aria-hidden />
           {t("reader.minRead", { count: minutes })}
         </span>
       </div>
@@ -61,7 +63,7 @@ export function BylineRow({
             : "border-[#DED8CF] bg-[#FEFEFA] text-[#45403A] hover:border-[#5D7052]/40 hover:text-[#5D7052]",
         )}
       >
-        <BookmarkSimple size={14} weight={saved ? "fill" : "regular"} aria-hidden />
+        <HugeiconsIcon icon={Bookmark01Icon} size={14} strokeWidth={saved ? 2.25 : 1.5} aria-hidden />
         {saved ? t("reader.savedArticleState") : t("reader.saveArticle")}
       </button>
     </div>

@@ -1,4 +1,6 @@
-import { ArrowLeft, CaretRight } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
+import ChevronRightIcon from "@hugeicons/core-free-icons/ChevronRightIcon";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { getCommittedPlan } from "@/actions/studyPlan";
@@ -104,7 +106,7 @@ export default async function StudyPlanPage() {
   return (
     <Section maxWidth="2xl" spacing="sm" className="!pt-2 md:!pt-4">
       <Link href="/dashboard" className="begin-button !px-5 !py-2 !text-xs mb-4">
-        <ArrowLeft size={14} weight="bold" aria-hidden />
+        <HugeiconsIcon icon={ArrowLeft01Icon} size={14} strokeWidth={2} aria-hidden />
         {t("backToDashboard")}
       </Link>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
@@ -148,9 +150,8 @@ export default async function StudyPlanPage() {
 
       <details className="group mt-8">
         <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-bold text-[#5D7052] [&::-webkit-details-marker]:hidden">
-          <CaretRight
-            size={16}
-            weight="bold"
+          <HugeiconsIcon icon={ChevronRightIcon}
+            size={16} strokeWidth={2}
             aria-hidden
             className="transition-transform duration-300 group-open:rotate-90"
           />

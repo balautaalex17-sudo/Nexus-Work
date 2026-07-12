@@ -3,7 +3,10 @@
 import { useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowsClockwise } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
+import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
+import ArrowReloadHorizontalIcon from "@hugeicons/core-free-icons/ArrowReloadHorizontalIcon";
 import { cn } from "@/lib/utils";
 import type { VocabularyWord } from "@/lib/teaching/feedTypes";
 import { buildCloze } from "@/lib/teaching/cloze";
@@ -115,7 +118,7 @@ export function FlashcardDeck({ words }: { words: VocabularyWord[] }) {
           onClick={() => go(-1)}
           className="submit-btn !bg-transparent !text-[#45403A] !shadow-none border border-[#DED8CF]"
         >
-          <ArrowLeft size={16} weight="bold" aria-hidden />
+          <HugeiconsIcon icon={ArrowLeft01Icon} size={16} strokeWidth={2} aria-hidden />
           {t("prev")}
         </button>
         <button
@@ -126,12 +129,12 @@ export function FlashcardDeck({ words }: { words: VocabularyWord[] }) {
           {t("listen")}
         </button>
         <button type="button" onClick={onShuffle} className="submit-btn !bg-transparent !text-[#45403A] !shadow-none border border-[#DED8CF]">
-          <ArrowsClockwise size={16} weight="bold" aria-hidden />
+          <HugeiconsIcon icon={ArrowReloadHorizontalIcon} size={16} strokeWidth={2} aria-hidden />
           {t("shuffle")}
         </button>
         <button type="button" onClick={() => go(1)} className="submit-btn">
           {t("next")}
-          <ArrowRight size={16} weight="bold" aria-hidden />
+          <HugeiconsIcon icon={ArrowRight01Icon} size={16} strokeWidth={2} aria-hidden />
         </button>
       </div>
 

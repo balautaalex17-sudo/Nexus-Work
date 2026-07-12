@@ -1,4 +1,5 @@
-import { CaretDown } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ChevronDownIcon from "@hugeicons/core-free-icons/ChevronDownIcon";
 import { cn } from "@/lib/utils";
 import { forwardRef, type SelectHTMLAttributes } from "react";
 
@@ -17,9 +18,8 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
         >
           {children}
         </select>
-        <CaretDown
-          aria-hidden
-          weight="bold"
+        <HugeiconsIcon icon={ChevronDownIcon}
+          aria-hidden strokeWidth={2}
           size={14}
           className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#5D7052]"
         />

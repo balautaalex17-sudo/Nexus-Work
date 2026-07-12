@@ -1,6 +1,7 @@
 "use client";
 
-import { Question } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import CircleQuestionMarkIcon from "@hugeicons/core-free-icons/CircleQuestionMarkIcon";
 import { useTranslations } from "next-intl";
 import { useTours } from "./TourProvider";
 
@@ -15,7 +16,7 @@ export function HelpButton() {
       title={t("helpLabel")}
       className="flex h-9 w-9 items-center justify-center rounded-full text-[#676256] transition-colors hover:bg-[#5D7052]/10 hover:text-[#2C2C24]"
     >
-      <Question size={20} weight="bold" aria-hidden />
+      <HugeiconsIcon icon={CircleQuestionMarkIcon} size={20} strokeWidth={2} aria-hidden />
     </button>
   );
 }

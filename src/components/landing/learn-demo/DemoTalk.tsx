@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowDown } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
 import type { DemoTalkExchange } from "./demoData";
 
 // The demo's Talk tab: a canned 2-bubble exchange (preset stories carry their
@@ -58,7 +59,7 @@ export function DemoTalk({ talk }: { talk: DemoTalkExchange }) {
           </div>
 
           <div className="flex justify-center">
-            <ArrowDown size={18} weight="bold" className="text-[#8F5E35]" aria-hidden />
+            <HugeiconsIcon icon={ArrowDown01Icon} size={18} strokeWidth={2} className="text-[#8F5E35]" aria-hidden />
           </div>
 
           <div className="rounded-2xl border border-[#5D7052]/30 bg-[#5D7052]/8 p-4">

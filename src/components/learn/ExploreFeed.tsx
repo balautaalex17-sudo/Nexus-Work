@@ -2,9 +2,12 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowClockwise, ArrowRight, MagnifyingGlass, X } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import Refresh01Icon from "@hugeicons/core-free-icons/Refresh01Icon";
+import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
+import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
+import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import { cn } from "@/lib/utils";
-import { useHideOnScroll } from "@/lib/useHideOnScroll";
 import { emitTourEvent } from "@/components/tours/tourBus";
 import { useTours } from "@/components/tours/TourProvider";
 import { activeTopic, topics } from "@/lib/teaching/stub";
@@ -101,7 +104,6 @@ export function ExploreFeed({
   const [refreshing, setRefreshing] = useState(false);
   const [cooling, setCooling] = useState(false);
   const [refreshNote, setRefreshNote] = useState<string | null>(null);
-  const hidden = useHideOnScroll();
   // Set inside openTopic() — every USER-INITIATED topic fetch (search submit,
   // a chip/tag/tile click) — so the tour-walkthrough "learn:feedLoaded" event
   // fires on any of those success paths. Initial mount and background
@@ -321,19 +323,12 @@ export function ExploreFeed({
 
       {tab === "discover" && (
         <>
-          {/* Sticky on mobile so search stays reachable while scrolling; offset
-              clears the floating NavPill. Static on desktop. */}
-          <div
-            className={cn(
-              "sticky top-[calc(env(safe-area-inset-top)+4.25rem)] z-20 -mx-4 bg-[#fdfcf8]/85 px-4 py-2 backdrop-blur-md transition-transform duration-300 ease-out sm:static sm:mx-0 sm:translate-y-0 sm:bg-transparent sm:px-0 sm:py-0 sm:backdrop-blur-none",
-              hidden && "max-md:-translate-y-[250%]",
-            )}
-          >
+          {/* Normal in-flow content — scrolls away with the page, never sticky. */}
+          <div>
             <form onSubmit={submit} data-tour="learn-search" className="flex gap-2">
               <div className="relative flex-1">
-                <MagnifyingGlass
-                  size={20}
-                  weight="bold"
+                <HugeiconsIcon icon={Search01Icon}
+                  size={20} strokeWidth={2}
                   className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#6E6A5B]"
                   aria-hidden
                 />
@@ -351,7 +346,7 @@ export function ExploreFeed({
                     aria-label={t("feed.clearSearch")}
                     className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#6E6A5B] transition-colors hover:text-[#45403A]"
                   >
-                    <X size={16} weight="bold" aria-hidden />
+                    <HugeiconsIcon icon={Cancel01Icon} size={16} strokeWidth={2} aria-hidden />
                   </button>
                 )}
               </div>
@@ -378,7 +373,7 @@ export function ExploreFeed({
                 aria-label={t("feed.dismiss")}
                 className="flex-none rounded-full p-1 text-[#6E6A5B] transition-colors hover:text-[#45403A] max-lg:flex max-lg:h-10 max-lg:w-10 max-lg:items-center max-lg:justify-center"
               >
-                <X size={16} weight="bold" aria-hidden />
+                <HugeiconsIcon icon={Cancel01Icon} size={16} strokeWidth={2} aria-hidden />
               </button>
             </div>
           )}
@@ -528,7 +523,7 @@ function ForYouPortal({
                 href="#latest-news"
                 className="inline-flex items-center gap-1 self-end pr-1 text-sm font-bold text-[#5D7052] transition-colors hover:text-[#4A5A41] max-lg:py-3 max-lg:-my-3"
               >
-                {t("portal.seeMore")} <ArrowRight size={14} weight="bold" aria-hidden />
+                {t("portal.seeMore")} <HugeiconsIcon icon={ArrowRight01Icon} size={14} strokeWidth={2} aria-hidden />
               </a>
             </div>
           )}
@@ -540,7 +535,7 @@ function ForYouPortal({
           {top.length > 0 && (
             <section>
               <SectionHeader title={t("portal.topRecommendations")} />
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {top.map((item) => (
                   <StoryCard key={item.id} item={item} />
                 ))}
@@ -593,7 +588,7 @@ function TopicPortal({
           {top.length > 0 && (
             <section>
               <SectionHeader title={t("portal.topTopicStories", { topic: cap(topic) })} />
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {top.map((item) => (
                   <StoryCard key={item.id} item={item} />
                 ))}
@@ -668,7 +663,7 @@ function LatestSection({
             disabled={remaining > 0 ? false : refreshDisabled}
             className="inline-flex items-center gap-2 rounded-full border border-[#DED8CF] bg-[#FBFAF4] px-5 py-2.5 text-sm font-bold text-[#45403A] transition-colors hover:border-[#5D7052]/50 hover:text-[#5D7052] active:scale-[0.98] disabled:opacity-50"
           >
-            <ArrowClockwise size={15} weight="bold" aria-hidden />
+            <HugeiconsIcon icon={Refresh01Icon} size={15} strokeWidth={2} aria-hidden />
             {remaining > 0 ? t("portal.loadMore") : t("feed.refreshTitle")}
           </button>
         </div>
@@ -745,7 +740,7 @@ function RefreshButton({
       title={t("feed.refreshTitle")}
       className="flex-none rounded-full border border-[#DED8CF] bg-[#FEFEFA] p-2.5 text-[#5D7052] transition-colors hover:border-[#5D7052]/50 disabled:opacity-50"
     >
-      <ArrowClockwise size={18} weight="bold" className={cn(spinning && "animate-spin")} aria-hidden />
+      <HugeiconsIcon icon={Refresh01Icon} size={18} strokeWidth={2} className={cn(spinning && "animate-spin")} aria-hidden />
     </button>
   );
 }
@@ -827,7 +822,7 @@ function PortalSkeleton() {
       <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-4">
           <div className="h-6 w-56 animate-pulse rounded bg-[#EDE8E1]" />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 3 }).map((_, i) => (
               <div key={i} className="overflow-hidden rounded-[1.25rem] bg-[#FEFEFA] shadow-soft">
                 <div className="aspect-[16/10] w-full animate-pulse bg-[#EDE8E1]" />

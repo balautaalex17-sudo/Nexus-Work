@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Check } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import Tick01Icon from "@hugeicons/core-free-icons/Tick01Icon";
 import { Card } from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 import { getOnboardingProgressAction, type OnboardingProgress } from "@/actions/teaching";
@@ -55,7 +56,7 @@ export function GetStartedChecklist() {
                   done ? "border-[#5D7052] bg-[#5D7052] text-white" : "border-[#DED8CF] bg-transparent",
                 )}
               >
-                {done ? <Check size={13} weight="bold" /> : null}
+                {done ? <HugeiconsIcon icon={Tick01Icon} size={13} strokeWidth={2} /> : null}
               </span>
               <span
                 className={cn(

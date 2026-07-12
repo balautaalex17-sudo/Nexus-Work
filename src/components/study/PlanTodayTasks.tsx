@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { Check } from "@phosphor-icons/react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import Tick01Icon from "@hugeicons/core-free-icons/Tick01Icon";
 import { useTranslations } from "next-intl";
 import { togglePlanTask } from "@/actions/studyPlan";
 import { Button } from "@/components/ui/Button";
@@ -90,7 +91,7 @@ export function PlanTodayTasks({ view, today }: { view: CommittedPlanView; today
                   : "border-[#8F5E35] bg-[#FFFCF4] hover:border-[#5D7052]"
               }`}
             >
-              {done ? <Check size={18} weight="bold" aria-hidden /> : null}
+              {done ? <HugeiconsIcon icon={Tick01Icon} size={18} strokeWidth={2} aria-hidden /> : null}
             </button>
             <div className="min-w-0 flex-1">
               <p className={`font-bold text-[#2C2C24] ${done ? "line-through decoration-[#5D7052]/40" : ""}`}>

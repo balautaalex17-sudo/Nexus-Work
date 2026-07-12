@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
+import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon";
 import type { ArticleBlock, FeedArticle, ReadableArticle, WordEntry, WordStatus } from "@/lib/teaching/feedTypes";
 import {
   getDueReviewsAction,
@@ -183,7 +185,7 @@ export function ArticleReader({
         <PerfMarker label="open article" category="article" />
       )}
       <Link href="/learn" className="begin-button !px-5 !py-2 !text-xs">
-        <ArrowLeft size={14} weight="bold" aria-hidden />
+        <HugeiconsIcon icon={ArrowLeft01Icon} size={14} strokeWidth={2} aria-hidden />
         {t("reader.backToFeedLink")}
       </Link>
 
@@ -246,7 +248,7 @@ export function ArticleReader({
               className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[#5D7052]"
             >
               {t("reader.readOriginal", { source: article.source })}
-              <ArrowUpRight size={14} weight="bold" aria-hidden />
+              <HugeiconsIcon icon={ArrowUpRight01Icon} size={14} strokeWidth={2} aria-hidden />
             </a>
           )}
 
@@ -268,7 +270,7 @@ export function ArticleReader({
 
           <div className="mt-5 text-center">
             <Link href="/learn" className="begin-button">
-              <ArrowLeft size={14} weight="bold" aria-hidden />
+              <HugeiconsIcon icon={ArrowLeft01Icon} size={14} strokeWidth={2} aria-hidden />
               {t("reader.backToFeedLink")}
             </Link>
           </div>

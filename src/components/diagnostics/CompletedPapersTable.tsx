@@ -1,4 +1,5 @@
-import { FileText } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import File02Icon from "@hugeicons/core-free-icons/File02Icon";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/Button";
@@ -15,7 +16,7 @@ export async function CompletedPapersTable({ history }: { history: HistoryRow[] 
     return (
       <Card shapeIndex={0} className="grid gap-6 p-8 md:grid-cols-[auto_1fr] md:items-center md:p-10">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-[#DED8CF] bg-[#FFFCF4] text-[#5D7052] md:mx-0">
-          <FileText size={26} weight="regular" aria-hidden />
+          <HugeiconsIcon icon={File02Icon} size={26} aria-hidden />
         </div>
         <div className="text-center md:text-left">
           <p className="mb-2 font-display text-2xl font-bold text-[#2C2C24]">

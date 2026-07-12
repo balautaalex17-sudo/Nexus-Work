@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import { getSubmissionForTeacher } from "@/lib/classroom/submissionView";
 import { ReviewRenderer } from "@/components/ReviewRenderer";
 import { PART_NAMES } from "@/lib/exercises/itemDetails";
@@ -32,7 +33,7 @@ export default async function TeacherSubmissionPage({ params }: SubmissionPagePr
         href={`/classes/${classId}/gradebook`}
         className="begin-button !px-5 !py-2 !text-xs mb-4"
       >
-        <ArrowLeft size={14} weight="bold" aria-hidden />
+        <HugeiconsIcon icon={ArrowLeft01Icon} size={14} strokeWidth={2} aria-hidden />
         {t("backToGradebook")}
       </Link>
 

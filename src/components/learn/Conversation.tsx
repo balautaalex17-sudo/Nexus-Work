@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Microphone, Waveform } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import Mic01Icon from "@hugeicons/core-free-icons/Mic01Icon";
+import AudioWaveformIcon from "@hugeicons/core-free-icons/AudioWaveformIcon";
 import { cn } from "@/lib/utils";
 import { conversation } from "@/lib/teaching/stub";
 import { PartnerAvatar } from "./PartnerAvatar";
@@ -100,7 +102,7 @@ export function Conversation({ onComplete }: { onComplete: () => void }) {
                 recording ? "scale-110 bg-[#A85448]" : awaitingLearner ? "bg-[#5D7052] active:scale-95" : "bg-[#C9C2B5]",
               )}
             >
-              {recording ? <Waveform size={26} weight="fill" /> : <Microphone size={26} weight="fill" />}
+              {recording ? <HugeiconsIcon icon={AudioWaveformIcon} size={26} strokeWidth={2.25} /> : <HugeiconsIcon icon={Mic01Icon} size={26} strokeWidth={2.25} />}
             </button>
             <span className="text-xs font-semibold text-[#676256]">
               {recording ? t("listening") : awaitingLearner ? t("tapToSpeak") : "…"}

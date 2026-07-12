@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowDown, BookOpen } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
+import BookOpen01Icon from "@hugeicons/core-free-icons/BookOpen01Icon";
 import { recast as stubRecast } from "@/lib/teaching/stub";
 import type { Recast } from "@/lib/teaching/feedTypes";
 import { matchTheoryEntry } from "@/lib/teaching/theory/match";
@@ -39,7 +41,7 @@ export function RecastDiff({ recast = stubRecast, onDone }: { recast?: Recast; o
         </div>
 
         <div className="flex justify-center">
-          <ArrowDown size={20} weight="bold" className="text-[#8F5E35]" aria-hidden />
+          <HugeiconsIcon icon={ArrowDown01Icon} size={20} strokeWidth={2} className="text-[#8F5E35]" aria-hidden />
         </div>
 
         <div className="rounded-2xl border border-[#5D7052]/30 bg-[#5D7052]/8 p-4">
@@ -54,7 +56,7 @@ export function RecastDiff({ recast = stubRecast, onDone }: { recast?: Recast; o
             href={`/learn/theory/${theoryId}`}
             className="inline-flex items-center gap-1.5 rounded-full border border-[#5D7052]/40 bg-[#5D7052]/8 px-4 py-2 text-sm font-bold text-[#5D7052] transition-colors hover:bg-[#5D7052]/12"
           >
-            <BookOpen size={15} weight="bold" aria-hidden /> {t("learnTheRule")}
+            <HugeiconsIcon icon={BookOpen01Icon} size={15} strokeWidth={2} aria-hidden /> {t("learnTheRule")}
           </Link>
         )}
       </div>

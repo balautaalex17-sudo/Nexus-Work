@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { Clock } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon";
 import { cn } from "@/lib/utils";
 import type { FeedArticle } from "@/lib/teaching/feedTypes";
 import { emitTourEvent } from "@/components/tours/tourBus";
@@ -70,7 +71,7 @@ export function MetaRow({
         </>
       )}
       <span aria-hidden>·</span>
-      <Clock size={small ? 11 : 13} weight="bold" aria-hidden className="flex-none" />
+      <HugeiconsIcon icon={Clock01Icon} size={small ? 11 : 13} strokeWidth={2} aria-hidden className="flex-none" />
       <span className="whitespace-nowrap">{minutesLabel}</span>
     </div>
   );

@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Lightbulb, Check } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import Idea01Icon from "@hugeicons/core-free-icons/Idea01Icon";
+import Tick01Icon from "@hugeicons/core-free-icons/Tick01Icon";
 import { cn } from "@/lib/utils";
 import { Reveal } from "@/components/landing/Reveal";
 import { Highlighter } from "@/components/landing/Highlighter";
@@ -370,7 +372,7 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
                                   : "border border-[#DED8CF] bg-[#FEFEFA] text-[#6E6A5B]",
                             )}
                           >
-                            {s.done && !s.active ? <Check size={11} weight="bold" aria-hidden /> : i + 1}
+                            {s.done && !s.active ? <HugeiconsIcon icon={Tick01Icon} size={11} strokeWidth={2} aria-hidden /> : i + 1}
                           </span>
                           <span
                             className={cn(
@@ -394,7 +396,7 @@ export function LearnShowcase({ initialLive }: { initialLive?: LiveDemoArticle[]
                     ))}
                   </ol>
                   <div className="ld-caption-card mt-2.5 flex items-start gap-2.5 rounded-xl border border-[#EFE9DE] bg-[#FEFEFA]/70 px-3 py-2.5">
-                    <Lightbulb size={16} weight="fill" color="#8F5E35" aria-hidden className="mt-0.5 flex-none" />
+                    <HugeiconsIcon icon={Idea01Icon} size={16} strokeWidth={2.25} color="#8F5E35" aria-hidden className="mt-0.5 flex-none" />
                     <p key={captionKey} className="ld-pose-in m-0 text-[13px] font-medium leading-snug text-[#65645C] sm:text-sm">
                       {t(`learnDemo.captions.${captionKey}`)}
                     </p>

@@ -2,7 +2,14 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowClockwise, BookmarkSimple, ChartBar, Check, Clock, Sparkle, Target } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import Refresh01Icon from "@hugeicons/core-free-icons/Refresh01Icon";
+import Bookmark01Icon from "@hugeicons/core-free-icons/Bookmark01Icon";
+import BarChartIcon from "@hugeicons/core-free-icons/BarChartIcon";
+import Tick01Icon from "@hugeicons/core-free-icons/Tick01Icon";
+import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon";
+import SparklesIcon from "@hugeicons/core-free-icons/SparklesIcon";
+import Target01Icon from "@hugeicons/core-free-icons/Target01Icon";
 import { cn } from "@/lib/utils";
 import { GLOSSES, tokenize, type LocaleCode } from "./demoData";
 
@@ -69,7 +76,7 @@ export function DemoReader({
           onClick={onRetry}
           className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#5D7052]/30 bg-[#5D7052]/10 px-4 py-1.5 text-sm font-bold text-[#5D7052]"
         >
-          <ArrowClockwise size={14} weight="bold" aria-hidden />
+          <HugeiconsIcon icon={Refresh01Icon} size={14} strokeWidth={2} aria-hidden />
           {t("learnDemo.retry")}
         </button>
       </div>
@@ -143,11 +150,11 @@ export function DemoReader({
                 >
                   {isSaved ? (
                     <>
-                      <Check size={13} weight="bold" /> {t("learnDemo.saved")}
+                      <HugeiconsIcon icon={Tick01Icon} size={13} strokeWidth={2} /> {t("learnDemo.saved")}
                     </>
                   ) : (
                     <>
-                      <BookmarkSimple size={13} weight="bold" /> {t("learnDemo.save")}
+                      <HugeiconsIcon icon={Bookmark01Icon} size={13} strokeWidth={2} /> {t("learnDemo.save")}
                     </>
                   )}
                 </button>
@@ -169,7 +176,7 @@ export function DemoReader({
         <div className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-2 text-[13px] font-medium text-[#65645C]">
           <span>{view.sourceLabel}</span>
           <span aria-hidden>·</span>
-          <Clock size={13} weight="bold" aria-hidden className="flex-none" />
+          <HugeiconsIcon icon={Clock01Icon} size={13} strokeWidth={2} aria-hidden className="flex-none" />
           <span>{t("learnDemo.readTime", { minutes: view.minutes })}</span>
           <span aria-hidden>·</span>
           <span className="rounded-md bg-[#5D7052]/10 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#5D7052]">
@@ -216,7 +223,7 @@ export function DemoReader({
 }
 
 // Clone of the real reader's InBriefCard (icons cycle purely for visual rhythm).
-const IN_BRIEF_ICONS = [Sparkle, Target, ChartBar];
+const IN_BRIEF_ICONS = [SparklesIcon, Target01Icon, BarChartIcon];
 
 function InBrief({ keyPoints }: { keyPoints: string[] }) {
   const t = useTranslations("landing");
@@ -227,11 +234,11 @@ function InBrief({ keyPoints }: { keyPoints: string[] }) {
       <p className="font-display text-lg font-bold text-[#2C2C24]">{t("learnDemo.inBrief")}</p>
       <ul className="mt-3 list-none space-y-3 p-0">
         {keyPoints.map((point, i) => {
-          const Icon = IN_BRIEF_ICONS[i % IN_BRIEF_ICONS.length];
+          const icon = IN_BRIEF_ICONS[i % IN_BRIEF_ICONS.length];
           return (
             <li key={i} className="flex items-start gap-2.5">
               <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#5D7052]/12 text-[#5D7052]">
-                <Icon size={13} weight="bold" aria-hidden />
+                <HugeiconsIcon icon={icon} size={13} strokeWidth={2} aria-hidden />
               </span>
               <span className="text-sm leading-relaxed text-[#45403A]">{point}</span>
             </li>

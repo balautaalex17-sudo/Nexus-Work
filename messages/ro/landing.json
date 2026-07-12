@@ -8,7 +8,7 @@
     "eyebrow": "Test în timp real",
     "headline": "Privește-l cum te <accent>învață</accent>.",
     "lede": "Corectează răspunsurile și îți explică de ce, ca să progresezi cu adevărat.",
-    "subcopy": "Teste de examen complete pentru 9 examene în engleză, spaniolă și franceză. Fiecare este generat proaspăt, corectat în clipa în care termini și explicat ca lecția chiar să rămână.",
+    "subcopy": "Teste de examen complete pentru 9 examene în engleză, spaniolă și franceză. Fiecare este generat special pentru tine, corectat în clipa în care termini și explicat ca lecția chiar să rămână.",
     "startPractising": "Începe să exersezi",
     "seeHowItWorks": "Vezi cum funcționează",
     "everySkill": "Toate competențele",
@@ -153,7 +153,7 @@
     "playMyAnswer": "Redă răspunsul meu"
   },
   "differentiator": {
-    "text": "Nu o bancă de întrebări. Fiecare test este scris proaspăt și corectat după schema reală."
+    "text": "Fiecare test este generat pe loc și corectat după schema reală, niciodată reciclat."
   },
   "stats": {
     "exams": {
