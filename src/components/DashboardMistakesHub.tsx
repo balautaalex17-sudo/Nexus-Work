@@ -530,7 +530,13 @@ export function DashboardMistakesHub({
           </Section>
 
           <Section maxWidth="2xl" spacing="sm">
-            <MistakeLibrary mistakes={visibleMistakes} drillSets={drillSets} />
+            <MistakeLibrary
+              mistakes={visibleMistakes}
+              drillSets={drillSets}
+              onDrillPart={(exam, drillPart, drillPracticeMode) =>
+                navigate("drill", exam, undefined, drillPracticeMode, drillPart)
+              }
+            />
           </Section>
         </>
       ) : null}

@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 interface MistakeLibraryProps {
   mistakes: MistakeRow[];
   drillSets: CustomDrillSetSummary[];
+  onDrillPart: (exam: Exam, part: string, practiceMode: "similar" | "exact") => void;
 }
 
 const partOrder: Record<string, number> = {
@@ -78,7 +79,7 @@ function partLabel(exam: Exam, part: string) {
   return part.replace("part", "Part ");
 }
 
-export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
+export function MistakeLibrary({ mistakes, drillSets, onDrillPart }: MistakeLibraryProps) {
   const t = useTranslations("mistakes");
   const router = useRouter();
   const [openGroupKey, setOpenGroupKey] = useState<string | null>(null);
@@ -351,19 +352,20 @@ export function MistakeLibrary({ mistakes, drillSets }: MistakeLibraryProps) {
                   className="flex flex-wrap items-center gap-3 border-l border-[#DED8CF] pl-3"
                   data-tour={groupIndex === 0 ? "mist-practice" : undefined}
                 >
-                  <Link
-                    href={`/dashboard/mistakes?mode=drill&level=${group.exam}&part=${group.part}&practice=similar`}
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => onDrillPart(group.exam, group.part, "similar")}
                   >
-                    <Button type="button" size="sm">
-                      {t("library.practiceSimilarPart")}
-                    </Button>
-                  </Link>
-                  <Link
-                    href={`/dashboard/mistakes?mode=drill&level=${group.exam}&part=${group.part}&practice=exact`}
+                    {t("library.practiceSimilarPart")}
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => onDrillPart(group.exam, group.part, "exact")}
                     className="text-sm font-bold text-[#676256] underline underline-offset-2 hover:text-[#2C2C24]"
                   >
                     {t("library.practiceExactPart")}
-                  </Link>
+                  </button>
                 </div>
               </div>
             </div>
