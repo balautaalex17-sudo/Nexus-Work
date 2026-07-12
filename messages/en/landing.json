@@ -7,8 +7,8 @@
   "hero": {
     "eyebrow": "Live paper",
     "headline": "Watch it <accent>teach</accent> you.",
-    "lede": "It marks. It explains. You improve.",
-    "subcopy": "Full exam papers for 9 exams across English, Spanish, and French — generated fresh, marked the moment you finish, and explained so the lesson sticks.",
+    "lede": "It marks your answers and explains why, so you actually improve.",
+    "subcopy": "Full exam papers for 9 exams in English, Spanish, and French. Each one is generated fresh, marked the moment you finish, and explained so the lesson actually sticks.",
     "startPractising": "Start practising",
     "seeHowItWorks": "See how it works",
     "everySkill": "Every skill",
@@ -39,7 +39,7 @@
   "learnDemo": {
     "eyebrow": "Meet Learn",
     "heading": "Learn English from news you <hl>actually want to read</hl>.",
-    "lede": "Tap any word for an instant translation, save it, and watch it move into your vocabulary — try the mini demo below.",
+    "lede": "Tap any word for an instant translation, save it, and watch it move into your vocabulary. Try the mini demo below.",
     "tabsAriaLabel": "Demo sections",
     "tabs": {
       "feed": "Feed",
@@ -54,7 +54,7 @@
       "earth": "Planet Earth"
     },
     "demoByline": "Demo",
-    "teaserSubhead": "A real slice of the app — live articles, tap-to-translate, your own words saved.",
+    "teaserSubhead": "A real slice of the app: live articles, tap-to-translate, your own saved words.",
     "teaserButton": "Try the Learn demo",
     "collapseButton": "Collapse demo",
     "save": "Save",
@@ -69,19 +69,19 @@
       "naturalWay": "The natural way"
     },
     "readTime": "{minutes} min read",
-    "searchPlaceholder": "Search any topic — space, football, cooking…",
-    "searchEmpty": "No stories found for that topic — try another search.",
+    "searchPlaceholder": "Search any topic: space, football, cooking…",
+    "searchEmpty": "No stories found for that topic. Try another search.",
     "forYou": "For you",
     "latest": "Latest",
     "captions": {
-      "feed": "This is a live demo of the real app — real news stories, rewritten for learners. Tap any story to open it.",
+      "feed": "This is a live demo of the real app: real news stories, rewritten for learners. Tap any story to open it.",
       "reader": "Every article is rewritten to your English level. Tap ANY word you don't know.",
       "gloss": "An instant translation in your language, with the exact meaning from this sentence. Now hit Save.",
       "saved": "Saved! Now open the Vocabulary tab to see where your word landed.",
-      "vocabulary": "Every word you save lives here — spaced repetition brings it back before you forget it. Try the Talk tab next.",
-      "talk": "Finally you talk about what you read — and get the natural phrasing back, one kind correction at a time."
+      "vocabulary": "Every word you save lives here. Spaced repetition brings it back before you forget it. Try the Talk tab next.",
+      "talk": "Finally you talk about what you read, and get natural phrasing back through gentle corrections."
     },
-    "demoBadge": "Live demo — test it for yourself",
+    "demoBadge": "Live demo. Test it for yourself",
     "tapHint": "Tap any word for a translation.",
     "inBrief": "In brief",
     "steps": {
@@ -91,13 +91,13 @@
       "review": "Check Vocabulary"
     },
     "searching": "Searching real news…",
-    "searchFailed": "Live search is taking a break — try one of the stories below.",
+    "searchFailed": "Live search is taking a break. Try one of the stories below.",
     "readerLoading": "Rewriting this story to your level…",
-    "readerFailed": "Couldn't prepare this story right now — pick another one.",
+    "readerFailed": "Couldn't prepare this story right now. Pick another one.",
     "retry": "Try again"
   },
   "marquee": {
-    "eyebrow": "Fresh every time — nothing to memorize",
+    "eyebrow": "Fresh every time, nothing to memorize",
     "title1": "The renewed interest in fermentation",
     "title2": "A short history of cartography",
     "title3": "Why cities are getting quieter",
@@ -111,26 +111,26 @@
   },
   "journey": {
     "eyebrow": "Your journey, one paper",
-    "heading": "Every paper turns into progress.",
+    "heading": "Every paper you finish moves your readiness score.",
     "generated": {
-      "title": "Generated for you",
-      "body": "Adaptive to your level, goals, and weak spots."
+      "title": "Built for your level",
+      "body": "Matches your exam, your target level, and what you keep getting wrong."
     },
     "marked": {
       "title": "Marked with explanation",
-      "body": "Instant, clear, and genuinely helpful."
+      "body": "See your score and why each answer was right, right away."
     },
     "captured": {
       "title": "Mistake captured",
-      "body": "We remember so you don't repeat."
+      "body": "We remember it, so you don't repeat it."
     },
     "drilled": {
-      "title": "Drilled smart",
-      "body": "Targeted practice that sticks."
+      "title": "Practice where it counts",
+      "body": "We drill the exact question types you're weak on."
     },
     "readiness": {
       "title": "Readiness climbs",
-      "body": "You see it. You feel it."
+      "body": "Watch your readiness score go up after every paper."
     }
   },
   "journeyCard": {
@@ -178,11 +178,11 @@
     "heading": "Everything you might ask.",
     "exams": {
       "q": "Which exams does it cover?",
-      "a": "Cambridge (KET, PET, FCE, CAE, CPE), IELTS Academic & General, TOEFL iBT, Spanish DELE, and French DELF/DALF — across all four skills, A1 to C2."
+      "a": "Cambridge (KET, PET, FCE, CAE, CPE), IELTS Academic & General, TOEFL iBT, Spanish DELE, and French DELF/DALF, across all four skills, A1 to C2."
     },
     "free": {
       "q": "Is it free?",
-      "a": "Yes — you can start practising for free, no card needed. Create an account to save your history, track readiness, and drill your past mistakes."
+      "a": "Yes, you can start practising for free, no card needed. Create an account to save your history, track readiness, and drill your past mistakes."
     },
     "accuracy": {
       "q": "How accurate is the marking?",
@@ -198,10 +198,10 @@
     }
   },
   "cta": {
-    "eyebrow": "Ready when you are",
-    "heading": "Practice with purpose.<br></br>Progress you can <accent>feel</accent>.",
-    "lede": "Every exam. Every level. Marked the moment you finish.",
-    "startFirstPaper": "Start your first paper — free",
+    "eyebrow": "Your turn",
+    "heading": "Practice on real exam papers.<br></br>Watch your score <accent>climb</accent>.",
+    "lede": "Every exam, every level, marked the moment you finish.",
+    "startFirstPaper": "Start your first paper, free",
     "haveAccount": "I already have an account",
     "stickyPrompt": "Ready to try a real paper?",
     "startFree": "Start free",
