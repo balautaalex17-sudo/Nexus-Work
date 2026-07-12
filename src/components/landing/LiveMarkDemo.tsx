@@ -8,7 +8,7 @@ import { prefersReducedMotion } from "@/lib/motion";
 // The hero proof: a real, typeset exam question that marks ITSELF on a calm loop
 // — selects the answer, the examiner's pen draws a check, a connector draws, and
 // a reasoned verdict floats in. PRE-RENDERED + scripted: NO AI call, no network.
-// Small exam TABS let a visitor see THEIR exam (FCE/IELTS/TOEFL/DELE/DELF) — the
+// Small exam TABS let a visitor see THEIR exam (FCE/IELTS/TOEFL/DELE/DELF/Goethe) — the
 // "is this for me?" lever; the demo also auto-cycles through them. Under
 // prefers-reduced-motion it shows the final marked state of the current exam and
 // does not loop or auto-cycle. Demonstrates the core loop (generate -> answer ->
@@ -113,6 +113,22 @@ const VARIANTS: Variant[] = [
     verdictTitle: "Correct",
     verdict: "Passé composé (suis allé) : une action achevée dans le passé.",
     tag: "Grammaire · Passé composé",
+  },
+  {
+    tab: "Goethe",
+    part: "Teil 1",
+    paper: "Lesen",
+    range: "Aufgaben 1–6",
+    instruction: "Wählen Sie die richtige Lösung.",
+    qNum: "2",
+    before: "Gestern",
+    after: "ich mit meiner Schwester ins Kino gegangen.",
+    options: ["bin", "habe", "werde", "war"],
+    correct: 0,
+    counter: "2 / 24",
+    verdictTitle: "Richtig",
+    verdict: "Perfekt mit sein: Bewegungsverben wie gehen bilden das Perfekt mit bin … gegangen.",
+    tag: "Grammatik · Perfekt",
   },
 ];
 
