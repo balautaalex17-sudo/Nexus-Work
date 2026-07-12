@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getOrCreateImageUrl } from "@/lib/speaking/mediaCache";
+import { withAiSlot } from "@/lib/gemini/client";
 
 // Exam photo generation for Speaking Part 2 via OpenRouter image output
 // (verified spike): a model with `modalities:["image","text"]` returns the PNG
@@ -26,38 +27,40 @@ async function generateOneImage(prompt: string): Promise<ArrayBuffer> {
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) throw new Error("OPENROUTER_API_KEY is not configured.");
 
-  const response = await fetch(OPENROUTER_URL, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-      "HTTP-Referer": process.env.OPENROUTER_REFERER ?? "http://localhost:3000",
-      "X-Title": "Nexus Work",
-    },
-    body: JSON.stringify({
-      model: IMAGE_MODEL,
-      modalities: ["image", "text"],
-      messages: [{ role: "user", content: `${prompt}\n\n${STYLE_GUARD}` }],
-    }),
-    signal: AbortSignal.timeout(45000),
+  return withAiSlot(async () => {
+    const response = await fetch(OPENROUTER_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+        "HTTP-Referer": process.env.OPENROUTER_REFERER ?? "http://localhost:3000",
+        "X-Title": "Nexus Work",
+      },
+      body: JSON.stringify({
+        model: IMAGE_MODEL,
+        modalities: ["image", "text"],
+        messages: [{ role: "user", content: `${prompt}\n\n${STYLE_GUARD}` }],
+      }),
+      signal: AbortSignal.timeout(45000),
+    });
+
+    if (!response.ok) {
+      const body = await response.text();
+      throw new Error(`OpenRouter image ${response.status}: ${body.slice(0, 300)}`);
+    }
+
+    const data = (await response.json()) as {
+      choices?: Array<{ message?: { images?: Array<{ image_url?: { url?: string } }> } }>;
+    };
+    const dataUrl = data.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+    if (!dataUrl || !dataUrl.startsWith("data:")) {
+      throw new Error("OpenRouter returned no image data.");
+    }
+    const base64 = dataUrl.split(",", 2)[1] ?? "";
+    const buf = Buffer.from(base64, "base64");
+    if (buf.byteLength === 0) throw new Error("OpenRouter image was empty.");
+    return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer;
   });
-
-  if (!response.ok) {
-    const body = await response.text();
-    throw new Error(`OpenRouter image ${response.status}: ${body.slice(0, 300)}`);
-  }
-
-  const data = (await response.json()) as {
-    choices?: Array<{ message?: { images?: Array<{ image_url?: { url?: string } }> } }>;
-  };
-  const dataUrl = data.choices?.[0]?.message?.images?.[0]?.image_url?.url;
-  if (!dataUrl || !dataUrl.startsWith("data:")) {
-    throw new Error("OpenRouter returned no image data.");
-  }
-  const base64 = dataUrl.split(",", 2)[1] ?? "";
-  const buf = Buffer.from(base64, "base64");
-  if (buf.byteLength === 0) throw new Error("OpenRouter image was empty.");
-  return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer;
 }
 
 /**

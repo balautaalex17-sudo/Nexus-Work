@@ -1,7 +1,7 @@
 import "server-only";
 
 import { z } from "zod";
-import { chatJson } from "@/lib/gemini/client";
+import { chatJson, withAiSlot } from "@/lib/gemini/client";
 import type { Exam, SpeakingExercise } from "@/lib/exercises/types";
 import {
   speakingRubricSpec,
@@ -263,28 +263,30 @@ async function gradePronunciation(
     })),
   ];
 
-  const response = await fetch(OPENROUTER_URL, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-      "X-Title": "Nexus Work",
-    },
-    body: JSON.stringify({
-      model: PRONUNCIATION_MODEL,
-      messages: [{ role: "user", content }],
-      temperature: 0.2,
-      response_format: { type: "json_object" },
-    }),
-    signal: gradeSignal(),
+  return withAiSlot(async () => {
+    const response = await fetch(OPENROUTER_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+        "X-Title": "Nexus Work",
+      },
+      body: JSON.stringify({
+        model: PRONUNCIATION_MODEL,
+        messages: [{ role: "user", content }],
+        temperature: 0.2,
+        response_format: { type: "json_object" },
+      }),
+      signal: gradeSignal(),
+    });
+    if (!response.ok) {
+      throw new Error(`Pronunciation model ${response.status}: ${(await response.text()).slice(0, 200)}`);
+    }
+    const data = (await response.json()) as { choices?: Array<{ message?: { content?: string } }> };
+    const text = data.choices?.[0]?.message?.content ?? "";
+    const parsed = pronunciationShape.parse(JSON.parse(stripFence(text)));
+    return { pronunciation: clampSpeakingBand(spec, parsed.pronunciation), notes: parsed.notes };
   });
-  if (!response.ok) {
-    throw new Error(`Pronunciation model ${response.status}: ${(await response.text()).slice(0, 200)}`);
-  }
-  const data = (await response.json()) as { choices?: Array<{ message?: { content?: string } }> };
-  const text = data.choices?.[0]?.message?.content ?? "";
-  const parsed = pronunciationShape.parse(JSON.parse(stripFence(text)));
-  return { pronunciation: clampSpeakingBand(spec, parsed.pronunciation), notes: parsed.notes };
 }
 
 /**
