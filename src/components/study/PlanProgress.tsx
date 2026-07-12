@@ -1,4 +1,5 @@
-import { Flame } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import FlameIcon from "@hugeicons/core-free-icons/FlameIcon";
 import { getTranslations } from "next-intl/server";
 import { Card } from "@/components/ui/Card";
 import type { PlanProgressSummary } from "@/lib/study/planTypes";
@@ -22,7 +23,7 @@ export async function PlanProgress({ data }: { data: PlanProgressSummary }) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2">
           {data.streakDays > 0 ? (
-            <Flame size={20} weight="fill" className="text-[#8F5E35]" aria-hidden />
+            <HugeiconsIcon icon={FlameIcon} size={20} strokeWidth={2.25} className="text-[#8F5E35]" aria-hidden />
           ) : null}
           <span className="font-display text-2xl font-bold text-[#2C2C24]">
             {t("streakValue", { count: data.streakDays })}

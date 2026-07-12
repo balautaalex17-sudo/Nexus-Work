@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon";
 import type { CategoryGroup, FeedArticle } from "@/lib/teaching/feedTypes";
 import { SectionHeader } from "./SectionHeader";
 
@@ -74,9 +75,8 @@ export function CategoryColumns({
               <span className="font-display text-base font-bold text-[#2C2C24] group-hover:text-[#5D7052]">
                 {cap(g.name)}
               </span>
-              <ArrowUpRight
-                size={16}
-                weight="bold"
+              <HugeiconsIcon icon={ArrowUpRight01Icon}
+                size={16} strokeWidth={2}
                 aria-hidden
                 className="flex-none text-[#6E6A5B] transition-colors group-hover:text-[#5D7052]"
               />

@@ -1,6 +1,7 @@
 "use client";
 
-import { CaretDown } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ChevronDownIcon from "@hugeicons/core-free-icons/ChevronDownIcon";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
@@ -29,8 +30,7 @@ export function FaqAccordion() {
               className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left sm:px-7 md:py-6"
             >
               <span className="font-display text-[16px] font-semibold text-[#2C2C24]">{t(`faq.${key}.q`)}</span>
-              <CaretDown
-                weight="bold"
+              <HugeiconsIcon icon={ChevronDownIcon} strokeWidth={2}
                 className={cn("faq-chevron h-5 w-5 flex-none text-[#5D7052]", isOpen && "open")}
                 aria-hidden
               />

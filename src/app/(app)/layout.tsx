@@ -1,4 +1,5 @@
-import { SignOut } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import Logout01Icon from "@hugeicons/core-free-icons/Logout01Icon";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { logoutAction } from "@/app/(auth)/actions";
@@ -61,7 +62,7 @@ export default async function AppLayout({
               {/* Icon-only on phones (keeps room for the brand wordmark in the slim
                   mobile top bar); icon + label from sm up. */}
               <Button type="submit" variant="ghost" size="sm" aria-label={tc("logOut")}>
-                <SignOut size={18} weight="regular" aria-hidden />
+                <HugeiconsIcon icon={Logout01Icon} size={18} aria-hidden />
                 <span className="hidden sm:inline">{tc("logOut")}</span>
               </Button>
             </form>

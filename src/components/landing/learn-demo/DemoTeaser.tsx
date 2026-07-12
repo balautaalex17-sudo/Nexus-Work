@@ -1,6 +1,7 @@
 "use client";
 
-import { CaretDown } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ChevronDownIcon from "@hugeicons/core-free-icons/ChevronDownIcon";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
@@ -53,8 +54,7 @@ export function DemoTeaser({ expanded, onToggle }: { expanded: boolean; onToggle
           <span className="relative inline-flex h-2 w-2 rounded-full bg-[#5D7052]" />
         </span>
         {t("learnDemo.demoBadge")}
-        <CaretDown
-          weight="bold"
+        <HugeiconsIcon icon={ChevronDownIcon} strokeWidth={2}
           className={cn("h-3.5 w-3.5 flex-none transition-transform duration-300", expanded && "rotate-180")}
           aria-hidden
         />
@@ -64,8 +64,7 @@ export function DemoTeaser({ expanded, onToggle }: { expanded: boolean; onToggle
           right over the filled dot. */}
       <span className="pointer-events-none absolute inset-0 z-10 flex -translate-x-3 items-center justify-center gap-2 text-white opacity-0 transition-all duration-300 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100">
         {t("learnDemo.demoBadge")}
-        <CaretDown
-          weight="bold"
+        <HugeiconsIcon icon={ChevronDownIcon} strokeWidth={2}
           className={cn("h-3.5 w-3.5 flex-none transition-transform duration-300", expanded && "rotate-180")}
           aria-hidden
         />

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { CaretDown } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ChevronDownIcon from "@hugeicons/core-free-icons/ChevronDownIcon";
 import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -341,8 +342,7 @@ export function MistakeLibrary({ mistakes, drillSets, onDrillPart }: MistakeLibr
                   className="inline-flex h-11 items-center gap-2 rounded-full border border-[#DED8CF] bg-white/70 px-6 text-sm font-bold text-[#4A4A40] transition hover:bg-[#E6DCCD]"
                 >
                   {isOpen ? t("library.collapse") : t("library.expand")}
-                  <CaretDown
-                    weight="bold"
+                  <HugeiconsIcon icon={ChevronDownIcon} strokeWidth={2}
                     className={cn("faq-chevron h-4 w-4 text-[#5D7052]", isOpen && "open")}
                     aria-hidden
                   />

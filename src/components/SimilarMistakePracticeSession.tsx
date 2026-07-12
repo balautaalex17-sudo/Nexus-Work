@@ -1,6 +1,7 @@
 "use client";
 
-import { CircleNotch } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import Loading03Icon from "@hugeicons/core-free-icons/Loading03Icon";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -349,7 +350,7 @@ export function SimilarMistakePracticeSession({
             <span className="relative inline-flex h-14 w-14">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#5D7052]/40 opacity-75" />
               <span className="relative inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#5D7052] text-white shadow-soft">
-                <CircleNotch className="h-6 w-6 animate-spin" weight="bold" aria-hidden />
+                <HugeiconsIcon icon={Loading03Icon} className="h-6 w-6 animate-spin" strokeWidth={2} aria-hidden />
               </span>
             </span>
           </div>
@@ -377,7 +378,7 @@ export function SimilarMistakePracticeSession({
       {phase.kind === "grading" ? (
         <div className="app-card text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#5D7052]/10">
-            <CircleNotch className="h-6 w-6 animate-spin text-[#5D7052]" weight="bold" aria-hidden />
+            <HugeiconsIcon icon={Loading03Icon} className="h-6 w-6 animate-spin text-[#5D7052]" strokeWidth={2} aria-hidden />
           </div>
           <p className="eyebrow mb-1">{t("similar.grading")}</p>
           <p className="text-[#676256]">{t("similar.gradingBody")}</p>

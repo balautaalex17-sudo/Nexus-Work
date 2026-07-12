@@ -3,7 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { ArrowRight, CaretDown, MagnifyingGlass, X } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
+import ChevronDownIcon from "@hugeicons/core-free-icons/ChevronDownIcon";
+import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
+import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import { cn } from "@/lib/utils";
 import {
   theoryTopicLabel,
@@ -161,9 +165,8 @@ export function TheoryBody({
         </div>
       )}
       <div className={cn("relative", switching && "opacity-60")}>
-        <MagnifyingGlass
-          size={20}
-          weight="bold"
+        <HugeiconsIcon icon={Search01Icon}
+          size={20} strokeWidth={2}
           className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#6E6A5B]"
           aria-hidden
         />
@@ -181,7 +184,7 @@ export function TheoryBody({
             aria-label={t("theory.clearSearch")}
             className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#6E6A5B] transition-colors hover:text-[#45403A]"
           >
-            <X size={16} weight="bold" aria-hidden />
+            <HugeiconsIcon icon={Cancel01Icon} size={16} strokeWidth={2} aria-hidden />
           </button>
         )}
       </div>
@@ -244,9 +247,8 @@ export function TheoryBody({
                   </span>
                   <span className="flex flex-none items-center gap-3">
                     <span className="text-xs font-semibold text-[#6E6A5B]">{g.entries.length}</span>
-                    <CaretDown
-                      size={16}
-                      weight="bold"
+                    <HugeiconsIcon icon={ChevronDownIcon}
+                      size={16} strokeWidth={2}
                       aria-hidden
                       className={cn("text-[#5D7052] transition-transform", open && "rotate-180")}
                     />
@@ -290,7 +292,7 @@ function EntryCard({
         <span className="mt-1 block font-display text-lg font-bold leading-tight text-[#2C2C24]">{entry.title}</span>
         <span className="mt-0.5 block line-clamp-2 text-sm leading-snug text-[#676256]">{entry.summary}</span>
       </span>
-      <ArrowRight size={18} weight="bold" className="flex-none text-[#5D7052]" aria-hidden />
+      <HugeiconsIcon icon={ArrowRight01Icon} size={18} strokeWidth={2} className="flex-none text-[#5D7052]" aria-hidden />
     </Link>
   );
 }

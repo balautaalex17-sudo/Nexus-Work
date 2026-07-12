@@ -1,6 +1,7 @@
 "use client";
 
-import { CaretDown } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ChevronDownIcon from "@hugeicons/core-free-icons/ChevronDownIcon";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -94,9 +95,8 @@ export function ExamSwitcher({ current }: { current: Exam }) {
             </optgroup>
           ))}
         </select>
-        <CaretDown
-          aria-hidden
-          weight="bold"
+        <HugeiconsIcon icon={ChevronDownIcon}
+          aria-hidden strokeWidth={2}
           size={14}
           className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#676256]"
         />

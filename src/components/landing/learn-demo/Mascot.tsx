@@ -1,7 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { BookOpen, Lightbulb, Bookmark, Check } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
+import BookOpen01Icon from "@hugeicons/core-free-icons/BookOpen01Icon";
+import Idea01Icon from "@hugeicons/core-free-icons/Idea01Icon";
+import Bookmark02Icon from "@hugeicons/core-free-icons/Bookmark02Icon";
+import Tick01Icon from "@hugeicons/core-free-icons/Tick01Icon";
 import { cn } from "@/lib/utils";
 
 // The Learn Showcase's reactive kangaroo mascot — a 4-pose sprite strip
@@ -10,11 +14,11 @@ import { cn } from "@/lib/utils";
 
 export type PoseKey = "read" | "think" | "pack" | "marked";
 
-const POSE_SPRITE: Record<PoseKey, { src: string; Icon: typeof BookOpen }> = {
-  read: { src: "/mascot/hero-read.webp", Icon: BookOpen },
-  think: { src: "/mascot/hero-think.webp", Icon: Lightbulb },
-  pack: { src: "/mascot/hero-pack.webp", Icon: Bookmark },
-  marked: { src: "/mascot/hero-marked.webp", Icon: Check },
+const POSE_SPRITE: Record<PoseKey, { src: string; icon: IconSvgElement }> = {
+  read: { src: "/mascot/hero-read.webp", icon: BookOpen01Icon },
+  think: { src: "/mascot/hero-think.webp", icon: Idea01Icon },
+  pack: { src: "/mascot/hero-pack.webp", icon: Bookmark02Icon },
+  marked: { src: "/mascot/hero-marked.webp", icon: Tick01Icon },
 };
 
 const SPRITE_ASPECT = 0.7032; // frame cell w/h, from the consolidated hero sheet
@@ -24,14 +28,13 @@ export function Mascot({ pose, animate, width }: { pose: PoseKey; animate: boole
   const cfg = POSE_SPRITE[pose];
 
   if (!ok) {
-    const Icon = cfg.Icon;
     return (
       <div
         aria-hidden
         className="flex items-center justify-center rounded-full border border-[#DED8CF] bg-[#F5F1E6]"
         style={{ width, height: width }}
       >
-        <Icon size={Math.round(width * 0.44)} weight="regular" color="#5D7052" />
+        <HugeiconsIcon icon={cfg.icon} size={Math.round(width * 0.44)} color="#5D7052" />
       </div>
     );
   }

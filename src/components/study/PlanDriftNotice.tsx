@@ -3,7 +3,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowsClockwise } from "@phosphor-icons/react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ArrowReloadHorizontalIcon from "@hugeicons/core-free-icons/ArrowReloadHorizontalIcon";
 import { recommitStudyPlan } from "@/actions/studyPlan";
 import { diagnosticSkillLabels } from "@/lib/diagnostics/skills";
 import { Button } from "@/components/ui/Button";
@@ -43,7 +44,7 @@ export function PlanDriftNotice({ drift }: { drift: DriftResult }) {
         })}
       </p>
       <Button type="button" variant="outline" size="sm" onClick={refresh} disabled={pending}>
-        <ArrowsClockwise size={16} weight="bold" aria-hidden />
+        <HugeiconsIcon icon={ArrowReloadHorizontalIcon} size={16} strokeWidth={2} aria-hidden />
         {pending ? t("refreshing") : t("refreshPlan")}
       </Button>
       {error ? <span className="text-sm font-bold text-[#A85448]">{error}</span> : null}

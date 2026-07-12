@@ -1,4 +1,6 @@
-import { ArrowRight, Play } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
+import PlayIcon from "@hugeicons/core-free-icons/PlayIcon";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import type { CSSProperties } from "react";
@@ -57,7 +59,7 @@ const STATS: { value: number | string; suffix?: string; key: string; color: stri
 ];
 
 function ArrowIcon() {
-  return <ArrowRight size={18} weight="bold" aria-hidden />;
+  return <HugeiconsIcon icon={ArrowRight01Icon} size={18} strokeWidth={2} aria-hidden />;
 }
 
 export default async function LandingPage() {
@@ -154,7 +156,7 @@ export default async function LandingPage() {
                 className="group inline-flex items-center gap-2.5 text-sm font-bold text-[#5C5C50] transition-colors hover:text-[#5D7052]"
               >
                 <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#DED8CF] bg-[#FFFDF8] text-[#5D7052] transition-all duration-300 group-hover:scale-105 group-hover:border-[#5D7052]/40 group-hover:shadow-[0_8px_20px_-8px_rgba(93,112,82,0.4)]">
-                  <Play size={15} weight="fill" aria-hidden />
+                  <HugeiconsIcon icon={PlayIcon} size={15} strokeWidth={2.25} aria-hidden />
                 </span>
                 {t("hero.seeHowItWorks")}
               </a>

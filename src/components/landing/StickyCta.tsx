@@ -1,6 +1,7 @@
 "use client";
 
-import { X } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -60,7 +61,7 @@ export function StickyCta() {
           aria-label={t("cta.dismiss")}
           className="flex h-7 w-7 max-lg:h-10 max-lg:w-10 flex-none items-center justify-center rounded-full text-[#6E6A5B] transition-colors hover:bg-[#5D7052]/10 hover:text-[#5C5C50]"
         >
-          <X size={14} weight="bold" aria-hidden />
+          <HugeiconsIcon icon={Cancel01Icon} size={14} strokeWidth={2} aria-hidden />
         </button>
       </div>
     </div>

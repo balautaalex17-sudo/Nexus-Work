@@ -1,7 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Check } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import Tick01Icon from "@hugeicons/core-free-icons/Tick01Icon";
 import { Ring } from "./Ring";
 
 // The daily-goal ring fills toward today's goal. Small, calm, on-brand — the
@@ -16,7 +17,7 @@ export function DailyGoalRing({ done, target }: { done: number; target: number }
     <div className="inline-flex flex-col items-center gap-1.5">
       <Ring value={value} size={76} stroke={8} gradientId="goal-ring" from="#5D7052" to="#7E9466">
         {complete ? (
-          <Check size={26} weight="bold" className="text-[#5D7052]" />
+          <HugeiconsIcon icon={Tick01Icon} size={26} strokeWidth={2} className="text-[#5D7052]" />
         ) : (
           <span className="font-display text-lg font-bold text-[#2C2C24]">
             {done}

@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -54,7 +55,7 @@ export function MockPicker() {
   return (
     <Section maxWidth="2xl" spacing="sm">
       <Link href="/practice" className="begin-button !px-5 !py-2 !text-xs mb-6">
-        <ArrowLeft size={14} weight="bold" aria-hidden />
+        <HugeiconsIcon icon={ArrowLeft01Icon} size={14} strokeWidth={2} aria-hidden />
         {tp("backToPractice")}
       </Link>
       <p className="eyebrow mb-3">{t("eyebrow")}</p>

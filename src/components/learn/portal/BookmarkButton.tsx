@@ -2,7 +2,8 @@
 
 import type { MouseEvent } from "react";
 import { useTranslations } from "next-intl";
-import { BookmarkSimple } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import Bookmark01Icon from "@hugeicons/core-free-icons/Bookmark01Icon";
 import { cn } from "@/lib/utils";
 
 // The bookmark toggle that sits INSIDE link cards/rows — it must eat the click
@@ -42,7 +43,7 @@ export function BookmarkButton({
         className,
       )}
     >
-      <BookmarkSimple size={18} weight={saved ? "fill" : "bold"} aria-hidden />
+      <HugeiconsIcon icon={Bookmark01Icon} size={18} strokeWidth={saved ? 2.25 : 2} aria-hidden />
     </button>
   );
 }

@@ -2,7 +2,10 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowRight, Plant, Sparkle } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
+import Plant03Icon from "@hugeicons/core-free-icons/Plant03Icon";
+import SparklesIcon from "@hugeicons/core-free-icons/SparklesIcon";
 import { CountUp } from "@/components/landing/CountUp";
 import { StreakBadge } from "./StreakBadge";
 import { MilestoneMoment } from "./MilestoneMoment";
@@ -53,12 +56,12 @@ export function RewardReveal({
         style={{ "--reveal-delay": "0.2s" } as CSSProperties}
       >
         <Stat
-          icon={<Sparkle size={20} weight="fill" className="text-[#8F5E35]" />}
+          icon={<HugeiconsIcon icon={SparklesIcon} size={20} strokeWidth={2.25} className="text-[#8F5E35]" />}
           value={`+${wordsLearned}`}
           label={t("wordsLearned", { count: wordsLearned })}
         />
         <Stat
-          icon={<Plant size={20} weight="fill" className="text-[#5D7052]" />}
+          icon={<HugeiconsIcon icon={Plant03Icon} size={20} strokeWidth={2.25} className="text-[#5D7052]" />}
           value={<CountUp value={wordsKnownAfter} />}
           label={t("wordsYouKnow", { count: wordsKnownAfter })}
         />
@@ -81,7 +84,7 @@ export function RewardReveal({
         style={{ "--reveal-delay": "0.5s" } as CSSProperties}
       >
         {t("keepGoing")}
-        <ArrowRight size={16} weight="bold" aria-hidden />
+        <HugeiconsIcon icon={ArrowRight01Icon} size={16} strokeWidth={2} aria-hidden />
       </button>
     </div>
   );

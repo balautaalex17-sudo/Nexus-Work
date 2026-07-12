@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ChatCircle } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import Chat01Icon from "@hugeicons/core-free-icons/Chat01Icon";
 
 export function TalkPromoCard({
   articleId,
@@ -30,7 +31,7 @@ export function TalkPromoCard({
         {...(tourAnchor ? { "data-tour": "learn-talk" } : {})}
         className="mt-3.5 inline-flex items-center gap-2 rounded-full bg-[#F5F1E6] px-4 py-2.5 text-sm font-bold text-[#2C2C24] transition-colors hover:bg-white active:scale-[0.98]"
       >
-        <ChatCircle size={16} weight="fill" aria-hidden />
+        <HugeiconsIcon icon={Chat01Icon} size={16} strokeWidth={2.25} aria-hidden />
         {t("reader.talkAbout")}
       </Link>
     </div>

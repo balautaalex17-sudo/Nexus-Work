@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { BellRinging, CheckCircle } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import BellIcon from "@hugeicons/core-free-icons/BellIcon";
+import CheckmarkCircle02Icon from "@hugeicons/core-free-icons/CheckmarkCircle02Icon";
 import { pushSupported, subscribeToPush } from "@/lib/teaching/push/client";
 
 // The "Stay informed" sidebar card — the honest replacement for the mockup's
@@ -38,7 +40,7 @@ export function StayInformedCard() {
       <p className="mt-1 text-sm leading-relaxed text-[#65645C]">{t("portal.stayInformedBody")}</p>
       {state === "on" ? (
         <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-[#5D7052]">
-          <CheckCircle size={16} weight="fill" aria-hidden /> {t("portal.notificationsOn")}
+          <HugeiconsIcon icon={CheckmarkCircle02Icon} size={16} strokeWidth={2.25} aria-hidden /> {t("portal.notificationsOn")}
         </p>
       ) : (
         <>
@@ -48,7 +50,7 @@ export function StayInformedCard() {
             disabled={state === "busy"}
             className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#5D7052] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#4A5A41] active:scale-[0.98] disabled:opacity-60"
           >
-            <BellRinging size={15} weight="bold" aria-hidden />
+            <HugeiconsIcon icon={BellIcon} size={15} strokeWidth={2} aria-hidden />
             {t("portal.enableNotifications")}
           </button>
           {state === "error" && (

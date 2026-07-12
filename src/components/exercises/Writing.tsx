@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
@@ -129,7 +130,7 @@ export function Writing(props: ExerciseProps) {
                         ? t("writeAtLeast", { min: minimumWords })
                         : t("submitForFeedback")}
                     {!submitting && !tooShort ? (
-                      <ArrowRight size={18} weight="bold" aria-hidden />
+                      <HugeiconsIcon icon={ArrowRight01Icon} size={18} strokeWidth={2} aria-hidden />
                     ) : null}
                   </button>
                 </div>

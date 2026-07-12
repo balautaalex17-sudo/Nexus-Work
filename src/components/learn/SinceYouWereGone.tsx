@@ -1,5 +1,8 @@
 import { getTranslations } from "next-intl/server";
-import { ArrowClockwise, BookOpen, TrendUp } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import Refresh01Icon from "@hugeicons/core-free-icons/Refresh01Icon";
+import BookOpen01Icon from "@hugeicons/core-free-icons/BookOpen01Icon";
+import ChartIncreaseIcon from "@hugeicons/core-free-icons/ChartIncreaseIcon";
 import { Card } from "@/components/ui/Card";
 import type { RecapItem } from "@/lib/teaching/stub";
 
@@ -8,9 +11,9 @@ import type { RecapItem } from "@/lib/teaching/stub";
 // progress, a real next-content teaser).
 
 function icon(kind: RecapItem["kind"]) {
-  if (kind === "reviews") return <ArrowClockwise size={18} weight="bold" className="text-[#8F5E35]" />;
-  if (kind === "improved") return <TrendUp size={18} weight="bold" className="text-[#5D7052]" />;
-  return <BookOpen size={18} weight="bold" className="text-[#183F73]" />;
+  if (kind === "reviews") return <HugeiconsIcon icon={Refresh01Icon} size={18} strokeWidth={2} className="text-[#8F5E35]" />;
+  if (kind === "improved") return <HugeiconsIcon icon={ChartIncreaseIcon} size={18} strokeWidth={2} className="text-[#5D7052]" />;
+  return <HugeiconsIcon icon={BookOpen01Icon} size={18} strokeWidth={2} className="text-[#183F73]" />;
 }
 
 export async function SinceYouWereGone({ items }: { items: RecapItem[] }) {

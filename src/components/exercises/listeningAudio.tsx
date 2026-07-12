@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowCounterClockwise } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import CircleArrowReload02Icon from "@hugeicons/core-free-icons/CircleArrowReload02Icon";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import type { Exercise } from "@/lib/exercises/types";
@@ -323,7 +324,7 @@ export function SequencePlayer({ lineKeys, urls }: SequencePlayerProps) {
         title={t("replayShort", { n: REPLAY_SECONDS })}
         style={{ gap: 1, fontSize: 11, fontWeight: 700 }}
       >
-        <ArrowCounterClockwise size={15} weight="bold" aria-hidden="true" />
+        <HugeiconsIcon icon={CircleArrowReload02Icon} size={15} strokeWidth={2} aria-hidden="true" />
         {REPLAY_SECONDS}
       </button>
       <span className="audio-player__time">{formatTime(time)}</span>

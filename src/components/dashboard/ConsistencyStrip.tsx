@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
-import { Check } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import Tick01Icon from "@hugeicons/core-free-icons/Tick01Icon";
 import { cn } from "@/lib/utils";
 import type { WeekActivity } from "@/lib/study/homeSignals";
 
@@ -27,7 +28,7 @@ export async function ConsistencyStrip({ week }: { week: WeekActivity }) {
               d.isToday && !d.active && "ring-2 ring-[#5D7052]/40",
             )}
           >
-            {d.active ? <Check size={14} weight="bold" /> : null}
+            {d.active ? <HugeiconsIcon icon={Tick01Icon} size={14} strokeWidth={2} /> : null}
           </div>
         ))}
       </div>

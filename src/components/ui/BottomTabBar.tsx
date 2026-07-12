@@ -1,9 +1,14 @@
 "use client";
 
-import { BookOpen, House, Plant, Target, Users } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
+import Home01Icon from "@hugeicons/core-free-icons/Home01Icon";
+import Plant03Icon from "@hugeicons/core-free-icons/Plant03Icon";
+import Target01Icon from "@hugeicons/core-free-icons/Target01Icon";
+import UserMultipleIcon from "@hugeicons/core-free-icons/UserMultipleIcon";
+import BookOpen01Icon from "@hugeicons/core-free-icons/BookOpen01Icon";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import type { NavLink } from "@/components/ui/NavPill";
 
@@ -12,16 +17,22 @@ import type { NavLink } from "@/components/ui/NavPill";
 // optimistic highlight so the active tab matches the rest of the app exactly.
 // Labels arrive already-localized via `links` (the same array the shell passes to
 // NavPill), so this adds no new i18n strings.
+//
+// Visual: a floating pill inset from the screen edges (hugeicons.com's mobile
+// nav reference) rather than an edge-to-edge bar — icon above label, active
+// item recolored, no per-item background chip. Sits inside the SAME 4rem
+// reserved height every page already pads for (PaperShell, PracticeSelectorForm,
+// SettingsForm), so no other file's bottom-padding math needs to change.
 
 // Icons keyed by destination href: a house for the Dashboard, plus simple
 // glyphs for mistakes / classes; practice falls through to the book glyph.
-function iconFor(href: string): ReactNode {
-  if (href === "/dashboard") return <House size={22} weight="regular" />;
-  if (href === "/learn") return <Plant size={22} weight="regular" />;
-  if (href.startsWith("/dashboard/mistakes")) return <Target size={22} weight="regular" />;
-  if (href.startsWith("/classes")) return <Users size={22} weight="regular" />;
+function iconFor(href: string): IconSvgElement {
+  if (href === "/dashboard") return Home01Icon;
+  if (href === "/learn") return Plant03Icon;
+  if (href.startsWith("/dashboard/mistakes")) return Target01Icon;
+  if (href.startsWith("/classes")) return UserMultipleIcon;
   // practice (and any other) — the book glyph
-  return <BookOpen size={22} weight="regular" />;
+  return BookOpen01Icon;
 }
 
 export function BottomTabBar({ links }: { links: NavLink[] }) {
@@ -46,9 +57,9 @@ export function BottomTabBar({ links }: { links: NavLink[] }) {
   return (
     <nav
       aria-label="Primary"
-      className="md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-[#DED8CF]/70 bg-white/85 backdrop-blur-md pb-[env(safe-area-inset-bottom)]"
+      className="md:hidden fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-1.5"
     >
-      <ul className="flex items-stretch justify-around">
+      <ul className="flex items-stretch justify-around rounded-[1.5rem] border border-black/[0.06] bg-white/90 shadow-[0_10px_30px_rgba(44,44,36,0.12)] backdrop-blur-xl">
         {links.map((l) => {
           const active = activeHref === l.href;
           return (
@@ -59,18 +70,11 @@ export function BottomTabBar({ links }: { links: NavLink[] }) {
                 onClick={() => setOptimisticHref(l.href)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-bold leading-none transition-colors border-b-0",
-                  active ? "text-[#5D7052]" : "text-[#676256]",
+                  "flex min-h-[52px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[10px] font-bold leading-none transition-colors",
+                  active ? "text-[#5D7052]" : "text-[#9A9384]",
                 )}
               >
-                <span
-                  className={cn(
-                    "flex h-8 w-8 items-center justify-center rounded-full transition-colors",
-                    active && "bg-[#5D7052]/12",
-                  )}
-                >
-                  {iconFor(l.href)}
-                </span>
+                <HugeiconsIcon icon={iconFor(l.href)} size={22} strokeWidth={active ? 2 : 1.5} aria-hidden />
                 <span className="max-w-full truncate">{l.label}</span>
               </Link>
             </li>

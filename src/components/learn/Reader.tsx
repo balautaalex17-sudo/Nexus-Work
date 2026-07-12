@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { BookmarkSimple, Check } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import Bookmark01Icon from "@hugeicons/core-free-icons/Bookmark01Icon";
+import Tick01Icon from "@hugeicons/core-free-icons/Tick01Icon";
 import { cn } from "@/lib/utils";
 import { reader, type WordStatus } from "@/lib/teaching/stub";
 
@@ -64,11 +66,11 @@ export function Reader({ onDone }: { onDone: () => void }) {
               >
                 {isSaved ? (
                   <>
-                    <Check size={13} weight="bold" /> {t("reader.saved")}
+                    <HugeiconsIcon icon={Tick01Icon} size={13} strokeWidth={2} /> {t("reader.saved")}
                   </>
                 ) : (
                   <>
-                    <BookmarkSimple size={13} weight="bold" /> {t("reader.saveWord")}
+                    <HugeiconsIcon icon={Bookmark01Icon} size={13} strokeWidth={2} /> {t("reader.saveWord")}
                   </>
                 )}
               </button>

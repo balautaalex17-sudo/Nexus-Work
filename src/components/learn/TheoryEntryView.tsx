@@ -1,6 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
+import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
 import type { ReactNode } from "react";
 import { theoryTopicLabel, type TheoryEntry } from "@/lib/teaching/theory/types";
 
@@ -99,7 +101,7 @@ export async function TheoryEntryView({ entry, related }: { entry: TheoryEntry; 
   return (
     <div className="reveal mx-auto w-full max-w-2xl space-y-6">
       <Link href="/learn/theory" className="begin-button !px-5 !py-2 !text-xs">
-        <ArrowLeft size={14} weight="bold" aria-hidden />
+        <HugeiconsIcon icon={ArrowLeft01Icon} size={14} strokeWidth={2} aria-hidden />
         {t("theory.backLink")}
       </Link>
 
@@ -143,7 +145,7 @@ export async function TheoryEntryView({ entry, related }: { entry: TheoryEntry; 
                   </span>
                   <span className="block font-display font-bold text-[#2C2C24]">{r.title}</span>
                 </span>
-                <ArrowRight size={16} weight="bold" className="flex-none text-[#5D7052]" aria-hidden />
+                <HugeiconsIcon icon={ArrowRight01Icon} size={16} strokeWidth={2} className="flex-none text-[#5D7052]" aria-hidden />
               </Link>
             ))}
           </div>

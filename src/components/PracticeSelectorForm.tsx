@@ -1,6 +1,9 @@
 "use client";
 
-import { ArrowRight, CaretLeft, CaretRight } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
+import ChevronLeftIcon from "@hugeicons/core-free-icons/ChevronLeftIcon";
+import ChevronRightIcon from "@hugeicons/core-free-icons/ChevronRightIcon";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -30,7 +33,7 @@ const PAPERS: { labelKey: string; groups: PartGroupKey[] }[] = [
 ];
 
 function ChevronRight() {
-  return <CaretRight size={18} weight="bold" aria-hidden />;
+  return <HugeiconsIcon icon={ChevronRightIcon} size={18} strokeWidth={2} aria-hidden />;
 }
 
 export function PracticeSelectorForm() {
@@ -169,7 +172,7 @@ export function PracticeSelectorForm() {
               onClick={() => setStep("exam")}
               className="flex items-center gap-2 rounded-full border border-[#DED8CF] px-4 py-2 text-sm font-bold text-[#4A4A40] transition-colors hover:border-[#5D7052]/60 hover:text-[#5D7052]"
             >
-              <CaretLeft size={16} weight="bold" aria-hidden />
+              <HugeiconsIcon icon={ChevronLeftIcon} size={16} strokeWidth={2} aria-hidden />
               {t("selector.changeExam")}
             </button>
           </div>
@@ -286,7 +289,7 @@ export function PracticeSelectorForm() {
               </p>
               <Button onClick={begin} size="lg" disabled={!canBegin}>
                 {t("selector.beginPaper")}
-                <ArrowRight size={18} weight="bold" aria-hidden />
+                <HugeiconsIcon icon={ArrowRight01Icon} size={18} strokeWidth={2} aria-hidden />
               </Button>
             </Card>
           </div>

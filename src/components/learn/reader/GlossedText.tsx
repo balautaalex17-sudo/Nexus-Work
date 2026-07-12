@@ -1,6 +1,8 @@
 "use client";
 
-import { BookmarkSimple, Check } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import Bookmark01Icon from "@hugeicons/core-free-icons/Bookmark01Icon";
+import Tick01Icon from "@hugeicons/core-free-icons/Tick01Icon";
 import { cn } from "@/lib/utils";
 import type { WordEntry, WordStatus } from "@/lib/teaching/feedTypes";
 import { splitSentences, tokenizeForDisplay } from "@/lib/teaching/words";
@@ -195,11 +197,11 @@ function WordBubble({
         >
           {saved ? (
             <>
-              <Check size={13} weight="bold" /> {savedLabel}
+              <HugeiconsIcon icon={Tick01Icon} size={13} strokeWidth={2} /> {savedLabel}
             </>
           ) : (
             <>
-              <BookmarkSimple size={13} weight="bold" /> {saveLabel}
+              <HugeiconsIcon icon={Bookmark01Icon} size={13} strokeWidth={2} /> {saveLabel}
             </>
           )}
         </button>

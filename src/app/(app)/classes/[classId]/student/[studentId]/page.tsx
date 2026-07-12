@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import { getStudentView } from "@/lib/classroom/studentView";
 import { ReadinessPanel } from "@/components/diagnostics/ReadinessPanel";
 import { ScoreReport, type ScoreReportSkill } from "@/components/diagnostics/ScoreReport";
@@ -36,7 +37,7 @@ export default async function StudentProgressPage({ params }: StudentPageProps) 
     <>
       <Section maxWidth="2xl" spacing="sm">
         <Link href={`/classes/${classId}`} className="begin-button !px-5 !py-2 !text-xs mb-4">
-          <ArrowLeft size={14} weight="bold" aria-hidden />
+          <HugeiconsIcon icon={ArrowLeft01Icon} size={14} strokeWidth={2} aria-hidden />
           {t("backToRoster")}
         </Link>
         <h1 className="font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
