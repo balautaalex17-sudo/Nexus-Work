@@ -51,14 +51,18 @@ export function ExerciseRenderer(props: ExerciseProps) {
     case "dele_reading_cloze":
       return <MultipleChoiceCloze {...props} />;
     case "delf_reading_mcq":
+    case "goethe_reading_mcq":
     case "toefl_reading_mcq":
       return <ReadingMultipleChoice {...props} />;
     case "delf_reading_matching":
+    case "goethe_reading_matching":
       return <MultipleMatching {...props} />;
     case "delf_listening_mcq":
+    case "goethe_listening_mcq":
     case "toefl_listening_mcq":
       return <IeltsListeningChoice {...props} />;
     case "delf_listening_matching":
+    case "goethe_listening_matching":
       return <ListeningMultipleMatching {...props} />;
     case "writing_part1":
     case "writing_part2":
@@ -90,6 +94,8 @@ export function ExerciseRenderer(props: ExerciseProps) {
     case "dele_speaking_photo":
     case "delf_speaking_monologue":
     case "delf_speaking_interaction":
+    case "goethe_speaking_monolog":
+    case "goethe_speaking_interaction":
     case "toefl_speaking_independent":
     case "toefl_speaking_integrated":
       return <Speaking {...props} />;

@@ -44,6 +44,7 @@
     "familyIelts": "IELTS",
     "familyDele": "DELE (spaniolă)",
     "familyDelf": "DELF / DALF (franceză)",
+    "familyGoethe": "Goethe-Zertifikat (germană)",
     "familyToefl": "TOEFL (engleză americană)",
     "paperReadingUoe": "Reading and Use of English"
   },
@@ -93,6 +94,12 @@
     "delf_listening_matching": "Associer (audio IA)",
     "delf_speaking_monologue": "Monologue (examinateur IA)",
     "delf_speaking_interaction": "Interaction (examinateur IA)",
+    "goethe_reading_mcq": "Multiple Choice (Lesen)",
+    "goethe_reading_matching": "Zuordnen",
+    "goethe_listening_mcq": "Multiple Choice (KI-Audio)",
+    "goethe_listening_matching": "Zuordnen (KI-Audio)",
+    "goethe_speaking_monolog": "Monolog (KI-Prüfer)",
+    "goethe_speaking_interaction": "Gespräch (KI-Prüfer)",
     "toefl_reading_mcq": "Citire cu alegere multiplă",
     "toefl_listening_mcq": "Ascultare cu alegere multiplă (audio IA)",
     "toefl_speaking_independent": "Vorbire independentă (examinator IA)",
@@ -125,6 +132,9 @@
     },
     "delf": {
       "blurb": "Practică pentru examenul de franceză (DELF, France Éducation international), generată și evaluată în franceză pe scala CEFR."
+    },
+    "goethe": {
+      "blurb": "Practică pentru examenul de germană (Goethe-Institut, Goethe-Zertifikat), generată și evaluată în germană pe scala CEFR."
     },
     "toefl": {
       "blurb": "Examen academic de engleză americană (TOEFL iBT): citire, ascultare, scriere integrată și vorbire, notate de la 0 la 30 pe secțiune."

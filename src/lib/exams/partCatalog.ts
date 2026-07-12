@@ -46,6 +46,13 @@ export const PART_CATALOG: CatalogPart[] = [
   // DELF Speaking tasks (each a standalone live practice under the Speaking paper).
   { id: "delf_speaking_monologue", label: "Part 1", nameKey: "delf_speaking_monologue", group: "speaking" },
   { id: "delf_speaking_interaction", label: "Part 2", nameKey: "delf_speaking_interaction", group: "speaking" },
+  // Goethe-Zertifikat task types (each a standalone practice item under its paper).
+  { id: "goethe_reading_mcq", label: "Part 1", nameKey: "goethe_reading_mcq", group: "reading" },
+  { id: "goethe_reading_matching", label: "Part 2", nameKey: "goethe_reading_matching", group: "reading" },
+  { id: "goethe_listening_mcq", label: "Part 1", nameKey: "goethe_listening_mcq", group: "listening" },
+  { id: "goethe_listening_matching", label: "Part 2", nameKey: "goethe_listening_matching", group: "listening" },
+  { id: "goethe_speaking_monolog", label: "Part 1", nameKey: "goethe_speaking_monolog", group: "speaking" },
+  { id: "goethe_speaking_interaction", label: "Part 2", nameKey: "goethe_speaking_interaction", group: "speaking" },
   // TOEFL iBT task types (each a standalone practice item under its section).
   // Label is "Part N" so the 36px badge shows a clean number (it strips "Part ").
   { id: "toefl_reading_mcq", label: "Part 1", nameKey: "toefl_reading_mcq", group: "reading" },
@@ -97,6 +104,10 @@ export const EXAM_FAMILIES: { labelKey: string; exams: Exam[] }[] = [
   {
     labelKey: "selector.familyDelf",
     exams: EXAM_ORDER.filter((e) => examLanguage(e) === "fr"),
+  },
+  {
+    labelKey: "selector.familyGoethe",
+    exams: EXAM_ORDER.filter((e) => examLanguage(e) === "de"),
   },
   {
     labelKey: "selector.familyToefl",

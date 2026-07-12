@@ -44,6 +44,7 @@
     "familyIelts": "IELTS",
     "familyDele": "DELE (español)",
     "familyDelf": "DELF / DALF (francés)",
+    "familyGoethe": "Goethe-Zertifikat (alemán)",
     "familyToefl": "TOEFL (inglés americano)",
     "paperReadingUoe": "Reading and Use of English"
   },
@@ -93,6 +94,12 @@
     "delf_listening_matching": "Associer (audio IA)",
     "delf_speaking_monologue": "Monologue (examinateur IA)",
     "delf_speaking_interaction": "Interaction (examinateur IA)",
+    "goethe_reading_mcq": "Multiple Choice (Lesen)",
+    "goethe_reading_matching": "Zuordnen",
+    "goethe_listening_mcq": "Multiple Choice (KI-Audio)",
+    "goethe_listening_matching": "Zuordnen (KI-Audio)",
+    "goethe_speaking_monolog": "Monolog (KI-Prüfer)",
+    "goethe_speaking_interaction": "Gespräch (KI-Prüfer)",
     "toefl_reading_mcq": "Comprensión lectora (opción múltiple)",
     "toefl_listening_mcq": "Comprensión auditiva (opción múltiple, audio IA)",
     "toefl_speaking_independent": "Expresión oral independiente (examinador IA)",
@@ -125,6 +132,9 @@
     },
     "delf": {
       "blurb": "Práctica del examen de francés (DELF, France Éducation international), generada y evaluada en francés según la escala MCER."
+    },
+    "goethe": {
+      "blurb": "Práctica del examen de alemán (Goethe-Institut, Goethe-Zertifikat), generada y evaluada en alemán según la escala MCER."
     },
     "toefl": {
       "blurb": "Examen académico de inglés americano (TOEFL iBT): comprensión lectora y auditiva, expresión escrita integrada y expresión oral, con puntuación de 0 a 30 por sección."

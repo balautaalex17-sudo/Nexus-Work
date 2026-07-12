@@ -153,6 +153,10 @@ function buildSpeakerPrompt(
     seedContext = `Topic card (in French) already given: ${exercise.topicCard}\nAfter the candidate's long turn, ask this rounding-off question (you may rephrase naturally, in French): ${exercise.roundOffQuestion}`;
   } else if (exercise.type === "delf_speaking_interaction") {
     seedContext = `Examiner persona: ${exercise.examinerPersona}\nDiscussion themes you may use (ask in French): ${exercise.questionThemes.join(", ")}`;
+  } else if (exercise.type === "goethe_speaking_monolog") {
+    seedContext = `Topic card (in German) already given: ${exercise.topicCard}\nAfter the candidate's long turn, ask this rounding-off question (you may rephrase naturally, in German): ${exercise.roundOffQuestion}`;
+  } else if (exercise.type === "goethe_speaking_interaction") {
+    seedContext = `Examiner persona: ${exercise.examinerPersona}\nDiscussion themes you may use (ask in German): ${exercise.questionThemes.join(", ")}`;
   }
 
   const who = role === "peer" ? "the other candidate" : "the examiner";
@@ -204,7 +208,8 @@ async function planTurn(
   if (
     exercise.type === "ielts_speaking_part2" ||
     exercise.type === "dele_speaking_monologo" ||
-    exercise.type === "delf_speaking_monologue"
+    exercise.type === "delf_speaking_monologue" ||
+    exercise.type === "goethe_speaking_monolog"
   ) {
     if (done) return { speaker: "examiner", text: CLOSE_TEXT };
     return { speaker: "examiner", text: exercise.roundOffQuestion };
@@ -354,6 +359,13 @@ function openingText(exercise: SpeakingExercise): string {
         "Vous disposez de quelques minutes pour préparer et présenter le sujet. Vous pouvez prendre un moment pour réfléchir avant de commencer."
       );
     case "delf_speaking_interaction":
+      return exercise.openingQuestion;
+    case "goethe_speaking_monolog":
+      return (
+        `${exercise.topicCard} Sie sollen sprechen über: ${exercise.bulletPrompts.join("; ")}. ` +
+        "Sie haben ein paar Minuten Zeit, das Thema vorzubereiten und zu präsentieren. Nehmen Sie sich gern einen Moment zum Nachdenken, bevor Sie beginnen."
+      );
+    case "goethe_speaking_interaction":
       return exercise.openingQuestion;
     case "toefl_speaking_independent":
       return (

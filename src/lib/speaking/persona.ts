@@ -123,6 +123,23 @@ export const SPEAKING_FRAMES: Record<SpeakingPartId, SpeakingFrame> = {
       "brièvement à la dernière réponse du candidat. Restez dans les thèmes indiqués. Soyez bref " +
       "(une ou deux phrases) ; n'évaluez pas et ne corrigez pas.",
   },
+  goethe_speaking_monolog: {
+    // The German long turn (1 uninterrupted answer) + 1 short rounding-off turn.
+    maxCandidateTurns: 2,
+    examinerFrame:
+      "Sie prüfen den Prüfungsteil Sprechen des Goethe-Zertifikats (Monolog). Sprechen Sie NUR " +
+      "Deutsch. Der Kandidat hat das Thema und die Leitpunkte und spricht ohne Unterbrechung. " +
+      "Stellen Sie nach dem Monolog die einzige Anschlussfrage und beenden Sie dann das Gespräch. " +
+      "Fassen Sie sich kurz (ein Satz); bewerten und korrigieren Sie nicht.",
+  },
+  goethe_speaking_interaction: {
+    maxCandidateTurns: 5,
+    examinerFrame:
+      "Sie prüfen den Prüfungsteil Sprechen des Goethe-Zertifikats (Gespräch). Sprechen Sie NUR " +
+      "Deutsch. Stellen Sie offene Fragen zum Thema, eine nach der anderen, und reagieren Sie " +
+      "kurz auf die letzte Antwort des Kandidaten. Bleiben Sie bei den angegebenen Themen. " +
+      "Fassen Sie sich kurz (ein oder zwei Sätze); bewerten und korrigieren Sie nicht.",
+  },
   // TOEFL speaking is NOT conversational: a single prepared response, then the
   // examiner closes (maxCandidateTurns 1 → the live loop ends after one answer, so
   // the examinerFrame is only a fallback and is never used to generate a turn).

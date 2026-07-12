@@ -46,6 +46,7 @@ export function scoreExercise(
     }
     case "reading_part5":
     case "delf_reading_mcq":
+    case "goethe_reading_mcq":
     case "toefl_reading_mcq": {
       exercise.questions.forEach((question, index) => {
         const key = `q${index + 1}`;
@@ -87,7 +88,8 @@ export function scoreExercise(
     }
     case "reading_part7":
     case "dele_reading_matching":
-    case "delf_reading_matching": {
+    case "delf_reading_matching":
+    case "goethe_reading_matching": {
       exercise.prompts.forEach((prompt, index) => {
         const key = `prompt${index + 1}`;
         perItem[key] = (userAnswers[key] as string) === prompt.correctTextId;
@@ -134,6 +136,7 @@ export function scoreExercise(
     case "ielts_listening_mcq":
     case "dele_listening_mcq":
     case "delf_listening_mcq":
+    case "goethe_listening_mcq":
     case "toefl_listening_mcq": {
       exercise.questions.forEach((question, index) => {
         const key = `q${index + 1}`;
@@ -142,7 +145,8 @@ export function scoreExercise(
       break;
     }
     case "dele_listening_matching":
-    case "delf_listening_matching": {
+    case "delf_listening_matching":
+    case "goethe_listening_matching": {
       exercise.extracts.forEach((extract, index) => {
         const key = `prompt${index + 1}`;
         perItem[key] = (userAnswers[key] as string) === extract.correctOption;
@@ -179,7 +183,9 @@ export function scoreExercise(
     case "dele_speaking_monologo":
     case "dele_speaking_photo":
     case "delf_speaking_monologue":
-    case "delf_speaking_interaction": {
+    case "delf_speaking_interaction":
+    case "goethe_speaking_monolog":
+    case "goethe_speaking_interaction": {
       // Speaking is graded by gradeSpeaking (holistic criteria), not per-item
       // booleans, and is excluded upstream via isSpeakingSlug. Safe no-op.
       return { score: 0, maxScore: 0, perItem: {} };

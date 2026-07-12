@@ -157,6 +157,10 @@ function partLabel(exercise: SpeakingExercise): string {
       return "DELF Production orale (monologue suivi)";
     case "delf_speaking_interaction":
       return "DELF Production orale (exercice en interaction)";
+    case "goethe_speaking_monolog":
+      return "Goethe-Zertifikat Sprechen (Monolog — ein Thema präsentieren)";
+    case "goethe_speaking_interaction":
+      return "Goethe-Zertifikat Sprechen (Gespräch mit dem Prüfer)";
     case "toefl_speaking_independent":
       return "TOEFL Speaking (independent task — a single prepared response)";
     case "toefl_speaking_integrated":

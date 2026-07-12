@@ -44,6 +44,7 @@
     "familyIelts": "IELTS",
     "familyDele": "DELE (Spanish)",
     "familyDelf": "DELF / DALF (French)",
+    "familyGoethe": "Goethe-Zertifikat (German)",
     "familyToefl": "TOEFL (American English)",
     "paperReadingUoe": "Reading and Use of English"
   },
@@ -93,6 +94,12 @@
     "delf_listening_matching": "Associer (audio IA)",
     "delf_speaking_monologue": "Monologue (examinateur IA)",
     "delf_speaking_interaction": "Interaction (examinateur IA)",
+    "goethe_reading_mcq": "Multiple Choice (Lesen)",
+    "goethe_reading_matching": "Zuordnen",
+    "goethe_listening_mcq": "Multiple Choice (KI-Audio)",
+    "goethe_listening_matching": "Zuordnen (KI-Audio)",
+    "goethe_speaking_monolog": "Monolog (KI-Prüfer)",
+    "goethe_speaking_interaction": "Gespräch (KI-Prüfer)",
     "toefl_reading_mcq": "Reading Multiple Choice",
     "toefl_listening_mcq": "Listening Multiple Choice (AI audio)",
     "toefl_speaking_independent": "Independent Speaking (AI examiner)",
@@ -125,6 +132,9 @@
     },
     "delf": {
       "blurb": "French exam practice (France Éducation international DELF), generated and graded in French on the CEFR scale."
+    },
+    "goethe": {
+      "blurb": "German exam practice (Goethe-Institut, Goethe-Zertifikat), generated and graded in German on the CEFR scale."
     },
     "toefl": {
       "blurb": "American-English academic exam (TOEFL iBT): reading, listening, integrated writing, and speaking, scored 0-30 per section."

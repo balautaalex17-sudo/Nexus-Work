@@ -84,6 +84,12 @@ const exerciseTypeByPart: Record<PartId, string> = {
   delf_listening_matching: "delf_listening_matching",
   delf_speaking_monologue: "delf_speaking_monologue",
   delf_speaking_interaction: "delf_speaking_interaction",
+  goethe_reading_mcq: "goethe_reading_mcq",
+  goethe_reading_matching: "goethe_reading_matching",
+  goethe_listening_mcq: "goethe_listening_mcq",
+  goethe_listening_matching: "goethe_listening_matching",
+  goethe_speaking_monolog: "goethe_speaking_monolog",
+  goethe_speaking_interaction: "goethe_speaking_interaction",
   toefl_reading_mcq: "toefl_reading_mcq",
   toefl_listening_mcq: "toefl_listening_mcq",
   toefl_speaking_independent: "toefl_speaking_independent",
@@ -895,6 +901,57 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
         "examinerPersona: a one-line description of the examiner voice/manner (e.g. 'un examinateur du DELF, calme et bienveillant').",
         "openingQuestion: the first discussion question — an open, opinion-led question on an everyday or general theme (e.g. 'Pensez-vous qu'il est important de pratiquer une activité sportive ? Pourquoi ?'). Plain spoken French.",
         "questionThemes: 4-6 short French theme tags the examiner may explore (e.g. 'la santé', 'les loisirs', 'la vie en ville', 'les projets d'avenir'). Each a 1-4 word lowercase tag.",
+        "Do NOT script the whole discussion — later questions are generated live in reaction to the candidate. No question numbers, no stage directions.",
+      ].join("\n");
+    case "goethe_reading_mcq":
+      return [
+        "Goethe-Zertifikat Lesen — Multiple Choice. Write everything in German.",
+        `One complete German text of about ${readingWordTarget(exam)} words (an article, a notice, or a short factual document) and 6 multiple-choice questions. No gaps, blanks, or missing-word markers anywhere in the text.`,
+        "questions: EXACTLY 6 questions in German, each with id ('q1'..'q6'), a prompt (the question stem in German), options (4 plausible German answer strings with NO leading 'A.'/'B.' labels), and correctAnswer (exactly equal to the one correct option string).",
+        "Single-answer check: only one option per question is supported by the text; the other three are plausible but wrong (a detail not stated, an over-generalisation, or a contradiction). Test detail, inference, tone, purpose, or vocabulary in context.",
+      ].join("\n");
+    case "goethe_reading_matching":
+      return [
+        "Goethe-Zertifikat Lesen — Zuordnen (match texts to statements). Write everything in German.",
+        "texts: 3 to 6 SHORT complete German texts on a shared theme — statements by different people OR short independent notices. Each has id (a single uppercase letter 'A','B','C',… in order) and content (2-4 sentences). No gaps or missing-word markers.",
+        "prompts: EXACTLY 6 statements. Each has id (a number 1-6), statement (a short German sentence describing something said in or true of exactly ONE text), and correctTextId (the id letter of that text).",
+        "Single-answer check: each statement matches exactly ONE text and is clearly supported by that text (paraphrased, not copied verbatim). A text may answer more than one statement, but every statement maps to exactly one text.",
+        "Do not write question numbers, option letters, or the rubric inside any content field — the app renders them.",
+      ].join("\n");
+    case "goethe_listening_mcq":
+      return [
+        "Goethe-Zertifikat Hören — Multiple Choice. Write everything in German.",
+        "Produce ONE recording: either a single-speaker German monologue (an announcement, a talk, a message) OR a dialogue between 2-3 speakers. Roughly 250-450 spoken words in total.",
+        "speakers: 1 to 3, each with id ('S1','S2','S3') and a German role naming the persona (e.g. 'eine Journalistin', 'ein Kunde', 'eine Reiseleiterin'). Use 1 for a monologue, 2-3 for a dialogue.",
+        "lines: the recording as ordered turns, each with speakerId and plain spoken German text. No stage directions, no speaker labels inside the text — it is read aloud by a speech synthesizer.",
+        "questions: EXACTLY 6 multiple-choice questions in German, IN THE ORDER the answers arise. Each tests gist, detail, opinion, attitude, or a speaker's main point.",
+        "Each question has: question (the German stem); options (3 or 4 plausible German answer strings with NO leading 'A.'/'B.' labels); correctAnswer (exactly equal to the one correct option string).",
+        "All options must be grammatically and semantically plausible; only one is supported by what is said. Distractors should reflect partially-correct or tempting misreadings of the recording.",
+      ].join("\n");
+    case "goethe_listening_matching":
+      return [
+        "Goethe-Zertifikat Hören — Zuordnen. Write everything in German.",
+        "Choose ONE shared theme (e.g. 'Menschen erzählen von einer unvergesslichen Reise', 'Leute beschreiben ihren Traumberuf').",
+        "options: exactly 8 short German statements (A-H), each one possible answer to the theme. Write them as plain statements with no leading 'A.' / 'B.' labels.",
+        "extracts: exactly 5 short German monologues, each a DIFFERENT speaker giving their own take on the theme (about 20-35 seconds, ~55-80 words each).",
+        "For each extract provide: id ('extract1'..'extract5'); speaker (id 'S1' and a German role describing the persona); lines (ordered turns with speakerId and plain spoken German text, no stage directions, no speaker labels in the text); correctOption (the single letter A-H of the option that best matches THIS speaker).",
+        "Exactly 5 of the 8 options are correct (one per speaker, each used once); the other 3 are plausible distractors that are never the best match for any speaker. No two speakers may share the same correctOption.",
+        "Each monologue must clearly support its matched option through what the speaker says, without quoting the option text verbatim.",
+      ].join("\n");
+    case "goethe_speaking_monolog":
+      return [
+        "Goethe-Zertifikat Sprechen — Monolog (ein Thema präsentieren). Produce a SEED for a live spoken monologue. Write everything in German.",
+        "topicCard: the topic/proposal the candidate presents and argues, in German (e.g. 'Vor- und Nachteile der Arbeit im Homeoffice.').",
+        "bulletPrompts: 3 to 4 short German guiding points to cover (noun phrases, not full sentences; e.g. 'Vorteile für Arbeitnehmer', 'Auswirkungen auf das Familienleben', 'Ihre persönliche Meinung').",
+        "roundOffQuestion: ONE short German follow-up question the examiner asks after the monologue (e.g. 'Würden Sie gern im Homeoffice arbeiten?').",
+        "No question numbers, no option letters, no stage directions, no image descriptions. The candidate speaks uninterrupted for a couple of minutes.",
+      ].join("\n");
+    case "goethe_speaking_interaction":
+      return [
+        "Goethe-Zertifikat Sprechen — Gespräch. Produce a SEED for a live examiner-led discussion. Write everything in German.",
+        "examinerPersona: a one-line description of the examiner voice/manner (e.g. 'eine Prüferin des Goethe-Instituts, ruhig und freundlich').",
+        "openingQuestion: the first discussion question — an open, opinion-led question on an everyday or general theme (e.g. 'Finden Sie es wichtig, regelmäßig Sport zu treiben? Warum?'). Plain spoken German.",
+        "questionThemes: 4-6 short German theme tags the examiner may explore (e.g. 'die Gesundheit', 'die Freizeit', 'das Leben in der Stadt', 'die Zukunftspläne'). Each a 1-4 word lowercase tag.",
         "Do NOT script the whole discussion — later questions are generated live in reaction to the candidate. No question numbers, no stage directions.",
       ].join("\n");
   }

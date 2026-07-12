@@ -44,6 +44,7 @@
     "familyIelts": "IELTS",
     "familyDele": "DELE (espagnol)",
     "familyDelf": "DELF / DALF (français)",
+    "familyGoethe": "Goethe-Zertifikat (allemand)",
     "familyToefl": "TOEFL (anglais américain)",
     "paperReadingUoe": "Reading and Use of English"
   },
@@ -93,6 +94,12 @@
     "delf_listening_matching": "Associer (audio IA)",
     "delf_speaking_monologue": "Monologue (examinateur IA)",
     "delf_speaking_interaction": "Interaction (examinateur IA)",
+    "goethe_reading_mcq": "Multiple Choice (Lesen)",
+    "goethe_reading_matching": "Zuordnen",
+    "goethe_listening_mcq": "Multiple Choice (KI-Audio)",
+    "goethe_listening_matching": "Zuordnen (KI-Audio)",
+    "goethe_speaking_monolog": "Monolog (KI-Prüfer)",
+    "goethe_speaking_interaction": "Gespräch (KI-Prüfer)",
     "toefl_reading_mcq": "Compréhension écrite (choix multiple)",
     "toefl_listening_mcq": "Compréhension orale (choix multiple, audio IA)",
     "toefl_speaking_independent": "Expression orale indépendante (examinateur IA)",
@@ -125,6 +132,9 @@
     },
     "delf": {
       "blurb": "Entraînement à l'examen de français (DELF, France Éducation international), généré et corrigé en français sur l'échelle CECR."
+    },
+    "goethe": {
+      "blurb": "Entraînement à l'examen d'allemand (Goethe-Institut, Goethe-Zertifikat), généré et corrigé en allemand sur l'échelle CECR."
     },
     "toefl": {
       "blurb": "Examen académique d'anglais américain (TOEFL iBT) : compréhension écrite et orale, expression écrite intégrée et expression orale, notées de 0 à 30 par section."

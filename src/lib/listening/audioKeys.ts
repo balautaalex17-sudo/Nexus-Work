@@ -120,6 +120,7 @@ export function listeningSegments(exercise: Exercise): ListeningSegment[] {
     case "ielts_listening_mcq":
     case "dele_listening_mcq":
     case "delf_listening_mcq":
+    case "goethe_listening_mcq":
     case "toefl_listening_mcq":
       return [
         {
@@ -130,6 +131,7 @@ export function listeningSegments(exercise: Exercise): ListeningSegment[] {
       ];
     case "dele_listening_matching":
     case "delf_listening_matching":
+    case "goethe_listening_matching":
       return exercise.extracts.map((extract) => ({
         id: extract.id,
         lines: extract.lines,

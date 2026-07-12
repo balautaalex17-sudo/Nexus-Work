@@ -100,6 +100,12 @@ const exerciseTypeByPart: Record<PartId, Exercise["type"]> = {
   delf_listening_matching: "delf_listening_matching",
   delf_speaking_monologue: "delf_speaking_monologue",
   delf_speaking_interaction: "delf_speaking_interaction",
+  goethe_reading_mcq: "goethe_reading_mcq",
+  goethe_reading_matching: "goethe_reading_matching",
+  goethe_listening_mcq: "goethe_listening_mcq",
+  goethe_listening_matching: "goethe_listening_matching",
+  goethe_speaking_monolog: "goethe_speaking_monolog",
+  goethe_speaking_interaction: "goethe_speaking_interaction",
   toefl_reading_mcq: "toefl_reading_mcq",
   toefl_listening_mcq: "toefl_listening_mcq",
   toefl_speaking_independent: "toefl_speaking_independent",
@@ -316,8 +322,13 @@ export function normalizeGeneratedPayload(
     }
   }
 
-  if (part === "part5" || part === "delf_reading_mcq" || part === "toefl_reading_mcq") {
-    // TOEFL reading has 10 questions; the Cambridge/DELF MCQ has 6.
+  if (
+    part === "part5" ||
+    part === "delf_reading_mcq" ||
+    part === "goethe_reading_mcq" ||
+    part === "toefl_reading_mcq"
+  ) {
+    // TOEFL reading has 10 questions; the Cambridge/DELF/Goethe MCQ has 6.
     const questionCount = part === "toefl_reading_mcq" ? 10 : 6;
     normalized.questions = toArray(
       findCollection(normalized, [
@@ -354,7 +365,8 @@ export function normalizeGeneratedPayload(
   if (
     part === "part7" ||
     part === "dele_reading_matching" ||
-    part === "delf_reading_matching"
+    part === "delf_reading_matching" ||
+    part === "goethe_reading_matching"
   ) {
     normalized.texts = toArray(findCollection(normalized, ["texts", "text", "sections"]) ?? normalized.texts);
     normalized.prompts = toArray(
@@ -627,6 +639,7 @@ export function validatePartShape(exercise: Exercise) {
   if (
     exercise.type === "reading_part5" ||
     exercise.type === "delf_reading_mcq" ||
+    exercise.type === "goethe_reading_mcq" ||
     exercise.type === "toefl_reading_mcq"
   ) {
     exercise.questions.forEach((question, index) => {
@@ -673,7 +686,11 @@ export function validatePartShape(exercise: Exercise) {
 
   // DELE/DELF Reading matching: like part7, the source texts must be complete
   // prose (the matching task has no gaps), and every statement must map to a real text.
-  if (exercise.type === "dele_reading_matching" || exercise.type === "delf_reading_matching") {
+  if (
+    exercise.type === "dele_reading_matching" ||
+    exercise.type === "delf_reading_matching" ||
+    exercise.type === "goethe_reading_matching"
+  ) {
     if (exercise.texts.some((text) => containsGapToken(text.content))) {
       throw new Error("Matching texts must not contain gap placeholders.");
     }
@@ -838,7 +855,8 @@ export function applyKeyCorrection(exercise: Exercise, key: string, correction: 
     }
     case "reading_part5":
     case "toefl_reading_mcq":
-    case "delf_reading_mcq": {
+    case "delf_reading_mcq":
+    case "goethe_reading_mcq": {
       const question = exercise.questions[index];
       if (!question?.options.includes(correction)) return null;
       return {
@@ -870,7 +888,8 @@ export function applyKeyCorrection(exercise: Exercise, key: string, correction: 
         ),
       };
     }
-    case "delf_reading_matching": {
+    case "delf_reading_matching":
+    case "goethe_reading_matching": {
       // The checker sees text CONTENT (see collectKeyCheckItems); map back to id.
       const text = exercise.texts.find((t) => t.content === correction);
       if (!text || !exercise.prompts[index]) return null;

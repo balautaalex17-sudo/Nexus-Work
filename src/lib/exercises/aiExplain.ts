@@ -44,6 +44,8 @@ const TEXT_EXPLAINABLE: ReadonlySet<Exercise["type"]> = new Set([
   "dele_reading_cloze",
   "delf_reading_mcq",
   "delf_reading_matching",
+  "goethe_reading_mcq",
+  "goethe_reading_matching",
   "toefl_reading_mcq",
 ]);
 
@@ -61,6 +63,8 @@ const LISTENING_EXPLAINABLE: ReadonlySet<Exercise["type"]> = new Set([
   "dele_listening_matching",
   "delf_listening_mcq",
   "delf_listening_matching",
+  "goethe_listening_mcq",
+  "goethe_listening_matching",
   "toefl_listening_mcq",
 ]);
 
@@ -182,7 +186,8 @@ function listeningSegmentLabelForKey(exercise: Exercise, key: string): string | 
     exercise.type === "listening_part1" ||
     exercise.type === "listening_part3" ||
     exercise.type === "dele_listening_matching" ||
-    exercise.type === "delf_listening_matching"
+    exercise.type === "delf_listening_matching" ||
+    exercise.type === "goethe_listening_matching"
   ) {
     return `Extract ${indexFromKey(key)}`;
   }
