@@ -205,7 +205,7 @@
   "exercise": {
     "instructions": "Instrucțiuni.",
     "task": "Sarcină.",
-    "submitPaper": "Trimite proba",
+    "submitPaper": "Trimite",
     "marking": "Se corectează...",
     "tryAgain": "Încearcă din nou",
     "check": "Verifică",
@@ -437,7 +437,7 @@
     "timedBanner": "Simulare cronometrată — trimiterea unei părți te duce la următoarea. Vei primi rezultatele complete abia la finalul probei.",
     "savingSpeaking": "Se salvează rezultatele de Speaking...",
     "markingNext": "Se corectează și se pregătește pasul următor...",
-    "submitPaperNow": "Trimite proba acum",
+    "submitPaperNow": "Trimite acum",
     "unexpectedState": "Această sesiune se află într-o stare neașteptată.",
     "backToPractice": "Înapoi la exerciții",
     "partMissing": "Această parte lipsește.",
