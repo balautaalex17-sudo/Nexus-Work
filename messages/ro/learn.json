@@ -17,7 +17,7 @@
     "levelSuffix": "nivel {level}",
     "levelAriaLabel": "Nivel de {lang}",
     "levelTitle": "Nivelul tău de {lang} — poveștile sunt rescrise ca să se potrivească",
-    "langName": { "en": "engleză", "es": "spaniolă", "fr": "franceză" },
+    "langName": { "en": "engleză", "es": "spaniolă", "fr": "franceză", "de": "germană" },
     "refreshAriaLabel": "Reîmprospătează — obține povești mai proaspete",
     "refreshTitle": "Obține povești mai proaspete",
     "noNewerStories": "Nu există povești mai noi acum — revino mai târziu.",

@@ -17,7 +17,7 @@
     "levelSuffix": "niveau {level}",
     "levelAriaLabel": "Niveau en {lang}",
     "levelTitle": "Votre niveau en {lang} — les articles sont réécrits pour s’y adapter",
-    "langName": { "en": "anglais", "es": "espagnol", "fr": "français" },
+    "langName": { "en": "anglais", "es": "espagnol", "fr": "français", "de": "allemand" },
     "refreshAriaLabel": "Actualiser — voir des articles plus récents",
     "refreshTitle": "Voir des articles plus récents",
     "noNewerStories": "Aucun article plus récent pour l’instant — revenez plus tard.",

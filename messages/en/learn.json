@@ -17,7 +17,7 @@
     "levelSuffix": "{level} level",
     "levelAriaLabel": "{lang} level",
     "levelTitle": "Your {lang} level — stories are rewritten to match",
-    "langName": { "en": "English", "es": "Spanish", "fr": "French" },
+    "langName": { "en": "English", "es": "Spanish", "fr": "French", "de": "German" },
     "refreshAriaLabel": "Refresh — get fresher stories",
     "refreshTitle": "Get fresher stories",
     "noNewerStories": "No newer stories right now — check back later.",
