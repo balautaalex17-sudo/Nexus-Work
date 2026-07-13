@@ -79,6 +79,25 @@ const FR_NARRATOR_VOICE = "fr-FR-DeniseNeural";
 const FR_BEST_MALE_VOICES = ["fr-FR-RemyMultilingualNeural", "fr-FR-HenriNeural"];
 const FR_BEST_FEMALE_VOICES = ["fr-FR-VivienneMultilingualNeural", "fr-FR-DeniseNeural"];
 
+// German (de-DE) fallback pools for Goethe-Zertifikat listening/speaking — fast
+// natural tier (Multilingual first, then standard neural). Used when the live
+// Azure de-DE fetch is unavailable; the live roster overrides these.
+const DE_MALE_VOICES = [
+  "de-DE-FlorianMultilingualNeural",
+  "de-DE-ConradNeural",
+  "de-DE-KillianNeural",
+  "de-DE-KasperNeural",
+];
+const DE_FEMALE_VOICES = [
+  "de-DE-SeraphinaMultilingualNeural",
+  "de-DE-KatjaNeural",
+  "de-DE-AmalaNeural",
+  "de-DE-TanjaNeural",
+];
+const DE_NARRATOR_VOICE = "de-DE-KatjaNeural";
+const DE_BEST_MALE_VOICES = ["de-DE-FlorianMultilingualNeural", "de-DE-ConradNeural"];
+const DE_BEST_FEMALE_VOICES = ["de-DE-SeraphinaMultilingualNeural", "de-DE-KatjaNeural"];
+
 // American English (en-US) fallback pools for TOEFL listening/speaking — fast
 // natural tier (Multilingual first, then standard neural). Used when the live
 // Azure en-US fetch is unavailable; the live roster overrides these.
@@ -128,6 +147,13 @@ const POOLS_BY_LOCALE: Record<string, LocaleVoicePools> = {
     bestMale: FR_BEST_MALE_VOICES,
     bestFemale: FR_BEST_FEMALE_VOICES,
   },
+  "de-DE": {
+    male: DE_MALE_VOICES,
+    female: DE_FEMALE_VOICES,
+    narrator: DE_NARRATOR_VOICE,
+    bestMale: DE_BEST_MALE_VOICES,
+    bestFemale: DE_BEST_FEMALE_VOICES,
+  },
   "en-US": {
     male: US_MALE_VOICES,
     female: US_FEMALE_VOICES,
@@ -158,19 +184,23 @@ function genderBucket(role: string): "male" | "female" | "narrator" {
   // Female FIRST and with word boundaries — otherwise "woman" matches the "man"
   // substring and every woman is mis-bucketed as male. Word boundaries also stop
   // neutral roles like "manager" (contains "man") from being read as male.
-  // Female FIRST (so "woman"/"señora"/"femme" never fall to the male substring).
-  // English + Spanish + French gender words — DELE/DELF roles ("una locutora", "une
-  // présentatrice") carry no English term, so without the per-language sets every
-  // non-English speaker bucketed to narrator.
+  // Female FIRST (so "woman"/"señora"/"femme"/"frau" never fall to the male
+  // substring). English + Spanish + French + German gender words — DELE/DELF/
+  // Goethe roles ("una locutora", "une présentatrice", "eine Moderatorin") carry
+  // no English term, so without the per-language sets every non-English speaker
+  // bucketed to narrator. German -in agent nouns are female-only; their male
+  // bare forms that collide with gender-neutral English words (moderator,
+  // interviewer, student) are deliberately left out so English roles keep
+  // bucketing to narrator.
   if (
-    /\b(woman|women|female|girl|lady|ladies|mother|mum|mom|wife|daughter|sister|aunt|grandmother|granny|mrs|ms|miss|she|her|mujer|mujeres|señora|señorita|chica|niña|madre|hija|hermana|abuela|locutora|presentadora|entrevistadora|profesora|narradora|ella|femme|femmes|dame|fille|mère|soeur|sœur|présentatrice|animatrice|narratrice|madame|elle)\b/.test(
+    /\b(woman|women|female|girl|lady|ladies|mother|mum|mom|wife|daughter|sister|aunt|grandmother|granny|mrs|ms|miss|she|her|mujer|mujeres|señora|señorita|chica|niña|madre|hija|hermana|abuela|locutora|presentadora|entrevistadora|profesora|narradora|ella|femme|femmes|dame|fille|mère|soeur|sœur|présentatrice|animatrice|narratrice|madame|elle|frau|frauen|mädchen|mutter|tochter|schwester|tante|oma|großmutter|moderatorin|sprecherin|lehrerin|erzählerin|kollegin|ärztin|studentin)\b/.test(
       lower,
     )
   ) {
     return "female";
   }
   if (
-    /\b(man|men|male|boy|guy|gentleman|father|dad|husband|son|brother|uncle|grandfather|grandad|mr|he|him|his|hombre|señor|chico|niño|padre|hijo|hermano|abuelo|locutor|presentador|entrevistador|profesor|narrador|homme|hommes|monsieur|garçon|père|fils|frère|présentateur|animateur|narrateur|il)\b/.test(
+    /\b(man|men|male|boy|guy|gentleman|father|dad|husband|son|brother|uncle|grandfather|grandad|mr|he|him|his|hombre|señor|chico|niño|padre|hijo|hermano|abuelo|locutor|presentador|entrevistador|profesor|narrador|homme|hommes|monsieur|garçon|père|fils|frère|présentateur|animateur|narrateur|il|mann|männer|herr|junge|vater|sohn|bruder|onkel|opa|großvater|sprecher|lehrer|erzähler|kollege|arzt)\b/.test(
       lower,
     )
   ) {

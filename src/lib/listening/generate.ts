@@ -1407,6 +1407,238 @@ async function generateDelfListeningMatching({
   });
 }
 
+// ── Goethe Listening — Multiple Choice (Hören) ─────────────────────────────────
+const rawGoetheListeningMcqZod = z.object({
+  type: z.literal("goethe_listening_mcq"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  speakers: z.array(rawSpeakerZod).min(1).max(3),
+  lines: z.array(rawLineZod).min(1),
+  questions: z.array(rawIeltsMcqQuestionZod).length(6),
+});
+
+function normalizeGoetheListeningMcqPayload(payload: unknown, exam: Exam): unknown {
+  const root = isRecord(payload) && isRecord(payload.exercise) ? payload.exercise : payload;
+  if (!isRecord(root)) return root;
+
+  const speakers = (Array.isArray(root.speakers) ? root.speakers : [])
+    .filter(isRecord)
+    .map((s, i) => ({
+      id: typeof s.id === "string" && s.id.trim() ? s.id : `S${i + 1}`,
+      role: typeof s.role === "string" && s.role.trim() ? s.role : i === 0 ? "Erzähler" : "Gesprächspartner",
+    }));
+  const fallbackSpeaker = speakers[0]?.id ?? "S1";
+
+  const lines = (Array.isArray(root.lines) ? root.lines : []).filter(isRecord).map((line) => ({
+    speakerId:
+      typeof line.speakerId === "string" && line.speakerId.trim() ? line.speakerId : fallbackSpeaker,
+    text: typeof line.text === "string" ? line.text : String(line.text ?? ""),
+  }));
+
+  const questions = (Array.isArray(root.questions) ? root.questions : [])
+    .filter(isRecord)
+    .map((q) => {
+      const options = (Array.isArray(q.options) ? q.options : []).map((o) =>
+        typeof o === "string" ? o : String(o ?? ""),
+      );
+      return {
+        question: typeof q.question === "string" ? q.question : String(q.question ?? ""),
+        options,
+        correctAnswer: resolveCorrectAnswer(q.correctAnswer, options),
+      };
+    });
+
+  return { ...root, type: "goethe_listening_mcq", exam, speakers, lines, questions };
+}
+
+async function generateGoetheListeningMcq({
+  exam,
+  excludeTitles,
+  excludeTopics,
+}: GenerateListeningParams): Promise<Exercise> {
+  let validated: z.infer<typeof rawGoetheListeningMcqZod> | null = null;
+  let lastError = "Unknown listening generation error";
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const prompt =
+        buildPrompt(exam, "goethe_listening_mcq", { excludeTitles, excludeTopics }) +
+        (attempt === 0
+          ? "\nFollow the JSON contract exactly. Do not omit required fields."
+          : "\nOutput strictly valid JSON: 1-3 speakers, a German recording in lines, and exactly 6 questions with 3-4 options each, correctAnswer matching one option exactly.");
+
+      const parsed = await chatJson<unknown>({
+        model: generationModelFor(attempt),
+        prompt,
+        temperature: 0.7,
+        topP: 0.9,
+        maxTokens: 8000,
+        signal: generationSignal(),
+      });
+
+      validated = rawGoetheListeningMcqZod.parse(normalizeGoetheListeningMcqPayload(parsed, exam));
+      if (attempt === 0) {
+        const words = spokenWordCount(validated.lines);
+        if (words < 200 || words > 650) {
+          throw new Error(`Goethe listening MCQ recording is ${words} words, outside the target band.`);
+        }
+      }
+      break;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : "Unknown listening generation error";
+      if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
+        throw error;
+      }
+      if (isTimeoutAbort(error) && attempt > 0) break;
+    }
+  }
+
+  if (!validated) {
+    throw new Error(`Failed to generate listening exercise: ${lastError}`);
+  }
+
+  const [withVoices] = await assignBritishVoices([{ speakers: validated.speakers }], {
+    variation: "best",
+    locale: examVoiceLocale(exam),
+  });
+
+  return exerciseSchema.parse({
+    type: "goethe_listening_mcq",
+    exam,
+    title: validated.title,
+    topic: validated.topic,
+    speakers: withVoices.speakers,
+    lines: validated.lines,
+    questions: validated.questions.map((question) => ({
+      ...question,
+      options: shuffle(question.options),
+    })),
+  });
+}
+
+// ── Goethe Listening — Zuordnen (match speakers to statements) ──────────────────
+const rawGoetheListeningMatchingZod = z.object({
+  type: z.literal("goethe_listening_matching"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  options: z.array(z.string().min(1)).length(8),
+  extracts: z.array(rawMatchExtractZod).length(5),
+});
+
+function normalizeGoetheListeningMatchingPayload(payload: unknown, exam: Exam): unknown {
+  const root = isRecord(payload) && isRecord(payload.exercise) ? payload.exercise : payload;
+  if (!isRecord(root)) return root;
+
+  const options = (Array.isArray(root.options) ? root.options : []).map((o) =>
+    typeof o === "string" ? o : String(o ?? ""),
+  );
+
+  const extracts = (Array.isArray(root.extracts) ? root.extracts : [])
+    .filter(isRecord)
+    .map((extract, index) => {
+      const rawSpeaker = isRecord(extract.speaker) ? extract.speaker : {};
+      const speaker = {
+        id: typeof rawSpeaker.id === "string" && rawSpeaker.id.trim() ? rawSpeaker.id : "S1",
+        role:
+          typeof rawSpeaker.role === "string" && rawSpeaker.role.trim() ? rawSpeaker.role : "Erzähler",
+      };
+      const lines = (Array.isArray(extract.lines) ? extract.lines : [])
+        .filter(isRecord)
+        .map((line) => ({
+          speakerId:
+            typeof line.speakerId === "string" && line.speakerId.trim() ? line.speakerId : speaker.id,
+          text: typeof line.text === "string" ? line.text : String(line.text ?? ""),
+        }));
+      return {
+        id: typeof extract.id === "string" && extract.id.trim() ? extract.id : `extract${index + 1}`,
+        speaker,
+        lines,
+        correctOption: letterForOption(extract.correctOption, options),
+      };
+    });
+
+  return { ...root, type: "goethe_listening_matching", exam, options, extracts };
+}
+
+async function generateGoetheListeningMatching({
+  exam,
+  excludeTitles,
+  excludeTopics,
+}: GenerateListeningParams): Promise<Exercise> {
+  let validated: z.infer<typeof rawGoetheListeningMatchingZod> | null = null;
+  let lastError = "Unknown listening generation error";
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const prompt =
+        buildPrompt(exam, "goethe_listening_matching", { excludeTitles, excludeTopics }) +
+        (attempt === 0
+          ? "\nFollow the JSON contract exactly. Do not omit required fields."
+          : "\nOutput strictly valid JSON: exactly 8 German options, exactly 5 extracts, correctOption a single letter A-H, with no two extracts sharing the same letter.");
+
+      const parsed = await chatJson<unknown>({
+        model: generationModelFor(attempt),
+        prompt,
+        temperature: 0.7,
+        topP: 0.9,
+        maxTokens: 8000,
+        signal: generationSignal(),
+      });
+
+      validated = rawGoetheListeningMatchingZod.parse(
+        normalizeGoetheListeningMatchingPayload(parsed, exam),
+      );
+      if (attempt === 0) {
+        const letters = new Set(validated.extracts.map((e) => e.correctOption));
+        if (letters.size < validated.extracts.length) {
+          throw new Error("Goethe listening matching reuses the same option letter for more than one speaker.");
+        }
+        if (validated.extracts.some((e) => spokenWordCount(e.lines) > 130)) {
+          throw new Error("Goethe listening matching monologue runs too long.");
+        }
+      }
+      break;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : "Unknown listening generation error";
+      if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
+        throw error;
+      }
+      if (isTimeoutAbort(error) && attempt > 0) break;
+    }
+  }
+
+  if (!validated) {
+    throw new Error(`Failed to generate listening exercise: ${lastError}`);
+  }
+
+  const withVoices = await assignBritishVoices(
+    validated.extracts.map((extract, index) => ({
+      id: `extract${index + 1}`,
+      lines: extract.lines,
+      correctOption: extract.correctOption,
+      speakers: [extract.speaker],
+    })),
+    { locale: examVoiceLocale(exam) },
+  );
+  const extracts = withVoices.map((extract) => ({
+    id: extract.id,
+    speaker: extract.speakers[0],
+    lines: extract.lines,
+    correctOption: extract.correctOption,
+  }));
+
+  return exerciseSchema.parse({
+    type: "goethe_listening_matching",
+    exam,
+    title: validated.title,
+    topic: validated.topic,
+    options: validated.options,
+    extracts,
+  });
+}
+
 // ── Dispatcher ─────────────────────────────────────────────────────────────────
 
 export async function generateListening(
@@ -1434,6 +1666,10 @@ export async function generateListening(
       return generateDelfListeningMcq(params);
     case "delf_listening_matching":
       return generateDelfListeningMatching(params);
+    case "goethe_listening_mcq":
+      return generateGoetheListeningMcq(params);
+    case "goethe_listening_matching":
+      return generateGoetheListeningMatching(params);
     case "toefl_listening_mcq":
       return generateToeflListeningMcq(params);
     default:

@@ -298,7 +298,8 @@ export function Speaking({
         maxTurnMs:
           speaking.type === "ielts_speaking_part2" ||
           speaking.type === "dele_speaking_monologo" ||
-          speaking.type === "delf_speaking_monologue"
+          speaking.type === "delf_speaking_monologue" ||
+          speaking.type === "goethe_speaking_monolog"
             ? 150000
             : speaking.type === "toefl_speaking_independent" ||
                 speaking.type === "toefl_speaking_integrated"
@@ -343,7 +344,8 @@ export function Speaking({
   const isCueCard =
     speaking.type === "ielts_speaking_part2" ||
     speaking.type === "dele_speaking_monologo" ||
-    speaking.type === "delf_speaking_monologue";
+    speaking.type === "delf_speaking_monologue" ||
+    speaking.type === "goethe_speaking_monolog";
   const isIntegrated = speaking.type === "toefl_speaking_integrated";
   const isToeflSpeaking = isIntegrated || speaking.type === "toefl_speaking_independent";
   const isLongTurn = isPhoto || isCueCard || isToeflSpeaking;
@@ -351,7 +353,8 @@ export function Speaking({
     isPart3 ||
     speaking.type === "speaking_part4" ||
     speaking.type === "ielts_speaking_part3" ||
-    speaking.type === "delf_speaking_interaction";
+    speaking.type === "delf_speaking_interaction" ||
+    speaking.type === "goethe_speaking_interaction";
   const candidateTurns = history.filter((turn) => turn.role === "candidate").length;
   const startKey = isLongTurn ? "startLongTurn" : isDiscussion ? "startDiscussion" : "startInterview";
   const speakerIsPeer = currentSpeaker === "peer";

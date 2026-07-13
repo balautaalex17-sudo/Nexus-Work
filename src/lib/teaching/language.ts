@@ -7,6 +7,7 @@ export const LEARN_LANGUAGES = [
   { code: "en", label: "English", name: "English" },
   { code: "es", label: "Español", name: "Spanish" },
   { code: "fr", label: "Français", name: "French" },
+  { code: "de", label: "Deutsch", name: "German" },
 ] as const;
 
 export type LearnLangCode = (typeof LEARN_LANGUAGES)[number]["code"];
@@ -33,6 +34,8 @@ export function bingLocale(code: string): { cc: string; mkt: string; setlang: st
       return { cc: "ES", mkt: "es-ES", setlang: "es-ES" };
     case "fr":
       return { cc: "FR", mkt: "fr-FR", setlang: "fr-FR" };
+    case "de":
+      return { cc: "DE", mkt: "de-DE", setlang: "de-DE" };
     default:
       return { cc: "US", mkt: "en-US", setlang: "en-US" };
   }
@@ -43,5 +46,6 @@ export function contentLanguageForExam(exam: string | null | undefined): LearnLa
   if (!exam) return "en";
   if (exam.startsWith("DELE")) return "es";
   if (exam.startsWith("DELF") || exam.startsWith("DALF")) return "fr";
+  if (exam.startsWith("GOETHE")) return "de";
   return "en";
 }

@@ -39,6 +39,12 @@ export const PART_NAMES: Record<string, string> = {
   delf_listening_matching: "DELF Oral : Associer",
   delf_speaking_monologue: "DELF Expression orale : Monologue",
   delf_speaking_interaction: "DELF Expression orale : Interaction",
+  goethe_reading_mcq: "Goethe Lesen: Multiple Choice",
+  goethe_reading_matching: "Goethe Lesen: Zuordnen",
+  goethe_listening_mcq: "Goethe Hören: Multiple Choice",
+  goethe_listening_matching: "Goethe Hören: Zuordnen",
+  goethe_speaking_monolog: "Goethe Sprechen: Monolog",
+  goethe_speaking_interaction: "Goethe Sprechen: Gespräch",
   toefl_reading_mcq: "TOEFL Reading: Multiple Choice",
   toefl_listening_mcq: "TOEFL Listening: Multiple Choice",
   toefl_speaking_independent: "TOEFL Speaking: Independent Task",
@@ -84,6 +90,12 @@ const PART_RANGE: Record<string, number> = {
   delf_listening_matching: 1,
   delf_speaking_monologue: 1,
   delf_speaking_interaction: 1,
+  goethe_reading_mcq: 1,
+  goethe_reading_matching: 1,
+  goethe_listening_mcq: 1,
+  goethe_listening_matching: 1,
+  goethe_speaking_monolog: 1,
+  goethe_speaking_interaction: 1,
   toefl_reading_mcq: 1,
   toefl_listening_mcq: 1,
   toefl_speaking_independent: 1,
@@ -127,6 +139,12 @@ export function formatPartLabel(part: string): string {
   if (part === "delf_listening_matching") return "DELF Oral — Associer";
   if (part === "delf_speaking_monologue") return "DELF Expression orale — Monologue";
   if (part === "delf_speaking_interaction") return "DELF Expression orale — Interaction";
+  if (part === "goethe_reading_mcq") return "Goethe Lesen — Multiple Choice";
+  if (part === "goethe_reading_matching") return "Goethe Lesen — Zuordnen";
+  if (part === "goethe_listening_mcq") return "Goethe Hören — Multiple Choice";
+  if (part === "goethe_listening_matching") return "Goethe Hören — Zuordnen";
+  if (part === "goethe_speaking_monolog") return "Goethe Sprechen — Monolog";
+  if (part === "goethe_speaking_interaction") return "Goethe Sprechen — Gespräch";
   if (part === "toefl_reading_mcq") return "TOEFL Reading — Multiple Choice";
   if (part === "toefl_listening_mcq") return "TOEFL Listening — Multiple Choice";
   if (part === "toefl_speaking_independent") return "TOEFL Speaking — Independent Task";
@@ -180,6 +198,7 @@ export function itemKeysForExercise(exercise: Exercise) {
       return exercise.items.map((_, index) => `item${index + 1}`);
     case "reading_part5":
     case "delf_reading_mcq":
+    case "goethe_reading_mcq":
     case "toefl_reading_mcq":
       return exercise.questions.map((_, index) => `q${index + 1}`);
     case "reading_part6":
@@ -187,6 +206,7 @@ export function itemKeysForExercise(exercise: Exercise) {
     case "reading_part7":
     case "dele_reading_matching":
     case "delf_reading_matching":
+    case "goethe_reading_matching":
       return exercise.prompts.map((_, index) => `prompt${index + 1}`);
     case "dele_reading_gapped":
       return exercise.correctOrder.map((_, index) => `gap${index + 1}`);
@@ -203,10 +223,12 @@ export function itemKeysForExercise(exercise: Exercise) {
     case "ielts_listening_mcq":
     case "dele_listening_mcq":
     case "delf_listening_mcq":
+    case "goethe_listening_mcq":
     case "toefl_listening_mcq":
       return exercise.questions.map((_, index) => `q${index + 1}`);
     case "dele_listening_matching":
     case "delf_listening_matching":
+    case "goethe_listening_matching":
       return exercise.extracts.map((_, index) => `prompt${index + 1}`);
     case "listening_part1":
       return exercise.extracts.map((_, index) => `extract${index + 1}`);
@@ -224,6 +246,8 @@ export function itemKeysForExercise(exercise: Exercise) {
     case "dele_speaking_photo":
     case "delf_speaking_monologue":
     case "delf_speaking_interaction":
+    case "goethe_speaking_monolog":
+    case "goethe_speaking_interaction":
     case "toefl_speaking_independent":
     case "toefl_speaking_integrated":
       // Speaking is graded holistically (4 criteria), not per-item —
@@ -278,6 +302,7 @@ export function describeExerciseItem(
     }
     case "reading_part5":
     case "delf_reading_mcq":
+    case "goethe_reading_mcq":
     case "toefl_reading_mcq": {
       const question = exercise.questions[idx];
       if (!question) return null;
@@ -368,6 +393,16 @@ export function describeExerciseItem(
         correctAnswer: question.correctAnswer,
       };
     }
+    case "goethe_listening_mcq": {
+      const question = exercise.questions[idx];
+      if (!question) return null;
+      return {
+        prompt: question.question,
+        context: `Goethe Hören — ${exercise.title}`,
+        choices: question.options,
+        correctAnswer: question.correctAnswer,
+      };
+    }
     case "dele_listening_matching": {
       const extract = exercise.extracts[idx];
       if (!extract) return null;
@@ -390,6 +425,17 @@ export function describeExerciseItem(
         correctAnswer: extract.correctOption,
       };
     }
+    case "goethe_listening_matching": {
+      const extract = exercise.extracts[idx];
+      if (!extract) return null;
+      const letters = ["A", "B", "C", "D", "E", "F", "G", "H"];
+      return {
+        prompt: `Person ${idx + 1}: ${extract.speaker.role}`,
+        context: `Goethe Hören (Zuordnen) — ${exercise.title}`,
+        choices: exercise.options.map((opt, i) => `${letters[i]}. ${opt}`),
+        correctAnswer: extract.correctOption,
+      };
+    }
     case "reading_part6": {
       return {
         prompt: "Choose the paragraph that best fits this position in the text.",
@@ -400,7 +446,8 @@ export function describeExerciseItem(
     }
     case "reading_part7":
     case "dele_reading_matching":
-    case "delf_reading_matching": {
+    case "delf_reading_matching":
+    case "goethe_reading_matching": {
       const prompt = exercise.prompts[idx];
       if (!prompt) return null;
       return {
@@ -488,6 +535,8 @@ export function describeExerciseItem(
     case "dele_speaking_photo":
     case "delf_speaking_monologue":
     case "delf_speaking_interaction":
+    case "goethe_speaking_monolog":
+    case "goethe_speaking_interaction":
     case "toefl_speaking_independent":
     case "toefl_speaking_integrated":
       // No per-item view — speaking is conversational + holistically graded.

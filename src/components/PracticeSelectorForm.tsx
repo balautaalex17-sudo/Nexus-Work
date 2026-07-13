@@ -202,7 +202,7 @@ export function PracticeSelectorForm() {
                               selected ? "bg-[#5D7052] text-[#F3F4F1]" : "bg-[#E6DCCD] text-[#4A4A40]"
                             }`}
                           >
-                            {option.label.replace("Part ", "")}
+                            {option.label.match(/\d+$/)?.[0] ?? option.label}
                           </span>
                           <span className="flex-1">
                             <span className="block text-xs uppercase tracking-widest font-bold text-[#8F5E35]">

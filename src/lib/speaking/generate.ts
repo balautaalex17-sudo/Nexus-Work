@@ -838,6 +838,144 @@ async function generateDelfSpeakingInteraction({
   return exerciseSchema.parse(validated);
 }
 
+// ── Goethe Speaking — Monolog (German long turn, cue-card shape) ─────────────────
+
+const rawGoetheSpeakingMonologZod = z.object({
+  type: z.literal("goethe_speaking_monolog"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  topicCard: z.string().min(1),
+  bulletPrompts: z.array(z.string().min(1)).min(3).max(5),
+  roundOffQuestion: z.string().min(1),
+});
+
+function normalizeGoetheSpeakingMonolog(payload: unknown, exam: Exam): unknown {
+  const root = isRecord(payload) && isRecord(payload.exercise) ? payload.exercise : payload;
+  if (!isRecord(root)) return root;
+  const bulletPrompts = (Array.isArray(root.bulletPrompts) ? root.bulletPrompts : [])
+    .map((p) => str(p).trim())
+    .filter(Boolean);
+  return {
+    ...root,
+    type: "goethe_speaking_monolog",
+    exam,
+    topicCard: str(root.topicCard),
+    bulletPrompts,
+    roundOffQuestion: str(root.roundOffQuestion),
+  };
+}
+
+async function generateGoetheSpeakingMonolog({
+  exam,
+  excludeTitles,
+  excludeTopics,
+}: GenerateSpeakingParams): Promise<Exercise> {
+  let validated: z.infer<typeof rawGoetheSpeakingMonologZod> | null = null;
+  let lastError = "Unknown speaking generation error";
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const prompt =
+        buildPrompt(exam, "goethe_speaking_monolog", { excludeTitles, excludeTopics }) +
+        (attempt === 0
+          ? "\nFollow the JSON contract exactly. Do not omit required fields."
+          : "\nOutput strictly valid JSON in German with a topicCard, 3-4 short bulletPrompts, and one roundOffQuestion.");
+      const parsed = await chatJson<unknown>({
+        model: generationModelFor(attempt),
+        prompt,
+        temperature: 0.8,
+        topP: 0.9,
+        maxTokens: 1500,
+        signal: generationSignal(),
+      });
+      validated = rawGoetheSpeakingMonologZod.parse(normalizeGoetheSpeakingMonolog(parsed, exam));
+      break;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error);
+      if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
+        throw error;
+      }
+      if (isTimeoutAbort(error) && attempt > 0) break;
+    }
+  }
+
+  if (!validated) {
+    throw new Error(`Failed to generate speaking exercise: ${lastError}`);
+  }
+  return exerciseSchema.parse(validated);
+}
+
+// ── Goethe Speaking — Gespräch (examiner-led German discussion) ──────────────────
+
+const rawGoetheSpeakingInteractionZod = z.object({
+  type: z.literal("goethe_speaking_interaction"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  examinerPersona: z.string().min(1),
+  openingQuestion: z.string().min(1),
+  questionThemes: z.array(z.string().min(1)).min(1),
+});
+
+function normalizeGoetheSpeakingInteraction(payload: unknown, exam: Exam): unknown {
+  const root = isRecord(payload) && isRecord(payload.exercise) ? payload.exercise : payload;
+  if (!isRecord(root)) return root;
+  const themes = (Array.isArray(root.questionThemes) ? root.questionThemes : [])
+    .map((t) => str(t).trim())
+    .filter(Boolean);
+  return {
+    ...root,
+    type: "goethe_speaking_interaction",
+    exam,
+    examinerPersona: str(root.examinerPersona, "eine Prüferin des Goethe-Instituts, ruhig und freundlich"),
+    openingQuestion: str(root.openingQuestion),
+    questionThemes: themes.length
+      ? themes
+      : ["der Alltag", "die Freizeit", "die Zukunftspläne", "die Gesellschaft"],
+  };
+}
+
+async function generateGoetheSpeakingInteraction({
+  exam,
+  excludeTitles,
+  excludeTopics,
+}: GenerateSpeakingParams): Promise<Exercise> {
+  let validated: z.infer<typeof rawGoetheSpeakingInteractionZod> | null = null;
+  let lastError = "Unknown speaking generation error";
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const prompt =
+        buildPrompt(exam, "goethe_speaking_interaction", { excludeTitles, excludeTopics }) +
+        "\nFollow the JSON contract exactly. Do not omit required fields.";
+      const parsed = await chatJson<unknown>({
+        model: generationModelFor(attempt),
+        prompt,
+        temperature: 0.8,
+        topP: 0.9,
+        maxTokens: 1500,
+        signal: generationSignal(),
+      });
+      validated = rawGoetheSpeakingInteractionZod.parse(
+        normalizeGoetheSpeakingInteraction(parsed, exam),
+      );
+      break;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error);
+      if (error instanceof OpenRouterError && (error.status === 401 || error.status === 403)) {
+        throw error;
+      }
+      if (isTimeoutAbort(error) && attempt > 0) break;
+    }
+  }
+
+  if (!validated) {
+    throw new Error(`Failed to generate speaking exercise: ${lastError}`);
+  }
+  return exerciseSchema.parse(validated);
+}
+
 // ── TOEFL Speaking — Independent (single prepared monologue) ─────────────────────
 
 const rawToeflSpeakingIndependentZod = z.object({
@@ -1010,6 +1148,10 @@ export async function generateSpeaking(
       return generateDelfSpeakingMonologue(params);
     case "delf_speaking_interaction":
       return generateDelfSpeakingInteraction(params);
+    case "goethe_speaking_monolog":
+      return generateGoetheSpeakingMonolog(params);
+    case "goethe_speaking_interaction":
+      return generateGoetheSpeakingInteraction(params);
     case "toefl_speaking_independent":
       return generateToeflSpeakingIndependent(params);
     case "toefl_speaking_integrated":

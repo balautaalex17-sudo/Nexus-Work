@@ -157,6 +157,30 @@
     "heading": "PRODUCTION ORALE · EXERCICE EN INTERACTION",
     "instruction": "Discutez avec l'examinateur, qui vous posera des questions sur le thème. Donnez votre opinion et justifiez-la à l'oral. Examinateur à voix synthétisée (IA) ; ce n'est pas un examinateur réel."
   },
+  "goethe_reading_mcq": {
+    "heading": "LESEN · MULTIPLE CHOICE",
+    "instruction": "Lesen Sie den Text. Wählen Sie bei den Aufgaben 1-6 die richtige Lösung (A, B, C oder D) auf Grundlage des Textes."
+  },
+  "goethe_reading_matching": {
+    "heading": "LESEN · ZUORDNEN",
+    "instruction": "Lesen Sie die Aussagen (1-6) und die Texte. Ordnen Sie jeder Aussage den passenden Text zu. Ein Text kann zu mehreren Aussagen passen."
+  },
+  "goethe_listening_mcq": {
+    "heading": "HÖREN · MULTIPLE CHOICE",
+    "instruction": "Sie hören eine Aufnahme. Wählen Sie bei den Aufgaben 1-6 die richtige Lösung (A, B, C oder D). KI-generiertes Übungsaudio; nicht das Originalaudio der Prüfung."
+  },
+  "goethe_listening_matching": {
+    "heading": "HÖREN · ZUORDNEN",
+    "instruction": "Sie hören fünf Personen zu einem gemeinsamen Thema. Wählen Sie bei den Aufgaben 1-5 aus der Liste (A-H), was jede Person sagt. Drei Optionen bleiben übrig. KI-generiertes Übungsaudio; nicht das Originalaudio der Prüfung."
+  },
+  "goethe_speaking_monolog": {
+    "heading": "SPRECHEN · MONOLOG",
+    "instruction": "Präsentieren Sie das Thema der Karte einige Minuten lang ohne Unterbrechung und gehen Sie dabei auf die angegebenen Punkte ein. Beantworten Sie anschließend eine Frage des Prüfers. Prüfer mit synthetischer Stimme (KI); kein echter Prüfer."
+  },
+  "goethe_speaking_interaction": {
+    "heading": "SPRECHEN · GESPRÄCH",
+    "instruction": "Sprechen Sie mit dem Prüfer, der Ihnen Fragen zum Thema stellt. Äußern Sie Ihre Meinung und begründen Sie sie mündlich. Prüfer mit synthetischer Stimme (KI); kein echter Prüfer."
+  },
   "toefl_reading_mcq": {
     "heading": "READING · MULTIPLE CHOICE",
     "instruction": "Read the passage. For questions 1-10, choose the best answer (A, B, C, or D) based on what is stated or implied in the passage."

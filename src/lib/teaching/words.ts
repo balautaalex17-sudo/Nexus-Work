@@ -46,10 +46,28 @@ const STOPWORDS_FR = new Set([
   "entre", "jusqu", "depuis", "il y a", "dans", "y", "ne", "pas",
 ]);
 
+const STOPWORDS_DE = new Set([
+  "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem",
+  "einer", "eines", "und", "oder", "aber", "von", "vom", "zu", "zum", "zur",
+  "an", "am", "in", "im", "auf", "aus", "bei", "beim", "mit", "nach", "über",
+  "unter", "für", "ohne", "um", "durch", "gegen", "ist", "sind", "war",
+  "waren", "sein", "bin", "bist", "seid", "haben", "habe", "hat", "hatte",
+  "hatten", "wird", "werden", "wurde", "wurden", "kann", "können", "muss",
+  "müssen", "soll", "sollen", "will", "wollen", "ich", "du", "er", "sie",
+  "es", "wir", "ihr", "mich", "dich", "sich", "uns", "euch", "ihm", "ihn",
+  "ihnen", "mir", "dir", "mein", "meine", "dein", "deine", "ihre", "unser",
+  "unsere", "euer", "eure", "dieser", "diese", "dieses", "jener", "wie",
+  "was", "wer", "wann", "wo", "warum", "wenn", "dass", "weil", "denn",
+  "doch", "nicht", "kein", "keine", "ja", "nein", "sehr", "mehr", "weniger",
+  "auch", "nur", "schon", "noch", "alle", "alles", "andere", "zwischen",
+  "seit", "bis", "da", "hier", "dort", "so", "dann", "als", "man",
+]);
+
 const STOPWORDS_BY_LANG: Record<string, Set<string>> = {
   en: STOPWORDS_EN,
   es: STOPWORDS_ES,
   fr: STOPWORDS_FR,
+  de: STOPWORDS_DE,
 };
 
 function stopwordsFor(lang: string): Set<string> {

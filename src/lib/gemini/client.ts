@@ -1,4 +1,5 @@
 import "server-only";
+import { CountedSemaphore, SemaphoreRejection } from "@/lib/security/semaphore";
 
 // Default model. OpenRouter slug; override per-env with OPENROUTER_MODEL.
 // (The `gemini/` namespace is historical — calls go to OpenRouter, not Gemini.)
@@ -47,6 +48,48 @@ export class OpenRouterError extends Error {
   }
 }
 
+// ---- AI backpressure -------------------------------------------------------
+// Bounds how many AI provider calls this server instance runs at once. Under
+// load, excess requests wait briefly in a small FIFO queue and beyond that get
+// a clean AiBusyError instead of piling onto the event loop until the process
+// dies (the 2026-07-12 load-test failure mode: no HTTP errors, just latency
+// collapse then a memory crash-restart). Per-warm-instance by design.
+function parsePositiveInt(raw: string | undefined, fallback: number): number {
+  const n = Number(raw);
+  return Number.isFinite(n) && Number.isInteger(n) && n > 0 ? n : fallback;
+}
+
+const AI_SEMAPHORE = new CountedSemaphore({
+  maxConcurrent: parsePositiveInt(process.env.AI_MAX_CONCURRENT, 6),
+  maxQueue: parsePositiveInt(process.env.AI_MAX_QUEUE, 12),
+  maxWaitMs: parsePositiveInt(process.env.AI_QUEUE_WAIT_MS, 15000),
+});
+
+// Extends OpenRouterError so every existing `instanceof OpenRouterError`
+// branch and `.message` surface in the actions handles it with no changes.
+export class AiBusyError extends OpenRouterError {
+  constructor() {
+    super("The AI is handling a lot of requests right now — please try again in a few seconds.", 503);
+    this.name = "AiBusyError";
+  }
+}
+
+/** Run an AI provider call inside the shared backpressure semaphore. */
+export async function withAiSlot<T>(fn: () => Promise<T>): Promise<T> {
+  let release: () => void;
+  try {
+    release = await AI_SEMAPHORE.acquire();
+  } catch (error) {
+    if (error instanceof SemaphoreRejection) throw new AiBusyError();
+    throw error;
+  }
+  try {
+    return await fn();
+  } finally {
+    release();
+  }
+}
+
 export async function chatCompletion({
   prompt,
   model = process.env.OPENROUTER_MODEL ?? MODEL_NAME,
@@ -61,45 +104,47 @@ export async function chatCompletion({
     throw new OpenRouterError("OPENROUTER_API_KEY is not configured.");
   }
 
-  const body: Record<string, unknown> = {
-    model,
-    messages: [{ role: "user", content: prompt }],
-    max_tokens: maxTokens ?? DEFAULT_MAX_TOKENS,
-  };
-  if (json) body.response_format = { type: "json_object" };
-  if (temperature !== undefined) body.temperature = temperature;
-  if (topP !== undefined) body.top_p = topP;
+  return withAiSlot(async () => {
+    const body: Record<string, unknown> = {
+      model,
+      messages: [{ role: "user", content: prompt }],
+      max_tokens: maxTokens ?? DEFAULT_MAX_TOKENS,
+    };
+    if (json) body.response_format = { type: "json_object" };
+    if (temperature !== undefined) body.temperature = temperature;
+    if (topP !== undefined) body.top_p = topP;
 
-  const referer = process.env.OPENROUTER_REFERER ?? "http://localhost:3000";
+    const referer = process.env.OPENROUTER_REFERER ?? "http://localhost:3000";
 
-  const response = await fetch(OPENROUTER_URL, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-      "HTTP-Referer": referer,
-      "X-Title": "Nexus Work",
-    },
-    body: JSON.stringify(body),
-    signal,
+    const response = await fetch(OPENROUTER_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+        "HTTP-Referer": referer,
+        "X-Title": "Nexus Work",
+      },
+      body: JSON.stringify(body),
+      signal,
+    });
+
+    if (!response.ok) {
+      const errorBody = await response.text();
+      throw new OpenRouterError(
+        `OpenRouter ${response.status}: ${errorBody.slice(0, 500)}`,
+        response.status,
+      );
+    }
+
+    const data = (await response.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
+    };
+    const text = data.choices?.[0]?.message?.content;
+    if (typeof text !== "string" || text.length === 0) {
+      throw new OpenRouterError("OpenRouter returned no content.");
+    }
+    return text;
   });
-
-  if (!response.ok) {
-    const errorBody = await response.text();
-    throw new OpenRouterError(
-      `OpenRouter ${response.status}: ${errorBody.slice(0, 500)}`,
-      response.status,
-    );
-  }
-
-  const data = (await response.json()) as {
-    choices?: Array<{ message?: { content?: string } }>;
-  };
-  const text = data.choices?.[0]?.message?.content;
-  if (typeof text !== "string" || text.length === 0) {
-    throw new OpenRouterError("OpenRouter returned no content.");
-  }
-  return text;
 }
 
 export function stripJsonFence(text: string): string {

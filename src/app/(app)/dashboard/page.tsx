@@ -118,6 +118,11 @@ export default async function DashboardPage({
                   formula={diag.formula}
                   skills={diag.skills}
                 />
+                {/* Zero-height marker at the card's actual bottom edge — the
+                    tour tooltip anchors here (not the whole spotlighted
+                    Card) so "placement: bottom" lands clear of the card's
+                    own content instead of overlapping it. */}
+                <div data-tour="dash-readiness-after" aria-hidden />
               </Card>
               <ScoreReport
                 exam={diag.targetExam}
@@ -167,10 +172,7 @@ export default async function DashboardPage({
           </Section>
 
           <Section maxWidth="2xl" spacing="default" data-tour="dash-papers">
-            {/* Tooltip anchors to this fixed-height header, not the table
-                below (which can run to many rows / off the bottom of the
-                viewport) — the Section still spotlights the whole block. */}
-            <div className="mb-6 flex flex-wrap items-end justify-between gap-4" data-tour="dash-papers-heading">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p className="eyebrow mb-2">{td("completedEyebrow")}</p>
                 <h2 className="font-display text-3xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
@@ -184,6 +186,11 @@ export default async function DashboardPage({
               </Link>
             </div>
             <CompletedPapersTable history={summary.history} />
+            {/* Zero-height marker at the table's actual bottom edge — the
+                tour tooltip anchors here (not the whole spotlighted
+                Section) so it lands below the table's own rows instead of
+                overlapping them, however many rows there are. */}
+            <div data-tour="dash-papers-after" aria-hidden />
           </Section>
         </>
       ) : (

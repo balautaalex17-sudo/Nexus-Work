@@ -66,6 +66,8 @@
     "listen": "Ascultă",
     "backToFeed": "Înapoi la flux",
     "backToFeedLink": "Înapoi la flux",
+    "loadingScreenReader": "Se încarcă articolul…",
+    "preparingCaption": "Se pregătește povestea ta",
     "unavailableTitle": "Acest articol nu este încă gata",
     "unavailableBody": "Nu am putut să-l pregătim acum — te rugăm să încerci din nou peste puțin timp.",
     "minRead": "{count, plural, one {# min de citit} few {# min de citit} other {# min de citit}}",

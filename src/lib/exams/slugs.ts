@@ -21,6 +21,7 @@ export function isReadingSlug(slug: string): boolean {
     slug.startsWith("ielts_reading_") ||
     slug.startsWith("dele_reading_") ||
     slug.startsWith("delf_reading_") ||
+    slug.startsWith("goethe_reading_") ||
     slug.startsWith("toefl_reading_")
   );
 }
@@ -32,6 +33,7 @@ export function isListeningSlug(slug: string): boolean {
     slug.startsWith("ielts_listening_") ||
     slug.startsWith("dele_listening_") ||
     slug.startsWith("delf_listening_") ||
+    slug.startsWith("goethe_listening_") ||
     slug.startsWith("toefl_listening_")
   );
 }
@@ -43,6 +45,7 @@ export function isSpeakingSlug(slug: string): boolean {
     slug.startsWith("ielts_speaking_") ||
     slug.startsWith("dele_speaking_") ||
     slug.startsWith("delf_speaking_") ||
+    slug.startsWith("goethe_speaking_") ||
     slug.startsWith("toefl_speaking_")
   );
 }

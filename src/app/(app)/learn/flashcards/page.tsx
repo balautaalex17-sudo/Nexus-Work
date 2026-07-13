@@ -1,5 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import { Section } from "@/components/ui/Section";
 import { FlashcardDeck } from "@/components/learn/FlashcardDeck";
 import { getVocabularyAction } from "@/actions/teaching";
@@ -22,6 +24,10 @@ export default async function FlashcardsPage({
 
   return (
     <Section maxWidth="md" className="!pt-6">
+      <Link href="/learn?tab=vocab" className="begin-button !px-5 !py-2 !text-xs mb-6">
+        <HugeiconsIcon icon={ArrowLeft01Icon} size={14} strokeWidth={2} aria-hidden />
+        {t("backToVocabulary")}
+      </Link>
       <p className="eyebrow">{t("eyebrow")}</p>
       <h1 className="font-display text-[var(--text-2xl)] font-bold leading-tight text-[#2C2C24]">{t("heading")}</h1>
       <div className="mt-6">
@@ -29,12 +35,6 @@ export default async function FlashcardsPage({
           <div className="rounded-[1.5rem] border border-dashed border-[#DED8CF] bg-[#FEFEFA] px-6 py-12 text-center">
             <p className="font-display text-xl font-bold text-[#2C2C24]">{t("emptyTitle")}</p>
             <p className="mx-auto mt-1 max-w-sm text-sm text-[#676256]">{t("emptyBody")}</p>
-            <Link
-              href="/learn?tab=vocab"
-              className="mt-4 inline-block text-sm font-semibold text-[#5D7052] hover:underline"
-            >
-              {t("backToVocabulary")}
-            </Link>
           </div>
         ) : (
           <FlashcardDeck words={words} />

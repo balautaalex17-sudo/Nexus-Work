@@ -34,6 +34,9 @@ function examinerVoiceId(locale = "en-GB"): string {
   if (locale === "fr-FR") {
     return (process.env.SPEAKING_VOICE_FR_EXAMINER ?? "").trim() || "fr-FR-VivienneMultilingualNeural";
   }
+  if (locale === "de-DE") {
+    return (process.env.SPEAKING_VOICE_DE_EXAMINER ?? "").trim() || "de-DE-SeraphinaMultilingualNeural";
+  }
   if (locale === "en-US") {
     return (process.env.SPEAKING_VOICE_US_EXAMINER ?? "").trim() || "en-US-AvaMultilingualNeural";
   }
@@ -53,6 +56,9 @@ function peerVoiceId(locale = "en-GB"): string {
   }
   if (locale === "fr-FR") {
     return (process.env.SPEAKING_VOICE_FR_PEER ?? "").trim() || "fr-FR-RemyMultilingualNeural";
+  }
+  if (locale === "de-DE") {
+    return (process.env.SPEAKING_VOICE_DE_PEER ?? "").trim() || "de-DE-FlorianMultilingualNeural";
   }
   const configured = (process.env.SPEAKING_PEER_VOICE ?? "").split(",")[0]?.trim();
   // Multilingual neural male — natural like the examiner, but a distinct voice and
@@ -147,6 +153,10 @@ function buildSpeakerPrompt(
     seedContext = `Topic card (in French) already given: ${exercise.topicCard}\nAfter the candidate's long turn, ask this rounding-off question (you may rephrase naturally, in French): ${exercise.roundOffQuestion}`;
   } else if (exercise.type === "delf_speaking_interaction") {
     seedContext = `Examiner persona: ${exercise.examinerPersona}\nDiscussion themes you may use (ask in French): ${exercise.questionThemes.join(", ")}`;
+  } else if (exercise.type === "goethe_speaking_monolog") {
+    seedContext = `Topic card (in German) already given: ${exercise.topicCard}\nAfter the candidate's long turn, ask this rounding-off question (you may rephrase naturally, in German): ${exercise.roundOffQuestion}`;
+  } else if (exercise.type === "goethe_speaking_interaction") {
+    seedContext = `Examiner persona: ${exercise.examinerPersona}\nDiscussion themes you may use (ask in German): ${exercise.questionThemes.join(", ")}`;
   }
 
   const who = role === "peer" ? "the other candidate" : "the examiner";
@@ -198,7 +208,8 @@ async function planTurn(
   if (
     exercise.type === "ielts_speaking_part2" ||
     exercise.type === "dele_speaking_monologo" ||
-    exercise.type === "delf_speaking_monologue"
+    exercise.type === "delf_speaking_monologue" ||
+    exercise.type === "goethe_speaking_monolog"
   ) {
     if (done) return { speaker: "examiner", text: CLOSE_TEXT };
     return { speaker: "examiner", text: exercise.roundOffQuestion };
@@ -348,6 +359,13 @@ function openingText(exercise: SpeakingExercise): string {
         "Vous disposez de quelques minutes pour préparer et présenter le sujet. Vous pouvez prendre un moment pour réfléchir avant de commencer."
       );
     case "delf_speaking_interaction":
+      return exercise.openingQuestion;
+    case "goethe_speaking_monolog":
+      return (
+        `${exercise.topicCard} Sie sollen über folgende Punkte sprechen: ${exercise.bulletPrompts.join("; ")}. ` +
+        "Sie haben ein paar Minuten Zeit, das Thema vorzubereiten und zu präsentieren. Nehmen Sie sich gern einen Moment zum Nachdenken, bevor Sie beginnen."
+      );
+    case "goethe_speaking_interaction":
       return exercise.openingQuestion;
     case "toefl_speaking_independent":
       return (

@@ -8,7 +8,7 @@
     "eyebrow": "Examen en vivo",
     "headline": "Míralo <accent>enseñarte</accent>.",
     "lede": "Corrige tus respuestas y te explica por qué, para que mejores de verdad.",
-    "subcopy": "Exámenes completos de 9 pruebas en inglés, español y francés. Cada uno se genera especialmente para ti, se corrige en cuanto terminas y se explica para que la lección se te quede de verdad.",
+    "subcopy": "Exámenes completos de 10 pruebas en inglés, español, francés y alemán. Cada uno se genera especialmente para ti, se corrige en cuanto terminas y se explica para que la lección se te quede de verdad.",
     "startPractising": "Empezar a practicar",
     "seeHowItWorks": "Ver cómo funciona",
     "everySkill": "Todas las destrezas",
@@ -18,11 +18,11 @@
       "listening": "Comprensión auditiva",
       "speaking": "Expresión oral"
     },
-    "threeLanguages": "Tres idiomas",
+    "threeLanguages": "Cuatro idiomas",
     "alreadyPractising": "¿Ya estás practicando?"
   },
   "scope": {
-    "exams": "9 exámenes",
+    "exams": "10 exámenes",
     "levels": "A1–C2",
     "markedInstantly": "Corregido al instante",
     "freeToStart": "Gratis para empezar"
@@ -162,7 +162,7 @@
     },
     "languages": {
       "label": "Idiomas",
-      "sub": "EN · ES · FR"
+      "sub": "EN · ES · FR · DE"
     },
     "skills": {
       "label": "Destrezas",
@@ -178,7 +178,7 @@
     "heading": "Todo lo que podrías preguntar.",
     "exams": {
       "q": "¿Qué exámenes cubre?",
-      "a": "Cambridge (KET, PET, FCE, CAE, CPE), IELTS Academic y General, TOEFL iBT, DELE de español y DELF/DALF de francés, en las cuatro destrezas, de A1 a C2."
+      "a": "Cambridge (KET, PET, FCE, CAE, CPE), IELTS Academic y General, TOEFL iBT, DELE de español, DELF/DALF de francés y Goethe-Zertifikat de alemán, en las cuatro destrezas, de A1 a C2."
     },
     "free": {
       "q": "¿Es gratis?",
@@ -208,6 +208,6 @@
     "dismiss": "Descartar"
   },
   "footer": {
-    "tagline": "Práctica independiente de exámenes para Cambridge, IELTS, TOEFL, DELE y DELF"
+    "tagline": "Práctica independiente de exámenes para Cambridge, IELTS, TOEFL, DELE, DELF y Goethe"
   }
 }

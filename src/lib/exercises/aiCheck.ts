@@ -310,6 +310,35 @@ export function collectKeyCheckItems(exercise: Exercise): KeyCheckItem[] {
       });
       break;
     }
+    case "goethe_reading_mcq": {
+      // Same single-answer validity risk as part5, in German — exactly one option
+      // should be defensible from the text.
+      exercise.questions.forEach((q, index) => {
+        items.push({
+          key: `q${index + 1}`,
+          question: `Leseverstehen. Ausschließlich auf Grundlage dieses Textes:\n\n${exercise.text}\n\nFrage: ${q.prompt ?? ""}`,
+          options: q.options,
+          markedAnswer: q.correctAnswer,
+        });
+      });
+      break;
+    }
+    case "goethe_reading_matching": {
+      // Each statement should map to EXACTLY one text (mirrors the DELF check).
+      const textContent = (id: string) =>
+        exercise.texts.find((t) => t.id === id)?.content ?? id;
+      exercise.prompts.forEach((prompt, index) => {
+        items.push({
+          key: `prompt${index + 1}`,
+          question: `Zuordnung (Goethe-Zertifikat). Hier sind die Texte:\n\n${exercise.texts
+            .map((t) => `${t.id}. ${t.content}`)
+            .join("\n\n")}\n\nAussage: "${prompt.statement}". Genau EIN Text darf zu dieser Aussage passen; passt die Aussage ebenso gut zu einem anderen Text, ist die Markierung mehrdeutig.`,
+          options: exercise.texts.map((t) => textContent(t.id)),
+          markedAnswer: textContent(prompt.correctTextId),
+        });
+      });
+      break;
+    }
     case "use_of_english_part4": {
       exercise.items.forEach((item, index) => {
         items.push({

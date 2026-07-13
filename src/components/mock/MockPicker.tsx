@@ -37,6 +37,7 @@ export function MockPicker() {
       metaKey: "readingUoeMeta",
     },
     { id: "listening", titleKey: "listening", blurbKey: "listeningBlurb", metaKey: "listeningMeta" },
+    { id: "writing", titleKey: "writing", blurbKey: "writingBlurb", metaKey: "writingMeta" },
     { id: "full", titleKey: "full", blurbKey: "fullBlurb", metaKey: "fullMeta" },
   ];
 
@@ -108,7 +109,7 @@ export function MockPicker() {
         </div>
       ) : null}
 
-      <div className="grid gap-5 md:grid-cols-3">
+      <div className="grid gap-5 md:grid-cols-2">
         {templates.map((template, i) => (
           <Card key={template.id} shapeIndex={i + 1} className="flex h-full flex-col p-6">
             <p className="eyebrow mb-1">{t(`templates.${template.metaKey}`)}</p>

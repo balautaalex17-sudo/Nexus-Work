@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 // "Built for real exams" — the breadth band. Shows the actual exams the
 // platform supports (Cambridge KET–CPE, IELTS, TOEFL, Spanish DELE, French
-// DELF/DALF). No unbuilt exams, no fabricated counts. The nodes cascade in
+// DELF/DALF, German Goethe). No unbuilt exams, no fabricated counts. The nodes cascade in
 // (45ms stagger) when the band scrolls into view; reduced-motion shows them
 // immediately. Self-contained IO so the page doesn't wrap it in a second reveal.
 
@@ -19,6 +19,7 @@ const EXAMS: { code: string; sub: string; color: string }[] = [
   { code: "TOEFL", sub: "iBT", color: "#2C2C24" },
   { code: "DELE", sub: "Español A1–C2", color: "#8F5E35" },
   { code: "DELF", sub: "Français A1–C2", color: "#183F73" },
+  { code: "Goethe", sub: "Deutsch A1–C2", color: "#5D7052" },
 ];
 
 export function ExamConstellation() {

@@ -14,6 +14,7 @@ import { delfListeningExemplarBlock } from "@/lib/listening/delfListeningExempla
 import { delfSpeakingExemplarBlock } from "@/lib/speaking/delfSpeakingExemplars";
 import { delfWritingExemplarBlock } from "@/lib/writing/delfWritingExemplars";
 import { toeflExemplarBlock } from "@/lib/exercises/toeflExemplars";
+import { goetheExemplarBlock } from "@/lib/gemini/goetheExemplars";
 import { isSpeakingSlug } from "@/lib/exams/slugs";
 import { examLanguage, languageProfile } from "@/lib/exams/registry";
 import { PART_INSTRUCTIONS, PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
@@ -84,6 +85,12 @@ const exerciseTypeByPart: Record<PartId, string> = {
   delf_listening_matching: "delf_listening_matching",
   delf_speaking_monologue: "delf_speaking_monologue",
   delf_speaking_interaction: "delf_speaking_interaction",
+  goethe_reading_mcq: "goethe_reading_mcq",
+  goethe_reading_matching: "goethe_reading_matching",
+  goethe_listening_mcq: "goethe_listening_mcq",
+  goethe_listening_matching: "goethe_listening_matching",
+  goethe_speaking_monolog: "goethe_speaking_monolog",
+  goethe_speaking_interaction: "goethe_speaking_interaction",
   toefl_reading_mcq: "toefl_reading_mcq",
   toefl_listening_mcq: "toefl_listening_mcq",
   toefl_speaking_independent: "toefl_speaking_independent",
@@ -208,6 +215,42 @@ function calibration(exam: Exam) {
         "Utilise des thèmes abstraits, techniques ou spécialisés sans simplification, y compris la prose académique et journalistique de qualité.",
         "Maîtrise de niveau C2 : lexique très riche et précis (y compris idiomes et nuances), structures complexes et variées, registre pleinement maîtrisé ; admet l'ironie, l'implicite et la connotation.",
       ].join("\n");
+    case "GOETHE_A1":
+      return [
+        "Zielniveau: Goethe-Zertifikat A1 (GER A1). Schreib alle Inhalte auf Deutsch.",
+        "Verwende sehr konkrete Alltagsthemen: Familie, Wohnung, Essen, Einkaufen, Uhrzeiten und Tagesablauf.",
+        "Sehr einfacher Wortschatz und Grammatik der Stufe A1: Präsens, sehr kurze einfache Sätze; vermeide Nebensätze, zusammengesetzte Zeiten und abstrakten Wortschatz.",
+      ].join("\n");
+    case "GOETHE_A2":
+      return [
+        "Zielniveau: Goethe-Zertifikat A2 (GER A2). Schreib alle Inhalte auf Deutsch.",
+        "Verwende Alltagsthemen: Tagesablauf, Freizeit, einfache Reisen, Arbeit und Schule.",
+        "Wortschatz und Grammatik der Stufe A2: Präsens, Perfekt und einfache Modalverben, etwas längere einfache Sätze; vermeide komplexe Strukturen und seltenen Wortschatz.",
+      ].join("\n");
+    case "GOETHE_B1":
+      return [
+        "Zielniveau: Goethe-Zertifikat B1 (GER B1). Schreib alle Inhalte auf Deutsch.",
+        "Verwende alltägliche und vertraute Themen: Alltag, Studium, Arbeit, Reisen, Hobbys und Zusammenleben.",
+        "Wortschatz und Grammatik der Stufe B1 mit mäßig komplexen Sätzen (Nebensätze mit weil/dass/wenn); vermeide seltene Redewendungen und sehr komplexe Strukturen.",
+      ].join("\n");
+    case "GOETHE_B2":
+      return [
+        "Zielniveau: Goethe-Zertifikat B2 (GER B2). Schreib alle Inhalte auf Deutsch.",
+        "Verwende allgemeine und teils abstrakte Themen: Gesellschaft, Technik, Umwelt, Kultur und Aktuelles.",
+        "Wortschatz und Grammatik der Stufe B2 mit gewisser lexikalischer Breite (Kollokationen), Passiv und Konjunktiv II; angemessenes Register (formell oder informell je nach Aufgabe); klare Konnektoren und Kohäsion.",
+      ].join("\n");
+    case "GOETHE_C1":
+      return [
+        "Zielniveau: Goethe-Zertifikat C1 (GER C1). Schreib alle Inhalte auf Deutsch.",
+        "Verwende abstrakte und fachliche Themen: Gesellschaft, Wissenschaft, Wirtschaft, Kultur, Aktuelles sowie akademische oder berufliche Kontexte.",
+        "Wortschatz und Grammatik der Stufe C1: breites, präzises Lexikon, komplexe Nebensatzstrukturen, Nominalstil, Nuancen und fortgeschrittene Kohäsion; durchgehend aufgabengerechtes Register.",
+      ].join("\n");
+    case "GOETHE_C2":
+      return [
+        "Zielniveau: Goethe-Zertifikat C2 (GER C2). Schreib alle Inhalte auf Deutsch.",
+        "Verwende abstrakte, technische oder spezialisierte Themen ohne Vereinfachung, einschließlich anspruchsvoller akademischer und journalistischer Prosa.",
+        "Beherrschung auf C2-Niveau: sehr reicher, präziser Wortschatz (einschließlich Idiomatik und Nuancen), vielfältige komplexe Strukturen, vollständig kontrolliertes Register; Ironie, Implikation und Konnotation sind zulässig.",
+      ].join("\n");
     case "TOEFL":
       return [
         "Target level is TOEFL iBT (write for a competitive score ~24-30 per section; CEFR B2-C1).",
@@ -247,6 +290,12 @@ export function keyWordBand(exam: Exam): [number, number] {
     case "DELF_B2":
     case "DALF_C1":
     case "DALF_C2":
+    case "GOETHE_A1":
+    case "GOETHE_A2":
+    case "GOETHE_B1":
+    case "GOETHE_B2":
+    case "GOETHE_C1":
+    case "GOETHE_C2":
     case "TOEFL":
       return [2, 5];
   }
@@ -277,21 +326,27 @@ function readingWordTarget(exam: Exam) {
     // word targets (kept so the inferred-return switch never yields undefined).
     case "DELE_A1":
     case "DELF_A1":
+    case "GOETHE_A1":
       return "180";
     case "DELE_A2":
     case "DELF_A2":
+    case "GOETHE_A2":
       return "280";
     case "DELE_B1":
     case "DELF_B1":
+    case "GOETHE_B1":
       return "400";
     case "DELE_B2":
     case "DELF_B2":
+    case "GOETHE_B2":
       return "500";
     case "DELE_C1":
     case "DALF_C1":
+    case "GOETHE_C1":
       return "650";
     case "DELE_C2":
     case "DALF_C2":
+    case "GOETHE_C2":
       return "750";
     // TOEFL academic reading passages run ~700 words (set inline by the reading
     // slug; kept so the inferred-return switch never yields undefined).
@@ -849,6 +904,57 @@ function partInstructions(part: PartId, exam: Exam, genre?: WritingGenre) {
         "questionThemes: 4-6 short French theme tags the examiner may explore (e.g. 'la santé', 'les loisirs', 'la vie en ville', 'les projets d'avenir'). Each a 1-4 word lowercase tag.",
         "Do NOT script the whole discussion — later questions are generated live in reaction to the candidate. No question numbers, no stage directions.",
       ].join("\n");
+    case "goethe_reading_mcq":
+      return [
+        "Goethe-Zertifikat Lesen — Multiple Choice. Write everything in German.",
+        `One complete German text of about ${readingWordTarget(exam)} words (an article, a notice, or a short factual document) and 6 multiple-choice questions. No gaps, blanks, or missing-word markers anywhere in the text.`,
+        "questions: EXACTLY 6 questions in German, each with id ('q1'..'q6'), a prompt (the question stem in German), options (4 plausible German answer strings with NO leading 'A.'/'B.' labels), and correctAnswer (exactly equal to the one correct option string).",
+        "Single-answer check: only one option per question is supported by the text; the other three are plausible but wrong (a detail not stated, an over-generalisation, or a contradiction). Test detail, inference, tone, purpose, or vocabulary in context.",
+      ].join("\n");
+    case "goethe_reading_matching":
+      return [
+        "Goethe-Zertifikat Lesen — Zuordnen (match texts to statements). Write everything in German.",
+        "texts: 3 to 6 SHORT complete German texts on a shared theme — statements by different people OR short independent notices. Each has id (a single uppercase letter 'A','B','C',… in order) and content (2-4 sentences). No gaps or missing-word markers.",
+        "prompts: EXACTLY 6 statements. Each has id (a number 1-6), statement (a short German sentence describing something said in or true of exactly ONE text), and correctTextId (the id letter of that text).",
+        "Single-answer check: each statement matches exactly ONE text and is clearly supported by that text (paraphrased, not copied verbatim). A text may answer more than one statement, but every statement maps to exactly one text.",
+        "Do not write question numbers, option letters, or the rubric inside any content field — the app renders them.",
+      ].join("\n");
+    case "goethe_listening_mcq":
+      return [
+        "Goethe-Zertifikat Hören — Multiple Choice. Write everything in German.",
+        "Produce ONE recording: either a single-speaker German monologue (an announcement, a talk, a message) OR a dialogue between 2-3 speakers. Roughly 250-450 spoken words in total.",
+        "speakers: 1 to 3, each with id ('S1','S2','S3') and a German role naming the persona (e.g. 'eine Journalistin', 'ein Kunde', 'eine Reiseleiterin'). Use 1 for a monologue, 2-3 for a dialogue.",
+        "lines: the recording as ordered turns, each with speakerId and plain spoken German text. No stage directions, no speaker labels inside the text — it is read aloud by a speech synthesizer.",
+        "questions: EXACTLY 6 multiple-choice questions in German, IN THE ORDER the answers arise. Each tests gist, detail, opinion, attitude, or a speaker's main point.",
+        "Each question has: question (the German stem); options (3 or 4 plausible German answer strings with NO leading 'A.'/'B.' labels); correctAnswer (exactly equal to the one correct option string).",
+        "All options must be grammatically and semantically plausible; only one is supported by what is said. Distractors should reflect partially-correct or tempting misreadings of the recording.",
+      ].join("\n");
+    case "goethe_listening_matching":
+      return [
+        "Goethe-Zertifikat Hören — Zuordnen. Write everything in German.",
+        "Choose ONE shared theme (e.g. 'Menschen erzählen von einer unvergesslichen Reise', 'Leute beschreiben ihren Traumberuf').",
+        "options: exactly 8 short German statements (A-H), each one possible answer to the theme. Write them as plain statements with no leading 'A.' / 'B.' labels.",
+        "extracts: exactly 5 short German monologues, each a DIFFERENT speaker giving their own take on the theme (about 20-35 seconds, ~55-80 words each).",
+        "For each extract provide: id ('extract1'..'extract5'); speaker (id 'S1' and a German role describing the persona); lines (ordered turns with speakerId and plain spoken German text, no stage directions, no speaker labels in the text); correctOption (the single letter A-H of the option that best matches THIS speaker).",
+        "Exactly 5 of the 8 options are correct (one per speaker, each used once); the other 3 are plausible distractors that are never the best match for any speaker. No two speakers may share the same correctOption.",
+        "Each monologue must clearly support its matched option through what the speaker says, without quoting the option text verbatim.",
+      ].join("\n");
+    case "goethe_speaking_monolog":
+      return [
+        "Goethe-Zertifikat Sprechen — Monolog (ein Thema präsentieren). Produce a SEED for a live spoken monologue. Write everything in German.",
+        "topicCard: the topic/proposal the candidate presents and argues, in German (e.g. 'Vor- und Nachteile der Arbeit im Homeoffice.').",
+        "bulletPrompts: 3 to 4 short German guiding points to cover (noun phrases, not full sentences; e.g. 'Vorteile für Arbeitnehmer', 'Auswirkungen auf das Familienleben', 'Ihre persönliche Meinung').",
+        "roundOffQuestion: ONE short German follow-up question the examiner asks after the monologue (e.g. 'Würden Sie gern im Homeoffice arbeiten?').",
+        "No question numbers, no option letters, no stage directions, no image descriptions. The candidate speaks uninterrupted for a couple of minutes.",
+      ].join("\n");
+    case "goethe_speaking_interaction":
+      return [
+        "Goethe-Zertifikat Sprechen — Gespräch. Produce a SEED for a live examiner-led discussion. Write everything in German.",
+        "examinerPersona: a one-line description of the examiner voice/manner (e.g. 'eine Prüferin des Goethe-Instituts, ruhig und freundlich').",
+        "openingQuestion: the first discussion question — an open, opinion-led question on an everyday or general theme (e.g. 'Finden Sie es wichtig, regelmäßig Sport zu treiben? Warum?'). Plain spoken German.",
+        "questionThemes: 4-6 short German theme tags the examiner may explore (e.g. 'die Gesundheit', 'die Freizeit', 'das Leben in der Stadt', 'die Zukunftspläne'). Each a 1-4 word lowercase tag.",
+        "Do NOT script the whole discussion — later questions are generated live in reaction to the candidate. No question numbers, no stage directions.",
+      ].join("\n");
   }
 }
 
@@ -892,7 +998,12 @@ export function buildPrompt(exam: Exam, part: PartId, options: BuildPromptOption
   // One real example per part, grounding the format. IELTS speaking/reading/
   // listening use their own task-type exemplars; Cambridge speaking uses the FCE
   // ones (empty for any part without an exemplar).
-  const exemplar = ieltsSpeaking
+  // Goethe parts resolve FIRST (before the generic `speaking` branch, which
+  // would otherwise serve goethe_speaking_* the English FCE exemplars — the
+  // dele_/delf_ lesson).
+  const exemplar = part.startsWith("goethe_")
+    ? goetheExemplarBlock(exam, part)
+    : ieltsSpeaking
     ? ieltsSpeakingExemplarBlock(part)
     : part.startsWith("dele_speaking_")
       ? deleSpeakingExemplarBlock(exam, part)
@@ -926,9 +1037,11 @@ export function buildPrompt(exam: Exam, part: PartId, options: BuildPromptOption
         ? deleWritingExemplarBlock(exam, part)
         : writing && examLanguage(exam) === "fr"
           ? delfWritingExemplarBlock(exam, part)
-          : writing && exam === "TOEFL"
-            ? toeflExemplarBlock(part)
-            : "";
+          : writing && examLanguage(exam) === "de"
+            ? goetheExemplarBlock(exam, part)
+            : writing && exam === "TOEFL"
+              ? toeflExemplarBlock(part)
+              : "";
 
   // Content-language directive (empty for English exams ⇒ identical prompt; a
   // non-English exam like DELE/DELF injects its "write everything in {language}"

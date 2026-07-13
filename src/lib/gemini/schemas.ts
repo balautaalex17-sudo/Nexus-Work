@@ -1289,6 +1289,191 @@ export const delfSpeakingInteractionSchema = {
   required: ["type", "exam", "title", "topic", "examinerPersona", "openingQuestion", "questionThemes"],
 };
 
+// Goethe Reading — Multiple Choice. A German passage + 6 MC questions. Mirrors
+// delfReadingMcqSchema.
+export const goetheReadingMcqSchema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["goethe_reading_mcq"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    text: { type: "STRING" },
+    questions: {
+      type: "ARRAY",
+      minItems: 6,
+      maxItems: 6,
+      items: {
+        type: "OBJECT",
+        properties: {
+          id: { type: "STRING" },
+          prompt: { type: "STRING" },
+          options: { type: "ARRAY", items: { type: "STRING" }, minItems: 4, maxItems: 4 },
+          correctAnswer: { type: "STRING" },
+        },
+        required: ["id", "prompt", "options", "correctAnswer"],
+      },
+    },
+  },
+  required: ["type", "exam", "title", "topic", "text", "questions"],
+};
+
+// Goethe Reading — Zuordnen. 3-6 short German texts + 6 statements. Mirrors
+// delfReadingMatchingSchema.
+export const goetheReadingMatchingSchema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["goethe_reading_matching"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    texts: {
+      type: "ARRAY",
+      minItems: 3,
+      maxItems: 6,
+      items: {
+        type: "OBJECT",
+        properties: { id: { type: "STRING" }, content: { type: "STRING" } },
+        required: ["id", "content"],
+      },
+    },
+    prompts: {
+      type: "ARRAY",
+      minItems: 6,
+      maxItems: 6,
+      items: {
+        type: "OBJECT",
+        properties: {
+          id: { type: "NUMBER" },
+          statement: { type: "STRING" },
+          correctTextId: { type: "STRING" },
+        },
+        required: ["id", "statement", "correctTextId"],
+      },
+    },
+  },
+  required: ["type", "exam", "title", "topic", "texts", "prompts"],
+};
+
+// Goethe Listening — Multiple Choice. A German monologue/dialogue (1-3 speakers)
+// + 6 MCQ. Mirrors delfListeningMcqSchema.
+export const goetheListeningMcqSchema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["goethe_listening_mcq"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    speakers: {
+      type: "ARRAY",
+      minItems: 1,
+      maxItems: 3,
+      items: {
+        type: "OBJECT",
+        properties: { id: { type: "STRING" }, role: { type: "STRING" } },
+        required: ["id", "role"],
+      },
+    },
+    lines: {
+      type: "ARRAY",
+      minItems: 1,
+      items: {
+        type: "OBJECT",
+        properties: { speakerId: { type: "STRING" }, text: { type: "STRING" } },
+        required: ["speakerId", "text"],
+      },
+    },
+    questions: {
+      type: "ARRAY",
+      minItems: 6,
+      maxItems: 6,
+      items: {
+        type: "OBJECT",
+        properties: {
+          question: { type: "STRING" },
+          options: { type: "ARRAY", minItems: 3, maxItems: 4, items: { type: "STRING" } },
+          correctAnswer: { type: "STRING" },
+        },
+        required: ["question", "options", "correctAnswer"],
+      },
+    },
+  },
+  required: ["type", "exam", "title", "topic", "speakers", "lines", "questions"],
+};
+
+// Goethe Listening — Zuordnen. Five German monologues → 8 statement options (A-H).
+// Mirrors delfListeningMatchingSchema.
+export const goetheListeningMatchingSchema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["goethe_listening_matching"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    options: { type: "ARRAY", minItems: 8, maxItems: 8, items: { type: "STRING" } },
+    extracts: {
+      type: "ARRAY",
+      minItems: 5,
+      maxItems: 5,
+      items: {
+        type: "OBJECT",
+        properties: {
+          id: { type: "STRING" },
+          speaker: {
+            type: "OBJECT",
+            properties: { id: { type: "STRING" }, role: { type: "STRING" } },
+            required: ["id", "role"],
+          },
+          lines: {
+            type: "ARRAY",
+            minItems: 1,
+            items: {
+              type: "OBJECT",
+              properties: { speakerId: { type: "STRING" }, text: { type: "STRING" } },
+              required: ["speakerId", "text"],
+            },
+          },
+          correctOption: { type: "STRING", enum: ["A", "B", "C", "D", "E", "F", "G", "H"] },
+        },
+        required: ["id", "speaker", "lines", "correctOption"],
+      },
+    },
+  },
+  required: ["type", "exam", "title", "topic", "options", "extracts"],
+};
+
+// Goethe Speaking — Monolog. Topic card + guiding points + round-off question.
+// Mirrors delfSpeakingMonologueSchema.
+export const goetheSpeakingMonologSchema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["goethe_speaking_monolog"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    topicCard: { type: "STRING" },
+    bulletPrompts: { type: "ARRAY", minItems: 3, maxItems: 5, items: { type: "STRING" } },
+    roundOffQuestion: { type: "STRING" },
+  },
+  required: ["type", "exam", "title", "topic", "topicCard", "bulletPrompts", "roundOffQuestion"],
+};
+
+// Goethe Speaking — Gespräch. Examiner-led discussion seed. Mirrors
+// delfSpeakingInteractionSchema.
+export const goetheSpeakingInteractionSchema = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: ["goethe_speaking_interaction"] },
+    exam: { type: "STRING", enum: examEnum },
+    title: { type: "STRING" },
+    topic: { type: "STRING" },
+    examinerPersona: { type: "STRING" },
+    openingQuestion: { type: "STRING" },
+    questionThemes: { type: "ARRAY", minItems: 1, items: { type: "STRING" } },
+  },
+  required: ["type", "exam", "title", "topic", "examinerPersona", "openingQuestion", "questionThemes"],
+};
+
 // TOEFL Speaking — Independent. A single opinion prompt the candidate speaks about.
 export const toeflSpeakingIndependentSchema = {
   type: "OBJECT",
@@ -1394,4 +1579,10 @@ export const schemaByPart = {
   toefl_speaking_integrated: toeflSpeakingIntegratedSchema,
   delf_speaking_monologue: delfSpeakingMonologueSchema,
   delf_speaking_interaction: delfSpeakingInteractionSchema,
+  goethe_reading_mcq: goetheReadingMcqSchema,
+  goethe_reading_matching: goetheReadingMatchingSchema,
+  goethe_listening_mcq: goetheListeningMcqSchema,
+  goethe_listening_matching: goetheListeningMatchingSchema,
+  goethe_speaking_monolog: goetheSpeakingMonologSchema,
+  goethe_speaking_interaction: goetheSpeakingInteractionSchema,
 } as const;

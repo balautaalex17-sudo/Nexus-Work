@@ -73,19 +73,21 @@ export async function PacingPanel({ rows }: { rows: PacingRow[] }) {
           const over = g.avgSec > g.budgetSec;
           const color = over ? "#A85448" : ratio > 0.85 ? "#8F5E35" : "#5D7052";
           return (
-            <div key={g.key} className="grid grid-cols-[150px_1fr_auto] items-center gap-3">
-              <span className="text-sm font-bold text-[#2C2C24]">
-                {g.exam} · {formatPartLabel(g.part)}
-              </span>
-              <span className="h-2.5 w-full overflow-hidden rounded-full bg-[#EDE7DC]">
+            <div key={g.key} className="space-y-1.5">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                <span className="text-sm font-bold text-[#2C2C24]">
+                  {g.exam} · {formatPartLabel(g.part)}
+                </span>
+                <span className="whitespace-nowrap text-sm font-bold" style={{ color }}>
+                  {fmt(g.avgSec)} / {fmt(g.budgetSec)}
+                  <span className="ml-1 font-normal text-[#676256]">{over ? t("over") : t("onPace")}</span>
+                </span>
+              </div>
+              <span className="block h-2.5 w-full overflow-hidden rounded-full bg-[#EDE7DC]">
                 <span
                   className="block h-full rounded-full"
                   style={{ width: `${Math.min(100, Math.round(ratio * 100))}%`, background: color }}
                 />
-              </span>
-              <span className="whitespace-nowrap text-right text-sm font-bold" style={{ color }}>
-                {fmt(g.avgSec)} / {fmt(g.budgetSec)}
-                <span className="ml-1 font-normal text-[#676256]">{over ? t("over") : t("onPace")}</span>
               </span>
             </div>
           );

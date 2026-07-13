@@ -24,9 +24,9 @@
     "explanationsInNative": "Mostrar las explicaciones en mi lengua materna"
   },
   "vocab": {
-    "title": "Vocabulary",
-    "hint": "How many new words you can add to active learning per day",
-    "dailyLimit": "Daily save limit"
+    "title": "Vocabulario",
+    "hint": "Cuántas palabras nuevas puedes añadir al aprendizaje activo por día",
+    "dailyLimit": "Límite diario de guardado"
   },
   "account": {
     "data": {

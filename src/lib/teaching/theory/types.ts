@@ -9,10 +9,10 @@ export type { CefrLevel };
 
 // The grammar topic taxonomy. Stable ids (used in entry ids, the recast deep-link
 // map, and `related` cross-links). Labels are display strings. Ids are shared
-// across the taxonomy for every taught language; the trailing three (verbs /
-// subjunctive / negation) are grammar areas the French syllabus needs that English
-// folds elsewhere — additive, so English keeps its ids and never shows the empty
-// French-only topics (availableTopics is language-filtered).
+// across the taxonomy for every taught language; the trailing four (verbs /
+// subjunctive / negation / cases) are grammar areas the French and German syllabi
+// need that English folds elsewhere — additive, so English keeps its ids and never
+// shows the empty non-English topics (availableTopics is language-filtered).
 export const THEORY_TOPICS = [
   { id: "tenses", label: "Tenses" },
   { id: "pronouns", label: "Pronouns" },
@@ -43,6 +43,7 @@ export const THEORY_TOPICS = [
   { id: "verbs", label: "Verbs & conjugation" },
   { id: "subjunctive", label: "Subjunctive" },
   { id: "negation", label: "Negation" },
+  { id: "cases", label: "Cases" },
 ] as const;
 
 export type TheoryTopicId = (typeof THEORY_TOPICS)[number]["id"];
@@ -118,9 +119,46 @@ const ES_TOPIC_LABELS: Record<string, string> = {
   negation: "Negación",
 };
 
+// German display labels for the topic ids (the German grammar notebook reads as
+// German, same reasoning as the French/Spanish labels above). `cases` (Fälle) is
+// the German-specific topic — the four cases are central to German grammar.
+const DE_TOPIC_LABELS: Record<string, string> = {
+  tenses: "Zeitformen",
+  pronouns: "Pronomen",
+  nouns: "Nomen",
+  articles: "Artikel",
+  determiners: "Begleiter",
+  quantifiers: "Mengenangaben",
+  adjectives: "Adjektive",
+  comparatives: "Steigerung",
+  adverbs: "Adverbien",
+  prepositions: "Präpositionen",
+  conjunctions: "Konjunktionen & Konnektoren",
+  questions: "Fragen & Verneinung",
+  conditionals: "Konditionalsätze",
+  modals: "Modalverben",
+  passive: "Passiv",
+  "reported-speech": "Indirekte Rede",
+  "relative-clauses": "Relativsätze",
+  clauses: "Satzbau & Nebensätze",
+  inversion: "Umstellung & Betonung",
+  "gerunds-infinitives": "Infinitivkonstruktionen",
+  "word-formation": "Wortbildung",
+  collocations: "Feste Wendungen",
+  "phrasal-verbs": "Trennbare Verben",
+  discourse: "Textverknüpfung & Kohäsion",
+  idioms: "Redewendungen",
+  style: "Register & Stil",
+  verbs: "Verben & Konjugation",
+  subjunctive: "Konjunktiv",
+  negation: "Verneinung",
+  cases: "Fälle (Kasus)",
+};
+
 const LANG_TOPIC_LABELS: Partial<Record<LearnLangCode, Record<string, string>>> = {
   fr: FR_TOPIC_LABELS,
   es: ES_TOPIC_LABELS,
+  de: DE_TOPIC_LABELS,
 };
 
 /** Display label for a topic id, in the notebook's content language (default en). */

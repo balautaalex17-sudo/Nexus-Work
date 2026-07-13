@@ -12,13 +12,13 @@ export const TOURS: Record<TourKey, TourStepDef[]> = {
     { target: '[data-tour="dash-exam"]', key: "exam" },
     { target: '[data-tour="dash-next"]', key: "next" },
     {
-      target: '[data-tour="dash-readiness-heading"]',
+      target: '[data-tour="dash-readiness-after"]',
       spotlightTarget: '[data-tour="dash-readiness"]',
       key: "readiness",
     },
     { target: '[data-tour="dash-progress"]', key: "progress" },
     {
-      target: '[data-tour="dash-papers-heading"]',
+      target: '[data-tour="dash-papers-after"]',
       spotlightTarget: '[data-tour="dash-papers"]',
       key: "papers",
     },

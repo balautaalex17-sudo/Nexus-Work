@@ -44,7 +44,9 @@ export function IeltsReadingCompletion({
       <ExerciseHeader partId="ielts_reading_completion" title={data.title} reading />
 
       <div className="paper-body reading-paper-body">
-        <p className="reading-completion-rubric">{t("completionLimit", { count: data.wordLimit })}</p>
+        <p style={{ margin: "0 0 20px", color: "var(--ink-light)", fontSize: "var(--text-sm)" }}>
+          {t("completionLimit", { count: data.wordLimit })}
+        </p>
         <div className="reading-layout">
           <article className="reading-passage-panel" aria-label={t("readingText")}>
             {paragraphs.map((paragraph, index) => (
@@ -66,39 +68,34 @@ export function IeltsReadingCompletion({
 
               return (
                 <div key={item.id} className="reading-question-card">
-                  <p className="completion-note">
+                  <p style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, margin: 0, lineHeight: 1.7 }}>
                     <span className="reading-question-number">{qNo}</span>
-                    {item.textBefore ? <span>{item.textBefore} </span> : null}
+                    {item.textBefore ? <span>{item.textBefore}</span> : null}
                     <input
                       type="text"
-                      className={[
-                        "gap-input completion-input",
-                        status ? `gap-input--${status}` : "",
-                      ]
-                        .filter(Boolean)
-                        .join(" ")}
+                      className={`answer-input${status ? ` ${status}` : ""}`}
                       disabled={!interactive}
                       value={answers[key] ?? ""}
                       onChange={(event) => handleChange(key, event.target.value)}
                       aria-label={t("answerNumber", { n: qNo })}
                     />
-                    {item.textAfter ? <span> {item.textAfter}</span> : null}
+                    {item.textAfter ? <span>{item.textAfter}</span> : null}
                   </p>
-                  {isReview && !isRetrying && !ok ? (
-                    <p className="completion-correct">
-                      {t("correctAnswer")} {item.answer}
+                  {isReview && !ok ? (
+                    <p style={{ margin: "8px 0 0", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                      {!isRetrying ? <span className="answer-correct-reveal">{item.answer}</span> : null}
+                      {onRetry ? (
+                        isRetrying ? (
+                          <button type="button" className="paper-link-btn" onClick={() => void handleRetry(key)}>
+                            {t("checkAnswer")}
+                          </button>
+                        ) : (
+                          <button type="button" className="paper-link-btn" onClick={() => setRetryingKey(key)}>
+                            {t("tryAgain")}
+                          </button>
+                        )
+                      ) : null}
                     </p>
-                  ) : null}
-                  {isReview && onRetry && !ok ? (
-                    isRetrying ? (
-                      <button type="button" className="paper-link-btn" onClick={() => void handleRetry(key)}>
-                        {t("checkAnswer")}
-                      </button>
-                    ) : (
-                      <button type="button" className="paper-link-btn" onClick={() => setRetryingKey(key)}>
-                        {t("tryAgain")}
-                      </button>
-                    )
                   ) : null}
                 </div>
               );

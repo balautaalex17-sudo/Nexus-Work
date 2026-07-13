@@ -33,7 +33,7 @@ export default async function Loading() {
   return (
     <Section maxWidth="xl" className="!pt-4 pb-12">
       <span className="sr-only" role="status">
-        Loading article…
+        {t("reader.loadingScreenReader")}
       </span>
 
       {/* Real, functional escape hatch — needs no article data. */}
@@ -86,7 +86,7 @@ export default async function Loading() {
             </div>
             {/* Honest status caption in the shared loader's eyebrow voice. */}
             <div className="roo-word mt-3">
-              <span className="roo-label">Preparing your story</span>
+              <span className="roo-label">{t("reader.preparingCaption")}</span>
               <span className="roo-dot" />
               <span className="roo-dot" />
               <span className="roo-dot" />

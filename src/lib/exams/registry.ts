@@ -18,10 +18,10 @@ export type ScoringScale = "cefr" | "ielts_9band" | "toefl_30";
 
 // The language an exam's CONTENT is generated and graded in (not the UI/L1
 // language). English exams (Cambridge, IELTS) generate English; DELE generates
-// Spanish; DELF generates French. Drives the generation prompt, the examiner
-// identity in the graders, the explanation "language being taught", and the
-// audio voice locale.
-export type ExamLanguage = "en" | "es" | "fr";
+// Spanish; DELF generates French; Goethe generates German. Drives the generation
+// prompt, the examiner identity in the graders, the explanation "language being
+// taught", and the audio voice locale.
+export type ExamLanguage = "en" | "es" | "fr" | "de";
 
 // Per-language descriptor read by every seam that used to branch on
 // `examLanguage === "es"`. Adding a language (French now, future ones later) is
@@ -69,6 +69,20 @@ export const LANGUAGE_PROFILES: Record<ExamLanguage, LanguageProfile> = {
       '\n\nSPANISH (DELE) task: the candidate response is in Spanish. Quote it in Spanish, and write "rewrites" and "modelParagraphs" in Spanish (correct, natural Spanish at the target level). Keep the "summary", "overall", "priorities", and "notes" explanations in English.',
     explainTaughtNote:
       "The exercise content and any quoted examples are in Spanish — keep all quoted Spanish text in Spanish; write your explanation prose in English (it may be translated to the learner's own language afterwards).",
+  },
+  de: {
+    name: "German",
+    generationRole:
+      "Du bist ein erfahrener Prüfer des Goethe-Instituts (Goethe-Zertifikat) mit über 20 Jahren Erfahrung in der Erstellung hochwertiger Prüfungsmaterialien für Deutsch als Fremdsprache.",
+    contentDirective:
+      "\n\nIMPORTANT — CONTENT LANGUAGE: Write ALL exercise content — passages, questions, options, transcripts, model answers, and any instruction text the JSON contract asks you to produce — in GERMAN (auf Deutsch). The learner is studying German; do not write English in any content field. Only the JSON field NAMES stay exactly as the contract defines.",
+    examinerLabel: "Goethe-Institut German examiner",
+    speakingGradeNote:
+      "This is a GERMAN (Goethe-Zertifikat) speaking test: the candidate speaks German. Assess their German; quote their German wording in your notes. Write the feedback prose itself in English.",
+    writingGradeNote:
+      '\n\nGERMAN (Goethe-Zertifikat) task: the candidate response is in German. Quote it in German, and write "rewrites" and "modelParagraphs" in German (correct, natural German at the target level). Keep the "summary", "overall", "priorities", and "notes" explanations in English.',
+    explainTaughtNote:
+      "The exercise content and any quoted examples are in German — keep all quoted German text in German; write your explanation prose in English (it may be translated to the learner's own language afterwards).",
   },
   fr: {
     name: "French",
@@ -437,6 +451,119 @@ export const EXAM_REGISTRY: Record<Exam, ExamRegistryEntry> = {
       "writing_part2",
     ],
     display: { title: "DALF C2", subtitle: "Français C2", blurbKey: "delf" },
+  },
+  // Goethe-Zertifikat (Goethe-Institut) — the German exam family, full A1-C2
+  // ladder. CEFR-native (reuses the readiness/scale path); content generates in
+  // German (language:"de") with de-DE audio. v1 ships Writing (the exam-agnostic
+  // path with German specs); the goethe_* reading/listening/speaking task slugs
+  // are added in the next slice and join supportedParts then.
+  GOETHE_A1: {
+    scale: "cefr",
+    targetDescriptor: "A1",
+    language: "de",
+    voiceLocale: "de-DE",
+    family: "goethe",
+    supportedParts: [
+      "goethe_reading_mcq",
+      "goethe_reading_matching",
+      "goethe_listening_mcq",
+      "goethe_listening_matching",
+      "goethe_speaking_monolog",
+      "goethe_speaking_interaction",
+      "writing_part1",
+      "writing_part2",
+    ],
+    display: { title: "Goethe A1", subtitle: "Deutsch A1", blurbKey: "goethe" },
+  },
+  GOETHE_A2: {
+    scale: "cefr",
+    targetDescriptor: "A2",
+    language: "de",
+    voiceLocale: "de-DE",
+    family: "goethe",
+    supportedParts: [
+      "goethe_reading_mcq",
+      "goethe_reading_matching",
+      "goethe_listening_mcq",
+      "goethe_listening_matching",
+      "goethe_speaking_monolog",
+      "goethe_speaking_interaction",
+      "writing_part1",
+      "writing_part2",
+    ],
+    display: { title: "Goethe A2", subtitle: "Deutsch A2", blurbKey: "goethe" },
+  },
+  GOETHE_B1: {
+    scale: "cefr",
+    targetDescriptor: "B1",
+    language: "de",
+    voiceLocale: "de-DE",
+    family: "goethe",
+    supportedParts: [
+      "goethe_reading_mcq",
+      "goethe_reading_matching",
+      "goethe_listening_mcq",
+      "goethe_listening_matching",
+      "goethe_speaking_monolog",
+      "goethe_speaking_interaction",
+      "writing_part1",
+      "writing_part2",
+    ],
+    display: { title: "Goethe B1", subtitle: "Deutsch B1", blurbKey: "goethe" },
+  },
+  GOETHE_B2: {
+    scale: "cefr",
+    targetDescriptor: "B2",
+    language: "de",
+    voiceLocale: "de-DE",
+    family: "goethe",
+    supportedParts: [
+      "goethe_reading_mcq",
+      "goethe_reading_matching",
+      "goethe_listening_mcq",
+      "goethe_listening_matching",
+      "goethe_speaking_monolog",
+      "goethe_speaking_interaction",
+      "writing_part1",
+      "writing_part2",
+    ],
+    display: { title: "Goethe B2", subtitle: "Deutsch B2", blurbKey: "goethe" },
+  },
+  GOETHE_C1: {
+    scale: "cefr",
+    targetDescriptor: "C1",
+    language: "de",
+    voiceLocale: "de-DE",
+    family: "goethe",
+    supportedParts: [
+      "goethe_reading_mcq",
+      "goethe_reading_matching",
+      "goethe_listening_mcq",
+      "goethe_listening_matching",
+      "goethe_speaking_monolog",
+      "goethe_speaking_interaction",
+      "writing_part1",
+      "writing_part2",
+    ],
+    display: { title: "Goethe C1", subtitle: "Deutsch C1", blurbKey: "goethe" },
+  },
+  GOETHE_C2: {
+    scale: "cefr",
+    targetDescriptor: "C2",
+    language: "de",
+    voiceLocale: "de-DE",
+    family: "goethe",
+    supportedParts: [
+      "goethe_reading_mcq",
+      "goethe_reading_matching",
+      "goethe_listening_mcq",
+      "goethe_listening_matching",
+      "goethe_speaking_monolog",
+      "goethe_speaking_interaction",
+      "writing_part1",
+      "writing_part2",
+    ],
+    display: { title: "Goethe C2", subtitle: "Deutsch C2", blurbKey: "goethe" },
   },
   // TOEFL iBT (ETS) — the first non-CEFR, non-IELTS exam. Scored 0-30 per section
   // (0-120 total) on the toefl_30 scale. English content with en-US audio. v1 is

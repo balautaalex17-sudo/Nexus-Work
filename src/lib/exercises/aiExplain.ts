@@ -44,6 +44,8 @@ const TEXT_EXPLAINABLE: ReadonlySet<Exercise["type"]> = new Set([
   "dele_reading_cloze",
   "delf_reading_mcq",
   "delf_reading_matching",
+  "goethe_reading_mcq",
+  "goethe_reading_matching",
   "toefl_reading_mcq",
 ]);
 
@@ -61,6 +63,8 @@ const LISTENING_EXPLAINABLE: ReadonlySet<Exercise["type"]> = new Set([
   "dele_listening_matching",
   "delf_listening_mcq",
   "delf_listening_matching",
+  "goethe_listening_mcq",
+  "goethe_listening_matching",
   "toefl_listening_mcq",
 ]);
 
@@ -111,6 +115,18 @@ function levelConfig(exam: Exam): LevelConfig {
     case "DALF_C1":
       return { cefr: "C1", maxWords: 52, simple: false };
     case "DALF_C2":
+      return { cefr: "C2", maxWords: 55, simple: false };
+    case "GOETHE_A1":
+      return { cefr: "A1", maxWords: 24, simple: true };
+    case "GOETHE_A2":
+      return { cefr: "A2", maxWords: 28, simple: true };
+    case "GOETHE_B1":
+      return { cefr: "B1", maxWords: 32, simple: true };
+    case "GOETHE_B2":
+      return { cefr: "B2", maxWords: 42, simple: false };
+    case "GOETHE_C1":
+      return { cefr: "C1", maxWords: 52, simple: false };
+    case "GOETHE_C2":
       return { cefr: "C2", maxWords: 55, simple: false };
     // TOEFL is section-scored (0-30), not CEFR; map to academic C1 for the
     // explainer's length/vocab gating.
@@ -170,7 +186,8 @@ function listeningSegmentLabelForKey(exercise: Exercise, key: string): string | 
     exercise.type === "listening_part1" ||
     exercise.type === "listening_part3" ||
     exercise.type === "dele_listening_matching" ||
-    exercise.type === "delf_listening_matching"
+    exercise.type === "delf_listening_matching" ||
+    exercise.type === "goethe_listening_matching"
   ) {
     return `Extract ${indexFromKey(key)}`;
   }

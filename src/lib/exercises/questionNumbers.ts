@@ -39,6 +39,12 @@ export const PART_QUESTION_RANGE: Record<PartId, { start: number; end: number; m
   delf_listening_matching: { start: 1, end: 5, marks: "1 mark each" },
   delf_speaking_monologue: { start: 1, end: 1, marks: "AI feedback" },
   delf_speaking_interaction: { start: 1, end: 1, marks: "AI feedback" },
+  goethe_reading_mcq: { start: 1, end: 6, marks: "1 mark each" },
+  goethe_reading_matching: { start: 1, end: 6, marks: "1 mark each" },
+  goethe_listening_mcq: { start: 1, end: 6, marks: "1 mark each" },
+  goethe_listening_matching: { start: 1, end: 5, marks: "1 mark each" },
+  goethe_speaking_monolog: { start: 1, end: 1, marks: "AI feedback" },
+  goethe_speaking_interaction: { start: 1, end: 1, marks: "AI feedback" },
   toefl_reading_mcq: { start: 1, end: 10, marks: "1 point each" },
   toefl_listening_mcq: { start: 1, end: 6, marks: "1 point each" },
   toefl_speaking_independent: { start: 1, end: 1, marks: "AI feedback" },
@@ -257,5 +263,35 @@ export const PART_INSTRUCTIONS: Record<PartId, { heading: string; instruction: s
     heading: "PRODUCTION ORALE · EXERCICE EN INTERACTION",
     instruction:
       "Discutez avec l'examinateur, qui vous posera des questions sur le thème. Donnez votre opinion et justifiez-la à l'oral. Examinateur à voix synthétisée (IA) ; ce n'est pas un examinateur réel.",
+  },
+  goethe_reading_mcq: {
+    heading: "LESEN · MULTIPLE CHOICE",
+    instruction:
+      "Lesen Sie den Text. Wählen Sie bei den Aufgaben 1-6 die richtige Lösung (A, B, C oder D) auf Grundlage des Textes.",
+  },
+  goethe_reading_matching: {
+    heading: "LESEN · ZUORDNEN",
+    instruction:
+      "Lesen Sie die Aussagen (1-6) und die Texte. Ordnen Sie jeder Aussage den passenden Text zu. Ein Text kann zu mehreren Aussagen passen.",
+  },
+  goethe_listening_mcq: {
+    heading: "HÖREN · MULTIPLE CHOICE",
+    instruction:
+      "Sie hören eine Aufnahme. Wählen Sie bei den Aufgaben 1-6 die richtige Lösung (A, B, C oder D). KI-generiertes Übungsaudio; nicht das Originalaudio der Prüfung.",
+  },
+  goethe_listening_matching: {
+    heading: "HÖREN · ZUORDNEN",
+    instruction:
+      "Sie hören fünf Personen zu einem gemeinsamen Thema. Wählen Sie bei den Aufgaben 1-5 aus der Liste (A-H), was jede Person sagt. Drei Optionen bleiben übrig. KI-generiertes Übungsaudio; nicht das Originalaudio der Prüfung.",
+  },
+  goethe_speaking_monolog: {
+    heading: "SPRECHEN · MONOLOG",
+    instruction:
+      "Präsentieren Sie das Thema der Karte einige Minuten lang ohne Unterbrechung und gehen Sie dabei auf die angegebenen Punkte ein. Beantworten Sie anschließend eine Frage des Prüfers. Prüfer mit synthetischer Stimme (KI); kein echter Prüfer.",
+  },
+  goethe_speaking_interaction: {
+    heading: "SPRECHEN · GESPRÄCH",
+    instruction:
+      "Sprechen Sie mit dem Prüfer, der Ihnen Fragen zum Thema stellt. Äußern Sie Ihre Meinung und begründen Sie sie mündlich. Prüfer mit synthetischer Stimme (KI); kein echter Prüfer.",
   },
 };

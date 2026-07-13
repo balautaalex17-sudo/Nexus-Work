@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const EXAM_CODES = ["KET", "PET", "FCE", "CAE", "CPE", "IELTS_A", "IELTS_GT", "DELE_A1", "DELE_A2", "DELE_B1", "DELE_B2", "DELE_C1", "DELE_C2", "DELF_A1", "DELF_A2", "DELF_B1", "DELF_B2", "DALF_C1", "DALF_C2", "TOEFL"] as const;
+export const EXAM_CODES = ["KET", "PET", "FCE", "CAE", "CPE", "IELTS_A", "IELTS_GT", "DELE_A1", "DELE_A2", "DELE_B1", "DELE_B2", "DELE_C1", "DELE_C2", "DELF_A1", "DELF_A2", "DELF_B1", "DELF_B2", "DALF_C1", "DALF_C2", "GOETHE_A1", "GOETHE_A2", "GOETHE_B1", "GOETHE_B2", "GOETHE_C1", "GOETHE_C2", "TOEFL"] as const;
 export const examSchema = z.enum(EXAM_CODES);
 export type Exam = z.infer<typeof examSchema>;
 
@@ -70,6 +70,16 @@ export const partSchema = z.enum([
   // interaction = examiner-led discussion (exercice en interaction; examiner seed).
   "delf_speaking_monologue",
   "delf_speaking_interaction",
+  // Goethe-Zertifikat task types — German tasks, de-DE voices. Shapes mirror the
+  // DELF slugs (mcq reading ≈ reading_part5, matching ≈ reading_part7, listening
+  // mcq/matching ≈ the DELE/DELF listening pair, monolog = uninterrupted long
+  // turn, interaction = examiner-led discussion).
+  "goethe_reading_mcq",
+  "goethe_reading_matching",
+  "goethe_listening_mcq",
+  "goethe_listening_matching",
+  "goethe_speaking_monolog",
+  "goethe_speaking_interaction",
   // TOEFL iBT task types (Phase 6.7) — American-English academic exam, en-US audio.
   // Added one slug per unit so tsc stays the completeness checker for that unit.
   // reading_mcq = academic passage + 10 MC questions (mirrors reading_part5).
@@ -350,6 +360,31 @@ export const delfReadingMcqZod = z.object({
 // correctTextId (prompt1..prompt6).
 export const delfReadingMatchingZod = z.object({
   type: z.literal("delf_reading_matching"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  texts: z.array(matchingTextZod).min(3).max(6),
+  prompts: z.array(matchingPromptZod).length(6),
+});
+
+// ── Goethe Reading — Multiple Choice (Lesen, MC over a German text) ──
+// One German passage + 6 multiple-choice questions. Reuses the part5 sub-schema +
+// ReadingMultipleChoice renderer; exact-match scored by option string (q1..q6).
+export const goetheReadingMcqZod = z.object({
+  type: z.literal("goethe_reading_mcq"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  text: z.string().min(1),
+  questions: z.array(questionOptionZod).length(6),
+});
+
+// ── Goethe Reading — Zuordnen (match short texts/people to statements) ──
+// 3-6 short complete German texts (ids A..F) + 6 statements, each matching one
+// text. Reuses the part7 sub-schemas + MultipleMatching renderer; scored by
+// correctTextId (prompt1..prompt6).
+export const goetheReadingMatchingZod = z.object({
+  type: z.literal("goethe_reading_matching"),
   exam: examSchema,
   title: z.string().min(1),
   topic: z.string().min(1),
@@ -817,6 +852,44 @@ export const delfSpeakingMonologueZod = z.object({
   roundOffQuestion: z.string().min(1),
 });
 
+// ── Goethe Listening — Multiple Choice (Hören) ──
+// A German monologue/dialogue (1-3 speakers) + 6 MC questions. Mirrors
+// delfListeningMcqZod; de-DE voices. Exact-match scored (q1..q6).
+export const goetheListeningMcqZod = z.object({
+  type: z.literal("goethe_listening_mcq"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  speakers: z.array(listeningSpeakerZod).min(1).max(3),
+  lines: z.array(listeningLineZod).min(1),
+  questions: z.array(ieltsListeningMcqQuestionZod).length(6),
+});
+
+// ── Goethe Listening — Zuordnen (match speakers to statements) ──
+// Five short German monologues → 8 statement options (A-H), 3 distractors.
+// Mirrors delfListeningMatchingZod; letter-match scored (prompt1..promptN).
+export const goetheListeningMatchingZod = z.object({
+  type: z.literal("goethe_listening_matching"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  options: z.array(z.string().min(1)).length(8),
+  extracts: z.array(listeningMatchExtractZod).length(5),
+});
+
+// ── Goethe Speaking — Monolog (present a topic, uninterrupted long turn) ──
+// An uninterrupted German long turn from a topic + guiding points, then a single
+// round-off question. Mirrors delfSpeakingMonologueZod; deterministic pacing.
+export const goetheSpeakingMonologZod = z.object({
+  type: z.literal("goethe_speaking_monolog"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  topicCard: z.string().min(1),
+  bulletPrompts: z.array(z.string().min(1)).min(3).max(5),
+  roundOffQuestion: z.string().min(1),
+});
+
 // ── TOEFL Listening — Multiple Choice (lecture or campus conversation) ──
 // A lecture (1 speaker) or campus conversation (2-3 speakers) + 6 MC questions.
 // Reuses the IELTS listening MCQ shapes + renderer; en-US voices. Exact-match
@@ -874,6 +947,18 @@ export const delfSpeakingInteractionZod = z.object({
   questionThemes: z.array(z.string().min(1)).min(1),
 });
 
+// ── Goethe Speaking — Gespräch (examiner-led discussion) ──
+// Examiner-led German discussion seed (same shape as the examiner-led parts).
+export const goetheSpeakingInteractionZod = z.object({
+  type: z.literal("goethe_speaking_interaction"),
+  exam: examSchema,
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  examinerPersona: z.string().min(1),
+  openingQuestion: z.string().min(1),
+  questionThemes: z.array(z.string().min(1)).min(1),
+});
+
 export const exerciseSchema = z.discriminatedUnion("type", [
   part1Zod,
   part2Zod,
@@ -913,6 +998,12 @@ export const exerciseSchema = z.discriminatedUnion("type", [
   delfListeningMatchingZod,
   delfSpeakingMonologueZod,
   delfSpeakingInteractionZod,
+  goetheReadingMcqZod,
+  goetheReadingMatchingZod,
+  goetheListeningMcqZod,
+  goetheListeningMatchingZod,
+  goetheSpeakingMonologZod,
+  goetheSpeakingInteractionZod,
   toeflReadingMcqZod,
   toeflListeningMcqZod,
   toeflSpeakingIndependentZod,
@@ -967,6 +1058,12 @@ export const partIdByType: Record<Exercise["type"], PartId> = {
   delf_listening_matching: "delf_listening_matching",
   delf_speaking_monologue: "delf_speaking_monologue",
   delf_speaking_interaction: "delf_speaking_interaction",
+  goethe_reading_mcq: "goethe_reading_mcq",
+  goethe_reading_matching: "goethe_reading_matching",
+  goethe_listening_mcq: "goethe_listening_mcq",
+  goethe_listening_matching: "goethe_listening_matching",
+  goethe_speaking_monolog: "goethe_speaking_monolog",
+  goethe_speaking_interaction: "goethe_speaking_interaction",
   toefl_reading_mcq: "toefl_reading_mcq",
   toefl_listening_mcq: "toefl_listening_mcq",
   toefl_speaking_independent: "toefl_speaking_independent",
@@ -986,5 +1083,7 @@ export type SpeakingExercise =
   | z.infer<typeof deleSpeakingPhotoZod>
   | z.infer<typeof delfSpeakingMonologueZod>
   | z.infer<typeof delfSpeakingInteractionZod>
+  | z.infer<typeof goetheSpeakingMonologZod>
+  | z.infer<typeof goetheSpeakingInteractionZod>
   | z.infer<typeof toeflSpeakingIndependentZod>
   | z.infer<typeof toeflSpeakingIntegratedZod>;

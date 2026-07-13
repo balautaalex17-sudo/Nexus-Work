@@ -66,6 +66,8 @@
     "listen": "Escuchar",
     "backToFeed": "Volver al feed",
     "backToFeedLink": "Volver al feed",
+    "loadingScreenReader": "Cargando artículo…",
+    "preparingCaption": "Preparando tu historia",
     "unavailableTitle": "Este artículo aún no está listo",
     "unavailableBody": "No pudimos prepararlo en este momento — inténtalo de nuevo en un momento.",
     "minRead": "{count, plural, one {# min de lectura} other {# min de lectura}}",

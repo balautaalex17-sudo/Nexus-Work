@@ -9,7 +9,7 @@ import { writingGenreSchema } from "@/lib/exercises/writing";
 
 // Which preset a session runs. "custom" sittings come from a saved custom_tests
 // definition; the others are official paper assemblies (see lib/mock/papers.ts).
-export const mockTemplateSchema = z.enum(["reading_uoe", "listening", "full", "custom"]);
+export const mockTemplateSchema = z.enum(["reading_uoe", "listening", "writing", "full", "custom"]);
 export type MockTemplate = z.infer<typeof mockTemplateSchema>;
 
 // A paper's grading/runtime shape. "auto" = exact-match reading/UoE/listening

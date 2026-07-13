@@ -83,9 +83,17 @@ export function TourProvider({ children }: { children: ReactNode }) {
   // event/effect callbacks where the state values would be stale closures.
   const activeRef = useRef<TourKey | null>(null);
   const runRef = useRef(false);
+  // Scroll position when the tour started. Joyride scrolls each below-the-fold
+  // step into view, so a tour whose later steps sit low on the page (e.g. the
+  // practice tour's features live under a tall exam selector) leaves the user
+  // stranded at the bottom when it ends. Restoring this on finish returns them
+  // to where they were before the tour hijacked their scroll (the top, for an
+  // auto-started tour).
+  const startScrollRef = useRef(0);
 
   const startTour = useCallback((tour: TourKey) => {
     if (TOURS[tour].length === 0) return;
+    startScrollRef.current = typeof window !== "undefined" ? window.scrollY : 0;
     activeRef.current = tour;
     runRef.current = true;
     setActive(tour);
@@ -169,6 +177,11 @@ export function TourProvider({ children }: { children: ReactNode }) {
     doneRef.current = { ...doneRef.current, [tour]: new Date().toISOString() };
     writeLocalDone(doneRef.current);
     void markTourDoneAction(tour);
+    // Return to where the tour started so the user isn't dumped at the bottom
+    // of the page the tour scrolled through.
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: startScrollRef.current, behavior: "smooth" });
+    }
   }, []);
 
   // advanceOn: app events advance interactive steps (and finish on the last one).
