@@ -149,13 +149,13 @@
     "sessionDescription": "{count, plural, one {# greșeală de rezolvat} few {# greșeli de rezolvat} other {# de greșeli de rezolvat}}"
   },
   "vocab": {
-    "eyebrow": "Vocabulary",
-    "title": "Your words",
-    "known": "Known",
-    "learning": "Learning",
-    "thisWeek": "This week",
-    "reviewDue": "Review {count} words",
-    "keepReading": "Keep reading"
+    "eyebrow": "Vocabular",
+    "title": "Cuvintele tale",
+    "known": "Cunoscute",
+    "learning": "În învățare",
+    "thisWeek": "Săptămâna asta",
+    "reviewDue": "{count, plural, one {Recapitulează # cuvânt} few {Recapitulează # cuvinte} other {Recapitulează # de cuvinte}}",
+    "keepReading": "Continuă să citești"
   },
   "diagnostics": {
     "emptyEyebrow": "Progres",
