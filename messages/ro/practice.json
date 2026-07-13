@@ -9,7 +9,8 @@
     "correct": "Corect",
     "incorrect": "Incorect",
     "answer": "Răspuns:",
-    "youWrote": "ai scris „{answer}”"
+    "youWrote": "ai scris „{answer}”",
+    "why": "De ce"
   },
   "placement": {
     "unavailable": "Evaluarea nu este disponibilă acum. Încearcă din nou mai târziu.",
