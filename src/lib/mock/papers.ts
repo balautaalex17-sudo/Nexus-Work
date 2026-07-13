@@ -118,6 +118,8 @@ export function mockPapers(exam: Exam, template: MockTemplate): MockPaperDefinit
       return [readingUoePaper(exam)].filter((p): p is MockPaperDefinition => p !== null);
     case "listening":
       return [listeningPaper(exam)].filter((p): p is MockPaperDefinition => p !== null);
+    case "writing":
+      return [writingPaper(exam)].filter((p): p is MockPaperDefinition => p !== null);
     case "full": {
       const papers = [readingUoePaper(exam), writingPaper(exam), listeningPaper(exam)];
       if (speakingSupported(exam)) papers.push(speakingPaper(exam));
