@@ -7,34 +7,13 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { updateProfileAction } from "@/actions/profile";
 import { type Exam } from "@/lib/exercises/types";
-import { EXAM_ORDER, EXAM_REGISTRY, examLanguage, examScale } from "@/lib/exams/registry";
+import { EXAM_REGISTRY } from "@/lib/exams/registry";
+import { EXAM_FAMILIES } from "@/lib/exams/partCatalog";
 
-// Grouped <optgroup> families — mirrors the practice selector's grouping
-// (Cambridge / IELTS / DELE / DELF / TOEFL) and reuses its family label keys, so
-// the dashboard picker reads the same as the selector. Empty families drop out,
-// so a family only shows once an exam in it exists in the registry.
-const EXAM_FAMILIES: { labelKey: string; exams: Exam[] }[] = [
-  {
-    labelKey: "selector.familyCambridge",
-    exams: EXAM_ORDER.filter((e) => examLanguage(e) === "en" && examScale(e) === "cefr"),
-  },
-  {
-    labelKey: "selector.familyIelts",
-    exams: EXAM_ORDER.filter((e) => examLanguage(e) === "en" && examScale(e) === "ielts_9band"),
-  },
-  {
-    labelKey: "selector.familyDele",
-    exams: EXAM_ORDER.filter((e) => examLanguage(e) === "es"),
-  },
-  {
-    labelKey: "selector.familyDelf",
-    exams: EXAM_ORDER.filter((e) => examLanguage(e) === "fr"),
-  },
-  {
-    labelKey: "selector.familyToefl",
-    exams: EXAM_ORDER.filter((e) => examScale(e) === "toefl_30"),
-  },
-].filter((family) => family.exams.length > 0);
+// Grouped <optgroup> families come from the shared exam-family catalog
+// (Cambridge / IELTS / DELE / DELF / Goethe / TOEFL), so the dashboard picker
+// stays in lockstep with the practice selector, mock picker, and custom-test
+// builder — a new exam family shows up here the moment it lands in the catalog.
 
 /**
  * Lets the learner set their target exam straight from the Dashboard, scoping the
