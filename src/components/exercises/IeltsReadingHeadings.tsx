@@ -53,25 +53,38 @@ export function IeltsReadingHeadings({
       <ExerciseHeader partId="ielts_reading_headings" title={data.title} reading />
 
       <div className="paper-body reading-paper-body">
-        <aside className="reading-headings-bank" aria-label={t("headingsBank")}>
-          <p className="reading-headings-bank__title">{t("headingsBank")}</p>
-          <ul className="reading-headings-bank__list">
-            {data.headings.map((heading) => {
-              const usedBy = usedHeadings.get(heading.id);
-              return (
-                <li
-                  key={heading.id}
-                  className={`reading-heading-option${usedBy ? " reading-heading-option--used" : ""}`}
-                >
-                  <strong>{heading.id}</strong> {heading.text}
-                  {usedBy ? <span className="reading-heading-option__used"> · {usedBy}</span> : null}
-                </li>
-              );
-            })}
-          </ul>
-        </aside>
+        <p className="eyebrow" style={{ margin: "0 0 12px" }}>
+          {t("headingsBank")}
+        </p>
+        <div className="grid gap-3 md:grid-cols-2" style={{ marginBottom: 28 }}>
+          {data.headings.map((heading) => {
+            const usedBy = usedHeadings.get(heading.id);
+            return (
+              <div
+                key={heading.id}
+                style={{
+                  display: "flex",
+                  alignItems: "baseline",
+                  gap: 10,
+                  border: "1px solid var(--border)",
+                  borderRadius: 4,
+                  padding: "10px 14px",
+                  opacity: usedBy ? 0.55 : 1,
+                }}
+              >
+                <span className="keyword-pill">{heading.id}</span>
+                <span style={{ fontSize: "var(--text-sm)", lineHeight: 1.5 }}>{heading.text}</span>
+                {usedBy ? (
+                  <span style={{ marginLeft: "auto", fontSize: "var(--text-xs)", color: "var(--ink-light)" }}>
+                    · {usedBy}
+                  </span>
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
 
-        <div className="reading-headings-paragraphs">
+        <div className="grid gap-4">
           {data.paragraphs.map((paragraph, index) => {
             const key = `q${index + 1}`;
             const ok = localResults[key];
@@ -81,15 +94,25 @@ export function IeltsReadingHeadings({
             const chosen = answers[key] ?? "";
 
             return (
-              <section className="reading-headings-paragraph" key={`${paragraph.id}-${index}`}>
-                <div className="reading-headings-paragraph__head">
-                  <span className="reading-paragraph-number">{qNo}</span>
+              <section className="reading-question-card" key={`${paragraph.id}-${index}`}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12, flexWrap: "wrap" }}>
+                  <span className="reading-question-number">{qNo}</span>
                   <select
-                    className="reading-heading-select"
+                    className="answer-select"
                     disabled={!interactive}
                     value={chosen}
                     onChange={(event) => void handleSelect(key, event.target.value)}
                     aria-label={`Paragraph ${qNo} heading`}
+                    style={{
+                      flex: "1 1 auto",
+                      minWidth: 220,
+                      borderColor:
+                        isReview && ok !== undefined && !isRetrying
+                          ? ok
+                            ? "var(--correct)"
+                            : "var(--incorrect)"
+                          : undefined,
+                    }}
                   >
                     <option value="">{t("chooseHeading")}</option>
                     {data.headings.map((heading) => (
@@ -100,29 +123,17 @@ export function IeltsReadingHeadings({
                   </select>
                 </div>
                 <p className="passage-text reading-passage-text">{paragraph.content}</p>
-                {isReview && !isRetrying ? (
-                  <p className="reading-heading-review">
-                    <span
-                      className={
-                        chosen === paragraph.correctHeading
-                          ? "reading-heading-review--correct"
-                          : "reading-heading-review--incorrect"
-                      }
-                    >
-                      {t("yourAnswer")}: {chosen ? `${chosen}. ${headingText(chosen)}` : "—"}
+                {isReview && ok === false && !isRetrying ? (
+                  <p style={{ margin: "10px 0 0", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                    <span className="answer-correct-reveal">
+                      {paragraph.correctHeading}. {headingText(paragraph.correctHeading)}
                     </span>
-                    {chosen !== paragraph.correctHeading ? (
-                      <span className="reading-heading-review--correct">
-                        {" "}
-                        {t("correctAnswer")}: {paragraph.correctHeading}. {headingText(paragraph.correctHeading)}
-                      </span>
+                    {onRetry ? (
+                      <button type="button" className="paper-link-btn" onClick={() => setRetryingKey(key)}>
+                        {t("tryAgain")}
+                      </button>
                     ) : null}
                   </p>
-                ) : null}
-                {isReview && ok === false && !isRetrying && onRetry ? (
-                  <button type="button" className="paper-link-btn" onClick={() => setRetryingKey(key)}>
-                    {t("tryAgain")}
-                  </button>
                 ) : null}
               </section>
             );
