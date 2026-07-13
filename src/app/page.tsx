@@ -52,8 +52,8 @@ import { loadDemoArticles } from "@/lib/landing/demoBank";
 
 // value + color are static facts; label/sub are localized (via the `key`).
 const STATS: { value: number | string; suffix?: string; key: string; color: string }[] = [
-  { value: 9, key: "exams", color: "#5D7052" },
-  { value: 3, key: "languages", color: "#8F5E35" },
+  { value: 10, key: "exams", color: "#5D7052" },
+  { value: 4, key: "languages", color: "#8F5E35" },
   { value: 4, key: "skills", color: "#183F73" },
   { value: "A1–C2", key: "levels", color: "#5D7052" },
 ];
@@ -191,6 +191,8 @@ export default async function LandingPage() {
                     <span>Español</span>
                     <span className="text-[#D8D0C2]">·</span>
                     <span>Français</span>
+                    <span className="text-[#D8D0C2]">·</span>
+                    <span>Deutsch</span>
                   </div>
                 </div>
               </div>
@@ -246,6 +248,8 @@ export default async function LandingPage() {
                     <span>Español</span>
                     <span className="text-[#D8D0C2]">·</span>
                     <span>Français</span>
+                    <span className="text-[#D8D0C2]">·</span>
+                    <span>Deutsch</span>
                   </div>
                 </div>
               </div>
@@ -389,7 +393,7 @@ export default async function LandingPage() {
         </Reveal>
         <Reveal delay={0.12} className="mt-14">
           <p className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-display text-[15px] font-semibold tracking-wide text-[#BBB4A6]">
-            {["KET", "PET", "FCE", "CAE", "CPE", "IELTS", "TOEFL", "DELE", "DELF"].map((code) => (
+            {["KET", "PET", "FCE", "CAE", "CPE", "IELTS", "TOEFL", "DELE", "DELF", "Goethe"].map((code) => (
               <span key={code}>{code}</span>
             ))}
           </p>

@@ -8,7 +8,7 @@
     "eyebrow": "Épreuve en direct",
     "headline": "Regardez-le vous <accent>enseigner</accent>.",
     "lede": "Il corrige vos réponses et explique pourquoi, pour que vous progressiez vraiment.",
-    "subcopy": "Des épreuves complètes pour 9 examens en anglais, en espagnol et en français. Chacune est générée spécialement pour vous, corrigée dès que vous terminez, et expliquée pour que la leçon reste vraiment.",
+    "subcopy": "Des épreuves complètes pour 10 examens en anglais, en espagnol, en français et en allemand. Chacune est générée spécialement pour vous, corrigée dès que vous terminez, et expliquée pour que la leçon reste vraiment.",
     "startPractising": "Commencer à s’entraîner",
     "seeHowItWorks": "Voir comment ça marche",
     "everySkill": "Toutes les compétences",
@@ -18,11 +18,11 @@
       "listening": "Compréhension orale",
       "speaking": "Expression orale"
     },
-    "threeLanguages": "Trois langues",
+    "threeLanguages": "Quatre langues",
     "alreadyPractising": "Vous vous entraînez déjà ?"
   },
   "scope": {
-    "exams": "9 examens",
+    "exams": "10 examens",
     "levels": "A1–C2",
     "markedInstantly": "Corrigé instantanément",
     "freeToStart": "Gratuit pour commencer"
@@ -162,7 +162,7 @@
     },
     "languages": {
       "label": "Langues",
-      "sub": "EN · ES · FR"
+      "sub": "EN · ES · FR · DE"
     },
     "skills": {
       "label": "Compétences",
@@ -178,7 +178,7 @@
     "heading": "Tout ce que vous pourriez demander.",
     "exams": {
       "q": "Quels examens sont couverts ?",
-      "a": "Cambridge (KET, PET, FCE, CAE, CPE), IELTS Academic et General, TOEFL iBT, le DELE espagnol et le DELF/DALF français, pour les quatre compétences, de A1 à C2."
+      "a": "Cambridge (KET, PET, FCE, CAE, CPE), IELTS Academic et General, TOEFL iBT, le DELE espagnol, le DELF/DALF français et le Goethe-Zertifikat allemand, pour les quatre compétences, de A1 à C2."
     },
     "free": {
       "q": "Est-ce gratuit ?",
@@ -208,6 +208,6 @@
     "dismiss": "Fermer"
   },
   "footer": {
-    "tagline": "Entraînement indépendant aux examens Cambridge, IELTS, TOEFL, DELE et DELF"
+    "tagline": "Entraînement indépendant aux examens Cambridge, IELTS, TOEFL, DELE, DELF et Goethe"
   }
 }

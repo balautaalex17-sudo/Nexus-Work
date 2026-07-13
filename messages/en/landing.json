@@ -8,7 +8,7 @@
     "eyebrow": "Live paper",
     "headline": "Watch it <accent>teach</accent> you.",
     "lede": "It marks your answers and explains why, so you actually improve.",
-    "subcopy": "Full exam papers for 9 exams in English, Spanish, and French. Each one is generated for you, marked the moment you finish, and explained so the lesson actually sticks.",
+    "subcopy": "Full exam papers for 10 exams in English, Spanish, French, and German. Each one is generated for you, marked the moment you finish, and explained so the lesson actually sticks.",
     "startPractising": "Start practising",
     "seeHowItWorks": "See how it works",
     "everySkill": "Every skill",
@@ -18,11 +18,11 @@
       "listening": "Listening",
       "speaking": "Speaking"
     },
-    "threeLanguages": "Three languages",
+    "threeLanguages": "Four languages",
     "alreadyPractising": "Already practising?"
   },
   "scope": {
-    "exams": "9 exams",
+    "exams": "10 exams",
     "levels": "A1–C2",
     "markedInstantly": "Marked instantly",
     "freeToStart": "Free to start"
@@ -162,7 +162,7 @@
     },
     "languages": {
       "label": "Languages",
-      "sub": "EN · ES · FR"
+      "sub": "EN · ES · FR · DE"
     },
     "skills": {
       "label": "Skills",
@@ -178,7 +178,7 @@
     "heading": "Everything you might ask.",
     "exams": {
       "q": "Which exams does it cover?",
-      "a": "Cambridge (KET, PET, FCE, CAE, CPE), IELTS Academic & General, TOEFL iBT, Spanish DELE, and French DELF/DALF, across all four skills, A1 to C2."
+      "a": "Cambridge (KET, PET, FCE, CAE, CPE), IELTS Academic & General, TOEFL iBT, Spanish DELE, French DELF/DALF, and German Goethe-Zertifikat, across all four skills, A1 to C2."
     },
     "free": {
       "q": "Is it free?",
@@ -208,6 +208,6 @@
     "dismiss": "Dismiss"
   },
   "footer": {
-    "tagline": "Independent exam practice for Cambridge, IELTS, TOEFL, DELE & DELF"
+    "tagline": "Independent exam practice for Cambridge, IELTS, TOEFL, DELE, DELF & Goethe"
   }
 }

@@ -8,7 +8,7 @@
     "eyebrow": "Test în timp real",
     "headline": "Privește-l cum te <accent>învață</accent>.",
     "lede": "Corectează răspunsurile și îți explică de ce, ca să progresezi cu adevărat.",
-    "subcopy": "Teste de examen complete pentru 9 examene în engleză, spaniolă și franceză. Fiecare este generat special pentru tine, corectat în clipa în care termini și explicat ca lecția chiar să rămână.",
+    "subcopy": "Teste de examen complete pentru 10 examene în engleză, spaniolă, franceză și germană. Fiecare este generat special pentru tine, corectat în clipa în care termini și explicat ca lecția chiar să rămână.",
     "startPractising": "Începe să exersezi",
     "seeHowItWorks": "Vezi cum funcționează",
     "everySkill": "Toate competențele",
@@ -18,11 +18,11 @@
       "listening": "Ascultare",
       "speaking": "Vorbire"
     },
-    "threeLanguages": "Trei limbi",
+    "threeLanguages": "Patru limbi",
     "alreadyPractising": "Exersezi deja?"
   },
   "scope": {
-    "exams": "9 examene",
+    "exams": "10 examene",
     "levels": "A1–C2",
     "markedInstantly": "Corectat instantaneu",
     "freeToStart": "Gratuit la început"
@@ -162,7 +162,7 @@
     },
     "languages": {
       "label": "Limbi",
-      "sub": "EN · ES · FR"
+      "sub": "EN · ES · FR · DE"
     },
     "skills": {
       "label": "Competențe",
@@ -178,7 +178,7 @@
     "heading": "Tot ce ai putea întreba.",
     "exams": {
       "q": "Ce examene acoperă?",
-      "a": "Cambridge (KET, PET, FCE, CAE, CPE), IELTS Academic și General, TOEFL iBT, DELE (spaniolă) și DELF/DALF (franceză), pentru toate cele patru competențe, de la A1 la C2."
+      "a": "Cambridge (KET, PET, FCE, CAE, CPE), IELTS Academic și General, TOEFL iBT, DELE (spaniolă), DELF/DALF (franceză) și Goethe-Zertifikat (germană), pentru toate cele patru competențe, de la A1 la C2."
     },
     "free": {
       "q": "Este gratuit?",
@@ -208,6 +208,6 @@
     "dismiss": "Închide"
   },
   "footer": {
-    "tagline": "Practică independentă de examen pentru Cambridge, IELTS, TOEFL, DELE și DELF"
+    "tagline": "Practică independentă de examen pentru Cambridge, IELTS, TOEFL, DELE, DELF și Goethe"
   }
 }
