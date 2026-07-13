@@ -138,9 +138,12 @@ export function FlashcardDeck({ words }: { words: VocabularyWord[] }) {
         </button>
       </div>
 
-      <Link href="/learn?tab=vocab" className="block text-center text-sm font-semibold text-[#5D7052] hover:underline">
-        {t("backToVocabulary")}
-      </Link>
+      <div className="text-center">
+        <Link href="/learn?tab=vocab" className="begin-button !px-5 !py-2 !text-xs">
+          <HugeiconsIcon icon={ArrowLeft01Icon} size={14} strokeWidth={2} aria-hidden />
+          {t("backToVocabulary")}
+        </Link>
+      </div>
     </div>
   );
 }

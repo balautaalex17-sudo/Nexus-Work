@@ -45,7 +45,7 @@ import { languageName, translateWordEntry, translateWords } from "@/lib/teaching
 import { contentLanguageForExam, isLearnLang, normalizeLearnLang } from "@/lib/teaching/language";
 import { availableTopics, theoryListItems } from "@/lib/teaching/theory";
 import type { TheoryListItem, TheoryTopicId } from "@/lib/teaching/theory/types";
-import { harvestCandidates } from "@/lib/teaching/graph/harvest";
+import { harvestCandidates, firstContextFor } from "@/lib/teaching/graph/harvest";
 import { isAutoKnownWord } from "@/lib/teaching/graph/frequency";
 import { lemmatize } from "@/lib/teaching/graph/lemmatize";
 import { computeHorizon } from "@/lib/teaching/eRVS";
@@ -825,8 +825,9 @@ export async function harvestArticleAction(
       .slice(0, MAX_HARVEST_WORDS);
     if (candidates.length === 0) return { ok: true };
 
+    const contextByWord = firstContextFor(candidates, src.paragraphs);
     const lemmaMap = await lemmatize(candidates);
-    const items = candidates.map((w) => ({ lemma: lemmaMap[w] ?? w, display: w }));
+    const items = candidates.map((w) => ({ lemma: lemmaMap[w] ?? w, display: w, sentence: contextByWord.get(w) }));
     await harvestWords(supabase, userId, items, articleId, src.language);
     // Move heavily-exposed words into active review — never straight to "known"
     // (vocab pipeline tier-1: exposure alone is not proof of recall).

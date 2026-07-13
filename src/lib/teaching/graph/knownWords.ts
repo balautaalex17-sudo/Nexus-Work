@@ -271,6 +271,9 @@ export async function getWordStatuses(
 export interface HarvestItem {
   lemma: string;
   display: string;
+  /** The sentence this word was actually found in — carried through so newly
+   * harvested (and previously context-less) words get a real usage example. */
+  sentence?: string;
 }
 
 /**
@@ -287,21 +290,25 @@ export async function harvestWords(
   language: string,
 ): Promise<void> {
   const byLemma = new Map<string, string>();
+  const contextByLemma = new Map<string, string>();
   for (const it of items) {
     const l = normalizeWord(it.lemma);
-    if (l && l.length >= 3 && !byLemma.has(l)) byLemma.set(l, it.display.trim().slice(0, 80));
+    if (!l || l.length < 3) continue;
+    if (!byLemma.has(l)) byLemma.set(l, it.display.trim().slice(0, 80));
+    if (it.sentence && !contextByLemma.has(l)) contextByLemma.set(l, it.sentence);
   }
   const lemmas = [...byLemma.keys()];
   if (lemmas.length === 0) return;
 
   const { data: existing } = await supabase
     .from("word_knowledge")
-    .select("lemma")
+    .select("lemma, first_context")
     .eq("user_id", userId)
     .eq("language", language)
     .in("lemma", lemmas)
-    .returns<{ lemma: string }[]>();
+    .returns<{ lemma: string; first_context: string | null }[]>();
   const have = new Set((existing ?? []).map((r) => r.lemma));
+  const missingContext = new Set((existing ?? []).filter((r) => !r.first_context).map((r) => r.lemma));
 
   const toInsert = lemmas
     .filter((l) => !have.has(l))
@@ -312,11 +319,29 @@ export async function harvestWords(
       language,
       status: "new" as const,
       source_article_id: articleId,
+      first_context: contextByLemma.get(l) ?? null,
     }));
   if (toInsert.length > 0) await supabase.from("word_knowledge").insert(toInsert);
 
   const toBump = lemmas.filter((l) => have.has(l));
   if (toBump.length > 0) await supabase.rpc("bump_word_exposure", { p_lemmas: toBump, p_language: language });
+
+  // Self-heal older rows that were promoted before we captured a sentence —
+  // whenever the word turns up again, backfill it (best-effort, non-blocking).
+  const toBackfill = toBump.filter((l) => missingContext.has(l) && contextByLemma.has(l));
+  if (toBackfill.length > 0) {
+    await Promise.allSettled(
+      toBackfill.map((l) =>
+        supabase
+          .from("word_knowledge")
+          .update({ first_context: contextByLemma.get(l) })
+          .eq("user_id", userId)
+          .eq("language", language)
+          .eq("lemma", l)
+          .is("first_context", null),
+      ),
+    );
+  }
 }
 
 interface ReviewRow {
