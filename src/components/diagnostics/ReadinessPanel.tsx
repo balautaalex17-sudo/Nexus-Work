@@ -30,11 +30,7 @@ export async function ReadinessPanel({
 
   return (
     <div>
-      {/* Small fixed-height anchor for the tours' tooltip — the surrounding
-          Card (spotlighted in full) grows with the skill list below and can
-          run past a short viewport, which would clip a tooltip attached to
-          the whole Card. */}
-      <div className="flex flex-wrap items-end gap-x-6 gap-y-2" data-tour="dash-readiness-heading">
+      <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
         <div>
           <p className="text-xs font-bold uppercase tracking-widest text-[#676256]">
             {t("examReadiness")}
