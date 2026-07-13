@@ -362,7 +362,7 @@ function openingText(exercise: SpeakingExercise): string {
       return exercise.openingQuestion;
     case "goethe_speaking_monolog":
       return (
-        `${exercise.topicCard} Sie sollen sprechen über: ${exercise.bulletPrompts.join("; ")}. ` +
+        `${exercise.topicCard} Sie sollen über folgende Punkte sprechen: ${exercise.bulletPrompts.join("; ")}. ` +
         "Sie haben ein paar Minuten Zeit, das Thema vorzubereiten und zu präsentieren. Nehmen Sie sich gern einen Moment zum Nachdenken, bevor Sie beginnen."
       );
     case "goethe_speaking_interaction":

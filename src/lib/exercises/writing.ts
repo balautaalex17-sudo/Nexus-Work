@@ -682,7 +682,7 @@ export const WRITING_EXAM_SPECS: Record<Exam, Record<WritingPartId, WritingPartS
       allowedGenres: ["letter"],
       fixedGenre: "letter",
       promptInstruction:
-        "Schreib eine kurze Mitteilung oder E-Mail zu der angegebenen Situation. Beantworte alle Leitpunkte mit sehr einfachen, kurzen Sätzen (25-45 Wörter).",
+        "Schreiben Sie eine kurze Mitteilung oder E-Mail zu der angegebenen Situation. Beantworten Sie alle Leitpunkte mit sehr einfachen, kurzen Sätzen (25-45 Wörter).",
     },
     writing_part2: {
       selectorLabel: "Teil 2",
@@ -694,7 +694,7 @@ export const WRITING_EXAM_SPECS: Record<Exam, Record<WritingPartId, WritingPartS
       allowedGenres: ["essay"],
       fixedGenre: "essay",
       promptInstruction:
-        "Schreib einen sehr kurzen Text über das angegebene vertraute Thema. Verwende einfache Wörter und kurze Sätze im Präsens (30-55 Wörter).",
+        "Schreiben Sie einen sehr kurzen Text über das angegebene vertraute Thema. Verwenden Sie einfache Wörter und kurze Sätze im Präsens (30-55 Wörter).",
     },
   },
   GOETHE_A2: {
@@ -708,7 +708,7 @@ export const WRITING_EXAM_SPECS: Record<Exam, Record<WritingPartId, WritingPartS
       allowedGenres: ["letter"],
       fixedGenre: "letter",
       promptInstruction:
-        "Schreib eine kurze E-Mail zu der angegebenen Situation. Gehe auf alle Leitpunkte ein und benutze einfache Sätze der Niveaustufe A2 (40-70 Wörter).",
+        "Schreiben Sie eine kurze E-Mail zu der angegebenen Situation. Gehen Sie auf alle Leitpunkte ein und benutzen Sie einfache Sätze der Niveaustufe A2 (40-70 Wörter).",
     },
     writing_part2: {
       selectorLabel: "Teil 2",
@@ -720,7 +720,7 @@ export const WRITING_EXAM_SPECS: Record<Exam, Record<WritingPartId, WritingPartS
       allowedGenres: ["essay"],
       fixedGenre: "essay",
       promptInstruction:
-        "Schreib einen kurzen Text mit deiner Meinung zum angegebenen Alltagsthema. Begründe deine Meinung einfach und klar (60-90 Wörter).",
+        "Schreiben Sie einen kurzen Text mit Ihrer Meinung zum angegebenen Alltagsthema. Begründen Sie Ihre Meinung einfach und klar (60-90 Wörter).",
     },
   },
   GOETHE_B1: {
@@ -734,7 +734,7 @@ export const WRITING_EXAM_SPECS: Record<Exam, Record<WritingPartId, WritingPartS
       allowedGenres: ["letter"],
       fixedGenre: "letter",
       promptInstruction:
-        "Schreib eine E-Mail zu der angegebenen Situation. Gehe auf alle Leitpunkte ein, strukturiere den Text mit Anrede und Gruß und verwende Sprache der Niveaustufe B1 (80-110 Wörter).",
+        "Schreiben Sie eine E-Mail zu der angegebenen Situation. Gehen Sie auf alle Leitpunkte ein, strukturieren Sie den Text mit Anrede und Gruß und verwenden Sie Sprache der Niveaustufe B1 (80-110 Wörter).",
     },
     writing_part2: {
       selectorLabel: "Teil 2",
@@ -746,7 +746,7 @@ export const WRITING_EXAM_SPECS: Record<Exam, Record<WritingPartId, WritingPartS
       allowedGenres: ["essay"],
       fixedGenre: "essay",
       promptInstruction:
-        "Schreib einen Forumsbeitrag zum angegebenen Thema. Äußere deine Meinung, begründe sie mit Beispielen und verbinde die Sätze mit passenden Konnektoren (80-120 Wörter).",
+        "Schreiben Sie einen Forumsbeitrag zum angegebenen Thema. Äußern Sie Ihre Meinung, begründen Sie sie mit Beispielen und verbinden Sie die Sätze mit passenden Konnektoren (80-120 Wörter).",
     },
   },
   GOETHE_B2: {
@@ -760,7 +760,7 @@ export const WRITING_EXAM_SPECS: Record<Exam, Record<WritingPartId, WritingPartS
       allowedGenres: ["letter"],
       fixedGenre: "letter",
       promptInstruction:
-        "Schreib einen formellen Brief oder eine formelle E-Mail zu der angegebenen Situation. Halte das formelle Register durch, gehe auf alle Leitpunkte ein und achte auf Kohäsion (100-140 Wörter).",
+        "Schreiben Sie einen formellen Brief oder eine formelle E-Mail zu der angegebenen Situation. Halten Sie das formelle Register durch, gehen Sie auf alle Leitpunkte ein und achten Sie auf Kohäsion (100-140 Wörter).",
     },
     writing_part2: {
       selectorLabel: "Teil 2",
@@ -772,7 +772,7 @@ export const WRITING_EXAM_SPECS: Record<Exam, Record<WritingPartId, WritingPartS
       allowedGenres: ["essay"],
       fixedGenre: "essay",
       promptInstruction:
-        "Schreib einen argumentativen Text zum angegebenen gesellschaftlichen Thema. Entwickle deine Position mit Argumenten und Beispielen, nutze variierte Konnektoren und Sprache der Niveaustufe B2 (150-200 Wörter).",
+        "Schreiben Sie einen argumentativen Text zum angegebenen gesellschaftlichen Thema. Entwickeln Sie Ihre Position mit Argumenten und Beispielen, nutzen Sie variierte Konnektoren und Sprache der Niveaustufe B2 (150-200 Wörter).",
     },
   },
   GOETHE_C1: {
@@ -786,7 +786,7 @@ export const WRITING_EXAM_SPECS: Record<Exam, Record<WritingPartId, WritingPartS
       allowedGenres: ["letter"],
       fixedGenre: "letter",
       promptInstruction:
-        "Schreib einen formellen Text auf Grundlage der angegebenen Situation. Wähle die relevanten Informationen aus, formuliere präzise und halte ein durchgehend angemessenes Register (120-180 Wörter).",
+        "Schreiben Sie einen formellen Text auf Grundlage der angegebenen Situation. Wählen Sie die relevanten Informationen aus, formulieren Sie präzise und halten Sie ein durchgehend angemessenes Register (120-180 Wörter).",
     },
     writing_part2: {
       selectorLabel: "Teil 2",
@@ -798,7 +798,7 @@ export const WRITING_EXAM_SPECS: Record<Exam, Record<WritingPartId, WritingPartS
       allowedGenres: ["essay"],
       fixedGenre: "essay",
       promptInstruction:
-        "Schreib eine Erörterung zum angegebenen Thema. Entwickle eine differenzierte Argumentation mit Gegenargumenten und einem begründeten Fazit; verwende komplexe Strukturen und präzisen Wortschatz der Niveaustufe C1 (230-280 Wörter).",
+        "Schreiben Sie eine Erörterung zum angegebenen Thema. Entwickeln Sie eine differenzierte Argumentation mit Gegenargumenten und einem begründeten Fazit; verwenden Sie komplexe Strukturen und präzisen Wortschatz der Niveaustufe C1 (230-280 Wörter).",
     },
   },
   GOETHE_C2: {
@@ -812,7 +812,7 @@ export const WRITING_EXAM_SPECS: Record<Exam, Record<WritingPartId, WritingPartS
       allowedGenres: ["letter"],
       fixedGenre: "letter",
       promptInstruction:
-        "Schreib einen anspruchsvollen Leserbrief oder formellen Text zu der angegebenen Vorlage. Zeige stilistische Souveränität, nuancierten Wortschatz und vollkommene Registerkontrolle (150-220 Wörter).",
+        "Schreiben Sie einen anspruchsvollen Leserbrief oder formellen Text zu der angegebenen Vorlage. Zeigen Sie stilistische Souveränität, nuancierten Wortschatz und vollkommene Registerkontrolle (150-220 Wörter).",
     },
     writing_part2: {
       selectorLabel: "Teil 2",
@@ -824,7 +824,7 @@ export const WRITING_EXAM_SPECS: Record<Exam, Record<WritingPartId, WritingPartS
       allowedGenres: ["essay"],
       fixedGenre: "essay",
       promptInstruction:
-        "Schreib einen ausgearbeiteten Artikel oder Essay zum angegebenen komplexen Thema. Verlange von dir C2-Niveau: sehr reicher, präziser Wortschatz, variierte komplexe Syntax, nahtlose Kohäsion; Ironie und Nuancen sind willkommen (300-350 Wörter).",
+        "Schreiben Sie einen ausgearbeiteten Artikel oder Essay zum angegebenen komplexen Thema. Streben Sie C2-Niveau an: sehr reicher, präziser Wortschatz, variierte komplexe Syntax, nahtlose Kohäsion; Ironie und Nuancen sind willkommen (300-350 Wörter).",
     },
   },
   // TOEFL iBT — Writing section. Task 1 = the integrated read+listen summary
