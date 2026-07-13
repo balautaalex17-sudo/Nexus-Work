@@ -10,6 +10,8 @@ import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import { cn } from "@/lib/utils";
 import { emitTourEvent } from "@/components/tours/tourBus";
 import { useTours } from "@/components/tours/TourProvider";
+import { StartTour } from "@/components/tours/StartTour";
+import type { TourKey } from "@/components/tours/tourTypes";
 import { activeTopic, topics } from "@/lib/teaching/stub";
 import type { FeedArticle, FeedBundle, SavedArticle } from "@/lib/teaching/feedTypes";
 import {
@@ -306,8 +308,15 @@ export function ExploreFeed({
     { key: "theory", label: t("feed.tabTheory"), onClick: () => setTab("theory") },
   ];
 
+  // learnFeed's steps anchor to Discover-only elements (the search bar + feed),
+  // so it TARGET_NOT_FOUNDs on Vocab/Theory — register it only on Discover.
+  // learnFeedTabs anchors to the tab strip, which is always mounted, so it's the
+  // right "?" replay on the other tabs.
+  const tours: TourKey[] = tab === "discover" ? ["learnFeed", "learnFeedTabs"] : ["learnFeedTabs"];
+
   return (
     <div className="space-y-5">
+      <StartTour tours={tours} />
       <div>
         <p className="eyebrow">{tab !== "theory" && mode === "topic" ? topic : t("feed.eyebrow")}</p>
         <h1 className="font-display text-xl sm:text-[var(--text-2xl)] font-bold leading-tight text-[#2C2C24]">
