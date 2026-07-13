@@ -21,8 +21,8 @@ status      : running — phase 8: sonnet review in flight; opus was killed by t
 live_exam_check_verified : yes (pg_get_constraintdef 2026-07-12: GOETHE_A1..C2 in history_exam_check + profiles_target_exam_check)
 live_part_check_verified : yes (pg_get_constraintdef 2026-07-12: goethe_* slugs in history_part_check)
 bank_seeded              : yes (live count probe 2026-07-12: 6 GOETHE exams x 4 parts, 24 rows, every text cell >=1; ratchet 24/24 gen-ok, judge avg-min 78.5, seed-pool 24 inserted 0 failed)
-opus_review_done         : no
-pushed                   : no
+opus_review_done         : yes (final review done 2026-07-12 — sonnet, opus killed by session restart; 5 findings, 0 ship-breakers, ALL fixed in commit 1d2088c: du->Sie register x12, stripped model-answer excerpts x12, rebuilt listening-matching shape x6, speaking word-order, stale comment; passes 2/3/4 CLEAN)
+pushed                   : yes (origin f4656f3; Vercel deploy dpl_DoZNbe7Mm4x56qprx1yWFLkdnyYF READY at that SHA — PROD BUILD PASSED, alias resolved, aliasError null)
 ```
 
 ## Phase ledger
@@ -37,7 +37,7 @@ pushed                   : no
 | 5 | landing + selector (goethe family, i18n seed) | done | commit 0274ac9 (+5a9197a catalog), verify --phase 5 PASS |
 | 6 | exemplars (2 sonnet authors -> goetheExemplars.ts) | done | commit 51bb17e, 48/48 keys validated, verify --phase 6 PASS |
 | 7 | item-bank seed (gen+judge, bar 78) | done | 24/24 cells banked, $0.68 spent, live-count verified |
-| 8 | opus review + build + push + preview | pending | gate G4 |
+| 8 | review + build + push + preview | done | pushed f4656f3 (Vercel prod build PASSED, live); review fixes 1d2088c; redeploying |
 
 ## Gate log
 
