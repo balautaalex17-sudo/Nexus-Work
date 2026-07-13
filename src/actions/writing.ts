@@ -76,8 +76,12 @@ export async function submitWritingAction(input: {
         user_answers: { essay: essayText },
         writing_feedback: feedback,
         genre: exercise.genre,
-        score: total,
-        max_score: max,
+        // score/max_score are integer columns; band exams (IELTS/DELE/DELF/TOEFL)
+        // produce half-band totals (e.g. 6.5) that PostgREST rejects with
+        // "invalid input syntax for type integer". Round for storage; the exact
+        // per-criterion bands live in writing_feedback.bands and the return value.
+        score: Math.round(total),
+        max_score: Math.round(max),
       })
       .select("id")
       .single();
