@@ -11,8 +11,8 @@
 ```
 spent_usd   : 0.68 (credits probe: 45.7744 -> 46.4504; 24 gens + 24 Sonnet-5 judges + pool metadata)
 agents_used : 5 (2 sonnet exemplar authors + opus reviewer =2 CANCELLED by session restart + 1 sonnet reviewer) — AT CAP
-iteration   : 8
-status      : running — phase 8: sonnet review in flight; opus was killed by the session interrupt, replaced by the sonnet reserve to stay in budget; orchestrator ran the mechanical KTD8 greps inline (all clean). Local npm run build SKIPPED (Alex's dev server holds :3000 / .next — the documented corruption trap); tsc green stands in, Vercel builds on push.
+iteration   : 9
+status      : done — all 9 phases verified; verify.mjs --skip-build all-pass; pushed + Vercel prod build passed; review findings all fixed + redeployed. Local npm run build SKIPPED throughout (Alex's dev server holds :3000/.next); Vercel prod build is the build check.
 ```
 
 ## Evidence flags (stamp `yes` ONLY right after the probe that proves it)
