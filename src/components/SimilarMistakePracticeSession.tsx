@@ -16,6 +16,7 @@ import type {
 import type { MistakeRow } from "@/actions/history";
 import { Button } from "@/components/ui/Button";
 import { ScoreSummary } from "@/components/ScoreSummary";
+import { ExplanationCard } from "@/components/exercises/ExplanationCard";
 import { cn } from "@/lib/utils";
 
 interface SimilarMistakePracticeSessionProps {
@@ -138,9 +139,18 @@ function CorrectionReview({
           </p>
         </div>
         {!accepted && result?.explanation ? (
-          <p className="mt-3 rounded-xl bg-[#E6DCCD]/45 p-3 text-sm leading-relaxed text-[#4A4A40]">
-            {result.explanation}
-          </p>
+          <div className="mt-3">
+            <ExplanationCard
+              qLabel={t("similar.qShort", { number: entry.source.questionNumber })}
+              status="incorrect"
+              statusLabel={t("similar.needsWork")}
+              answerLabel={`${t("similar.answer")}:`}
+              correctAnswer={result.correctAnswer}
+              youWrote={`${t("similar.youWrote")} ${yourAnswer || t("similar.blank")}`}
+              whyLabel={t("why")}
+              explanation={result.explanation}
+            />
+          </div>
         ) : null}
       </article>
     );
@@ -485,15 +495,21 @@ export function SimilarMistakePracticeSession({
                 )}
 
                 {result ? (
-                  <div className="mt-4 rounded-md bg-[#E6DCCD]/50 p-4 text-sm text-[#4A4A40]">
-                    <p>
-                      <span className="font-bold">{t("similar.answer")}: </span>
-                      {result.correctAnswer}
-                    </p>
-                    <p className="mt-2">
-                      <span className="font-bold">{t("why")} </span>
-                      {result.explanation}
-                    </p>
+                  <div className="mt-4">
+                    <ExplanationCard
+                      qLabel={t("similar.qShort", { number: entry.source.questionNumber })}
+                      status={result.accepted ? "correct" : "incorrect"}
+                      statusLabel={result.accepted ? t("session.correct") : t("session.stillWrong")}
+                      answerLabel={`${t("similar.answer")}:`}
+                      correctAnswer={result.correctAnswer}
+                      youWrote={
+                        !result.accepted && value.trim()
+                          ? `${t("similar.youWrote")} ${value.trim()}`
+                          : undefined
+                      }
+                      whyLabel={t("why")}
+                      explanation={result.explanation}
+                    />
                   </div>
                 ) : null}
               </section>

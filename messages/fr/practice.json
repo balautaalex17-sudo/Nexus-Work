@@ -9,7 +9,8 @@
     "correct": "Correct",
     "incorrect": "Incorrect",
     "answer": "Réponse :",
-    "youWrote": "tu as écrit « {answer} »"
+    "youWrote": "tu as écrit « {answer} »",
+    "why": "Pourquoi"
   },
   "placement": {
     "unavailable": "L'évaluation n'est pas disponible pour le moment. Réessayez plus tard.",

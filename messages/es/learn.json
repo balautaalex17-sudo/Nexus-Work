@@ -17,7 +17,7 @@
     "levelSuffix": "nivel {level}",
     "levelAriaLabel": "Nivel de {lang}",
     "levelTitle": "Tu nivel de {lang} — las historias se reescriben para ajustarse a él",
-    "langName": { "en": "inglés", "es": "español", "fr": "francés" },
+    "langName": { "en": "inglés", "es": "español", "fr": "francés", "de": "alemán" },
     "refreshAriaLabel": "Actualizar — busca historias más recientes",
     "refreshTitle": "Buscar historias más recientes",
     "noNewerStories": "No hay historias más recientes por ahora — vuelve más tarde.",

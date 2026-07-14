@@ -14,3 +14,6 @@ out
 !.claude/CLAUDE.md
 active/
 tsconfig.tsbuildinfo
+.zcode/
+loops/
+nul

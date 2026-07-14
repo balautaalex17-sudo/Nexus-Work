@@ -5,6 +5,7 @@ import {
   itemKeysForExercise,
   questionNumberForKey,
 } from "@/lib/exercises/itemDetails";
+import { ExplanationCard } from "@/components/exercises/ExplanationCard";
 
 interface AnswerExplanationsProps {
   exercise: Exercise;
@@ -42,31 +43,19 @@ export async function AnswerExplanations({
           const correct = results[key] === true;
           const yours = (userAnswers[key] ?? "").trim();
           return (
-            <div key={key} className="rounded-2xl border border-[#DED8CF]/60 bg-[#FEFEFA] p-4">
-              <div className="mb-1.5 flex items-center gap-2">
-                <span className="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-[#E6DCCD] px-2 text-xs font-bold text-[#4A4A40]">
-                  {t("answers.q", { number: questionNumberForKey(part, key) })}
-                </span>
-                <span
-                  className={
-                    correct
-                      ? "text-xs font-bold uppercase tracking-wider text-[#5D7052]"
-                      : "text-xs font-bold uppercase tracking-wider text-[#A85448]"
-                  }
-                >
-                  {correct ? t("answers.correct") : t("answers.incorrect")}
-                </span>
-              </div>
-              {details?.correctAnswer ? (
-                <p className="mb-2 text-sm text-[#2C2C24]">
-                  <span className="font-bold">{t("answers.answer")}</span> {details.correctAnswer}
-                  {!correct && yours ? (
-                    <span className="text-[#A85448]"> · {t("answers.youWrote", { answer: yours })}</span>
-                  ) : null}
-                </p>
-              ) : null}
-              <p className="text-sm leading-relaxed text-[#4A4A40]">{explanations[key]}</p>
-            </div>
+            <ExplanationCard
+              key={key}
+              qLabel={t("answers.q", { number: questionNumberForKey(part, key) })}
+              status={correct ? "correct" : "incorrect"}
+              statusLabel={correct ? t("answers.correct") : t("answers.incorrect")}
+              answerLabel={t("answers.answer")}
+              correctAnswer={details?.correctAnswer}
+              youWrote={
+                !correct && yours ? t("answers.youWrote", { answer: yours }) : undefined
+              }
+              whyLabel={t("answers.why")}
+              explanation={explanations[key]}
+            />
           );
         })}
       </div>

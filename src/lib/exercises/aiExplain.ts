@@ -326,7 +326,17 @@ async function translateExplanations(
       out[k] = typeof tr === "string" && tr.trim().length > 0 ? tr.trim() : v;
     }
     return out;
-  } catch {
+  } catch (error) {
+    // Degrade to the English explanations on any translation failure, but log
+    // so a translation-step failure is distinguishable from a generation failure
+    // in the server logs (both otherwise produce the same empty/English result).
+    console.error("[aiExplain] translation failed, keeping English", {
+      targetLanguage: languageLabel,
+      taughtLanguage,
+      keyCount: entries.length,
+      stage: "translate",
+      message: error instanceof Error ? error.message : String(error),
+    });
     return map;
   }
 }
@@ -374,12 +384,40 @@ export async function generateExplanations(
       }
     }
 
+    // The AI returned valid JSON but matched none of the expected item keys —
+    // the most likely cause of "no explanations" for a given part (e.g. the
+    // model emitted q-1/q_1 instead of q1). Log so it surfaces instead of the
+    // empty map vanishing silently into the review page.
+    if (items.length > 0 && Object.keys(out).length === 0) {
+      console.error("[aiExplain] empty response — no item keys matched", {
+        exam: exercise.exam,
+        exerciseType: exercise.type,
+        itemCount: items.length,
+        expectedKeys: items.map((it) => it.key),
+        rawKeys: Object.keys(raw),
+        stage: "empty-response",
+      });
+    }
+
     if (targetLanguage && targetLanguage !== "en" && Object.keys(out).length > 0) {
       const label = LANGUAGES.find((l) => l.code === targetLanguage)?.label ?? targetLanguage;
       return translateExplanations(out, label, taughtLanguage);
     }
     return out;
-  } catch {
+  } catch (error) {
+    // A submit must never break on an explainer failure (timeout, HTTP error,
+    // malformed JSON) — degrade to no explanations. But log it so the failure
+    // is visible: every sibling AI module ([gradeWriting], [verifyGeneratedKey],
+    // [similarMistakeDrill]) logs; the explainer used to swallow silently, which
+    // hid exactly the "Goethe has no explanations" symptom.
+    console.error("[aiExplain] generation failed", {
+      exam: exercise.exam,
+      exerciseType: exercise.type,
+      itemCount: items.length,
+      taughtLanguage,
+      stage: "generate",
+      message: error instanceof Error ? error.message : String(error),
+    });
     return {};
   }
 }

@@ -188,6 +188,16 @@ a:hover {
   text-decoration: underline;
   text-decoration-color: currentColor;
 }
+/* A link that wraps a button (the common <Link><Button/></Link> pattern across
+   the practice results/dashboard action rows) must never inherit the link hover
+   underline — the button is the affordance, and a text underline slicing
+   through a pill reads as a styling bug. Same for any link explicitly marked
+   .no-underline. */
+a:has(> button),
+a.no-underline,
+a.no-underline:hover {
+  text-decoration: none;
+}
 
 button,
 input,

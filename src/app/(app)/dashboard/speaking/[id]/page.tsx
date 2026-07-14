@@ -89,7 +89,7 @@ export default async function SpeakingAttemptPage({ params }: SpeakingAttemptPag
           </span>
           <span className="ml-2">{new Date(String(data.created_at)).toLocaleString()}</span>
         </div>
-        <Link href={practiceHref} className="font-bold text-[#5D7052]">
+        <Link href={practiceHref} className="no-underline font-bold text-[#5D7052] hover:text-[#486040] hover:no-underline">
           {t("practiceAgain")}
         </Link>
       </div>
@@ -175,7 +175,7 @@ export default async function SpeakingAttemptPage({ params }: SpeakingAttemptPag
       </Card>
 
       <div className="mt-6 flex justify-center">
-        <Link href="/practice">
+        <Link href="/practice" className="no-underline hover:no-underline">
           <Button variant="outline">{t("practiceSomethingElse")}</Button>
         </Link>
       </div>
