@@ -15,6 +15,7 @@ import type {
 } from "@/actions/practice-types";
 import type { MistakeRow } from "@/actions/history";
 import { Button } from "@/components/ui/Button";
+import { ActionBar } from "@/components/ui/ActionBar";
 import { ScoreSummary } from "@/components/ScoreSummary";
 import { ExplanationCard } from "@/components/exercises/ExplanationCard";
 import { cn } from "@/lib/utils";
@@ -396,60 +397,27 @@ export function SimilarMistakePracticeSession({
       ) : null}
 
       {phase.kind === "ready" || phase.kind === "grading" ? (
-        <div className="sticky bottom-4 mt-8 rounded-[2rem] border border-[#DED8CF] bg-[#FFFCF4]/95 p-3 shadow-soft backdrop-blur">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3 px-2 text-sm font-bold text-[#4A4A40]">
-            <span>
-              {t("session.answeredOf", { answered: answeredCount, total: drills.length })}
-            </span>
-          </div>
-          <div className="mb-3 h-2 overflow-hidden rounded-full bg-[#DED8CF]/70">
-            <div
-              className="h-full rounded-full bg-[#5D7052] transition-all duration-300"
-              style={{ width: `${progressPercent}%` }}
-            />
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap gap-2">
-              {onOpenDrillSets ? (
-                <Button type="button" variant="ghost" size="sm" onClick={onOpenDrillSets}>
-                  &larr; {t("tab.drill")}
-                </Button>
-              ) : (
-                <Link href="/dashboard/mistakes?mode=drill">
-                  <Button type="button" variant="ghost" size="sm">
-                    &larr; {t("tab.drill")}
-                  </Button>
-                </Link>
-              )}
-              {onOpenMistakes ? (
-                <Button type="button" variant="ghost" size="sm" onClick={onOpenMistakes}>
-                  &larr; {t("title")}
-                </Button>
-              ) : (
-                <Link href="/dashboard/mistakes">
-                  <Button type="button" variant="ghost" size="sm">
-                    &larr; {t("title")}
-                  </Button>
-                </Link>
-              )}
-            </div>
-            <div className="flex flex-wrap justify-end gap-2">
-              <Link href="/practice">
-                <Button type="button" variant="outline" size="sm">
-                  {t("session.practiceElse")}
-                </Button>
-              </Link>
-              <button
-                type="button"
-                className="submit-btn"
-                disabled={phase.kind !== "ready" || answeredCount === 0}
-                onClick={grade}
-              >
-                {gradeButtonLabel}
-              </button>
-            </div>
-          </div>
-        </div>
+        <ActionBar
+          sticky
+          nav={[
+            onOpenDrillSets
+              ? { label: t("tab.drill"), onClick: onOpenDrillSets }
+              : { label: t("tab.drill"), href: "/dashboard/mistakes?mode=drill" },
+            onOpenMistakes
+              ? { label: t("title"), onClick: onOpenMistakes }
+              : { label: t("title"), href: "/dashboard/mistakes" },
+          ]}
+          progress={{
+            label: t("session.answeredOf", { answered: answeredCount, total: drills.length }),
+            percent: progressPercent,
+          }}
+          secondary={[{ label: t("session.practiceElse"), href: "/practice" }]}
+          primary={{
+            label: gradeButtonLabel,
+            onClick: grade,
+            disabled: phase.kind !== "ready" || answeredCount === 0,
+          }}
+        />
       ) : null}
 
       {phase.kind === "graded" ? (
