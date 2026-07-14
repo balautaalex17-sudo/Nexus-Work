@@ -22,6 +22,26 @@ export function languageName(code: string | null | undefined): string {
 const glossCache = new Map<string, string>(); // "from|to|word" -> gloss
 const MAX_CACHE = 5000;
 
+// Batch translation sends bare words with no sentence context, so a word that
+// needs grammatical context to translate correctly (German's der/die/das/den —
+// all "the", but the right Romanian form depends on gender/case the model can't
+// see in isolation) sometimes gets a lazy English echo instead of a real ${toLang}
+// guess. Catch the common case: reject a gloss that IS one of these very common
+// English function words when the target language isn't English — better to
+// leave the word out of the cache (falls back to the sentence-aware second-tap
+// lookup, which has the context to get it right) than cache a wrong-language gloss.
+const ENGLISH_STOPWORD_ECHO = new Set([
+  "the", "a", "an", "and", "or", "but", "of", "with", "not", "in", "on", "at",
+  "to", "is", "are", "was", "were", "will", "will be", "she", "he", "it",
+  "they", "we", "you", "about", "for", "this", "that", "these", "those",
+  "be", "been", "being", "has", "have", "had", "from", "by", "as", "if",
+]);
+
+function looksLikeEnglishEcho(gloss: string, toLang: string): boolean {
+  if (toLang === "English") return false;
+  return ENGLISH_STOPWORD_ECHO.has(gloss.toLowerCase().trim());
+}
+
 function cacheKey(word: string, from: string, to: string): string {
   return `${from}|${to}|${word.toLowerCase()}`;
 }
@@ -142,12 +162,15 @@ export async function translateWords(
   // agreeing in gender/number) — both read as wrong to a learner checking a
   // specific word against the sentence they just read.
   const formRule = `Each ${fromLang} word below is copied EXACTLY as it appears in a real sentence, so it already carries its own grammatical form. Translate that EXACT form into the natural, correctly inflected ${toLang} equivalent: for a verb, match the same tense/person/number (never collapse to the bare infinitive); for a noun, if a natural ${toLang} phrase needs an article/determiner, include one agreeing in gender and number; for a plural, keep it plural. Give the inflected form a ${toLang} speaker would actually say, not an uninflected dictionary headword.`;
+  const noEnglishRule = sameLang
+    ? ""
+    : ` The output MUST be in ${toLang}, never in English — if a word's exact form is ambiguous without more sentence context (e.g. which grammatical gender/case a bare article needs), give your single best ${toLang} guess anyway; never fall back to an English word or gloss.`;
 
   await runWithConcurrency(chunk(need, GLOSS_CHUNK_SIZE), GLOSS_CHUNK_CONCURRENCY, async (batch) => {
     const list = batch.map((w, i) => `${i + 1}. ${w}`).join("\n");
     const prompt = sameLang
       ? `Give a SHORT, simple ${toLang} definition (2-6 words, no example sentence) for each word below — a language learner's quick gloss. ${funcRule} Return JSON exactly: {"glosses": {"<word>": "<short definition>", ...}} using the EXACT lowercase words below as keys.\n\n${list}`
-      : `Translate each ${fromLang} word into ${toLang}. Give the single most common everyday meaning (1-3 words), the gloss a reader wants at a glance — not a full dictionary entry. ${formRule} ${funcRule} Return JSON exactly: {"glosses": {"<word>": "<${toLang} translation>", ...}} using the EXACT lowercase ${fromLang} words below as keys.\n\n${list}`;
+      : `Translate each ${fromLang} word into ${toLang}. Give the single most common everyday meaning (1-3 words), the gloss a reader wants at a glance — not a full dictionary entry. ${formRule} ${funcRule}${noEnglishRule} Return JSON exactly: {"glosses": {"<word>": "<${toLang} translation>", ...}} using the EXACT lowercase ${fromLang} words below as keys.\n\n${list}`;
 
     try {
       const g = await callGlossBatch(prompt, model);
@@ -155,6 +178,7 @@ export async function translateWords(
         const v = g[w] ?? g[w.toLowerCase()];
         if (typeof v === "string" && v.trim()) {
           const gloss = v.trim();
+          if (looksLikeEnglishEcho(gloss, toLang)) continue;
           out[w] = gloss;
           if (glossCache.size < MAX_CACHE) glossCache.set(cacheKey(w, fromLang, toLang), gloss);
         }
