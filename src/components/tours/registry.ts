@@ -40,10 +40,17 @@ export const TOURS: Record<TourKey, TourStepDef[]> = {
       target: '[data-tour="practice-selector-heading"]',
       spotlightTarget: '[data-tour="practice-selector"]',
       key: "selector",
+      // Without this, Joyride's overlay sits on top of the exam cards and
+      // swallows real clicks (a click reaches the overlay, not the button).
+      // A first-time visitor who tries to just pick an exam gets nothing,
+      // and ends up clicking the tour's own Next button instead — which
+      // scrolls down through realism/content/speaking, landing them deep in
+      // the page for every exam they try to click. Let clicks pass through.
+      spotlightClicks: true,
     },
-    { target: '[data-tour="practice-realism"]', key: "realism" },
-    { target: '[data-tour="practice-content"]', key: "content" },
-    { target: '[data-tour="practice-speaking"]', key: "speaking" },
+    { target: '[data-tour="practice-realism"]', key: "realism", spotlightClicks: true },
+    { target: '[data-tour="practice-content"]', key: "content", spotlightClicks: true },
+    { target: '[data-tour="practice-speaking"]', key: "speaking", spotlightClicks: true },
   ],
   mistakes: [
     { target: "body", key: "intro", placement: "center" },
