@@ -26,6 +26,13 @@ export function WritingFeedbackPanel({ feedback, exam }: WritingFeedbackPanelPro
   const t = useTranslations("practice.writingFeedback");
   const spec = writingRubricSpec(exam);
   const bandOf = (id: string) => feedback.bands[id] ?? 0;
+  // Criterion labels/descriptions come from the rubric spec, falling back from any
+  // matching i18n key — so non-English exams (DELE/DELF/Goethe) show their official
+  // Spanish/French/German criterion names with no per-id i18n entries.
+  const critLabel = (crit: { id: string; label: string }) =>
+    t.has(`criteria.${crit.id}`) ? t(`criteria.${crit.id}`) : crit.label;
+  const critDesc = (crit: { id: string; description: string }) =>
+    t.has(`criteria.${crit.id}Description`) ? t(`criteria.${crit.id}Description`) : crit.description;
   const notesOf = (id: string) => feedback.notes[id] ?? [];
 
   const weakest = [...spec.criteria].sort((a, b) => bandOf(a.id) - bandOf(b.id))[0]?.id ?? null;
@@ -51,14 +58,14 @@ export function WritingFeedbackPanel({ feedback, exam }: WritingFeedbackPanelPro
             >
               <div className="flex items-baseline justify-between gap-3 mb-2">
                 <h3 className="font-display text-xl text-[#2C2C24]">
-                  {t(`criteria.${criterion.id}`)}
+                  {critLabel(criterion)}
                 </h3>
                 <span className={`font-display text-3xl font-bold ${tone.text}`}>
                   {band}
                   <span className="text-base text-[#6E6A5B]"> {t("outOf", { max: spec.scaleMax })}</span>
                 </span>
               </div>
-              <p className="text-xs text-[#676256] mb-4">{t(`criteria.${criterion.id}Description`)}</p>
+              <p className="text-xs text-[#676256] mb-4">{critDesc(criterion)}</p>
               <div className="flex h-3 gap-1.5">
                 {Array.from({ length: spec.scaleMax }, (_, i) => (
                   <span
@@ -130,7 +137,7 @@ export function WritingFeedbackPanel({ feedback, exam }: WritingFeedbackPanelPro
                 <div className="flex items-center gap-3">
                   <span className={`h-2.5 w-2.5 rounded-full ${tone.fill}`} aria-hidden />
                   <span className="font-display text-lg text-[#2C2C24]">
-                    {t(`criteria.${criterion.id}`)}
+                    {critLabel(criterion)}
                   </span>
                   <span className="text-xs uppercase tracking-widest text-[#676256] font-bold">
                     {t("noteCount", { count: notes.length })}

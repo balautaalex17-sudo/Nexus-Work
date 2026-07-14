@@ -173,7 +173,9 @@ export default async function TeacherStudentPaperPage({ params }: PaperPageProps
             return (
               <Card key={c.id} shapeIndex={2} className="px-5 py-4">
                 <div className="flex items-baseline justify-between">
-                  <p className="text-sm font-bold text-[#2C2C24]">{ts(criterionLabelKey(c.id))}</p>
+                  <p className="text-sm font-bold text-[#2C2C24]">
+                    {ts.has(criterionLabelKey(c.id)) ? ts(criterionLabelKey(c.id)) : c.label}
+                  </p>
                   <p className="font-display text-xl font-bold text-[#5D7052]">
                     {unavailable ? "—" : `${feedback.bands[c.id] ?? 0} / ${spec.scaleMax}`}
                   </p>
