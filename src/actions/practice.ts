@@ -41,6 +41,7 @@ import {
   isWritingPart,
   type WritingGenre,
 } from "@/lib/exercises/writing";
+import { writingRubricSpec } from "@/lib/exercises/writingRubric";
 import { consumeAiQuota, quotaErrorMessage } from "@/lib/security/rateLimit";
 import { maybeMockExercise } from "@/lib/perf/aiMock";
 import { safeActionError } from "@/lib/errors";
@@ -774,13 +775,6 @@ function coerceSimilarDrillPayload(raw: unknown): unknown {
   return obj;
 }
 
-const WRITING_CRITERIA_LABELS: Record<string, string> = {
-  writing_content: "Content",
-  writing_communicative_achievement: "Communicative achievement",
-  writing_organisation: "Organisation",
-  writing_language: "Language",
-};
-
 function normalizeAnswer(value: string) {
   return value.toLowerCase().replace(/\s+/g, " ").trim();
 }
@@ -923,37 +917,43 @@ async function loadSimilarMistakeSource(input: { attemptId: string; itemKey: str
   const itemKey = input.itemKey;
   const partName = PART_NAMES[row.part] ?? row.part;
 
-  if (isWritingPart(row.part) && itemKey in WRITING_CRITERIA_LABELS) {
-    const userAnswers = (row.user_answers ?? {}) as Record<string, unknown>;
-    const essay = typeof userAnswers.essay === "string" ? userAnswers.essay : "";
-    const feedback = (row.writing_feedback ?? {}) as Record<string, unknown>;
-    const notesRecord =
-      typeof feedback.notes === "object" && feedback.notes !== null
-        ? (feedback.notes as Record<string, unknown>)
-        : {};
-    const noteKey = itemKey.replace("writing_", "");
-    const notes = Array.isArray(notesRecord[noteKey])
-      ? (notesRecord[noteKey] as unknown[]).map(String).join(" ")
-      : "";
+  if (isWritingPart(row.part)) {
+    // Find the rubric criterion this mistake key belongs to. Per-exam criteria:
+    // Cambridge/IELTS/TOEFL English ids, DELE/DELF/Goethe official-language ids.
+    const writingCriterion = writingRubricSpec(row.exam).criteria.find(
+      (cr) => cr.mistakeKey === itemKey,
+    );
+    if (writingCriterion) {
+      const userAnswers = (row.user_answers ?? {}) as Record<string, unknown>;
+      const essay = typeof userAnswers.essay === "string" ? userAnswers.essay : "";
+      const feedback = (row.writing_feedback ?? {}) as Record<string, unknown>;
+      const notesRecord =
+        typeof feedback.notes === "object" && feedback.notes !== null
+          ? (feedback.notes as Record<string, unknown>)
+          : {};
+      const notes = Array.isArray(notesRecord[writingCriterion.id])
+        ? (notesRecord[writingCriterion.id] as unknown[]).map(String).join(" ")
+        : "";
 
-    return {
-      supabase,
-      userId: user.id,
-      row,
-      source: {
-        exam: row.exam,
-        part: row.part,
-        partName,
-        title: row.title,
-        prompt: `${WRITING_CRITERIA_LABELS[itemKey]} feedback`,
-        context: [notes ? `Marker notes: ${notes}` : null, essay ? `Learner response:\n${essay}` : null]
-          .filter((item): item is string => Boolean(item))
-          .join("\n\n"),
-        userAnswer: "",
-        correctAnswer: "A stronger Cambridge writing criterion response",
-        kind: "writing_feedback" as const,
-      },
-    };
+      return {
+        supabase,
+        userId: user.id,
+        row,
+        source: {
+          exam: row.exam,
+          part: row.part,
+          partName,
+          title: row.title,
+          prompt: `${writingCriterion.label} feedback`,
+          context: [notes ? `Marker notes: ${notes}` : null, essay ? `Learner response:\n${essay}` : null]
+            .filter((item): item is string => Boolean(item))
+            .join("\n\n"),
+          userAnswer: "",
+          correctAnswer: "A stronger writing-criterion response at the target level",
+          kind: "writing_feedback" as const,
+        },
+      };
+    }
   }
 
   const exercise = exerciseSchema.parse(row.exercise);
