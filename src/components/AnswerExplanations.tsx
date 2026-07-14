@@ -54,7 +54,8 @@ export async function AnswerExplanations({
               statusLabel={t("answers.incorrect")}
               answerLabel={t("answers.answer")}
               correctAnswer={details?.correctAnswer}
-              youWrote={yours ? t("answers.youWrote", { answer: yours }) : undefined}
+              yourLabel={t("answers.youWroteLabel")}
+              yourAnswer={yours || undefined}
               whyLabel={t("answers.why")}
               explanation={explanations[key]}
             />

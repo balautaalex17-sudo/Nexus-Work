@@ -146,7 +146,8 @@ function CorrectionReview({
               statusLabel={t("similar.needsWork")}
               answerLabel={`${t("similar.answer")}:`}
               correctAnswer={result.correctAnswer}
-              youWrote={`${t("similar.youWrote")} ${yourAnswer || t("similar.blank")}`}
+              yourLabel={`${t("similar.youWrote")}:`}
+              yourAnswer={yourAnswer || t("similar.blank")}
               whyLabel={t("why")}
               explanation={result.explanation}
             />
@@ -502,9 +503,10 @@ export function SimilarMistakePracticeSession({
                       statusLabel={result.accepted ? t("session.correct") : t("session.stillWrong")}
                       answerLabel={`${t("similar.answer")}:`}
                       correctAnswer={result.correctAnswer}
-                      youWrote={
+                      yourLabel={`${t("similar.youWrote")}:`}
+                      yourAnswer={
                         !result.accepted && value.trim()
-                          ? `${t("similar.youWrote")} ${value.trim()}`
+                          ? value.trim()
                           : undefined
                       }
                       whyLabel={t("why")}

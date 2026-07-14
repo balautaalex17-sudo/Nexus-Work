@@ -10,6 +10,7 @@
     "incorrect": "Incorrect",
     "answer": "Answer:",
     "youWrote": "you wrote “{answer}”",
+    "youWroteLabel": "You wrote:",
     "why": "Why"
   },
   "placement": {
