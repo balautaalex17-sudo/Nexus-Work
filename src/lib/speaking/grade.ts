@@ -373,17 +373,20 @@ export async function gradeSpeaking(input: {
 
   // Run both passes concurrently — they are independent, so grading takes
   // max(transcript, pronunciation). The transcript pass must succeed; the audio
-  // pronunciation pass is best-effort and degrades (excluded from the total).
-  const pronunciationPass = gradePronunciation(spec, input.exam, input.audioClips)
-    .then((p) => ({ available: true, pronunciation: p.pronunciation, notes: p.notes }))
-    .catch((error) => {
-      console.error("gradeSpeaking pronunciation pass failed (excluded from total):", error);
-      return {
-        available: false,
-        pronunciation: 0,
-        notes: ["Pronunciation could not be assessed automatically for this attempt."],
-      };
-    });
+  // pronunciation pass is best-effort and degrades. Exams with NO pronunciation
+  // criterion (DELE folds pronunciation into Corrección/Fluidez) skip it entirely.
+  const pronunciationPass = audioCrit
+    ? gradePronunciation(spec, input.exam, input.audioClips)
+        .then((p) => ({ available: true, pronunciation: p.pronunciation, notes: p.notes }))
+        .catch((error) => {
+          console.error("gradeSpeaking pronunciation pass failed (excluded from total):", error);
+          return {
+            available: false,
+            pronunciation: 0,
+            notes: ["Pronunciation could not be assessed automatically for this attempt."],
+          };
+        })
+    : Promise.resolve({ available: false, pronunciation: 0, notes: [] as string[] });
 
   // Phase 4: Azure per-word assessment on the longest clip. Best-effort and
   // additive — null on the documented webm/opus rejection, in which case the
@@ -413,7 +416,8 @@ export async function gradeSpeaking(input: {
 
   let pronunciation = p.pronunciation;
   let pronunciationNotes = p.notes;
-  let pronunciationAvailable = p.available;
+  // With no audio criterion (DELE) there is nothing to be "unavailable" — don't warn.
+  let pronunciationAvailable = audioCrit ? p.available : true;
 
   const pronunciationDetail = azure
     ? azure.words
@@ -424,16 +428,16 @@ export async function gradeSpeaking(input: {
 
   // If the Gemini band failed but Azure succeeded, fill the band from PronScore
   // (0-100 → 0-scaleMax) so the attempt is still graded with all criteria.
-  if (!pronunciationAvailable && azure) {
+  if (audioCrit && !p.available && azure) {
     pronunciation = clampSpeakingBand(spec, (azure.pron / 100) * spec.scaleMax);
     pronunciationAvailable = true;
     pronunciationNotes = ["Pronunciation scored from per-word assessment."];
   }
 
-  const finalBands: Record<string, number> = {
-    ...t.bands,
-    [audioCrit.id]: clampSpeakingBand(spec, pronunciation),
-  };
+  const finalBands: Record<string, number> = { ...t.bands };
+  if (audioCrit) {
+    finalBands[audioCrit.id] = clampSpeakingBand(spec, pronunciation);
+  }
   // Hard cap: a thin/abandoned session can't score high even if the grader was
   // lenient. Applies to every criterion (an incomplete sample can't demonstrate
   // range in pronunciation either).
@@ -446,7 +450,7 @@ export async function gradeSpeaking(input: {
 
   return {
     bands: finalBands,
-    notes: { ...t.notes, [audioCrit.id]: pronunciationNotes },
+    notes: audioCrit ? { ...t.notes, [audioCrit.id]: pronunciationNotes } : t.notes,
     overall: t.overall,
     turnFeedback: t.turnFeedback,
     pronunciationDetail,
