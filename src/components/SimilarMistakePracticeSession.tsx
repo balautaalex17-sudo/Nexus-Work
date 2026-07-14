@@ -16,6 +16,7 @@ import type {
 import type { MistakeRow } from "@/actions/history";
 import { Button } from "@/components/ui/Button";
 import { ActionBar } from "@/components/ui/ActionBar";
+import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 import { ScoreSummary } from "@/components/ScoreSummary";
 import { ExplanationCard } from "@/components/exercises/ExplanationCard";
 import { cn } from "@/lib/utils";
@@ -232,33 +233,10 @@ export function SimilarMistakePracticeSession({
       ) : null}
 
       {phase.kind === "loading" ? (
-        <div className="app-card text-center">
-          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center">
-            <span className="relative inline-flex h-14 w-14">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#5D7052]/40 opacity-75" />
-              <span className="relative inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#5D7052] text-white shadow-soft">
-                <HugeiconsIcon icon={Loading03Icon} className="h-6 w-6 animate-spin" strokeWidth={2} aria-hidden />
-              </span>
-            </span>
-          </div>
-          <p className="eyebrow mb-2">{t("similar.generating")}</p>
-          <p className="mb-6 text-[#676256]">
-            {t("similar.generatingBody")}
-          </p>
-          <div className="space-y-3">
-            {mistakes.map((mistake) => (
-              <div
-                key={`${mistake.attemptId}::${mistake.itemKey}`}
-                className="flex items-center gap-3 rounded-2xl border border-dashed border-[#DED8CF] bg-white/60 p-4 text-left"
-              >
-                <span className="h-3 w-3 animate-pulse rounded-full bg-[#5D7052]/40" />
-                <div className="flex-1 space-y-2">
-                  <div className="h-3 w-2/3 animate-pulse rounded-full bg-[#DED8CF]/80" />
-                  <div className="h-3 w-1/3 animate-pulse rounded-full bg-[#DED8CF]/60" />
-                </div>
-              </div>
-            ))}
-          </div>
+        <div className="app-card text-center py-16 !shadow-none">
+          <p className="eyebrow mb-3">{t("similar.generating")}</p>
+          <p className="mb-6 text-[#676256]">{t("similar.generatingBody")}</p>
+          <LoadingIndicator />
         </div>
       ) : null}
 
