@@ -335,7 +335,7 @@ function openingText(exercise: SpeakingExercise): string {
     case "speaking_part4":
       return exercise.openingQuestion;
     case "speaking_part2":
-      return exercise.longTurnInstruction;
+      return `${exercise.longTurnInstruction} You have about a minute for this.`;
     case "speaking_part3":
       return exercise.collaborativeInstruction;
     case "ielts_speaking_part1":
@@ -352,7 +352,7 @@ function openingText(exercise: SpeakingExercise): string {
         "Dispone de un par de minutos para preparar y exponer el tema. Puede tomarse un momento para pensar antes de empezar."
       );
     case "dele_speaking_photo":
-      return exercise.longTurnInstruction;
+      return `${exercise.longTurnInstruction} Dispone de aproximadamente un minuto.`;
     case "delf_speaking_monologue":
       return (
         `${exercise.topicCard} Vous devez parler de : ${exercise.bulletPrompts.join("; ")}. ` +

@@ -10,6 +10,7 @@
     "incorrect": "Incorrecto",
     "answer": "Respuesta:",
     "youWrote": "escribiste «{answer}»",
+    "youWroteLabel": "Escribiste:",
     "why": "Por qué"
   },
   "placement": {
@@ -345,6 +346,7 @@
     "speakNow": "Escuchando — habla ahora y haz una pausa al terminar.",
     "longTurnHint": "Habla por tu cuenta durante un minuto aproximadamente, comparando las dos fotografías.",
     "discussionHint": "Comenta las ideas con el otro candidato. Da tu opinión y luego pregúntale qué piensa.",
+    "timeLeft": "Tiempo restante: {time}",
     "doneSpeaking": "He terminado →",
     "endConversation": "Finalizar la conversación",
     "examinerListening": "El examinador está escuchando…",

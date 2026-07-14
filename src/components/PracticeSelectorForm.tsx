@@ -73,6 +73,20 @@ export function PracticeSelectorForm() {
     const first = EXAM_REGISTRY[id].supportedParts[0];
     if (first) setPart(first);
     setStep("parts");
+    scrollToTop();
+  };
+
+  // Switching between the "exam" and "parts" views swaps the whole picker's
+  // content without a route change (no pathname change means ScrollTopOnNav
+  // never fires), so the browser keeps whatever scroll offset the user was at
+  // when they clicked. Picking an exam low in the list (exam families run
+  // long — Cambridge/IELTS/DELE/DELF/Goethe) leaves the "parts" view — always
+  // shorter than the full exam catalog — with a scroll position beyond its
+  // new max height, which the browser clamps to the bottom. Reset to top on
+  // every step change so every exam/part opens at the top, not just the ones
+  // near the top of the list.
+  const scrollToTop = () => {
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   // Keep genre valid when the user switches level or part.
@@ -169,7 +183,10 @@ export function PracticeSelectorForm() {
             </div>
             <button
               type="button"
-              onClick={() => setStep("exam")}
+              onClick={() => {
+                setStep("exam");
+                scrollToTop();
+              }}
               className="flex items-center gap-2 rounded-full border border-[#DED8CF] px-4 py-2 text-sm font-bold text-[#4A4A40] transition-colors hover:border-[#5D7052]/60 hover:text-[#5D7052]"
             >
               <HugeiconsIcon icon={ChevronLeftIcon} size={16} strokeWidth={2} aria-hidden />

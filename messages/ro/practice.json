@@ -10,6 +10,7 @@
     "incorrect": "Incorect",
     "answer": "Răspuns:",
     "youWrote": "ai scris „{answer}”",
+    "youWroteLabel": "Ai scris:",
     "why": "De ce"
   },
   "placement": {
@@ -345,6 +346,7 @@
     "speakNow": "Se ascultă — vorbește acum, apoi fă o pauză când ai terminat.",
     "longTurnHint": "Vorbește singur timp de aproximativ un minut, comparând cele două fotografii.",
     "discussionHint": "Discută ideile cu celălalt candidat. Spune-ți părerea, apoi întreabă-l ce crede.",
+    "timeLeft": "Timp rămas: {time}",
     "doneSpeaking": "Am terminat →",
     "endConversation": "Încheie conversația",
     "examinerListening": "Examinatorul ascultă…",

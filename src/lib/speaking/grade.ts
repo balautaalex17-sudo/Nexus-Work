@@ -13,6 +13,7 @@ import {
 import { assessPronunciation } from "@/lib/azure/pronunciation";
 import { computeFluency } from "@/lib/speaking/fluency";
 import { examVoiceLocale, languageProfile } from "@/lib/exams/registry";
+import { SPEAKING_FRAMES } from "@/lib/speaking/persona";
 
 // Speaking is assessed on four analytical scales (rubric per exam): three graded
 // from the transcript and Pronunciation from the candidate's recorded audio.
@@ -179,6 +180,7 @@ async function gradeTranscript(
   exam: Exam,
   exercise: SpeakingExercise,
   transcript: Array<{ role: "examiner" | "candidate" | "peer"; text: string }>,
+  completenessNote: string,
 ) {
   const convo = transcript.map((t) => `${transcriptLabel(t.role)}: ${t.text}`).join("\n");
   const criteria = speakingTranscriptCriteria(spec);
@@ -213,6 +215,7 @@ async function gradeTranscript(
     `Use the official analytical scales, each 0-${spec.scaleMax}:`,
     criteriaLines,
     "Give 1-3 short, specific notes per scale (cite candidate wording). Be fair to the level; do not over-penalise transcription artefacts.",
+    completenessNote,
     "Also provide turnFeedback: for EACH of the Candidate's turns, in order, one short annotation (max 25 words) naming the main grammar/vocabulary or fluency point (a strength or a fix). Put a few quoted words of that turn in candidateText. Skip examiner and other-candidate turns.",
     "",
     "Transcript:",
@@ -293,6 +296,66 @@ async function gradePronunciation(
   });
 }
 
+// Parts that are a single ~1-minute long turn (one big answer) rather than
+// several short interview/discussion answers — used to size the completeness
+// word floor.
+const LONG_TURN_SPEAKING = new Set<SpeakingExercise["type"]>([
+  "speaking_part2",
+  "ielts_speaking_part2",
+  "dele_speaking_monologo",
+  "dele_speaking_photo",
+  "delf_speaking_monologue",
+  "goethe_speaking_monolog",
+  "toefl_speaking_independent",
+  "toefl_speaking_integrated",
+]);
+
+function wordCount(text: string): number {
+  const t = text.trim();
+  return t ? t.split(/\s+/).length : 0;
+}
+
+// Task-completion signal for grading. A live session can end early (the user hits
+// "End conversation") or produce near-empty answers (STT can return ""), yet the
+// transcript grader only judges the QUALITY of what was said. We measure how much
+// of the expected task the candidate actually produced and (a) tell the grader to
+// weigh completion into every band and (b) impose a hard band ceiling so a thin or
+// abandoned performance cannot be scored high even if the grader is lenient.
+interface Completeness {
+  note: string;
+  capBand: number | null; // per-criterion ceiling in the spec's scale; null = no cap
+}
+
+function assessCompleteness(
+  spec: SpeakingRubricSpec,
+  exercise: SpeakingExercise,
+  transcript: Array<{ role: "examiner" | "candidate" | "peer"; text: string }>,
+): Completeness {
+  const expectedTurns = SPEAKING_FRAMES[exercise.type].maxCandidateTurns;
+  const candidate = transcript.filter((t) => t.role === "candidate");
+  const words = candidate.reduce((n, t) => n + wordCount(t.text), 0);
+  // Rough word floor for a "complete" performance: a long turn is one ~1-min
+  // answer; interview/discussion parts are several short answers.
+  const expectedWords = LONG_TURN_SPEAKING.has(exercise.type) ? 100 : expectedTurns * 15;
+  const ratio = expectedWords > 0 ? Math.min(1, words / expectedWords) : 1;
+
+  let capBand: number | null = null;
+  if (words === 0) {
+    capBand = 0; // no assessable language at all
+  } else if (ratio < 0.8) {
+    // Ceiling grows with how much of the task was produced: a barely-started
+    // session caps near the bottom, a mostly-complete one caps just below the top.
+    capBand = (0.35 + 0.65 * ratio) * spec.scaleMax;
+  }
+
+  const note =
+    words === 0
+      ? "The candidate produced no assessable spoken language: award the lowest band on every scale."
+      : `Task completion: the candidate gave ${candidate.length} of about ${expectedTurns} expected responses (${words} words spoken in total). Weigh completion into every scale — an incomplete, abandoned, or very short performance CANNOT receive high bands, however good the individual sentences are.`;
+
+  return { note, capBand };
+}
+
 /**
  * Grade a completed speaking session. Transcript criteria must succeed;
  * pronunciation is best-effort (audio formats / model availability vary) — on
@@ -306,6 +369,7 @@ export async function gradeSpeaking(input: {
 }): Promise<SpeakingFeedback> {
   const spec = speakingRubricSpec(input.exam);
   const audioCrit = speakingAudioCriterion(spec);
+  const completeness = assessCompleteness(spec, input.exercise, input.transcript);
 
   // Run both passes concurrently — they are independent, so grading takes
   // max(transcript, pronunciation). The transcript pass must succeed; the audio
@@ -342,7 +406,7 @@ export async function gradeSpeaking(input: {
   })().catch(() => null);
 
   const [t, p, azure] = await Promise.all([
-    gradeTranscript(spec, input.exam, input.exercise, input.transcript),
+    gradeTranscript(spec, input.exam, input.exercise, input.transcript, completeness.note),
     pronunciationPass,
     azurePass,
   ]);
@@ -366,8 +430,22 @@ export async function gradeSpeaking(input: {
     pronunciationNotes = ["Pronunciation scored from per-word assessment."];
   }
 
+  const finalBands: Record<string, number> = {
+    ...t.bands,
+    [audioCrit.id]: clampSpeakingBand(spec, pronunciation),
+  };
+  // Hard cap: a thin/abandoned session can't score high even if the grader was
+  // lenient. Applies to every criterion (an incomplete sample can't demonstrate
+  // range in pronunciation either).
+  if (completeness.capBand !== null) {
+    const ceiling = clampSpeakingBand(spec, completeness.capBand);
+    for (const key of Object.keys(finalBands)) {
+      finalBands[key] = Math.min(finalBands[key], ceiling);
+    }
+  }
+
   return {
-    bands: { ...t.bands, [audioCrit.id]: clampSpeakingBand(spec, pronunciation) },
+    bands: finalBands,
     notes: { ...t.notes, [audioCrit.id]: pronunciationNotes },
     overall: t.overall,
     turnFeedback: t.turnFeedback,

@@ -308,11 +308,12 @@ export function ExploreFeed({
     { key: "theory", label: t("feed.tabTheory"), onClick: () => setTab("theory") },
   ];
 
-  // learnFeed's steps anchor to Discover-only elements (the search bar + feed),
-  // so it TARGET_NOT_FOUNDs on Vocab/Theory — register it only on Discover.
-  // learnFeedTabs anchors to the tab strip, which is always mounted, so it's the
-  // right "?" replay on the other tabs.
-  const tours: TourKey[] = tab === "discover" ? ["learnFeed", "learnFeedTabs"] : ["learnFeedTabs"];
+  // Each tab gets its OWN walkthrough so "?" explains the tab you're actually
+  // on. learnFeed anchors to Discover-only elements (search bar + feed); the
+  // vocab/theory tours anchor to their own tab's controls. Registering by the
+  // active tab means the wrong-tab anchors are never in the DOM to skip over.
+  const tours: TourKey[] =
+    tab === "vocab" ? ["vocab"] : tab === "theory" ? ["theory"] : ["learnFeed"];
 
   return (
     <div className="space-y-5">

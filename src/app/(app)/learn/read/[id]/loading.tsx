@@ -9,8 +9,8 @@ import { Section } from "@/components/ui/Section";
 // Section, 720px column, chip row, byline, 16:9 image frame, body rhythm and
 // 320px sidebar — so the real article cross-fades in with no layout shift. Warm
 // paper tones (never cold grey) + a gentle parchment sheen in the image frame;
-// the clay eyebrow caption (reusing the shared loader's `.roo-word` voice) is the
-// one honest "what's happening" signal. No mascot on this surface (chosen
+// the clay eyebrow caption (reusing the shared loader's `.status-word` voice) is
+// the one honest "what's happening" signal. No mascot on this surface (chosen
 // 2026-07-03: an anticipatory "typesetting a known page" wait reads calmest as a
 // pure editorial skeleton; the eyebrow voice carries the brand).
 
@@ -85,11 +85,11 @@ export default async function Loading() {
               <span className="skeleton-sheen" aria-hidden />
             </div>
             {/* Honest status caption in the shared loader's eyebrow voice. */}
-            <div className="roo-word mt-3">
-              <span className="roo-label">{t("reader.preparingCaption")}</span>
-              <span className="roo-dot" />
-              <span className="roo-dot" />
-              <span className="roo-dot" />
+            <div className="status-word mt-3">
+              <span className="status-label">{t("reader.preparingCaption")}</span>
+              <span className="status-dot" />
+              <span className="status-dot" />
+              <span className="status-dot" />
             </div>
           </div>
 

@@ -10,6 +10,7 @@
     "incorrect": "Incorrect",
     "answer": "Answer:",
     "youWrote": "you wrote “{answer}”",
+    "youWroteLabel": "You wrote:",
     "why": "Why"
   },
   "placement": {
@@ -345,6 +346,7 @@
     "speakNow": "Listening — speak now, then pause when done.",
     "longTurnHint": "Speak on your own for about a minute, comparing the two photographs.",
     "discussionHint": "Discuss the ideas with the other candidate. Share your opinion, then ask what they think.",
+    "timeLeft": "Time left: {time}",
     "doneSpeaking": "Done speaking →",
     "endConversation": "End conversation",
     "examinerListening": "Examiner is listening…",

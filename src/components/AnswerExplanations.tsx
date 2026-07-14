@@ -18,8 +18,11 @@ interface AnswerExplanationsProps {
  * Review-time "why each answer is right/wrong" panel. Renders below the
  * exercise, keyed by item, using the shared describeExerciseItem seam so it
  * works for every part without touching the individual exercise components.
- * Renders nothing when there are no explanations (old attempts, or parts the
- * explainer doesn't cover).
+ *
+ * Only the items the learner got WRONG are shown here — correct answers are
+ * already marked green inline in the exercise itself during review, so a card
+ * for each would be redundant (matches how every exercise part reviews).
+ * Renders nothing when there are no explanations, or no wrong items.
  */
 export async function AnswerExplanations({
   exercise,
@@ -27,7 +30,9 @@ export async function AnswerExplanations({
   results,
   userAnswers,
 }: AnswerExplanationsProps) {
-  const keys = itemKeysForExercise(exercise).filter((key) => explanations[key]?.trim());
+  const keys = itemKeysForExercise(exercise).filter(
+    (key) => explanations[key]?.trim() && results[key] !== true,
+  );
   if (keys.length === 0) return null;
 
   const t = await getTranslations("practice");
@@ -40,19 +45,17 @@ export async function AnswerExplanations({
       <div className="flex flex-col gap-3">
         {keys.map((key) => {
           const details = describeExerciseItem(exercise, key);
-          const correct = results[key] === true;
           const yours = (userAnswers[key] ?? "").trim();
           return (
             <ExplanationCard
               key={key}
               qLabel={t("answers.q", { number: questionNumberForKey(part, key) })}
-              status={correct ? "correct" : "incorrect"}
-              statusLabel={correct ? t("answers.correct") : t("answers.incorrect")}
+              status="incorrect"
+              statusLabel={t("answers.incorrect")}
               answerLabel={t("answers.answer")}
               correctAnswer={details?.correctAnswer}
-              youWrote={
-                !correct && yours ? t("answers.youWrote", { answer: yours }) : undefined
-              }
+              yourLabel={t("answers.youWroteLabel")}
+              yourAnswer={yours || undefined}
               whyLabel={t("answers.why")}
               explanation={explanations[key]}
             />

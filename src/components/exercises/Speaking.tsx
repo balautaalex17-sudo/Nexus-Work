@@ -41,6 +41,33 @@ function blobToBase64(blob: Blob): Promise<string> {
   });
 }
 
+// Hard cap (ms) for one candidate turn — mirrors the VAD's maxTurnMs and drives
+// the visible countdown, so what the timer shows is exactly when the turn ends.
+function turnCapMs(type: SpeakingExercise["type"]): number {
+  switch (type) {
+    case "ielts_speaking_part2":
+    case "dele_speaking_monologo":
+    case "delf_speaking_monologue":
+    case "goethe_speaking_monolog":
+      return 150000; // uninterrupted cue-card / monologue long turn (~2 min)
+    case "toefl_speaking_independent":
+    case "toefl_speaking_integrated":
+      return 90000; // prepared response (~45-60s), capped above that
+    case "speaking_part2":
+    case "dele_speaking_photo":
+      return 75000; // single photo long turn (~1 min)
+    default:
+      return 45000; // interview / discussion answers
+  }
+}
+
+function formatClock(ms: number): string {
+  const total = Math.ceil(Math.max(0, ms) / 1000);
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${m}:${s.toString().padStart(2, "0")}`;
+}
+
 type GradeAction = (input: {
   exercise: unknown;
   transcript: Turn[];
@@ -66,8 +93,11 @@ export function Speaking({
   const router = useRouter();
   const t = useTranslations("practice.speaking");
 
+  const turnCap = turnCapMs(speaking.type);
+
   const [phase, setPhase] = useState<Phase>("intro");
   const [history, setHistory] = useState<Turn[]>([]);
+  const [remainingMs, setRemainingMs] = useState<number | null>(null);
   const [examinerText, setExaminerText] = useState("");
   // Who said the currently shown turn (examiner, or the Part 3 peer candidate).
   const [currentSpeaker, setCurrentSpeaker] = useState<"examiner" | "peer">("examiner");
@@ -84,10 +114,29 @@ export function Speaking({
   const audioElRef = useRef<HTMLAudioElement | null>(null);
   const endingRef = useRef(false);
   const speakingRef = useRef(false);
+  const turnEndsAtRef = useRef(0);
 
   // Tear everything down on unmount so the mic light turns off if the user
   // navigates away mid-conversation.
   useEffect(() => () => cleanup(), []);
+
+  // Countdown for the current answer. Runs only while listening and resets each
+  // turn; the value mirrors the VAD hard cap, so hitting 0:00 is when the turn
+  // auto-ends. Trailing-silence usually ends the turn earlier.
+  useEffect(() => {
+    if (phase !== "listening") {
+      setRemainingMs(null);
+      return;
+    }
+    turnEndsAtRef.current = Date.now() + turnCap;
+    setRemainingMs(turnCap);
+    const id = window.setInterval(() => {
+      const left = Math.max(0, turnEndsAtRef.current - Date.now());
+      setRemainingMs(left);
+      if (left <= 0) window.clearInterval(id);
+    }, 250);
+    return () => window.clearInterval(id);
+  }, [phase, turnCap]);
 
   function pushHistory(turns: Turn[]) {
     historyRef.current = [...historyRef.current, ...turns];
@@ -292,19 +341,10 @@ export function Speaking({
       streamRef.current = stream;
       detectorRef.current = new VoiceTurnDetector(stream, {
         onLevel: handleLevel,
-        // The IELTS Part 2 cue card and the DELE monólogo are uninterrupted long
-        // turns (up to ~2 minutes); raise the hard cap (default 45s) so a genuine
-        // long answer is not truncated mid-turn. Trailing-silence end still fires.
-        maxTurnMs:
-          speaking.type === "ielts_speaking_part2" ||
-          speaking.type === "dele_speaking_monologo" ||
-          speaking.type === "delf_speaking_monologue" ||
-          speaking.type === "goethe_speaking_monolog"
-            ? 150000
-            : speaking.type === "toefl_speaking_independent" ||
-                speaking.type === "toefl_speaking_integrated"
-              ? 90000 // TOEFL prepared responses run ~45-60s; cap above that.
-              : undefined,
+        // Per-part hard cap so a genuine long answer isn't truncated mid-turn
+        // (trailing-silence ends most turns earlier). The same value drives the
+        // visible countdown, so the timer shows exactly when the turn auto-ends.
+        maxTurnMs: turnCap,
       });
       const res = await speakingOpeningAction({ exercise });
       if (!res.ok) {
@@ -492,6 +532,18 @@ export function Speaking({
 
         {phase === "listening" ? (
           <div className="flex flex-col gap-3">
+            {remainingMs !== null ? (
+              <div
+                className={`inline-flex items-center gap-1.5 self-start rounded-full px-3 py-1 text-xs font-bold tabular-nums ${
+                  remainingMs <= 10000
+                    ? "animate-pulse bg-[#C15C5C]/15 text-[#C15C5C]"
+                    : "bg-[#5D7052]/12 text-[#5D7052]"
+                }`}
+              >
+                <span aria-hidden>⏱</span>
+                {t("timeLeft", { time: formatClock(remainingMs) })}
+              </div>
+            ) : null}
             <div className="inline-flex items-center gap-2 text-sm font-medium text-[#2C2C24]">
               <span
                 aria-hidden

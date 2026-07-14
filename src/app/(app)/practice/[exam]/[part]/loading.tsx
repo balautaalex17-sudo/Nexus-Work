@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { BlobField } from "@/components/ui/BlobField";
 import { Card } from "@/components/ui/Card";
-import { KangarooLoader } from "@/components/ui/KangarooLoader";
+import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 import { isListeningSlug, isSpeakingSlug } from "@/lib/exams/slugs";
 import { PART_NAMES } from "@/lib/exercises/itemDetails";
 import { EXAM_CODES, type Exam } from "@/lib/exercises/types";
@@ -60,7 +60,7 @@ export default function PracticeLoading() {
           {copy.title}
         </h1>
         <p className="text-[#676256] mb-6">{copy.description}</p>
-        <KangarooLoader
+        <LoadingIndicator
           expectedMs={
             !part ? 12000 : isListeningSlug(part) ? 30000 : isSpeakingSlug(part) ? 15000 : 12000
           }

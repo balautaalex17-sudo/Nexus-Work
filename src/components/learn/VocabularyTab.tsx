@@ -210,7 +210,7 @@ export function VocabularyTab({
     <div className="space-y-5">
       {languageBar}
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-        <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+        <div data-tour="vocab-stats" className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
           <Stat value={horizon.wordsKnown.toLocaleString()} label={t("vocab.wordsKnown")} />
           <Stat
             value={horizon.eRVS !== null ? `~${horizon.eRVS.toLocaleString()}` : t("vocab.calibrating")}
@@ -219,7 +219,7 @@ export function VocabularyTab({
           <Stat value={`+${stats.thisWeek}`} label={t("vocab.thisWeek")} accent />
         </div>
         {(words.length > 0 || horizon.dueCount > 0) && (
-          <div className="flex items-center gap-2 sm:ml-auto">
+          <div data-tour="vocab-actions" className="flex items-center gap-2 sm:ml-auto">
             {words.length > 0 && (
               <Link
                 href={`/learn/flashcards?lang=${language}`}
@@ -334,7 +334,7 @@ export function VocabularyTab({
         </p>
       )}
 
-      <div className="space-y-7">
+      <div data-tour="vocab-list" className="space-y-7">
         {groups.map(({ topic, items }) => (
           <section key={topic || "__none"} className="space-y-3">
             <div className="flex items-center justify-between gap-3 border-b border-[#DED8CF] pb-2">

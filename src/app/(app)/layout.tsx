@@ -11,6 +11,7 @@ import { DevPerfPill } from "@/components/dev/DevPerfPill";
 import { PerfMetricsCollector } from "@/components/dev/PerfMetricsCollector";
 import { TourProvider } from "@/components/tours/TourProvider";
 import { HelpButton } from "@/components/tours/HelpButton";
+import { ScrollTopOnNav } from "@/components/ui/ScrollTopOnNav";
 import { createClient } from "@/lib/supabase/server";
 
 // Local perf tester: instrument in-app timing. Only in the tree in dev AND only
@@ -51,6 +52,7 @@ export default async function AppLayout({
 
   return (
     <TourProvider>
+      <ScrollTopOnNav />
       <PaperShell
         links={navLinks}
         candidateEmail={data.claims.email ?? ""}

@@ -3,7 +3,7 @@
 // without drifting from the type — TourKey is DERIVED from this array below.
 export const TOUR_KEYS = [
   "dashboard", "dashboardEmpty", "placement", "practice", "mistakes",
-  "learnFeed", "learnFeedTabs", "learnReader",
+  "learnFeed", "vocab", "theory", "learnReader",
   "classesNeutral", "classesStudent", "classesTeacher", "settings",
 ] as const;
 

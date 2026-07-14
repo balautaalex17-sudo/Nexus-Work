@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { BlobField } from "@/components/ui/BlobField";
 import { Card } from "@/components/ui/Card";
-import { KangarooLoader } from "@/components/ui/KangarooLoader";
+import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 import { Section } from "@/components/ui/Section";
 
 export default async function WritingLoading() {
@@ -20,7 +20,7 @@ export default async function WritingLoading() {
           {t("loading.writingFeedback.title")}
         </h1>
         <p className="mb-6 text-[#676256]">{t("loading.writingFeedback.description")}</p>
-        <KangarooLoader expectedMs={15000} />
+        <LoadingIndicator expectedMs={15000} />
       </Card>
     </Section>
   );
