@@ -38,17 +38,17 @@ export default async function HistoryReviewPage({ params }: HistoryPageProps) {
         <div className="flex flex-wrap items-center gap-2 sm:justify-end">
           <Link
             href="/dashboard/mistakes?mode=papers"
-            className="font-bold text-[#5D7052] border-b-0 hover:border-b"
+            className="no-underline font-bold text-[#5D7052] hover:text-[#486040] hover:no-underline"
           >
             {t("backToCompleted")}
           </Link>
-          <Link href={practiceHref}>
+          <Link href={practiceHref} className="no-underline hover:no-underline">
             <Button size="sm">{t("practiceAnother", { label: partLabel })}</Button>
           </Link>
-          <Link href="/practice">
+          <Link href="/practice" className="no-underline hover:no-underline">
             <Button variant="outline" size="sm">{t("practiceSomethingElse")}</Button>
           </Link>
-          <Link href={`/print/attempt/${id}`}>
+          <Link href={`/print/attempt/${id}`} className="no-underline hover:no-underline">
             <Button variant="ghost" size="sm">{t("printPdf")}</Button>
           </Link>
         </div>

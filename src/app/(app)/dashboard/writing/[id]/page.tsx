@@ -65,14 +65,14 @@ export default async function WritingAttemptPage({ params }: WritingAttemptPageP
           <div className="flex flex-wrap items-center gap-2 sm:justify-end">
             <Link
               href="/dashboard/mistakes?mode=papers"
-              className="border-b-0 font-bold text-[#5D7052] hover:border-b"
+              className="no-underline font-bold text-[#5D7052] hover:text-[#486040] hover:no-underline"
             >
               {t("backToCompleted")}
             </Link>
-            <Link href={practiceHref}>
+            <Link href={practiceHref} className="no-underline hover:no-underline">
               <Button variant="outline" size="sm">{t("practiceAnother", { label: spec.selectorLabel })}</Button>
             </Link>
-            <Link href="/practice">
+            <Link href="/practice" className="no-underline hover:no-underline">
               <Button size="sm">{t("practiceSomethingElse")}</Button>
             </Link>
           </div>

@@ -103,13 +103,20 @@ export function TourProvider({ children }: { children: ReactNode }) {
 
   // Stop the current tour WITHOUT marking it done — it re-offers on the next
   // visit. Used when the user navigates away mid-tour: the old page's tour
-  // must not keep rendering its tooltip over the new page.
+  // must not keep rendering its tooltip over the new page. Mirrors finish()'s
+  // scroll restore: joyride has already scrolled the (often bottom-of-page)
+  // last step into view, and leaving that un-restored here stranded the user
+  // at the bottom — e.g. landing on /practice whose tour ends on the Speaking
+  // Lab cards at the page bottom.
   const cancelTour = useCallback(() => {
     activeRef.current = null;
     runRef.current = false;
     setRun(false);
     setActive(null);
     setStepIndex(0);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: startScrollRef.current, behavior: "smooth" });
+    }
   }, []);
 
   const maybeAutoStart = useCallback(() => {

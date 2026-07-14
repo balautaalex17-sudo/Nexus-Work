@@ -35,7 +35,7 @@ export default async function ReviewPage() {
   }
 
   return (
-    <Section maxWidth="2xl" spacing="default">
+    <Section maxWidth="2xl" spacing="sm">
       <p className="eyebrow mb-3">{t("eyebrow")}</p>
       <h1 className="mb-2 font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
         {t("title", { count: queue.length })}
