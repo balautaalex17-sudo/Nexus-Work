@@ -56,11 +56,21 @@ export const TOURS: Record<TourKey, TourStepDef[]> = {
   ],
   learnFeed: [
     { target: "body", key: "intro", placement: "center" },
+    { target: '[data-tour="learn-tabs"]', key: "tabs" },
     { target: '[data-tour="learn-search"]', key: "search", spotlightClicks: true, advanceOn: "learn:feedLoaded" },
     { target: '[data-tour="learn-feed"]', key: "open", spotlightClicks: true, advanceOn: "learn:articleOpened" },
   ],
-  learnFeedTabs: [
-    { target: '[data-tour="learn-tabs"]', key: "tabs" },
+  vocab: [
+    { target: "body", key: "intro", placement: "center" },
+    { target: '[data-tour="vocab-stats"]', key: "stats" },
+    { target: '[data-tour="vocab-actions"]', key: "actions" },
+    { target: '[data-tour="vocab-list"]', key: "list" },
+  ],
+  theory: [
+    { target: "body", key: "intro", placement: "center" },
+    { target: '[data-tour="theory-search"]', key: "search" },
+    { target: '[data-tour="theory-topic"]', key: "topic" },
+    { target: '[data-tour="theory-levels"]', key: "levels" },
   ],
   learnReader: [
     { target: '[data-tour="learn-article"]', key: "tap", spotlightClicks: true, advanceOn: "learn:glossOpened" },

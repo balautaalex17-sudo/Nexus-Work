@@ -9,158 +9,158 @@
   },
   "settings": {
     "intro": {
-      "title": "Make Nexus yours",
-      "body": "A quick look at the settings that matter most."
+      "title": "Settings",
+      "body": "Change how Nexus works for you. Here are the main ones."
     },
     "profile": {
       "title": "Your profile",
-      "body": "Set your display name here. Your target exam is picked on the Dashboard, and your exam date lives in the Study Plan."
+      "body": "Set your name here. You pick your exam on the Dashboard and your exam date in the Study Plan."
     },
     "languages": {
       "title": "Languages",
-      "body": "Interface language changes the app; native language is what word translations and explanations use."
+      "body": "Interface language changes the app's menus. Native language is used for word translations and explanations."
     },
     "learning": {
-      "title": "Learning preferences",
-      "body": "Control explanations in your language, daily word-save limits, and your account data."
+      "title": "Learning",
+      "body": "Turn on explanations in your language, set a daily word-save limit, and manage your account."
     }
   },
   "dashboard": {
     "intro": {
-      "title": "Welcome to Nexus!",
-      "body": "This is your Dashboard — everything here updates automatically as you practise. Let's take a quick look."
+      "title": "Your Dashboard",
+      "body": "This page tracks everything you do. It updates on its own as you practise."
     },
     "exam": {
       "title": "Your exam",
-      "body": "You're preparing for this exam. Switch it anytime — every number on this page rescopes to the exam you pick."
+      "body": "You're prepping for this exam. Change it anytime. Every number below switches to the exam you pick."
     },
     "next": {
       "title": "Do this next",
-      "body": "Never wonder what to study. This card always shows your single best next action, based on your weakest skill and due reviews."
+      "body": "This card always tells you the one best thing to study next. It picks your weakest skill and any reviews that are due."
     },
     "readiness": {
-      "title": "Exam readiness",
-      "body": "Your readiness, per skill. Untested skills don't drag you down — practise each skill once to unlock the full picture."
+      "title": "How ready you are",
+      "body": "Your readiness for each skill. Skills you haven't tried yet don't count against you. Do each one once to fill in the picture."
     },
     "progress": {
       "title": "Your progress",
-      "body": "Your score trend and totals over time. Every paper you complete lands here."
+      "body": "Your scores over time. Every paper you finish shows up here."
     },
     "papers": {
-      "title": "Completed papers",
-      "body": "Reopen any past paper from here to review answers and explanations. Tip: the ? button top-right replays this tour."
+      "title": "Past papers",
+      "body": "Open any old paper to check your answers and read the explanations. The ? button top right replays this tour."
     }
   },
   "dashboardEmpty": {
     "intro": {
-      "title": "Welcome to Nexus!",
-      "body": "This dashboard will fill with your progress automatically — but right now it's empty because you haven't done anything yet. Let's fix that."
+      "title": "Your Dashboard",
+      "body": "This page fills up with your progress as you go. It's empty because you haven't practised yet. Let's fix that."
     },
     "exam": {
       "title": "Pick your exam",
-      "body": "First, make sure this shows the exam you're actually preparing for — everything gets built around it."
+      "body": "First, make sure this shows the exam you're prepping for. Everything is built around it."
     },
     "empty": {
       "title": "Two ways to start",
-      "body": "Two ways to start, and one is smarter:"
+      "body": "You have two ways to start. One is smarter."
     },
     "placement": {
       "title": "Find your level",
-      "body": "Not sure of your level? Take the placement test — about 10 minutes, it adapts to your answers, estimates your level per skill, and seeds your study plan. Strongly recommended as your first step."
+      "body": "Not sure of your level? Take the placement test. It takes about 10 minutes, gets harder or easier based on your answers, and sets up your study plan. This is the best first step."
     },
     "practice": {
-      "title": "Or dive right in",
-      "body": "Already know your level? Jump straight into a real paper instead. Either way, come back here and this page will be alive."
+      "title": "Or just start",
+      "body": "Know your level already? Jump straight into a real paper. Either way, come back here and this page will have your data."
     }
   },
   "placement": {
     "intro": {
       "title": "Find your level",
-      "body": "This test finds your level so Nexus can meet you there. Questions adapt to your answers — it gets harder when you're right, easier when you're not. Answer honestly; there's no penalty and nothing here counts against your progress."
+      "body": "This test finds your level so Nexus can match it. It gets harder when you're right and easier when you're wrong. Answer honestly. Nothing here counts against your progress."
     },
     "finish": {
-      "title": "What happens after",
-      "body": "When you finish, your level is saved to your profile and your dashboard and study plan calibrate to it."
+      "title": "After the test",
+      "body": "When you're done, your level is saved to your profile. Your dashboard and study plan then match it."
     }
   },
   "practice": {
     "intro": {
       "title": "Practise real papers",
-      "body": "26 exams across English, Spanish, French, and German. Every paper is freshly generated and graded on the spot."
+      "body": "26 exams in English, Spanish, French, and German. Every paper is made fresh and graded right away."
     },
     "selector": {
       "title": "Pick exam and part",
-      "body": "Choose your exam and a paper part, then hit Begin. Every paper is brand new, never the same one twice."
+      "body": "Choose an exam and a part, then press Begin. Every paper is new, never the same one twice."
     },
     "realism": {
       "title": "Mocks, custom tests, PDFs",
-      "body": "Timed mocks reproduce real exam conditions. The test builder assembles a paper from any parts you pick. Worksheets print as PDF."
+      "body": "Timed mocks feel like the real exam. The test builder makes a paper from the parts you pick. Worksheets print as PDF."
     },
     "content": {
       "title": "Your own content",
-      "body": "Paste any text and turn it into exercises, or drill your own word list in context."
+      "body": "Paste any text to turn it into exercises, or drill your own word list."
     },
     "speaking": {
       "title": "Speaking lab",
-      "body": "Live interviews, shadowing and word-stress drills with an AI examiner. It listens and grades you."
+      "body": "Live interviews, shadowing, and word-stress drills with an AI examiner. It listens and grades you."
     }
   },
   "mistakes": {
     "intro": {
-      "title": "Your mistakes, collected",
-      "body": "Every mistake you make is collected here so it never happens twice."
+      "title": "Your mistakes",
+      "body": "Every mistake you make is saved here so you can fix it."
     },
     "triage": {
       "title": "Your mistake hub",
-      "body": "Every mistake is tracked automatically. Switch views up here: browse your mistake library, run drills, or clear what's due for review."
+      "body": "Mistakes are tracked for you. Switch views up here: browse the library, run drills, or clear reviews that are due."
     },
     "library": {
-      "title": "The mistake library",
-      "body": "Mistakes grouped by exam part. Expand a part to see each question you missed."
+      "title": "The library",
+      "body": "Your mistakes, grouped by exam part. Open a part to see each question you got wrong."
     },
     "practice": {
       "title": "Fix a weak part",
-      "body": "Two ways to fix a weak part: 'Practice similar' generates new questions targeting the same skill; 'Retry exact' replays the original questions."
+      "body": "Two ways to fix a part. 'Practise similar' makes new questions on the same skill. 'Retry exact' replays the original ones."
     },
     "drillsets": {
-      "title": "Build your own drill set",
-      "body": "Hand-pick specific mistakes from the library into a named drill set — your personal worksheet. Drill it as many times as you want; your sets live in the Drill sets view."
+      "title": "Build a drill set",
+      "body": "Pick specific mistakes into your own named drill set. It's your personal worksheet. Drill it as many times as you want. Your sets live in the Drill sets view."
     },
     "dismiss": {
       "title": "Remove a mistake",
-      "body": "Expand a part and every mistake has a Dismiss control. Done with it, or was it a one-off typo? Dismiss it and it leaves the library and stops counting against your stats. This is how you keep the library honest."
+      "body": "Open a part and each mistake has a Dismiss button. Fixed it, or was it just a typo? Dismiss it. It leaves the library and stops counting against your stats."
     },
     "review": {
       "title": "The review queue",
-      "body": "Fixed mistakes come back for a check-up on a schedule — clear the queue and they're gone for good."
+      "body": "Fixed mistakes come back for a check on a schedule. Clear the queue and they're gone for good."
     }
   },
   "classesNeutral": {
     "intro": {
       "title": "Classes",
-      "body": "Classes connect learners with teachers. Right now you're neither — and you can become either, or both."
+      "body": "Classes link learners and teachers. Right now you're neither. You can be either, or both."
     },
     "join": {
       "title": "Join a class",
-      "body": "Got a code from a teacher? Enter it here and their assignments will show up for you."
+      "body": "Got a code from a teacher? Enter it here and their homework shows up for you."
     },
     "assignments": {
       "title": "Your homework",
-      "body": "Homework from your teachers will appear here with deadlines — empty until you join a class."
+      "body": "Homework from your teachers shows up here with deadlines. Empty until you join a class."
     },
     "create": {
       "title": "Or be the teacher",
-      "body": "Create a class and you get teacher tools — roster, homework assignment, and a gradebook. Creating your first class upgrades your account automatically."
+      "body": "Make a class and you get teacher tools: a roster, homework, and a gradebook. Your first class upgrades your account for you."
     }
   },
   "classesStudent": {
     "card": {
-      "title": "You're in!",
-      "body": "Open the class to see details."
+      "title": "You're in",
+      "body": "Open the class to see the details."
     },
     "assignments": {
       "title": "Assignments",
-      "body": "Homework and deadlines from your teacher live here — completed work grades itself."
+      "body": "Homework and deadlines from your teacher live here. Finished work grades itself."
     },
     "another": {
       "title": "More classes",
@@ -170,49 +170,83 @@
   "classesTeacher": {
     "card": {
       "title": "Your class",
-      "body": "Open it for the roster and each student's live progress. Share the join code inside — students enter it to join."
+      "body": "Open it for the roster and each student's live progress. The join code is inside. Students enter it to join."
     },
     "assign": {
       "title": "Assign homework",
-      "body": "Inside the class you can assign any part of any exam, or a custom test, with a deadline."
+      "body": "Inside the class you can set any part of any exam, or a custom test, with a deadline."
     },
     "gradebook": {
       "title": "The gradebook",
-      "body": "Submissions grade themselves — open any cell to see the student's actual paper."
+      "body": "Homework grades itself. Open any cell to see the student's actual paper."
     }
   },
   "learnFeed": {
     "intro": {
-      "title": "A different way to learn",
-      "body": "Learn is different from exam practice: read real news about things you actually like, and build vocabulary while you read. Let's generate your first article — for real."
+      "title": "Learn",
+      "body": "Learn is not exam practice. You read real news about things you like and pick up words while you read. Let's make your first article."
+    },
+    "tabs": {
+      "title": "Three tabs",
+      "body": "Discover, Vocabulary, and Theory. Discover is your news feed. Vocabulary holds the words you save. Theory is a full grammar guide."
     },
     "search": {
-      "title": "Pick any topic",
-      "body": "Type any topic you're into — space, football, K-pop, anything — and hit search. Or just tap one of the topics below."
+      "title": "Pick a topic",
+      "body": "Type anything you like: space, football, K-pop. Then search. Or tap a topic below."
     },
     "open": {
-      "title": "Your generated feed",
-      "body": "These are real, current news stories rewritten at your level. Pick one that looks interesting and tap it."
+      "title": "Your feed",
+      "body": "These are real news stories rewritten at your level. Tap one that looks good."
     }
   },
-  "learnFeedTabs": {
-    "tabs": {
-      "title": "The full loop",
-      "body": "Your saved words live in Vocabulary; Theory is a full grammar notebook A1–C2. That's the loop: read → tap → save → talk."
+  "vocab": {
+    "intro": {
+      "title": "Vocabulary",
+      "body": "Every word you save while reading lands here. Nexus brings each one back for review at the right time."
+    },
+    "stats": {
+      "title": "Your word count",
+      "body": "Words you know, an estimate of your total vocabulary, and how many you added this week. Real numbers, nothing faked."
+    },
+    "actions": {
+      "title": "Practise and review",
+      "body": "Practise all your words as flashcards, or clear the words that are due for review today."
+    },
+    "list": {
+      "title": "Your saved words",
+      "body": "Every saved word, grouped by topic, with its meaning and the sentence it came from. Search or filter to find one."
+    }
+  },
+  "theory": {
+    "intro": {
+      "title": "Theory",
+      "body": "A full grammar guide, A1 to C2. Look up any rule with a clear explanation and examples."
+    },
+    "search": {
+      "title": "Search",
+      "body": "Looking for one rule? Type it here to search the whole guide."
+    },
+    "topic": {
+      "title": "By grammar area",
+      "body": "Narrow the guide to one area, like tenses or articles."
+    },
+    "levels": {
+      "title": "By level",
+      "body": "Grammar sorted by level, A1 to C2. Tap a level to open its lessons."
     }
   },
   "learnReader": {
     "tap": {
-      "title": "Here's the magic",
-      "body": "Tap ANY word in the article."
+      "title": "Tap any word",
+      "body": "Tap any word in the article you don't know."
     },
     "save": {
       "title": "Save it",
-      "body": "That's an instant translation in your language. Tap save and this word enters your personal vocabulary — it'll come back for review at the right time."
+      "body": "You get an instant translation in your language. Tap save and the word joins your Vocabulary. It comes back for review at the right time."
     },
     "talk": {
       "title": "Talk about it",
-      "body": "When you finish reading, talk about the story with an AI partner — it listens and gently corrects you after."
+      "body": "When you finish reading, talk about the story with an AI partner. It listens and fixes your mistakes afterwards."
     }
   }
 }

@@ -164,7 +164,7 @@ export function TheoryBody({
           <LanguageSelect language={currentLang} onChange={onLanguageChange} />
         </div>
       )}
-      <div className={cn("relative", switching && "opacity-60")}>
+      <div data-tour="theory-search" className={cn("relative", switching && "opacity-60")}>
         <HugeiconsIcon icon={Search01Icon}
           size={20} strokeWidth={2}
           className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#6E6A5B]"
@@ -191,7 +191,7 @@ export function TheoryBody({
 
       {/* Topic filter — narrows to one grammar area across every level. Styled
           as the same card family as the level accordions below it. */}
-      <div className="relative">
+      <div data-tour="theory-topic" className="relative">
         <label className="sr-only" htmlFor="theory-topic">
           {t("theory.grammarArea")}
         </label>
@@ -233,7 +233,7 @@ export function TheoryBody({
       ) : groups.length === 0 ? (
         <EmptyState />
       ) : (
-        <div className="space-y-3">
+        <div data-tour="theory-levels" className="space-y-3">
           {groups.map((g) => {
             const open = openLevels.has(g.level);
             return (
