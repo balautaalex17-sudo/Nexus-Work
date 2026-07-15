@@ -1,6 +1,6 @@
 # Nexus / examcraft — Marketing & Profitability
 
-Single source of truth (consolidated 2026-07-13 from the 11-file `marketing/` folder + the separate profitability plan, now folded in here). **#1 goal: make the app profitable.** Goals are directional TARGETS, not promises (honest-numbers brand rule). Prices are launch HYPOTHESES until real cost is measured. Self-improving loop: `loops/marketing-plan/` (its verifier reads THIS file).
+Single source of truth (consolidated 2026-07-13 from the 11-file `marketing/` folder, the profitability plan, and the former project-local marketing skill suite). **#1 goal: make the app profitable.** Goals are directional TARGETS, not promises (honest-numbers brand rule). Prices are launch HYPOTHESES until real cost is measured.
 
 ## Product & status
 AI exam-prep + language-acquisition platform. Exams: Cambridge KET/PET/FCE/CAE/CPE, IELTS Academic/GT, TOEFL iBT, DELE, DELF/DALF, Goethe. Skills: Reading/Writing/Listening/Speaking/Use of English. Also: Teaching Mode (leveled news feed, Personal Language Graph, SRS, live AI conversation), mocks, diagnostics, mistake hub, drilling, study plans, multi-tenant teacher/classroom, installable PWA. UI EN/RO/ES/FR; teaches EN/ES/FR/DE. Stack: Next.js 15 / React 19 / Supabase / OpenRouter (Haiku, + item bank driving gen cost toward ~$0) / Azure Speech (F0 free tier, S0 paid fallback) / Vercel. Prod: examcraft-ai.vercel.app. **Free, pre-revenue.** Solo founder (Alex, 18, RO), ~6-10 hrs/wk. Founder story = one-time press window, expires when InfoEducatie ends.
@@ -158,10 +158,36 @@ OpenRouter ~€30 (non-negotiable pre-traffic) · Azure €0-10 (F0 free, S0 fal
 Strong: product depth/activation (4), brand visual (4), positioning (3), retention loops built-but-uninstrumented (3). Weak: analytics (1), attribution (0), owned email (1), channels live (0), content/SEO (1), monetization (0), viral loop (1), experimentation (1).
 **Fix order** (can't improve what you can't see): (1) measurement (PostHog+UTM, Item 0) → (2) acquisition (teacher+Reddit+video) → (3) owned audience (newsletter) → (4) positioning [~done] → (5) monetization (decide line now, build Aug) → (6) SEO [P2] → (7) viral loop [P2] → (8) A/B [P2]. First three = the sprint.
 
+## Higgsfield content brief
+Keep the complete strategy in this file, but do **not** paste all of it into every generation call. For each asset, give Higgsfield only the relevant brief below plus the channel, duration, aspect ratio, and desired action. This preserves consistency without diluting a visual prompt with pricing and unit-economics detail.
+
+**Objective:** earn trust and demonstrate the product, then drive one clear action: try a real exam task, join the email list, or ask for a classroom pilot. Content is evidence, not generic motivation.
+
+**Primary story:** Alex, an 18-year-old Romanian solo founder, built an exam-accurate AI tutor for InfoEducație because students cannot get affordable, immediate feedback on speaking and writing. Use the competition as credibility, never as the whole value proposition.
+
+**Audience order:** (1) Cambridge exam-year students in Romania, (2) teachers who can activate a whole class, (3) high-intent global IELTS/TOEFL candidates. Make one asset for one audience. Do not combine all three into vague “learn languages faster” messaging.
+
+**Proof moments to show:** a real writing task receiving band feedback; a speaking answer receiving pronunciation and exam feedback; a realistic paper appearing instantly; a wrong answer explained in the learner's own language; a teacher assigning work and seeing class progress. Show the interface and outcome instead of claiming that the AI is accurate.
+
+**Visual direction:** warm editorial paper, botanical details, restrained organic shapes, Fraunces display type, system sans body type, paper `#fdfcf8`, moss `#5D7052`, clay `#C18C5D`, navy `#183F73`. The kangaroo mascot may appear as a subtle guide. Motion should feel calm and precise, with purposeful camera movement and tactile paper-like transitions. Avoid neon gradients, glossy 3D AI imagery, floating dashboards, excessive particles, casino energy, and generic “student wearing headphones” stock scenes.
+
+**Voice and copy:** warm, precise, calm, specific, and slightly editorial. Short sentences. Use real exam names and concrete product actions. Avoid superlatives, hype, fake urgency, guaranteed-score language, and fabricated metrics. “Watch it teach you” may be used only after verifying it is still the live tagline.
+
+**Repeatable content pillars:**
+1. **Proof demo:** one difficult speaking or writing task, answer, feedback, and improvement.
+2. **Founder build story:** a real problem, a build decision, and what changed for learners.
+3. **Exam insight:** one common mistake and how Nexus explains or drills it.
+4. **Teacher leverage:** homework assigned once, auto-marked, with useful class visibility.
+5. **Product craft:** a behind-the-scenes interaction, animation, voice, or feedback detail that makes practice feel credible.
+
+**Hero video template (60-90s master, then cut down):** 0-2s show the painful exam moment; 2-8s state the specific problem; 8-35s demonstrate one complete task-to-feedback loop; 35-50s show why it is different from generic language apps; 50-65s add the founder/InfoEducație proof; final seconds use one CTA. Recut into 9:16 TikTok/Reels/Shorts, a muted landing-page loop, teacher outreach clip, Product Hunt media, and jury-deck footage.
+
+**Generation workflow:** read this brief first; choose one audience, proof moment, and CTA; draft a shot list and on-screen copy; generate only the missing footage or audio through Higgsfield MCP; combine it with real screen recordings; review for product accuracy, readable text, brand fit, and no invented UI; require human approval before publishing. Real UI footage should carry the factual claims. Generated footage supplies atmosphere, transitions, and supporting scenes, not fake product evidence.
+
 ## Tooling
-**Installed now (13, `.claude/skills/`, keyless)** from `claude-marketing`: brand-dna, brand-voice-guidelines, icp-research, market-research, copywriting-frameworks, landing-page-optimizer, cro-auditor, social-media-strategy, content-creator, cold-email-outreach, email-composer, utm-attribution-strategy, pro-deck-builder. Invoke in plain English.
-**Install P2 (same repo):** pricing-strategy, programmatic-seo, seo-content-writer, technical-seo-audit, schema-markup-generator, aeo-geo-optimizer, llms-txt, ab-testing-framework, retention-churn-prevention, customer-journey-mapping, competitor-ads-analyst, remotion-video, GA4/GTM (if GA4), google/facebook/tiktok-ads (if budget), report/viz/diagram builders. **Skip:** klaviyo/braze/shopify, linkedin/microsoft-ads, looker-studio, frontend-design, devops/repo, social-preview.
-**MCPs = the real gap** (claude-marketing is knowledge, no live connectors). Now (free): **PostHog MCP** (`mcp.posthog.com/mcp`, read funnels/KPI), **Reddit MCP** (GridfireAI, read-only extraction), **GSC MCP** (AminForou/mcp-gsc, indexability + P2 SEO). P2: DataForSEO (SERP pay-per-call), Stripe (revenue), social-distribution (owned only), GA4/Google Ads (conditional). Skip: Ahrefs/Semrush, HubSpot/Salesforce. ASO irrelevant (PWA) until a Google Play TWA.
+The former 13-skill project-local marketing suite was removed after its Nexus-specific conclusions were consolidated here. Use this file as the durable context and bring in a specialized skill only for the active deliverable instead of maintaining overlapping generic playbooks.
+**Consider in P2 only when needed:** pricing strategy, programmatic SEO, technical SEO/schema, AEO/GEO, A/B testing, retention, customer journey mapping, Remotion video, and ad-platform guidance after budget exists. **Skip:** Klaviyo/Braze/Shopify, LinkedIn/Microsoft Ads, Looker Studio, duplicate frontend/devops skills, and social-preview tooling.
+**MCPs provide live connectors; this file provides the strategy.** Now (free): **PostHog MCP** (`mcp.posthog.com/mcp`, read funnels/KPI), **Reddit MCP** (GridfireAI, read-only extraction), **GSC MCP** (AminForou/mcp-gsc, indexability + P2 SEO). P2: DataForSEO (SERP pay-per-call), Stripe (revenue), social-distribution (owned only), GA4/Google Ads (conditional). Skip: Ahrefs/Semrush, HubSpot/Salesforce. ASO irrelevant (PWA) until a Google Play TWA.
 **Content/social already solved:** Higgsfield MCP (image+video+audio, hero demo), Canva MCP (graphics, jury deck), gpt-image-bridge. Scheduler: **Postiz** (open-source MCP, 30+ platforms, draft-and-approve). **Reddit stays manual** (read-only MCP to find, reply by hand: the biggest ban-avoidance rule). Paid ads P2 read-only first, spend cap, never auto-spend.
 **Custom skills to build:** sprint-first — **community-growth-sop** (ban-free Reddit/Discord/FB), **shortform-video-hook** (per-market edu scripts), **launch-asset-kit** (one angle → hero + 3 social + Reddit + email + press), **testimonial-harvester**. P2 — **exam-seo-page-generator** (programmatic SEO, biggest latent surface), **viral-loop-designer**, **exam-prep-growth**, **language-market-localizer**. Scaffold via `skill-creator`.
 **Custom agents (skill+MCP on a schedule):** **growth-monitor** (daily PostHog+GSC digest, today's one lever), **community-listener** (daily scan subreddits for "actively seeking", draft replies to approve), **content-repurposer** (weekly hero → per-platform/market variants), **sprint-standup** (daily 5-line digest).
