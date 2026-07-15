@@ -109,10 +109,18 @@ for (const a of arts) {
 const bestCell = [...cellCount.entries()].sort((x, y) => y[1] - x[1])[0];
 const [cellTopic, cellLevel, cellLang] = bestCell ? bestCell[0].split("|") : ["technology", "C1", "en"];
 
-// word-source fixture: paragraphs from English articles
+// word-source fixture: paragraphs from English articles WITH leveled bodies.
+// Dedicated query — the recency window above fills with headline-only rows
+// whenever a probe run banks fresh non-English feeds, starving the word pool.
+const { data: enArtsRaw, error: enArtsErr } = await admin
+  .from("leveled_articles")
+  .select("body")
+  .eq("body->>language", "en")
+  .order("created_at", { ascending: false })
+  .limit(120);
+if (enArtsErr) console.error("  word-source query error:", enArtsErr.message);
 const enParas: string[] = [];
-for (const a of arts) {
-  if ((a.body?.language ?? "en") !== "en") continue;
+for (const a of (enArtsRaw ?? []) as ArtRow[]) {
   for (const p of a.body?.leveled?.paragraphs ?? []) enParas.push(p);
   if (enParas.length > 400) break;
 }

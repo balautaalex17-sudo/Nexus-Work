@@ -85,7 +85,15 @@ function translateSignal(): AbortSignal {
 // salvage parser below is the safety net for when it still happens.
 const GLOSS_CHUNK_SIZE = 40;
 const GLOSS_CHUNK_MAX_TOKENS = 900;
-const GLOSS_CHUNK_CONCURRENCY = 3;
+const GLOSS_CHUNK_CONCURRENCY = 5;
+
+// Gloss batches and word entries default to a fast model: a 40-word chunk is
+// output-bound (~350 tokens), so the default haiku's ~115-125 tok/s makes it
+// ~3s while flash serves the same chunk in ~1-1.5s — and flash already handles
+// the leveling + landing-demo gloss pipelines. An explicit `model` param (the
+// landing demo passes its own) still wins. Override via OPENROUTER_GLOSS_MODEL
+// (trim+fallback so a blank env var can't silently select "").
+const GLOSS_MODEL = process.env.OPENROUTER_GLOSS_MODEL?.trim() || "google/gemini-3.5-flash";
 
 function chunk<T>(items: T[], size: number): T[][] {
   const out: T[][] = [];
@@ -116,31 +124,41 @@ function salvagePairs(text: string): Record<string, string> {
   return out;
 }
 
+// The model does not always honor the {"glosses": {...}} wrapper — flash in
+// particular sometimes returns the BARE word->gloss map (valid JSON, so the
+// old `parsed.glosses ?? {}` silently discarded a perfect batch). Accept the
+// wrapper first, then a flat all-string-values object, else signal "not a map".
+function asGlossMap(parsed: unknown): Record<string, unknown> | null {
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+  const obj = parsed as Record<string, unknown>;
+  if (obj.glosses && typeof obj.glosses === "object" && !Array.isArray(obj.glosses)) {
+    return obj.glosses as Record<string, unknown>;
+  }
+  const values = Object.values(obj);
+  if (values.length > 0 && values.every((v) => typeof v === "string")) return obj;
+  return null;
+}
+
 async function callGlossBatch(prompt: string, model?: string): Promise<Record<string, unknown>> {
   const raw = await chatCompletion({
     prompt,
-    model,
+    model: model ?? GLOSS_MODEL,
     json: true,
     temperature: 0.2,
     maxTokens: GLOSS_CHUNK_MAX_TOKENS,
     signal: translateSignal(),
   });
   const stripped = stripJsonFence(raw);
-  try {
-    const parsed = JSON.parse(stripped) as { glosses?: Record<string, unknown> };
-    return parsed.glosses ?? {};
-  } catch {
-    const candidate = extractFirstJsonObject(stripped);
-    if (candidate) {
-      try {
-        const parsed = JSON.parse(candidate) as { glosses?: Record<string, unknown> };
-        return parsed.glosses ?? {};
-      } catch {
-        // Fall through to salvage.
-      }
+  for (const candidate of [stripped, extractFirstJsonObject(stripped)]) {
+    if (!candidate) continue;
+    try {
+      const map = asGlossMap(JSON.parse(candidate));
+      if (map) return map;
+    } catch {
+      // Not parseable as-is — try the next candidate, then salvage.
     }
-    return salvagePairs(stripped);
   }
+  return salvagePairs(stripped);
 }
 
 /**
@@ -226,6 +244,7 @@ export async function translateWordEntry(
   sentence: string,
   fromLang: string,
   toLang: string,
+  model?: string,
 ): Promise<WordEntry | null> {
   const w = word.toLowerCase().trim();
   if (!w) return null;
@@ -245,6 +264,7 @@ export async function translateWordEntry(
   try {
     const parsed = await chatJson<{ gloss?: string; partOfSpeech?: string; example?: string }>({
       prompt,
+      model: model ?? GLOSS_MODEL,
       temperature: 0.2,
       maxTokens: 300,
       signal: translateSignal(),
