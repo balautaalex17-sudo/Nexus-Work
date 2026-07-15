@@ -306,16 +306,18 @@ export function VocabularyTab({
                 aria-hidden
               />
             </button>
-            <button
-              type="button"
-              onClick={() => void refreshUnknownWords()}
-              disabled={refreshingUnknown}
-              aria-label={t("vocab.refreshUnknownAriaLabel")}
-              title={t("vocab.refreshUnknownTitle")}
-              className="flex min-h-11 min-w-11 flex-none items-center justify-center rounded-full border border-[#DED8CF] text-[#5D7052] transition-colors hover:border-[#5D7052]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5D7052] disabled:opacity-50 motion-reduce:transition-none"
-            >
-              <HugeiconsIcon icon={Refresh01Icon} size={17} strokeWidth={2} className={cn(refreshingUnknown && "animate-spin motion-reduce:animate-none")} aria-hidden />
-            </button>
+            {unknownOpen && (
+              <button
+                type="button"
+                onClick={() => void refreshUnknownWords()}
+                disabled={refreshingUnknown}
+                aria-label={t("vocab.refreshUnknownAriaLabel")}
+                title={t("vocab.refreshUnknownTitle")}
+                className="flex min-h-11 min-w-11 flex-none items-center justify-center rounded-full border border-[#DED8CF] text-[#5D7052] transition-colors hover:border-[#5D7052]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5D7052] disabled:opacity-50 motion-reduce:transition-none"
+              >
+                <HugeiconsIcon icon={Refresh01Icon} size={17} strokeWidth={2} className={cn(refreshingUnknown && "animate-spin motion-reduce:animate-none")} aria-hidden />
+              </button>
+            )}
           </div>
           {unknownOpen && (
             <div id="unknown-words-panel" className="mt-3">

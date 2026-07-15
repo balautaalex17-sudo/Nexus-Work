@@ -1144,7 +1144,7 @@ export async function getVocabularyAction(language?: string): Promise<
       getVocabulary(supabase, userId, lang),
       getGraphStats(supabase, userId, lang),
       getDueReviewCount(supabase, userId, new Date(), lang),
-      getUnknownWords(supabase, userId, 0, lang),
+      getUnknownWords(supabase, userId, 24, lang),
     ]);
     // Resolve the gloss target language IN-REQUEST (request-scoped), only when
     // something actually needs filling; the fill itself runs post-response.
