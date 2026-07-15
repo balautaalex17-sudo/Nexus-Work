@@ -1,4 +1,4 @@
-# Nexus / examcraft — Marketing & Profitability
+# Nexas / examcraft — Marketing & Profitability
 
 Single source of truth (consolidated 2026-07-13 from the 11-file `marketing/` folder, the profitability plan, and the former project-local marketing skill suite). **#1 goal: make the app profitable.** Goals are directional TARGETS, not promises (honest-numbers brand rule). Prices are launch HYPOTHESES until real cost is measured.
 
@@ -176,7 +176,7 @@ Keep the complete strategy in this file, but do **not** paste all of it into eve
 **Repeatable content pillars:**
 1. **Proof demo:** one difficult speaking or writing task, answer, feedback, and improvement.
 2. **Founder build story:** a real problem, a build decision, and what changed for learners.
-3. **Exam insight:** one common mistake and how Nexus explains or drills it.
+3. **Exam insight:** one common mistake and how Nexas explains or drills it.
 4. **Teacher leverage:** homework assigned once, auto-marked, with useful class visibility.
 5. **Product craft:** a behind-the-scenes interaction, animation, voice, or feedback detail that makes practice feel credible.
 
@@ -185,7 +185,7 @@ Keep the complete strategy in this file, but do **not** paste all of it into eve
 **Generation workflow:** read this brief first; choose one audience, proof moment, and CTA; draft a shot list and on-screen copy; generate only the missing footage or audio through Higgsfield MCP; combine it with real screen recordings; review for product accuracy, readable text, brand fit, and no invented UI; require human approval before publishing. Real UI footage should carry the factual claims. Generated footage supplies atmosphere, transitions, and supporting scenes, not fake product evidence.
 
 ## Tooling
-The former 13-skill project-local marketing suite was removed after its Nexus-specific conclusions were consolidated here. Use this file as the durable context and bring in a specialized skill only for the active deliverable instead of maintaining overlapping generic playbooks.
+The former 13-skill project-local marketing suite was removed after its Nexas-specific conclusions were consolidated here. Use this file as the durable context and bring in a specialized skill only for the active deliverable instead of maintaining overlapping generic playbooks.
 **Consider in P2 only when needed:** pricing strategy, programmatic SEO, technical SEO/schema, AEO/GEO, A/B testing, retention, customer journey mapping, Remotion video, and ad-platform guidance after budget exists. **Skip:** Klaviyo/Braze/Shopify, LinkedIn/Microsoft Ads, Looker Studio, duplicate frontend/devops skills, and social-preview tooling.
 **MCPs provide live connectors; this file provides the strategy.** Now (free): **PostHog MCP** (`mcp.posthog.com/mcp`, read funnels/KPI), **Reddit MCP** (GridfireAI, read-only extraction), **GSC MCP** (AminForou/mcp-gsc, indexability + P2 SEO). P2: DataForSEO (SERP pay-per-call), Stripe (revenue), social-distribution (owned only), GA4/Google Ads (conditional). Skip: Ahrefs/Semrush, HubSpot/Salesforce. ASO irrelevant (PWA) until a Google Play TWA.
 **Content/social already solved:** Higgsfield MCP (image+video+audio, hero demo), Canva MCP (graphics, jury deck), gpt-image-bridge. Scheduler: **Postiz** (open-source MCP, 30+ platforms, draft-and-approve). **Reddit stays manual** (read-only MCP to find, reply by hand: the biggest ban-avoidance rule). Paid ads P2 read-only first, spend cap, never auto-spend.

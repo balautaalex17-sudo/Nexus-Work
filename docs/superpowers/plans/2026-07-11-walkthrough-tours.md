@@ -429,7 +429,7 @@ export function HelpButton() {
   "helpLabel": "Show me around this page",
   "nav": { "back": "Back", "next": "Next", "skip": "Skip", "done": "Got it" },
   "settings": {
-    "intro": { "title": "Make Nexus yours", "body": "A quick look at the settings that matter most." },
+    "intro": { "title": "Make Nexas yours", "body": "A quick look at the settings that matter most." },
     "languages": { "title": "Languages", "body": "Interface language changes the app; native language is what word translations and explanations use." },
     "exam": { "title": "Your exam", "body": "Set your exam and date — the study plan and dashboard build around them." },
     "learning": { "title": "Learning preferences", "body": "Control explanations in your language, daily word-save limits, and your account data." }
@@ -506,7 +506,7 @@ git commit -m "feat(tours): walkthrough foundation - provider, persistence, help
 
 ```json
 "dashboard": {
-  "intro": { "title": "Welcome to Nexus!", "body": "This is your Dashboard — everything here updates automatically as you practise. Let's take a quick look." },
+  "intro": { "title": "Welcome to Nexas!", "body": "This is your Dashboard — everything here updates automatically as you practise. Let's take a quick look." },
   "exam": { "title": "Your exam", "body": "You're preparing for this exam. Switch it anytime — every number on this page rescopes to the exam you pick." },
   "next": { "title": "Do this next", "body": "Never wonder what to study. This card always shows your single best next action, based on your weakest skill and due reviews." },
   "readiness": { "title": "Exam readiness", "body": "Your readiness, per skill. Untested skills don't drag you down — practise each skill once to unlock the full picture." },
@@ -514,14 +514,14 @@ git commit -m "feat(tours): walkthrough foundation - provider, persistence, help
   "papers": { "title": "Completed papers", "body": "Reopen any past paper from here to review answers and explanations. Tip: the ? button top-right replays this tour." }
 },
 "dashboardEmpty": {
-  "intro": { "title": "Welcome to Nexus!", "body": "This dashboard will fill with your progress automatically — but right now it's empty because you haven't done anything yet. Let's fix that." },
+  "intro": { "title": "Welcome to Nexas!", "body": "This dashboard will fill with your progress automatically — but right now it's empty because you haven't done anything yet. Let's fix that." },
   "exam": { "title": "Pick your exam", "body": "First, make sure this shows the exam you're actually preparing for — everything gets built around it." },
   "empty": { "title": "Two ways to start", "body": "Two ways to start, and one is smarter:" },
   "placement": { "title": "Find your level", "body": "Not sure of your level? Take the placement test — about 10 minutes, it adapts to your answers, estimates your level per skill, and seeds your study plan. Strongly recommended as your first step." },
   "practice": { "title": "Or dive right in", "body": "Already know your level? Jump straight into a real paper instead. Either way, come back here and this page will be alive." }
 },
 "placement": {
-  "intro": { "title": "Find your level", "body": "This test finds your level so Nexus can meet you there. Questions adapt to your answers — it gets harder when you're right, easier when you're not. Answer honestly; there's no penalty and nothing here counts against your progress." },
+  "intro": { "title": "Find your level", "body": "This test finds your level so Nexas can meet you there. Questions adapt to your answers — it gets harder when you're right, easier when you're not. Answer honestly; there's no penalty and nothing here counts against your progress." },
   "finish": { "title": "What happens after", "body": "When you finish, your level is saved to your profile and your dashboard and study plan calibrate to it." }
 }
 ```
@@ -754,7 +754,7 @@ const classTour =
 
 **Interfaces:** none — content only.
 
-- [ ] **Step 1: Translate** all three catalogs from `messages/en/tours.json`. Rules: match the app's existing register per language (read a sibling catalog like `messages/ro/dashboard.json` for tone); keep product nouns (Nexus, Learn, Theory tab names as used elsewhere — check `messages/ro/learn.json` for how tabs are already named and reuse those words); RO is Alex's native language — quality matters most there.
+- [ ] **Step 1: Translate** all three catalogs from `messages/en/tours.json`. Rules: match the app's existing register per language (read a sibling catalog like `messages/ro/dashboard.json` for tone); keep product nouns (Nexas, Learn, Theory tab names as used elsewhere — check `messages/ro/learn.json` for how tabs are already named and reuse those words); RO is Alex's native language — quality matters most there.
 
 - [ ] **Step 2: Full verification**
 

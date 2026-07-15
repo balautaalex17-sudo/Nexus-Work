@@ -13,7 +13,7 @@ branch: feat/teaching-mode
 
 Two asks about everything **above** the bottom tab bar:
 
-1. **The PWA install banner is annoying and must go.** `<InstallPrompt />` ("Install Nexus Work" / "Instalează Nexus Work") is mounted in the signed-in shell ([(app)/layout.tsx](<src/app/(app)/layout.tsx>) → `<InstallPrompt />` above `{children}`) and shows a dismissible banner at the top of every app screen. The user wants it **gone entirely** — not just dismissible.
+1. **The PWA install banner is annoying and must go.** `<InstallPrompt />` ("Install Nexas Work" / "Instalează Nexas Work") is mounted in the signed-in shell ([(app)/layout.tsx](<src/app/(app)/layout.tsx>) → `<InstallPrompt />` above `{children}`) and shows a dismissible banner at the top of every app screen. The user wants it **gone entirely** — not just dismissible.
 2. **The top chrome should feel more mobile-native.** The top [NavPill.tsx](src/components/ui/NavPill.tsx) is a floating rounded pill (`sticky top-4 z-40`, `bg-white/70 backdrop-blur`) with `pt-[env(safe-area-inset-top)]`, and the shell's main has a fixed `pt-8` ([PaperShell.tsx](src/components/PaperShell.tsx)). On a phone this reads slightly desktop-y: a pill floating 16px below the top edge with a big gap before content, and no press feedback on the brand/gear/logout controls.
 
 ## Assumptions (autonomous scope bets — no confirmation taken)
@@ -55,7 +55,7 @@ Two asks about everything **above** the bottom tab bar:
 ## Implementation units
 
 ### U1. Remove the install prompt entirely (quick win, first)
-- **Goal:** The "Install Nexus Work" banner never renders (R1).
+- **Goal:** The "Install Nexas Work" banner never renders (R1).
 - **Files:** `src/app/(app)/layout.tsx` (drop the import + the `<InstallPrompt />` mount), delete `src/components/pwa/InstallPrompt.tsx`; possibly `messages/*/pwa.json` (only if the install strings are now unused), `src/i18n/config.ts` (only if the whole `pwa` namespace becomes empty).
 - **Approach:** per KTD1 — grep `InstallPrompt` first to confirm the only mount is the (app) layout; remove import + mount; delete the component. Leave `ServiceWorkerRegister`, `sw.js`, and the manifest untouched. If the `pwa` i18n namespace still has the offline-page strings, keep it; only remove the install-specific keys if they're now unreferenced (grep the keys), keeping all four locales in sync.
 - **Patterns to follow:** the existing namespace + mount conventions; the i18n parity discipline (`npm run i18n:check`).

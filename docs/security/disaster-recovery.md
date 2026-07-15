@@ -1,6 +1,6 @@
 # Disaster Recovery Runbook
 
-Covers what to do when a dependency Nexus Work relies on goes down or data is lost.
+Covers what to do when a dependency Nexas Work relies on goes down or data is lost.
 Pairs with [secret-rotation.md](secret-rotation.md) and [data-retention.md](data-retention.md).
 
 ## Architecture recap (what can fail)

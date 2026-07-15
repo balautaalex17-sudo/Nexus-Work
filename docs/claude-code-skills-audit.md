@@ -71,7 +71,7 @@ scrape, search, map, crawl, interact, download, monitor, parse, agent, cli, skil
 | web-scraping | REMOVE | Fully superseded by firecrawl |
 | video-to-action, mp4-to-action | SITUATIONAL | Cheap descriptions, rare use |
 | literature-research | REMOVE from this workspace | PubMed research; zero overlap with any project here |
-| design-website | REMOVE from this workspace | Prospect mockup generator, not used by Nexus |
+| design-website | REMOVE from this workspace | Prospect mockup generator, not used by Nexas |
 | add-webhook, modal-deploy, local-server | REMOVE from nexus mirror | Modal infra belongs to the Bussines workspace level, not this repo |
 | german-goethe, german-goethe-knowledge | REMOVE | The loop completed; German shipped 2026-07-12. Pure residue now |
 | content-engine, content-engine-knowledge | KEEP | Active marketing loop |

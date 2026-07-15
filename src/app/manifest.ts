@@ -7,8 +7,8 @@ import type { MetadataRoute } from "next";
 // (also set as themeColor in the root layout viewport).
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Nexus Work",
-    short_name: "Nexus Work",
+    name: "Nexas Work",
+    short_name: "Nexas Work",
     description:
       "Cambridge, IELTS, TOEFL, DELE and DELF exam practice, marked the moment you finish.",
     start_url: "/dashboard",

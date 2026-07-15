@@ -1,11 +1,11 @@
 {
-  "bannerTitle": "Install Nexus Work",
+  "bannerTitle": "Install Nexas Work",
   "bannerBody": "Add it to your home screen for full-screen, app-like practice.",
   "install": "Install",
   "howToInstall": "How to install",
   "iosInstructions": "Tap the Share button, then \"Add to Home Screen\".",
   "dismiss": "Dismiss",
   "offlineTitle": "You're offline",
-  "offlineBody": "Nexus Work needs a connection to load exercises. Reconnect and try again.",
+  "offlineBody": "Nexas Work needs a connection to load exercises. Reconnect and try again.",
   "retry": "Retry"
 }

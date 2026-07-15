@@ -34,7 +34,7 @@ async function generateOneImage(prompt: string): Promise<ArrayBuffer> {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
         "HTTP-Referer": process.env.OPENROUTER_REFERER ?? "http://localhost:3000",
-        "X-Title": "Nexus Work",
+        "X-Title": "Nexas Work",
       },
       body: JSON.stringify({
         model: IMAGE_MODEL,

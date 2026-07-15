@@ -31,15 +31,15 @@ const mono = IBM_Plex_Mono({
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("common");
   return {
-    title: "Nexus Work",
+    title: "Nexas Work",
     description: t("meta.description"),
-    applicationName: "Nexus Work",
+    applicationName: "Nexas Work",
     // Installed-PWA (iOS) meta: standalone-capable, app title, and a status bar
     // style that suits the light paper background. Paired with the manifest.
     appleWebApp: {
       capable: true,
       statusBarStyle: "default",
-      title: "Nexus Work",
+      title: "Nexas Work",
     },
   };
 }

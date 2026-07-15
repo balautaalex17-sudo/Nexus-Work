@@ -1,6 +1,6 @@
 # Secret Rotation Policy
 
-Policy for rotating the server-side secrets that power Nexus Work. All of these live
+Policy for rotating the server-side secrets that power Nexas Work. All of these live
 as Vercel environment variables (project `nexus-work`, Settings → Environment
 Variables) and in the local `.env.local` (gitignored). They are **user-managed**:
 Claude/tooling cannot write Vercel env vars, so rotation is always a manual step by

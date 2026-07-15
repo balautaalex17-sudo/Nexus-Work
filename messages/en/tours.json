@@ -10,7 +10,7 @@
   "settings": {
     "intro": {
       "title": "Settings",
-      "body": "Change how Nexus works for you. Here are the main ones."
+      "body": "Change how Nexas works for you. Here are the main ones."
     },
     "profile": {
       "title": "Your profile",
@@ -76,7 +76,7 @@
   "placement": {
     "intro": {
       "title": "Find your level",
-      "body": "This test finds your level so Nexus can match it. It gets harder when you're right and easier when you're wrong. Answer honestly. Nothing here counts against your progress."
+      "body": "This test finds your level so Nexas can match it. It gets harder when you're right and easier when you're wrong. Answer honestly. Nothing here counts against your progress."
     },
     "finish": {
       "title": "After the test",
@@ -202,7 +202,7 @@
   "vocab": {
     "intro": {
       "title": "Vocabulary",
-      "body": "Every word you save while reading lands here. Nexus brings each one back for review at the right time."
+      "body": "Every word you save while reading lands here. Nexas brings each one back for review at the right time."
     },
     "stats": {
       "title": "Your word count",

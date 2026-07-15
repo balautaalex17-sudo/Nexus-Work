@@ -119,5 +119,5 @@ Group them in the interview as listed; do not go one-by-one unless Alex wants to
    - AGENTS.md (if decided yes): distill ONLY these from `nexus-work/.claude/CLAUDE.md`: About/Tech stack/commands, Conventions, the "Never do" list, and the deploy guardrails (master = production, never push it without an explicit ask; secrets never committed; migrations must be applied to the live DB, files alone are not applied). Hard cap 80 lines. Do NOT copy any part of "Lessons learned".
    - Rows marked "(manual)" are Alex's browser tasks: list them at the end, do not attempt.
 8. **Never touch:** `~/.codex/auth.json`, any `.env*` file, `~/.claude.json`, `~/.claude/settings.json`, anything under `~/.claude/projects/`, any `.claude/CLAUDE.md`.
-9. **Nexus repo hygiene:** the only files you may change inside the repo are this brief (Decision column) and `AGENTS.md`. Do not commit; leave changes visible in `git status`.
+9. **Nexas repo hygiene:** the only files you may change inside the repo are this brief (Decision column) and `AGENTS.md`. Do not commit; leave changes visible in `git status`.
 10. **Final report:** every folder deleted, every folder ported, the AGENTS.md if written, skipped rows, and the manual task list for Alex.
