@@ -22,6 +22,31 @@ export function languageName(code: string | null | undefined): string {
 const glossCache = new Map<string, string>(); // "from|to|word" -> gloss
 const MAX_CACHE = 5000;
 
+// FNV-1a 32-bit hash (hex string) — cheap, dependency-free way to key a cache
+// entry by sentence CONTENT without storing the whole sentence in the key.
+function fnv1a(s: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16);
+}
+
+// A word's fuller entry depends on the SENTENCE it appears in (the same word
+// can mean something different two sentences apart), so the key must fold in
+// sentence content, not just the word.
+export function wordEntryKey(word: string, sentence: string): string {
+  return `${word.toLowerCase().trim()}#${fnv1a(sentence.trim())}`;
+}
+
+// In-memory second-tap entry cache (this instance only) — a repeat tap on a
+// warm Fluid Compute instance is free. The durable, shared-across-learners
+// layer lives on leveled_articles.body.entries (see feed.ts), keyed the same
+// way; this is just the fast local hit before that round-trip.
+const entryCache = new Map<string, WordEntry>(); // "from|to|word#sentenceHash" -> entry
+const MAX_ENTRY_CACHE = 2000;
+
 // Batch translation sends bare words with no sentence context, so a word that
 // needs grammatical context to translate correctly (German's der/die/das/den —
 // all "the", but the right Romanian form depends on gender/case the model can't
@@ -60,7 +85,15 @@ function translateSignal(): AbortSignal {
 // salvage parser below is the safety net for when it still happens.
 const GLOSS_CHUNK_SIZE = 40;
 const GLOSS_CHUNK_MAX_TOKENS = 900;
-const GLOSS_CHUNK_CONCURRENCY = 3;
+const GLOSS_CHUNK_CONCURRENCY = 5;
+
+// Gloss batches and word entries default to a fast model: a 40-word chunk is
+// output-bound (~350 tokens), so the default haiku's ~115-125 tok/s makes it
+// ~3s while flash serves the same chunk in ~1-1.5s — and flash already handles
+// the leveling + landing-demo gloss pipelines. An explicit `model` param (the
+// landing demo passes its own) still wins. Override via OPENROUTER_GLOSS_MODEL
+// (trim+fallback so a blank env var can't silently select "").
+const GLOSS_MODEL = process.env.OPENROUTER_GLOSS_MODEL?.trim() || "google/gemini-3.5-flash";
 
 function chunk<T>(items: T[], size: number): T[][] {
   const out: T[][] = [];
@@ -91,31 +124,41 @@ function salvagePairs(text: string): Record<string, string> {
   return out;
 }
 
+// The model does not always honor the {"glosses": {...}} wrapper — flash in
+// particular sometimes returns the BARE word->gloss map (valid JSON, so the
+// old `parsed.glosses ?? {}` silently discarded a perfect batch). Accept the
+// wrapper first, then a flat all-string-values object, else signal "not a map".
+function asGlossMap(parsed: unknown): Record<string, unknown> | null {
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+  const obj = parsed as Record<string, unknown>;
+  if (obj.glosses && typeof obj.glosses === "object" && !Array.isArray(obj.glosses)) {
+    return obj.glosses as Record<string, unknown>;
+  }
+  const values = Object.values(obj);
+  if (values.length > 0 && values.every((v) => typeof v === "string")) return obj;
+  return null;
+}
+
 async function callGlossBatch(prompt: string, model?: string): Promise<Record<string, unknown>> {
   const raw = await chatCompletion({
     prompt,
-    model,
+    model: model ?? GLOSS_MODEL,
     json: true,
     temperature: 0.2,
     maxTokens: GLOSS_CHUNK_MAX_TOKENS,
     signal: translateSignal(),
   });
   const stripped = stripJsonFence(raw);
-  try {
-    const parsed = JSON.parse(stripped) as { glosses?: Record<string, unknown> };
-    return parsed.glosses ?? {};
-  } catch {
-    const candidate = extractFirstJsonObject(stripped);
-    if (candidate) {
-      try {
-        const parsed = JSON.parse(candidate) as { glosses?: Record<string, unknown> };
-        return parsed.glosses ?? {};
-      } catch {
-        // Fall through to salvage.
-      }
+  for (const candidate of [stripped, extractFirstJsonObject(stripped)]) {
+    if (!candidate) continue;
+    try {
+      const map = asGlossMap(JSON.parse(candidate));
+      if (map) return map;
+    } catch {
+      // Not parseable as-is — try the next candidate, then salvage.
     }
-    return salvagePairs(stripped);
   }
+  return salvagePairs(stripped);
 }
 
 /**
@@ -201,9 +244,13 @@ export async function translateWordEntry(
   sentence: string,
   fromLang: string,
   toLang: string,
+  model?: string,
 ): Promise<WordEntry | null> {
   const w = word.toLowerCase().trim();
   if (!w) return null;
+  const key = `${fromLang}|${toLang}|${wordEntryKey(w, sentence)}`;
+  const cached = entryCache.get(key);
+  if (cached) return cached;
   const sameLang = fromLang === toLang;
   const prompt = [
     `The ${fromLang} word "${w}" appears in this sentence: ${JSON.stringify(sentence)}.`,
@@ -217,17 +264,20 @@ export async function translateWordEntry(
   try {
     const parsed = await chatJson<{ gloss?: string; partOfSpeech?: string; example?: string }>({
       prompt,
+      model: model ?? GLOSS_MODEL,
       temperature: 0.2,
       maxTokens: 300,
       signal: translateSignal(),
     });
     const gloss = (parsed.gloss ?? "").trim();
     if (!gloss) return null;
-    return {
+    const entry: WordEntry = {
       gloss,
       partOfSpeech: (parsed.partOfSpeech ?? "").trim() || undefined,
       example: (parsed.example ?? "").trim() || undefined,
     };
+    if (entryCache.size < MAX_ENTRY_CACHE) entryCache.set(key, entry);
+    return entry;
   } catch (error) {
     console.error("[translate] translateWordEntry failed", error);
     return null;

@@ -5,10 +5,12 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { safeActionError } from "@/lib/errors";
 import { resolveLocale } from "@/i18n/locale";
 import type { SessionStatus } from "@/lib/teaching";
 import {
+  getArticleEntries,
   getArticleGlossSource,
   getArticleNeighbors,
   getFeed,
@@ -17,11 +19,12 @@ import {
   getOrLevelArticle,
   getRelatedArticles,
   recordArticleOpen,
+  saveArticleEntries,
   saveArticleGlosses,
 } from "@/lib/teaching/news/feed";
 import { predictOpens } from "@/lib/teaching/news/predictOpens";
-import { warmArticles, MAX_PREGLOSS_WORDS } from "@/lib/teaching/news/warm";
-import { warmDisabled } from "@/lib/teaching/news/warmGuards";
+import { warmArticles, MAX_PREGLOSS_WORDS, prewarmLearnLanguage } from "@/lib/teaching/news/warm";
+import { warmDisabled, acquireWarmLock, consumeWarmBudget } from "@/lib/teaching/news/warmGuards";
 import { resolveNativeLang } from "@/lib/teaching/nativeLang";
 import { extractTrending } from "@/lib/teaching/news/trending";
 import { getSubtopics } from "@/lib/teaching/news/subtopics";
@@ -41,8 +44,8 @@ import type {
   WordEntry,
 } from "@/lib/teaching/feedTypes";
 import { extractAllWords, normalizeWord } from "@/lib/teaching/words";
-import { languageName, translateWordEntry, translateWords } from "@/lib/teaching/translate";
-import { contentLanguageForExam, isLearnLang, normalizeLearnLang } from "@/lib/teaching/language";
+import { languageName, translateWordEntry, translateWords, wordEntryKey } from "@/lib/teaching/translate";
+import { contentLanguageForExam, isLearnLang, normalizeLearnLang, LEARN_LANGUAGES } from "@/lib/teaching/language";
 import { availableTopics, theoryListItems } from "@/lib/teaching/theory";
 import type { TheoryListItem, TheoryTopicId } from "@/lib/teaching/theory/types";
 import { harvestCandidates, firstContextFor } from "@/lib/teaching/graph/harvest";
@@ -280,14 +283,26 @@ export async function setLearnLanguageAction(code: string): Promise<{ ok: true }
     if (!userId) return { error: "Unauthorized" };
     const { data: prof } = await supabase
       .from("profiles")
-      .select("preferences")
+      .select("preferences, cefr_level")
       .eq("id", userId)
-      .maybeSingle<{ preferences: Record<string, unknown> | null }>();
+      .maybeSingle<{ preferences: Record<string, unknown> | null; cefr_level: string | null }>();
     const prev = (prof?.preferences ?? {}) as Record<string, unknown>;
     const prevLearn = (prev.learn ?? {}) as Record<string, unknown>;
     const preferences = { ...prev, learn: { ...prevLearn, contentLanguage: code } };
     const { error } = await supabase.from("profiles").update({ preferences }).eq("id", userId);
     if (error) return { error: safeActionError(error, "Could not save your language.") };
+
+    // F2: bank the switched-to language's anchor feed right away (post-response)
+    // so the learner's next feed loads warm, and the first article opens glossed.
+    // l1/level/topic are resolved IN-REQUEST — after() must not touch request scope.
+    if (!warmDisabled()) {
+      const anchor = typeof prevLearn.topic === "string" ? prevLearn.topic : null;
+      const level = (prof?.cefr_level ?? "B1") as string;
+      if (anchor) {
+        const l1 = await resolveNativeLang(supabase, userId);
+        after(() => prewarmLearnLanguage(code, [anchor], level, l1));
+      }
+    }
     return { ok: true };
   } catch (error) {
     return { error: safeActionError(error, "Could not save your language.") };
@@ -334,6 +349,23 @@ function scheduleFeedWarm(
 
 const NO_AFFINITY = { anchorTopic: null, affinityTopics: [] as string[] };
 
+/**
+ * Post-response prewarm of the OTHER content languages' anchor cell (F2): banks
+ * es/fr/de (or en) for the topic the learner is reading now, so a later language
+ * switch serves from the bank instead of the ~10s cold pipeline. Peek-first in
+ * the warm layer makes the steady-state cost ~three head-count queries.
+ */
+function scheduleAltLanguagePrewarm(currentLang: string, anchorTopic: string | null | undefined, level: string): void {
+  const topic = anchorTopic?.trim();
+  if (warmDisabled() || !topic) return;
+  after(async () => {
+    for (const alt of LEARN_LANGUAGES) {
+      if (alt.code === currentLang) continue;
+      await prewarmLearnLanguage(alt.code, [topic], level, null);
+    }
+  });
+}
+
 /** A topic feed of real, AI-leveled news at the learner's CEFR level. */
 export async function getFeedAction(
   topic: string,
@@ -358,6 +390,7 @@ export async function getFeedAction(
       warmDisabled() ? Promise.resolve(null) : resolveNativeLang(supabase, userId),
     ]);
     scheduleFeedWarm(feed, l1, NO_AFFINITY);
+    scheduleAltLanguagePrewarm(resolvedLang, topic, resolvedLevel);
     return { feed };
   } catch (error) {
     return { error: safeActionError(error, "Could not load the feed.") };
@@ -392,6 +425,7 @@ export async function getForYouFeedAction(
       anchorTopic: topics.find((t) => t.anchor)?.topic ?? null,
       affinityTopics: topics.filter((t) => !t.anchor).map((t) => t.topic),
     });
+    scheduleAltLanguagePrewarm(resolvedLang, topics.find((t) => t.anchor)?.topic ?? null, resolvedLevel);
     return { feed };
   } catch (error) {
     return { error: safeActionError(error, "Could not load your feed.") };
@@ -735,6 +769,7 @@ const entrySchema = z.object({
   // to be hardcoded "English", which garbled second-tap lookups on Spanish/French
   // Learn content. Optional + defaults to English so older callers still work.
   sourceLang: z.string().max(8).optional(),
+  articleId: z.string().max(80).nullish(),
 });
 
 /** The fuller second-tap entry for one word in its sentence (sense + POS + example). */
@@ -749,10 +784,34 @@ export async function wordEntryAction(
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
 
-    const toLang = languageName(await resolveNativeLang(supabase, userId));
+    const l1 = (await resolveNativeLang(supabase, userId)) ?? "en";
+    const toLang = languageName(l1);
     const fromLang = languageName(parsed.data.sourceLang ?? "en");
-    const entry = await translateWordEntry(parsed.data.word, parsed.data.sentence ?? "", fromLang, toLang);
+    const sentence = parsed.data.sentence ?? "";
+    const articleId = parsed.data.articleId ?? null;
+    const key = wordEntryKey(parsed.data.word, sentence);
+
+    // Durable per-article cache (F1): any learner with the same L1 tapping the
+    // same word in this article gets the stored entry — no AI call, no cold-start
+    // penalty. Best-effort: a cache failure falls through to the live lookup.
+    if (articleId) {
+      try {
+        const cached = (await getArticleEntries(articleId, l1))[key];
+        if (cached?.gloss) return { entry: cached };
+      } catch {
+        // fall through to the live lookup
+      }
+    }
+
+    const entry = await translateWordEntry(parsed.data.word, sentence, fromLang, toLang);
     if (!entry) return { error: "No entry." };
+    if (articleId) {
+      try {
+        await saveArticleEntries(articleId, l1, key, entry);
+      } catch {
+        // best-effort save; the entry still returns
+      }
+    }
     return { entry };
   } catch (error) {
     return { error: safeActionError(error, "Could not look up the word.") };
@@ -998,23 +1057,19 @@ export async function getOnboardingProgressAction(): Promise<
 // A word promoted to "learning"/"known" by passive exposure (never explicitly
 // tapped) has no gloss — harvestWords/promoteExposedWords never set one. The
 // Vocabulary tab hides the blank line, but the flashcard deck reveals it with
-// nothing to show. Fill it in on load: translate FROM the word's own content
-// language INTO the learner's resolved language (native_language, falling
-// back to the UI language — same resolveNativeLang used everywhere else),
-// then cache it back onto word_knowledge so the next load is free. Capped so
-// a learner with hundreds of gloss-less words doesn't trigger a huge batch on
-// one request — it just fills in a little more each time.
+// `gloss || word` in the meantime, so it is safe to serve unfilled. F3: fill it
+// in the BACKGROUND after the response is sent (scheduleVocabGlossFill below) —
+// translate FROM the word's own content language INTO the learner's resolved
+// language, then cache it back onto word_knowledge so the next load is free.
+// Capped so a learner with hundreds of gloss-less words doesn't trigger a huge
+// batch on one request — it just fills in a little more each time.
 const MAX_VOCAB_GLOSS_FILL = 60;
 
-async function fillMissingGlosses(
-  supabase: SupabaseClient,
-  userId: string,
-  words: VocabularyWord[],
-): Promise<VocabularyWord[]> {
+async function fillMissingGlosses(userId: string, words: VocabularyWord[], toLang: string): Promise<void> {
   const missing = words.filter((w) => !w.gloss).slice(0, MAX_VOCAB_GLOSS_FILL);
-  if (missing.length === 0) return words;
+  if (missing.length === 0) return;
 
-  const toLang = languageName(await resolveNativeLang(supabase, userId));
+  const admin = createAdminClient();
   const byLang = new Map<string, VocabularyWord[]>();
   for (const w of missing) {
     const list = byLang.get(w.language) ?? [];
@@ -1023,31 +1078,48 @@ async function fillMissingGlosses(
   }
 
   const fresh = new Map<string, string>(); // `${language}|${lemma}` -> gloss
-  await Promise.all(
-    Array.from(byLang.entries()).map(async ([lang, group]) => {
-      const glosses = await translateWords(
-        group.map((w) => w.lemma),
-        languageName(lang),
-        toLang,
-      );
-      for (const w of group) {
-        const gloss = glosses[w.lemma];
-        if (gloss) fresh.set(`${lang}|${w.lemma}`, gloss);
-      }
-    }),
-  );
-  if (fresh.size === 0) return words;
+  // Sequential, not Promise.all — this runs in the background (after()) and
+  // must not fan out on the shared AI semaphore.
+  for (const [lang, group] of byLang.entries()) {
+    const glosses = await translateWords(
+      group.map((w) => w.lemma),
+      languageName(lang),
+      toLang,
+    );
+    for (const w of group) {
+      const gloss = glosses[w.lemma];
+      if (gloss) fresh.set(`${lang}|${w.lemma}`, gloss);
+    }
+  }
+  if (fresh.size === 0) return;
 
   await Promise.all(
     Array.from(fresh.entries()).map(([key, gloss]) => {
       const [lang, lemma] = key.split("|");
-      return supabase.from("word_knowledge").update({ gloss }).eq("user_id", userId).eq("language", lang).eq("lemma", lemma);
+      return admin.from("word_knowledge").update({ gloss }).eq("user_id", userId).eq("language", lang).eq("lemma", lemma);
     }),
   );
+}
 
-  return words.map((w) => {
-    const gloss = fresh.get(`${w.language}|${w.lemma}`);
-    return gloss ? { ...w, gloss } : w;
+/**
+ * F3: run the gloss fill AFTER the response is sent, so the Vocabulary tab
+ * serves at DB speed even when stored words are missing glosses. Guarded like
+ * every background AI path: kill switch, a short per-user lock (double-open of
+ * the tab must not double-spend), and the shared warm budget sized to the
+ * actual chunk count. Best-effort; the serve already returned.
+ */
+function scheduleVocabGlossFill(userId: string, words: VocabularyWord[], toLang: string): void {
+  const missing = words.filter((w) => !w.gloss);
+  if (warmDisabled() || missing.length === 0) return;
+  after(async () => {
+    try {
+      if (!(await acquireWarmLock(`vocabfill:${userId}`, 120))) return;
+      const cost = Math.max(1, Math.ceil(Math.min(missing.length, MAX_VOCAB_GLOSS_FILL) / 40));
+      if (!(await consumeWarmBudget(cost))) return;
+      await fillMissingGlosses(userId, words, toLang);
+    } catch (error) {
+      console.error("[teaching] scheduleVocabGlossFill failed", error);
+    }
   });
 }
 
@@ -1074,14 +1146,19 @@ export async function getVocabularyAction(language?: string): Promise<
       getDueReviewCount(supabase, userId, new Date(), lang),
       getUnknownWords(supabase, userId, 24, lang),
     ]);
-    const words = await fillMissingGlosses(supabase, userId, vocab.words);
+    // Resolve the gloss target language IN-REQUEST (request-scoped), only when
+    // something actually needs filling; the fill itself runs post-response.
+    if (!warmDisabled() && vocab.words.some((w) => !w.gloss)) {
+      const toLang = languageName(await resolveNativeLang(supabase, userId));
+      scheduleVocabGlossFill(userId, vocab.words, toLang);
+    }
     const horizon = computeHorizon({
       wordsKnown: graph.known,
       learning: graph.learning,
       exposed: graph.exposed,
       dueCount,
     });
-    return { words, stats: vocab.stats, horizon, unknown };
+    return { words: vocab.words, stats: vocab.stats, horizon, unknown };
   } catch (error) {
     return { error: safeActionError(error, "Could not load your words.") };
   }

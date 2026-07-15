@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getFeed } from "@/lib/teaching/news/feed";
-import { warmArticles } from "@/lib/teaching/news/warm";
+import { warmArticles, prewarmLearnLanguage } from "@/lib/teaching/news/warm";
 import { warmDisabled } from "@/lib/teaching/news/warmGuards";
 import { predictOpens } from "@/lib/teaching/news/predictOpens";
 import { nativeLangFromProfile } from "@/lib/teaching/nativeLang";
+import { LEARN_LANGUAGES } from "@/lib/teaching/language";
 
 // Instant Learn cron topper (spec §5): once daily (Vercel Hobby caps crons at
 // once/day — an hourly schedule is REJECTED at deploy and silently produces no
@@ -19,6 +20,7 @@ export const maxDuration = 300;
 const ACTIVE_DAYS = 7;
 const USER_CAP = 20; // bounded run; budget + locks bound spend further
 const WARM_PER_USER = 3;
+const ALT_LANG_USER_CAP = 5; // F2: only the first few users also get their OTHER languages banked
 
 interface ProfRow {
   id: string;
@@ -51,7 +53,8 @@ export async function GET(req: Request) {
   const userIds = [...new Set((sessions ?? []).map((s) => s.user_id))].slice(0, USER_CAP);
 
   let warmed = 0;
-  for (const userId of userIds) {
+  for (let i = 0; i < userIds.length; i++) {
+    const userId = userIds[i];
     try {
       const { data: prof } = await admin
         .from("profiles")
@@ -78,6 +81,16 @@ export async function GET(req: Request) {
       );
       await warmArticles(ids, l1); // synchronous here — the cron IS the background
       warmed += ids.length;
+
+      // F2: also bank this learner's OTHER content languages, bounded to the
+      // first few users — peek-first in prewarmLearnLanguage makes this ~free
+      // on days the cells are already banked; budget + locks bound cold bursts.
+      if (i < ALT_LANG_USER_CAP) {
+        for (const alt of LEARN_LANGUAGES) {
+          if (alt.code === language) continue;
+          await prewarmLearnLanguage(alt.code, [anchor], level, l1);
+        }
+      }
     } catch (error) {
       console.error("[warm] cron user failed", userId, error);
     }

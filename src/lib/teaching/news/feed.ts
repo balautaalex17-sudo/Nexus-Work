@@ -4,7 +4,7 @@ import crypto from "crypto";
 import { after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { warmDisabled, acquireWarmLock, consumeWarmBudget } from "@/lib/teaching/news/warmGuards";
-import type { FeedArticle, ReadableArticle } from "@/lib/teaching/feedTypes";
+import type { FeedArticle, ReadableArticle, WordEntry } from "@/lib/teaching/feedTypes";
 import type { DerivedTopic } from "@/lib/teaching/forYouTopics";
 import { runWithConcurrency } from "@/lib/concurrency";
 import { fetchCandidates, type RawNewsItem } from "./provider";
@@ -24,9 +24,9 @@ const FEED_TTL_MS = 60 * 60 * 1000; // freshness mark: past this, serve + backgr
 /** Article-bank viability (Instant Learn spec §1): banked rows are feed-servable
  *  this long. Matches RECENT_WINDOW_MS so feeds and rails agree on "current". */
 export const FEED_VIABLE_MS = 3 * 24 * 60 * 60 * 1000;
-const FEED_REFRESH_LOCK_TTL = 180; // seconds; one background top-up per topic cell
-const FEED_REFRESH_COST = 3; // expandQueries + levelHeadlines ≈ 2-3 AI calls
-const FEED_MIN_CACHED = 6; // a "warm" feed needs at least this many recent rows
+export const FEED_REFRESH_LOCK_TTL = 180; // seconds; one background top-up per topic cell
+export const FEED_REFRESH_COST = 3; // expandQueries + levelHeadlines ≈ 2-3 AI calls
+export const FEED_MIN_CACHED = 6; // a "warm" feed needs at least this many recent rows
 const FEED_LIMIT = 14; // portal depth: hero + rail + top picks + latest list
 const ENRICH_CONCURRENCY = 18; // ≥ candidate pool → a single best-effort enrich wave
 // Partition window for most-read / related / neighbors: wider than the 1h feed
@@ -55,6 +55,9 @@ interface ArticleBody {
   // Per-L1 pre-glossed word maps, keyed by language code (e.g. "ro" -> { word -> gloss }).
   // Shared across all learners with the same native language (U5).
   glosses?: Record<string, Record<string, string>>;
+  // Per-L1 cached word ENTRIES (second-tap sense+POS+example), keyed by language
+  // code then by wordEntryKey ("word#sentenceHash"). Shared across learners (F1).
+  entries?: Record<string, Record<string, WordEntry>>;
 }
 
 interface ArticleRow {
@@ -593,5 +596,48 @@ export async function saveArticleGlosses(
   await admin
     .from("leveled_articles")
     .update({ body: { ...body, glosses }, last_used_at: new Date().toISOString() })
+    .eq("id", id);
+}
+
+/** Read one L1's cached second-tap word entries for an article (F1's durable
+ *  layer — shared across every learner with that native language). */
+export async function getArticleEntries(
+  id: string,
+  langCode: string,
+): Promise<Record<string, WordEntry>> {
+  const admin = createAdminClient();
+  const { data } = await admin
+    .from("leveled_articles")
+    .select("body")
+    .eq("id", id)
+    .maybeSingle<{ body: ArticleBody }>();
+  if (!data) return {};
+  return data.body?.entries?.[langCode] ?? {};
+}
+
+/** Persist one word entry into the shared article row's per-L1 entry cache.
+ *  Bounded per language so the jsonb column can't grow unbounded on a
+ *  heavily-tapped article. */
+export async function saveArticleEntries(
+  id: string,
+  langCode: string,
+  key: string,
+  entry: WordEntry,
+): Promise<void> {
+  const admin = createAdminClient();
+  const { data } = await admin
+    .from("leveled_articles")
+    .select("body")
+    .eq("id", id)
+    .maybeSingle<{ body: ArticleBody }>();
+  if (!data) return;
+  const body = data.body ?? {};
+  const forLang = { ...(body.entries?.[langCode] ?? {}) };
+  if (Object.keys(forLang).length >= 400) return;
+  forLang[key] = entry;
+  const entries = { ...(body.entries ?? {}), [langCode]: forLang };
+  await admin
+    .from("leveled_articles")
+    .update({ body: { ...body, entries }, last_used_at: new Date().toISOString() })
     .eq("id", id);
 }

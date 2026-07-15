@@ -1,0 +1,29 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node 'C:\\Users\\cycla\\Documents\\Bussines\\projects\\nexus-work\\.codex\\hooks\\block-env-local-edit.mjs'",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node 'C:\\Users\\cycla\\Documents\\Bussines\\projects\\nexus-work\\.codex\\hooks\\type-check-on-edit.mjs'",
+            "timeout": 120,
+            "statusMessage": "Type-checking nexus-work..."
+          }
+        ]
+      }
+    ]
+  }
+}
