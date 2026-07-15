@@ -459,7 +459,7 @@ export function VocabularyTab({
           ))}
         </div>
 
-        <div className="order-first space-y-3 lg:order-last lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
+        <div className="order-first h-fit space-y-3 lg:order-last lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
           <aside
             aria-live="polite"
             className="min-h-[294px] rounded-2xl border border-[#DED8CF]/80 bg-[#F0EBE5]/70 p-5 sm:p-6"
