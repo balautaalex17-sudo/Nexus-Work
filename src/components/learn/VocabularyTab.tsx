@@ -395,7 +395,7 @@ export function VocabularyTab({
         </p>
       )}
 
-      <div className="flex flex-col gap-5">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.18fr)_minmax(19rem,0.82fr)]">
         <div data-tour="vocab-list" className="space-y-7">
           <div className="flex items-start justify-between gap-3 border-b border-[#DED8CF] pb-3">
             <div>
@@ -459,7 +459,7 @@ export function VocabularyTab({
           ))}
         </div>
 
-        <div className="order-first h-fit space-y-3 lg:order-last lg:grid lg:grid-cols-2 lg:gap-5 lg:space-y-0">
+        <div className="order-first h-fit space-y-3 lg:order-last lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
           <aside
             aria-live="polite"
             className="min-h-[294px] rounded-2xl border border-[#DED8CF]/80 bg-[#F0EBE5]/70 p-5 sm:p-6"
