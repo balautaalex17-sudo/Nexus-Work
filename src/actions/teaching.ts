@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { safeActionError } from "@/lib/errors";
 import { resolveLocale } from "@/i18n/locale";
 import type { SessionStatus } from "@/lib/teaching";
@@ -23,7 +24,7 @@ import {
 } from "@/lib/teaching/news/feed";
 import { predictOpens } from "@/lib/teaching/news/predictOpens";
 import { warmArticles, MAX_PREGLOSS_WORDS, prewarmLearnLanguage } from "@/lib/teaching/news/warm";
-import { warmDisabled } from "@/lib/teaching/news/warmGuards";
+import { warmDisabled, acquireWarmLock, consumeWarmBudget } from "@/lib/teaching/news/warmGuards";
 import { resolveNativeLang } from "@/lib/teaching/nativeLang";
 import { extractTrending } from "@/lib/teaching/news/trending";
 import { getSubtopics } from "@/lib/teaching/news/subtopics";
@@ -1056,23 +1057,19 @@ export async function getOnboardingProgressAction(): Promise<
 // A word promoted to "learning"/"known" by passive exposure (never explicitly
 // tapped) has no gloss — harvestWords/promoteExposedWords never set one. The
 // Vocabulary tab hides the blank line, but the flashcard deck reveals it with
-// nothing to show. Fill it in on load: translate FROM the word's own content
-// language INTO the learner's resolved language (native_language, falling
-// back to the UI language — same resolveNativeLang used everywhere else),
-// then cache it back onto word_knowledge so the next load is free. Capped so
-// a learner with hundreds of gloss-less words doesn't trigger a huge batch on
-// one request — it just fills in a little more each time.
+// `gloss || word` in the meantime, so it is safe to serve unfilled. F3: fill it
+// in the BACKGROUND after the response is sent (scheduleVocabGlossFill below) —
+// translate FROM the word's own content language INTO the learner's resolved
+// language, then cache it back onto word_knowledge so the next load is free.
+// Capped so a learner with hundreds of gloss-less words doesn't trigger a huge
+// batch on one request — it just fills in a little more each time.
 const MAX_VOCAB_GLOSS_FILL = 60;
 
-async function fillMissingGlosses(
-  supabase: SupabaseClient,
-  userId: string,
-  words: VocabularyWord[],
-): Promise<VocabularyWord[]> {
+async function fillMissingGlosses(userId: string, words: VocabularyWord[], toLang: string): Promise<void> {
   const missing = words.filter((w) => !w.gloss).slice(0, MAX_VOCAB_GLOSS_FILL);
-  if (missing.length === 0) return words;
+  if (missing.length === 0) return;
 
-  const toLang = languageName(await resolveNativeLang(supabase, userId));
+  const admin = createAdminClient();
   const byLang = new Map<string, VocabularyWord[]>();
   for (const w of missing) {
     const list = byLang.get(w.language) ?? [];
@@ -1081,31 +1078,48 @@ async function fillMissingGlosses(
   }
 
   const fresh = new Map<string, string>(); // `${language}|${lemma}` -> gloss
-  await Promise.all(
-    Array.from(byLang.entries()).map(async ([lang, group]) => {
-      const glosses = await translateWords(
-        group.map((w) => w.lemma),
-        languageName(lang),
-        toLang,
-      );
-      for (const w of group) {
-        const gloss = glosses[w.lemma];
-        if (gloss) fresh.set(`${lang}|${w.lemma}`, gloss);
-      }
-    }),
-  );
-  if (fresh.size === 0) return words;
+  // Sequential, not Promise.all — this runs in the background (after()) and
+  // must not fan out on the shared AI semaphore.
+  for (const [lang, group] of byLang.entries()) {
+    const glosses = await translateWords(
+      group.map((w) => w.lemma),
+      languageName(lang),
+      toLang,
+    );
+    for (const w of group) {
+      const gloss = glosses[w.lemma];
+      if (gloss) fresh.set(`${lang}|${w.lemma}`, gloss);
+    }
+  }
+  if (fresh.size === 0) return;
 
   await Promise.all(
     Array.from(fresh.entries()).map(([key, gloss]) => {
       const [lang, lemma] = key.split("|");
-      return supabase.from("word_knowledge").update({ gloss }).eq("user_id", userId).eq("language", lang).eq("lemma", lemma);
+      return admin.from("word_knowledge").update({ gloss }).eq("user_id", userId).eq("language", lang).eq("lemma", lemma);
     }),
   );
+}
 
-  return words.map((w) => {
-    const gloss = fresh.get(`${w.language}|${w.lemma}`);
-    return gloss ? { ...w, gloss } : w;
+/**
+ * F3: run the gloss fill AFTER the response is sent, so the Vocabulary tab
+ * serves at DB speed even when stored words are missing glosses. Guarded like
+ * every background AI path: kill switch, a short per-user lock (double-open of
+ * the tab must not double-spend), and the shared warm budget sized to the
+ * actual chunk count. Best-effort; the serve already returned.
+ */
+function scheduleVocabGlossFill(userId: string, words: VocabularyWord[], toLang: string): void {
+  const missing = words.filter((w) => !w.gloss);
+  if (warmDisabled() || missing.length === 0) return;
+  after(async () => {
+    try {
+      if (!(await acquireWarmLock(`vocabfill:${userId}`, 120))) return;
+      const cost = Math.max(1, Math.ceil(Math.min(missing.length, MAX_VOCAB_GLOSS_FILL) / 40));
+      if (!(await consumeWarmBudget(cost))) return;
+      await fillMissingGlosses(userId, words, toLang);
+    } catch (error) {
+      console.error("[teaching] scheduleVocabGlossFill failed", error);
+    }
   });
 }
 
@@ -1132,14 +1146,19 @@ export async function getVocabularyAction(language?: string): Promise<
       getDueReviewCount(supabase, userId, new Date(), lang),
       getUnknownWords(supabase, userId, 24, lang),
     ]);
-    const words = await fillMissingGlosses(supabase, userId, vocab.words);
+    // Resolve the gloss target language IN-REQUEST (request-scoped), only when
+    // something actually needs filling; the fill itself runs post-response.
+    if (!warmDisabled() && vocab.words.some((w) => !w.gloss)) {
+      const toLang = languageName(await resolveNativeLang(supabase, userId));
+      scheduleVocabGlossFill(userId, vocab.words, toLang);
+    }
     const horizon = computeHorizon({
       wordsKnown: graph.known,
       learning: graph.learning,
       exposed: graph.exposed,
       dueCount,
     });
-    return { words, stats: vocab.stats, horizon, unknown };
+    return { words: vocab.words, stats: vocab.stats, horizon, unknown };
   } catch (error) {
     return { error: safeActionError(error, "Could not load your words.") };
   }
