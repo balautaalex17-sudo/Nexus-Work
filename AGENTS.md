@@ -29,7 +29,7 @@ No test runner configured.
 
 ### UI polish rule
 
-For every UI change across the app, always run a final Codex polish pass before finishing. Check spacing, visual hierarchy, responsive behavior, accessibility, and interaction details.
+For every UI change across the app, always run `codex/polish` before finishing. Check spacing, visual hierarchy, responsive behavior, accessibility, and interaction details.
 
 ### After every change, respond with
 
