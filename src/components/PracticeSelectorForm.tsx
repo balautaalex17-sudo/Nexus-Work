@@ -84,11 +84,11 @@ export function PracticeSelectorForm({ initialExam }: { initialExam?: Exam }) {
   // when they clicked. Picking an exam low in the list (exam families run
   // long — Cambridge/IELTS/DELE/DELF/Goethe) leaves the "parts" view — always
   // shorter than the full exam catalog — with a scroll position beyond its
-  // new max height, which the browser clamps to the bottom. Reset to top on
-  // every step change so every exam/part opens at the top, not just the ones
-  // near the top of the list.
+  // new max height, which the browser clamps to the bottom. Jump to the top
+  // instantly: a smooth scroll here starts after the clamp, so the user first
+  // sees the bottom of the new view and then watches it crawl upward.
   const scrollToTop = () => {
-    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+    if (typeof window !== "undefined") window.scrollTo(0, 0);
   };
 
   // Keep genre valid when the user switches level or part.
