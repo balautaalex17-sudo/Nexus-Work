@@ -30,7 +30,6 @@ export function MistakePracticeSession({
   drillTitle,
   drillDescription,
   itemKind = "mistake",
-  onOpenDrillSets,
   onOpenMistakes,
 }: MistakePracticeSessionProps) {
   const t = useTranslations("mistakes");
@@ -246,14 +245,6 @@ export function MistakePracticeSession({
 
       <ActionBar
         sticky
-        nav={[
-          onOpenDrillSets
-            ? { label: t("tab.drill"), onClick: onOpenDrillSets }
-            : { label: t("tab.drill"), href: "/dashboard/mistakes?mode=drill" },
-          onOpenMistakes
-            ? { label: t("title"), onClick: onOpenMistakes }
-            : { label: t("title"), href: "/dashboard/mistakes" },
-        ]}
         progress={{
           label: t("session.answeredOf", { answered: answeredCount, total: keyedMistakes.length }),
           percent: progressPercent,
@@ -261,7 +252,12 @@ export function MistakePracticeSession({
             ? t("session.latestScore", { score: score.score, max: score.maxScore })
             : undefined,
         }}
-        secondary={[{ label: t("session.practiceElse"), href: "/practice" }]}
+        secondary={[
+          onOpenMistakes
+            ? { label: t("title"), onClick: onOpenMistakes }
+            : { label: t("title"), href: "/dashboard/mistakes" },
+          { label: t("session.practiceElse"), href: "/practice" },
+        ]}
         primary={{
           label: pending ? t("session.checking") : t("session.gradeDrill"),
           onClick: submit,

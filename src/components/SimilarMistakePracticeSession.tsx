@@ -377,19 +377,16 @@ export function SimilarMistakePracticeSession({
       {phase.kind === "ready" || phase.kind === "grading" ? (
         <ActionBar
           sticky
-          nav={[
-            onOpenDrillSets
-              ? { label: t("tab.drill"), onClick: onOpenDrillSets }
-              : { label: t("tab.drill"), href: "/dashboard/mistakes?mode=drill" },
-            onOpenMistakes
-              ? { label: t("title"), onClick: onOpenMistakes }
-              : { label: t("title"), href: "/dashboard/mistakes" },
-          ]}
           progress={{
             label: t("session.answeredOf", { answered: answeredCount, total: drills.length }),
             percent: progressPercent,
           }}
-          secondary={[{ label: t("session.practiceElse"), href: "/practice" }]}
+          secondary={[
+            onOpenMistakes
+              ? { label: t("title"), onClick: onOpenMistakes }
+              : { label: t("title"), href: "/dashboard/mistakes" },
+            { label: t("session.practiceElse"), href: "/practice" },
+          ]}
           primary={{
             label: gradeButtonLabel,
             onClick: grade,
