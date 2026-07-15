@@ -29,7 +29,26 @@ No test runner configured.
 
 ### UI polish rule
 
-For every UI change across the app, always run `codex/polish` before finishing. Check spacing, visual hierarchy, responsive behavior, accessibility, and interaction details.
+For every UI change across the app, run this design-improvement loop before finishing. Complete exactly three iterations. In each iteration, perform the four roles separately and apply the Editor's revision to the code before starting the next iteration.
+
+1. **Designer:** Create or revise the layout from the current requirements. Reuse the existing design system and components before creating new patterns.
+2. **UX Critic:** Critique the visible result without defending it. Check unclear hierarchy, wasted space, excessive visual weight, inconsistent spacing, weak task prioritization, unclear actions, generic AI-dashboard patterns, accessibility, and responsive behavior.
+3. **Student Simulator:** Assume a student sees the screen for the first time. Within five seconds, state what they would do first, why it matters, how long it appears to take, whether weekly progress is understandable, and what causes hesitation or confusion.
+4. **Editor:** Revise the actual implementation using the critic and student feedback. Do not only describe the changes.
+
+After every iteration, score the visible design from 1-10 for task hierarchy, spatial balance, information density, visual consistency, student clarity, professionalism, and resistance to generic AI-dashboard aesthetics. A score may increase only when the exact visible change responsible for the increase is named.
+
+Do not accept the design if any of these are true:
+
+- The primary next action is not identifiable within five seconds.
+- The sidebar contains unused space.
+- Completed tasks compete visually with unfinished tasks.
+- Multiple buttons appear equally important.
+- Cards use unnecessary height.
+- The design depends on decorative filler.
+- Mobile content ordering is unclear.
+
+Verify the strongest third-iteration version in the browser at desktop and mobile widths. Check keyboard focus, contrast, 44px touch targets, reduced motion, overflow, loading/error/empty states when relevant, and browser console errors. Finish with the final scorecard and remaining weaknesses.
 
 ### After every change, respond with
 
