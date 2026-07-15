@@ -80,7 +80,7 @@ export function NavPill({
           >
             <LogoMark
               size={44}
-              className="!h-9 !w-9 min-[360px]:!h-10 min-[360px]:!w-10 sm:!h-11 sm:!w-11"
+              className="!h-10 !w-10 min-[360px]:!h-11 min-[360px]:!w-11"
             />
             {/* On very narrow phones the wordmark may wrap at its space so the
                 longer translated auth actions still retain their tap area. */}

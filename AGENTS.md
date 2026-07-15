@@ -150,9 +150,9 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Lessons learned
 
-- **Non-circular logo asset replacement (2026-07-15).** For rectangular artwork used as a small app mark, trim only empty source margins, square-pad without cutting illustration details, generate a versioned 96px WebP plus the existing 192/512/Apple icon sizes, and render with `object-contain` in a subtly outlined rounded-square tile. Do not force rectangular artwork through a circular crop.
+- **Transparent illustrated logo replacement (2026-07-15).** Remove only near-white pixels connected to the outer canvas so enclosed white book pages and pale watercolor details remain opaque. Generate a versioned 192px transparent WebP for sharp 3× mobile rendering plus the existing 192/512/Apple icon sizes, and render it with `object-contain` directly on the navigation surface without a tile, shadow, ring, or circular crop.
 
-- **Mobile wordmark visibility (2026-07-15).** Keep the product name visible in the landing header instead of hiding it below 400px. Fit long localized auth actions by using a 36px emblem below 360px and 40px on normal phones, an 11–12px wordmark that may wrap only below 360px, and tighter action padding; then verify both brand and primary action retain 44px touch targets with zero page/nav overflow.
+- **Mobile wordmark visibility (2026-07-15).** Keep the product name visible in the landing header instead of hiding it below 400px. Fit long localized auth actions with a 40px emblem below 360px and 44px on normal phones, an 11–12px wordmark that may wrap only below 360px, and tighter action padding; then verify both brand and primary action retain 44px touch targets with zero page/nav overflow.
 
 - **Vocabulary accordion interaction (2026-07-15).** Keep encountered-word lists collapsed by default to reduce vertical noise; use a semantic button with `aria-expanded` + `aria-controls` for the toggle, and keep refresh as a separate 44px button so refreshing never accidentally opens or closes the list.
 
