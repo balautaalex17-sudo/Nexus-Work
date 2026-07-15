@@ -1,33 +1,43 @@
-# ExamCraft AI
+# Nexus Work
 
-ExamCraft AI is a Next.js 15 app for generating Cambridge CAE (C1) and CPE (C2) practice exercises with Gemini 2.5 Flash, then scoring and reviewing completed attempts.
+AI exam-prep and language-acquisition platform. Built for InfoEducatie 2026 by Alex (solo, 18, RO).
+
+**Live:** [examcraft-ai.vercel.app](https://examcraft-ai.vercel.app)
+
+## What it does
+
+- **Exam prep** across 10 exam families / 26 exam codes: Cambridge (KET, PET, FCE, CAE, CPE), IELTS Academic + General Training, TOEFL iBT, DELE (A1-C2), DELF/DALF (A1-C2), Goethe-Zertifikat (A1-C2). All four skills plus Use of English: AI-generated exercises, instant serving from a judge-vetted item bank, AI writing/speaking grading against each exam's official rubric, mocks, diagnostics, mistake drilling, committed study plans.
+- **Teaching Mode** (Learn): leveled news feed on any topic, tap-to-gloss reading, a Personal Language Graph with spaced repetition, live AI speaking conversations with recasts, grammar theory notebooks (EN/FR/DE).
+- **Classrooms**: multi-tenant teacher/student classes with assignments, auto-graded gradebook, printable tests.
+- UI in EN/RO/ES/FR; teaches EN/ES/FR/DE. Installable PWA, mobile-native.
+
+## Stack
+
+Next.js 15 (App Router) + React 19 + TypeScript + Tailwind. Supabase (auth, Postgres with RLS, Storage). All AI via OpenRouter (default `anthropic/claude-haiku-4.5`). Azure AI Speech for TTS/STT/pronunciation assessment. Deployed on Vercel.
+
+## Commands
+
+```bash
+npm run dev        # dev server
+npm run build      # production build (includes type-check)
+npm run lint       # ESLint
+npx tsc --noEmit   # standalone type-check
+npm run i18n:check # catalog key parity (en/ro/es/fr)
+```
+
+No test runner is configured; verification is tsc + build + targeted probes.
 
 ## Setup
 
-1. Clone the repository.
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Copy environment template:
-   ```bash
-   cp .env.local.example .env.local
-   ```
-4. Fill `.env.local` with your Supabase and Gemini keys.
+1. `npm install`
+2. Create `.env.local` with Supabase, OpenRouter, and Azure Speech keys (see `src/lib/env.ts` for what is required; secrets are never committed).
+3. Apply `supabase/migrations/` in order against your Supabase project.
+4. `npm run dev`
 
-## Supabase setup
+## Docs
 
-1. Create a Supabase project.
-2. Run the SQL migration at `supabase/migrations/0001_init.sql` in the SQL editor.
+Start at [docs/README.md](docs/README.md) for the docs index. Architecture and ADRs: [docs/architecture.md](docs/architecture.md). Project working rules live in [.claude/CLAUDE.md](.claude/CLAUDE.md).
 
-## Run locally
+## Branches
 
-```bash
-npm run dev
-```
-
-## Deploy to Vercel
-
-1. Import this repo in Vercel.
-2. Add all values from `.env.local.example` to Vercel project environment variables.
-3. Push to your default branch and deploy.
+`master` is production (auto-deploys to examcraft-ai.vercel.app). Feature work happens on `feat/*` branches with Vercel preview deployments.

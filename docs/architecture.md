@@ -81,8 +81,8 @@ with a background refill (`after()`), falling back to live OpenRouter generation
 a pool miss. **Alternative rejected:** always-live generation (2-15s wait per
 paper) or a pure static bank (no personalization/no growth). **Why:** collapses
 perceived generation latency to ~2s while preserving live-gen as the safety net.
-See [docs/instant-item-bank.md](instant-item-bank.md) and CLAUDE.md "Instant Item
-Bank" entries.
+See [the full plan](plans/2026-07-08-001-feat-instant-item-bank-plan.md) and CLAUDE.md
+"Instant Item Bank" entries.
 
 ### ADR-05: Content-hash caching for all generated media (audio, images, leveled
 articles)
