@@ -138,6 +138,8 @@
     "unknownHint": "Văzute în timpul lecturii — apasă pe un cuvânt ca să începi să-l înveți",
     "unknownMore": "+{count} more",
     "unknownSummary": "Se afișează {shown} din {total}",
+    "refreshUnknownAriaLabel": "Reîmprospătează cuvintele întâlnite",
+    "refreshUnknownTitle": "Reîmprospătează cuvintele",
     "saveWord": "Salvează {word} în vocabular",
     "savingWord": "Se salvează {word}",
     "savedNotice": "{word} a fost salvat în vocabular.",

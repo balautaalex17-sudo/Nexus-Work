@@ -138,6 +138,8 @@
     "unknownHint": "Vus pendant la lecture — touchez un mot pour commencer à l'apprendre",
     "unknownMore": "+{count} more",
     "unknownSummary": "{shown} sur {total} affichés",
+    "refreshUnknownAriaLabel": "Actualiser les mots vus",
+    "refreshUnknownTitle": "Actualiser les mots",
     "saveWord": "Enregistrer {word} dans votre vocabulaire",
     "savingWord": "Enregistrement de {word}",
     "savedNotice": "{word} a été ajouté à votre vocabulaire.",

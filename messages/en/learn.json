@@ -138,6 +138,8 @@
     "unknownHint": "Seen while reading — tap one to start learning it",
     "unknownMore": "+{count} more",
     "unknownSummary": "Showing {shown} of {total}",
+    "refreshUnknownAriaLabel": "Refresh words you've met",
+    "refreshUnknownTitle": "Refresh words",
     "saveWord": "Save {word} to your vocabulary",
     "savingWord": "Saving {word}",
     "savedNotice": "Saved {word} to your vocabulary.",

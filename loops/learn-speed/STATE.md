@@ -1,10 +1,10 @@
 # learn-speed loop — STATE
 
-Branch: feat/final-up
-Iteration: 4
-Phase: fixes
+Branch: codex/polish (moved off feat/final-up by Alex 2026-07-15 — his standing-branch rule; all learn-speed commits are ancestors of codex/polish, F4 landed there via Alex+Codex commit b95288d)
+Iteration: 5
+Phase: STOPPED under G4 anomaly (iter 4), TWO triggers — (1) articleGlossColdMs fix failed twice (flash routing landed but measures 2740ms > 1800; reasoning-off retry rejected: OpenRouter 400 "Reasoning is mandatory for this endpoint" on gemini-3.5-flash; needs Alex's pick: reasoning effort-low, another model, relax target to ~3000, or chunk-20). (2) a concurrent writer edited src/actions/teaching.ts at 18:41 (imports GLOSS_CHUNK_SIZE from translate.ts) while the loop was mid-iteration -> tsc red in THEIR slice at the final gate; the loop's git restore of translate.ts (reverting its OWN failed reasoning edit) may have wiped their matching `export` — one-word re-apply needed on their side. Goal gate otherwise pending only this metric + BUILD_GREEN + CDP_VERIFIED.
 Budget: max 10 iterations, $2.00 total OpenRouter probe spend, stop after 2 consecutive no-progress iterations
-Spend: $0.08
+Spend: $0.10
 NoProgressStreak: 0
 
 ## Evidence flags
@@ -18,8 +18,8 @@ CDP_VERIFIED: no
 - [x] F1 wordEntry caching (module Map + durable per-article + client state) — pins: `entryCache` in src/lib/teaching/translate.ts, `saveArticleEntries` in src/lib/teaching/news/feed.ts — DONE iter 1: repeat 1451ms -> 0ms (module cache); durable layer rides body.entries[langCode] keyed wordEntryKey(word#sentenceHash), action falls through on cache failure; client already had per-occurrence state, now passes articleId
 - [x] F2 language-switch prewarm (after() warm of the new language's feed from setLearnLanguageAction; cron covers all 4 languages) — pin: `prewarmLearnLanguage` in src/actions/teaching.ts AND src/lib/teaching/news/warm.ts — DONE iter 2: prewarmLearnLanguage in warm.ts (peek-first, feed: lock family, budget-guarded, optional first-article warm via l1); fired from setLearnLanguageAction after() + scheduleAltLanguagePrewarm on BOTH feed actions (banks the other 3 languages while the user reads — the real first-switch fix) + bounded cron extension (first 5 users); post-prewarm serve 92ms p50 (was 9926 cold)
 - [x] F3 Vocabulary gloss-fill off the serve path (after(), cache back to word_knowledge) — pin: `scheduleVocabGlossFill` in src/actions/teaching.ts — DONE iter 3: getVocabularyAction serves at DB speed (vocabServeMs 346ms already passing measured the fill-free path — the action now IS that path); fill runs post-response via after() (kill switch + per-user vocabfill: lock + warm budget), admin-client write-back, sequential AI batches; L1 resolved in-request
-- [ ] F4 article gloss single-wave (GLOSS_CHUNK_CONCURRENCY tuned vs AI semaphore; reader never blocks on gloss completion) — pin: `GLOSS_CHUNK_CONCURRENCY = 4|5|6` in src/lib/teaching/translate.ts
-- [ ] F5 (stretch) reader gloss skeleton + /dev/perf markers for the two flows
+- [x] F4 article gloss single-wave + fast gloss model — pin: `GLOSS_CHUNK_CONCURRENCY = 5` in src/lib/teaching/translate.ts — IMPLEMENTATION DONE (landed via Alex+Codex b95288d: concurrency 3->5, GLOSS_MODEL=gemini-3.5-flash default w/ OPENROUTER_GLOSS_MODEL override, asGlossMap bare-map parser fix; adopted + audited by the loop iter 4; es/fr/de->ro quality spot-check PASS, inflected + no English echoes). METRIC STILL RED: articleGlossColdMs 2740ms p50 > 1800 — a single 40-word flash JSON call has ~1.1-1.2s fixed overhead (mandatory reasoning + TTFB); reasoning cannot be disabled (OpenRouter 400). Closing the last ~900ms needs Alex's pick (see Phase line).
+- [DROPPED] F5 (stretch) reader gloss skeleton + /dev/perf markers — Alex re-scoped the loop to failures-only on 2026-07-15; F5 has no verify pin, so the goal gate is unaffected.
 
 ## Metrics history
 
@@ -48,3 +48,7 @@ Baseline (iter 0, 2026-07-15, probe active/learn-speed-probe.mts):
 2-dup | 2026-07-15 | ANOMALY (G4): a SECOND concurrent learn-speed firing started iter 2 on F2 before noticing 9aa247a landed mid-iteration; its sonnet worker's uncommitted rewrite of warm.ts/teaching.ts/route.ts was discarded in favor of the committed 9aa247a; no probe run, no AI spend; that duplicate instance stopped its own wakeups — only ONE learn-speed instance may run at a time | verify:iteration PASS post-revert (F1/F2 pins ok, tsc + i18n green) | +$0.00 | (no commit)
 
 3 | 2026-07-15 | F3 scheduleVocabGlossFill: vocab gloss fill moved off the serve path into after() (guards: kill switch, vocabfill:userId lock, budget by chunk count; admin client; sequential batches; L1 resolved in-request), sonnet worker, diff audited; primary-instance check confirmed F3 edit survived the 2-dup revert | verify:iteration PASS, F1-F3 pins ok; no probe run needed (vocabServeMs 346ms already measures the fill-free path) | +$0.00 | db12ed1
+
+4-pre | 2026-07-15 | ANOMALY (G4) stop, later resolved: a loop firing at ~16:15 found translate.ts mutating mid-preflight (F4 appearing at 16:22 with knowledge-skill phrasing) and stopped without touching anything; the writer turned out to be Alex+Codex, whose F4 landed as b95288d (17:07) on codex/polish together with the branch move, probe word-pool fix, and wordEntryColdMs 1592->1059 re-measure; Alex's "continue" resumed the loop on codex/polish | no verify run (stopped pre-gate) | +$0.00 | (no commit)
+
+4 | 2026-07-15 | F4 adopted + audited (b95288d diff reviewed: concurrency 5, GLOSS_MODEL flash default, asGlossMap fix); es/fr/de->ro gloss quality spot-check on flash PASS (inflected, real function-word equivalents, no English echoes); re-probe articleGlossColdMs 2827ms — still > 1800; retry lever = disableReasoning on gloss calls -> OpenRouter 400 "Reasoning is mandatory for this endpoint and cannot be disabled" (gemini-3.5-flash), and the 400s made the probe record a GARBAGE 89ms metric (instant-fail timings) — edits reverted to HEAD, metric honestly re-probed: 2740ms p50 [2607-2803]. Same fix failed twice -> STOPPED under G4/anomaly; F5 recorded DROPPED (Alex re-scope). Remaining to goal: this metric + BUILD_GREEN + CDP_VERIFIED | verify:iteration PASS (all 6 pins, tsc, i18n) pre-retry; post-revert re-run FAILED on a CONCURRENT slice (teaching.ts 18:41 imports GLOSS_CHUNK_SIZE, export missing from translate.ts — not a loop file; loop src edits were fully reverted to HEAD) | +$0.02 | (this commit)

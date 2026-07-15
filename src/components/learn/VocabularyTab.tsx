@@ -5,7 +5,9 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import ArrowReloadHorizontalIcon from "@hugeicons/core-free-icons/ArrowReloadHorizontalIcon";
+import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
 import Bookmark01Icon from "@hugeicons/core-free-icons/Bookmark01Icon";
+import Refresh01Icon from "@hugeicons/core-free-icons/Refresh01Icon";
 import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
 import PlayIcon from "@hugeicons/core-free-icons/PlayIcon";
 import { cn } from "@/lib/utils";
@@ -86,6 +88,8 @@ export function VocabularyTab({
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [savingLemma, setSavingLemma] = useState<string | null>(null);
   const [selectedLemma, setSelectedLemma] = useState<string | null>(null);
+  const [unknownOpen, setUnknownOpen] = useState(false);
+  const [refreshingUnknown, setRefreshingUnknown] = useState(false);
 
   useEffect(() => {
     const cached = vocabCache.get(language);
@@ -201,6 +205,30 @@ export function VocabularyTab({
     </div>
   );
 
+  const refreshUnknownWords = async () => {
+    setRefreshingUnknown(true);
+    try {
+      const result = await getVocabularyAction(language);
+      if ("error" in result) return;
+
+      setWords(result.words);
+      setStats(result.stats);
+      setHorizon(result.horizon);
+      setUnknown(result.unknown);
+      const cached = vocabCache.get(language);
+      vocabCache.set(language, {
+        words: result.words,
+        stats: result.stats,
+        horizon: result.horizon,
+        dueReviews: cached?.dueReviews ?? dueReviews,
+        unknown: result.unknown,
+        savedAt: Date.now(),
+      });
+    } finally {
+      setRefreshingUnknown(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="space-y-5">
@@ -269,38 +297,72 @@ export function VocabularyTab({
       )}
 
       {unknown.words.length > 0 && (
-        <div className="rounded-[1.25rem] border border-[#DED8CF]/70 bg-[#FEFEFA] p-4">
-          <div className="flex items-baseline justify-between gap-3">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6A5B]">{t("vocab.unknownTitle")}</p>
-            <span className="text-xs font-semibold text-[#6E6A5B]">
-              {t("vocab.unknownSummary", { shown: unknown.words.length, total: unknown.totalCount })}
-            </span>
+        <section
+          aria-busy={refreshingUnknown}
+          className="rounded-[1.25rem] border border-[#DED8CF]/70 bg-[#FEFEFA] p-4"
+        >
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              aria-expanded={unknownOpen}
+              aria-controls="unknown-words-panel"
+              onClick={() => setUnknownOpen((open) => !open)}
+              className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-3 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5D7052] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FEFEFA]"
+            >
+              <span className="min-w-0">
+                <span className="block text-[11px] font-bold uppercase tracking-wider text-[#6E6A5B]">{t("vocab.unknownTitle")}</span>
+                <span className="mt-1 block text-xs font-semibold text-[#6E6A5B]">
+                  {t("vocab.unknownSummary", { shown: unknown.words.length, total: unknown.totalCount })}
+                </span>
+              </span>
+              <HugeiconsIcon
+                icon={ArrowDown01Icon}
+                size={18}
+                strokeWidth={2}
+                className={cn("flex-none transition-transform duration-200 motion-reduce:transition-none", unknownOpen && "rotate-180")}
+                aria-hidden
+              />
+            </button>
+            <button
+              type="button"
+              onClick={() => void refreshUnknownWords()}
+              disabled={refreshingUnknown}
+              aria-label={t("vocab.refreshUnknownAriaLabel")}
+              title={t("vocab.refreshUnknownTitle")}
+              className="flex min-h-11 min-w-11 flex-none items-center justify-center rounded-full border border-[#DED8CF] text-[#5D7052] transition-colors hover:border-[#5D7052]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5D7052] disabled:opacity-50 motion-reduce:transition-none"
+            >
+              <HugeiconsIcon icon={Refresh01Icon} size={17} strokeWidth={2} className={cn(refreshingUnknown && "animate-spin motion-reduce:animate-none")} aria-hidden />
+            </button>
           </div>
-          <p className="mt-1 text-sm text-[#676256]">{t("vocab.unknownHint")}</p>
-          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {unknown.words.map((w) => {
-              const isSaving = savingLemma === w.lemma;
-              return (
-                <button
-                  key={w.lemma}
-                  type="button"
-                  onClick={() => void saveUnknown(w)}
-                  disabled={savingLemma !== null}
-                  aria-label={isSaving ? t("vocab.savingWord", { word: w.word }) : t("vocab.saveWord", { word: w.word })}
-                  className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-[#DED8CF] bg-white/60 px-3.5 py-2.5 text-left text-sm font-semibold text-[#45403A] transition-colors hover:border-[#5D7052] hover:text-[#5D7052] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5D7052] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FEFEFA] disabled:cursor-wait disabled:opacity-60 motion-reduce:transition-none"
-                >
-                  <span className="min-w-0 truncate">{w.word}</span>
-                  <span className="flex-none text-xs font-bold text-[#5D7052]">{isSaving ? "…" : "+"}</span>
-                </button>
-              );
-            })}
-          </div>
-          {saveNotice && (
-            <p role="status" className="mt-3 rounded-xl bg-[#5D7052]/10 px-3 py-2 text-xs font-semibold text-[#486040]">
-              {saveNotice}
-            </p>
+          {unknownOpen && (
+            <div id="unknown-words-panel" className="mt-3">
+              <p className="text-sm text-[#676256]">{t("vocab.unknownHint")}</p>
+              <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {unknown.words.map((w) => {
+                  const isSaving = savingLemma === w.lemma;
+                  return (
+                    <button
+                      key={w.lemma}
+                      type="button"
+                      onClick={() => void saveUnknown(w)}
+                      disabled={savingLemma !== null}
+                      aria-label={isSaving ? t("vocab.savingWord", { word: w.word }) : t("vocab.saveWord", { word: w.word })}
+                      className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-[#DED8CF] bg-white/60 px-3.5 py-2.5 text-left text-sm font-semibold text-[#45403A] transition-colors hover:border-[#5D7052] hover:text-[#5D7052] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5D7052] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FEFEFA] disabled:cursor-wait disabled:opacity-60 motion-reduce:transition-none"
+                    >
+                      <span className="min-w-0 truncate">{w.word}</span>
+                      <span className="flex-none text-xs font-bold text-[#5D7052]">{isSaving ? "…" : "+"}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              {saveNotice && (
+                <p role="status" className="mt-3 rounded-xl bg-[#5D7052]/10 px-3 py-2 text-xs font-semibold text-[#486040]">
+                  {saveNotice}
+                </p>
+              )}
+            </div>
           )}
-        </div>
+        </section>
       )}
 
       {words.length > 0 && (
