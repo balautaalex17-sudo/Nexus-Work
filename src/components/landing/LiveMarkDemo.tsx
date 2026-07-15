@@ -201,7 +201,7 @@ export function LiveMarkDemo() {
   const chosen = phase === "chosen" || marked;
 
   return (
-    <div className="flex w-full max-w-lg flex-col gap-5 lg:max-w-xl">
+    <div className="flex min-w-0 w-full max-w-lg flex-col gap-5 lg:max-w-xl">
       {/* Exam tabs — see YOUR exam. Click to switch; the demo also auto-cycles. */}
       <div
         className="flex flex-wrap items-center gap-1.5 max-lg:!flex-nowrap max-lg:overflow-x-auto max-lg:no-scrollbar max-lg:snap-x max-lg:-mx-1 max-lg:px-1"
@@ -216,7 +216,7 @@ export function LiveMarkDemo() {
             aria-selected={i === vi}
             onClick={() => setVi(i)}
             className={cn(
-              "rounded-full px-3 py-1 text-[12px] font-bold transition-colors duration-200 max-lg:snap-start max-lg:flex-none max-lg:px-4 max-lg:py-2 max-lg:text-[13px]",
+              "rounded-full px-3 py-1 text-[12px] font-bold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5D7052] max-lg:min-h-11 max-lg:snap-start max-lg:flex-none max-lg:px-4 max-lg:py-2 max-lg:text-[13px]",
               i === vi
                 ? "bg-[#5D7052] text-white"
                 : "bg-[#5D7052]/[0.07] text-[#5C5C50] hover:bg-[#5D7052]/15",
