@@ -125,10 +125,12 @@ export function ActionBar({ nav, secondary, primary, progress, sticky, className
       ) : null}
 
       {hasActions ? (
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          {secondary?.map((item, i) => (
-            <SecondaryButton key={i} item={item} />
-          ))}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {secondary?.map((item, i) => (
+              <SecondaryButton key={i} item={item} />
+            ))}
+          </div>
           {primary ? <PrimaryButton item={primary} /> : null}
         </div>
       ) : null}
