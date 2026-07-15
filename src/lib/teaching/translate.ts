@@ -83,8 +83,14 @@ function translateSignal(): AbortSignal {
 // word in the article showed no gloss). Splitting into small chunks keeps each
 // request's token need well under budget, so truncation is now rare; the
 // salvage parser below is the safety net for when it still happens.
-const GLOSS_CHUNK_SIZE = 40;
-const GLOSS_CHUNK_MAX_TOKENS = 900;
+// Chunk latency is OUTPUT-bound and provider-load-volatile (measured 2026-07-15):
+// a 40-word chunk swings 0.8-3.4s on BOTH flash and haiku as OpenRouter load
+// shifts, while a 20-word chunk stays ~0.9-1.0s even in the slow windows —
+// small chunks beat model choice for tail latency. Exported so the vocab-fill
+// budget accounting (scheduleVocabGlossFill) stays in step with the real
+// chunk count. maxTokens is 2x the ~250-token need — a runaway bound, not a target.
+export const GLOSS_CHUNK_SIZE = 20;
+const GLOSS_CHUNK_MAX_TOKENS = 500;
 const GLOSS_CHUNK_CONCURRENCY = 5;
 
 // Gloss batches and word entries default to a fast model: a 40-word chunk is

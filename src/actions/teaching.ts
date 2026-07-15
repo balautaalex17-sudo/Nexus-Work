@@ -44,7 +44,7 @@ import type {
   WordEntry,
 } from "@/lib/teaching/feedTypes";
 import { extractAllWords, normalizeWord } from "@/lib/teaching/words";
-import { languageName, translateWordEntry, translateWords, wordEntryKey } from "@/lib/teaching/translate";
+import { GLOSS_CHUNK_SIZE, languageName, translateWordEntry, translateWords, wordEntryKey } from "@/lib/teaching/translate";
 import { contentLanguageForExam, isLearnLang, normalizeLearnLang, LEARN_LANGUAGES } from "@/lib/teaching/language";
 import { availableTopics, theoryListItems } from "@/lib/teaching/theory";
 import type { TheoryListItem, TheoryTopicId } from "@/lib/teaching/theory/types";
@@ -1114,7 +1114,7 @@ function scheduleVocabGlossFill(userId: string, words: VocabularyWord[], toLang:
   after(async () => {
     try {
       if (!(await acquireWarmLock(`vocabfill:${userId}`, 120))) return;
-      const cost = Math.max(1, Math.ceil(Math.min(missing.length, MAX_VOCAB_GLOSS_FILL) / 40));
+      const cost = Math.max(1, Math.ceil(Math.min(missing.length, MAX_VOCAB_GLOSS_FILL) / GLOSS_CHUNK_SIZE));
       if (!(await consumeWarmBudget(cost))) return;
       await fillMissingGlosses(userId, words, toLang);
     } catch (error) {
