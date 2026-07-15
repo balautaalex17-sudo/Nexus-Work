@@ -476,23 +476,24 @@ export function VocabularyTab({
           ))}
         </div>
 
-        <aside
-          aria-live="polite"
-          className="order-first min-h-[294px] rounded-2xl border border-[#DED8CF]/80 bg-[#F0EBE5]/70 p-5 sm:p-6 lg:order-last lg:sticky lg:top-5"
-        >
-          {selectedWord ? (
-            <div className="flex min-h-[246px] flex-col">
+        <div className="order-first space-y-3 lg:order-last lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
+          <aside
+            aria-live="polite"
+            className="min-h-[294px] rounded-2xl border border-[#DED8CF]/80 bg-[#F0EBE5]/70 p-5 sm:p-6"
+          >
+            {selectedWord ? (
+              <div className="flex min-h-[246px] flex-col">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#6E6A5B]">{t("vocab.wordDetails")}</p>
                 <span className={cn("rounded-full px-2.5 py-0.5 text-[11px] font-bold", STATUS_CLS[selectedWord.status])}>
                   {statusLabel[selectedWord.status]}
                 </span>
               </div>
-              <h2 className="mt-4 break-words font-display text-3xl font-bold leading-tight text-[#2C2C24]">{selectedWord.word}</h2>
+              <h2 className="mt-4 max-w-full break-words font-display text-3xl font-bold leading-tight text-[#2C2C24]">{selectedWord.word}</h2>
               {selectedWord.gloss && <p className="mt-1 text-base font-semibold text-[#5D7052]">{selectedWord.gloss}</p>}
               <div className="mt-5 border-t border-[#DED8CF] pt-4">
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#6E6A5B]">{t("vocab.contextLabel")}</p>
-                <p className="mt-2 text-sm italic leading-relaxed text-[#45403A]">
+                <p className="mt-2 break-words text-sm italic leading-relaxed text-[#45403A]">
                   {selectedWord.sentence ? `“${selectedWord.sentence}”` : t("vocab.noContext")}
                 </p>
               </div>
@@ -506,17 +507,46 @@ export function VocabularyTab({
                   {selectedWord.topic ? t("vocab.practiceTopic") : t("vocab.practiceAll")}
                 </Link>
               </div>
-            </div>
-          ) : (
-            <div className="flex min-h-[246px] flex-col justify-center">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#5D7052]/12 text-[#5D7052]">
-                <HugeiconsIcon icon={Bookmark01Icon} size={18} strokeWidth={2} aria-hidden />
-              </span>
-              <h2 className="mt-4 font-display text-xl font-bold text-[#2C2C24]">{t("vocab.selectWord")}</h2>
-              <p className="mt-1 max-w-xs text-sm leading-relaxed text-[#676256]">{t("vocab.selectWordHint")}</p>
-            </div>
-          )}
-        </aside>
+              </div>
+            ) : (
+              <div className="flex min-h-[246px] flex-col justify-center">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#5D7052]/12 text-[#5D7052]">
+                  <HugeiconsIcon icon={Bookmark01Icon} size={18} strokeWidth={2} aria-hidden />
+                </span>
+                <h2 className="mt-4 font-display text-xl font-bold text-[#2C2C24]">{t("vocab.selectWord")}</h2>
+                <p className="mt-1 max-w-xs text-sm leading-relaxed text-[#676256]">{t("vocab.selectWordHint")}</p>
+              </div>
+            )}
+          </aside>
+
+          <section className="rounded-2xl border border-[#DED8CF]/70 bg-[#FEFEFA]/80 p-5 sm:p-6">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#6E6A5B]">{t("vocab.nextStep")}</p>
+            <h2 className="mt-2 font-display text-xl font-bold text-[#2C2C24]">{t("vocab.dueTodayTitle")}</h2>
+            {dueReviews.length > 0 ? (
+              <>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {dueReviews.slice(0, 3).map((review) => (
+                    <span key={review.lemma} className="rounded-full bg-[#5D7052]/10 px-3 py-1 text-sm font-semibold text-[#486040]">
+                      {review.word}
+                    </span>
+                  ))}
+                </div>
+                <Link href={`/learn/review?lang=${language}`} className="submit-btn mt-4 flex w-full justify-center">
+                  <HugeiconsIcon icon={ArrowReloadHorizontalIcon} size={16} strokeWidth={2} aria-hidden />
+                  {t("vocab.review", { count: horizon.dueCount })}
+                </Link>
+              </>
+            ) : (
+              <>
+                <p className="mt-1 text-sm leading-relaxed text-[#676256]">{t("vocab.dueTodayEmpty")}</p>
+                <Link href={`/learn/flashcards?lang=${language}`} className="submit-btn mt-4 flex w-full justify-center">
+                  <HugeiconsIcon icon={PlayIcon} size={14} strokeWidth={2.25} aria-hidden />
+                  {t("vocab.practiceAll")}
+                </Link>
+              </>
+            )}
+          </section>
+        </div>
       </div>
     </div>
   );
