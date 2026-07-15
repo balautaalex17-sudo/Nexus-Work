@@ -1,5 +1,4 @@
 import { getTranslations } from "next-intl/server";
-import { Card } from "@/components/ui/Card";
 import { diagnosticSkillLabels } from "@/lib/diagnostics/skills";
 import type { CommittedPlanView } from "@/lib/study/planTypes";
 
@@ -12,7 +11,10 @@ export async function PlanTimeline({ view }: { view: CommittedPlanView }) {
   const t = await getTranslations("dashboard.plan");
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <ol
+      aria-labelledby="plan-road-heading"
+      className="grid gap-x-6 overflow-hidden rounded-2xl border border-[#DED8CF] bg-[#FEFEFA] p-3 md:grid-cols-2 md:p-4 xl:grid-cols-3"
+    >
       {view.weeklyFocus.map((week, i) => {
         const isCurrent = i === view.currentWeekIndex;
         const isPast = i < view.currentWeekIndex;
@@ -21,30 +23,30 @@ export async function PlanTimeline({ view }: { view: CommittedPlanView }) {
             ? t("taperFocus")
             : week.skills.map((s) => diagnosticSkillLabels[s]).join(" · ");
         return (
-          <Card
+          <li
             key={i}
-            shapeIndex={i % 6}
-            className={`p-5 transition-all ${
-              isCurrent ? "ring-2 ring-[#5D7052]/40" : isPast ? "opacity-70" : ""
+            aria-current={isCurrent ? "step" : undefined}
+            className={`min-w-0 border-b border-[#DED8CF] px-3 py-4 ${
+              isCurrent ? "rounded-xl border-b-transparent bg-[#EEF2EB]" : isPast ? "opacity-60" : ""
             }`}
           >
-            <div className="mb-2 flex items-center justify-between gap-3">
-              <p className="font-display text-xl font-bold text-[#2C2C24]">
+            <div className="mb-1 flex items-baseline justify-between gap-3">
+              <p className={`mb-0 font-display font-bold text-[#2C2C24] ${isCurrent ? "text-lg" : "text-base"}`}>
                 {isCurrent ? t("thisWeek") : t("week", { n: i + 1 })}
               </p>
-              <span className="text-xs font-bold uppercase tracking-widest text-[#676256]">
+              <span className="shrink-0 text-xs font-semibold text-[#676256]">
                 {view.weekDateRanges[i]}
               </span>
             </div>
-            <p className="text-sm font-semibold text-[#4A4A40]">{focusText}</p>
+            <p className="mb-0 text-sm font-semibold text-[#4A4A40]">{focusText}</p>
             {(isCurrent || isPast) && view.weekActiveCounts[i] > 0 ? (
-              <p className="mt-2 text-xs font-semibold text-[#5D7052]">
+              <p className="mt-1 mb-0 text-xs font-semibold text-[#5D7052]">
                 {t("weekActiveDays", { count: view.weekActiveCounts[i] })}
               </p>
             ) : null}
-          </Card>
+          </li>
         );
       })}
-    </div>
+    </ol>
   );
 }

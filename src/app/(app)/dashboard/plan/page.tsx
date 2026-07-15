@@ -4,9 +4,6 @@ import ChevronRightIcon from "@hugeicons/core-free-icons/ChevronRightIcon";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { getCommittedPlan } from "@/actions/studyPlan";
-import { getVocabularyAction } from "@/actions/teaching";
-import { contentLanguageForExam } from "@/lib/teaching/language";
-import { VocabSnapshotCard } from "@/components/dashboard/VocabSnapshotCard";
 import { PlanSetupForm } from "@/components/study/PlanSetupForm";
 import { PlanTodayTasks } from "@/components/study/PlanTodayTasks";
 import { PlanProgress } from "@/components/study/PlanProgress";
@@ -41,13 +38,10 @@ async function readSavedExam(): Promise<{ exam: string; level: string; date: str
 }
 
 export default async function StudyPlanPage() {
-  // Read the saved exam first (a fast single-row lookup) so the vocab snapshot
-  // can be scoped to that exam's language, same as the Dashboard.
   const saved = await readSavedExam();
-  const [{ view, diag }, t, vocab] = await Promise.all([
+  const [{ view, diag }, t] = await Promise.all([
     getCommittedPlan(),
     getTranslations("dashboard.plan"),
-    getVocabularyAction(contentLanguageForExam(saved.exam)),
   ]);
 
   const todayKey = new Date().toISOString().slice(0, 10);
@@ -104,48 +98,46 @@ export default async function StudyPlanPage() {
     : t("provenanceNone");
 
   return (
-    <Section maxWidth="2xl" spacing="sm" className="!pt-2 md:!pt-4">
+    <Section maxWidth="xl" spacing="sm" className="!pt-2 md:!pt-4">
       <Link href="/dashboard" className="begin-button !px-5 !py-2 !text-xs mb-4">
         <HugeiconsIcon icon={ArrowLeft01Icon} size={14} strokeWidth={2} aria-hidden />
         {t("backToDashboard")}
       </Link>
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
+      <header className="mb-7 max-w-4xl">
           <p className="eyebrow mb-3">{t("eyebrow")}</p>
-          <h1 className="mb-2 font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
+          <h1 className="mb-2 font-display text-3xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
             {t("daysToExam", {
               count: view.daysUntilExam ?? 0,
               exam: EXAM_REGISTRY[view.exam].display.title,
             })}
           </h1>
-          <p className="lede max-w-2xl">
+          <p className="max-w-2xl text-base leading-relaxed text-[#4A4A40] md:text-lg">
             {t("leadIn", { readiness: diag.overallReadiness, band: diag.overallBand })}
           </p>
-          <p className="mt-3 max-w-2xl rounded-xl border border-[#5D7052]/25 bg-[#5D7052]/8 px-4 py-2.5 text-sm font-semibold text-[#3f5a4a]">
+          <p className="mt-3 max-w-3xl text-sm font-medium text-[#4A4A40]">
             <span className="font-bold text-[#2C2C24]">{t("why")}:</span> {provenance}
           </p>
           <PlanDriftNotice drift={view.drift} />
-        </div>
-      </div>
+      </header>
 
-      {!("error" in vocab) && (vocab.horizon.wordsKnown > 0 || vocab.horizon.learning > 0 || vocab.unknown.words.length > 0) ? (
-        <div className="mb-8">
-          <VocabSnapshotCard horizon={vocab.horizon} stats={vocab.stats} />
+      <section className="mb-10" aria-labelledby="today-plan-heading">
+        <div className="mb-4 grid gap-3 md:grid-cols-[auto_minmax(24rem,36rem)] md:items-center md:justify-between">
+          <h2 id="today-plan-heading" className="mb-0 font-display text-2xl font-bold text-[#2C2C24]">
+            {t("todayHeading")}
+          </h2>
+          <div aria-labelledby="plan-progress-heading">
+            <h3 id="plan-progress-heading" className="sr-only">
+            {t("progressHeading")}
+            </h3>
+            <PlanProgress data={view.progress} />
+          </div>
         </div>
-      ) : null}
+        <PlanTodayTasks view={view} today={todayKey} />
+      </section>
 
-      <div className="mb-8 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <div>
-          <h2 className="eyebrow mb-3">{t("todayHeading")}</h2>
-          <PlanTodayTasks view={view} today={todayKey} />
-        </div>
-        <div>
-          <h2 className="eyebrow mb-3">{t("progressHeading")}</h2>
-          <PlanProgress data={view.progress} />
-        </div>
-      </div>
-
-      <h2 className="eyebrow mb-3">{t("roadHeading")}</h2>
+      <h2 id="plan-road-heading" className="mb-4 font-display text-2xl font-bold text-[#2C2C24]">
+        {t("roadHeading")}
+      </h2>
       <PlanTimeline view={view} />
 
       <details className="group mt-8">
