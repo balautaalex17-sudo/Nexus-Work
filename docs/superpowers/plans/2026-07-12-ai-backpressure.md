@@ -327,7 +327,7 @@ export async function chatCompletion({
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
         "HTTP-Referer": referer,
-        "X-Title": "Nexus Work",
+        "X-Title": "Nexas Work",
       },
       body: JSON.stringify(body),
       signal,
@@ -400,7 +400,7 @@ async function generateOneImage(prompt: string): Promise<ArrayBuffer> {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
         "HTTP-Referer": process.env.OPENROUTER_REFERER ?? "http://localhost:3000",
-        "X-Title": "Nexus Work",
+        "X-Title": "Nexas Work",
       },
       body: JSON.stringify({
         model: IMAGE_MODEL,
@@ -443,7 +443,7 @@ In `gradePronunciation` (line ~241), the prompt-building stays outside; wrap fro
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
-        "X-Title": "Nexus Work",
+        "X-Title": "Nexas Work",
       },
       body: JSON.stringify({
         model: PRONUNCIATION_MODEL,

@@ -1,6 +1,6 @@
-# Nexus Work Auth Email Templates
+# Nexas Work Auth Email Templates
 
-These files are the white-labelled Supabase Auth email templates for Nexus Work.
+These files are the white-labelled Supabase Auth email templates for Nexas Work.
 
 They use the same visual language as the app:
 
@@ -25,8 +25,8 @@ Set these templates:
 
 | Supabase template | Subject | HTML file |
 | --- | --- | --- |
-| Confirm signup | `Confirm your Nexus Work account` | `supabase/templates/confirm-signup.html` |
-| Reset password | `Reset your Nexus Work password` | `supabase/templates/recovery.html` |
+| Confirm signup | `Confirm your Nexas Work account` | `supabase/templates/confirm-signup.html` |
+| Reset password | `Reset your Nexas Work password` | `supabase/templates/recovery.html` |
 
 Also configure the project Auth URL settings:
 
@@ -43,7 +43,7 @@ The default Supabase email in the inbox may show:
 To fully white-label the emails:
 
 1. Replace the default template HTML with the files above.
-2. In Supabase Auth email/SMTP settings, configure a custom SMTP sender name such as `Nexus Work`.
+2. In Supabase Auth email/SMTP settings, configure a custom SMTP sender name such as `Nexas Work`.
 3. Use a sender address from your own domain when available.
 
 The templates intentionally do not include third-party backend branding.

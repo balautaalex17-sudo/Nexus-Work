@@ -1,4 +1,4 @@
-# Nexus Work — Beta Tester Guide & Scorecard
+# Nexas Work — Beta Tester Guide & Scorecard
 
 
 ## Contents
@@ -26,7 +26,7 @@
 
 ## What this app actually does
 
-Nexus Work is really three apps in one, sharing a single login:
+Nexas Work is really three apps in one, sharing a single login:
 
 1. **Exam Practice** — Generate practice questions for real language exams (Cambridge
    English: KET, PET, FCE, CAE, CPE; IELTS Academic and General Training; six levels of

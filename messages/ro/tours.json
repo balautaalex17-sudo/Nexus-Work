@@ -10,7 +10,7 @@
   "settings": {
     "intro": {
       "title": "Setări",
-      "body": "Schimbă cum funcționează Nexus pentru tine. Iată cele importante."
+      "body": "Schimbă cum funcționează Nexas pentru tine. Iată cele importante."
     },
     "profile": {
       "title": "Profilul tău",
@@ -76,7 +76,7 @@
   "placement": {
     "intro": {
       "title": "Află-ți nivelul",
-      "body": "Acest test îți găsește nivelul ca Nexus să i se potrivească. Devine mai greu când răspunzi corect și mai ușor când greșești. Răspunde sincer. Nimic de aici nu îți afectează progresul."
+      "body": "Acest test îți găsește nivelul ca Nexas să i se potrivească. Devine mai greu când răspunzi corect și mai ușor când greșești. Răspunde sincer. Nimic de aici nu îți afectează progresul."
     },
     "finish": {
       "title": "După test",
@@ -202,7 +202,7 @@
   "vocab": {
     "intro": {
       "title": "Vocabular",
-      "body": "Fiecare cuvânt pe care îl salvezi când citești ajunge aici. Nexus îl aduce înapoi pentru recapitulare la momentul potrivit."
+      "body": "Fiecare cuvânt pe care îl salvezi când citești ajunge aici. Nexas îl aduce înapoi pentru recapitulare la momentul potrivit."
     },
     "stats": {
       "title": "Numărul de cuvinte",

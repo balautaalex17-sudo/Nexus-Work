@@ -107,7 +107,7 @@ this can be lightly rewritten from the audit for a non-technical reader.]`
 
 `[This section cannot be finalized until the minors-consent product decision above
 is made. Placeholder text once decided, e.g.: "If you are under 16, you may only
-use Nexus Work with a parent or guardian's consent, obtained via [mechanism]."]`
+use Nexas Work with a parent or guardian's consent, obtained via [mechanism]."]`
 
 ## 8. Changes to this policy
 

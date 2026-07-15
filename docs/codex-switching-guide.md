@@ -13,7 +13,7 @@ It is an opinion piece, not a benchmark. Its core claims:
 
 Take the headline with salt. The useful takeaway for us is the hybrid split, which this workspace already half-uses (Codex runs the cross-model pass in code reviews precisely because it is an independent second opinion on a separate subscription).
 
-## The split, mapped to actual Nexus work
+## The split, mapped to actual Nexas Work
 
 | Task type | Use | Why |
 |---|---|---|

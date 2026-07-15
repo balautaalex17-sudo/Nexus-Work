@@ -211,7 +211,7 @@ async function nicheCandidates(topic: string, language: string): Promise<Candida
   const lists = await runWithConcurrency(NICHE_FEEDS, NICHE_FEEDS.length, async (url) => {
     try {
       const res = await fetch(url, {
-        headers: { "user-agent": "Mozilla/5.0 (compatible; NexusLearn/1.0)", accept: "application/rss+xml, application/xml, text/xml" },
+        headers: { "user-agent": "Mozilla/5.0 (compatible; NexasLearn/1.0)", accept: "application/rss+xml, application/xml, text/xml" },
         cache: "no-store",
         signal: AbortSignal.timeout(5000),
       });

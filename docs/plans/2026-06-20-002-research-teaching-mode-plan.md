@@ -1,6 +1,6 @@
 # Research & Ideation Plan — "Teaching Mode" (actually learning the language)
 
-A workflow for researching and designing a **separate** direction for Nexus: actually *teaching* someone the
+A workflow for researching and designing a **separate** direction for Nexas: actually *teaching* someone the
 language (acquisition over time), as opposed to the current **exam-prep engine** (assessment + feedback for
 people who already roughly know the language and need to pass Cambridge/IELTS).
 
@@ -31,11 +31,11 @@ decision we make *after* this research, not before.
 
 Five decisions that shape the whole research. My recommendation for each; confirm or redirect.
 
-1. **Separate product or a mode inside Nexus?** → *Rec: a separate MODE/track inside the same app*, sharing the
+1. **Separate product or a mode inside Nexas?** → *Rec: a separate MODE/track inside the same app*, sharing the
    engine (generation, TTS/STT, grading, mistake data) but with its own curriculum, lesson types, and UX. A
    second app doubles overhead; a mode lets the exam-prep funnel feed the teaching mode and vice-versa.
 2. **Proficiency range first?** → *Rec: lower-intermediate build-up (A2 → B1 → B2)* before true-beginner (A0).
-   Nexus already attracts exam-bound learners with gaps; teaching them up to exam level is the natural bridge,
+   Nexas already attracts exam-bound learners with gaps; teaching them up to exam level is the natural bridge,
    and true-beginner onboarding is a much larger build. Revisit A0 later.
 3. **Language first?** → *Rec: English* (reuse everything), then mirror to the expansion languages
    (Spanish/French) once the model is proven.
@@ -75,7 +75,7 @@ sequencing, grammar progression, placement, and a mastery/progression model. How
 *Output:* a draft curriculum + progression model + a candidate acquisition metric.
 
 ### D. Tech feasibility — what the engine gives us vs what's new
-What Nexus already does that teaching can reuse (AI generation, auto-grading, Azure TTS/STT, pronunciation
+What Nexas already does that teaching can reuse (AI generation, auto-grading, Azure TTS/STT, pronunciation
 assessment, real-time conversation, mistake/skill tracking) vs what's genuinely new (a curriculum engine,
 lesson types, comprehensible-input content generation, adaptive AI tutoring/explanation, conversation-as-a-
 lesson, an SRS scheduler). What frontier AI uniquely unlocks for *teaching* (a patient infinite tutor,

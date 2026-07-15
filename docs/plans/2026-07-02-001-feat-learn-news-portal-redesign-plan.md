@@ -13,7 +13,7 @@ Rebuild the Learn section's three surfaces into a full news-portal experience ma
 
 ## Problem Frame
 
-The current Discover feed is a dark "media well" card stream and the reader is a single narrow column of plain paragraphs. The user wants the Learn section to read like a real news portal (the mockups are Nexus-branded Bing-News-style pages in the app's own cream/Fraunces/moss design language). Beyond visuals, the mockups imply real data the pipeline doesn't produce yet: structured article bodies (H2 sections, bullet lists, a quote), key-point summaries, topic tags, publish dates, "most read" ranking, and article bookmarking.
+The current Discover feed is a dark "media well" card stream and the reader is a single narrow column of plain paragraphs. The user wants the Learn section to read like a real news portal (the mockups are Nexas-branded Bing-News-style pages in the app's own cream/Fraunces/moss design language). Beyond visuals, the mockups imply real data the pipeline doesn't produce yet: structured article bodies (H2 sections, bullet lists, a quote), key-point summaries, topic tags, publish dates, "most read" ranking, and article bookmarking.
 
 ---
 

@@ -122,7 +122,7 @@ export async function chatCompletion({
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
         "HTTP-Referer": referer,
-        "X-Title": "Nexus Work",
+        "X-Title": "Nexas Work",
       },
       body: JSON.stringify(body),
       signal,

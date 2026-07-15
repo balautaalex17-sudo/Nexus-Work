@@ -32,7 +32,7 @@ interface NavPillProps {
 export function NavPill({
   links = [],
   brandHref = "/",
-  brandLabel = "Nexus Work",
+  brandLabel = "Nexas Work",
   leftSlot,
   rightSlot,
   candidateEmail,

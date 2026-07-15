@@ -1,6 +1,6 @@
 # Data Retention Policy
 
-What user data Nexus Work stores, how long it is kept, and how it is deleted or
+What user data Nexas Work stores, how long it is kept, and how it is deleted or
 exported. Storage is a single Supabase Postgres project; every user-scoped table is
 protected by RLS (`auth.uid() = user_id` or equivalent).
 

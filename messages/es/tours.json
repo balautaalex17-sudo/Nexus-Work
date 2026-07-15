@@ -10,7 +10,7 @@
   "settings": {
     "intro": {
       "title": "Ajustes",
-      "body": "Cambia cómo funciona Nexus para ti. Estos son los principales."
+      "body": "Cambia cómo funciona Nexas para ti. Estos son los principales."
     },
     "profile": {
       "title": "Tu perfil",
@@ -76,7 +76,7 @@
   "placement": {
     "intro": {
       "title": "Descubre tu nivel",
-      "body": "Esta prueba encuentra tu nivel para que Nexus se ajuste a él. Se pone más difícil cuando aciertas y más fácil cuando fallas. Responde con sinceridad. Nada de aquí afecta a tu progreso."
+      "body": "Esta prueba encuentra tu nivel para que Nexas se ajuste a él. Se pone más difícil cuando aciertas y más fácil cuando fallas. Responde con sinceridad. Nada de aquí afecta a tu progreso."
     },
     "finish": {
       "title": "Después de la prueba",
@@ -202,7 +202,7 @@
   "vocab": {
     "intro": {
       "title": "Vocabulario",
-      "body": "Cada palabra que guardas al leer llega aquí. Nexus la trae de vuelta para repasar en el momento justo."
+      "body": "Cada palabra que guardas al leer llega aquí. Nexas la trae de vuelta para repasar en el momento justo."
     },
     "stats": {
       "title": "Tu recuento de palabras",

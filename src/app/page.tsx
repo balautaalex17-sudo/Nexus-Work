@@ -402,7 +402,7 @@ export default async function LandingPage() {
 
       <footer className="px-4 sm:px-6 lg:px-8">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 border-t border-dashed border-[#DED8CF] py-10 text-xs text-[#676256]">
-          <span className="font-display text-base italic text-[#2C2C24]">Nexus Work</span>
+          <span className="font-display text-base italic text-[#2C2C24]">Nexas Work</span>
           <span>{t("footer.tagline")}</span>
         </div>
       </footer>

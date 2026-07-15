@@ -10,7 +10,7 @@ plan_depth: deep
 
 ## Summary
 
-Make Nexus Work first-class on phones and installable as a PWA, reusing 100% of the
+Make Nexas Work first-class on phones and installable as a PWA, reusing 100% of the
 existing Next.js 15 / server-action architecture and the same Vercel preview deploy.
 Two halves: (1) a **mobile-optimization sweep** across the whole app, sequenced by demo
 importance (foundation → core learner flow → secondary surfaces), and (2) a **PWA layer**

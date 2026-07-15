@@ -1,6 +1,6 @@
-# Nexus — Teaching Mode Plan & Roadmap
+# Nexas — Teaching Mode Plan & Roadmap
 
-A separate **acquisition** track inside Nexus. This is a build brief, not a brainstorm — every decision below is resolved.
+A separate **acquisition** track inside Nexas. This is a build brief, not a brainstorm — every decision below is resolved.
 
 Last updated: 2026-06-20
 Status: exploratory track (a candidate second pillar; promote into STRATEGY.md only after Slice 3-4 validates).
@@ -10,11 +10,11 @@ Sits beside: [docs/roadmap.md](roadmap.md) (exam-prep, the production roadmap) a
 
 ## 1. What this is
 
-Exam-prep Nexus answers **"help you PASS"** — grade writing/speaking against the real rubric, tell you "am I ready?". Teaching Mode answers a different question: **"help you LEARN"** — actually acquire the language (A2 → B1 → B2), not just rehearse for a test.
+Exam-prep Nexas answers **"help you PASS"** — grade writing/speaking against the real rubric, tell you "am I ready?". Teaching Mode answers a different question: **"help you LEARN"** — actually acquire the language (A2 → B1 → B2), not just rehearse for a test.
 
 It is a **separate track that shares the engine**, not a feature bolted onto exam-prep. Same Next.js 15 + Supabase app, same generator, same Azure speech stack, same content-hash cache — different route, different daily loop, different data lens (a `mode` flag).
 
-**The "learn → then certify" arc.** A learner can start in Teaching Mode at A2, build real competence, and then graduate into exam-prep to certify it. The two tracks form a funnel: acquisition feeds certification. This **strengthens** Nexus rather than diluting it because:
+**The "learn → then certify" arc.** A learner can start in Teaching Mode at A2, build real competence, and then graduate into exam-prep to certify it. The two tracks form a funnel: acquisition feeds certification. This **strengthens** Nexas rather than diluting it because:
 
 - It widens the top of the funnel — people who aren't ready for an exam yet (most of the market) now have a reason to be here.
 - It reuses ~90% of the engine; the marginal build is the Personal Language Graph plus loop orchestration, not a second product.

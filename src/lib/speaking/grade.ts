@@ -276,7 +276,7 @@ async function gradePronunciation(
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
-        "X-Title": "Nexus Work",
+        "X-Title": "Nexas Work",
       },
       body: JSON.stringify({
         model: PRONUNCIATION_MODEL,

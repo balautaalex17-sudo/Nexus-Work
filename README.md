@@ -1,4 +1,4 @@
-# Nexus Work
+# Nexas Work
 
 AI exam-prep and language-acquisition platform. Built for InfoEducatie 2026 by Alex (solo, 18, RO).
 

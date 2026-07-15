@@ -148,7 +148,7 @@ Full checklist verdict. **Security items 1-11 & 21 are STRONG; the only real sec
 - [x] `npm run i18n:check` — parity OK, 1611 keys across en/ro/es/fr (was 1609; +2 from a fix made this session, see below).
 - [x] `npm run theory:check` — OK, 230 entries, all valid, no HTML.
 - [x] `node scripts/check-bank.mjs` — OK, 60 items, all structurally valid (not wired to `package.json` scripts but exists and passes).
-- [x] `npm run ui:audit` (hardcoded-UI scan) — 11 candidates found across 91 files; investigated all: 1 was a **real gap** (fixed — see below), 1 was a false-positive (JSX logic fragment misdetected as a string), 9 are legitimate content exemptions (proper nouns: "Nexus Work", native language names "Español"/"Français"; exam terminology; phonetic/demo content like "/tek/" and "-ing").
+- [x] `npm run ui:audit` (hardcoded-UI scan) — 11 candidates found across 91 files; investigated all: 1 was a **real gap** (fixed — see below), 1 was a false-positive (JSX logic fragment misdetected as a string), 9 are legitimate content exemptions (proper nouns: "Nexas Work", native language names "Español"/"Français"; exam terminology; phonetic/demo content like "/tek/" and "-ing").
 - [x] **Fixed the one real gap**: `src/app/(app)/learn/read/[id]/loading.tsx` had two hardcoded English strings (an `sr-only` status span + the visible "Preparing your story" eyebrow caption) that its sibling `getTranslations("learn")` call was already set up for but not used on. Added `reader.loadingScreenReader` + `reader.preparingCaption` to all 4 locale catalogs, wired both call sites. Re-verified `i18n:check` green after.
 - [x] **`npm run build` — GREEN.** Stopped the dev server (PID 11200), `rm -rf .next`, clean production build, 0 errors. Full route manifest generated correctly (all `practice/*`, `mock/*`, `print/*`, dashboard/learn/classroom routes present).
 
@@ -197,7 +197,7 @@ Full checklist verdict. **Security items 1-11 & 21 are STRONG; the only real sec
 - [x] Re-checked `git diff master...feat/item-bank --stat` right before merge — confirmed master unmoved since the Phase 10 snapshot (`7706d51` exactly).
 - [x] Merged to `master` via a full-tree checkout (`git checkout feat/item-bank -- .` + pruned the 7 stale files feat/item-bank's own history had already deleted) instead of a plain 3-way merge, so the resulting merge commit (`79649f4`, two parents: `7706d51` + `1615478`) is a **provably exact** copy of `feat/item-bank`'s tree (`git diff master feat/item-bank` — empty). Explicit sign-off given per this file's own Phase 9 rule.
 - [x] Confirmed the **production** Vercel deployment (`dpl_5eQCegniotGqQMbdZXqEtHMi3EQm`, commit `79649f4`) built **READY** (~2 min build), aliased to `examcraft-ai.vercel.app`.
-- [x] Post-deploy smoke test directly on the production domain: `/` → 200 (title "Nexus Work"), `/login` → 200.
+- [x] Post-deploy smoke test directly on the production domain: `/` → 200 (title "Nexas Work"), `/login` → 200.
 - [x] `get_runtime_errors` (production, last 30m post-deploy) — **no runtime errors found.** *(Only the first ~30 minutes checked here — continue watching for the rest of the first hour.)*
 
 ## Phase 10 — Rollback plan

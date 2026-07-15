@@ -1,4 +1,4 @@
-# Nexus — Feature Roadmap (single source of truth)
+# Nexas — Feature Roadmap (single source of truth)
 
 Every feature Alex wants to build, in the order I'd build them, with what's reused, the risk-killer, and rough effort.
 Supersedes the old `liked-ideas.md` and consolidates the ideation outputs in `active/ideation/05-features-ranked.md` + `06-features-plan.md`.

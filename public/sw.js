@@ -1,4 +1,4 @@
-/* Nexus Work service worker (hand-rolled, no next-pwa).
+/* Nexas Work service worker (hand-rolled, no next-pwa).
  *
  * Strategy (deploy-safe + auth-safe by construction):
  *   - Navigations (HTML): NETWORK-FIRST, falling back to the cached /offline
@@ -105,7 +105,7 @@ self.addEventListener("push", (event) => {
   } catch {
     data = {};
   }
-  const title = data.title || "Nexus Work";
+  const title = data.title || "Nexas Work";
   const options = {
     body: data.body || "",
     tag: data.tag || "nexus-learn",
