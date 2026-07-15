@@ -1,0 +1,13 @@
+{
+  "freshnessHours": 24,
+  "minSamples": 3,
+  "targets": {
+    "wordEntryRepeatMs": 100,
+    "wordEntryColdMs": 2000,
+    "articleGlossWarmMs": 500,
+    "articleGlossColdMs": 1800,
+    "feedBankedMs": 800,
+    "feedPrewarmedSwitchMs": 2000,
+    "vocabServeMs": 800
+  }
+}

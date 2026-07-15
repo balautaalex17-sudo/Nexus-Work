@@ -1,0 +1,37 @@
+{
+  "articleGlossWarmMs": {
+    "p50": 106,
+    "samples": 3,
+    "at": "2026-07-15T12:43:01.830Z"
+  },
+  "feedBankedMs": {
+    "p50": 106,
+    "samples": 3,
+    "at": "2026-07-15T12:43:02.148Z"
+  },
+  "vocabServeMs": {
+    "p50": 346,
+    "samples": 3,
+    "at": "2026-07-15T12:43:03.133Z"
+  },
+  "wordEntryColdMs": {
+    "p50": 1251,
+    "samples": 3,
+    "at": "2026-07-15T12:43:11.428Z"
+  },
+  "wordEntryRepeatMs": {
+    "p50": 1451,
+    "samples": 3,
+    "at": "2026-07-15T12:43:11.428Z"
+  },
+  "feedPrewarmedSwitchMs": {
+    "p50": 9926,
+    "samples": 3,
+    "at": "2026-07-15T12:43:41.301Z"
+  },
+  "articleGlossColdMs": {
+    "p50": 2974,
+    "samples": 3,
+    "at": "2026-07-15T12:44:21.602Z"
+  }
+}
