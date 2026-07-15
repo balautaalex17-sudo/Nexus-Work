@@ -502,11 +502,9 @@ export async function getGraphStats(
 }
 
 /**
- * A capped preview of passively-harvested but not-yet-engaged ("new"/unknown)
- * words, most-seen first — the words worth learning next, surfaced instead of
- * hidden (vocab pipeline tier-1: shift emphasis onto the unknown bucket). Never
- * the full harvest (could be hundreds); `totalCount` tells the learner how many
- * more are waiting.
+ * Passively-harvested but not-yet-engaged ("new"/unknown) words, most-seen
+ * first. Callers can pass a positive limit for a preview, or 0 for the full
+ * list.
  */
 export async function getUnknownWords(
   supabase: SupabaseClient,
@@ -528,11 +526,10 @@ export async function getUnknownWords(
     listQuery = listQuery.eq("language", language);
     countQuery = countQuery.eq("language", language);
   }
+  const orderedListQuery = listQuery.order("times_seen", { ascending: false });
+  const dataQuery = limit > 0 ? orderedListQuery.limit(limit) : orderedListQuery;
   const [{ data }, { count }] = await Promise.all([
-    listQuery
-      .order("times_seen", { ascending: false })
-      .limit(limit)
-      .returns<
+    dataQuery.returns<
         { lemma: string; display: string | null; times_seen: number; first_context: string | null; language: string }[]
       >(),
     countQuery,
