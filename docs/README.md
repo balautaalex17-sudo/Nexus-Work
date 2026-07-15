@@ -13,6 +13,7 @@ Map of everything under `docs/`, plus the root-level strategy files. Cleaned 202
 | [preview-demo-checklist.md](preview-demo-checklist.md) | Pre-demo verification runbook with project IDs |
 | [beta-tester-tier-list.md](beta-tester-tier-list.md) | Beta tester guide + scorecard |
 | [codex-switching-guide.md](codex-switching-guide.md) | Using OpenAI Codex alongside Claude Code |
+| [codex-environment-brief.md](codex-environment-brief.md) | Handoff for Codex: Claude-vs-Codex concept map + an interview protocol where Codex asks Alex what to keep/port/delete |
 | [claude-code-skills-audit.md](claude-code-skills-audit.md) | Every installed skill: worth it vs context pollution |
 | ../STRATEGY.md | Product strategy: problem, approach, personas, metrics |
 | ../marketing.md | Marketing + profitability single source of truth |

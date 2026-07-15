@@ -64,15 +64,15 @@ Keep it under ~80 lines. Codex pays per-session context the same way Claude does
 | Permission modes / hooks | `-s read-only \| workspace-write \| danger-full-access` + `--ask-for-approval` |
 | `claude mcp add ...` | `[mcp_servers.<name>]` blocks in `~/.codex/config.toml` |
 | CLAUDE.md | AGENTS.md |
-| Skills (`SKILL.md`) | No equivalent; closest is custom prompts in `~/.codex/prompts/` |
+| Skills (`SKILL.md`) | `~/.codex/skills/` — SAME SKILL.md format, port by copying the folder (7 already installed) |
 | `/resume` | `codex resume` |
 
 ## What you lose when a task runs in Codex
 
 Be honest about this list before routing work there:
 
-- **The skills system.** No brainstorming/SDD/design skills, no firecrawl scrape, no loop-maker. (See [claude-code-skills-audit.md](claude-code-skills-audit.md) for which of those actually earn their keep.)
-- **The MCP fleet.** Supabase, Vercel, Higgsfield, Canva are wired into Claude via claude.ai connectors. Codex can attach MCP servers but each needs manual config.toml wiring and its own auth.
+- **Some of the skills.** Codex has its own `~/.codex/skills/` in the same SKILL.md format (7 installed), so portable skills copy over as folders. What does NOT port: anything built on Claude subagent fan-out (chatrooms, consensus, verification loops, loop-maker, deep-research). See [codex-environment-brief.md](codex-environment-brief.md) for the full per-skill decision matrix and [claude-code-skills-audit.md](claude-code-skills-audit.md) for the worth-it audit.
+- **Parts of the MCP fleet.** Codex already has vercel/github/supabase plugins enabled, but Higgsfield and Canva are claude.ai OAuth connectors and stay Claude-only.
 - **The memory loop.** Lessons-learned, the auto-update rules, the per-project memory files: all Claude-side. Codex sessions learn nothing durable unless you hand-edit AGENTS.md.
 - **The hooks.** Token guards, read budgets, command summarizers in `~/.claude/hooks/` do not run under Codex.
 
