@@ -511,6 +511,7 @@ export async function getUnknownWords(
   userId: string,
   limit = 24,
   language?: string,
+  offset = 0,
 ): Promise<{ words: UnknownWord[]; totalCount: number }> {
   let listQuery = supabase
     .from("word_knowledge")
@@ -527,7 +528,7 @@ export async function getUnknownWords(
     countQuery = countQuery.eq("language", language);
   }
   const orderedListQuery = listQuery.order("times_seen", { ascending: false });
-  const dataQuery = limit > 0 ? orderedListQuery.limit(limit) : orderedListQuery;
+  const dataQuery = limit > 0 ? orderedListQuery.range(offset, offset + limit - 1) : orderedListQuery;
   const [{ data }, { count }] = await Promise.all([
     dataQuery.returns<
         { lemma: string; display: string | null; times_seen: number; first_context: string | null; language: string }[]

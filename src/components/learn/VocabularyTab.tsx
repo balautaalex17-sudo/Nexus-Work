@@ -23,6 +23,7 @@ import { getDueReviewsAction, getVocabularyAction, saveWordAction } from "@/acti
 import { LanguageSelect } from "./ExploreFeed";
 
 const EMPTY_HORIZON: VocabHorizonData = { wordsKnown: 0, learning: 0, eRVS: null, dueCount: 0 };
+const UNKNOWN_WORD_PAGE_SIZE = 24;
 
 // VocabularyTab unmounts whenever `tab` flips away from "vocab" in ExploreFeed
 // (it's only rendered while active), so its useState reset on every tab switch
@@ -90,6 +91,7 @@ export function VocabularyTab({
   const [selectedLemma, setSelectedLemma] = useState<string | null>(null);
   const [unknownOpen, setUnknownOpen] = useState(false);
   const [refreshingUnknown, setRefreshingUnknown] = useState(false);
+  const [unknownOffset, setUnknownOffset] = useState(0);
 
   useEffect(() => {
     const cached = vocabCache.get(language);
@@ -208,9 +210,14 @@ export function VocabularyTab({
   const refreshUnknownWords = async () => {
     setRefreshingUnknown(true);
     try {
-      const result = await getVocabularyAction(language);
+      const nextOffset =
+        unknown.totalCount > UNKNOWN_WORD_PAGE_SIZE
+          ? (unknownOffset + UNKNOWN_WORD_PAGE_SIZE) % unknown.totalCount
+          : 0;
+      const result = await getVocabularyAction(language, nextOffset);
       if ("error" in result) return;
 
+      setUnknownOffset(nextOffset);
       setWords(result.words);
       setStats(result.stats);
       setHorizon(result.horizon);

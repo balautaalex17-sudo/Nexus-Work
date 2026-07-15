@@ -1129,7 +1129,7 @@ function scheduleVocabGlossFill(userId: string, words: VocabularyWord[], toLang:
  *  currently-viewed exam's language (contentLanguageForExam), and the Learn
  *  Vocabulary tab passes its active feed language; called with no argument,
  *  every language is included. */
-export async function getVocabularyAction(language?: string): Promise<
+export async function getVocabularyAction(language?: string, unknownOffset = 0): Promise<
   | { words: VocabularyWord[]; stats: VocabularyStats; horizon: VocabHorizonData; unknown: { words: UnknownWord[]; totalCount: number } }
   | { error: string }
 > {
@@ -1144,7 +1144,7 @@ export async function getVocabularyAction(language?: string): Promise<
       getVocabulary(supabase, userId, lang),
       getGraphStats(supabase, userId, lang),
       getDueReviewCount(supabase, userId, new Date(), lang),
-      getUnknownWords(supabase, userId, 24, lang),
+      getUnknownWords(supabase, userId, 24, lang, unknownOffset),
     ]);
     // Resolve the gloss target language IN-REQUEST (request-scoped), only when
     // something actually needs filling; the fill itself runs post-response.
