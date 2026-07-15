@@ -12,9 +12,9 @@ export function LogoMark({ size = 40, className }: LogoProps) {
       style={{ width: size, height: size }}
       aria-hidden
     >
-      {/* eslint-disable-next-line @next/next/no-img-element -- small brand mark; a baked circular emblem PNG, no layout benefit from next/image */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- small brand mark; a baked circular emblem WebP, no layout benefit from next/image */}
       <img
-        src="/logo-emblem-96.webp"
+        src="/logo-emblem-v2-96.webp"
         alt=""
         width={size}
         height={size}
