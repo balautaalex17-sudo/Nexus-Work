@@ -279,23 +279,6 @@ export function VocabularyTab({
         )}
       </div>
 
-      {dueReviews.length > 0 && (
-        <div className="rounded-[1.25rem] border border-[#8F5E35]/30 bg-[#8F5E35]/[0.06] p-4">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#8F5E35]">{t("vocab.dueTodayTitle")}</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {dueReviews.slice(0, 8).map((r) => (
-              <Link
-                key={r.lemma}
-                href={`/learn/review?lang=${language}`}
-                className="rounded-full border border-[#8F5E35]/40 bg-[#FEFEFA] px-3 py-1 text-sm font-semibold text-[#45403A] transition-colors hover:border-[#8F5E35]"
-              >
-                {r.word}
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
-
       {unknown.words.length > 0 && (
         <section
           aria-busy={refreshingUnknown}
