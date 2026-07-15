@@ -22,7 +22,7 @@ import {
   saveArticleGlosses,
 } from "@/lib/teaching/news/feed";
 import { predictOpens } from "@/lib/teaching/news/predictOpens";
-import { warmArticles, MAX_PREGLOSS_WORDS } from "@/lib/teaching/news/warm";
+import { warmArticles, MAX_PREGLOSS_WORDS, prewarmLearnLanguage } from "@/lib/teaching/news/warm";
 import { warmDisabled } from "@/lib/teaching/news/warmGuards";
 import { resolveNativeLang } from "@/lib/teaching/nativeLang";
 import { extractTrending } from "@/lib/teaching/news/trending";
@@ -44,7 +44,7 @@ import type {
 } from "@/lib/teaching/feedTypes";
 import { extractAllWords, normalizeWord } from "@/lib/teaching/words";
 import { languageName, translateWordEntry, translateWords, wordEntryKey } from "@/lib/teaching/translate";
-import { contentLanguageForExam, isLearnLang, normalizeLearnLang } from "@/lib/teaching/language";
+import { contentLanguageForExam, isLearnLang, normalizeLearnLang, LEARN_LANGUAGES } from "@/lib/teaching/language";
 import { availableTopics, theoryListItems } from "@/lib/teaching/theory";
 import type { TheoryListItem, TheoryTopicId } from "@/lib/teaching/theory/types";
 import { harvestCandidates, firstContextFor } from "@/lib/teaching/graph/harvest";
@@ -282,14 +282,26 @@ export async function setLearnLanguageAction(code: string): Promise<{ ok: true }
     if (!userId) return { error: "Unauthorized" };
     const { data: prof } = await supabase
       .from("profiles")
-      .select("preferences")
+      .select("preferences, cefr_level")
       .eq("id", userId)
-      .maybeSingle<{ preferences: Record<string, unknown> | null }>();
+      .maybeSingle<{ preferences: Record<string, unknown> | null; cefr_level: string | null }>();
     const prev = (prof?.preferences ?? {}) as Record<string, unknown>;
     const prevLearn = (prev.learn ?? {}) as Record<string, unknown>;
     const preferences = { ...prev, learn: { ...prevLearn, contentLanguage: code } };
     const { error } = await supabase.from("profiles").update({ preferences }).eq("id", userId);
     if (error) return { error: safeActionError(error, "Could not save your language.") };
+
+    // F2: bank the switched-to language's anchor feed right away (post-response)
+    // so the learner's next feed loads warm, and the first article opens glossed.
+    // l1/level/topic are resolved IN-REQUEST — after() must not touch request scope.
+    if (!warmDisabled()) {
+      const anchor = typeof prevLearn.topic === "string" ? prevLearn.topic : null;
+      const level = (prof?.cefr_level ?? "B1") as string;
+      if (anchor) {
+        const l1 = await resolveNativeLang(supabase, userId);
+        after(() => prewarmLearnLanguage(code, [anchor], level, l1));
+      }
+    }
     return { ok: true };
   } catch (error) {
     return { error: safeActionError(error, "Could not save your language.") };
@@ -336,6 +348,23 @@ function scheduleFeedWarm(
 
 const NO_AFFINITY = { anchorTopic: null, affinityTopics: [] as string[] };
 
+/**
+ * Post-response prewarm of the OTHER content languages' anchor cell (F2): banks
+ * es/fr/de (or en) for the topic the learner is reading now, so a later language
+ * switch serves from the bank instead of the ~10s cold pipeline. Peek-first in
+ * the warm layer makes the steady-state cost ~three head-count queries.
+ */
+function scheduleAltLanguagePrewarm(currentLang: string, anchorTopic: string | null | undefined, level: string): void {
+  const topic = anchorTopic?.trim();
+  if (warmDisabled() || !topic) return;
+  after(async () => {
+    for (const alt of LEARN_LANGUAGES) {
+      if (alt.code === currentLang) continue;
+      await prewarmLearnLanguage(alt.code, [topic], level, null);
+    }
+  });
+}
+
 /** A topic feed of real, AI-leveled news at the learner's CEFR level. */
 export async function getFeedAction(
   topic: string,
@@ -360,6 +389,7 @@ export async function getFeedAction(
       warmDisabled() ? Promise.resolve(null) : resolveNativeLang(supabase, userId),
     ]);
     scheduleFeedWarm(feed, l1, NO_AFFINITY);
+    scheduleAltLanguagePrewarm(resolvedLang, topic, resolvedLevel);
     return { feed };
   } catch (error) {
     return { error: safeActionError(error, "Could not load the feed.") };
@@ -394,6 +424,7 @@ export async function getForYouFeedAction(
       anchorTopic: topics.find((t) => t.anchor)?.topic ?? null,
       affinityTopics: topics.filter((t) => !t.anchor).map((t) => t.topic),
     });
+    scheduleAltLanguagePrewarm(resolvedLang, topics.find((t) => t.anchor)?.topic ?? null, resolvedLevel);
     return { feed };
   } catch (error) {
     return { error: safeActionError(error, "Could not load your feed.") };

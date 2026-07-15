@@ -202,8 +202,11 @@ if (want("articleGlossColdMs")) {
   }
 }
 
-// --- 6. feedPrewarmedSwitchMs (baseline: today's COLD language switch; AI + Bing) ---
+// --- 6. feedPrewarmedSwitchMs (F2: getFeed right AFTER prewarmLearnLanguage
+// completed for a previously-cold es cell — the banked serve a switching user
+// gets once the prewarm hooks have run; the prewarm itself is the AI cost) ---
 if (want("feedPrewarmedSwitchMs")) {
+  const { prewarmLearnLanguage } = await import("../src/lib/teaching/news/warm");
   const candidates = ["gardening", "volcanoes", "chess", "beekeeping", "origami", "cycling"];
   const s: number[] = [];
   for (const topic of candidates) {
@@ -215,12 +218,17 @@ if (want("feedPrewarmedSwitchMs")) {
       .eq("body->>language", "es")
       .gte("created_at", since);
     if ((count ?? 0) > 0) { console.log(`  (skip banked es topic: ${topic})`); continue; }
+    // Warm layer is env-gated; enable it just for the prewarm (the cold cell
+    // path inside never reaches after()), then re-disable for everything else.
+    delete process.env.DISABLE_LEARN_WARM;
+    const warmMs = await timed(() => prewarmLearnLanguage("es", [topic], cellLevel, null));
+    process.env.DISABLE_LEARN_WARM = "1";
+    aiCalls += 2; // prewarm's cold fetch: expandQueries + levelHeadlines
     const t = await timed(() => getFeed(topic, cellLevel, "es"));
-    aiCalls += 2; // expandQueries + levelHeadlines
-    console.log(`  cold es switch "${topic}": ${t}ms`);
+    console.log(`  es "${topic}": prewarm ${warmMs}ms, post-prewarm serve ${t}ms`);
     s.push(t);
   }
-  if (s.length < 3) failures.push(`feedPrewarmedSwitchMs: only ${s.length} cold samples`);
+  if (s.length < 3) failures.push(`feedPrewarmedSwitchMs: only ${s.length} samples`);
   else record("feedPrewarmedSwitchMs", s);
 }
 

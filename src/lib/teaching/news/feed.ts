@@ -24,9 +24,9 @@ const FEED_TTL_MS = 60 * 60 * 1000; // freshness mark: past this, serve + backgr
 /** Article-bank viability (Instant Learn spec §1): banked rows are feed-servable
  *  this long. Matches RECENT_WINDOW_MS so feeds and rails agree on "current". */
 export const FEED_VIABLE_MS = 3 * 24 * 60 * 60 * 1000;
-const FEED_REFRESH_LOCK_TTL = 180; // seconds; one background top-up per topic cell
-const FEED_REFRESH_COST = 3; // expandQueries + levelHeadlines ≈ 2-3 AI calls
-const FEED_MIN_CACHED = 6; // a "warm" feed needs at least this many recent rows
+export const FEED_REFRESH_LOCK_TTL = 180; // seconds; one background top-up per topic cell
+export const FEED_REFRESH_COST = 3; // expandQueries + levelHeadlines ≈ 2-3 AI calls
+export const FEED_MIN_CACHED = 6; // a "warm" feed needs at least this many recent rows
 const FEED_LIMIT = 14; // portal depth: hero + rail + top picks + latest list
 const ENRICH_CONCURRENCY = 18; // ≥ candidate pool → a single best-effort enrich wave
 // Partition window for most-read / related / neighbors: wider than the 1h feed

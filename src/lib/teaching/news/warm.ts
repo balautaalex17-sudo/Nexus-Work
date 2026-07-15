@@ -1,7 +1,16 @@
 import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getOrLevelArticle, getArticleGlossSource, saveArticleGlosses } from "@/lib/teaching/news/feed";
+import {
+  getOrLevelArticle,
+  getArticleGlossSource,
+  saveArticleGlosses,
+  getFeed,
+  FEED_MIN_CACHED,
+  FEED_REFRESH_COST,
+  FEED_REFRESH_LOCK_TTL,
+  FEED_VIABLE_MS,
+} from "@/lib/teaching/news/feed";
 import { translateWords, languageName } from "@/lib/teaching/translate";
 import { extractAllWords } from "@/lib/teaching/words";
 import { warmDisabled, acquireWarmLock, consumeWarmBudget } from "@/lib/teaching/news/warmGuards";
@@ -89,6 +98,65 @@ export async function warmArticles(
       await ensureArticleGlosses(id, langKey, toLang);
     } catch (error) {
       console.error("[warm] warmArticles failed for", id, error);
+    }
+  }
+}
+
+// Peek throttle for prewarmLearnLanguage: the alt-language hook fires on every
+// feed load, so remember (per instance) which cells were checked recently and
+// skip the count query for them. Purely an over-querying bound — a cold cell
+// is still warmed the first time any instance sees it.
+const PREWARM_PEEK_TTL_MS = 10 * 60 * 1000;
+const prewarmPeekAt = new Map<string, number>();
+
+/**
+ * Bank a content language's feed cell(s) so a language switch serves from the
+ * bank (~100ms) instead of the cold Bing+AI pipeline (~10s). Peek-before-charge:
+ * an already-viable cell costs nothing. When `l1` is provided (the switch hook
+ * resolves it in-request), also warm the first article's body + glosses so the
+ * first open after the switch is instant. Best-effort throughout — runs inside
+ * after() and must never throw.
+ */
+export async function prewarmLearnLanguage(
+  language: string,
+  topics: string[],
+  level: string,
+  l1: string | null = null,
+): Promise<void> {
+  if (warmDisabled()) return;
+  const admin = createAdminClient();
+  const since = new Date(Date.now() - FEED_VIABLE_MS).toISOString();
+  for (const rawTopic of topics.slice(0, 3)) {
+    const topic = rawTopic?.trim();
+    if (!topic) continue;
+    const topicNorm = topic.toLowerCase();
+    const cellKey = `${topicNorm}:${level}:${language}`;
+    try {
+      const lastPeek = prewarmPeekAt.get(cellKey);
+      if (lastPeek && Date.now() - lastPeek < PREWARM_PEEK_TTL_MS) continue;
+      // Bounded map: this is a per-instance throttle, not a durable cache — clear
+      // it wholesale past 500 entries rather than tracking per-key recency.
+      if (prewarmPeekAt.size > 500) prewarmPeekAt.clear();
+      prewarmPeekAt.set(cellKey, Date.now());
+
+      const { count } = await admin
+        .from("leveled_articles")
+        .select("id", { count: "exact", head: true })
+        .eq("topic", topicNorm)
+        .eq("level", level)
+        .eq("body->>language", language)
+        .gte("created_at", since);
+      if ((count ?? 0) >= FEED_MIN_CACHED) continue;
+
+      // Same lock key family as feed.ts's scheduleFeedRefresh -> the staleness
+      // top-up and this prewarm can never double-spend on one cell.
+      if (!(await acquireWarmLock(`feed:${topicNorm}:${level}:${language}`))) continue;
+      if (!(await consumeWarmBudget(FEED_REFRESH_COST))) return;
+
+      const feed = await getFeed(topic, level, language);
+      if (l1 !== null && feed.length > 0) await warmArticles([feed[0].id], l1);
+    } catch (error) {
+      console.error("[warm] prewarmLearnLanguage failed", language, topic, error);
     }
   }
 }
