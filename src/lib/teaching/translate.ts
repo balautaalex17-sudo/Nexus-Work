@@ -22,6 +22,31 @@ export function languageName(code: string | null | undefined): string {
 const glossCache = new Map<string, string>(); // "from|to|word" -> gloss
 const MAX_CACHE = 5000;
 
+// FNV-1a 32-bit hash (hex string) — cheap, dependency-free way to key a cache
+// entry by sentence CONTENT without storing the whole sentence in the key.
+function fnv1a(s: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16);
+}
+
+// A word's fuller entry depends on the SENTENCE it appears in (the same word
+// can mean something different two sentences apart), so the key must fold in
+// sentence content, not just the word.
+export function wordEntryKey(word: string, sentence: string): string {
+  return `${word.toLowerCase().trim()}#${fnv1a(sentence.trim())}`;
+}
+
+// In-memory second-tap entry cache (this instance only) — a repeat tap on a
+// warm Fluid Compute instance is free. The durable, shared-across-learners
+// layer lives on leveled_articles.body.entries (see feed.ts), keyed the same
+// way; this is just the fast local hit before that round-trip.
+const entryCache = new Map<string, WordEntry>(); // "from|to|word#sentenceHash" -> entry
+const MAX_ENTRY_CACHE = 2000;
+
 // Batch translation sends bare words with no sentence context, so a word that
 // needs grammatical context to translate correctly (German's der/die/das/den —
 // all "the", but the right Romanian form depends on gender/case the model can't
@@ -204,6 +229,9 @@ export async function translateWordEntry(
 ): Promise<WordEntry | null> {
   const w = word.toLowerCase().trim();
   if (!w) return null;
+  const key = `${fromLang}|${toLang}|${wordEntryKey(w, sentence)}`;
+  const cached = entryCache.get(key);
+  if (cached) return cached;
   const sameLang = fromLang === toLang;
   const prompt = [
     `The ${fromLang} word "${w}" appears in this sentence: ${JSON.stringify(sentence)}.`,
@@ -223,11 +251,13 @@ export async function translateWordEntry(
     });
     const gloss = (parsed.gloss ?? "").trim();
     if (!gloss) return null;
-    return {
+    const entry: WordEntry = {
       gloss,
       partOfSpeech: (parsed.partOfSpeech ?? "").trim() || undefined,
       example: (parsed.example ?? "").trim() || undefined,
     };
+    if (entryCache.size < MAX_ENTRY_CACHE) entryCache.set(key, entry);
+    return entry;
   } catch (error) {
     console.error("[translate] translateWordEntry failed", error);
     return null;

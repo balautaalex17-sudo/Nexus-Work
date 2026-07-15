@@ -9,6 +9,7 @@ import { safeActionError } from "@/lib/errors";
 import { resolveLocale } from "@/i18n/locale";
 import type { SessionStatus } from "@/lib/teaching";
 import {
+  getArticleEntries,
   getArticleGlossSource,
   getArticleNeighbors,
   getFeed,
@@ -17,6 +18,7 @@ import {
   getOrLevelArticle,
   getRelatedArticles,
   recordArticleOpen,
+  saveArticleEntries,
   saveArticleGlosses,
 } from "@/lib/teaching/news/feed";
 import { predictOpens } from "@/lib/teaching/news/predictOpens";
@@ -41,7 +43,7 @@ import type {
   WordEntry,
 } from "@/lib/teaching/feedTypes";
 import { extractAllWords, normalizeWord } from "@/lib/teaching/words";
-import { languageName, translateWordEntry, translateWords } from "@/lib/teaching/translate";
+import { languageName, translateWordEntry, translateWords, wordEntryKey } from "@/lib/teaching/translate";
 import { contentLanguageForExam, isLearnLang, normalizeLearnLang } from "@/lib/teaching/language";
 import { availableTopics, theoryListItems } from "@/lib/teaching/theory";
 import type { TheoryListItem, TheoryTopicId } from "@/lib/teaching/theory/types";
@@ -735,6 +737,7 @@ const entrySchema = z.object({
   // to be hardcoded "English", which garbled second-tap lookups on Spanish/French
   // Learn content. Optional + defaults to English so older callers still work.
   sourceLang: z.string().max(8).optional(),
+  articleId: z.string().max(80).nullish(),
 });
 
 /** The fuller second-tap entry for one word in its sentence (sense + POS + example). */
@@ -749,10 +752,34 @@ export async function wordEntryAction(
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
 
-    const toLang = languageName(await resolveNativeLang(supabase, userId));
+    const l1 = (await resolveNativeLang(supabase, userId)) ?? "en";
+    const toLang = languageName(l1);
     const fromLang = languageName(parsed.data.sourceLang ?? "en");
-    const entry = await translateWordEntry(parsed.data.word, parsed.data.sentence ?? "", fromLang, toLang);
+    const sentence = parsed.data.sentence ?? "";
+    const articleId = parsed.data.articleId ?? null;
+    const key = wordEntryKey(parsed.data.word, sentence);
+
+    // Durable per-article cache (F1): any learner with the same L1 tapping the
+    // same word in this article gets the stored entry — no AI call, no cold-start
+    // penalty. Best-effort: a cache failure falls through to the live lookup.
+    if (articleId) {
+      try {
+        const cached = (await getArticleEntries(articleId, l1))[key];
+        if (cached?.gloss) return { entry: cached };
+      } catch {
+        // fall through to the live lookup
+      }
+    }
+
+    const entry = await translateWordEntry(parsed.data.word, sentence, fromLang, toLang);
     if (!entry) return { error: "No entry." };
+    if (articleId) {
+      try {
+        await saveArticleEntries(articleId, l1, key, entry);
+      } catch {
+        // best-effort save; the entry still returns
+      }
+    }
     return { entry };
   } catch (error) {
     return { error: safeActionError(error, "Could not look up the word.") };

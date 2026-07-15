@@ -105,11 +105,11 @@ export function ArticleReader({
   const lookupEntry = useCallback(
     (id: string, word: string, sentence: string) => {
       setEntries((prev) => ({ ...prev, [id]: "loading" }));
-      wordEntryAction({ word, sentence, sourceLang: article.language }).then((res) => {
+      wordEntryAction({ word, sentence, sourceLang: article.language, articleId }).then((res) => {
         setEntries((prev) => ({ ...prev, [id]: "error" in res ? null : res.entry }));
       });
     },
-    [article.language],
+    [article.language, articleId],
   );
 
   const openWord = useCallback(
