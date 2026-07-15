@@ -308,7 +308,7 @@
   "placement": {
     "eyebrow": "Prueba de nivel",
     "title": "Descubre tu nivel de partida.",
-    "lede": "Una breve mezcla de preguntas de gramática y vocabulario de varios niveles. Respóndelas todas y estimaremos tu nivel CEFR y lo guardaremos en tu perfil. Tarda unos dos minutos."
+    "lede": "Una prueba adaptativa ajustada al idioma y al nivel objetivo del examen que has elegido, con 10 a 24 preguntas de lectura, gramática y vocabulario. Dura unos 10 minutos y guarda tu nivel CEFR inicial estimado."
   },
   "studyActions": {
     "review": {
@@ -323,7 +323,7 @@
     },
     "placement": {
       "title": "Establece tu nivel inicial",
-      "blurb": "Haz la prueba de nivel de dos minutos, o tu primera prueba, para que la app determine tu nivel.",
+      "blurb": "Haz la prueba de nivel adaptativa vinculada al examen que has elegido, o tu primera prueba, para que la app determine tu nivel.",
       "ctaPlacement": "Hacer la prueba de nivel",
       "ctaFirstPaper": "Empezar tu primera prueba"
     },

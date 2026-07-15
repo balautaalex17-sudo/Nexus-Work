@@ -308,7 +308,7 @@
   "placement": {
     "eyebrow": "Test de plasare",
     "title": "Află-ți nivelul de pornire.",
-    "lede": "Un amestec scurt de întrebări de gramatică și vocabular, pe mai multe niveluri. Răspunde la toate și îți estimăm nivelul CEFR și îl salvăm în profil. Durează cam două minute."
+    "lede": "Un test adaptiv potrivit limbii și nivelului-țintă al examenului ales, cu 10 până la 24 de întrebări de citire, gramatică și vocabular. Durează aproximativ 10 minute și salvează nivelul CEFR inițial estimat."
   },
   "studyActions": {
     "review": {
@@ -323,7 +323,7 @@
     },
     "placement": {
       "title": "Stabilește-ți nivelul de bază",
-      "blurb": "Dă testul de plasare de două minute sau primul tău test, ca aplicația să îți poată estima nivelul.",
+      "blurb": "Dă testul de plasare adaptiv legat de examenul ales sau primul tău test, ca aplicația să îți poată estima nivelul.",
       "ctaPlacement": "Dă testul de plasare",
       "ctaFirstPaper": "Începe primul test"
     },

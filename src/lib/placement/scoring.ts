@@ -1,31 +1,27 @@
-import type { CefrLevel } from "@/lib/profile/types";
-import type { DiagnosticSkillId } from "@/lib/diagnostics/skills";
+import { z } from "zod";
+import { cefrSchema } from "@/lib/profile/types";
 
-// Placement result shape, shared by the adaptive engine (adaptive.ts), the
-// placement actions, and the study plan (C2). Type-only imports → no runtime deps.
+// One runtime schema validates the JSON saved in Supabase before any result is
+// trusted by placement, diagnostics, or study-plan code.
+export const placementResultSchema = z.object({
+  level: cefrSchema,
+  correctCount: z.number().int().nonnegative(),
+  total: z.number().int().positive(),
+  breakdown: z.array(
+    z.object({
+      level: cefrSchema,
+      correct: z.number().int().nonnegative(),
+      total: z.number().int().positive(),
+    }),
+  ),
+  // Placement honestly measures only reading plus grammar/vocabulary. The other
+  // diagnostic skills must continue to come from graded exam history.
+  perSkillReadiness: z.array(
+    z.object({
+      skill: z.enum(["reading", "use-of-english"]),
+      accuracyPct: z.number().int().min(0).max(100),
+    }),
+  ),
+});
 
-export interface LevelBreakdown {
-  level: CefrLevel;
-  correct: number;
-  total: number;
-}
-
-export interface PerSkillReadiness {
-  /** A DiagnosticSkillId — but placement only measures reading + use-of-English. */
-  skill: DiagnosticSkillId;
-  accuracyPct: number;
-}
-
-export interface PlacementResult {
-  level: CefrLevel;
-  correctCount: number;
-  total: number;
-  /** Correct/total per CEFR band tested (ascending). */
-  breakdown: LevelBreakdown[];
-  /**
-   * HONEST per-skill readiness — only the MCQ-measurable skills (reading +
-   * use-of-English). Writing/speaking/listening readiness comes from graded
-   * history, never fabricated from MCQs (the honest-numbers rule).
-   */
-  perSkillReadiness: PerSkillReadiness[];
-}
+export type PlacementResult = z.infer<typeof placementResultSchema>;

@@ -200,7 +200,7 @@ export default async function DashboardPage({
             <h2 className="mb-3 font-display text-3xl text-[#2C2C24]">{td("emptyTitle")}</h2>
             <p className="mx-auto mb-6 max-w-xl text-[#676256]">{td("emptyBody")}</p>
             <div className="flex flex-wrap justify-center gap-3">
-              <Link href="/placement" data-tour="dash-empty-placement">
+              <Link href={`/placement?exam=${viewedExam}`} data-tour="dash-empty-placement">
                 <Button>{td("takePlacement")}</Button>
               </Link>
               <Link href="/practice" data-tour="dash-empty-practice">

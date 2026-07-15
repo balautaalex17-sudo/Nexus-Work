@@ -2,6 +2,8 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { type Exam } from "@/lib/exercises/types";
+import { placementResultSchema } from "@/lib/placement/scoring";
+import { createAdminClient } from "@/lib/supabase/admin";
 import {
   computeDiagnostics,
   emptyDiagnostics,
@@ -53,13 +55,25 @@ export async function getDiagnostics(examOverride?: Exam): Promise<Diagnostics> 
   if (examOverride) historyQuery = historyQuery.eq("exam", examOverride);
 
   const [{ data: profile }, { data }] = await Promise.all([
-    supabase.from("profiles").select("target_exam, cefr_level").eq("id", userId).maybeSingle(),
+    supabase.from("profiles").select("target_exam").eq("id", userId).maybeSingle(),
     historyQuery,
   ]);
 
-  const cefrLevel = (profile?.cefr_level as string | null) ?? null;
   const rows: DiagRow[] = ((data ?? []) as DiagRow[]).map(toDiagRow);
   const targetExam = examOverride ?? resolveTargetExam(rows, (profile?.target_exam as string | null) ?? null);
+  const { data: placement } = await createAdminClient()
+    .from("placement_sessions")
+    .select("result")
+    .eq("user_id", userId)
+    .eq("exam", targetExam)
+    .eq("status", "completed")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle<{ result: unknown }>();
+  const placementResult = placementResultSchema.safeParse(placement?.result);
+  // The legacy profile field has no exam provenance, so using it here could show
+  // an English level on a Spanish, French, or German dashboard.
+  const cefrLevel = placementResult.success ? placementResult.data.level : null;
   // examOverride rows are already DB-filtered; otherwise scope to the resolved target.
   const scopedRows = examOverride ? rows : rows.filter((r) => r.exam === targetExam);
   return computeDiagnostics(scopedRows, targetExam, cefrLevel);

@@ -308,7 +308,7 @@
   "placement": {
     "eyebrow": "Test de positionnement",
     "title": "Découvrez votre niveau de départ.",
-    "lede": "Un court mélange de questions de grammaire et de vocabulaire, sur plusieurs niveaux. Répondez à toutes et nous estimerons votre niveau CEFR pour l'enregistrer dans votre profil. Cela prend environ deux minutes."
+    "lede": "Un test adaptatif adapté à la langue et au niveau cible de l'examen choisi, avec 10 à 24 questions de compréhension écrite, grammaire et vocabulaire. Il dure environ 10 minutes et enregistre votre niveau CECR de départ estimé."
   },
   "studyActions": {
     "review": {
@@ -323,7 +323,7 @@
     },
     "placement": {
       "title": "Établis ton niveau de départ",
-      "blurb": "Passe le test de positionnement de deux minutes, ou ta première épreuve, pour que l'application évalue ton niveau.",
+      "blurb": "Passe le test adaptatif lié à l'examen que tu as choisi, ou ta première épreuve, pour que l'application évalue ton niveau.",
       "ctaPlacement": "Passer le test de positionnement",
       "ctaFirstPaper": "Commencer ta première épreuve"
     },

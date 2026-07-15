@@ -5,6 +5,7 @@ import { StartTour } from "@/components/tours/StartTour";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
+import { examSchema, type Exam } from "@/lib/exercises/types";
 
 const SPEAKING_LAB = [
   { href: "/practice/speaking-interview", key: "speakingInterview" },
@@ -22,7 +23,14 @@ const YOUR_CONTENT = [
   { href: "/practice/word-list", key: "wordList" },
 ];
 
-export default async function PracticeSelectorPage() {
+export default async function PracticeSelectorPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ exam?: string }>;
+}) {
+  const params = await searchParams;
+  const parsedExam = examSchema.safeParse(params.exam);
+  const initialExam: Exam | undefined = parsedExam.success ? parsedExam.data : undefined;
   const t = await getTranslations("practice");
 
   const card = (
@@ -46,7 +54,7 @@ export default async function PracticeSelectorPage() {
   return (
     <>
       <StartTour tours={["practice"]} />
-      <PracticeSelectorForm />
+      <PracticeSelectorForm initialExam={initialExam} />
       <Section maxWidth="2xl" spacing="default">
         <div className="mb-6">
           <p className="eyebrow mb-2">{t("sections.examRealismEyebrow")}</p>

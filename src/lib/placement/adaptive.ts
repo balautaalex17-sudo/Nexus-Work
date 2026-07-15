@@ -1,21 +1,21 @@
+import type { Exam } from "@/lib/exercises/types";
 import type { CefrLevel } from "@/lib/profile/types";
 import type { PlacementItem } from "./bank";
 import type { PlacementResult } from "./scoring";
 
-// Deterministic adaptive placement engine (C1). NO mid-test AI — it walks a
-// curated, single-answer-validated bank, stepping the level by running accuracy
-// over the MEASURABLE skills (reading + use-of-English), and stops at a
-// pass/fail boundary, a ceiling/floor, or a length cap. Pure + dependency-free
-// (type-only imports) so it is node-probe-checkable (active/probe-adaptive.mjs)
-// and the engine can take any bank. State is serializable → refresh-safe.
+// Deterministic adaptive placement engine. It walks a curated bank, balances
+// reading with language use, and moves up or down after each six-question band.
+// The saved seed changes retakes while making refreshes reproduce the same order.
 
 const LEVELS: CefrLevel[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
 const START_LEVEL: CefrLevel = "B1";
-const QUESTIONS_PER_LEVEL = 2;
-const MAX_QUESTIONS = 14;
-const PASS_RATIO = 0.5;
+export const PLACEMENT_STATE_VERSION = 2;
+export const QUESTIONS_PER_LEVEL = 6;
+export const MIN_QUESTIONS = 10;
+export const MAX_QUESTIONS = 24;
+const PASS_RATIO = 2 / 3;
 
-export type MeasurableSkill = PlacementItem["skill"]; // "reading" | "use-of-english"
+export type MeasurableSkill = PlacementItem["skill"];
 
 export interface AdaptiveAnswer {
   id: string;
@@ -25,11 +25,14 @@ export interface AdaptiveAnswer {
 }
 
 export interface AdaptiveState {
+  version: number;
+  exam: Exam;
+  seed: number;
   askedIds: string[];
   answers: AdaptiveAnswer[];
-  levelIndex: number; // current target level (index into LEVELS)
-  inLevelCount: number; // questions asked at the current level this visit
-  inLevelCorrect: number; // correct of those
+  levelIndex: number;
+  inLevelCount: number;
+  inLevelCorrect: number;
   finished: boolean;
 }
 
@@ -39,15 +42,23 @@ export interface PlacementQuestion {
   skill: MeasurableSkill;
   prompt: string;
   options: string[];
-  number: number; // 1-based position in the run so far
+  number: number;
+  minQuestions: number;
   maxQuestions: number;
 }
 
-export function initAdaptiveState(): AdaptiveState {
+export function initAdaptiveState(
+  exam: Exam = "FCE",
+  startLevel: CefrLevel = START_LEVEL,
+  seed = 0,
+): AdaptiveState {
   return {
+    version: PLACEMENT_STATE_VERSION,
+    exam,
+    seed,
     askedIds: [],
     answers: [],
-    levelIndex: LEVELS.indexOf(START_LEVEL),
+    levelIndex: Math.max(0, LEVELS.indexOf(startLevel)),
     inLevelCount: 0,
     inLevelCorrect: 0,
     finished: false,
@@ -58,66 +69,85 @@ function asked(state: AdaptiveState): Set<string> {
   return new Set(state.askedIds);
 }
 
-/** Cumulative correct/total per level across the whole run. */
+function hash32(value: string): number {
+  let hash = 2166136261;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function seededOrder<T>(rows: T[], key: (row: T) => string, seed: number): T[] {
+  return rows
+    .map((row, index) => ({ row, index, score: hash32(`${seed}:${key(row)}`) }))
+    .sort((a, b) => a.score - b.score || a.index - b.index)
+    .map(({ row }) => row);
+}
+
 function levelTally(state: AdaptiveState): Map<CefrLevel, { correct: number; total: number }> {
   const map = new Map<CefrLevel, { correct: number; total: number }>();
-  for (const a of state.answers) {
-    const b = map.get(a.level) ?? { correct: 0, total: 0 };
-    b.total += 1;
-    if (a.correct) b.correct += 1;
-    map.set(a.level, b);
+  for (const answer of state.answers) {
+    const bucket = map.get(answer.level) ?? { correct: 0, total: 0 };
+    bucket.total += 1;
+    if (answer.correct) bucket.correct += 1;
+    map.set(answer.level, bucket);
   }
   return map;
 }
 
 function passedLevel(tally: Map<CefrLevel, { correct: number; total: number }>, level: CefrLevel): boolean {
-  const b = tally.get(level);
-  return Boolean(b && b.total > 0 && b.correct / b.total >= PASS_RATIO);
+  const bucket = tally.get(level);
+  return Boolean(bucket && bucket.total > 0 && bucket.correct / bucket.total >= PASS_RATIO);
 }
 
 function failedLevel(tally: Map<CefrLevel, { correct: number; total: number }>, level: CefrLevel): boolean {
-  const b = tally.get(level);
-  return Boolean(b && b.total > 0 && b.correct / b.total < PASS_RATIO);
+  const bucket = tally.get(level);
+  return Boolean(bucket && bucket.total > 0 && bucket.correct / bucket.total < PASS_RATIO);
 }
 
-/**
- * Pick the next question at the current target level, balancing the two
- * measurable skills. Returns null when the level is exhausted or the run is done
- * — the caller then scores.
- */
 export function pickNext(state: AdaptiveState, items: PlacementItem[]): PlacementQuestion | null {
   if (state.finished || state.askedIds.length >= MAX_QUESTIONS) return null;
-  const seen = asked(state);
+
   const level = LEVELS[state.levelIndex];
-  const atLevel = items.filter((it) => it.level === level && !seen.has(it.id));
+  const seen = asked(state);
+  const atLevel = items.filter((item) => item.level === level && !seen.has(item.id));
   if (atLevel.length === 0) return null;
 
-  // Balance skills within this level's visit: prefer the under-asked skill.
   const visitAnswers = state.answers.slice(state.answers.length - state.inLevelCount);
-  const readingCount = visitAnswers.filter((a) => a.skill === "reading").length;
-  const uoeCount = visitAnswers.filter((a) => a.skill === "use-of-english").length;
-  const wantSkill: MeasurableSkill = readingCount <= uoeCount ? "reading" : "use-of-english";
-  const preferred = atLevel.filter((it) => it.skill === wantSkill);
-  const chosen = (preferred.length > 0 ? preferred : atLevel)[0];
+  const readingCount = visitAnswers.filter((answer) => answer.skill === "reading").length;
+  const languageUseCount = visitAnswers.filter((answer) => answer.skill === "use-of-english").length;
+  const wantedSkill: MeasurableSkill =
+    readingCount === languageUseCount
+      ? hash32(`${state.seed}:${level}:${state.inLevelCount}:skill`) % 2 === 0
+        ? "reading"
+        : "use-of-english"
+      : readingCount < languageUseCount
+        ? "reading"
+        : "use-of-english";
+  const preferred = atLevel.filter((item) => item.skill === wantedSkill);
+  const chosen = seededOrder(preferred.length > 0 ? preferred : atLevel, (item) => item.id, state.seed)[0];
 
   return {
     id: chosen.id,
     level: chosen.level,
     skill: chosen.skill,
     prompt: chosen.prompt,
-    options: chosen.options,
+    options: seededOrder(chosen.options, (option) => `${chosen.id}:${option}`, state.seed),
     number: state.askedIds.length + 1,
+    minQuestions: MIN_QUESTIONS,
     maxQuestions: MAX_QUESTIONS,
   };
 }
 
-/**
- * Record an answer and advance the adaptive walk. Returns the NEW state (pure).
- * Steps up on a passed level batch, down on a failed one, and finishes at a
- * pass/fail boundary, the ceiling/floor, or the question cap.
- */
-export function recordAnswer(state: AdaptiveState, item: PlacementItem, choice: string): AdaptiveState {
+export function recordAnswer(
+  state: AdaptiveState,
+  item: PlacementItem,
+  choice: string,
+  items: PlacementItem[],
+): AdaptiveState {
   if (state.finished || state.askedIds.includes(item.id)) return state;
+
   const correct = choice.trim() === item.answer;
   const next: AdaptiveState = {
     ...state,
@@ -131,50 +161,65 @@ export function recordAnswer(state: AdaptiveState, item: PlacementItem, choice: 
     next.finished = true;
     return next;
   }
-  if (next.inLevelCount < QUESTIONS_PER_LEVEL) return next;
+  if (next.inLevelCount < QUESTIONS_PER_LEVEL) {
+    const level = LEVELS[next.levelIndex];
+    const hasFreshItemAtLevel = items.some(
+      (candidate) => candidate.level === level && !next.askedIds.includes(candidate.id),
+    );
+    if (next.answers.length >= MIN_QUESTIONS && !hasFreshItemAtLevel) {
+      next.finished = true;
+    }
+    return next;
+  }
 
-  // Evaluate this level's batch.
   const passed = next.inLevelCorrect / next.inLevelCount >= PASS_RATIO;
   const tally = levelTally(next);
-  const level = LEVELS[next.levelIndex];
 
   if (passed) {
-    // Bracketed: passed here but already failed the level above → done.
     if (next.levelIndex < LEVELS.length - 1 && failedLevel(tally, LEVELS[next.levelIndex + 1])) {
       next.finished = true;
       return next;
     }
     if (next.levelIndex >= LEVELS.length - 1) {
-      next.finished = true; // ceiling
+      if (next.answers.length >= MIN_QUESTIONS) {
+        next.finished = true;
+        return next;
+      }
+      // Ask the four remaining top-band items before finalizing a first-batch C2.
+      next.inLevelCount = 0;
+      next.inLevelCorrect = 0;
       return next;
     }
     next.levelIndex += 1;
   } else {
-    // Bracketed: failed here but already passed the level below → done (estimate below).
     if (next.levelIndex > 0 && passedLevel(tally, LEVELS[next.levelIndex - 1])) {
       next.finished = true;
       return next;
     }
     if (next.levelIndex <= 0) {
-      next.finished = true; // floor
+      if (next.answers.length >= MIN_QUESTIONS) {
+        next.finished = true;
+        return next;
+      }
+      // Ask the four remaining bottom-band items before finalizing a first-batch A1.
+      next.inLevelCount = 0;
+      next.inLevelCorrect = 0;
       return next;
     }
     next.levelIndex -= 1;
   }
+
   next.inLevelCount = 0;
   next.inLevelCorrect = 0;
-  // Avoid getting stuck if the new target level has no fresh items.
-  void level;
   return next;
 }
 
-/** Score the completed (or exhausted) run into a PlacementResult. */
 export function scoreAdaptive(state: AdaptiveState): PlacementResult {
   const tally = levelTally(state);
-  const tested = LEVELS.filter((l) => tally.has(l));
+  const tested = LEVELS.filter((level) => tally.has(level));
   const breakdown = tested.map((level) => {
-    const b = tally.get(level)!;
-    return { level, correct: b.correct, total: b.total };
+    const bucket = tally.get(level)!;
+    return { level, correct: bucket.correct, total: bucket.total };
   });
 
   let passed: CefrLevel | null = null;
@@ -184,20 +229,19 @@ export function scoreAdaptive(state: AdaptiveState): PlacementResult {
   const lowestTested = tested[0] ?? "A1";
   const level = passed ?? LEVELS[Math.max(0, LEVELS.indexOf(lowestTested) - 1)];
 
-  // Honest per-skill readiness — ONLY for the measurable skills actually tested.
   const skills: MeasurableSkill[] = ["reading", "use-of-english"];
   const perSkillReadiness = skills
     .map((skill) => {
-      const rows = state.answers.filter((a) => a.skill === skill);
+      const rows = state.answers.filter((answer) => answer.skill === skill);
       if (rows.length === 0) return null;
-      const correct = rows.filter((a) => a.correct).length;
+      const correct = rows.filter((answer) => answer.correct).length;
       return { skill, accuracyPct: Math.round((correct / rows.length) * 100) };
     })
-    .filter((x): x is { skill: MeasurableSkill; accuracyPct: number } => x !== null);
+    .filter((row): row is { skill: MeasurableSkill; accuracyPct: number } => row !== null);
 
   return {
     level,
-    correctCount: state.answers.filter((a) => a.correct).length,
+    correctCount: state.answers.filter((answer) => answer.correct).length,
     total: state.answers.length,
     breakdown,
     perSkillReadiness,

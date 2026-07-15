@@ -19,6 +19,7 @@ export interface StudyAction {
 }
 
 export interface StudyFocusInput {
+  targetExam: Exam;
   totalAttempts: number;
   dueReviewCount: number;
   hasCefrLevel: boolean;
@@ -62,7 +63,7 @@ export function rankStudyActions(input: StudyFocusInput, t: Translate): StudyAct
       kind: "placement",
       title: t("studyActions.placement.title"),
       blurb: t("studyActions.placement.blurb"),
-      href: input.hasCefrLevel ? "/practice" : "/placement",
+      href: input.hasCefrLevel ? "/practice" : `/placement?exam=${input.targetExam}`,
       cta: input.hasCefrLevel
         ? t("studyActions.placement.ctaFirstPaper")
         : t("studyActions.placement.ctaPlacement"),

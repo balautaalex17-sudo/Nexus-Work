@@ -308,7 +308,7 @@
   "placement": {
     "eyebrow": "Placement test",
     "title": "Find your starting level.",
-    "lede": "A short mix of grammar and vocabulary questions across levels. Answer all of them and we will estimate your CEFR level and save it to your profile. It takes about two minutes."
+    "lede": "An adaptive test matched to your chosen exam's language and target level, with 10 to 24 reading, grammar, and vocabulary questions. It takes about 10 minutes and saves your estimated CEFR starting level."
   },
   "studyActions": {
     "review": {
@@ -323,7 +323,7 @@
     },
     "placement": {
       "title": "Build your baseline",
-      "blurb": "Take the two-minute placement test, or your first paper, so the app can map your level.",
+      "blurb": "Take the adaptive placement test linked to your chosen exam, or your first paper, so the app can map your level.",
       "ctaPlacement": "Take the placement test",
       "ctaFirstPaper": "Start your first paper"
     },

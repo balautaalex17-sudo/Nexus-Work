@@ -4,13 +4,14 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getDiagnostics } from "@/actions/diagnostics";
 import { getMistakeLog } from "@/actions/history";
 import { examSchema, type Exam } from "@/lib/exercises/types";
 import { SKILL_WEIGHTS } from "@/lib/diagnostics/readiness";
 import type { DiagnosticSkillId } from "@/lib/diagnostics/skills";
 import type { Diagnostics } from "@/lib/diagnostics/compute";
-import type { PlacementResult } from "@/lib/placement/scoring";
+import { placementResultSchema, type PlacementResult } from "@/lib/placement/scoring";
 import { estimateSessionMinutes } from "@/lib/study/sessionLength";
 import { countDueForReview } from "@/lib/study/reviewQueue";
 import { mergeWeakAreas } from "@/lib/study/weakAreas";
@@ -62,20 +63,21 @@ function computeDaysUntil(examDate: string | null, now: Date): number | null {
   return Math.round((exam - startToday) / 86_400_000);
 }
 
-/** The learner's latest completed adaptive placement result (reading/UoE only). */
-async function readPlacementResult(): Promise<PlacementResult | null> {
-  const supabase = await createClient();
+/** The learner's latest completed adaptive placement result for this exam. */
+async function readPlacementResult(exam: Exam): Promise<PlacementResult | null> {
   const userId = await authUserId();
   if (!userId) return null;
-  const { data } = await supabase
+  const { data } = await createAdminClient()
     .from("placement_sessions")
     .select("result")
     .eq("user_id", userId)
+    .eq("exam", exam)
     .eq("status", "completed")
     .order("created_at", { ascending: false })
     .limit(1)
-    .maybeSingle<{ result: PlacementResult | null }>();
-  return data?.result ?? null;
+    .maybeSingle<{ result: unknown }>();
+  const parsed = placementResultSchema.safeParse(data?.result);
+  return parsed.success ? parsed.data : null;
 }
 
 /** Exam-mode attempt day-keys since a cutoff (for activeDays + attemptsToday). */
@@ -159,7 +161,7 @@ export async function getCommittedPlan(): Promise<CommittedPlanResult> {
   const [diag, mistakes, placement, locale] = await Promise.all([
     getDiagnostics(exam),
     getMistakeLog(),
-    readPlacementResult(),
+    readPlacementResult(exam),
     getLocale(),
   ]);
 
@@ -279,7 +281,7 @@ async function doCommit(input: CommitPlanInput): Promise<CommitResult> {
   // Keep the profile in sync so the dashboard, diagnostics, and Settings agree.
   await supabase.from("profiles").update({ target_exam: exam, exam_date: examDate }).eq("id", userId);
 
-  const [diag, placement] = await Promise.all([getDiagnostics(exam), readPlacementResult()]);
+  const [diag, placement] = await Promise.all([getDiagnostics(exam), readPlacementResult(exam)]);
   const weeklyFocus = buildWeeklySchedule({
     examDate,
     committedAt: new Date(),

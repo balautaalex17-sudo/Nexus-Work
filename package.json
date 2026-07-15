@@ -9,6 +9,7 @@
     "lint": "next lint",
     "i18n:check": "node scripts/check-i18n-parity.mjs",
     "ui:audit": "node scripts/check-hardcoded-ui.mjs",
+    "placement:check": "node scripts/check-bank.mjs",
     "theory:check": "node scripts/check-theory.mjs",
     "test": "vitest run"
   },

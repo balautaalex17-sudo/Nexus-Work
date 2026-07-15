@@ -134,6 +134,7 @@ export async function getStudyFocus(examOverride?: Exam): Promise<StudyFocusResu
   const dueReviewCount = countDueForReview(mistakes);
   const weakest = weakestPart(diag);
   const input: StudyFocusInput = {
+    targetExam: diag.targetExam,
     totalAttempts: diag.totalAttempts,
     dueReviewCount,
     hasCefrLevel: Boolean(diag.cefrLevel),

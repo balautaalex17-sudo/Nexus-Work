@@ -36,12 +36,14 @@ function ChevronRight() {
   return <HugeiconsIcon icon={ChevronRightIcon} size={18} strokeWidth={2} aria-hidden />;
 }
 
-export function PracticeSelectorForm() {
+export function PracticeSelectorForm({ initialExam }: { initialExam?: Exam }) {
   const router = useRouter();
   const t = useTranslations("practice");
-  const [step, setStep] = useState<"exam" | "parts">("exam");
-  const [exam, setExam] = useState<Exam>("FCE");
-  const [part, setPart] = useState<string>("part1");
+  const [step, setStep] = useState<"exam" | "parts">(initialExam ? "parts" : "exam");
+  const [exam, setExam] = useState<Exam>(initialExam ?? "FCE");
+  const [part, setPart] = useState<string>(
+    initialExam ? (EXAM_REGISTRY[initialExam].supportedParts[0] ?? "part1") : "part1",
+  );
   const [genre, setGenre] = useState<WritingGenre | null>(null);
 
   const partOptions = useMemo(

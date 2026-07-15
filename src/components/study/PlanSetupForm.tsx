@@ -127,7 +127,7 @@ export function PlanSetupForm({
             ))}
           </select>
           <Link
-            href="/placement"
+            href={targetExam ? `/placement?exam=${targetExam}` : "/placement"}
             className="mt-2 ml-5 inline-block border-b-0 text-xs font-semibold text-[#5D7052] hover:underline"
           >
             {td("takePlacement")} →

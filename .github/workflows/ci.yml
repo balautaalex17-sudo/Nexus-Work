@@ -20,4 +20,5 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run i18n:check
+      - run: npm run placement:check
       - run: npm run theory:check
