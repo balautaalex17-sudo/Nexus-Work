@@ -84,6 +84,8 @@ export function VocabularyTab({
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [topicFilter, setTopicFilter] = useState<string>("all");
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
+  const [savingLemma, setSavingLemma] = useState<string | null>(null);
+  const [selectedLemma, setSelectedLemma] = useState<string | null>(null);
 
   useEffect(() => {
     const cached = vocabCache.get(language);
@@ -127,9 +129,11 @@ export function VocabularyTab({
     };
   }, [language]);
 
-  const saveUnknown = (w: UnknownWord) => {
+  const saveUnknown = async (w: UnknownWord) => {
     setSaveNotice(null);
-    void saveWordAction({ word: w.word, context: w.context || undefined, language: w.language }).then((res) => {
+    setSavingLemma(w.lemma);
+    try {
+      const res = await saveWordAction({ word: w.word, context: w.context || undefined, language: w.language });
       if (!("error" in res) && res.confirmed) {
         setUnknown((prev) => {
           const next = {
@@ -140,14 +144,17 @@ export function VocabularyTab({
           if (entry) entry.unknown = next;
           return next;
         });
-        return;
-      }
-      if ("error" in res && res.limitReached) {
+        setSaveNotice(t("vocab.savedNotice", { word: w.word }));
+      } else if ("error" in res && res.limitReached) {
         setSaveNotice(t("vocab.unknownLimitReached", { count: res.limit ?? 0 }));
       } else if ("error" in res) {
         setSaveNotice(t("vocab.unknownSaveError"));
       }
-    });
+    } catch {
+      setSaveNotice(t("vocab.unknownSaveError"));
+    } finally {
+      setSavingLemma(null);
+    }
   };
 
   const topics = useMemo(() => {
@@ -181,6 +188,11 @@ export function VocabularyTab({
       })
       .map(([topic, items]) => ({ topic, items }));
   }, [filtered]);
+
+  const selectedWord = useMemo(
+    () => filtered.find((word) => word.lemma === selectedLemma) ?? null,
+    [filtered, selectedLemma],
+  );
 
   const languageBar = (
     <div className="flex items-center gap-2">
@@ -260,27 +272,31 @@ export function VocabularyTab({
         <div className="rounded-[1.25rem] border border-[#DED8CF]/70 bg-[#FEFEFA] p-4">
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6A5B]">{t("vocab.unknownTitle")}</p>
-            {unknown.totalCount > unknown.words.length && (
-              <span className="text-xs font-semibold text-[#6E6A5B]">
-                {t("vocab.unknownMore", { count: unknown.totalCount - unknown.words.length })}
-              </span>
-            )}
+            <span className="text-xs font-semibold text-[#6E6A5B]">
+              {t("vocab.unknownSummary", { shown: unknown.words.length, total: unknown.totalCount })}
+            </span>
           </div>
           <p className="mt-1 text-sm text-[#676256]">{t("vocab.unknownHint")}</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {unknown.words.map((w) => (
-              <button
-                key={w.lemma}
-                type="button"
-                onClick={() => saveUnknown(w)}
-                className="rounded-full border border-[#DED8CF] bg-white/60 px-3 py-1.5 text-sm font-semibold text-[#45403A] transition-colors hover:border-[#5D7052] hover:text-[#5D7052]"
-              >
-                {w.word}
-              </button>
-            ))}
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {unknown.words.map((w) => {
+              const isSaving = savingLemma === w.lemma;
+              return (
+                <button
+                  key={w.lemma}
+                  type="button"
+                  onClick={() => void saveUnknown(w)}
+                  disabled={savingLemma !== null}
+                  aria-label={isSaving ? t("vocab.savingWord", { word: w.word }) : t("vocab.saveWord", { word: w.word })}
+                  className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-[#DED8CF] bg-white/60 px-3.5 py-2.5 text-left text-sm font-semibold text-[#45403A] transition-colors hover:border-[#5D7052] hover:text-[#5D7052] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5D7052] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FEFEFA] disabled:cursor-wait disabled:opacity-60 motion-reduce:transition-none"
+                >
+                  <span className="min-w-0 truncate">{w.word}</span>
+                  <span className="flex-none text-xs font-bold text-[#5D7052]">{isSaving ? "…" : "+"}</span>
+                </button>
+              );
+            })}
           </div>
           {saveNotice && (
-            <p className="mt-3 rounded-full bg-[#8F5E35]/12 px-3 py-1.5 text-xs font-semibold text-[#8A5A2B]">
+            <p role="status" className="mt-3 rounded-xl bg-[#5D7052]/10 px-3 py-2 text-xs font-semibold text-[#486040]">
               {saveNotice}
             </p>
           )}
@@ -334,48 +350,111 @@ export function VocabularyTab({
         </p>
       )}
 
-      <div data-tour="vocab-list" className="space-y-7">
-        {groups.map(({ topic, items }) => (
-          <section key={topic || "__none"} className="space-y-3">
-            <div className="flex items-center justify-between gap-3 border-b border-[#DED8CF] pb-2">
-              <h2 className="flex items-baseline gap-2.5 font-display text-lg font-bold text-[#2C2C24]">
-                {topicLabel(topic, t("vocab.noTopic"))}
-                <span className="text-sm font-semibold text-[#6E6A5B]">{items.length}</span>
-              </h2>
-              {topic && (
-                <Link
-                  href={`/learn/flashcards?topic=${encodeURIComponent(topic)}&lang=${language}`}
-                  className="inline-flex flex-none items-center gap-1 rounded-full border border-[#5D7052]/40 px-3 py-1 text-xs font-bold text-[#5D7052] transition-colors hover:bg-[#5D7052] hover:text-white"
-                >
-                  <HugeiconsIcon icon={PlayIcon} size={11} strokeWidth={2.25} aria-hidden />
-                  {t("vocab.practiceTopic")}
-                </Link>
-              )}
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.18fr)_minmax(19rem,0.82fr)]">
+        <div data-tour="vocab-list" className="space-y-7">
+          <div className="flex items-start justify-between gap-3 border-b border-[#DED8CF] pb-3">
+            <div>
+              <h2 className="font-display text-lg font-bold text-[#2C2C24]">{t("vocab.wordListTitle")}</h2>
+              <p className="mt-1 text-sm text-[#676256]">{t("vocab.wordListHint")}</p>
             </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {items.map((w) => (
-                <div key={w.lemma} className="rounded-[1.25rem] border border-[#DED8CF]/70 bg-[#FEFEFA] p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="font-display text-lg font-bold text-[#2C2C24]">{w.word}</p>
-                    <span className={cn("rounded-full px-2.5 py-0.5 text-[11px] font-bold", STATUS_CLS[w.status])}>
-                      {statusLabel[w.status]}
-                    </span>
-                  </div>
-                  {w.gloss && <p className="mt-0.5 text-sm font-semibold text-[#5D7052]">{w.gloss}</p>}
-                  {w.sentence && <p className="mt-2 text-sm italic leading-snug text-[#676256]">“{w.sentence}”</p>}
-                  {w.articleId && w.articleTitle && (
-                    <Link
-                      href={`/learn/read/${w.articleId}`}
-                      className="mt-2 block truncate text-xs font-semibold text-[#6E6A5B] hover:text-[#5D7052] hover:underline"
+            <span className="flex-none rounded-full bg-[#F0EBE5] px-2.5 py-1 text-xs font-bold text-[#6E6A5B]">
+              {filtered.length}
+            </span>
+          </div>
+          {groups.map(({ topic, items }) => (
+            <section key={topic || "__none"} className="space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="flex items-baseline gap-2.5 text-sm font-bold text-[#6E6A5B]">
+                  {topicLabel(topic, t("vocab.noTopic"))}
+                  <span className="font-normal">{items.length}</span>
+                </h3>
+                {topic && (
+                  <Link
+                    href={`/learn/flashcards?topic=${encodeURIComponent(topic)}&lang=${language}`}
+                    className="inline-flex min-h-11 flex-none items-center gap-1 rounded-full px-3 text-xs font-bold text-[#5D7052] transition-colors hover:bg-[#5D7052]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5D7052]"
+                  >
+                    <HugeiconsIcon icon={PlayIcon} size={11} strokeWidth={2.25} aria-hidden />
+                    {t("vocab.practiceTopic")}
+                  </Link>
+                )}
+              </div>
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {items.map((w) => {
+                  const isSelected = selectedWord?.lemma === w.lemma;
+                  return (
+                    <button
+                      key={w.lemma}
+                      type="button"
+                      aria-label={`${w.word}. ${isSelected ? t("vocab.selectedLabel") : t("vocab.selectWord")}`}
+                      aria-pressed={isSelected}
+                      onClick={() => setSelectedLemma(w.lemma)}
+                      className={cn(
+                        "group min-h-[92px] rounded-2xl border bg-[#FEFEFA] p-4 text-left transition-[border-color,background-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-[#5D7052]/60 hover:shadow-[0_5px_14px_-8px_rgba(44,44,36,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5D7052] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FDFCF8] active:translate-y-0 motion-reduce:transform-none motion-reduce:transition-none",
+                        isSelected ? "border-[#5D7052] bg-[#F3F4F1] shadow-[0_0_0_3px_rgba(93,112,82,0.12)]" : "border-[#DED8CF]/70",
+                      )}
                     >
-                      {t("vocab.seenIn", { title: w.articleTitle })}
-                    </Link>
-                  )}
-                </div>
-              ))}
+                      <span className="flex items-start justify-between gap-3">
+                        <span className="min-w-0">
+                          <span className="block truncate font-display text-lg font-bold text-[#2C2C24]">{w.word}</span>
+                          {w.gloss && <span className="mt-0.5 block truncate text-sm font-semibold text-[#5D7052]">{w.gloss}</span>}
+                        </span>
+                        <span className={cn("flex-none rounded-full px-2.5 py-0.5 text-[11px] font-bold", STATUS_CLS[w.status])}>
+                          {statusLabel[w.status]}
+                        </span>
+                      </span>
+                      <span className="mt-3 flex items-center justify-between text-xs font-semibold text-[#6E6A5B]">
+                        <span>{isSelected ? t("vocab.selectedLabel") : t("vocab.selectWord")}</span>
+                        <span aria-hidden className={cn("text-base transition-transform duration-200", isSelected && "translate-x-0.5")}>→</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
+
+        <aside
+          aria-live="polite"
+          className="order-first min-h-[294px] rounded-2xl border border-[#DED8CF]/80 bg-[#F0EBE5]/70 p-5 sm:p-6 lg:order-last lg:sticky lg:top-5"
+        >
+          {selectedWord ? (
+            <div className="flex min-h-[246px] flex-col">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#6E6A5B]">{t("vocab.wordDetails")}</p>
+                <span className={cn("rounded-full px-2.5 py-0.5 text-[11px] font-bold", STATUS_CLS[selectedWord.status])}>
+                  {statusLabel[selectedWord.status]}
+                </span>
+              </div>
+              <h2 className="mt-4 break-words font-display text-3xl font-bold leading-tight text-[#2C2C24]">{selectedWord.word}</h2>
+              {selectedWord.gloss && <p className="mt-1 text-base font-semibold text-[#5D7052]">{selectedWord.gloss}</p>}
+              <div className="mt-5 border-t border-[#DED8CF] pt-4">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#6E6A5B]">{t("vocab.contextLabel")}</p>
+                <p className="mt-2 text-sm italic leading-relaxed text-[#45403A]">
+                  {selectedWord.sentence ? `“${selectedWord.sentence}”` : t("vocab.noContext")}
+                </p>
+              </div>
+              <div className="mt-auto pt-5">
+                <p className="mb-2 text-xs font-semibold text-[#6E6A5B]">{t("vocab.nextStep")}</p>
+                <Link
+                  href={selectedWord.topic ? `/learn/flashcards?topic=${encodeURIComponent(selectedWord.topic)}&lang=${language}` : `/learn/flashcards?lang=${language}`}
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#5D7052] px-5 py-3 text-sm font-bold text-[#F3F4F1] transition-colors hover:bg-[#486040] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5D7052] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F0EBE5] active:scale-[0.98]"
+                >
+                  <HugeiconsIcon icon={PlayIcon} size={14} strokeWidth={2.25} aria-hidden />
+                  {selectedWord.topic ? t("vocab.practiceTopic") : t("vocab.practiceAll")}
+                </Link>
+              </div>
             </div>
-          </section>
-        ))}
+          ) : (
+            <div className="flex min-h-[246px] flex-col justify-center">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#5D7052]/12 text-[#5D7052]">
+                <HugeiconsIcon icon={Bookmark01Icon} size={18} strokeWidth={2} aria-hidden />
+              </span>
+              <h2 className="mt-4 font-display text-xl font-bold text-[#2C2C24]">{t("vocab.selectWord")}</h2>
+              <p className="mt-1 max-w-xs text-sm leading-relaxed text-[#676256]">{t("vocab.selectWordHint")}</p>
+            </div>
+          )}
+        </aside>
       </div>
     </div>
   );
