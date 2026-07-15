@@ -23,9 +23,8 @@ interface NavPillProps {
    *  floating offset. Used by the landing so the page opens with the nav at
    *  the top (sticky `top-4` shifts the pill down even at scroll 0). */
   flushTop?: boolean;
-  /** Skip the <400px brand-label hiding. Safe when leftSlot/rightSlot are
-   *  icon-only (the authenticated app shell) — the width guard exists only
-   *  for the landing's text auth links (Log in / Sign up in RO/ES). */
+  /** Keep the brand label on one line even on the narrowest screens. Safe
+   *  when leftSlot/rightSlot are icon-only, as in the authenticated shell. */
   alwaysShowBrandLabel?: boolean;
 }
 
@@ -63,7 +62,7 @@ export function NavPill({
   return (
     <div
       className={cn(
-        "sticky z-40 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-[env(safe-area-inset-top)] transition-transform duration-300 ease-out",
+        "sticky z-40 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-[env(safe-area-inset-top)] transition-transform duration-300 ease-out motion-reduce:transition-none",
         flushTop ? "top-0" : "top-4",
         hidden && "max-md:-translate-y-[250%]",
       )}
@@ -77,15 +76,19 @@ export function NavPill({
         <div className="flex items-center gap-2 justify-self-start">
           <Link
             href={brandHref}
-            className="flex items-center gap-1.5 sm:gap-3 font-display text-sm sm:text-lg font-bold text-[#2C2C24] hover:text-[#5D7052] transition-colors border-b-0 active:scale-[0.96]"
+            className="flex min-h-11 min-w-0 items-center gap-1 min-[360px]:gap-1.5 sm:gap-3 rounded-full font-display text-[11px] min-[360px]:text-xs sm:text-lg font-bold leading-none text-[#2C2C24] hover:text-[#5D7052] transition-colors border-b-0 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5D7052] focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none"
           >
-            <LogoMark size={44} />
-            {/* Long-locale nav labels (RO "Autentificare"/ES "Iniciar sesión") need
-                the width on narrow phones; the LogoMark stays as the brand. */}
+            <LogoMark
+              size={44}
+              className="!h-9 !w-9 min-[360px]:!h-10 min-[360px]:!w-10 sm:!h-11 sm:!w-11"
+            />
+            {/* On very narrow phones the wordmark may wrap at its space so the
+                longer translated auth actions still retain their tap area. */}
             <span
               className={cn(
                 "whitespace-nowrap",
-                !alwaysShowBrandLabel && "hidden min-[400px]:inline",
+                !alwaysShowBrandLabel &&
+                  "max-[359px]:w-8 max-[359px]:whitespace-normal max-[359px]:text-center",
               )}
             >
               {brandLabel}

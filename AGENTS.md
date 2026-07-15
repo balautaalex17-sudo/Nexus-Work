@@ -150,6 +150,10 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Lessons learned
 
+- **Non-circular logo asset replacement (2026-07-15).** For rectangular artwork used as a small app mark, trim only empty source margins, square-pad without cutting illustration details, generate a versioned 96px WebP plus the existing 192/512/Apple icon sizes, and render with `object-contain` in a subtly outlined rounded-square tile. Do not force rectangular artwork through a circular crop.
+
+- **Mobile wordmark visibility (2026-07-15).** Keep the product name visible in the landing header instead of hiding it below 400px. Fit long localized auth actions by using a 36px emblem below 360px and 40px on normal phones, an 11–12px wordmark that may wrap only below 360px, and tighter action padding; then verify both brand and primary action retain 44px touch targets with zero page/nav overflow.
+
 - **Vocabulary accordion interaction (2026-07-15).** Keep encountered-word lists collapsed by default to reduce vertical noise; use a semantic button with `aria-expanded` + `aria-controls` for the toggle, and keep refresh as a separate 44px button so refreshing never accidentally opens or closes the list.
 
 - **Study-plan hierarchy pass (2026-07-15).** A daily driver should sort unfinished tasks before completed ones, give only the first unfinished task a filled CTA, demote later tasks to text links, and remove route-adjacent summary cards that delay the action. Put weekly progress in the same source-order block as the daily heading so desktop does not grow an empty sidebar and mobile reads heading → progress → next task without CSS reordering. A compact `role="progressbar"` with `aria-valuenow/min/max` keeps the visual bar meaningful to screen readers; verify narrow layouts with `scrollWidth <= innerWidth` and confirm the primary CTA remains visible.

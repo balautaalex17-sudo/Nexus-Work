@@ -8,17 +8,20 @@ interface LogoProps {
 export function LogoMark({ size = 40, className }: LogoProps) {
   return (
     <span
-      className={cn("flex shrink-0 overflow-hidden rounded-full shadow-soft", className)}
+      className={cn(
+        "flex shrink-0 overflow-hidden rounded-md bg-white shadow-soft ring-1 ring-[#5D7052]/15",
+        className,
+      )}
       style={{ width: size, height: size }}
       aria-hidden
     >
-      {/* eslint-disable-next-line @next/next/no-img-element -- small brand mark; a baked circular emblem WebP, no layout benefit from next/image */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- small baked brand WebP; no layout benefit from next/image */}
       <img
-        src="/logo-emblem-v2-96.webp"
+        src="/logo-emblem-v3-96.webp"
         alt=""
         width={size}
         height={size}
-        className="h-full w-full object-cover"
+        className="h-full w-full object-contain"
       />
     </span>
   );
