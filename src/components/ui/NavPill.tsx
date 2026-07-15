@@ -79,7 +79,7 @@ export function NavPill({
             href={brandHref}
             className="flex items-center gap-1.5 sm:gap-3 font-display text-sm sm:text-lg font-bold text-[#2C2C24] hover:text-[#5D7052] transition-colors border-b-0 active:scale-[0.96]"
           >
-            <LogoMark size={36} />
+            <LogoMark size={44} />
             {/* Long-locale nav labels (RO "Autentificare"/ES "Iniciar sesión") need
                 the width on narrow phones; the LogoMark stays as the brand. */}
             <span

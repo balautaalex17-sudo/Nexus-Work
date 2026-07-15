@@ -68,7 +68,7 @@ const nextConfig = {
       { source: "/mascot/:path*", headers: [immutableCache] },
       { source: "/learn/news/:path*", headers: [immutableCache] },
       { source: "/icons/:path*", headers: [immutableCache] },
-      { source: "/logo-emblem-96.webp", headers: [immutableCache] },
+      { source: "/logo-emblem-v2-96.webp", headers: [immutableCache] },
     ];
   },
 };
