@@ -78,7 +78,10 @@ export function NavPill({
             href={brandHref}
             className="flex min-h-11 min-w-0 items-center gap-1 min-[360px]:gap-1.5 sm:gap-3 rounded-full font-display text-[11px] min-[360px]:text-xs sm:text-lg font-bold leading-none text-[#2C2C24] hover:text-[#5D7052] transition-colors border-b-0 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5D7052] focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none"
           >
-            <LogoMark size={44} className="!h-9 !w-9 sm:!h-11 sm:!w-11" />
+            <LogoMark
+              size={44}
+              className="!h-9 !w-9 min-[360px]:!h-10 min-[360px]:!w-10 sm:!h-11 sm:!w-11"
+            />
             {/* On very narrow phones the wordmark may wrap at its space so the
                 longer translated auth actions still retain their tap area. */}
             <span
