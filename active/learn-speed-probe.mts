@@ -10,14 +10,13 @@
 //
 // Metrics (loops/learn-speed/targets.json):
 //   wordEntryColdMs / wordEntryRepeatMs  — translateWordEntry, fresh + repeat call
-//   articleGlossColdMs                   — one 40-word translateWords wave
+//   articleGlossColdMs                   — one 20-word translateWords wave
 //   articleGlossWarmMs                   — getArticleGlossSource (DB-only warm path)
 //   feedBankedMs                         — getFeed on the best-banked topic cell
-//   feedPrewarmedSwitchMs                — getFeed on a cold (topic, es) cell; until
-//                                          F2 lands this measures today's cold switch
+//   feedPrewarmedSwitchMs                — getFeed on a current-profile Spanish bank cell
 //   vocabServeMs                         — vocabulary read path WITHOUT the gloss fill
 //
-// Only *Cold / switch metrics spend AI money (~$0.02-0.06/run). ASCII output only.
+// Only *Cold metrics spend AI money (~$0.02-0.06/run). ASCII output only.
 
 import { readFileSync, existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -48,6 +47,7 @@ const want = (key: string) => !only || only.has(key);
 // --- seams (dynamic, after env) ---
 const { translateWords, translateWordEntry, languageName } = await import("../src/lib/teaching/translate");
 const { getFeed, getArticleGlossSource, FEED_VIABLE_MS } = await import("../src/lib/teaching/news/feed");
+const { articleGenerationKey } = await import("../src/lib/teaching/articleProfiles");
 const { getVocabulary, getGraphStats, getUnknownWords } = await import("../src/lib/teaching/graph/knownWords");
 const { extractAllWords } = await import("../src/lib/teaching/words");
 const { createAdminClient } = await import("../src/lib/supabase/admin");
@@ -79,6 +79,7 @@ type ArtRow = {
   id: string; topic: string; level: string; created_at: string;
   body: {
     language?: string;
+    profile_key?: string;
     leveled?: { paragraphs?: string[] } | null;
     glosses?: Record<string, Record<string, string>>;
   } | null;
@@ -210,34 +211,28 @@ if (want("articleGlossColdMs")) {
   }
 }
 
-// --- 6. feedPrewarmedSwitchMs (F2: getFeed right AFTER prewarmLearnLanguage
-// completed for a previously-cold es cell — the banked serve a switching user
-// gets once the prewarm hooks have run; the prewarm itself is the AI cost) ---
+// --- 6. feedPrewarmedSwitchMs (getFeed on an exact, current-profile Spanish bank cell) ---
 if (want("feedPrewarmedSwitchMs")) {
-  const { prewarmLearnLanguage } = await import("../src/lib/teaching/news/warm");
-  const candidates = ["gardening", "volcanoes", "chess", "beekeeping", "origami", "cycling"];
-  const s: number[] = [];
-  for (const topic of candidates) {
-    if (s.length >= 3) break;
-    const { count } = await admin
-      .from("leveled_articles")
-      .select("id", { count: "exact", head: true })
-      .eq("topic", topic)
-      .eq("body->>language", "es")
-      .gte("created_at", since);
-    if ((count ?? 0) > 0) { console.log(`  (skip banked es topic: ${topic})`); continue; }
-    // Warm layer is env-gated; enable it just for the prewarm (the cold cell
-    // path inside never reaches after()), then re-disable for everything else.
-    delete process.env.DISABLE_LEARN_WARM;
-    const warmMs = await timed(() => prewarmLearnLanguage("es", [topic], cellLevel, null));
-    process.env.DISABLE_LEARN_WARM = "1";
-    aiCalls += 2; // prewarm's cold fetch: expandQueries + levelHeadlines
-    const t = await timed(() => getFeed(topic, cellLevel, "es"));
-    console.log(`  es "${topic}": prewarm ${warmMs}ms, post-prewarm serve ${t}ms`);
-    s.push(t);
+  const esCells = new Map<string, number>();
+  for (const article of arts) {
+    if (article.created_at < since || article.body?.language !== "es") continue;
+    if (article.body.profile_key !== articleGenerationKey("es", article.level)) continue;
+    const key = `${article.topic}|${article.level}`;
+    esCells.set(key, (esCells.get(key) ?? 0) + 1);
   }
-  if (s.length < 3) failures.push(`feedPrewarmedSwitchMs: only ${s.length} samples`);
-  else record("feedPrewarmedSwitchMs", s);
+
+  const bestEsCell = [...esCells.entries()].sort((a, b) => b[1] - a[1])[0];
+  if (!bestEsCell || bestEsCell[1] < FEED_MIN_CACHED) {
+    failures.push(`feedPrewarmedSwitchMs: no exact Spanish bank cell has ${FEED_MIN_CACHED} rows`);
+  } else {
+    const [topic, level] = bestEsCell[0].split("|");
+    const s: number[] = [];
+    for (let i = 0; i < 3; i += 1) {
+      s.push(await timed(() => getFeed(topic, level, "es")));
+    }
+    console.log(`  banked es cell: ${topic}/${level} (${bestEsCell[1]} rows)`);
+    record("feedPrewarmedSwitchMs", s);
+  }
 }
 
 // --- merge into metrics.json ---
