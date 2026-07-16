@@ -183,11 +183,11 @@ The canonical post-change check is now the **Vercel preview deployment**, not lo
 4. **Always give the test login credentials alongside the preview link** so the user can sign straight in: `test@nexuswork.app` / `NexusDemo2026!`. Any time you output a preview URL, include these credentials next to it.
 
 **Guardrails:**
-- **Push the working branch only — this is a PREVIEW deploy. NEVER push straight to production** (`master` → examcraft-ai.vercel.app). Promote to production only when the user explicitly says "deploy to production" / "promote".
+- **Push the working branch only — this is a PREVIEW deploy. NEVER push straight to production** (`master` → nexaswork.com). Promote to production only when the user explicitly says "deploy to production" / "promote".
 - **Secrets never get committed.** `.env.local` stays gitignored. New env vars must be added by the user in the Vercel dashboard (Settings → Environment Variables) — Codex cannot set them (no CLI, no env-write MCP tool).
 - Each push triggers a ~1-3 min build and consumes build minutes — batch trivial edits where it makes sense instead of pushing every keystroke.
 
-Project: `nexus-work` (`prj_zRZzAK6Xtag2qHmrBx1zkE5gx90W`), team `team_0qoJuwzkg8jKIm17o3pRuwB0`, production domain `examcraft-ai.vercel.app`.
+Vercel account: Nexus (`nexuswork`, `team_EHpyc3l1lFc3onfRiBCuYjyC`). Project: `nexus-work` (`prj_BERxsfHbh4gKD2WfapNe17S2dCFN`), production domains `nexaswork.com` / `www.nexaswork.com`.
 
 ### Auto-update + self-improvement
 
