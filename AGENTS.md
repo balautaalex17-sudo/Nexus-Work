@@ -29,26 +29,139 @@ No test runner configured.
 
 ### UI polish rule
 
-For every UI change across the app, run this design-improvement loop before finishing. Complete exactly three iterations. In each iteration, perform the four roles separately and apply the Editor's revision to the code before starting the next iteration.
+Classify each UI change before editing.
 
-1. **Designer:** Create or revise the layout from the current requirements. Reuse the existing design system and components before creating new patterns.
-2. **UX Critic:** Critique the visible result without defending it. Check unclear hierarchy, wasted space, excessive visual weight, inconsistent spacing, weak task prioritization, unclear actions, generic AI-dashboard patterns, accessibility, and responsive behavior.
-3. **Student Simulator:** Assume a student sees the screen for the first time. Within five seconds, state what they would do first, why it matters, how long it appears to take, whether weekly progress is understandable, and what causes hesitation or confusion.
-4. **Editor:** Revise the actual implementation using the critic and student feedback. Do not only describe the changes.
+#### Small UI change
 
-After every iteration, score the visible design from 1-10 for task hierarchy, spatial balance, information density, visual consistency, student clarity, professionalism, and resistance to generic AI-dashboard aesthetics. A score may increase only when the exact visible change responsible for the increase is named.
+A change is **small** only when it is isolated, mechanical, and has one obvious correct result without changing layout, task hierarchy, user flow, responsive structure, or multiple related elements.
 
-Do not accept the design if any of these are true:
+Examples:
+
+- Copy or label correction
+- Single icon replacement
+- Minor color, border, radius, or spacing adjustment
+- Small alignment fix
+- One isolated visibility or responsive bug
+
+For a small change:
+
+1. Implement the change.
+2. Render and verify the affected state and viewport.
+3. Stop unless verification reveals a broader design problem.
+
+Do not run additional polish passes or modify unrelated UI.
+
+#### Standard or major UI change
+
+Use this category for changes affecting any of the following:
+
+- Component structure
+- Page or section layout
+- Task hierarchy
+- Multiple related elements
+- Interactions or UI states
+- Responsive behavior
+- Navigation or user flow
+- A new page, section, or visual direction
+
+When uncertain, treat the change as standard.
+
+For standard and major UI changes, complete exactly three design-improvement passes. Apply each pass before beginning the next one. Do not make filler edits merely to produce a change in every pass.
+
+### Three-pass workflow
+
+Each pass performs these roles in sequence:
+
+1. **Designer**
+   - Inspect the current rendered result.
+   - Reuse the existing design system and components.
+   - Select the highest-impact improvement relevant to the current pass.
+   - Preserve unrelated accepted design decisions.
+
+2. **UX Critic**
+   - Identify no more than three concrete visible problems.
+   - Prioritize unclear hierarchy, wasted space, excessive visual weight,
+     inconsistent spacing, weak task prioritization, unclear actions,
+     unnecessary card height, generic dashboard patterns, accessibility,
+     and responsive behavior.
+   - Do not propose subjective variation without a specific benefit.
+
+3. **Student Simulator**
+   - Evaluate whether a first-time student can identify the first action
+     within five seconds.
+   - Check whether its purpose, value, and apparent effort are clear.
+   - Check progress comprehension when progress is present.
+   - Name only the most significant source of hesitation or confusion.
+
+4. **Editor**
+   - Apply the smallest coherent revision that addresses the identified issues.
+   - Edit the implementation rather than only describing changes.
+   - Do not redesign unrelated areas.
+   - When no material defect remains, verify the pass without introducing
+     a cosmetic change solely to satisfy the loop.
+
+Use a different emphasis for each pass:
+
+- **Pass 1:** task hierarchy, primary action, and functional clarity
+- **Pass 2:** spacing, density, responsive behavior, and accessibility
+- **Pass 3:** consistency, states, restraint, and final visual polish
+
+### Acceptance criteria
+
+Do not finish while any relevant condition remains:
 
 - The primary next action is not identifiable within five seconds.
-- The sidebar contains unused space.
-- Completed tasks compete visually with unfinished tasks.
-- Multiple buttons appear equally important.
-- Cards use unnecessary height.
-- The design depends on decorative filler.
-- Mobile content ordering is unclear.
+- Multiple actions appear equally primary.
+- Completed work competes visually with unfinished work.
+- Cards or sections use unnecessary height.
+- Empty space appears accidental or harms spatial balance.
+- Decorative filler is used to compensate for weak structure.
+- Mobile content order is unclear.
+- Important content overflows, clips, or becomes difficult to operate.
+- Existing design-system patterns are replaced without a clear reason.
 
-Verify the strongest third-iteration version in the browser at desktop and mobile widths. Check keyboard focus, contrast, 44px touch targets, reduced motion, overflow, loading/error/empty states when relevant, and browser console errors. Finish with the final scorecard and remaining weaknesses.
+Do not fill intentional whitespace merely to satisfy an acceptance criterion.
+
+### Verification
+
+For standard and major changes, verify the final third-pass result in the
+browser at representative desktop and mobile widths.
+
+For small changes, verify only the affected states and viewport sizes unless
+the change could reasonably cause broader regressions.
+
+Check, when relevant:
+
+- Keyboard navigation and visible focus
+- Text and control contrast
+- 44px touch targets on touch interfaces
+- Reduced-motion behavior
+- Overflow and text wrapping
+- Loading, error, empty, disabled, and completed states affected by the change
+- Browser console errors introduced by the implementation
+
+Do not spend time testing states unrelated to the edited area.
+
+### Output discipline
+
+Do not output separate Designer, Critic, Simulator, or Editor monologues.
+Do not output an intermediate scorecard after every pass.
+
+The final response should contain only:
+
+1. Change classification: small, standard, or major
+2. Number of passes completed
+3. Concise summary of visible changes
+4. Verification performed
+5. Final compact scorecard
+6. Any remaining material weakness
+
+Use this scorecard format:
+
+`Hierarchy X/10 | Balance X/10 | Density X/10 | Consistency X/10 | Clarity X/10 | Professionalism X/10 | Non-generic X/10`
+
+Name at most three visible changes that justify score improvements. Keep the
+entire final report under 150 words unless the user requests more detail.
 
 ### After every change, respond with
 
@@ -149,6 +262,8 @@ The exercise type is a discriminated union — adding one touches a known set of
 - **OpenRouter, not Gemini SDK.** Despite the `gemini` namespace, `chatJson` calls `https://openrouter.ai/api/v1/chat/completions` with `OPENROUTER_API_KEY`. The model id is configurable via `OPENROUTER_MODEL`.
 
 ## Lessons learned
+
+- **Lift one animated grid column with responsive margin, not transform (2026-07-16).** When a two-column section heading sits outside the grid, the example column can inherit empty vertical space needed only by the text column. Use a breakpoint-specific negative top margin on that column to reclaim the space; do not add another `transform` to an element whose reveal animation already owns `transform`. Verify wide desktop alignment separately from mobile, where the content order should remain unchanged.
 
 - **Restore historical UI from its full vertical slice, not only the visible component (2026-07-16).** When a screenshot matches an older design, search all commits using a distinctive visible phrase, then restore the component together with its state/data module, timing owner, localized labels, and reduced-motion path. This avoids recreating a close-looking but behaviorally incomplete copy.
 
