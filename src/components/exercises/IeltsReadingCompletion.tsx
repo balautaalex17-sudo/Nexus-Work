@@ -1,8 +1,9 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
+import { ExerciseFooter } from "@/components/exercises/ExerciseFooter";
 import { ExerciseHeader } from "@/components/exercises/ExerciseHeader";
 import { PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
 import { ieltsReadingCompletionZod } from "@/lib/exercises/types";
@@ -18,6 +19,7 @@ export function IeltsReadingCompletion({
   onSubmit,
   onRetry,
   submitting,
+  footerActions,
 }: ExerciseProps) {
   const t = useTranslations("practice.exercise");
   const data = exercise as Completion;
@@ -101,7 +103,7 @@ export function IeltsReadingCompletion({
               );
             })}
             {mode === "active" ? (
-              <div className="exercise-submit-row md:contents">
+              <ExerciseFooter actions={footerActions}>
                 <button
                   type="button"
                   className="submit-btn"
@@ -110,7 +112,7 @@ export function IeltsReadingCompletion({
                 >
                   {submitting ? t("marking") : t("submitPaper")}
                 </button>
-              </div>
+                </ExerciseFooter>
             ) : null}
           </aside>
         </div>

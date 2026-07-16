@@ -82,6 +82,19 @@ export function PracticeSession({ exercise, assignmentId, whyThis, poolRowId }: 
     router.push(`${anotherBase}${sep}r=${Date.now().toString(36)}`);
   };
 
+  const footerActions = assignmentId ? null : (
+    <>
+      <Button type="button" variant="outline" size="sm" onClick={goAnother}>
+        {t("anotherLikeThis")}
+      </Button>
+      <Link href="/practice">
+        <Button type="button" variant="ghost" size="sm">
+          {t("practiceSomethingElse")}
+        </Button>
+      </Link>
+    </>
+  );
+
   const handleSubmit = (answers: Record<string, string>) => {
     setError(null);
     startTransition(async () => {
@@ -116,19 +129,7 @@ export function PracticeSession({ exercise, assignmentId, whyThis, poolRowId }: 
       {process.env.NODE_ENV !== "production" && (
         <PerfMarker label={`gen ${exercise.exam}/${partId}`} category="exercise" />
       )}
-      {/* Homework is a single fixed task — hide the regenerate / switch controls. */}
-      {assignmentId ? null : (
-        <div className="mx-auto mb-4 flex w-full max-w-[960px] flex-wrap items-center justify-center gap-3">
-          <Button type="button" variant="outline" size="sm" onClick={goAnother}>
-            {t("anotherLikeThis")}
-          </Button>
-          <Link href="/practice">
-            <Button type="button" variant="ghost" size="sm">
-              {t("practiceSomethingElse")}
-            </Button>
-          </Link>
-        </div>
-      )}
+      {/* Homework keeps the shared footer submit-only. */}
       {whyThis && whyThis.length > 0 ? <WhyThisLine fragments={whyThis} /> : null}
       {pending ? (
         <div className="mx-auto mb-4 flex w-full max-w-3xl items-center gap-3 rounded-full border border-[#DED8CF]/60 bg-white/80 px-6 py-3 text-sm text-[#676256] shadow-soft backdrop-blur-md">
@@ -145,6 +146,7 @@ export function PracticeSession({ exercise, assignmentId, whyThis, poolRowId }: 
         exercise={exercise}
         mode="active"
         onSubmit={handleSubmit}
+        footerActions={footerActions}
         submitting={pending}
       />
     </div>

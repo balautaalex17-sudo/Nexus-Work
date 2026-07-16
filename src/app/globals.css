@@ -2296,6 +2296,27 @@ section.landing-hero-fit {
    stays in the thumb zone while scrolling a long paper. Desktop untouched
    (media-gated). If an ancestor clips overflow, sticky degrades to a normal
    footer row — harmless. */
+.exercise-submit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.exercise-footer-actions,
+.exercise-footer-submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.exercise-footer-submit {
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
 @media (max-width: 767px) {
   .exercise-submit-row {
     position: sticky;
@@ -2311,10 +2332,40 @@ section.landing-hero-fit {
     margin-left: -0.25rem;
     margin-right: -0.25rem;
     box-shadow: 0 12px 30px -18px rgba(44, 44, 36, 0.35);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
   }
+
+  .exercise-footer-actions {
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: max-content;
+  }
+
+  /* The keyboard shortcut is useful on desktop, but it competes with the
+     submit target on a narrow touch footer. */
+  .exercise-footer-submit > p {
+    display: none;
+  }
+
+  .exercise-submit-row .submit-btn {
+    min-height: 44px;
+  }
+
   /* The bar provides its own spacing; neutralize any inline top margin the
      button carried when it stood alone (e.g. MultipleMatching). */
   .exercise-submit-row .submit-btn {
     margin-top: 0 !important;
+  }
+}
+
+@media (max-width: 389px) {
+  .exercise-submit-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .exercise-footer-submit {
+    width: 100%;
   }
 }

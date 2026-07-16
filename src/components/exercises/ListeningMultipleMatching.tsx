@@ -1,8 +1,9 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
+import { ExerciseFooter } from "@/components/exercises/ExerciseFooter";
 import { PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
 import { ExerciseHeader } from "@/components/exercises/ExerciseHeader";
 import { listeningPart3Zod, partIdByType } from "@/lib/exercises/types";
@@ -51,6 +52,7 @@ export function ListeningMultipleMatching({
   onSubmit,
   onRetry,
   submitting,
+  footerActions,
 }: ExerciseProps) {
   const t = useTranslations("practice.exercise");
   const data = exercise as Part3;
@@ -110,7 +112,7 @@ export function ListeningMultipleMatching({
                 <p className="reading-question-title">
                   <span className="reading-question-number">{qNo}</span>
                   {/* "Speaker N" is chrome; extract.speaker.role is content (R6). */}
-                  {`${t("speakerNumber", { n: index + 1 })} — ${extract.speaker.role}`}
+                  {`${t("speakerNumber", { n: index + 1 })} â€” ${extract.speaker.role}`}
                 </p>
 
                 {extractHasAudio && audioUrls ? (
@@ -172,7 +174,7 @@ export function ListeningMultipleMatching({
           })}
 
           {mode === "active" ? (
-            <div className="exercise-submit-row md:contents">
+            <ExerciseFooter actions={footerActions}>
               <button
                 type="button"
                 className="submit-btn"
@@ -181,7 +183,7 @@ export function ListeningMultipleMatching({
               >
                 {submitting ? t("marking") : t("submitPaper")}
               </button>
-            </div>
+              </ExerciseFooter>
           ) : null}
         </div>
       </div>

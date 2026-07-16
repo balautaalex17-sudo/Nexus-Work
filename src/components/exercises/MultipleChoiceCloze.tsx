@@ -1,8 +1,9 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
+import { ExerciseFooter } from "@/components/exercises/ExerciseFooter";
 import { hasGapTokens, keyFromToken, splitByGaps } from "@/components/exercises/shared";
 import { PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
 import { ExerciseHeader } from "@/components/exercises/ExerciseHeader";
@@ -26,6 +27,7 @@ export function MultipleChoiceCloze({
   onSubmit,
   onRetry,
   submitting,
+  footerActions,
 }: ExerciseProps) {
   const t = useTranslations("practice.exercise");
   const data = exercise as Part1;
@@ -77,7 +79,7 @@ export function MultipleChoiceCloze({
                 : "var(--ink-mid)",
           }}
         >
-          <option value="">—</option>
+          <option value="">â€”</option>
           {data.options[key as keyof typeof data.options].map((option, optionIndex) => (
             <option key={option} value={option}>
               {optionLabel[optionIndex]}. {option}
@@ -101,7 +103,7 @@ export function MultipleChoiceCloze({
         ) : null}
         {isReview && ok && key in localResults && (results?.[key] === false) ? (
           <span style={{ fontSize: "var(--text-xs)", color: "var(--correct)", marginLeft: 4 }}>
-            ✓ {t("accepted")}
+            âœ“ {t("accepted")}
           </span>
         ) : null}
       </>
@@ -153,7 +155,7 @@ export function MultipleChoiceCloze({
         ) : null}
 
         {mode === "active" ? (
-          <div className="exercise-submit-row" style={{ marginTop: 24 }}>
+          <ExerciseFooter actions={footerActions}>
             <button
               type="button"
               className="submit-btn"
@@ -162,7 +164,7 @@ export function MultipleChoiceCloze({
             >
               {submitting ? t("marking") : t("submitPaper")}
             </button>
-          </div>
+            </ExerciseFooter>
         ) : null}
       </div>
     </>

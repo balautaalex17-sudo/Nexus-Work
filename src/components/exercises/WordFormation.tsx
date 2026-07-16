@@ -1,8 +1,9 @@
-"use client";
+﻿"use client";
 
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
+import { ExerciseFooter } from "@/components/exercises/ExerciseFooter";
 import { RetryField } from "@/components/exercises/RetryField";
 import { hasGapTokens, keyFromToken, splitByGaps } from "@/components/exercises/shared";
 import { PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
@@ -53,6 +54,7 @@ export function WordFormation({
   onSubmit,
   onRetry,
   submitting,
+  footerActions,
 }: ExerciseProps) {
   const t = useTranslations("practice.exercise");
   const data = exercise as Part3;
@@ -211,7 +213,7 @@ export function WordFormation({
         </div>
 
         {mode === "active" ? (
-          <div className="exercise-submit-row" style={{ marginTop: 24 }}>
+          <ExerciseFooter actions={footerActions}>
             <button
               type="button"
               className="submit-btn"
@@ -220,7 +222,7 @@ export function WordFormation({
             >
               {submitting ? t("marking") : t("submitPaper")}
             </button>
-          </div>
+            </ExerciseFooter>
         ) : null}
       </div>
     </>

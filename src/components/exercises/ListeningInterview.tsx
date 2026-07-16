@@ -1,8 +1,9 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
+import { ExerciseFooter } from "@/components/exercises/ExerciseFooter";
 import { PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
 import { ExerciseHeader } from "@/components/exercises/ExerciseHeader";
 import { listeningPart4Zod } from "@/lib/exercises/types";
@@ -53,6 +54,7 @@ export function ListeningInterview({
   onSubmit,
   onRetry,
   submitting,
+  footerActions,
 }: ExerciseProps) {
   const t = useTranslations("practice.exercise");
   const data = exercise as Part4;
@@ -85,7 +87,7 @@ export function ListeningInterview({
 
       <div className="paper-body reading-paper-body">
         <section className="reading-question-card" style={{ marginBottom: 16 }}>
-          <p className="reading-question-title reading-question-title--plain">{data.speakers.map((s) => s.role).join(" · ")}</p>
+          <p className="reading-question-title reading-question-title--plain">{data.speakers.map((s) => s.role).join(" Â· ")}</p>
           {hasAudio && audioUrls ? <SequencePlayer lineKeys={lineKeys} urls={audioUrls} /> : null}
           {audioStatus === "failed" ? <Transcript exercise={data} /> : null}
         </section>
@@ -157,7 +159,7 @@ export function ListeningInterview({
           })}
 
           {mode === "active" ? (
-            <div className="exercise-submit-row md:contents">
+            <ExerciseFooter actions={footerActions}>
               <button
                 type="button"
                 className="submit-btn"
@@ -166,7 +168,7 @@ export function ListeningInterview({
               >
                 {submitting ? t("marking") : t("submitPaper")}
               </button>
-            </div>
+              </ExerciseFooter>
           ) : null}
         </div>
       </div>

@@ -1,8 +1,9 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
+import { ExerciseFooter } from "@/components/exercises/ExerciseFooter";
 import { PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
 import { ExerciseHeader } from "@/components/exercises/ExerciseHeader";
 import { ieltsListeningCompletionZod } from "@/lib/exercises/types";
@@ -48,6 +49,7 @@ export function IeltsListeningCompletion({
   onSubmit,
   onRetry,
   submitting,
+  footerActions,
 }: ExerciseProps) {
   const t = useTranslations("practice.exercise");
   const data = exercise as Completion;
@@ -83,7 +85,7 @@ export function IeltsListeningCompletion({
       <div className="paper-body reading-paper-body">
         <section className="reading-question-card">
           <p className="reading-question-title reading-question-title--plain">
-            {data.speakers.map((speaker) => speaker.role).join(" · ")}
+            {data.speakers.map((speaker) => speaker.role).join(" Â· ")}
           </p>
           {hasAudio && audioUrls ? <SequencePlayer lineKeys={lineKeys} urls={audioUrls} /> : null}
           {audioStatus === "failed" ? <Transcript exercise={data} /> : null}
@@ -150,7 +152,7 @@ export function IeltsListeningCompletion({
           })}
 
           {mode === "active" ? (
-            <div className="exercise-submit-row md:contents">
+            <ExerciseFooter actions={footerActions}>
               <button
                 type="button"
                 className="submit-btn"
@@ -159,7 +161,7 @@ export function IeltsListeningCompletion({
               >
                 {submitting ? t("marking") : t("submitPaper")}
               </button>
-            </div>
+              </ExerciseFooter>
           ) : null}
         </div>
       </div>
