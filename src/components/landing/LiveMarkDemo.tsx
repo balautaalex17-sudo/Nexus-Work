@@ -211,7 +211,7 @@ export function LiveMarkDemo() {
 
   return (
     <div
-      className="landing-exercise-demo flex min-w-0 w-full max-w-lg flex-col gap-4 lg:max-w-xl"
+      className="landing-exercise-demo flex min-w-0 w-full max-w-xl flex-col gap-4 md:max-w-2xl"
       data-testid="live-mark-demo"
       data-exercise-id={exercise.id}
       data-phase={view.marked ? "marked" : phase}
@@ -237,7 +237,7 @@ export function LiveMarkDemo() {
             onClick={() => selectExercise(index)}
             onKeyDown={(event) => handleTabKeyDown(event, index)}
             className={cn(
-              "min-h-11 flex-none snap-start rounded-full px-4 py-2 text-[12px] font-bold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5D7052]",
+              "min-h-11 flex-none snap-start rounded-full px-5 py-2 text-[13px] font-bold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5D7052]",
               index === exerciseIndex
                 ? "bg-[#5D7052] text-white"
                 : "bg-[#5D7052]/[0.07] text-[#5C5C50] hover:bg-[#5D7052]/15",
@@ -264,20 +264,20 @@ export function LiveMarkDemo() {
           id="landing-demo-panel"
           role="tabpanel"
           aria-labelledby={activeTabId}
-          className="relative rounded-[1.75rem] border border-[#ECE6DC] bg-[#FFFDF8] p-6 shadow-[0_40px_80px_-32px_rgba(44,44,36,0.42)] sm:p-7"
+          className="relative rounded-[1.75rem] border border-[#ECE6DC] bg-[#FFFDF8] p-7 shadow-[0_40px_80px_-32px_rgba(44,44,36,0.42)] sm:p-8"
         >
           <div ref={headerRef} className="mb-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span className="rounded-md bg-[#5D7052]/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#5D7052]">
               {exercise.part}
             </span>
-            <span className="font-display text-[15px] font-semibold text-[#2C2C24]">
+            <span className="font-display text-[17px] font-semibold text-[#2C2C24]">
               {exercise.paper}
             </span>
           </div>
-          <p className="text-xs text-[#6E6A5B]">{exercise.range}</p>
+          <p className="text-[13px] text-[#6E6A5B]">{exercise.range}</p>
           <p
             ref={instructionRef}
-            className="mt-2 min-h-9 text-[13px] leading-snug text-[#676256] sm:min-h-0"
+            className="mt-2 min-h-9 text-[14px] leading-snug text-[#676256] sm:min-h-0"
           >
             {exercise.instruction}
           </p>
@@ -285,15 +285,15 @@ export function LiveMarkDemo() {
           <div className="mt-4 flex min-h-[192px] flex-col justify-center sm:min-h-[149px]">
             {exercise.context ? (
               <div className="rounded-xl bg-[#F5F1E8] px-3 py-2.5">
-                <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#6E6A5B]">
+                <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#6E6A5B]">
                   {exercise.contextLabel}
                 </span>
-                <p className="mt-0.5 text-[12px] leading-relaxed text-[#5C5C50]">
+                <p className="mt-0.5 text-[13px] leading-relaxed text-[#5C5C50]">
                   {exercise.context}
                 </p>
               </div>
             ) : null}
-            <p ref={questionRef} className={cn("text-[15px] leading-relaxed text-[#2C2C24]", exercise.context && "mt-3")}>
+            <p ref={questionRef} className={cn("text-[16px] leading-relaxed text-[#2C2C24]", exercise.context && "mt-3")}>
               <span className="mr-2 font-bold text-[#676256]">{exercise.questionNumber}</span>
               <PromptWithGap prompt={exercise.prompt} gapLabel={t("demo.answerGap")} />
             </p>
@@ -336,7 +336,7 @@ export function LiveMarkDemo() {
                   >
                     {option.id}
                   </span>
-                  <span className={cn("text-[14px] leading-snug", isCorrect ? "text-[#2C2C24]" : "text-[#5C5C50]")}>
+                  <span className={cn("text-[15px] leading-snug", isCorrect ? "text-[#2C2C24]" : "text-[#5C5C50]")}>
                     {option.label}
                   </span>
                   {isCorrect ? (
@@ -362,13 +362,13 @@ export function LiveMarkDemo() {
           </ul>
 
           <div className="mt-4 flex items-center justify-between border-t border-[#F0EBE2] pt-4">
-            <span className="text-xs font-semibold tabular-nums text-[#6E6A5B]">
+            <span className="text-[13px] font-semibold tabular-nums text-[#6E6A5B]">
               {exercise.marks}
             </span>
             <span
               ref={submitRef}
               className={cn(
-                "inline-flex min-h-11 items-center rounded-full px-4 text-xs font-bold transition-colors duration-200",
+                "inline-flex min-h-11 items-center rounded-full px-4 text-[13px] font-bold transition-colors duration-200",
                 view.marked ? "bg-[#5D7052]/10 text-[#5D7052]" : "bg-[#5D7052] text-white",
               )}
             >
@@ -403,7 +403,7 @@ export function LiveMarkDemo() {
               aria-hidden={!view.marked}
             >
               <div className="flex items-center justify-between gap-3">
-                <p className="text-[13px] font-bold text-[#5D7052]">{exercise.verdictTitle}</p>
+                <p className="text-[14px] font-bold text-[#5D7052]">{exercise.verdictTitle}</p>
                 <span className="rounded-full bg-[#5D7052]/10 px-3 py-1 text-[11px] font-bold text-[#5D7052]">
                   100%
                 </span>
@@ -414,7 +414,7 @@ export function LiveMarkDemo() {
                 </span>
                 <span className="font-display text-lg font-semibold text-[#2C2C24]">1 / 1</span>
               </div>
-              <p className="mt-1 text-[12px] font-semibold text-[#5C5C50]">
+              <p className="mt-1 text-[13px] font-semibold text-[#5C5C50]">
                 {exercise.answerFeedback}
               </p>
             </div>
