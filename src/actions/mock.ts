@@ -165,9 +165,6 @@ export async function startCustomTestAction(input: {
     const supabase = await createClient();
     const userId = await userIdFrom(supabase);
     if (!userId) return { error: "Unauthorized" };
-    const quota = await consumeAiQuota();
-    if (!quota.allowed) return { error: quotaErrorMessage(quota) };
-
     const { data: row, error } = await supabase
       .from("custom_tests")
       .select("definition")
@@ -181,8 +178,17 @@ export async function startCustomTestAction(input: {
 
     const exam = def.data.exam;
     const papers = customTestPaper(def.data);
-    const { excludeTitles, excludeTopics } = await recentExcludes(supabase, userId, exam);
-    const firstExercises = await generatePaper(exam, papers[0], excludeTitles, excludeTopics);
+    let firstExercises: Exercise[];
+    if (def.data.draft) {
+      // Teacher preview and published launches use the exact approved snapshot.
+      // No AI call means no content drift between preview and assignment.
+      firstExercises = def.data.draft.exercises.map((exercise) => exerciseSchema.parse(exercise));
+    } else {
+      const quota = await consumeAiQuota();
+      if (!quota.allowed) return { error: quotaErrorMessage(quota) };
+      const { excludeTitles, excludeTopics } = await recentExcludes(supabase, userId, exam);
+      firstExercises = await generatePaper(exam, papers[0], excludeTitles, excludeTopics);
+    }
 
     const definition: MockSessionDefinition = { exam, template: "custom", papers };
     const progress = initialProgress(papers, firstExercises);
@@ -208,9 +214,6 @@ export async function startAssignedCustomTestAction(input: {
     const supabase = await createClient();
     const userId = await userIdFrom(supabase);
     if (!userId) return { error: "Unauthorized" };
-    const quota = await consumeAiQuota();
-    if (!quota.allowed) return { error: quotaErrorMessage(quota) };
-
     const { data: assignment } = await supabase
       .from("assignments")
       .select("custom_test_id, deadline")
@@ -231,11 +234,21 @@ export async function startAssignedCustomTestAction(input: {
 
     const def = customTestDefinitionSchema.safeParse(row.definition);
     if (!def.success) return { error: "This test is malformed." };
+    if (def.data.draft && def.data.draft.status !== "published") {
+      return { error: "This AI-generated exam has not been approved by the teacher." };
+    }
 
     const exam = def.data.exam;
     const papers = customTestPaper(def.data);
-    const { excludeTitles, excludeTopics } = await recentExcludes(supabase, userId, exam);
-    const firstExercises = await generatePaper(exam, papers[0], excludeTitles, excludeTopics);
+    let firstExercises: Exercise[];
+    if (def.data.draft) {
+      firstExercises = def.data.draft.exercises.map((exercise) => exerciseSchema.parse(exercise));
+    } else {
+      const quota = await consumeAiQuota();
+      if (!quota.allowed) return { error: quotaErrorMessage(quota) };
+      const { excludeTitles, excludeTopics } = await recentExcludes(supabase, userId, exam);
+      firstExercises = await generatePaper(exam, papers[0], excludeTitles, excludeTopics);
+    }
 
     const definition: MockSessionDefinition = { exam, template: "custom", papers };
     const progress = initialProgress(papers, firstExercises);

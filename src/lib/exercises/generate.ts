@@ -25,6 +25,7 @@ interface GenerateParams {
   // to bias content toward, when the pool refiller has a weak-tag signal.
   // Absent/empty ⇒ buildPrompt's output is byte-identical to before.
   focusTags?: string[];
+  teacherGuidance?: string;
 }
 
 // `minMs` raises the floor for unusually large payloads (TOEFL integrated
@@ -972,6 +973,7 @@ export async function generateExercise({
   excludeTopics,
   genre,
   focusTags,
+  teacherGuidance,
 }: GenerateParams): Promise<Exercise> {
   // Sanity guard for callers that pass a malformed writing genre.
   const resolvedGenre = genre && (WRITING_GENRES as readonly string[]).includes(genre) ? genre : undefined;
@@ -986,6 +988,7 @@ export async function generateExercise({
           excludeTopics,
           genre: isWritingPart(part) ? authoritativeGenre(exam, part as WritingPartId, resolvedGenre) : undefined,
           focusTags,
+          teacherGuidance,
         }) + stricterSuffix(attempt);
       const parsed = await chatJson<unknown>({
         model: STRICT_MODEL_PARTS.has(part) ? undefined : generationModelFor(attempt),
