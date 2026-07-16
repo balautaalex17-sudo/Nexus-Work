@@ -144,6 +144,12 @@ export async function generateExerciseAction(
         excludeTitles: excludeTitlesInitial,
         excludeTopics: excludeTopicsInitial,
       });
+      // NOTE deliberately NO after() prewarm here: the listening player mounts
+      // immediately after this response and fires its own progressive warm
+      // (ensure-first + warm-remaining), so a generation-time prebake would
+      // just race those calls and double-synthesize every cold block —
+      // getOrCreateAudioUrl has no single-flight lock (evaluated + rejected
+      // 2026-07-16; pool FILL-time prebake is different: no user is racing it).
       return { exercise: exerciseSchema.parse(generated) };
     }
 
