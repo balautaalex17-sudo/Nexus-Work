@@ -1,6 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { CustomTestBuilder } from "@/components/mock/CustomTestBuilder";
 import { listCustomTestsAction, type SavedCustomTest } from "@/actions/customTests";
+import { listClassesAction } from "@/actions/classes";
+import type { ClassRow } from "@/lib/classroom/types";
 
 export async function generateMetadata() {
   const t = await getTranslations("practice.meta");
@@ -8,7 +10,11 @@ export async function generateMetadata() {
 }
 
 export default async function CustomTestBuilderPage() {
-  const result = await listCustomTestsAction();
-  const savedTests: SavedCustomTest[] = "tests" in result ? result.tests : [];
-  return <CustomTestBuilder savedTests={savedTests} />;
+  const [testsResult, classesResult] = await Promise.all([
+    listCustomTestsAction(),
+    listClassesAction(),
+  ]);
+  const savedTests: SavedCustomTest[] = "tests" in testsResult ? testsResult.tests : [];
+  const classes: ClassRow[] = "classes" in classesResult ? classesResult.classes : [];
+  return <CustomTestBuilder savedTests={savedTests} classes={classes} />;
 }

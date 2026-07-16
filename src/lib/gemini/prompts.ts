@@ -980,10 +980,20 @@ export interface BuildPromptOptions {
   excludeTopics?: string[];
   genre?: WritingGenre;
   focusTags?: string[];
+  // Optional teacher-owned constraints for a private draft. Kept separate from
+  // learner personalization so feedback from a rejected version cannot leak
+  // into ordinary practice generation.
+  teacherGuidance?: string;
 }
 
 export function buildPrompt(exam: Exam, part: PartId, options: BuildPromptOptions = {}) {
-  const { excludeTitles = [], excludeTopics = [], genre, focusTags = [] } = options;
+  const {
+    excludeTitles = [],
+    excludeTopics = [],
+    genre,
+    focusTags = [],
+    teacherGuidance,
+  } = options;
   const requiredType = exerciseTypeByPart[part];
   const responseSchema = JSON.stringify(schemaByPart[part], null, 2);
   const writing = isWritingPart(part);
@@ -1074,6 +1084,7 @@ ${universalConstraints}
 ${writing ? writingConstraints : ""}
 
 ${exclusions(excludeTitles, excludeTopics)}${focusTagsBlock(focusTags)}
+${teacherGuidance ? `Teacher draft requirements:\n${teacherGuidance.trim()}\n` : ""}
 
 ${skipPaperFraming ? "" : antiDetectionHardening}
 

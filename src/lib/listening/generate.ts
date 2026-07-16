@@ -27,6 +27,7 @@ interface GenerateListeningParams {
   exam: Exam;
   excludeTitles: string[];
   excludeTopics: string[];
+  teacherGuidance?: string;
 }
 
 // Listening transcripts (a ~500-word monologue/interview + items) are far
@@ -133,6 +134,7 @@ async function generateListeningPart1({
   exam,
   excludeTitles,
   excludeTopics,
+  teacherGuidance,
 }: GenerateListeningParams): Promise<Exercise> {
   let validated: z.infer<typeof rawListeningPart1Zod> | null = null;
   let lastError = "Unknown listening generation error";
@@ -140,7 +142,7 @@ async function generateListeningPart1({
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const prompt =
-        buildPrompt(exam, "listening_part1", { excludeTitles, excludeTopics }) +
+        buildPrompt(exam, "listening_part1", { excludeTitles, excludeTopics, teacherGuidance }) +
         (attempt === 0
           ? "\nFollow the JSON contract exactly. Do not omit required fields."
           : "\nOutput strictly valid JSON with exact key names and exactly 8 extracts.");
@@ -246,6 +248,7 @@ async function generateListeningPart2({
   exam,
   excludeTitles,
   excludeTopics,
+  teacherGuidance,
 }: GenerateListeningParams): Promise<Exercise> {
   let validated: z.infer<typeof rawListeningPart2Zod> | null = null;
   let lastError = "Unknown listening generation error";
@@ -253,7 +256,7 @@ async function generateListeningPart2({
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const prompt =
-        buildPrompt(exam, "listening_part2", { excludeTitles, excludeTopics }) +
+        buildPrompt(exam, "listening_part2", { excludeTitles, excludeTopics, teacherGuidance }) +
         (attempt === 0
           ? "\nFollow the JSON contract exactly. Do not omit required fields."
           : "\nOutput strictly valid JSON: a single-speaker monologue in lines and exactly 10 sentences, each answer appearing verbatim in the monologue.");
@@ -378,6 +381,7 @@ async function generateListeningPart3({
   exam,
   excludeTitles,
   excludeTopics,
+  teacherGuidance,
 }: GenerateListeningParams): Promise<Exercise> {
   let validated: z.infer<typeof rawListeningPart3Zod> | null = null;
   let lastError = "Unknown listening generation error";
@@ -385,7 +389,7 @@ async function generateListeningPart3({
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const prompt =
-        buildPrompt(exam, "listening_part3", { excludeTitles, excludeTopics }) +
+        buildPrompt(exam, "listening_part3", { excludeTitles, excludeTopics, teacherGuidance }) +
         (attempt === 0
           ? "\nFollow the JSON contract exactly. Do not omit required fields."
           : "\nOutput strictly valid JSON: exactly 8 options, exactly 5 extracts, correctOption a single letter A-H, with no two extracts sharing the same letter.");
@@ -528,6 +532,7 @@ async function generateListeningPart4({
   exam,
   excludeTitles,
   excludeTopics,
+  teacherGuidance,
 }: GenerateListeningParams): Promise<Exercise> {
   let validated: z.infer<typeof rawListeningPart4Zod> | null = null;
   let lastError = "Unknown listening generation error";
@@ -535,7 +540,7 @@ async function generateListeningPart4({
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const prompt =
-        buildPrompt(exam, "listening_part4", { excludeTitles, excludeTopics }) +
+        buildPrompt(exam, "listening_part4", { excludeTitles, excludeTopics, teacherGuidance }) +
         (attempt === 0
           ? "\nFollow the JSON contract exactly. Do not omit required fields."
           : "\nOutput strictly valid JSON: exactly two speakers, exactly 7 questions with 3 options each, correctAnswer exactly matching one of that question's options.");
@@ -642,6 +647,7 @@ async function generateIeltsListeningCompletion({
   exam,
   excludeTitles,
   excludeTopics,
+  teacherGuidance,
 }: GenerateListeningParams): Promise<Exercise> {
   let validated: z.infer<typeof rawIeltsListeningCompletionZod> | null = null;
   let lastError = "Unknown listening generation error";
@@ -649,7 +655,7 @@ async function generateIeltsListeningCompletion({
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const prompt =
-        buildPrompt(exam, "ielts_listening_completion", { excludeTitles, excludeTopics }) +
+        buildPrompt(exam, "ielts_listening_completion", { excludeTitles, excludeTopics, teacherGuidance }) +
         (attempt === 0
           ? "\nFollow the JSON contract exactly. Do not omit required fields."
           : "\nOutput strictly valid JSON: 1-2 speakers, a recording in lines, and exactly 10 items whose answers appear verbatim in the lines.");
@@ -768,6 +774,7 @@ async function generateIeltsListeningMcq({
   exam,
   excludeTitles,
   excludeTopics,
+  teacherGuidance,
 }: GenerateListeningParams): Promise<Exercise> {
   let validated: z.infer<typeof rawIeltsListeningMcqZod> | null = null;
   let lastError = "Unknown listening generation error";
@@ -775,7 +782,7 @@ async function generateIeltsListeningMcq({
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const prompt =
-        buildPrompt(exam, "ielts_listening_mcq", { excludeTitles, excludeTopics }) +
+        buildPrompt(exam, "ielts_listening_mcq", { excludeTitles, excludeTopics, teacherGuidance }) +
         (attempt === 0
           ? "\nFollow the JSON contract exactly. Do not omit required fields."
           : "\nOutput strictly valid JSON: 1-3 speakers, a recording in lines, and exactly 6 questions with 3-4 options each, correctAnswer matching one option exactly.");
@@ -879,6 +886,7 @@ async function generateDeleListeningMcq({
   exam,
   excludeTitles,
   excludeTopics,
+  teacherGuidance,
 }: GenerateListeningParams): Promise<Exercise> {
   let validated: z.infer<typeof rawDeleListeningMcqZod> | null = null;
   let lastError = "Unknown listening generation error";
@@ -886,7 +894,7 @@ async function generateDeleListeningMcq({
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const prompt =
-        buildPrompt(exam, "dele_listening_mcq", { excludeTitles, excludeTopics }) +
+        buildPrompt(exam, "dele_listening_mcq", { excludeTitles, excludeTopics, teacherGuidance }) +
         (attempt === 0
           ? "\nFollow the JSON contract exactly. Do not omit required fields."
           : "\nOutput strictly valid JSON: 1-3 speakers, a Spanish recording in lines, and exactly 6 questions with 3-4 options each, correctAnswer matching one option exactly.");
@@ -990,6 +998,7 @@ async function generateDeleListeningMatching({
   exam,
   excludeTitles,
   excludeTopics,
+  teacherGuidance,
 }: GenerateListeningParams): Promise<Exercise> {
   let validated: z.infer<typeof rawDeleListeningMatchingZod> | null = null;
   let lastError = "Unknown listening generation error";
@@ -997,7 +1006,7 @@ async function generateDeleListeningMatching({
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const prompt =
-        buildPrompt(exam, "dele_listening_matching", { excludeTitles, excludeTopics }) +
+        buildPrompt(exam, "dele_listening_matching", { excludeTitles, excludeTopics, teacherGuidance }) +
         (attempt === 0
           ? "\nFollow the JSON contract exactly. Do not omit required fields."
           : "\nOutput strictly valid JSON: exactly 8 Spanish options, exactly 5 extracts, correctOption a single letter A-H, with no two extracts sharing the same letter.");
@@ -1113,6 +1122,7 @@ async function generateDelfListeningMcq({
   exam,
   excludeTitles,
   excludeTopics,
+  teacherGuidance,
 }: GenerateListeningParams): Promise<Exercise> {
   let validated: z.infer<typeof rawDelfListeningMcqZod> | null = null;
   let lastError = "Unknown listening generation error";
@@ -1120,7 +1130,7 @@ async function generateDelfListeningMcq({
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const prompt =
-        buildPrompt(exam, "delf_listening_mcq", { excludeTitles, excludeTopics }) +
+        buildPrompt(exam, "delf_listening_mcq", { excludeTitles, excludeTopics, teacherGuidance }) +
         (attempt === 0
           ? "\nFollow the JSON contract exactly. Do not omit required fields."
           : "\nOutput strictly valid JSON: 1-3 speakers, a French recording in lines, and exactly 6 questions with 3-4 options each, correctAnswer matching one option exactly.");
@@ -1223,6 +1233,7 @@ async function generateToeflListeningMcq({
   exam,
   excludeTitles,
   excludeTopics,
+  teacherGuidance,
 }: GenerateListeningParams): Promise<Exercise> {
   let validated: z.infer<typeof rawToeflListeningMcqZod> | null = null;
   let lastError = "Unknown listening generation error";
@@ -1230,7 +1241,7 @@ async function generateToeflListeningMcq({
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const prompt =
-        buildPrompt(exam, "toefl_listening_mcq", { excludeTitles, excludeTopics }) +
+        buildPrompt(exam, "toefl_listening_mcq", { excludeTitles, excludeTopics, teacherGuidance }) +
         (attempt === 0
           ? "\nFollow the JSON contract exactly. Do not omit required fields."
           : "\nOutput strictly valid JSON: 1-3 speakers, an English lecture or campus conversation in lines, and exactly 6 questions with 3-4 options each, correctAnswer matching one option exactly.");
@@ -1334,6 +1345,7 @@ async function generateDelfListeningMatching({
   exam,
   excludeTitles,
   excludeTopics,
+  teacherGuidance,
 }: GenerateListeningParams): Promise<Exercise> {
   let validated: z.infer<typeof rawDelfListeningMatchingZod> | null = null;
   let lastError = "Unknown listening generation error";
@@ -1341,7 +1353,7 @@ async function generateDelfListeningMatching({
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const prompt =
-        buildPrompt(exam, "delf_listening_matching", { excludeTitles, excludeTopics }) +
+        buildPrompt(exam, "delf_listening_matching", { excludeTitles, excludeTopics, teacherGuidance }) +
         (attempt === 0
           ? "\nFollow the JSON contract exactly. Do not omit required fields."
           : "\nOutput strictly valid JSON: exactly 8 French options, exactly 5 extracts, correctOption a single letter A-H, with no two extracts sharing the same letter.");
@@ -1456,6 +1468,7 @@ async function generateGoetheListeningMcq({
   exam,
   excludeTitles,
   excludeTopics,
+  teacherGuidance,
 }: GenerateListeningParams): Promise<Exercise> {
   let validated: z.infer<typeof rawGoetheListeningMcqZod> | null = null;
   let lastError = "Unknown listening generation error";
@@ -1463,7 +1476,7 @@ async function generateGoetheListeningMcq({
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const prompt =
-        buildPrompt(exam, "goethe_listening_mcq", { excludeTitles, excludeTopics }) +
+        buildPrompt(exam, "goethe_listening_mcq", { excludeTitles, excludeTopics, teacherGuidance }) +
         (attempt === 0
           ? "\nFollow the JSON contract exactly. Do not omit required fields."
           : "\nOutput strictly valid JSON: 1-3 speakers, a German recording in lines, and exactly 6 questions with 3-4 options each, correctAnswer matching one option exactly.");
@@ -1566,6 +1579,7 @@ async function generateGoetheListeningMatching({
   exam,
   excludeTitles,
   excludeTopics,
+  teacherGuidance,
 }: GenerateListeningParams): Promise<Exercise> {
   let validated: z.infer<typeof rawGoetheListeningMatchingZod> | null = null;
   let lastError = "Unknown listening generation error";
@@ -1573,7 +1587,7 @@ async function generateGoetheListeningMatching({
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const prompt =
-        buildPrompt(exam, "goethe_listening_matching", { excludeTitles, excludeTopics }) +
+        buildPrompt(exam, "goethe_listening_matching", { excludeTitles, excludeTopics, teacherGuidance }) +
         (attempt === 0
           ? "\nFollow the JSON contract exactly. Do not omit required fields."
           : "\nOutput strictly valid JSON: exactly 8 German options, exactly 5 extracts, correctOption a single letter A-H, with no two extracts sharing the same letter.");

@@ -30,7 +30,16 @@ export default async function ClassRosterPage({ params }: RosterPageProps) {
   const roster = "roster" in rosterRes ? rosterRes.roster : [];
   const assignments = "assignments" in assignRes ? assignRes.assignments : [];
   const customTests =
-    "tests" in testsRes ? testsRes.tests.map((tt) => ({ id: tt.id, name: tt.name })) : [];
+    "tests" in testsRes
+      ? testsRes.tests
+          // Legacy custom tests predate draft approval and remain assignable.
+          // AI-generated exams are hidden until the teacher explicitly publishes.
+          .filter((tt) => !tt.draft || tt.draft.status === "published")
+          .map((tt) => ({
+            id: tt.id,
+            name: tt.draft ? `${tt.name} · v${tt.draft.version}` : tt.name,
+          }))
+      : [];
   const t = await getTranslations("classroom");
 
   return (

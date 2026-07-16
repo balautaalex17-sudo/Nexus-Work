@@ -149,7 +149,11 @@ export function customTestPaper(def: CustomTestDefinition): MockPaperDefinition[
       label: "Custom test",
       kind: "auto",
       parts,
-      timeLimitSec,
+      // Generated teacher drafts carry an explicit requested duration. Legacy
+      // custom tests keep the established per-part estimate above.
+      timeLimitSec: def.draft?.settings.durationMinutes
+        ? def.draft.settings.durationMinutes * 60
+        : timeLimitSec,
     },
   ];
 }

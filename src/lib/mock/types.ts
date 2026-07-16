@@ -6,6 +6,7 @@
 import { z } from "zod";
 import { examSchema, exerciseSchema, partSchema } from "@/lib/exercises/types";
 import { writingGenreSchema } from "@/lib/exercises/writing";
+import { examDraftMetaSchema } from "@/lib/mock/examDrafts";
 
 // Which preset a session runs. "custom" sittings come from a saved custom_tests
 // definition; the others are official paper assemblies (see lib/mock/papers.ts).
@@ -64,12 +65,15 @@ export type MockSessionProgress = z.infer<typeof mockSessionProgressSchema>;
 export const mockSessionStatusSchema = z.enum(["in_progress", "submitted", "abandoned"]);
 export type MockSessionStatus = z.infer<typeof mockSessionStatusSchema>;
 
-// A saved custom-test definition (custom_tests.definition). Stores the spec, not
-// generated content — every launch generates fresh exercises (KTD6).
+// A saved custom-test definition (custom_tests.definition). Legacy tests store
+// only the spec; teacher-approved AI drafts freeze validated exercises in-place.
 export const customTestDefinitionSchema = z.object({
   exam: examSchema,
   parts: z.array(mockPaperPartSchema).min(1).max(13),
   topic: z.string().trim().max(120).optional(),
+  // Present on AI-generated teacher drafts. Legacy custom tests intentionally
+  // keep this optional and continue to generate fresh content on every launch.
+  draft: examDraftMetaSchema.optional(),
 });
 export type CustomTestDefinition = z.infer<typeof customTestDefinitionSchema>;
 

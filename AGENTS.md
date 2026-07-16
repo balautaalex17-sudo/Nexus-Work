@@ -267,6 +267,7 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Lessons learned
 
+- **Teacher exam drafts need immutable content versions (2026-07-16).** Store every generate, regenerate, edit, and restore operation as a new owner-scoped `custom_tests` JSONB row, while allowing only version metadata such as locks and approval status to update in place. Freeze the validated exercises into the approved version so previews and student assignments launch the exact same questions; legacy spec-only custom tests can keep generating fresh exercises.
 - **Production merges must preserve current brand asset wiring (2026-07-16).** When integrating delayed UI work, keep `LogoMark` pointed at the opaque transparent PNG: an older WebP variant can silently reintroduce a washed mark. Merge master and queued feature history into a release branch, run type and production builds, then fast-forward master only after resolving shared stylesheet behavior.
 
 - **Shared exercise footers need a mobile collapse point (2026-07-16).** Pass optional navigation actions from `PracticeSession` through `ExerciseProps` into one `ExerciseFooter`, instead of duplicating a footer in every renderer. On wide screens keep secondary actions left and the filled submit CTA right; below 390px stack the two navigation actions above the submit CTA, otherwise their intrinsic widths overlap. Verify real 375px geometry, including 44px targets and non-overlapping vertical ranges.
