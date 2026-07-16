@@ -281,7 +281,7 @@ section.landing-hero-fit {
 }
 @media (min-width: 1024px) and (max-height: 730px) {
   .hero-demo-fit {
-    zoom: 0.78;
+    zoom: 0.79;
   }
 }
 @media (min-width: 1024px) and (max-height: 700px) {
