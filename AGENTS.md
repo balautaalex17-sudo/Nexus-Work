@@ -150,6 +150,8 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Lessons learned
 
+- **Tall authentication forms should top-align (2026-07-16).** A form that fits while vertically centered can become clipped below the fold after adding another field. Keep horizontal centering, switch the content rail to `items-start`, use a small explicit top gap, and retain bottom padding so short viewports scroll naturally; verify at the user's exact viewport height.
+
 - **Account creation password confirmation (2026-07-16).** Keep confirmation opt-in on the shared auth form so login stays unchanged. Use one reveal toggle for both password fields, show an inline mismatch only after the confirmation field has been touched, set native custom validity to block the form immediately, and repeat the comparison in the server action before consuming auth quota or calling Supabase.
 
 - **Truthful landing exercise demos (2026-07-16).** Key answers with stable option IDs and derive the selected, scored, and visibly marked state from that same ID; array positions can silently become wrong when options move. A marketing demo should follow the app's real submit, review, and mistake controls, reset visual state before swapping content, and lock mixed-length reading stages per breakpoint so loops never flash stale marks or shift the page.
