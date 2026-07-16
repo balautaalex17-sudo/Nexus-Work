@@ -30,7 +30,7 @@ interface PracticeGenerationFailureProps {
 
 type PreparationStage = "initial" | "checking" | "long";
 
-function PaperStatusGlyph({ failed = false }: { failed?: boolean }) {
+export function PreparationStatusGlyph({ failed = false }: { failed?: boolean }) {
   return (
     <span
       className={cn("practice-preparation__status-glyph", failed && "is-failed")}
@@ -162,7 +162,7 @@ export function PracticePreparation({
         </div>
 
         <div className="practice-preparation__status" role="status" aria-live="polite" aria-atomic="true">
-          <PaperStatusGlyph />
+          <PreparationStatusGlyph />
           <div>
             <p key={stage} className="practice-preparation__status-copy practice-preparation__status-update">
               {t(`status.${stage}`)}
@@ -213,7 +213,7 @@ export function PracticeGenerationFailure({
         </div>
 
         <div className="practice-preparation__status">
-          <PaperStatusGlyph failed />
+          <PreparationStatusGlyph failed />
           <div>
             <p className="practice-preparation__status-copy">{eyebrow}</p>
             <p className="practice-preparation__next">{hint}</p>

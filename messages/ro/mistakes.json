@@ -216,6 +216,15 @@
     "freshCount": "{count, plural, one {# exercițiu nou} few {# exerciții noi} other {# de exerciții noi}}",
     "generating": "Se generează exerciții noi",
     "generatingBody": "Se construiește un set complet nou de exerciții similare pornind de la greșelile tale...",
+    "preparationTitle": "Îți pregătim recapitularea concentrată",
+    "preparationStatus": {
+      "initial": "Citim greșelile scadente și alegem tiparele care merită reluate.",
+      "checking": "Scriem contexte noi pentru aceleași puncte slabe.",
+      "long": "Încă lucrăm. O recapitulare mai mare poate dura puțin mai mult."
+    },
+    "preparationNext": "Urmează întrebări noi care verifică aceleași competențe.",
+    "preparationErrorTitle": "Nu am putut pregăti recapitularea",
+    "preparationErrorHint": "Greșelile scadente sunt în continuare salvate. Încearcă să pregătești din nou setul.",
     "grading": "Se notează exersarea ta",
     "gradingBody": "Se verifică fiecare răspuns...",
     "noneSelected": "Nicio greșeală selectată.",
