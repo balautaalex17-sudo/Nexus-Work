@@ -5,7 +5,7 @@ import CircleArrowReload02Icon from "@hugeicons/core-free-icons/CircleArrowReloa
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import type { Exercise } from "@/lib/exercises/types";
-import { segmentBlockKeys, segmentAudioState, listeningSegments } from "@/lib/listening/audioKeys";
+import { segmentBlockKeys, listeningSegments } from "@/lib/listening/audioKeys";
 import { ensureListeningAudioAction, warmRemainingListeningAudioAction } from "@/actions/listening";
 
 export type AudioStatus = "warming" | "playable" | "ready" | "failed";

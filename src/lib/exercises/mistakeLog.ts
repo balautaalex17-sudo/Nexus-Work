@@ -116,6 +116,47 @@ export function updateMistakeLog(input: {
   );
 }
 
+/**
+ * Update one mistake that does not belong to the normal Exercise union.
+ * Placement questions use the same persisted log shape, but their prompt and
+ * answer come from the curated placement bank instead of an Exercise object.
+ */
+export function updateStandaloneMistakeLog(input: {
+  currentLog: unknown;
+  itemKey: string;
+  userAnswer: string;
+  correctAnswer: string;
+  accepted: boolean;
+  now?: string;
+}) {
+  const now = input.now ?? new Date().toISOString();
+  const entries = new Map(normalizeMistakeLog(input.currentLog).map((entry) => [entry.itemKey, entry]));
+  const existing = entries.get(input.itemKey);
+
+  if (input.accepted) {
+    if (existing && !existing.resolvedAt) {
+      entries.set(input.itemKey, { ...existing, resolvedAt: now });
+    }
+  } else {
+    entries.set(input.itemKey, {
+      itemKey: input.itemKey,
+      firstAnswer: existing?.firstAnswer ?? input.userAnswer,
+      lastAnswer: input.userAnswer,
+      correctAnswer: input.correctAnswer,
+      firstMissedAt: existing?.firstMissedAt ?? now,
+      lastMissedAt: now,
+      timesMissed: (existing?.timesMissed ?? 0) + 1,
+      resolvedAt: undefined,
+      similarPractice: existing?.similarPractice,
+      pattern: existing?.pattern,
+    });
+  }
+
+  return Array.from(entries.values()).sort(
+    (a, b) => indexFromKey(a.itemKey) - indexFromKey(b.itemKey) || a.itemKey.localeCompare(b.itemKey),
+  );
+}
+
 export function updateSimilarPracticeLog(input: {
   currentLog: unknown;
   itemKey: string;

@@ -1,8 +1,9 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
+import { ExerciseFooter } from "@/components/exercises/ExerciseFooter";
 import { keyFromToken, splitByGaps } from "@/components/exercises/shared";
 import { PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
 import { ExerciseHeader } from "@/components/exercises/ExerciseHeader";
@@ -33,6 +34,7 @@ export function MultipleMatching({
   onSubmit,
   onRetry,
   submitting,
+  footerActions,
 }: ExerciseProps) {
   const t = useTranslations("practice.exercise");
   const data = exercise as Part7;
@@ -141,7 +143,7 @@ export function MultipleMatching({
                         : "var(--border-strong)",
                   }}
                 >
-                  <option value="">—</option>
+                  <option value="">â€”</option>
                   {textIds.map((id) => (
                     <option key={id} value={id}>
                       {id}
@@ -169,17 +171,16 @@ export function MultipleMatching({
         </div>
 
         {mode === "active" ? (
-          <div className="exercise-submit-row md:contents">
+          <ExerciseFooter actions={footerActions}>
             <button
               type="button"
               className="submit-btn"
-              style={{ marginTop: 24 }}
               disabled={submitting}
               onClick={() => onSubmit?.(answers)}
             >
               {submitting ? t("marking") : t("submitPaper")}
             </button>
-          </div>
+            </ExerciseFooter>
         ) : null}
       </div>
     </>

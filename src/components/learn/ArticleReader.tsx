@@ -26,6 +26,7 @@ import { RelatedList } from "@/components/learn/reader/RelatedList";
 import { TalkPromoCard } from "@/components/learn/reader/TalkPromoCard";
 import { FeedbackShareRow } from "@/components/learn/reader/FeedbackShareRow";
 import { PrevNextNav } from "@/components/learn/reader/PrevNextNav";
+import { ComprehensionCheck } from "@/components/learn/reader/ComprehensionCheck";
 import { StayInformedCard } from "@/components/learn/portal/StayInformedCard";
 import { PerfMarker } from "@/components/dev/PerfMarker";
 
@@ -97,7 +98,7 @@ export function ArticleReader({
     return () => {
       cancelled = true;
     };
-  }, [articleId]);
+  }, [article.language, articleId]);
 
   // Every tapped occurrence gets its OWN contextual, sentence-aware translation
   // (keyed by occurrence id, not by word — the same word can mean something
@@ -250,6 +251,8 @@ export function ArticleReader({
 
           <p className="mt-4 text-sm text-[#676256]">{t("reader.tapHint")}</p>
 
+          <ComprehensionCheck questions={article.questions} />
+
           {article.sourceUrl && (
             <a
               href={article.sourceUrl}
@@ -263,7 +266,7 @@ export function ArticleReader({
           )}
 
           <div className="mt-6">
-            <FeedbackShareRow sourceUrl={article.sourceUrl} title={article.title} />
+            <FeedbackShareRow articleId={articleId} sourceUrl={article.sourceUrl} title={article.title} />
           </div>
 
           {/* Mobile: sidebar cards flow here, after the body, in mock order. */}

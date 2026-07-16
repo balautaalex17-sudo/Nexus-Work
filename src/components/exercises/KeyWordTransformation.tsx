@@ -1,8 +1,9 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
+import { ExerciseFooter } from "@/components/exercises/ExerciseFooter";
 import { RetryField } from "@/components/exercises/RetryField";
 import { PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
 import { ExerciseHeader } from "@/components/exercises/ExerciseHeader";
@@ -24,6 +25,7 @@ export function KeyWordTransformation({
   onSubmit,
   onRetry,
   submitting,
+  footerActions,
 }: ExerciseProps) {
   const t = useTranslations("practice.exercise");
   const data = exercise as Part4;
@@ -158,7 +160,7 @@ export function KeyWordTransformation({
         })}
 
         {mode === "active" ? (
-          <div className="exercise-submit-row md:contents">
+          <ExerciseFooter actions={footerActions}>
             <button
               type="button"
               className="submit-btn"
@@ -167,7 +169,7 @@ export function KeyWordTransformation({
             >
               {submitting ? t("marking") : t("submitPaper")}
             </button>
-          </div>
+            </ExerciseFooter>
         ) : null}
       </div>
     </>

@@ -1,8 +1,9 @@
-"use client";
+﻿"use client";
 
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
+import { ExerciseFooter } from "@/components/exercises/ExerciseFooter";
 import { keyFromToken, splitByGaps } from "@/components/exercises/shared";
 import { PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
 import { ExerciseHeader } from "@/components/exercises/ExerciseHeader";
@@ -20,6 +21,7 @@ export function GappedText({
   onSubmit,
   onRetry,
   submitting,
+  footerActions,
 }: ExerciseProps) {
   const t = useTranslations("practice.exercise");
   const data = exercise as Part6;
@@ -106,7 +108,7 @@ export function GappedText({
           onChange={(event) => void handleSelect(key, event.target.value)}
           style={{ minWidth: 70 }}
         >
-          <option value="">—</option>
+          <option value="">â€”</option>
           {data.paragraphs.map((p) => (
             <option key={p.id} value={p.id}>
               {p.id}
@@ -192,7 +194,7 @@ export function GappedText({
         </div>
 
         {mode === "active" ? (
-          <div className="exercise-submit-row" style={{ marginTop: 24 }}>
+          <ExerciseFooter actions={footerActions}>
             <button
               type="button"
               className="submit-btn"
@@ -201,7 +203,7 @@ export function GappedText({
             >
               {submitting ? t("marking") : t("submitPaper")}
             </button>
-          </div>
+            </ExerciseFooter>
         ) : null}
       </div>
     </>

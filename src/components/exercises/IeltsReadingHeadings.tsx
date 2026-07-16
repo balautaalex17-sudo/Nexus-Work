@@ -1,8 +1,9 @@
-"use client";
+﻿"use client";
 
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
+import { ExerciseFooter } from "@/components/exercises/ExerciseFooter";
 import { ExerciseHeader } from "@/components/exercises/ExerciseHeader";
 import { PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
 import { ieltsReadingHeadingsZod } from "@/lib/exercises/types";
@@ -18,6 +19,7 @@ export function IeltsReadingHeadings({
   onSubmit,
   onRetry,
   submitting,
+  footerActions,
 }: ExerciseProps) {
   const t = useTranslations("practice.exercise");
   const data = exercise as Headings;
@@ -76,7 +78,7 @@ export function IeltsReadingHeadings({
                 <span style={{ fontSize: "var(--text-sm)", lineHeight: 1.5 }}>{heading.text}</span>
                 {usedBy ? (
                   <span style={{ marginLeft: "auto", fontSize: "var(--text-xs)", color: "var(--ink-light)" }}>
-                    · {usedBy}
+                    Â· {usedBy}
                   </span>
                 ) : null}
               </div>
@@ -139,7 +141,7 @@ export function IeltsReadingHeadings({
             );
           })}
           {mode === "active" ? (
-            <div className="exercise-submit-row md:contents">
+            <ExerciseFooter actions={footerActions}>
               <button
                 type="button"
                 className="submit-btn"
@@ -148,7 +150,7 @@ export function IeltsReadingHeadings({
               >
                 {submitting ? t("marking") : t("submitPaper")}
               </button>
-            </div>
+              </ExerciseFooter>
           ) : null}
         </div>
       </div>

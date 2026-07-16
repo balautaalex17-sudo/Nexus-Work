@@ -7,7 +7,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { safeActionError } from "@/lib/errors";
-import { resolveLocale } from "@/i18n/locale";
 import type { SessionStatus } from "@/lib/teaching";
 import {
   getArticleEntries,
@@ -45,7 +44,7 @@ import type {
 } from "@/lib/teaching/feedTypes";
 import { extractAllWords, normalizeWord } from "@/lib/teaching/words";
 import { GLOSS_CHUNK_SIZE, languageName, translateWordEntry, translateWords, wordEntryKey } from "@/lib/teaching/translate";
-import { contentLanguageForExam, isLearnLang, normalizeLearnLang, LEARN_LANGUAGES } from "@/lib/teaching/language";
+import { contentLanguageForExam, isLearnLang, normalizeLearnLang } from "@/lib/teaching/language";
 import { availableTopics, theoryListItems } from "@/lib/teaching/theory";
 import type { TheoryListItem, TheoryTopicId } from "@/lib/teaching/theory/types";
 import { harvestCandidates, firstContextFor } from "@/lib/teaching/graph/harvest";
@@ -66,6 +65,14 @@ import {
 } from "@/lib/teaching/graph/knownWords";
 import { cefrSchema } from "@/lib/profile/types";
 import { DEFAULT_DAILY_SAVE_LIMIT } from "@/lib/teaching/feedTypes";
+import {
+  applyArticleFeedback,
+  articleFeedbackSchema,
+  levelForLanguage,
+  preserveLegacyLanguageLevel,
+  tuningForLanguage,
+  type ArticleTuning,
+} from "@/lib/teaching/articleProfiles";
 import {
   EMPTY_GRAMMATICAL_METADATA,
   grammaticalMetadataSchema,
@@ -182,16 +189,66 @@ export async function completeSessionAction(
 
 // --- Feed + article (the real news pipeline; Phase B) ---
 
-const CEFR = new Set(["A1", "A2", "B1", "B2", "C1", "C2"]);
+interface LearnProfileRow {
+  preferences: Record<string, unknown> | null;
+  target_exam: string | null;
+  cefr_level: string | null;
+}
 
-async function resolveLevel(supabase: SupabaseClient, userId: string): Promise<string> {
+interface FeedContext {
+  language: string;
+  level: string;
+  tuning: ArticleTuning;
+  profile: LearnProfileRow;
+  learn: Record<string, unknown>;
+}
+
+function learnPreferences(row: LearnProfileRow | null | undefined): Record<string, unknown> {
+  const preferences = row?.preferences ?? {};
+  const learn = preferences.learn;
+  return learn && typeof learn === "object" ? (learn as Record<string, unknown>) : {};
+}
+
+async function readLearnProfile(supabase: SupabaseClient, userId: string): Promise<LearnProfileRow> {
   const { data } = await supabase
     .from("profiles")
-    .select("cefr_level")
+    .select("preferences, target_exam, cefr_level")
     .eq("id", userId)
-    .maybeSingle<{ cefr_level: string | null }>();
-  const lvl = data?.cefr_level;
-  return typeof lvl === "string" && CEFR.has(lvl) ? lvl : "B1";
+    .maybeSingle<LearnProfileRow>();
+  return data ?? { preferences: null, target_exam: null, cefr_level: null };
+}
+
+function feedContextFromProfile(
+  profile: LearnProfileRow,
+  levelOverride?: string,
+  languageOverride?: string,
+): FeedContext {
+  const learn = learnPreferences(profile);
+  const preferredLanguage =
+    typeof learn.contentLanguage === "string" && isLearnLang(learn.contentLanguage)
+      ? learn.contentLanguage
+      : null;
+  const language = isLearnLang(languageOverride)
+    ? languageOverride
+    : preferredLanguage ?? contentLanguageForExam(profile.target_exam);
+  const storedLevel = levelForLanguage(language, learn.levelByLanguage, profile.cefr_level);
+  const level = cefrSchema.safeParse(levelOverride).success ? levelOverride! : storedLevel;
+  return {
+    language,
+    level,
+    tuning: tuningForLanguage(language, learn.articleTuningByLanguage),
+    profile,
+    learn,
+  };
+}
+
+async function resolveFeedContext(
+  supabase: SupabaseClient,
+  userId: string,
+  levelOverride?: string,
+  languageOverride?: string,
+): Promise<FeedContext> {
+  return feedContextFromProfile(await readLearnProfile(supabase, userId), levelOverride, languageOverride);
 }
 
 const topicSchema = z.string().min(1).max(60);
@@ -207,35 +264,10 @@ const feedOptsSchema = z
 type FeedOptsInput = z.infer<typeof feedOptsSchema>;
 
 /** Resolve the effective level: a valid client override wins, else the profile, else B1. */
-function effectiveLevel(supabase: SupabaseClient, userId: string, override?: string): Promise<string> | string {
-  if (override && cefrSchema.safeParse(override).success) return override;
-  return resolveLevel(supabase, userId);
-}
-
 /** The learner's chosen Learn CONTENT language: preference wins, else derived from
  *  the target exam (DELE→es, DELF/DALF→fr), else English. */
 async function resolveContentLanguage(supabase: SupabaseClient, userId: string): Promise<string> {
-  const { data } = await supabase
-    .from("profiles")
-    .select("preferences, target_exam")
-    .eq("id", userId)
-    .maybeSingle<{
-      preferences: { learn?: { contentLanguage?: string } } | null;
-      target_exam: string | null;
-    }>();
-  const pref = data?.preferences?.learn?.contentLanguage;
-  if (isLearnLang(pref)) return pref;
-  return contentLanguageForExam(data?.target_exam ?? null);
-}
-
-/** Effective content language: a valid client override wins, else the resolved default. */
-function effectiveContentLanguage(
-  supabase: SupabaseClient,
-  userId: string,
-  override?: string,
-): Promise<string> | string {
-  if (override && isLearnLang(override)) return override;
-  return resolveContentLanguage(supabase, userId);
+  return feedContextFromProfile(await readLearnProfile(supabase, userId)).language;
 }
 
 /** The language a saved/graded word belongs to: an explicit override wins,
@@ -260,14 +292,36 @@ async function resolveWordLanguage(
  * cefrSchema-validated (the cefr_level column has no DB check); RLS scopes the
  * write to the authenticated user (the signup trigger guarantees the row).
  */
-export async function setLearnLevelAction(level: string): Promise<{ ok: true } | { error: string }> {
+export async function setLearnLevelAction(
+  level: string,
+  language?: string,
+): Promise<{ ok: true } | { error: string }> {
   if (!cefrSchema.safeParse(level).success) return { error: "Invalid level." };
   try {
     const supabase = await createClient();
     const { data: claimsData } = await supabase.auth.getClaims();
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
-    const { error } = await supabase.from("profiles").update({ cefr_level: level }).eq("id", userId);
+    const profile = await readLearnProfile(supabase, userId);
+    const context = feedContextFromProfile(profile, undefined, language);
+    const preferences = profile.preferences ?? {};
+    const currentLevels =
+      context.learn.levelByLanguage && typeof context.learn.levelByLanguage === "object"
+        ? (context.learn.levelByLanguage as Record<string, unknown>)
+        : {};
+    const { error } = await supabase
+      .from("profiles")
+      .update({
+        cefr_level: level,
+        preferences: {
+          ...preferences,
+          learn: {
+            ...context.learn,
+            levelByLanguage: { ...currentLevels, [context.language]: level },
+          },
+        },
+      })
+      .eq("id", userId);
     if (error) return { error: safeActionError(error, "Could not save your level.") };
     return { ok: true };
   } catch (error) {
@@ -280,22 +334,37 @@ export async function setLearnLevelAction(level: string): Promise<{ ok: true } |
  * the feed's language control, into preferences.learn.contentLanguage. Merges into
  * the existing preferences bag; RLS scopes the write to the authenticated user.
  */
-export async function setLearnLanguageAction(code: string): Promise<{ ok: true } | { error: string }> {
+export async function setLearnLanguageAction(
+  code: string,
+): Promise<{ ok: true; level: string } | { error: string }> {
   if (!isLearnLang(code)) return { error: "Invalid language." };
   try {
     const supabase = await createClient();
     const { data: claimsData } = await supabase.auth.getClaims();
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
-    const { data: prof } = await supabase
+    const prof = await readLearnProfile(supabase, userId);
+    const prev = prof.preferences ?? {};
+    const prevLearn = learnPreferences(prof);
+    const previousLanguage =
+      typeof prevLearn.contentLanguage === "string" && isLearnLang(prevLearn.contentLanguage)
+        ? prevLearn.contentLanguage
+        : contentLanguageForExam(prof.target_exam);
+    const levels = preserveLegacyLanguageLevel(
+      previousLanguage,
+      prevLearn.levelByLanguage,
+      prof.cefr_level,
+    );
+    const level = levelForLanguage(code, levels, prof.cefr_level);
+    const tuning = tuningForLanguage(code, prevLearn.articleTuningByLanguage);
+    const preferences = {
+      ...prev,
+      learn: { ...prevLearn, contentLanguage: code, levelByLanguage: levels },
+    };
+    const { error } = await supabase
       .from("profiles")
-      .select("preferences, cefr_level")
-      .eq("id", userId)
-      .maybeSingle<{ preferences: Record<string, unknown> | null; cefr_level: string | null }>();
-    const prev = (prof?.preferences ?? {}) as Record<string, unknown>;
-    const prevLearn = (prev.learn ?? {}) as Record<string, unknown>;
-    const preferences = { ...prev, learn: { ...prevLearn, contentLanguage: code } };
-    const { error } = await supabase.from("profiles").update({ preferences }).eq("id", userId);
+      .update({ preferences, cefr_level: level })
+      .eq("id", userId);
     if (error) return { error: safeActionError(error, "Could not save your language.") };
 
     // F2: bank the switched-to language's anchor feed right away (post-response)
@@ -303,15 +372,67 @@ export async function setLearnLanguageAction(code: string): Promise<{ ok: true }
     // l1/level/topic are resolved IN-REQUEST — after() must not touch request scope.
     if (!warmDisabled()) {
       const anchor = typeof prevLearn.topic === "string" ? prevLearn.topic : null;
-      const level = (prof?.cefr_level ?? "B1") as string;
       if (anchor) {
         const l1 = await resolveNativeLang(supabase, userId);
-        after(() => prewarmLearnLanguage(code, [anchor], level, l1));
+        after(() => prewarmLearnLanguage(code, [anchor], level, l1, tuning));
       }
     }
-    return { ok: true };
+    return { ok: true, level };
   } catch (error) {
     return { error: safeActionError(error, "Could not save your language.") };
+  }
+}
+
+const articleFeedbackInputSchema = z.object({
+  articleId: z.string().min(10).max(80),
+  feedback: articleFeedbackSchema,
+});
+
+/** Save independent length or difficulty tuning for the article's target language. */
+export async function submitArticleFeedbackAction(
+  input: z.infer<typeof articleFeedbackInputSchema>,
+): Promise<{ ok: true; tuning: ArticleTuning } | { error: string }> {
+  const parsed = articleFeedbackInputSchema.safeParse(input);
+  if (!parsed.success) return { error: "Invalid feedback." };
+  try {
+    const supabase = await createClient();
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const userId = claimsData?.claims.sub;
+    if (!userId) return { error: "Unauthorized" };
+
+    const [profile, articleResult] = await Promise.all([
+      readLearnProfile(supabase, userId),
+      supabase
+        .from("leveled_articles")
+        .select("body")
+        .eq("id", parsed.data.articleId)
+        .maybeSingle<{ body: { language?: string } | null }>(),
+    ]);
+    const language = articleResult.data?.body?.language;
+    if (!isLearnLang(language)) return { error: "Article language is unavailable." };
+
+    const learn = learnPreferences(profile);
+    const currentMap =
+      learn.articleTuningByLanguage && typeof learn.articleTuningByLanguage === "object"
+        ? (learn.articleTuningByLanguage as Record<string, unknown>)
+        : {};
+    const tuning = applyArticleFeedback(
+      tuningForLanguage(language, currentMap),
+      parsed.data.feedback,
+    );
+    const preferences = {
+      ...(profile.preferences ?? {}),
+      learn: {
+        ...learn,
+        articleTuningByLanguage: { ...currentMap, [language]: tuning },
+      },
+    };
+    const { error } = await supabase.from("profiles").update({ preferences }).eq("id", userId);
+    if (error) return { error: safeActionError(error, "Could not save your feedback.") };
+    revalidatePath("/learn");
+    return { ok: true, tuning };
+  } catch (error) {
+    return { error: safeActionError(error, "Could not save your feedback.") };
   }
 }
 
@@ -361,17 +482,6 @@ const NO_AFFINITY = { anchorTopic: null, affinityTopics: [] as string[] };
  * switch serves from the bank instead of the ~10s cold pipeline. Peek-first in
  * the warm layer makes the steady-state cost ~three head-count queries.
  */
-function scheduleAltLanguagePrewarm(currentLang: string, anchorTopic: string | null | undefined, level: string): void {
-  const topic = anchorTopic?.trim();
-  if (warmDisabled() || !topic) return;
-  after(async () => {
-    for (const alt of LEARN_LANGUAGES) {
-      if (alt.code === currentLang) continue;
-      await prewarmLearnLanguage(alt.code, [topic], level, null);
-    }
-  });
-}
-
 /** A topic feed of real, AI-leveled news at the learner's CEFR level. */
 export async function getFeedAction(
   topic: string,
@@ -387,16 +497,15 @@ export async function getFeedAction(
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
 
-    const resolvedLevel = await effectiveLevel(supabase, userId, level);
-    const resolvedLang = await effectiveContentLanguage(supabase, userId, language);
+    const context = await resolveFeedContext(supabase, userId, level, language);
+    const feedOpts = { ...(parsedOpts.success ? parsedOpts.data : {}), tuning: context.tuning };
     // l1 rides the same await as the feed (no serve-path latency); skipped
     // entirely when warming is off.
     const [feed, l1] = await Promise.all([
-      getFeed(topic, resolvedLevel, resolvedLang, parsedOpts.success ? parsedOpts.data : undefined),
+      getFeed(topic, context.level, context.language, feedOpts),
       warmDisabled() ? Promise.resolve(null) : resolveNativeLang(supabase, userId),
     ]);
     scheduleFeedWarm(feed, l1, NO_AFFINITY);
-    scheduleAltLanguagePrewarm(resolvedLang, topic, resolvedLevel);
     return { feed };
   } catch (error) {
     return { error: safeActionError(error, "Could not load the feed.") };
@@ -420,18 +529,17 @@ export async function getForYouFeedAction(
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
 
-    const resolvedLevel = await effectiveLevel(supabase, userId, level);
-    const resolvedLang = await effectiveContentLanguage(supabase, userId, language);
+    const context = await resolveFeedContext(supabase, userId, level, language);
+    const feedOpts = { ...(parsedOpts.success ? parsedOpts.data : {}), tuning: context.tuning };
     const topics = await deriveForYouTopics(supabase, userId);
     const [feed, l1] = await Promise.all([
-      getForYouFeed(resolvedLevel, resolvedLang, topics, parsedOpts.success ? parsedOpts.data : undefined),
+      getForYouFeed(context.level, context.language, topics, feedOpts),
       warmDisabled() ? Promise.resolve(null) : resolveNativeLang(supabase, userId),
     ]);
     scheduleFeedWarm(feed, l1, {
       anchorTopic: topics.find((t) => t.anchor)?.topic ?? null,
       affinityTopics: topics.filter((t) => !t.anchor).map((t) => t.topic),
     });
-    scheduleAltLanguagePrewarm(resolvedLang, topics.find((t) => t.anchor)?.topic ?? null, resolvedLevel);
     return { feed };
   } catch (error) {
     return { error: safeActionError(error, "Could not load your feed.") };
@@ -520,12 +628,12 @@ export async function getFeedBundleAction(
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
 
-    const resolvedLevel = await effectiveLevel(supabase, userId, level);
-    const resolvedLang = await effectiveContentLanguage(supabase, userId, language);
+    const context = await resolveFeedContext(supabase, userId, level, language);
+    const feedOpts = { ...(parsedOpts.success ? parsedOpts.data : {}), tuning: context.tuning };
     const [feed, mostReadDb, subtopics, saved, l1] = await Promise.all([
-      getFeed(topic, resolvedLevel, resolvedLang, parsedOpts.success ? parsedOpts.data : undefined),
-      getMostRead(topic, resolvedLevel, resolvedLang),
-      getSubtopics(topic, resolvedLang),
+      getFeed(topic, context.level, context.language, feedOpts),
+      getMostRead(topic, context.level, context.language, 5, context.tuning),
+      getSubtopics(topic, context.language),
       readSavedArticles(supabase, userId),
       warmDisabled() ? Promise.resolve(null) : resolveNativeLang(supabase, userId),
     ]);
@@ -558,12 +666,12 @@ export async function getForYouBundleAction(
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
 
-    const resolvedLevel = await effectiveLevel(supabase, userId, level);
-    const resolvedLang = await effectiveContentLanguage(supabase, userId, language);
+    const context = await resolveFeedContext(supabase, userId, level, language);
+    const feedOpts = { ...(parsedOpts.success ? parsedOpts.data : {}), tuning: context.tuning };
     const topics = await deriveForYouTopics(supabase, userId);
     const [feed, mostReadDb, saved, l1] = await Promise.all([
-      getForYouFeed(resolvedLevel, resolvedLang, topics, parsedOpts.success ? parsedOpts.data : undefined),
-      getMostRead(null, resolvedLevel, resolvedLang),
+      getForYouFeed(context.level, context.language, topics, feedOpts),
+      getMostRead(null, context.level, context.language, 5, context.tuning),
       readSavedArticles(supabase, userId),
       warmDisabled() ? Promise.resolve(null) : resolveNativeLang(supabase, userId),
     ]);
@@ -693,7 +801,7 @@ export async function getArticleAction(
       after(async () => {
         try {
           const [related, neighbors] = await Promise.all([
-            getRelatedArticles(article.topic, article.level, article.language, id),
+            getRelatedArticles(article.topic, article.level, article.language, id, 3, article.profileKey),
             getArticleNeighbors(id),
           ]);
           const ids = [
@@ -1018,12 +1126,22 @@ export async function completeOnboardingAction(
 
     const topic = feedTopicFromInterest(parsed.data.interest);
 
-    const { data: prof } = await supabase
-      .from("profiles")
-      .select("preferences")
-      .eq("id", userId)
-      .maybeSingle<{ preferences: Record<string, unknown> | null }>();
-    const preferences = { ...(prof?.preferences ?? {}), learn: { onboarded: true, topic } };
+    const prof = await readLearnProfile(supabase, userId);
+    const context = feedContextFromProfile(prof);
+    const currentLevels =
+      context.learn.levelByLanguage && typeof context.learn.levelByLanguage === "object"
+        ? (context.learn.levelByLanguage as Record<string, unknown>)
+        : {};
+    const preferences = {
+      ...(prof.preferences ?? {}),
+      learn: {
+        ...context.learn,
+        onboarded: true,
+        topic,
+        contentLanguage: context.language,
+        levelByLanguage: { ...currentLevels, [context.language]: parsed.data.level },
+      },
+    };
 
     const { error } = await supabase
       .from("profiles")
@@ -1033,7 +1151,7 @@ export async function completeOnboardingAction(
 
     // Warm the first feed so the learner's first open is instant (best-effort).
     try {
-      await getFeed(topic, parsed.data.level, "en");
+      await getFeed(topic, parsed.data.level, context.language, { tuning: context.tuning });
     } catch {
       /* non-fatal */
     }

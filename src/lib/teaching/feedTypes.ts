@@ -14,6 +14,13 @@ export type ArticleBlock =
   | { t: "ul"; items: string[] }
   | { t: "quote"; text: string; by?: string };
 
+/** One grounded comprehension check generated with the article. The answer is
+ * hidden behind disclosure UI until the learner chooses to reveal it. */
+export interface ArticleQuestion {
+  question: string;
+  answer: string;
+}
+
 export interface FeedArticle {
   id: string;
   title: string;
@@ -42,6 +49,9 @@ export interface ReadableArticle {
   /** Content language code (en/es/fr) — drives the related-articles partition. */
   language: string;
   level: string;
+  /** Exact generation partition (level + per-language length/difficulty tuning).
+   * Old cached rows use null and remain readable. */
+  profileKey: string | null;
   minutes: number;
   image: string | null;
   publishedAt: string | null;
@@ -53,6 +63,8 @@ export interface ReadableArticle {
   keyPoints: string[];
   /** Short related-topic tags in the content language; empty on old rows. */
   tags: string[];
+  /** Level-matched, article-grounded comprehension questions; empty on old rows. */
+  questions: ArticleQuestion[];
 }
 
 /** A bookmarked article snapshot (stored in preferences.learn.savedArticles). */

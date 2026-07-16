@@ -5,6 +5,7 @@ import { ExploreFeed } from "@/components/learn/ExploreFeed";
 import { createClient } from "@/lib/supabase/server";
 import { contentLanguageForExam, isLearnLang, normalizeLearnLang } from "@/lib/teaching/language";
 import { availableTopics, theoryListItems } from "@/lib/teaching/theory";
+import { levelForLanguage } from "@/lib/teaching/articleProfiles";
 
 export async function generateMetadata() {
   const t = await getTranslations("learn");
@@ -36,6 +37,7 @@ export default async function LearnHome({
   // new learners to set a level / pick a topic (replacing what the gate forced).
   let initialTopic: string | undefined;
   let initialLevel: string | undefined;
+  let initialLevels: Record<string, string> = {};
   // The content language of the feed: the saved choice wins, else it defaults from
   // the target exam (DELE→es, DELF/DALF→fr, else English).
   let initialLanguage: string | undefined;
@@ -45,14 +47,22 @@ export default async function LearnHome({
       .select("preferences, cefr_level, target_exam")
       .eq("id", userId)
       .maybeSingle<{
-        preferences: { learn?: { onboarded?: boolean; topic?: string; contentLanguage?: string } } | null;
+        preferences: {
+          learn?: {
+            onboarded?: boolean;
+            topic?: string;
+            contentLanguage?: string;
+            levelByLanguage?: Record<string, string>;
+          };
+        } | null;
         cefr_level: string | null;
         target_exam: string | null;
       }>();
     initialTopic = prof?.preferences?.learn?.topic;
-    initialLevel = prof?.cefr_level ?? undefined;
     const savedLang = prof?.preferences?.learn?.contentLanguage;
     initialLanguage = isLearnLang(savedLang) ? savedLang : contentLanguageForExam(prof?.target_exam ?? null);
+    initialLevels = prof?.preferences?.learn?.levelByLanguage ?? {};
+    initialLevel = levelForLanguage(initialLanguage, initialLevels, prof?.cefr_level);
   }
 
   // The Theory notebook is shown in the learner's content language (French learners
@@ -79,6 +89,7 @@ export default async function LearnHome({
         <ExploreFeed
           initialTopic={linkedTopic ?? initialTopic}
           initialLevel={initialLevel}
+          initialLevels={initialLevels}
           initialTab={initialTab}
           initialMode={linkedTopic ? "topic" : undefined}
           initialLanguage={initialLanguage}

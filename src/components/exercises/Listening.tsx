@@ -1,8 +1,9 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ExerciseProps } from "@/components/exercises/shared";
+import { ExerciseFooter } from "@/components/exercises/ExerciseFooter";
 import { PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
 import { ExerciseHeader } from "@/components/exercises/ExerciseHeader";
 import { listeningPart1Zod } from "@/lib/exercises/types";
@@ -20,7 +21,7 @@ type Extract = Listening["extracts"][number];
 
 const alpha = ["A", "B", "C"];
 
-// ─── Transcript ──────────────────────────────────────────────────────────────
+// â”€â”€â”€ Transcript â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 function Transcript({ extract }: { extract: Extract }) {
   const t = useTranslations("practice.exercise");
@@ -50,7 +51,7 @@ function Transcript({ extract }: { extract: Extract }) {
   );
 }
 
-// ─── Main component ───────────────────────────────────────────────────────────
+// â”€â”€â”€ Main component â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export function Listening({
   exercise,
@@ -60,6 +61,7 @@ export function Listening({
   onSubmit,
   onRetry,
   submitting,
+  footerActions,
 }: ExerciseProps) {
   const t = useTranslations("practice.exercise");
   const data = exercise as Listening;
@@ -176,7 +178,7 @@ export function Listening({
           })}
 
           {mode === "active" ? (
-            <div className="exercise-submit-row md:contents">
+            <ExerciseFooter actions={footerActions}>
               <button
                 type="button"
                 className="submit-btn"
@@ -185,7 +187,7 @@ export function Listening({
               >
                 {submitting ? t("marking") : t("submitPaper")}
               </button>
-            </div>
+              </ExerciseFooter>
           ) : null}
         </div>
       </div>

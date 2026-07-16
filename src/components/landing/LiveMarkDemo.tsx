@@ -35,7 +35,6 @@ function PromptWithGap({ prompt, gapLabel }: { prompt: string; gapLabel: string 
     </>
   );
 }
-
 export function LiveMarkDemo() {
   const t = useTranslations("landing");
   const [exerciseIndex, setExerciseIndex] = useState(0);
@@ -372,6 +371,7 @@ export function LiveMarkDemo() {
             </span>
             <span
               ref={submitRef}
+              data-testid="live-mark-submit"
               className={cn(
                 "inline-flex min-h-11 items-center rounded-full px-4 text-xs font-bold transition-colors duration-200",
                 view.marked ? "bg-[#5D7052]/10 text-[#5D7052]" : "bg-[#5D7052] text-white",
@@ -400,6 +400,7 @@ export function LiveMarkDemo() {
             </svg>
             <div
               ref={verdictRef}
+              data-testid="live-mark-feedback"
               className={cn(
                 "lm-verdict mt-4 rounded-2xl border border-[#5D7052]/20 bg-[#5D7052]/[0.05] p-3.5 transition-[box-shadow] duration-200",
                 view.marked && "lm-verdict--on",

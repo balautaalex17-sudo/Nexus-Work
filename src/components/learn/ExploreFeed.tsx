@@ -33,6 +33,7 @@ import { MostReadCard, SavedCard, TrendingCard } from "./portal/Sidebar";
 import { StayInformedCard } from "./portal/StayInformedCard";
 import { CategoryColumns, SubtopicBand } from "./portal/Bands";
 import { SectionHeader } from "./portal/SectionHeader";
+import { ARTICLE_PROFILE_REVISION_KEY } from "@/lib/teaching/clientProfileRevision";
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 const DEFAULT_LEVEL = "B1";
@@ -49,8 +50,14 @@ const LATEST_STEP = 5; // rows revealed per "Load more"
 // same thing across route navigation and this in-page feed fetch.
 const BUNDLE_CACHE_TTL_MS = 30_000;
 const bundleCache = new Map<string, { bundle: FeedBundle; savedAt: number }>();
-function bundleCacheKey(mode: "foryou" | "topic", topic: string, level: string, language: string) {
-  return `${mode}|${mode === "foryou" ? "" : topic}|${level}|${language}`;
+function bundleCacheKey(
+  mode: "foryou" | "topic",
+  topic: string,
+  level: string,
+  language: string,
+  revision: string,
+) {
+  return `${mode}|${mode === "foryou" ? "" : topic}|${level}|${language}|${revision}`;
 }
 
 function normalizeLevel(v: string | undefined): string {
@@ -73,6 +80,7 @@ function cap(s: string): string {
 export function ExploreFeed({
   initialTopic,
   initialLevel,
+  initialLevels,
   initialTab,
   initialMode,
   initialLanguage,
@@ -81,6 +89,8 @@ export function ExploreFeed({
 }: {
   initialTopic?: string;
   initialLevel?: string;
+  /** Saved CEFR level for each target language. */
+  initialLevels?: Record<string, string>;
   /** Deep-link to a specific section (/learn?tab=vocab, /learn?tab=theory). */
   initialTab?: "discover" | "vocab" | "theory";
   /** "topic" opens the topic portal directly (/learn?topic=X deep link). */
@@ -95,8 +105,15 @@ export function ExploreFeed({
   const [mode, setMode] = useState<"foryou" | "topic">(initialMode ?? "foryou");
   const [topic, setTopic] = useState(initialTopic || activeTopic);
   const [query, setQuery] = useState("");
+  const startingLanguage = normalizeLearnLang(initialLanguage);
+  const [language, setLanguage] = useState(startingLanguage);
+  const languageRef = useRef(startingLanguage);
+  const [levels, setLevels] = useState<Record<string, string>>(() => ({
+    ...(initialLevels ?? {}),
+    [startingLanguage]: normalizeLevel(initialLevel),
+  }));
   const [level, setLevel] = useState(normalizeLevel(initialLevel));
-  const [language, setLanguage] = useState(normalizeLearnLang(initialLanguage));
+  const [profileRevision, setProfileRevision] = useState("0");
   const [bundle, setBundle] = useState<FeedBundle | null>(null);
   const [saved, setSaved] = useState<SavedArticle[]>([]);
   const [visibleLatest, setVisibleLatest] = useState(LATEST_STEP);
@@ -115,6 +132,14 @@ export function ExploreFeed({
 
   useEffect(() => {
     try {
+      setProfileRevision(sessionStorage.getItem(ARTICLE_PROFILE_REVISION_KEY) ?? "0");
+    } catch {
+      /* sessionStorage unavailable */
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
       if (!localStorage.getItem(NUDGE_KEY)) setNudgeOpen(true);
     } catch {
       /* localStorage unavailable — skip the nudge */
@@ -130,7 +155,7 @@ export function ExploreFeed({
   };
 
   useEffect(() => {
-    const key = bundleCacheKey(mode, topic, level, language);
+    const key = bundleCacheKey(mode, topic, level, language, profileRevision);
     const cached = bundleCache.get(key);
     // Captured once per effect run so a later unrelated re-run (level/language
     // change) never inherits a stale "this was a search" flag.
@@ -178,17 +203,17 @@ export function ExploreFeed({
     return () => {
       cancelled = true;
     };
-  }, [mode, topic, level, language]);
+  }, [mode, topic, level, language, profileRevision]);
 
   // Keep the cached bundle's saved list in sync with optimistic toggles, so a
   // quick leave-and-return within the cache window reflects the current save
   // state instead of what was saved at fetch time.
   useEffect(() => {
     if (!bundle) return;
-    const key = bundleCacheKey(mode, topic, level, language);
+    const key = bundleCacheKey(mode, topic, level, language, profileRevision);
     const entry = bundleCache.get(key);
     if (entry) entry.bundle = { ...entry.bundle, saved };
-  }, [saved, bundle, mode, topic, level, language]);
+  }, [saved, bundle, mode, topic, level, language, profileRevision]);
 
   // Force a fresher set, excluding what's already shown so the feed visibly
   // varies. Keeps current cards on screen; degrades softly when nothing is newer.
@@ -210,7 +235,7 @@ export function ExploreFeed({
         setBundle(res.bundle);
         setSaved(res.bundle.saved);
         setVisibleLatest(LATEST_STEP);
-        bundleCache.set(bundleCacheKey(mode, topic, level, language), {
+        bundleCache.set(bundleCacheKey(mode, topic, level, language, profileRevision), {
           bundle: res.bundle,
           savedAt: Date.now(),
         });
@@ -246,12 +271,23 @@ export function ExploreFeed({
     if (q) openTopic(q);
   };
   const changeLevel = (lvl: string) => {
-    setLevel(lvl);
-    void setLearnLevelAction(lvl);
+    const next = normalizeLevel(lvl);
+    setLevel(next);
+    setLevels((current) => ({ ...current, [language]: next }));
+    void setLearnLevelAction(next, language);
   };
   const changeLanguage = (code: string) => {
-    setLanguage(normalizeLearnLang(code));
-    void setLearnLanguageAction(code);
+    const nextLanguage = normalizeLearnLang(code);
+    const rememberedLevel = normalizeLevel(levels[nextLanguage]);
+    languageRef.current = nextLanguage;
+    setLanguage(nextLanguage);
+    setLevel(rememberedLevel);
+    void setLearnLanguageAction(nextLanguage).then((result) => {
+      if ("error" in result) return;
+      const savedLevel = normalizeLevel(result.level);
+      setLevels((current) => ({ ...current, [nextLanguage]: savedLevel }));
+      if (languageRef.current === nextLanguage) setLevel(savedLevel);
+    });
   };
 
   // Optimistic bookmark toggle; the snapshot rides preferences.learn (cap 50).

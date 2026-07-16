@@ -23,15 +23,20 @@ import {
   placementStartLevelForExam,
 } from "@/lib/placement/banks";
 import { placementResultSchema, type PlacementResult } from "@/lib/placement/scoring";
+import { updateStandaloneMistakeLog } from "@/lib/exercises/mistakeLog";
+import { placementMistakeLogEntries } from "@/lib/placement/mistakes";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { contentLanguageForExam } from "@/lib/teaching/language";
 
 interface SessionRow {
   id: string;
   exam: string;
   state: unknown;
   result: unknown;
+  mistake_log: unknown;
   status: string;
+  created_at: string;
   updated_at: string;
 }
 
@@ -142,17 +147,37 @@ async function writeLevelIfCurrentTarget(
 ): Promise<void> {
   const { data, error: readError } = await supabase
     .from("profiles")
-    .select("target_exam")
+    .select("target_exam, preferences")
     .eq("id", userId)
-    .maybeSingle<{ target_exam: string | null }>();
+    .maybeSingle<{ target_exam: string | null; preferences: Record<string, unknown> | null }>();
   if (readError) throwDatabaseError(readError);
 
   const savedExam = examSchema.safeParse(data?.target_exam);
   if ((savedExam.success && savedExam.data !== exam) || (!savedExam.success && exam !== "FCE")) return;
 
+  const preferences = data?.preferences ?? {};
+  const learn =
+    preferences.learn && typeof preferences.learn === "object"
+      ? (preferences.learn as Record<string, unknown>)
+      : {};
+  const currentLevels =
+    learn.levelByLanguage && typeof learn.levelByLanguage === "object"
+      ? (learn.levelByLanguage as Record<string, unknown>)
+      : {};
+  const language = contentLanguageForExam(exam);
   const update = supabase
     .from("profiles")
-    .update({ cefr_level: level, updated_at: new Date().toISOString() })
+    .update({
+      cefr_level: level,
+      preferences: {
+        ...preferences,
+        learn: {
+          ...learn,
+          levelByLanguage: { ...currentLevels, [language]: level },
+        },
+      },
+      updated_at: new Date().toISOString(),
+    })
     .eq("id", userId);
   const { error } = savedExam.success
     ? await update.eq("target_exam", exam)
@@ -187,7 +212,7 @@ async function readActiveSession(
 ): Promise<SessionRow | null> {
   const { data, error } = await admin
     .from("placement_sessions")
-    .select("id, exam, state, result, status, updated_at")
+    .select("id, exam, state, result, mistake_log, status, created_at, updated_at")
     .eq("user_id", userId)
     .eq("exam", exam)
     .eq("status", "in_progress")
@@ -207,7 +232,7 @@ async function createSession(
   const { data, error } = await admin
     .from("placement_sessions")
     .insert({ user_id: userId, exam, state })
-    .select("id, exam, state, result, status, updated_at")
+    .select("id, exam, state, result, mistake_log, status, created_at, updated_at")
     .single<SessionRow>();
   if (data) return data;
   if (isUniqueViolation(error)) {
@@ -257,7 +282,7 @@ export async function startOrResumePlacementAction(
     const admin = createAdminClient();
     const { data: existing, error } = await admin
       .from("placement_sessions")
-      .select("id, exam, state, result, status, updated_at")
+      .select("id, exam, state, result, mistake_log, status, created_at, updated_at")
       .eq("user_id", userId)
       .eq("exam", exam)
       .order("created_at", { ascending: false })
@@ -308,7 +333,7 @@ export async function answerPlacementAction(
     const admin = createAdminClient();
     const { data: row, error } = await admin
       .from("placement_sessions")
-      .select("id, exam, state, result, status, updated_at")
+      .select("id, exam, state, result, mistake_log, status, created_at, updated_at")
       .eq("id", parsed.data.sessionId)
       .eq("user_id", userId)
       .maybeSingle<SessionRow>();
@@ -342,9 +367,21 @@ export async function answerPlacementAction(
     if (!item) return { error: "Invalid answer." };
 
     const next = recordAnswer(state, item, parsed.data.choice, items);
+    const mistakeLog = updateStandaloneMistakeLog({
+      currentLog: placementMistakeLogEntries({
+        currentLog: row.mistake_log,
+        rawExam: exam,
+        state: row.state,
+        occurredAt: row.created_at,
+      }),
+      itemKey: item.id,
+      userAnswer: parsed.data.choice,
+      correctAnswer: item.answer,
+      accepted: parsed.data.choice.trim() === item.answer,
+    });
     const question = pickNext(next, items);
     if (question && !next.finished) {
-      await updateSession(admin, row, userId, exam, { state: next });
+      await updateSession(admin, row, userId, exam, { state: next, mistake_log: mistakeLog });
       return placementStep(row.id, exam, question, null);
     }
 
@@ -352,6 +389,7 @@ export async function answerPlacementAction(
     await updateSession(admin, row, userId, exam, {
       state: { ...next, finished: true },
       result,
+      mistake_log: mistakeLog,
       status: "completed",
     });
     await writeLevelIfCurrentTarget(supabase, userId, exam, result.level);

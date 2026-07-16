@@ -1,4 +1,5 @@
 import type { Exercise } from "@/lib/exercises/types";
+import type { ReactNode } from "react";
 
 export interface ExerciseProps {
   exercise: Exercise;
@@ -6,6 +7,7 @@ export interface ExerciseProps {
   initialAnswers?: Record<string, string>;
   results?: Record<string, boolean>;
   onSubmit?: (answers: Record<string, string>) => void;
+  footerActions?: ReactNode;
   submitting?: boolean;
   attemptId?: string;
   onRetry?: (key: string, value: string) => Promise<{ accepted: boolean } | null>;

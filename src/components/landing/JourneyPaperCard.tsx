@@ -65,10 +65,12 @@ export function JourneyPaperCard({ shown, step }: { shown: boolean; step: number
       if (!card || !element) return;
       const cardRect = card.getBoundingClientRect();
       const targetRect = element.getBoundingClientRect();
+      const scaleX = card.offsetWidth > 0 ? cardRect.width / card.offsetWidth : 1;
+      const scaleY = card.offsetHeight > 0 ? cardRect.height / card.offsetHeight : 1;
       setCursorDuration(duration);
       setCursor({
-        x: targetRect.left - cardRect.left + targetRect.width * xFraction,
-        y: targetRect.top - cardRect.top + targetRect.height * yFraction,
+        x: (targetRect.left - cardRect.left + targetRect.width * xFraction) / scaleX,
+        y: (targetRect.top - cardRect.top + targetRect.height * yFraction) / scaleY,
       });
     };
 

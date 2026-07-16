@@ -15,7 +15,11 @@ npm run lint       # ESLint
 npx tsc --noEmit   # Standalone type-check
 ```
 
-No test runner configured.
+Vitest is configured. Run `npm test` for the regular suite; live AI sampling tests remain opt-in through their documented environment flag.
+
+### Generated learner content
+
+- Keep target language, per-language CEFR, independent length/difficulty tuning, generation-profile version, cache identity, validation, and display estimates synchronized. Validate a fixed topic across every CEFR level with bounded repairs before caching the result.
 
 ## How to work in here
 
@@ -29,26 +33,139 @@ No test runner configured.
 
 ### UI polish rule
 
-For every UI change across the app, run this design-improvement loop before finishing. Complete exactly three iterations. In each iteration, perform the four roles separately and apply the Editor's revision to the code before starting the next iteration.
+Classify each UI change before editing.
 
-1. **Designer:** Create or revise the layout from the current requirements. Reuse the existing design system and components before creating new patterns.
-2. **UX Critic:** Critique the visible result without defending it. Check unclear hierarchy, wasted space, excessive visual weight, inconsistent spacing, weak task prioritization, unclear actions, generic AI-dashboard patterns, accessibility, and responsive behavior.
-3. **Student Simulator:** Assume a student sees the screen for the first time. Within five seconds, state what they would do first, why it matters, how long it appears to take, whether weekly progress is understandable, and what causes hesitation or confusion.
-4. **Editor:** Revise the actual implementation using the critic and student feedback. Do not only describe the changes.
+#### Small UI change
 
-After every iteration, score the visible design from 1-10 for task hierarchy, spatial balance, information density, visual consistency, student clarity, professionalism, and resistance to generic AI-dashboard aesthetics. A score may increase only when the exact visible change responsible for the increase is named.
+A change is **small** only when it is isolated, mechanical, and has one obvious correct result without changing layout, task hierarchy, user flow, responsive structure, or multiple related elements.
 
-Do not accept the design if any of these are true:
+Examples:
+
+- Copy or label correction
+- Single icon replacement
+- Minor color, border, radius, or spacing adjustment
+- Small alignment fix
+- One isolated visibility or responsive bug
+
+For a small change:
+
+1. Implement the change.
+2. Render and verify the affected state and viewport.
+3. Stop unless verification reveals a broader design problem.
+
+Do not run additional polish passes or modify unrelated UI.
+
+#### Standard or major UI change
+
+Use this category for changes affecting any of the following:
+
+- Component structure
+- Page or section layout
+- Task hierarchy
+- Multiple related elements
+- Interactions or UI states
+- Responsive behavior
+- Navigation or user flow
+- A new page, section, or visual direction
+
+When uncertain, treat the change as standard.
+
+For standard and major UI changes, complete exactly three design-improvement passes. Apply each pass before beginning the next one. Do not make filler edits merely to produce a change in every pass.
+
+### Three-pass workflow
+
+Each pass performs these roles in sequence:
+
+1. **Designer**
+   - Inspect the current rendered result.
+   - Reuse the existing design system and components.
+   - Select the highest-impact improvement relevant to the current pass.
+   - Preserve unrelated accepted design decisions.
+
+2. **UX Critic**
+   - Identify no more than three concrete visible problems.
+   - Prioritize unclear hierarchy, wasted space, excessive visual weight,
+     inconsistent spacing, weak task prioritization, unclear actions,
+     unnecessary card height, generic dashboard patterns, accessibility,
+     and responsive behavior.
+   - Do not propose subjective variation without a specific benefit.
+
+3. **Student Simulator**
+   - Evaluate whether a first-time student can identify the first action
+     within five seconds.
+   - Check whether its purpose, value, and apparent effort are clear.
+   - Check progress comprehension when progress is present.
+   - Name only the most significant source of hesitation or confusion.
+
+4. **Editor**
+   - Apply the smallest coherent revision that addresses the identified issues.
+   - Edit the implementation rather than only describing changes.
+   - Do not redesign unrelated areas.
+   - When no material defect remains, verify the pass without introducing
+     a cosmetic change solely to satisfy the loop.
+
+Use a different emphasis for each pass:
+
+- **Pass 1:** task hierarchy, primary action, and functional clarity
+- **Pass 2:** spacing, density, responsive behavior, and accessibility
+- **Pass 3:** consistency, states, restraint, and final visual polish
+
+### Acceptance criteria
+
+Do not finish while any relevant condition remains:
 
 - The primary next action is not identifiable within five seconds.
-- The sidebar contains unused space.
-- Completed tasks compete visually with unfinished tasks.
-- Multiple buttons appear equally important.
-- Cards use unnecessary height.
-- The design depends on decorative filler.
-- Mobile content ordering is unclear.
+- Multiple actions appear equally primary.
+- Completed work competes visually with unfinished work.
+- Cards or sections use unnecessary height.
+- Empty space appears accidental or harms spatial balance.
+- Decorative filler is used to compensate for weak structure.
+- Mobile content order is unclear.
+- Important content overflows, clips, or becomes difficult to operate.
+- Existing design-system patterns are replaced without a clear reason.
 
-Verify the strongest third-iteration version in the browser at desktop and mobile widths. Check keyboard focus, contrast, 44px touch targets, reduced motion, overflow, loading/error/empty states when relevant, and browser console errors. Finish with the final scorecard and remaining weaknesses.
+Do not fill intentional whitespace merely to satisfy an acceptance criterion.
+
+### Verification
+
+For standard and major changes, verify the final third-pass result in the
+browser at representative desktop and mobile widths.
+
+For small changes, verify only the affected states and viewport sizes unless
+the change could reasonably cause broader regressions.
+
+Check, when relevant:
+
+- Keyboard navigation and visible focus
+- Text and control contrast
+- 44px touch targets on touch interfaces
+- Reduced-motion behavior
+- Overflow and text wrapping
+- Loading, error, empty, disabled, and completed states affected by the change
+- Browser console errors introduced by the implementation
+
+Do not spend time testing states unrelated to the edited area.
+
+### Output discipline
+
+Do not output separate Designer, Critic, Simulator, or Editor monologues.
+Do not output an intermediate scorecard after every pass.
+
+The final response should contain only:
+
+1. Change classification: small, standard, or major
+2. Number of passes completed
+3. Concise summary of visible changes
+4. Verification performed
+5. Final compact scorecard
+6. Any remaining material weakness
+
+Use this scorecard format:
+
+`Hierarchy X/10 | Balance X/10 | Density X/10 | Consistency X/10 | Clarity X/10 | Professionalism X/10 | Non-generic X/10`
+
+Name at most three visible changes that justify score improvements. Keep the
+entire final report under 150 words unless the user requests more detail.
 
 ### After every change, respond with
 
@@ -70,11 +187,11 @@ The canonical post-change check is now the **Vercel preview deployment**, not lo
 4. **Always give the test login credentials alongside the preview link** so the user can sign straight in: `test@nexuswork.app` / `NexusDemo2026!`. Any time you output a preview URL, include these credentials next to it.
 
 **Guardrails:**
-- **Push the working branch only — this is a PREVIEW deploy. NEVER push straight to production** (`master` → examcraft-ai.vercel.app). Promote to production only when the user explicitly says "deploy to production" / "promote".
+- **Push the working branch only — this is a PREVIEW deploy. NEVER push straight to production** (`master` → nexaswork.com). Promote to production only when the user explicitly says "deploy to production" / "promote".
 - **Secrets never get committed.** `.env.local` stays gitignored. New env vars must be added by the user in the Vercel dashboard (Settings → Environment Variables) — Codex cannot set them (no CLI, no env-write MCP tool).
 - Each push triggers a ~1-3 min build and consumes build minutes — batch trivial edits where it makes sense instead of pushing every keystroke.
 
-Project: `nexus-work` (`prj_zRZzAK6Xtag2qHmrBx1zkE5gx90W`), team `team_0qoJuwzkg8jKIm17o3pRuwB0`, production domain `examcraft-ai.vercel.app`.
+Vercel account: Nexus (`nexuswork`, `team_EHpyc3l1lFc3onfRiBCuYjyC`). Project: `nexus-work` (`prj_BERxsfHbh4gKD2WfapNe17S2dCFN`), production domains `nexaswork.com` / `www.nexaswork.com`.
 
 ### Auto-update + self-improvement
 
@@ -151,6 +268,21 @@ The exercise type is a discriminated union — adding one touches a known set of
 ## Lessons learned
 
 - **Teacher exam drafts need immutable content versions (2026-07-16).** Store every generate, regenerate, edit, and restore operation as a new owner-scoped `custom_tests` JSONB row, while allowing only version metadata such as locks and approval status to update in place. Freeze the validated exercises into the approved version so previews and student assignments launch the exact same questions; legacy spec-only custom tests can keep generating fresh exercises.
+- **Production merges must preserve current brand asset wiring (2026-07-16).** When integrating delayed UI work, keep `LogoMark` pointed at the opaque transparent PNG: an older WebP variant can silently reintroduce a washed mark. Merge master and queued feature history into a release branch, run type and production builds, then fast-forward master only after resolving shared stylesheet behavior.
+
+- **Shared exercise footers need a mobile collapse point (2026-07-16).** Pass optional navigation actions from `PracticeSession` through `ExerciseProps` into one `ExerciseFooter`, instead of duplicating a footer in every renderer. On wide screens keep secondary actions left and the filled submit CTA right; below 390px stack the two navigation actions above the submit CTA, otherwise their intrinsic widths overlap. Verify real 375px geometry, including 44px targets and non-overlapping vertical ranges.
+
+- **Transparent logo rasterization needs an explicit transparent resize background and opaque artwork (2026-07-16).** In Sharp, `resize({ fit: "contain" })` fills its unused area with opaque black unless `background: { r: 0, g: 0, b: 0, alpha: 0 }` is set. For flat white logo sources, do not use a soft matte that makes the whole mark semi-transparent: remove only near-white background pixels and preserve logo pixels at alpha 255, then check that the master has substantial fully opaque coverage. When the browser/favicon surface must have no tile, export transparent platform-icon canvases too and verify alpha-zero corners; bump the service-worker cache when icon filenames stay unchanged so installed apps receive the replacement.
+
+- **Lift one animated grid column with responsive margin, not transform (2026-07-16).** When a two-column section heading sits outside the grid, the example column can inherit empty vertical space needed only by the text column. Use a breakpoint-specific negative top margin on that column to reclaim the space; do not add another `transform` to an element whose reveal animation already owns `transform`. Verify wide desktop alignment separately from mobile, where the content order should remain unchanged.
+
+- **Restore historical UI from its full vertical slice, not only the visible component (2026-07-16).** When a screenshot matches an older design, search all commits using a distinctive visible phrase, then restore the component together with its state/data module, timing owner, localized labels, and reduced-motion path. This avoids recreating a close-looking but behaviorally incomplete copy.
+
+- **Cursor coordinates inside a CSS-zoomed demo need scale conversion (2026-07-16).** `getBoundingClientRect()` returns post-zoom screen pixels, while `transform: translate()` consumes the element's unzoomed local CSS pixels. Convert each target delta by `cardRect.width / card.offsetWidth` and `cardRect.height / card.offsetHeight`; a CDP probe at the rendered desktop zoom confirmed the cursor hotspot lands within about 1px of the option, submit button, and feedback card. Keep compact desktop tabs separate from mobile accessibility: small pills at `lg`, `min-h-11` only below `lg` where touch targets matter.
+
+- **Placement mistakes reuse the review log without polluting graded history (2026-07-16).** Keep adaptive placement sessions in `placement_sessions`, add the shared `mistake_log` JSON shape, and adapt those rows at the review boundary. A nullable new column is a useful legacy sentinel: old states store wrong item IDs but not selected options, so `null` means “reconstruct wrong prompts with a blank user answer,” while `[]` means the log has been initialized. Audit every mistake consumer when adding a source: full library, daily queue, exact retry, AI-similar retry, deletion, and custom drill-set resolution.
+
+- **Sticky action bars must clear the mobile tab bar (2026-07-16).** A `bottom-4` sticky footer can look fine on desktop while its primary button sits behind the fixed 68px phone navigation. Offset shared mobile action bars by the tab-bar height plus safe-area inset, keep their z-index below navigation, and verify the button's full bounding rectangle ends above the nav before resetting the viewport.
 - **Contextual word metadata must round-trip as one sentence-backed object (2026-07-16).** Generate part of speech, lemma, and morphology from the exact sentence; persist that same normalized JSON and sentence on save instead of re-lemmatizing the isolated surface form. Normalize legacy rows to explicit null fallbacks, apply language-aware guards for impossible claims such as English noun gender, and render viewport-fixed word panels through a body portal because transformed reader ancestors otherwise capture `position: fixed`.
 - **Desktop hero fold fitting uses real boxes, not zoom (2026-07-16).** Measure the headline, complete demo card, submit control, login line, and document width at every exact target viewport. Use equal grid tracks plus height-aware internal padding and reserved-row spacing; lowering a parent `min-height` alone cannot beat a taller child’s intrinsic height. Keep `zoom` and transform scaling out so painted dimensions match layout dimensions.
 
@@ -403,6 +535,8 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Never do
 
+- Chain workspace commands with `&&` in Windows PowerShell; run them separately (and in parallel when independent).
+- Pass Jest-only flags such as `--runInBand` to this repository's Vitest command; run the native `npm test` script.
 - **Never run review/parallel subagents (workflows, code reviews, verify panels, doc reviews) on Fable or Opus — always set `model: "sonnet"` explicitly on every agent/workflow call, unless the user explicitly asks for a bigger model (user rule, 2026-07-02).** Subagents inherit the session model by default, so a Fable/Opus session silently burns the scarce model across the whole fan-out — a 9-agent review ran entirely on Fable this way. The orchestrator stays on the session model; the fan-out is Sonnet.
 - Invent Supabase columns — check schema and migrations first.
 - Add `"use client"` without a reason.

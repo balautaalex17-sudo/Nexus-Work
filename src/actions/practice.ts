@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { generateExercise } from "@/lib/exercises/generate";
 import { generateListening } from "@/lib/listening/generate";
 import { generateSpeaking } from "@/lib/speaking/generate";
@@ -26,8 +27,17 @@ import { poolDisabled } from "@/lib/pool/config";
 import type { WhyThisFragment } from "@/lib/pool/poolFit";
 import { poolRowServeStats, flagPoolRow } from "@/lib/pool/store";
 import { calibrationVerdict } from "@/lib/pool/calibrationStats";
-import { normalizeMistakeLog, updateMistakeLog, updateSimilarPracticeLog } from "@/lib/exercises/mistakeLog";
-import { describeExerciseItem, PART_NAMES } from "@/lib/exercises/itemDetails";
+import {
+  normalizeMistakeLog,
+  updateMistakeLog,
+  updateSimilarPracticeLog,
+  updateStandaloneMistakeLog,
+} from "@/lib/exercises/mistakeLog";
+import {
+  describeExerciseItem,
+  PART_NAMES,
+  questionNumberForKey,
+} from "@/lib/exercises/itemDetails";
 import {
   applyAcceptedAnswers,
   collectVerifyItems,
@@ -50,6 +60,18 @@ import type {
   SimilarDrillSetItem,
   SimilarDrillSetResult,
 } from "@/actions/practice-types";
+import {
+  placementMistakeLogEntries,
+  placementMistakeSource,
+} from "@/lib/placement/mistakes";
+
+interface PlacementMistakeSessionRow {
+  id: string;
+  exam: unknown;
+  state: unknown;
+  mistake_log: unknown;
+  created_at: string;
+}
 
 function dismissedKeys(value: unknown): Set<string> {
   if (!Array.isArray(value)) return new Set();
@@ -509,14 +531,33 @@ export async function submitMistakePracticeAction(input: {
       byAttempt.set(item.attemptId, [...(byAttempt.get(item.attemptId) ?? []), item]);
     }
 
+    const attemptIds = Array.from(byAttempt.keys());
     const { data: rows, error: loadError } = await supabase
       .from("history")
       .select("*")
       .eq("user_id", user.id)
-      .in("id", Array.from(byAttempt.keys()));
+      .in("id", attemptIds);
 
-    if (loadError || !rows) {
-      return { error: safeActionError(loadError, "Could not load mistakes.") };
+    const admin = createAdminClient();
+    const { data: placementRows, error: placementLoadError } = await admin
+      .from("placement_sessions")
+      .select("id, exam, state, mistake_log, created_at")
+      .eq("user_id", user.id)
+      .eq("status", "completed")
+      .in("id", attemptIds);
+
+    if (loadError || placementLoadError || !rows || !placementRows) {
+      return {
+        error: safeActionError(loadError ?? placementLoadError, "Could not load mistakes."),
+      };
+    }
+
+    const loadedAttemptIds = new Set([
+      ...rows.map((row) => String(row.id)),
+      ...placementRows.map((row) => String(row.id)),
+    ]);
+    if (attemptIds.some((attemptId) => !loadedAttemptIds.has(attemptId))) {
+      return { error: "One of the selected mistakes could not be found." };
     }
 
     const prepared = rows.map((row) => {
@@ -608,10 +649,46 @@ export async function submitMistakePracticeAction(input: {
       revalidatePath(`/dashboard/history/${entry.row.id as string}`);
     }
 
+    for (const row of placementRows as PlacementMistakeSessionRow[]) {
+      const attempted = byAttempt.get(row.id) ?? [];
+      let mistakeLog: unknown = placementMistakeLogEntries({
+        currentLog: row.mistake_log,
+        rawExam: row.exam,
+        state: row.state,
+        occurredAt: row.created_at,
+      });
+
+      for (const item of attempted) {
+        const source = placementMistakeSource(row.exam, item.itemKey, row.state);
+        if (!source) throw new Error("Placement mistake not found.");
+
+        const accepted = item.answer.trim() === source.correctAnswer;
+        mistakeLog = updateStandaloneMistakeLog({
+          currentLog: mistakeLog,
+          itemKey: item.itemKey,
+          userAnswer: item.answer,
+          correctAnswer: source.correctAnswer,
+          accepted,
+        });
+        results.push({ attemptId: row.id, itemKey: item.itemKey, accepted });
+      }
+
+      const { error: updateError } = await admin
+        .from("placement_sessions")
+        .update({ mistake_log: mistakeLog })
+        .eq("id", row.id)
+        .eq("user_id", user.id);
+      if (updateError) {
+        return { error: safeActionError(updateError, "Could not save mistake practice. Try again.") };
+      }
+    }
+
     revalidatePath("/dashboard");
     revalidatePath("/dashboard/history");
     revalidatePath("/dashboard/mistakes");
+    revalidatePath("/dashboard/review");
     revalidatePath("/practice/mistakes");
+    revalidatePath("/placement");
 
     return {
       results,
@@ -843,6 +920,8 @@ function partInstruction(part: string) {
       return "Make a one-gap gapped-text mini task. Provide a short text with one missing paragraph and 4 paragraph options. Return kind=\"choice\".";
     case "part7":
       return "Make a mini multiple-matching task. Provide 3-4 short text snippets and one statement to match. Return kind=\"choice\".";
+    case "placement":
+      return "Make one short multiple-choice placement question testing the same reading, grammar, or vocabulary skill. Return kind=\"choice\" with exactly 4 options.";
     case "writing_part1":
     case "writing_part2":
       return "Make a focused writing micro-practice task for the weak criterion. Prefer a multiple-choice revision, register, cohesion, or content-coverage decision. Do not ask for a full essay. Return kind=\"choice\".";
@@ -908,7 +987,52 @@ async function loadSimilarMistakeSource(input: { attemptId: string; itemKey: str
     .eq("user_id", user.id)
     .maybeSingle();
 
-  if (error || !data) return { error: "Mistake not found." as const };
+  if (error) return { error: "Mistake not found." as const };
+
+  if (!data) {
+    const { data: placementRow, error: placementError } = await createAdminClient()
+      .from("placement_sessions")
+      .select("id, exam, state, mistake_log, created_at")
+      .eq("id", input.attemptId)
+      .eq("user_id", user.id)
+      .eq("status", "completed")
+      .maybeSingle<PlacementMistakeSessionRow>();
+    if (placementError || !placementRow) return { error: "Mistake not found." as const };
+
+    const placement = placementMistakeSource(
+      placementRow.exam,
+      input.itemKey,
+      placementRow.state,
+    );
+    const logged = placementMistakeLogEntries({
+      currentLog: placementRow.mistake_log,
+      rawExam: placementRow.exam,
+      state: placementRow.state,
+      occurredAt: placementRow.created_at,
+    }).find((entry) => entry.itemKey === input.itemKey);
+    if (!placement || !logged) return { error: "Mistake not found." as const };
+
+    return {
+      supabase,
+      userId: user.id,
+      storage: "placement" as const,
+      row: placementRow,
+      source: {
+        exam: placement.exam,
+        part: placement.part,
+        partName: placement.partName,
+        title: placement.title,
+        prompt: placement.prompt,
+        context: undefined,
+        choices: placement.choices,
+        userAnswer: logged.lastAnswer,
+        correctAnswer: logged.correctAnswer || placement.correctAnswer,
+        questionNumber: placement.questionNumber,
+        kind: "question" as const,
+      },
+    };
+  }
+
   if (dismissedKeys(data.dismissed_mistakes).has(input.itemKey)) {
     return { error: "That mistake was deleted." as const };
   }
@@ -944,6 +1068,7 @@ async function loadSimilarMistakeSource(input: { attemptId: string; itemKey: str
       return {
         supabase,
         userId: user.id,
+        storage: "history" as const,
         row,
         source: {
           exam: row.exam,
@@ -956,6 +1081,7 @@ async function loadSimilarMistakeSource(input: { attemptId: string; itemKey: str
             .join("\n\n"),
           userAnswer: "",
           correctAnswer: "A stronger writing-criterion response at the target level",
+          questionNumber: questionNumberForKey(row.part, itemKey),
           kind: "writing_feedback" as const,
         },
       };
@@ -972,6 +1098,7 @@ async function loadSimilarMistakeSource(input: { attemptId: string; itemKey: str
   return {
     supabase,
     userId: user.id,
+    storage: "history" as const,
     row,
     source: {
       exam: row.exam,
@@ -983,6 +1110,7 @@ async function loadSimilarMistakeSource(input: { attemptId: string; itemKey: str
       choices: details.choices,
       userAnswer: logged?.lastAnswer ?? userAnswers[itemKey] ?? "",
       correctAnswer: logged?.correctAnswer ?? details.correctAnswer,
+      questionNumber: questionNumberForKey(row.part, itemKey),
       kind: "question" as const,
     },
   };
@@ -1102,21 +1230,6 @@ export async function generateSimilarDrillSetAction(input: {
       }
     }
     const sources = loaded as LoadedSimilarSource[];
-    const partRanges: Record<string, number> = {
-      part1: 1,
-      part2: 9,
-      part3: 17,
-      part4: 25,
-      part5: 31,
-      part6: 37,
-      part7: 44,
-      writing_part1: 54,
-      writing_part2: 55,
-    };
-    const questionNumber = (part: string, itemKey: string) => {
-      const numeric = Number(itemKey.match(/\d+/)?.[0] ?? "1");
-      return (partRanges[part] ?? 1) + numeric - 1;
-    };
 
     const generated = await runWithConcurrency(sources, 4, (src) => generateOneSimilarDrill(src));
 
@@ -1137,7 +1250,7 @@ export async function generateSimilarDrillSetAction(input: {
           choices: src.source.choices,
           userAnswer: src.source.userAnswer,
           correctAnswer: src.source.correctAnswer,
-          questionNumber: questionNumber(src.source.part, refs[i].itemKey),
+          questionNumber: src.source.questionNumber,
         },
       });
     }
@@ -1188,11 +1301,18 @@ async function submitOneSimilarDrill(input: {
   });
   const progress = nextLog.find((entry) => entry.itemKey === itemKey)?.similarPractice;
 
-  const { error: updateError } = await loaded.supabase
-    .from("history")
-    .update({ mistake_log: nextLog })
-    .eq("id", attemptId)
-    .eq("user_id", loaded.userId);
+  const { error: updateError } =
+    loaded.storage === "placement"
+      ? await createAdminClient()
+          .from("placement_sessions")
+          .update({ mistake_log: nextLog })
+          .eq("id", attemptId)
+          .eq("user_id", loaded.userId)
+      : await loaded.supabase
+          .from("history")
+          .update({ mistake_log: nextLog })
+          .eq("id", attemptId)
+          .eq("user_id", loaded.userId);
 
   if (updateError || !progress) {
     return { error: safeActionError(updateError, "Could not save similar practice. Try again.") };
@@ -1221,6 +1341,8 @@ export async function submitSimilarMistakeDrillAction(input: {
     if (!("error" in result)) {
       revalidatePath("/dashboard");
       revalidatePath("/dashboard/mistakes");
+      revalidatePath("/dashboard/review");
+      revalidatePath("/placement");
       revalidatePath(`/dashboard/history/${input.attemptId}`);
       revalidatePath(`/dashboard/writing/${input.attemptId}`);
     }
@@ -1262,6 +1384,8 @@ export async function submitSimilarDrillSetAction(input: {
 
     revalidatePath("/dashboard");
     revalidatePath("/dashboard/mistakes");
+    revalidatePath("/dashboard/review");
+    revalidatePath("/placement");
     for (const attemptId of revalidateAttempts) {
       revalidatePath(`/dashboard/history/${attemptId}`);
       revalidatePath(`/dashboard/writing/${attemptId}`);

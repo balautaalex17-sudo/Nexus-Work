@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { profileUpdateSchema, type ProfileUpdateInput } from "@/lib/profile/types";
 import { LOCALE_COOKIE, isSupportedLocale } from "@/i18n/config";
 import { safeActionError } from "@/lib/errors";
+import { contentLanguageForExam, isLearnLang } from "@/lib/teaching/language";
 
 /**
  * Save the current user's profile + preferences. Validates with Zod, then
@@ -43,7 +44,7 @@ export async function updateProfileAction(
     if (v.targetExam !== undefined) row.target_exam = v.targetExam;
     if (v.examDate !== undefined) row.exam_date = v.examDate;
     if (v.cefrLevel !== undefined) row.cefr_level = v.cefrLevel;
-    if (v.preferences !== undefined) {
+    if (v.preferences !== undefined || v.cefrLevel !== undefined) {
       // `tours` is SERVER-OWNED: it is written only by markTourDoneAction's
       // read-merge, never by a Settings save. A Settings form submits a
       // page-load-time snapshot of the whole preferences bag, so writing it
@@ -52,14 +53,45 @@ export async function updateProfileAction(
       // incoming value.
       const { data: currentRow } = await supabase
         .from("profiles")
-        .select("preferences")
+        .select("preferences, target_exam")
         .eq("id", userId)
         .maybeSingle();
-      const currentTours = (currentRow?.preferences as { tours?: Record<string, string> } | null)
-        ?.tours;
-      row.preferences = currentTours
-        ? { ...v.preferences, tours: currentTours }
-        : v.preferences;
+      const currentPreferences = (currentRow?.preferences ?? {}) as Record<string, unknown>;
+      const incomingPreferences = (v.preferences ?? currentPreferences) as Record<string, unknown>;
+      const currentTours = currentPreferences.tours as Record<string, string> | undefined;
+      const currentLearn =
+        currentPreferences.learn && typeof currentPreferences.learn === "object"
+          ? (currentPreferences.learn as Record<string, unknown>)
+          : {};
+      const incomingLearn =
+        incomingPreferences.learn && typeof incomingPreferences.learn === "object"
+          ? (incomingPreferences.learn as Record<string, unknown>)
+          : {};
+      const contentLanguage =
+        typeof incomingLearn.contentLanguage === "string" && isLearnLang(incomingLearn.contentLanguage)
+          ? incomingLearn.contentLanguage
+          : typeof currentLearn.contentLanguage === "string" && isLearnLang(currentLearn.contentLanguage)
+            ? currentLearn.contentLanguage
+            : contentLanguageForExam(v.targetExam ?? currentRow?.target_exam ?? null);
+      const currentLevels =
+        currentLearn.levelByLanguage && typeof currentLearn.levelByLanguage === "object"
+          ? (currentLearn.levelByLanguage as Record<string, unknown>)
+          : {};
+      const mergedLevels = { ...currentLevels };
+      if (v.cefrLevel === null) delete mergedLevels[contentLanguage];
+      else if (v.cefrLevel !== undefined) mergedLevels[contentLanguage] = v.cefrLevel;
+      const mergedLearn = {
+        ...incomingLearn,
+        levelByLanguage: mergedLevels,
+        ...(currentLearn.articleTuningByLanguage
+          ? { articleTuningByLanguage: currentLearn.articleTuningByLanguage }
+          : {}),
+      };
+      row.preferences = {
+        ...incomingPreferences,
+        learn: mergedLearn,
+        ...(currentTours ? { tours: currentTours } : {}),
+      };
     }
 
     const { error } = await supabase.from("profiles").upsert(row, { onConflict: "id" });
