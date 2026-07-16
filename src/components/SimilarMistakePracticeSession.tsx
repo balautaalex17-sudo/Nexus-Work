@@ -14,9 +14,10 @@ import type {
   SimilarDrillSetResult,
 } from "@/actions/practice-types";
 import type { MistakeRow } from "@/actions/history";
+import { PreparationStatusGlyph } from "@/components/practice/PracticePreparation";
+import { ReviewPreparation } from "@/components/practice/ReviewPreparation";
 import { Button } from "@/components/ui/Button";
 import { ActionBar } from "@/components/ui/ActionBar";
-import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 import { ScoreSummary } from "@/components/ScoreSummary";
 import { ExplanationCard } from "@/components/exercises/ExplanationCard";
 import { cn } from "@/lib/utils";
@@ -105,6 +106,7 @@ export function SimilarMistakePracticeSession({
 
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const errorHeadingRef = useRef<HTMLHeadingElement>(null);
 
   const loadDrills = useCallback(async () => {
     if (refs.length === 0) {
@@ -136,6 +138,12 @@ export function SimilarMistakePracticeSession({
     initializedRef.current = true;
     void loadDrills();
   }, [loadDrills]);
+
+  useEffect(() => {
+    if (phase.kind === "error") {
+      errorHeadingRef.current?.focus();
+    }
+  }, [phase.kind]);
 
   const drills = phase.kind === "loading" || phase.kind === "error" ? [] : phase.drills;
   const answeredCount = drills.filter((entry) => (answers[refKey(entry.ref)] ?? "").trim().length > 0).length;
@@ -197,8 +205,48 @@ export function SimilarMistakePracticeSession({
     );
   }
 
+  if (phase.kind === "loading") {
+    return (
+      <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
+        <ReviewPreparation count={mistakes.length} />
+      </div>
+    );
+  }
+
+  if (phase.kind === "error") {
+    return (
+      <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
+        <section
+          className="review-preparation review-preparation--failed"
+          role="alert"
+          aria-labelledby="review-preparation-error-title"
+        >
+          <div className="review-preparation__summary">
+            <PreparationStatusGlyph failed />
+            <div className="review-preparation__copy">
+              <h2
+                id="review-preparation-error-title"
+                ref={errorHeadingRef}
+                tabIndex={-1}
+              >
+                {t("similar.preparationErrorTitle")}
+              </h2>
+              <p className="review-preparation__status">{phase.message}</p>
+              <p className="review-preparation__next">
+                {t("similar.preparationErrorHint")}
+              </p>
+            </div>
+            <Button type="button" onClick={loadDrills}>
+              {t("miniDrill.tryAgain")}
+            </Button>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
+    <div className="exercise-ready-enter mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
       <div className="app-card mb-5">
         <p className="eyebrow mb-2">{t("similar.title")}</p>
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -232,14 +280,6 @@ export function SimilarMistakePracticeSession({
         <ScoreSummary score={phase.score} maxScore={phase.maxScore} />
       ) : null}
 
-      {phase.kind === "loading" ? (
-        <div className="app-card text-center py-16 !shadow-none">
-          <p className="eyebrow mb-3">{t("similar.generating")}</p>
-          <p className="mb-6 text-[#676256]">{t("similar.generatingBody")}</p>
-          <LoadingIndicator />
-        </div>
-      ) : null}
-
       {phase.kind === "grading" ? (
         <div className="app-card text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#5D7052]/10">
@@ -249,16 +289,6 @@ export function SimilarMistakePracticeSession({
           <p className="text-[#676256]">{t("similar.gradingBody")}</p>
         </div>
       ) : null}
-
-      {phase.kind === "error" ? (
-        <div className="app-card border border-[#A85448]/30 bg-[#A85448]/5">
-          <p className="mb-4 text-sm font-bold text-[#A85448]">{phase.message}</p>
-          <Button type="button" onClick={loadDrills}>
-            {t("miniDrill.tryAgain")}
-          </Button>
-        </div>
-      ) : null}
-
 
       {phase.kind === "ready" || phase.kind === "grading" || phase.kind === "graded" ? (
         <div className="space-y-5">

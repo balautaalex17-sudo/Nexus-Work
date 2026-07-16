@@ -220,6 +220,15 @@
     "freshCount": "{count, plural, one {# ejercicio nuevo} other {# ejercicios nuevos}}",
     "generating": "Generando ejercicios nuevos",
     "generatingBody": "Creando una serie totalmente nueva de ejercicios similares basados en tus errores...",
+    "preparationTitle": "Preparando tu repaso específico",
+    "preparationStatus": {
+      "initial": "Leyendo los errores pendientes de hoy e identificando los patrones que conviene repasar.",
+      "checking": "Creando contextos nuevos para los mismos puntos débiles.",
+      "long": "Seguimos trabajando. Un repaso más amplio puede tardar un poco más."
+    },
+    "preparationNext": "A continuación responderás preguntas nuevas que evalúan las mismas destrezas.",
+    "preparationErrorTitle": "No hemos podido preparar este repaso",
+    "preparationErrorHint": "Tus errores pendientes siguen guardados. Intenta preparar la serie de nuevo.",
     "grading": "Corrigiendo tu práctica",
     "gradingBody": "Comprobando cada respuesta...",
     "noneSelected": "No hay errores seleccionados.",

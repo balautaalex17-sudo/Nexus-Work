@@ -1,13 +1,19 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { generateExerciseAction } from "@/actions/practice";
 import { PracticeSession } from "@/components/PracticeSession";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { Section } from "@/components/ui/Section";
-import { examSchema, partSchema, type Exam, type PartId } from "@/lib/exercises/types";
+import { PracticeGenerationFailure } from "@/components/practice/PracticePreparation";
 import { examSupportsPart } from "@/lib/exams/registry";
+import { PART_NAMES } from "@/lib/exercises/itemDetails";
+import { examSchema, partSchema, type Exam, type PartId } from "@/lib/exercises/types";
+
+const EXAM_LABELS: Record<string, string> = {
+  KET: "A2 Key",
+  PET: "B1 Preliminary",
+  FCE: "B2 First",
+  CAE: "C1 Advanced",
+  CPE: "C2 Proficiency",
+};
 
 // Listening generation has a 90s per-attempt budget and may run a second
 // attempt on a soft quality-guard miss (~180s worst case). Keep the function
@@ -43,23 +49,20 @@ export default async function PracticePartPage({ params, searchParams }: Practic
       ? `/practice/${exam}/${part}?genre=${encodeURIComponent(genre)}`
       : `/practice/${exam}/${part}`;
     return (
-      <Section maxWidth="lg" spacing="sm">
-        <Card shapeIndex={3} className="text-center py-12">
-          <p className="eyebrow mb-3 text-[#A85448]">{t("eyebrow")}</p>
-          <h1 className="font-display text-3xl text-[#2C2C24] mb-3">{t("heading")}</h1>
-          {/* generated.error is server/AI output — rendered verbatim (R6). */}
-          <p className="text-[#676256] max-w-xl mx-auto mb-2">{generated.error}</p>
-          <p className="text-sm text-[#676256] mb-6">{t("hint")}</p>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <Link href="/practice">
-              <Button variant="outline">{t("backToSelector")}</Button>
-            </Link>
-            <Link href={retryHref}>
-              <Button>{t("tryAgain")}</Button>
-            </Link>
-          </div>
-        </Card>
-      </Section>
+      <div className="px-4 pb-10 pt-5 sm:px-6 md:pt-8 lg:px-8">
+        <PracticeGenerationFailure
+          examLabel={EXAM_LABELS[exam] ?? exam}
+          partName={PART_NAMES[part] ?? part.replace("part", "Part ")}
+          eyebrow={t("eyebrow")}
+          heading={t("heading")}
+          error={generated.error}
+          hint={t("hint")}
+          retryHref={retryHref}
+          retryLabel={t("tryAgain")}
+          backHref="/practice"
+          backLabel={t("backToSelector")}
+        />
+      </div>
     );
   }
 
@@ -68,11 +71,13 @@ export default async function PracticePartPage({ params, searchParams }: Practic
   // state from the previous questions.
   const variant = firstParam(search.r) ?? "base";
   return (
-    <PracticeSession
-      key={variant}
-      exercise={generated.exercise}
-      whyThis={generated.whyThis}
-      poolRowId={generated.poolRowId}
-    />
+    <div className="exercise-ready-enter">
+      <PracticeSession
+        key={variant}
+        exercise={generated.exercise}
+        whyThis={generated.whyThis}
+        poolRowId={generated.poolRowId}
+      />
+    </div>
   );
 }
