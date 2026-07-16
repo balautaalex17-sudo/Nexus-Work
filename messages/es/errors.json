@@ -20,10 +20,26 @@
       "description": "Generando contenido nuevo de examen. Tardará unos segundos."
     },
     "practice": {
-      "preparing": "Preparando {name}…",
-      "preparingPaper": "Preparando tu examen…",
-      "writingTask": "Preparando tu tarea de expresión escrita {label}…",
-      "description": "Un momento, estamos preparando tu examen."
+      "preparing": "Preparando {name}",
+      "preparingPaper": "Preparando tu examen",
+      "writingTask": "Preparando tu tarea de expresión escrita {label}",
+      "description": "Un momento, estamos preparando tu examen.",
+      "status": {
+        "initial": "Seleccionando y preparando una tarea de examen nueva",
+        "checking": "Comprobando la estructura y las instrucciones",
+        "long": "Seguimos trabajando. Algunas pruebas tardan un poco más"
+      },
+      "preview": {
+        "questions": "{count, plural, one {# pregunta} other {# preguntas}}",
+        "task": "1 tarea"
+      },
+      "next": {
+        "reading": "A continuación aparecerán aquí el texto y {count} preguntas.",
+        "listening": "A continuación aparecerán aquí el audio y {count} preguntas.",
+        "speaking": "A continuación aparecerán aquí la tarea oral y los controles del examinador.",
+        "writing": "A continuación aparecerán aquí la tarea escrita y el límite de palabras.",
+        "generic": "A continuación aparecerán aquí las instrucciones y las preguntas."
+      }
     }
   }
 }

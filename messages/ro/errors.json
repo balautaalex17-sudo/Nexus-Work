@@ -20,10 +20,26 @@
       "description": "Generăm conținut nou pentru examen. Durează câteva secunde."
     },
     "practice": {
-      "preparing": "Pregătim {name}…",
-      "preparingPaper": "Îți pregătim testul…",
-      "writingTask": "Pregătim sarcina ta de scriere {label}…",
-      "description": "Un moment, pregătim testul tău."
+      "preparing": "Pregătim {name}",
+      "preparingPaper": "Îți pregătim testul",
+      "writingTask": "Pregătim sarcina ta de scriere {label}",
+      "description": "Un moment, pregătim testul tău.",
+      "status": {
+        "initial": "Selectăm și pregătim un exercițiu nou de examen",
+        "checking": "Verificăm structura întrebărilor și instrucțiunile",
+        "long": "Încă lucrăm. Unele teste au nevoie de puțin mai mult timp"
+      },
+      "preview": {
+        "questions": "{count, plural, one {# întrebare} few {# întrebări} other {# de întrebări}}",
+        "task": "1 sarcină"
+      },
+      "next": {
+        "reading": "Urmează: textul și {count} întrebări vor apărea aici.",
+        "listening": "Urmează: playerul audio și {count} întrebări vor apărea aici.",
+        "speaking": "Urmează: subiectul oral și comenzile examinatorului vor apărea aici.",
+        "writing": "Urmează: cerința de scriere și limita de cuvinte vor apărea aici.",
+        "generic": "Urmează: instrucțiunile și întrebările vor apărea aici."
+      }
     }
   }
 }

@@ -20,10 +20,26 @@
       "description": "Generating fresh exam content. This takes a few seconds."
     },
     "practice": {
-      "preparing": "Preparing {name}…",
-      "preparingPaper": "Preparing your paper…",
-      "writingTask": "Preparing your {label} writing task…",
-      "description": "One moment while we put your paper together."
+      "preparing": "Preparing {name}",
+      "preparingPaper": "Preparing your paper",
+      "writingTask": "Preparing your {label} writing task",
+      "description": "One moment while we put your paper together.",
+      "status": {
+        "initial": "Selecting and preparing a fresh exam task",
+        "checking": "Checking the question structure and instructions",
+        "long": "Still working. Some papers take a little longer to prepare"
+      },
+      "preview": {
+        "questions": "{count, plural, one {# question} other {# questions}}",
+        "task": "1 task"
+      },
+      "next": {
+        "reading": "Next: the text and {count} questions will appear here.",
+        "listening": "Next: the audio player and {count} questions will appear here.",
+        "speaking": "Next: your speaking prompt and examiner controls will appear here.",
+        "writing": "Next: your writing prompt and word target will appear here.",
+        "generic": "Next: your instructions and questions will appear here."
+      }
     }
   }
 }

@@ -20,10 +20,26 @@
       "description": "Génération d'un nouveau contenu d'examen. Cela prend quelques secondes."
     },
     "practice": {
-      "preparing": "Préparation de {name}…",
-      "preparingPaper": "Préparation de votre épreuve…",
-      "writingTask": "Préparation de votre tâche d'expression écrite {label}…",
-      "description": "Un instant, nous préparons votre épreuve."
+      "preparing": "Préparation de {name}",
+      "preparingPaper": "Préparation de votre épreuve",
+      "writingTask": "Préparation de votre tâche d'expression écrite {label}",
+      "description": "Un instant, nous préparons votre épreuve.",
+      "status": {
+        "initial": "Sélection et préparation d'une nouvelle tâche d'examen",
+        "checking": "Vérification de la structure et des consignes",
+        "long": "Nous travaillons toujours. Certaines épreuves demandent un peu plus de temps"
+      },
+      "preview": {
+        "questions": "{count, plural, one {# question} other {# questions}}",
+        "task": "1 tâche"
+      },
+      "next": {
+        "reading": "Ensuite, le texte et {count} questions apparaîtront ici.",
+        "listening": "Ensuite, le lecteur audio et {count} questions apparaîtront ici.",
+        "speaking": "Ensuite, le sujet oral et les commandes de l'examinateur apparaîtront ici.",
+        "writing": "Ensuite, le sujet écrit et le nombre de mots apparaîtront ici.",
+        "generic": "Ensuite, les consignes et les questions apparaîtront ici."
+      }
     }
   }
 }
