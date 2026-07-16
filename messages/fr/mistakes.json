@@ -220,6 +220,15 @@
     "freshCount": "{count, plural, one {# nouvel exercice} other {# nouveaux exercices}}",
     "generating": "Génération de nouveaux exercices",
     "generatingBody": "Création d’une toute nouvelle série d’exercices similaires à partir de vos erreurs...",
+    "preparationTitle": "Préparation de votre révision ciblée",
+    "preparationStatus": {
+      "initial": "Lecture des erreurs à revoir aujourd’hui et repérage des points à retravailler.",
+      "checking": "Création de nouveaux contextes autour des mêmes points faibles.",
+      "long": "Nous y travaillons toujours. Une révision plus longue peut demander un peu plus de temps."
+    },
+    "preparationNext": "Vous répondrez ensuite à de nouvelles questions qui évaluent les mêmes compétences.",
+    "preparationErrorTitle": "Nous n’avons pas pu préparer cette révision",
+    "preparationErrorHint": "Vos erreurs à revoir sont toujours enregistrées. Réessayez de préparer la série.",
     "grading": "Correction de votre entraînement",
     "gradingBody": "Vérification de chaque réponse...",
     "noneSelected": "Aucune erreur sélectionnée.",

@@ -220,6 +220,15 @@
     "freshCount": "{count, plural, one {# fresh exercise} other {# fresh exercises}}",
     "generating": "Generating fresh exercises",
     "generatingBody": "Building a brand-new set of similar exercises based on your mistakes...",
+    "preparationTitle": "Preparing your focused review",
+    "preparationStatus": {
+      "initial": "Reading the mistakes due today and identifying the patterns to revisit.",
+      "checking": "Writing fresh contexts around the same weak spots.",
+      "long": "Still working. A larger review can take a little longer."
+    },
+    "preparationNext": "Next, you’ll answer fresh questions that test the same skills.",
+    "preparationErrorTitle": "We couldn’t prepare this review",
+    "preparationErrorHint": "Your due mistakes are still saved. Try preparing the set again.",
     "grading": "Grading your drill",
     "gradingBody": "Checking each answer...",
     "noneSelected": "No mistakes selected.",
