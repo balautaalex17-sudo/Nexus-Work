@@ -24,7 +24,7 @@ export default async function SignupPage() {
           </Link>
         </div>
       </header>
-      <div className="flex flex-1 items-start justify-center px-4 pb-12 pt-4">
+      <div className="flex flex-1 items-start justify-center px-4 pb-12 pt-0">
         <Card shapeIndex={2} className="w-full max-w-md px-8 md:px-12 py-12">
           <AuthForm
             title={t("signup.title")}
