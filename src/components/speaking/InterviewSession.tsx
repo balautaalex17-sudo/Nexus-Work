@@ -102,6 +102,7 @@ export function InterviewSession({ parts }: { parts: SpeakingExercise[] }) {
         key={current}
         exercise={parts[current]}
         mode="active"
+        sessionMode="exam"
         onSpeakingComplete={handleComplete}
       />
     </div>

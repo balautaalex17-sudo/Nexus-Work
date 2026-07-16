@@ -160,6 +160,7 @@ export function MockRunner({ session }: { session: MockSessionView }) {
             key={`${stepIndex}-${partIndex}`}
             exercise={currentExercise}
             mode="active"
+            sessionMode="exam"
             onSpeakingComplete={handleSpeakingDone}
           />
         ) : (

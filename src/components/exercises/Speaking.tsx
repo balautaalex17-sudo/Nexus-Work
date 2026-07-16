@@ -4,13 +4,22 @@ import Image from "next/image";
 import { useRef, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { HugeiconsIcon } from "@hugeicons/react";
+import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
+import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon";
+import AudioWaveformIcon from "@hugeicons/core-free-icons/AudioWaveformIcon";
+import CheckmarkCircle02Icon from "@hugeicons/core-free-icons/CheckmarkCircle02Icon";
+import KeyboardIcon from "@hugeicons/core-free-icons/KeyboardIcon";
+import Mic01Icon from "@hugeicons/core-free-icons/Mic01Icon";
+import Refresh01Icon from "@hugeicons/core-free-icons/Refresh01Icon";
+import Timer01Icon from "@hugeicons/core-free-icons/Timer01Icon";
+import VolumeHighIcon from "@hugeicons/core-free-icons/VolumeHighIcon";
 import {
   speakingOpeningAction,
   speakingTurnAction,
   gradeSpeakingAction,
 } from "@/actions/speaking";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { VoiceTurnDetector } from "@/lib/speaking/voiceActivity";
 import { createRecorder } from "@/lib/speaking/recorderMime";
 import { IntegratedSourcePanel } from "@/components/exercises/IntegratedSourcePanel";
@@ -23,8 +32,22 @@ import type { SpeakingExercise } from "@/lib/exercises/types";
 // mic resumes listening — no per-turn clicking. Strict turn-taking (no
 // barge-in): mic analysis is idle while the examiner speaks so its voice can't
 // retrigger a turn.
-type Phase = "intro" | "connecting" | "examiner" | "listening" | "processing" | "grading" | "error";
+type Phase =
+  | "intro"
+  | "connecting"
+  | "examiner"
+  | "preparing"
+  | "listening"
+  | "processing"
+  | "advancing"
+  | "ending"
+  | "grading"
+  | "complete"
+  | "error";
 type Turn = { role: "examiner" | "candidate" | "peer"; text: string };
+type PreflightStatus = "idle" | "testing" | "ready" | "error";
+
+const TIMER_PREFERENCE_KEY = "nexas-speaking-timer-enabled";
 
 function newAttemptId(): string {
   return typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -61,6 +84,43 @@ function turnCapMs(type: SpeakingExercise["type"]): number {
   }
 }
 
+function questionCountForType(type: SpeakingExercise["type"]): number {
+  switch (type) {
+    case "toefl_speaking_independent":
+    case "toefl_speaking_integrated":
+      return 1;
+    case "speaking_part2":
+    case "ielts_speaking_part2":
+    case "dele_speaking_monologo":
+    case "dele_speaking_photo":
+    case "delf_speaking_monologue":
+    case "goethe_speaking_monolog":
+      return 2;
+    case "speaking_part3":
+      return 4;
+    default:
+      return 5;
+  }
+}
+
+function preparationMsForType(type: SpeakingExercise["type"]): number {
+  switch (type) {
+    case "ielts_speaking_part2":
+    case "dele_speaking_monologo":
+    case "delf_speaking_monologue":
+    case "goethe_speaking_monolog":
+      return 60000;
+    case "toefl_speaking_integrated":
+      return 30000;
+    case "toefl_speaking_independent":
+    case "speaking_part2":
+    case "dele_speaking_photo":
+      return 15000;
+    default:
+      return 0;
+  }
+}
+
 function formatClock(ms: number): string {
   const total = Math.ceil(Math.max(0, ms) / 1000);
   const m = Math.floor(total / 60);
@@ -82,12 +142,20 @@ type SpeakingExtraProps = {
   // Swap the grade/persist step. Defaults to the exam grader; Teaching Mode passes
   // a variant that persists mode='teaching' (keeps the live loop identical).
   gradeAction?: GradeAction;
+  // Timed mock papers pass exam mode. Practice keeps replay, restart, and
+  // transcript controls available without changing the scoring pipeline.
+  sessionMode?: "practice" | "exam";
+  // Development-only visual harness used by the authenticated /dev/speaking
+  // route to inspect the completed state when external AI quota is unavailable.
+  developmentPreview?: "complete";
 };
 
 export function Speaking({
   exercise,
   onSpeakingComplete,
   gradeAction = gradeSpeakingAction,
+  sessionMode = "practice",
+  developmentPreview,
 }: ExerciseProps & SpeakingExtraProps) {
   const speaking = exercise as SpeakingExercise;
   const router = useRouter();
@@ -102,7 +170,16 @@ export function Speaking({
   // Who said the currently shown turn (examiner, or the Part 3 peer candidate).
   const [currentSpeaker, setCurrentSpeaker] = useState<"examiner" | "peer">("examiner");
   const [error, setError] = useState<string | null>(null);
+  const [audioNotice, setAudioNotice] = useState<string | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [micLevel, setMicLevel] = useState(0);
+  const [preflightStatus, setPreflightStatus] = useState<PreflightStatus>("idle");
+  const [microphoneName, setMicrophoneName] = useState("");
+  const [timerEnabled, setTimerEnabled] = useState(false);
+  const [preparationMs, setPreparationMs] = useState<number | null>(null);
+  const [confirmEnding, setConfirmEnding] = useState(false);
+  const [retryKind, setRetryKind] = useState<"session" | "grading">("session");
+  const [completionResult, setCompletionResult] = useState<{ id: string; total: number; max: number } | null>(null);
 
   const attemptIdRef = useRef<string>(newAttemptId());
   const audioPathsRef = useRef<string[]>([]);
@@ -115,10 +192,62 @@ export function Speaking({
   const endingRef = useRef(false);
   const speakingRef = useRef(false);
   const turnEndsAtRef = useRef(0);
+  const preparationTimerRef = useRef<number | null>(null);
+  const preparationEndsAtRef = useRef(0);
+  const lastExaminerAudioUrlRef = useRef("");
+  const discardRecordingRef = useRef(false);
+  const replayAfterDiscardRef = useRef(false);
 
   // Tear everything down on unmount so the mic light turns off if the user
   // navigates away mid-conversation.
   useEffect(() => () => cleanup(), []);
+
+  useEffect(() => {
+    setTimerEnabled(window.localStorage.getItem(TIMER_PREFERENCE_KEY) === "true");
+  }, []);
+
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production" || developmentPreview !== "complete") return;
+    const previewTurns: Turn[] = Array.from({ length: questionCountForType(speaking.type) }, () => ({
+      role: "candidate",
+      text: "Preview response",
+    }));
+    historyRef.current = previewTurns;
+    setHistory(previewTurns);
+    setCompletionResult({ id: "preview", total: 0, max: 0 });
+    setPhase("complete");
+  }, [developmentPreview, speaking.type]);
+
+  // Keyboard shortcuts only act while the student is recording, and never
+  // intercept typing inside a form control.
+  useEffect(() => {
+    function handleShortcut(event: KeyboardEvent) {
+      const target = event.target as HTMLElement | null;
+      if (target?.matches("input, textarea, select, [contenteditable='true']")) return;
+
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && phase === "listening") {
+        event.preventDefault();
+        detectorRef.current?.stopWindow();
+        const recorder = recorderRef.current;
+        if (recorder && recorder.state !== "inactive") {
+          setPhase("processing");
+          recorder.stop();
+        }
+      }
+
+      if (event.altKey && event.key.toLowerCase() === "r" && phase === "listening" && sessionMode === "practice") {
+        event.preventDefault();
+        detectorRef.current?.stopWindow();
+        discardRecordingRef.current = true;
+        replayAfterDiscardRef.current = true;
+        const recorder = recorderRef.current;
+        if (recorder && recorder.state !== "inactive") recorder.stop();
+      }
+    }
+
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, [phase, sessionMode]);
 
   // Countdown for the current answer. Runs only while listening and resets each
   // turn; the value mirrors the VAD hard cap, so hitting 0:00 is when the turn
@@ -143,7 +272,8 @@ export function Speaking({
     setHistory(historyRef.current);
   }
 
-  function handleLevel(_rms: number, speakingNow: boolean) {
+  function handleLevel(rms: number, speakingNow: boolean) {
+    setMicLevel(Math.min(1, rms * 12));
     if (speakingNow !== speakingRef.current) {
       speakingRef.current = speakingNow;
       setIsSpeaking(speakingNow);
@@ -151,6 +281,11 @@ export function Speaking({
   }
 
   function cleanup() {
+    if (preparationTimerRef.current !== null) {
+      window.clearInterval(preparationTimerRef.current);
+      preparationTimerRef.current = null;
+    }
+    setPreparationMs(null);
     if (audioElRef.current) {
       audioElRef.current.pause();
       audioElRef.current = null;
@@ -171,47 +306,137 @@ export function Speaking({
     recorderRef.current = null;
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
+    setMicLevel(0);
   }
 
   function fail(message: string) {
     cleanup();
+    setRetryKind("session");
     setError(message);
     setPhase("error");
   }
 
+  function microphoneErrorMessage(cause: unknown): string {
+    if (!navigator.mediaDevices?.getUserMedia) return t("errorMicUnsupported");
+    if (cause instanceof Error && cause.message === "microphone_timeout") {
+      return t("errorMicTimeout");
+    }
+    if (cause instanceof DOMException) {
+      if (cause.name === "NotAllowedError" || cause.name === "SecurityError") {
+        return t("errorMicDenied");
+      }
+      if (cause.name === "NotFoundError" || cause.name === "DevicesNotFoundError") {
+        return t("errorMicNotFound");
+      }
+      if (cause.name === "NotReadableError" || cause.name === "TrackStartError") {
+        return t("errorMicBusy");
+      }
+    }
+    return t("errorMicRequired");
+  }
+
+  function requestMicrophone(): Promise<MediaStream> {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      return Promise.reject(new Error("media_devices_unavailable"));
+    }
+
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      const timeout = window.setTimeout(() => {
+        settled = true;
+        reject(new Error("microphone_timeout"));
+      }, 12000);
+
+      navigator.mediaDevices
+        .getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        })
+        .then((stream) => {
+          window.clearTimeout(timeout);
+          if (settled) {
+            stream.getTracks().forEach((track) => track.stop());
+            return;
+          }
+          settled = true;
+          resolve(stream);
+        })
+        .catch((cause) => {
+          window.clearTimeout(timeout);
+          if (!settled) {
+            settled = true;
+            reject(cause);
+          }
+        });
+    });
+  }
+
   // Play the examiner clip and resolve when it finishes OR can't play (autoplay
   // block / error) — so the conversation loop never stalls waiting on audio.
-  function playExaminerAudio(url: string): Promise<void> {
+  function playExaminerAudio(url: string): Promise<boolean> {
     return new Promise((resolve) => {
       if (!url) {
-        resolve();
+        resolve(false);
         return;
       }
       audioElRef.current?.pause();
       const audio = new Audio(url);
       audioElRef.current = audio;
       let settled = false;
-      const finish = () => {
+      const finish = (played: boolean) => {
         if (!settled) {
           settled = true;
-          resolve();
+          resolve(played);
         }
       };
-      audio.onended = finish;
-      audio.onerror = finish;
-      void audio.play().catch(finish);
+      audio.onended = () => finish(true);
+      audio.onerror = () => finish(false);
+      void audio.play().catch(() => finish(false));
     });
   }
 
   async function speakThenAdvance(url: string, done: boolean) {
     if (endingRef.current) return;
     setPhase("examiner");
-    await playExaminerAudio(url);
+    setAudioNotice(null);
+    if (url) lastExaminerAudioUrlRef.current = url;
+    const played = await playExaminerAudio(url);
     if (endingRef.current) return;
+    if (url && !played) setAudioNotice(t("examinerAudioUnavailable"));
     if (done) {
       await gradeAndGo(historyRef.current);
       return;
     }
+    beginPreparationOrListening();
+  }
+
+  function beginPreparationOrListening() {
+    const completedTurns = historyRef.current.filter((turn) => turn.role === "candidate").length;
+    const duration = completedTurns === 0 && timerEnabled ? preparationMsForType(speaking.type) : 0;
+    if (duration <= 0) {
+      beginListening();
+      return;
+    }
+
+    if (preparationTimerRef.current !== null) window.clearInterval(preparationTimerRef.current);
+    preparationEndsAtRef.current = Date.now() + duration;
+    setPreparationMs(duration);
+    setPhase("preparing");
+    preparationTimerRef.current = window.setInterval(() => {
+      const left = Math.max(0, preparationEndsAtRef.current - Date.now());
+      setPreparationMs(left);
+      if (left <= 0) {
+        if (preparationTimerRef.current !== null) window.clearInterval(preparationTimerRef.current);
+        preparationTimerRef.current = null;
+        setPreparationMs(null);
+        beginListening();
+      }
+    }, 250);
+  }
+
+  function skipPreparation() {
+    if (preparationTimerRef.current !== null) window.clearInterval(preparationTimerRef.current);
+    preparationTimerRef.current = null;
+    setPreparationMs(null);
     beginListening();
   }
 
@@ -235,6 +460,14 @@ export function Speaking({
         finishSession();
         return;
       }
+      if (discardRecordingRef.current) {
+        const replay = replayAfterDiscardRef.current;
+        discardRecordingRef.current = false;
+        replayAfterDiscardRef.current = false;
+        chunksRef.current = [];
+        void resumeDiscardedTurn(replay);
+        return;
+      }
       void handleTurnBlob(mimeType);
     };
     recorder.start();
@@ -244,7 +477,10 @@ export function Speaking({
     // Detector only times the turn; the recorder above captures the audio.
     detector.start(() => {
       const rec = recorderRef.current;
-      if (rec && rec.state !== "inactive") rec.stop();
+      if (rec && rec.state !== "inactive") {
+        setPhase("processing");
+        rec.stop();
+      }
     });
   }
 
@@ -279,6 +515,10 @@ export function Speaking({
       ]);
       setCurrentSpeaker(res.speaker);
       setExaminerText(res.examinerText);
+      if (res.done !== true) {
+        setPhase("advancing");
+        await new Promise((resolve) => window.setTimeout(resolve, 220));
+      }
       await speakThenAdvance(res.examinerAudioUrl, res.done === true);
     } catch {
       if (endingRef.current) {
@@ -300,16 +540,19 @@ export function Speaking({
         audioPaths: audioPathsRef.current,
       });
       if ("error" in res) {
+        setRetryKind("grading");
         setError(res.error);
         setPhase("error");
         return;
       }
+      setCompletionResult(res);
+      setPhase("complete");
       if (onSpeakingComplete) {
         onSpeakingComplete(res);
         return;
       }
-      router.push(`/dashboard/speaking/${res.id}`);
     } catch {
+      setRetryKind("grading");
       setError(t("errorGradingFailed"));
       setPhase("error");
     }
@@ -323,29 +566,74 @@ export function Speaking({
       void gradeAndGo(hist);
     } else {
       cleanup();
+      setPreflightStatus("idle");
+      setMicrophoneName("");
       setPhase("intro");
+    }
+  }
+
+  async function testMicrophone() {
+    setPhase("intro");
+    setError(null);
+    setAudioNotice(null);
+    setPreflightStatus("testing");
+    cleanup();
+    try {
+      const stream = await requestMicrophone();
+      streamRef.current = stream;
+      const detector = new VoiceTurnDetector(stream, {
+        onLevel: handleLevel,
+        maxTurnMs: turnCap,
+      });
+      detectorRef.current = detector;
+      detector.monitor();
+      setMicrophoneName(stream.getAudioTracks()[0]?.label || t("microphoneDefault"));
+      setPreflightStatus("ready");
+    } catch (cause) {
+      cleanup();
+      setError(microphoneErrorMessage(cause));
+      setPreflightStatus("error");
+      setRetryKind("session");
+      setPhase("error");
     }
   }
 
   async function startSession() {
     setError(null);
+    setAudioNotice(null);
+    setConfirmEnding(false);
+    setCompletionResult(null);
+    setRetryKind("session");
     endingRef.current = false;
     historyRef.current = [];
     setHistory([]);
     setCurrentSpeaker("examiner");
+    setExaminerText("");
     audioPathsRef.current = [];
     attemptIdRef.current = newAttemptId();
     setPhase("connecting");
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const existingStream = streamRef.current;
+      if (existingStream && !existingStream.active) {
+        detectorRef.current?.close();
+        detectorRef.current = null;
+      }
+      const stream = existingStream?.active
+        ? existingStream
+        : await requestMicrophone();
       streamRef.current = stream;
-      detectorRef.current = new VoiceTurnDetector(stream, {
-        onLevel: handleLevel,
-        // Per-part hard cap so a genuine long answer isn't truncated mid-turn
-        // (trailing-silence ends most turns earlier). The same value drives the
-        // visible countdown, so the timer shows exactly when the turn auto-ends.
-        maxTurnMs: turnCap,
-      });
+      detectorRef.current?.stopWindow();
+      if (!detectorRef.current) {
+        detectorRef.current = new VoiceTurnDetector(stream, {
+          onLevel: handleLevel,
+          // Per-part hard cap so a genuine long answer isn't truncated mid-turn
+          // (trailing-silence ends most turns earlier). The same value drives the
+          // visible countdown, so the timer shows exactly when the turn auto-ends.
+          maxTurnMs: turnCap,
+        });
+      }
+      setMicrophoneName(stream.getAudioTracks()[0]?.label || t("microphoneDefault"));
+      setPreflightStatus("ready");
       const res = await speakingOpeningAction({ exercise });
       if (!res.ok) {
         fail(t("errorStartFailed"));
@@ -354,8 +642,9 @@ export function Speaking({
       setExaminerText(res.text);
       pushHistory([{ role: "examiner", text: res.text }]);
       await speakThenAdvance(res.audioUrl, false); // gesture-activated → autoplay allowed
-    } catch {
-      fail(t("errorMicRequired"));
+    } catch (cause) {
+      setPreflightStatus("error");
+      fail(microphoneErrorMessage(cause));
     }
   }
 
@@ -364,11 +653,20 @@ export function Speaking({
   function endTurnNow() {
     detectorRef.current?.stopWindow();
     const rec = recorderRef.current;
-    if (rec && rec.state !== "inactive") rec.stop();
+    if (rec && rec.state !== "inactive") {
+      setPhase("processing");
+      rec.stop();
+    }
+  }
+
+  function requestEndConversation() {
+    setConfirmEnding(true);
   }
 
   function endConversation() {
+    setConfirmEnding(false);
     endingRef.current = true;
+    setPhase("ending");
     audioElRef.current?.pause();
     detectorRef.current?.stopWindow();
     const rec = recorderRef.current;
@@ -377,6 +675,44 @@ export function Speaking({
     } else {
       finishSession();
     }
+  }
+
+  async function resumeDiscardedTurn(replay: boolean) {
+    if (replay && lastExaminerAudioUrlRef.current) {
+      setPhase("examiner");
+      setAudioNotice(null);
+      const played = await playExaminerAudio(lastExaminerAudioUrlRef.current);
+      if (!played) setAudioNotice(t("examinerAudioUnavailable"));
+    } else {
+      // Restarting keeps the same listening phase, so reset the independent
+      // countdown clock explicitly instead of waiting for a phase change.
+      turnEndsAtRef.current = Date.now() + turnCap;
+      setRemainingMs(turnCap);
+    }
+    if (!endingRef.current) beginListening();
+  }
+
+  function discardCurrentRecording(replay: boolean) {
+    if (phase !== "listening" || discardRecordingRef.current) return;
+    detectorRef.current?.stopWindow();
+    discardRecordingRef.current = true;
+    replayAfterDiscardRef.current = replay;
+    const rec = recorderRef.current;
+    if (rec && rec.state !== "inactive") {
+      rec.stop();
+    } else {
+      discardRecordingRef.current = false;
+      replayAfterDiscardRef.current = false;
+      void resumeDiscardedTurn(replay);
+    }
+  }
+
+  function toggleTimerPreference() {
+    setTimerEnabled((enabled) => {
+      const next = !enabled;
+      window.localStorage.setItem(TIMER_PREFERENCE_KEY, String(next));
+      return next;
+    });
   }
 
   const isPhoto = speaking.type === "speaking_part2" || speaking.type === "dele_speaking_photo"; // photo long turn
@@ -398,13 +734,94 @@ export function Speaking({
   const candidateTurns = history.filter((turn) => turn.role === "candidate").length;
   const startKey = isLongTurn ? "startLongTurn" : isDiscussion ? "startDiscussion" : "startInterview";
   const speakerIsPeer = currentSpeaker === "peer";
+  const totalQuestions = questionCountForType(speaking.type);
+  const currentQuestion = Math.min(totalQuestions, candidateTurns + 1);
+  const progressPercent = Math.round((candidateTurns / totalQuestions) * 100);
+  const latestCandidateTranscript = [...history].reverse().find((turn) => turn.role === "candidate")?.text;
+  const stateCopy = {
+    intro: [t("stateReady"), t("stateReadyHint")],
+    connecting: [t("stateConnecting"), t("stateConnectingHint")],
+    examiner: [t("stateExaminer"), t("stateExaminerHint")],
+    preparing: [t("statePreparing"), t("statePreparingHint")],
+    listening: [
+      isSpeaking ? t("stateRecordingActive") : t("stateRecordingWaiting"),
+      isSpeaking ? t("stateRecordingActiveHint") : t("stateRecordingWaitingHint"),
+    ],
+    processing: [t("stateProcessing"), t("stateProcessingHint")],
+    advancing: [t("stateAdvancing"), t("stateAdvancingHint")],
+    ending: [t("stateEnding"), t("stateEndingHint")],
+    grading: [t("stateGrading"), t("stateGradingHint")],
+    complete: [t("stateComplete"), t("stateCompleteHint")],
+    error: [t("stateError"), t("stateErrorHint")],
+  } satisfies Record<Phase, [string, string]>;
+  const [stateLabel, stateHint] = stateCopy[phase];
 
   return (
-    <div className="mx-auto w-full max-w-3xl">
-      <Card shapeIndex={1} className="px-6 py-8">
-        <p className="eyebrow mb-2">{speaking.exam} · {t("labelSuffix")}</p>
-        <h1 className="font-display text-2xl font-bold text-[#2C2C24] mb-1">{speaking.title}</h1>
-        <p className="text-sm text-[#676256] mb-6">{t("intro")}</p>
+    <section data-testid="speaking-workspace" className="mx-auto w-full max-w-[1120px]">
+      <header className="mb-5 px-1 sm:mb-6">
+        <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-[#5D7052]">
+          {speaking.exam} · {t("labelSuffix")}
+        </p>
+        <h1 className="max-w-3xl text-pretty font-display text-2xl font-bold leading-tight text-[#2C2C24] sm:text-3xl">
+          {speaking.title}
+        </h1>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#676256]">{t("intro")}</p>
+      </header>
+
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-5">
+        <div
+          role="region"
+          aria-label={t("workspaceLabel")}
+          className="overflow-hidden rounded-2xl border border-[#D8D2C8] bg-[#FEFEFA]"
+        >
+          <div className="flex flex-col gap-3 border-b border-[#E4DED5] bg-[#F7F4EE] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div
+              key={phase}
+              className="speaking-state-enter flex min-w-0 items-start gap-3"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              <span
+                className={`mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${
+                  phase === "error"
+                    ? "border-[#A85448]/30 bg-[#A85448]/10 text-[#A85448]"
+                    : phase === "listening" || phase === "preparing" || phase === "complete"
+                      ? "border-[#5D7052]/30 bg-[#5D7052]/10 text-[#5D7052]"
+                      : "border-[#183F73]/20 bg-[#183F73]/[0.08] text-[#183F73]"
+                }`}
+              >
+                <HugeiconsIcon
+                  icon={
+                    phase === "error"
+                      ? Alert02Icon
+                      : phase === "complete" || (phase === "intro" && preflightStatus === "ready")
+                        ? CheckmarkCircle02Icon
+                        : phase === "preparing"
+                          ? Timer01Icon
+                          : phase === "advancing"
+                            ? ArrowRight01Icon
+                          : phase === "examiner"
+                            ? VolumeHighIcon
+                            : phase === "connecting" || phase === "processing" || phase === "ending" || phase === "grading"
+                              ? AudioWaveformIcon
+                              : Mic01Icon
+                  }
+                  size={18}
+                  strokeWidth={2}
+                  aria-hidden
+                />
+              </span>
+              <div className="min-w-0">
+                <p className="font-bold text-[#2C2C24]">{stateLabel}</p>
+                <p className="mt-0.5 text-sm leading-5 text-[#676256]">{stateHint}</p>
+              </div>
+            </div>
+            <p className="shrink-0 text-sm font-bold tabular-nums text-[#4A4A40]">
+              {t("questionProgress", { current: currentQuestion, total: totalQuestions })}
+            </p>
+          </div>
+
+          <div className="px-4 py-5 sm:px-6 sm:py-6">
 
         {/* TOEFL integrated speaking: the reading passage + lecture audio the
             candidate synthesises, shown for the whole task (read + listen, then
@@ -430,12 +847,12 @@ export function Speaking({
                   width={512}
                   height={384}
                   unoptimized
-                  className="h-48 w-full rounded-xl object-cover"
+                  className="h-48 w-full rounded-lg object-cover"
                 />
               ) : (
                 <div
                   key={i}
-                  className="flex h-48 w-full items-center justify-center rounded-xl border border-[#DED8CF] bg-[#F5F1E8] p-4 text-center text-sm text-[#676256]"
+                    className="flex h-48 w-full items-center justify-center rounded-lg border border-[#DED8CF] bg-[#F5F1E8] p-4 text-center text-sm text-[#676256]"
                 >
                   {/* "Photograph N:" is chrome; img.prompt is content (R6). */}
                   {t("photographLabel", { n: i + 1 })} {img.prompt}
@@ -448,7 +865,7 @@ export function Speaking({
         {/* Part 3 — the collaborative task: central question + five prompts, shown
             for the whole task so the candidate can discuss them. */}
         {isPart3 ? (
-          <div className="mb-6 rounded-2xl border border-[#DED8CF] bg-[#F5F1E8] px-5 py-4">
+          <div className="mb-6 rounded-xl border border-[#DED8CF] bg-[#F5F1E8] px-5 py-4">
             <p className="font-display text-lg font-bold text-[#2C2C24] mb-3">
               {speaking.centralQuestion}
             </p>
@@ -468,7 +885,7 @@ export function Speaking({
         {/* Cue card (IELTS Part 2 / DELE monólogo): topic + "You should say"
             bullets, shown persistently through the uninterrupted long turn. */}
         {isCueCard ? (
-          <div className="mb-6 rounded-2xl border border-[#DED8CF] bg-[#F5F1E8] px-5 py-4">
+          <div className="mb-6 rounded-xl border border-[#DED8CF] bg-[#F5F1E8] px-5 py-4">
             {/* topicCard / bulletPrompts / roundOffQuestion are AI-generated
                 content — rendered verbatim (R6). */}
             <p className="font-display text-lg font-bold text-[#2C2C24] mb-3">
@@ -489,74 +906,147 @@ export function Speaking({
         ) : null}
 
         {/* Current turn (examiner, or the Part 3 peer candidate) */}
-        {phase !== "intro" && examinerText ? (
-          <div
-            className={`mb-5 rounded-2xl px-5 py-4 ${
-              speakerIsPeer ? "bg-[#A8763E]/10" : "bg-[#5D7052]/10"
-            }`}
-          >
+        {(phase === "examiner" ||
+          phase === "preparing" ||
+          phase === "listening" ||
+          phase === "processing" ||
+          phase === "advancing") && examinerText ? (
+          <div className="mb-5 border-y border-[#D8D2C8] py-5">
             <p
-              className={`text-xs font-bold uppercase tracking-wide mb-1 ${
+              className={`mb-2 text-xs font-bold uppercase tracking-[0.12em] ${
                 speakerIsPeer ? "text-[#A8763E]" : "text-[#5D7052]"
               }`}
             >
               {speakerIsPeer ? t("otherCandidate") : t("examiner")}
             </p>
             {/* examinerText is AI-generated turn content — rendered verbatim (R6). */}
-            <p className="text-[#2C2C24]">{examinerText}</p>
+            <p className="max-w-[68ch] text-lg leading-7 text-[#2C2C24]">{examinerText}</p>
           </div>
         ) : null}
 
         {error ? (
-          <div className="mb-4 rounded-md border border-[#A85448]/30 bg-[#A85448]/10 px-4 py-3 text-sm font-bold text-[#A85448]">
+          <div role="alert" className="mb-4 rounded-lg border border-[#A85448]/30 bg-[#A85448]/10 px-4 py-3 text-sm font-bold text-[#8F4037]">
             {error}
+          </div>
+        ) : null}
+
+        {audioNotice ? (
+          <div role="status" className="mb-4 flex items-start gap-2 rounded-lg border border-[#8F5E35]/25 bg-[#8F5E35]/8 px-4 py-3 text-sm text-[#6F492C]">
+            <HugeiconsIcon icon={Alert02Icon} size={18} strokeWidth={2} className="mt-0.5 shrink-0" aria-hidden />
+            <span>{audioNotice}</span>
           </div>
         ) : null}
 
         {/* Controls */}
         {phase === "intro" ? (
-          <Button onClick={startSession}>{t(startKey)}</Button>
+          <div className="speaking-state-enter">
+            <Button onClick={startSession} size="lg" className="w-full sm:w-auto">
+              <HugeiconsIcon icon={Mic01Icon} size={19} strokeWidth={2.2} aria-hidden />
+              {t(startKey)}
+              <HugeiconsIcon icon={ArrowRight01Icon} size={18} strokeWidth={2.2} aria-hidden />
+            </Button>
+
+            <div className="mt-5 border-t border-[#E4DED5] pt-5">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-sm font-bold text-[#2C2C24]">{t("microphoneCheckHeading")}</p>
+                  <p className="mt-0.5 text-sm leading-5 text-[#676256]">{t("microphoneCheckHint")}</p>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={testMicrophone}
+                  disabled={preflightStatus === "testing"}
+                  className="w-full shrink-0 sm:w-auto"
+                >
+                  <HugeiconsIcon
+                    icon={preflightStatus === "ready" ? Refresh01Icon : Mic01Icon}
+                    size={17}
+                    strokeWidth={2}
+                    aria-hidden
+                  />
+                  {preflightStatus === "testing"
+                    ? t("microphoneTesting")
+                    : preflightStatus === "ready"
+                      ? t("microphoneRetest")
+                      : t("microphoneTest")}
+                </Button>
+              </div>
+              {preflightStatus === "ready" ? (
+                <div className="mt-4 rounded-lg border border-[#5D7052]/25 bg-[#5D7052]/[0.07] px-4 py-3" aria-live="polite">
+                  <div className="mb-2 flex items-center gap-2 text-sm font-bold text-[#486040]">
+                    <HugeiconsIcon icon={CheckmarkCircle02Icon} size={18} strokeWidth={2} aria-hidden />
+                    <span>{t("microphoneReady")}</span>
+                  </div>
+                  <MicrophoneLevel level={micLevel} label={t("inputLevel")} />
+                  <p className="mt-2 truncate text-xs text-[#676256]" title={microphoneName}>
+                    {microphoneName}
+                  </p>
+                </div>
+              ) : null}
+            </div>
+
+            <ol className="mt-5 grid border-t border-[#E4DED5] pt-5 sm:grid-cols-3 sm:divide-x sm:divide-[#E4DED5]">
+              {[
+                [t("flowListen"), t("flowListenHint")],
+                [t("flowSpeak"), t("flowSpeakHint")],
+                [t("flowContinue"), t("flowContinueHint")],
+              ].map(([label, hint], index) => (
+                <li key={label} className="flex gap-3 py-2 first:pt-0 last:pb-0 sm:px-4 sm:py-0 sm:first:pl-0 sm:last:pr-0">
+                  <span className="mt-0.5 text-sm font-bold tabular-nums text-[#5D7052]">0{index + 1}</span>
+                  <span>
+                    <span className="block text-sm font-bold text-[#2C2C24]">{label}</span>
+                    <span className="mt-0.5 block text-[13px] leading-5 text-[#676256]">{hint}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
         ) : null}
 
         {phase === "connecting" ? (
-          <p className="inline-flex items-center gap-2 text-sm text-[#5D7052]">
-            <span className="audio-spinner" /> {t("connecting")}
-          </p>
+          <StatusActivity label={t("connecting")} />
         ) : null}
 
-        {phase === "examiner" ? (
-          <p className="inline-flex items-center gap-2 text-sm text-[#5D7052]">
-            <span aria-hidden>🔊</span> {t("examinerSpeaking")}
-          </p>
+        {phase === "preparing" ? (
+          <div className="speaking-state-enter py-3" aria-live="polite">
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#676256]">
+              {t("preparationTime")}
+            </p>
+            <p className="mt-2 font-display text-5xl font-bold tabular-nums text-[#2C2C24]">
+              {formatClock(preparationMs ?? 0)}
+            </p>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-[#676256]">{t("preparationGuidance")}</p>
+            {sessionMode === "practice" ? (
+              <Button onClick={skipPreparation} variant="outline" className="mt-5">
+                {t("startAnswerNow")}
+              </Button>
+            ) : null}
+          </div>
         ) : null}
 
         {phase === "listening" ? (
-          <div className="flex flex-col gap-3">
-            {remainingMs !== null ? (
-              <div
-                className={`inline-flex items-center gap-1.5 self-start rounded-full px-3 py-1 text-xs font-bold tabular-nums ${
-                  remainingMs <= 10000
-                    ? "animate-pulse bg-[#C15C5C]/15 text-[#C15C5C]"
-                    : "bg-[#5D7052]/12 text-[#5D7052]"
-                }`}
-              >
-                <span aria-hidden>⏱</span>
-                {t("timeLeft", { time: formatClock(remainingMs) })}
+          <div className="speaking-state-enter flex flex-col gap-4">
+            {timerEnabled && remainingMs !== null ? (
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm tabular-nums">
+                <span className="font-bold text-[#2C2C24]">
+                  {t("speakingTime", { time: formatClock(turnCap - remainingMs) })}
+                </span>
+                <span className={remainingMs <= 10000 ? "font-bold text-[#A85448]" : "text-[#676256]"}>
+                  {t("timeLimit", { time: formatClock(turnCap) })}
+                </span>
               </div>
             ) : null}
-            <div className="inline-flex items-center gap-2 text-sm font-medium text-[#2C2C24]">
-              <span
-                aria-hidden
-                style={{
-                  width: 12,
-                  height: 12,
-                  borderRadius: "50%",
-                  background: isSpeaking ? "#5D7052" : "#C15C5C",
-                  boxShadow: isSpeaking ? "0 0 0 4px rgba(93,112,82,0.18)" : "none",
-                  transition: "background 120ms, box-shadow 120ms",
-                }}
-              />
-              {isSpeaking ? t("keepGoing") : t("speakNow")}
+            <div className="max-w-lg space-y-3 rounded-xl border border-[#C9D4C3] bg-[#F7FAF4] p-4">
+              <div className="inline-flex items-center gap-2 text-sm font-bold text-[#2C2C24]">
+                <HugeiconsIcon icon={Mic01Icon} size={18} strokeWidth={2} className="text-[#5D7052]" aria-hidden />
+                {isSpeaking ? t("keepGoing") : t("speakNow")}
+              </div>
+              <MicrophoneLevel level={micLevel} label={t("inputLevel")} />
+              <p className="truncate text-xs text-[#676256]" title={microphoneName}>
+                {microphoneName}
+              </p>
             </div>
             {isLongTurn && candidateTurns === 0 ? (
               <p className="text-xs text-[#676256]">{t("longTurnHint")}</p>
@@ -564,40 +1054,282 @@ export function Speaking({
             {isPart3 && candidateTurns === 0 ? (
               <p className="text-xs text-[#676256]">{t("discussionHint")}</p>
             ) : null}
-            <div className="flex flex-wrap gap-2">
-              <Button onClick={endTurnNow} variant="outline">
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+              <Button
+                onClick={endTurnNow}
+                className="min-w-44"
+                aria-keyshortcuts="Control+Enter Meta+Enter"
+              >
                 {t("doneSpeaking")}
               </Button>
-              <Button onClick={endConversation} variant="outline">
-                {t("endConversation")}
-              </Button>
+              {!confirmEnding ? (
+                <Button onClick={requestEndConversation} variant="ghost">
+                  {t("endConversation")}
+                </Button>
+              ) : null}
             </div>
+            {confirmEnding ? (
+              <EndConfirmation
+                heading={t("confirmEndHeading")}
+                hint={t("confirmEndHint")}
+                endLabel={t("confirmEndAction")}
+                keepLabel={t("keepPractising")}
+                onEnd={endConversation}
+                onKeep={() => setConfirmEnding(false)}
+              />
+            ) : null}
+            {sessionMode === "practice" ? (
+              <div className="flex flex-wrap gap-x-4 gap-y-2 border-t border-[#E4DED5] pt-4">
+                <button
+                  type="button"
+                  onClick={() => discardCurrentRecording(true)}
+                  aria-keyshortcuts="Alt+R"
+                  className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#4A4A40] underline-offset-4 hover:text-[#183F73] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#183F73] focus-visible:ring-offset-2"
+                >
+                  <HugeiconsIcon icon={VolumeHighIcon} size={17} strokeWidth={2} aria-hidden />
+                  {t("replayQuestion")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => discardCurrentRecording(false)}
+                  className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#4A4A40] underline-offset-4 hover:text-[#183F73] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#183F73] focus-visible:ring-offset-2"
+                >
+                  <HugeiconsIcon icon={Refresh01Icon} size={17} strokeWidth={2} aria-hidden />
+                  {t("restartAnswer")}
+                </button>
+              </div>
+            ) : null}
           </div>
         ) : null}
 
-        {phase === "processing" ? (
-          <p className="inline-flex items-center gap-2 text-sm text-[#5D7052]">
-            <span className="audio-spinner" /> {t("examinerListening")}
-          </p>
+        {sessionMode === "practice" &&
+        latestCandidateTranscript &&
+        (phase === "examiner" || phase === "processing" || phase === "advancing") ? (
+          <details className="mt-5 border-t border-[#E4DED5] pt-4">
+            <summary className="min-h-11 cursor-pointer py-2 text-sm font-bold text-[#4A4A40] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#183F73]">
+              {t("viewTranscript")}
+            </summary>
+            <p className="mt-2 max-w-[68ch] border-l-2 border-[#B9C5B3] pl-4 text-sm leading-6 text-[#4A4A40]">
+              {latestCandidateTranscript}
+            </p>
+          </details>
         ) : null}
+
+        {phase === "processing" ? (
+          <StatusActivity label={t("processingStatus")} />
+        ) : null}
+
+        {phase === "advancing" ? <StatusActivity label={t("advancingStatus")} /> : null}
+
+        {phase === "ending" ? <StatusActivity label={t("endingStatus")} /> : null}
 
         {phase === "grading" ? (
-          <p className="inline-flex items-center gap-2 text-sm text-[#5D7052]">
-            <span className="audio-spinner" /> {t("grading")}
-          </p>
+          <StatusActivity label={t("grading")} />
         ) : null}
 
-        {/* While the examiner speaks, still let the user bail out of the session. */}
-        {phase === "examiner" || phase === "processing" ? (
-          <div className="mt-3">
-            <Button onClick={endConversation} variant="outline">
-              {t("endConversation")}
+        {phase === "complete" && completionResult ? (
+          <div className="speaking-state-enter py-3">
+            <div className="flex items-start gap-3">
+              <HugeiconsIcon icon={CheckmarkCircle02Icon} size={24} strokeWidth={2} className="mt-0.5 shrink-0 text-[#5D7052]" aria-hidden />
+              <div>
+                <h2 className="font-sans text-lg font-bold text-[#2C2C24]">{t("completeHeading")}</h2>
+                <p className="mt-1 max-w-xl text-sm leading-6 text-[#676256]">
+                  {t("completeSummary", { complete: candidateTurns, total: totalQuestions })}
+                </p>
+              </div>
+            </div>
+            <Button onClick={() => router.push(`/dashboard/speaking/${completionResult.id}`)} className="mt-5">
+              {t("viewFeedback")}
+              <HugeiconsIcon icon={ArrowRight01Icon} size={18} strokeWidth={2} aria-hidden />
             </Button>
           </div>
         ) : null}
 
-        {phase === "error" ? <Button onClick={startSession}>{t("tryAgain")}</Button> : null}
-      </Card>
+        {/* While the examiner speaks, still let the user bail out of the session. */}
+        {phase === "examiner" || phase === "preparing" || phase === "processing" || phase === "advancing" ? (
+          <div className="mt-3">
+            {!confirmEnding ? (
+              <Button onClick={requestEndConversation} variant="outline">
+                {t("endConversation")}
+              </Button>
+            ) : (
+              <EndConfirmation
+                heading={t("confirmEndHeading")}
+                hint={t("confirmEndHint")}
+                endLabel={t("confirmEndAction")}
+                keepLabel={t("keepPractising")}
+                onEnd={endConversation}
+                onKeep={() => setConfirmEnding(false)}
+              />
+            )}
+          </div>
+        ) : null}
+
+        {phase === "error" ? (
+          <Button
+            onClick={
+              retryKind === "grading"
+                ? () => void gradeAndGo(historyRef.current)
+                : preflightStatus === "error"
+                  ? testMicrophone
+                  : startSession
+            }
+          >
+            {retryKind === "grading"
+              ? t("retrySaving")
+              : preflightStatus === "error"
+                ? t("microphoneTest")
+                : t("tryAgain")}
+          </Button>
+        ) : null}
+          </div>
+        </div>
+
+        <aside
+          className="rounded-2xl border border-[#D8D2C8] bg-[#F7F4EE] p-4 sm:p-5"
+          aria-label={t("sessionOverview")}
+        >
+          <div>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-sans text-base font-bold text-[#2C2C24]">{t("progressHeading")}</h2>
+              <span className="text-sm font-bold tabular-nums text-[#5D7052]">{progressPercent}%</span>
+            </div>
+            <div
+              className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#DDD8CF]"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={totalQuestions}
+              aria-valuenow={candidateTurns}
+              aria-label={t("progressHeading")}
+            >
+              <span
+                className="block h-full origin-left rounded-full bg-[#5D7052] transition-transform duration-200 motion-reduce:transition-none"
+                style={{ transform: `scaleX(${candidateTurns / totalQuestions})` }}
+              />
+            </div>
+            <p className="mt-2 text-sm leading-5 text-[#676256]">
+              {t("answersComplete", { complete: candidateTurns, total: totalQuestions })}
+            </p>
+          </div>
+
+          <div className="mt-5 border-t border-[#D8D2C8] pt-5">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 className="font-sans text-base font-bold text-[#2C2C24]">
+                  {sessionMode === "practice" ? t("practiceMode") : t("examMode")}
+                </h2>
+                <p className="mt-1 text-[13px] leading-5 text-[#676256]">
+                  {sessionMode === "practice" ? t("practiceModeHint") : t("examModeHint")}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-4 flex items-center justify-between gap-4 border-y border-[#D8D2C8] py-4">
+              <div className="flex min-w-0 items-start gap-2.5">
+                <HugeiconsIcon
+                  icon={Timer01Icon}
+                  size={18}
+                  strokeWidth={2}
+                  className="mt-0.5 shrink-0 text-[#5D7052]"
+                  aria-hidden
+                />
+                <div>
+                  <p className="text-sm font-bold text-[#2C2C24]">{t("optionalTimer")}</p>
+                  <p id="speaking-timer-hint" className="mt-0.5 text-[13px] leading-5 text-[#676256]">
+                    {t("optionalTimerHint")}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={timerEnabled}
+                aria-describedby="speaking-timer-hint"
+                aria-label={t("optionalTimer")}
+                onClick={toggleTimerPreference}
+                disabled={phase !== "intro"}
+                className={`relative h-7 w-12 shrink-0 rounded-full border transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#183F73] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none ${
+                  timerEnabled ? "border-[#5D7052] bg-[#5D7052]" : "border-[#BDB6AA] bg-[#DDD8CF]"
+                }`}
+              >
+                <span
+                  className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-150 motion-reduce:transition-none ${
+                    timerEnabled ? "translate-x-5" : "translate-x-0"
+                  }`}
+                />
+              </button>
+            </div>
+
+            <div className="mt-4 flex items-start gap-2.5 text-[13px] leading-5 text-[#676256]">
+              <HugeiconsIcon icon={KeyboardIcon} size={17} strokeWidth={2} className="mt-0.5 shrink-0" aria-hidden />
+              <p>{sessionMode === "practice" ? t("practiceShortcuts") : t("examShortcuts")}</p>
+            </div>
+          </div>
+
+        </aside>
+      </div>
+    </section>
+  );
+}
+
+function MicrophoneLevel({ level, label }: { level: number; label: string }) {
+  const percentage = Math.round(Math.min(1, Math.max(0, level)) * 100);
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <div
+        className="h-2 min-w-28 flex-1 overflow-hidden rounded-full bg-[#D8D2C8]"
+        role="meter"
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percentage}
+      >
+        <span
+          className="block h-full origin-left rounded-full bg-[#5D7052] transition-transform duration-150 motion-reduce:transition-none"
+          style={{ transform: `scaleX(${Math.max(0.025, level)})` }}
+        />
+      </div>
+      <span className="shrink-0 text-xs font-medium text-[#676256]">{label}</span>
+    </div>
+  );
+}
+
+function StatusActivity({ label }: { label: string }) {
+  return (
+    <div className="speaking-state-enter flex min-h-12 items-center gap-3 text-sm font-bold text-[#4A4A40]" role="status">
+      <span className="audio-spinner motion-reduce:animate-none" aria-hidden />
+      <span>{label}</span>
+    </div>
+  );
+}
+
+function EndConfirmation({
+  heading,
+  hint,
+  endLabel,
+  keepLabel,
+  onEnd,
+  onKeep,
+}: {
+  heading: string;
+  hint: string;
+  endLabel: string;
+  keepLabel: string;
+  onEnd: () => void;
+  onKeep: () => void;
+}) {
+  return (
+    <div role="alert" className="speaking-state-enter border-y border-[#CFAE9B] bg-[#FBF6F1] px-3 py-4 sm:px-4">
+      <p className="font-bold text-[#2C2C24]">{heading}</p>
+      <p className="mt-1 text-sm leading-6 text-[#676256]">{hint}</p>
+      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        <Button type="button" variant="outline" size="sm" onClick={onEnd}>
+          {endLabel}
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={onKeep}>
+          {keepLabel}
+        </Button>
+      </div>
     </div>
   );
 }
