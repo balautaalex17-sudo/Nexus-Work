@@ -5,7 +5,8 @@ import { warmArticles, prewarmLearnLanguage } from "@/lib/teaching/news/warm";
 import { warmDisabled } from "@/lib/teaching/news/warmGuards";
 import { predictOpens } from "@/lib/teaching/news/predictOpens";
 import { nativeLangFromProfile } from "@/lib/teaching/nativeLang";
-import { LEARN_LANGUAGES } from "@/lib/teaching/language";
+import { LEARN_LANGUAGES, normalizeLearnLang } from "@/lib/teaching/language";
+import { levelForLanguage, tuningForLanguage } from "@/lib/teaching/articleProfiles";
 
 // Instant Learn cron topper (spec §5): once daily (Vercel Hobby caps crons at
 // once/day — an hourly schedule is REJECTED at deploy and silently produces no
@@ -27,7 +28,14 @@ interface ProfRow {
   cefr_level: string | null;
   native_language: string | null;
   ui_language: string | null;
-  preferences: { learn?: { topic?: string; contentLanguage?: string } } | null;
+  preferences: {
+    learn?: {
+      topic?: string;
+      contentLanguage?: string;
+      levelByLanguage?: Record<string, unknown>;
+      articleTuningByLanguage?: Record<string, unknown>;
+    };
+  } | null;
 }
 
 export async function GET(req: Request) {
@@ -63,8 +71,10 @@ export async function GET(req: Request) {
         .maybeSingle<ProfRow>();
       const anchor = prof?.preferences?.learn?.topic?.trim();
       if (!anchor) continue;
-      const level = prof?.cefr_level?.trim() || "B1";
-      const language = prof?.preferences?.learn?.contentLanguage?.trim() || "en";
+      const learn = prof?.preferences?.learn;
+      const language = normalizeLearnLang(learn?.contentLanguage);
+      const level = levelForLanguage(language, learn?.levelByLanguage, prof?.cefr_level);
+      const tuning = tuningForLanguage(language, learn?.articleTuningByLanguage);
       // Cron has no request locale — the shared request-free tiers only.
       const l1 = nativeLangFromProfile(prof?.native_language, prof?.ui_language);
 
@@ -72,7 +82,7 @@ export async function GET(req: Request) {
       // the cron, off any user's clock. (after() also works in route handlers,
       // so getFeed's own staleness top-up still fires when the feed is merely
       // stale-but-viable.)
-      const feed = await getFeed(anchor, level, language);
+      const feed = await getFeed(anchor, level, language, { tuning });
       if (feed.length === 0) continue;
       const ids = predictOpens(
         feed.map((a, i) => ({ id: a.id, index: i, topic: a.sourceTopic ?? "", hasPhoto: Boolean(a.image) })),
@@ -88,7 +98,9 @@ export async function GET(req: Request) {
       if (i < ALT_LANG_USER_CAP) {
         for (const alt of LEARN_LANGUAGES) {
           if (alt.code === language) continue;
-          await prewarmLearnLanguage(alt.code, [anchor], level, l1);
+          const altLevel = levelForLanguage(alt.code, learn?.levelByLanguage, prof?.cefr_level);
+          const altTuning = tuningForLanguage(alt.code, learn?.articleTuningByLanguage);
+          await prewarmLearnLanguage(alt.code, [anchor], altLevel, l1, altTuning);
         }
       }
     } catch (error) {

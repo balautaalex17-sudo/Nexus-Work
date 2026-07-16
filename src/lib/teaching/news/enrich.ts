@@ -1,5 +1,7 @@
 import "server-only";
 
+import { extractArticleContextFromHtml } from "./articleContext";
+
 // Keyless per-article enrichment: fetch the article page once and read the
 // publisher's own OpenGraph/meta tags to UPGRADE a feed item — a higher-res
 // publisher og:image and a fuller og:description. The photo + source + a seed
@@ -89,5 +91,24 @@ export async function enrichArticle(url: string): Promise<Enriched> {
     return { summary, imageUrl, host, finalUrl };
   } catch {
     return { summary: null, imageUrl: null, host: null, finalUrl: null };
+  }
+}
+
+/** Fetch richer factual context only when an article body is first generated.
+ * The extracted publisher text is transient input: it is never stored or shown. */
+export async function fetchArticleContext(url: string | null): Promise<string | null> {
+  if (!url) return null;
+  try {
+    const res = await fetch(url, {
+      redirect: "follow",
+      headers: { "user-agent": UA, "accept-language": "en-US,en;q=0.9" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(7000),
+    });
+    const contentType = res.headers.get("content-type") ?? "";
+    if (!res.ok || !contentType.includes("html")) return null;
+    return extractArticleContextFromHtml((await res.text()).slice(0, 1_000_000));
+  } catch {
+    return null;
   }
 }

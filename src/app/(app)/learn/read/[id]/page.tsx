@@ -14,7 +14,8 @@ export async function generateMetadata() {
   return { title: t("reader.metaTitle") };
 }
 // First open of an article levels its body via the model; cached after that.
-export const maxDuration = 60;
+// C1/C2 drafts are substantially longer and may use one bounded repair pass.
+export const maxDuration = 300;
 
 async function readInitialSaved(articleId: string): Promise<boolean> {
   try {
@@ -55,7 +56,7 @@ export default async function ReadPage({ params }: { params: Promise<{ id: strin
   const { article } = res;
 
   const [related, neighbors, initialSaved] = await Promise.all([
-    getRelatedArticles(article.topic, article.level, article.language, id),
+    getRelatedArticles(article.topic, article.level, article.language, id, 3, article.profileKey),
     getArticleNeighbors(id),
     readInitialSaved(id),
   ]);

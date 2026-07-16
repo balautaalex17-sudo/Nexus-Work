@@ -9,10 +9,18 @@ import type { DerivedTopic } from "@/lib/teaching/forYouTopics";
 import { runWithConcurrency } from "@/lib/concurrency";
 import { fetchCandidates, type RawNewsItem } from "./provider";
 import { enrichArticle } from "./enrich";
+import { fetchArticleContext } from "./enrich";
 import { cacheNewsImage } from "./imageCache";
 import { levelArticleBody, levelHeadlines, type LeveledBody } from "./leveling";
 import { rankAndSelect } from "./rank";
 import { learnLangName } from "@/lib/teaching/language";
+import {
+  articleGenerationKey,
+  articleLevelProfile,
+  estimateArticleMinutes,
+  normalizeArticleTuning,
+  type ArticleTuning,
+} from "@/lib/teaching/articleProfiles";
 
 // The feed orchestrator. A topic's leveled feed is generated once and reused for
 // an hour (across all learners at that level). Headlines are leveled at feed
@@ -34,13 +42,12 @@ const ENRICH_CONCURRENCY = 18; // ≥ candidate pool → a single best-effort en
 // surface stale news.
 const RECENT_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
 
-const READ_MINUTES: Record<string, number> = { A1: 2, A2: 2, B1: 3, B2: 3, C1: 4, C2: 4 };
-function readMinutes(level: string): number {
-  return READ_MINUTES[level] ?? 3;
+function readMinutes(level: string, tuning?: ArticleTuning): number {
+  return estimateArticleMinutes(articleLevelProfile(level, tuning).targetWords);
 }
 
-function articleId(topicNorm: string, level: string, language: string, url: string): string {
-  return crypto.createHash("sha256").update(`${topicNorm}|${level}|${language}|${url}`).digest("hex");
+function articleId(topicNorm: string, profileKey: string, language: string, url: string): string {
+  return crypto.createHash("sha256").update(`${topicNorm}|${profileKey}|${language}|${url}`).digest("hex");
 }
 
 interface ArticleBody {
@@ -50,6 +57,11 @@ interface ArticleBody {
   // The CONTENT language the article is written in (en/es/fr). Drives body leveling
   // and the gloss source language. Absent on old (English) rows → treated as "en".
   language?: string;
+  // Versioned generation identity. It prevents reuse across incompatible
+  // level, length-feedback, and difficulty-feedback settings.
+  profile_key?: string;
+  length_adjustment?: number;
+  difficulty_adjustment?: number;
   // RSS <pubDate> as ISO (from the provider), or null/absent when unknown.
   published_at?: string | null;
   // Per-L1 pre-glossed word maps, keyed by language code (e.g. "ro" -> { word -> gloss }).
@@ -79,6 +91,7 @@ export interface FeedOpts {
   force?: boolean;
   excludeIds?: string[];
   model?: string;
+  tuning?: ArticleTuning;
 }
 
 export async function getFeed(
@@ -89,6 +102,8 @@ export async function getFeed(
 ): Promise<FeedArticle[]> {
   const admin = createAdminClient();
   const topicNorm = topic.toLowerCase().trim();
+  const tuning = normalizeArticleTuning(opts?.tuning);
+  const profileKey = articleGenerationKey(language, level, tuning);
   const since = new Date(Date.now() - FEED_VIABLE_MS).toISOString();
   const exclude = new Set(opts?.excludeIds ?? []);
 
@@ -109,6 +124,7 @@ export async function getFeed(
       .eq("topic", topicNorm)
       .eq("level", level)
       .eq("body->>language", language)
+      .eq("body->>profile_key", profileKey)
       .gte("created_at", since)
       .order("created_at", { ascending: false })
       .limit(FEED_LIMIT);
@@ -118,15 +134,15 @@ export async function getFeed(
       if (Number.isFinite(newest) && Date.now() - newest > FEED_TTL_MS) {
         // Exclude the currently-banked ids so the top-up genuinely VARIES the
         // bank (re-upserting the same stories would only bump created_at).
-        scheduleFeedRefresh(topic, level, language, cached.map((r) => r.id));
+        scheduleFeedRefresh(topic, level, language, cached.map((r) => r.id), tuning);
       }
       return cached.map((r, i) =>
-        toFeedArticle(r.id, r.title, r.source_name, r.image_url, r.source_url, level, i, r.published_at),
+        toFeedArticle(r.id, r.title, r.source_name, r.image_url, r.source_url, level, i, r.published_at, tuning),
       );
     }
   }
 
-  return fetchAndStoreFeed(topic, level, language, exclude, opts?.model);
+  return fetchAndStoreFeed(topic, level, language, exclude, opts?.model, tuning);
 }
 
 /** Background top-up: re-run the cold pipeline post-response. Lock + budget +
@@ -137,14 +153,16 @@ function scheduleFeedRefresh(
   level: string,
   language: string,
   excludeIds: string[],
+  tuning: ArticleTuning,
 ): void {
   if (warmDisabled()) return;
   after(async () => {
     try {
-      const key = `feed:${topic.toLowerCase().trim()}:${level}:${language}`;
+      const profileKey = articleGenerationKey(language, level, tuning);
+      const key = `feed:${topic.toLowerCase().trim()}:${profileKey}`;
       if (!(await acquireWarmLock(key, FEED_REFRESH_LOCK_TTL))) return;
       if (!(await consumeWarmBudget(FEED_REFRESH_COST))) return;
-      await fetchAndStoreFeed(topic, level, language, new Set(excludeIds));
+      await fetchAndStoreFeed(topic, level, language, new Set(excludeIds), undefined, tuning);
     } catch (error) {
       console.error("[warm] feed refresh failed", topic, error);
     }
@@ -164,10 +182,13 @@ async function fetchAndStoreFeed(
   language: string,
   exclude: Set<string>,
   model?: string,
+  tuningInput?: ArticleTuning,
 ): Promise<FeedArticle[]> {
   const admin = createAdminClient();
   const topicNorm = topic.toLowerCase().trim();
   const langName = learnLangName(language);
+  const tuning = normalizeArticleTuning(tuningInput);
+  const profileKey = articleGenerationKey(language, level, tuning);
 
   const pool = await fetchCandidates(topic, language);
   if (pool.length === 0) return [];
@@ -181,7 +202,7 @@ async function fetchAndStoreFeed(
     publishedAt: c.pubDate,
   }));
   const [leveled, enriched] = await Promise.all([
-    levelHeadlines(preItems, level, langName, model),
+    levelHeadlines(preItems, level, langName, model, tuning),
     runWithConcurrency(pool, ENRICH_CONCURRENCY, (c) => enrichArticle(c.link)),
   ]);
 
@@ -207,7 +228,7 @@ async function fetchAndStoreFeed(
   // the final (merged) url — same as before, so client excludeIds still match.
   const kept =
     exclude.size > 0
-      ? merged.filter((m) => !exclude.has(articleId(topicNorm, level, language, m.item.url)))
+      ? merged.filter((m) => !exclude.has(articleId(topicNorm, profileKey, language, m.item.url)))
       : merged;
   if (kept.length === 0) return [];
 
@@ -229,7 +250,7 @@ async function fetchAndStoreFeed(
   // neighbors in the reader follow the feed's own sequence.
   const now = Date.now();
   const rows = selected.map((s, i) => ({
-    id: articleId(topicNorm, level, language, s.item.url),
+    id: articleId(topicNorm, profileKey, language, s.item.url),
     topic: topicNorm,
     level,
     title: s.headline,
@@ -241,6 +262,9 @@ async function fetchAndStoreFeed(
       raw_description: s.item.description,
       leveled: null,
       language,
+      profile_key: profileKey,
+      length_adjustment: tuning.length ?? 0,
+      difficulty_adjustment: tuning.difficulty ?? 0,
       published_at: s.item.publishedAt ?? null,
     } as ArticleBody,
     created_at: new Date(now - i * 1000).toISOString(),
@@ -249,7 +273,17 @@ async function fetchAndStoreFeed(
   await admin.from("leveled_articles").upsert(rows, { onConflict: "id" });
 
   return rows.map((r, i) =>
-    toFeedArticle(r.id, r.title, r.source_name, r.image_url, r.source_url, level, i, r.body.published_at ?? null),
+    toFeedArticle(
+      r.id,
+      r.title,
+      r.source_name,
+      r.image_url,
+      r.source_url,
+      level,
+      i,
+      r.body.published_at ?? null,
+      tuning,
+    ),
   );
 }
 
@@ -262,13 +296,14 @@ function toFeedArticle(
   level: string,
   index: number,
   publishedAt?: string | null,
+  tuning?: ArticleTuning,
 ): FeedArticle {
   return {
     id,
     title,
     source: source ?? "News",
     level,
-    minutes: readMinutes(level),
+    minutes: readMinutes(level, tuning),
     image,
     publishedAt: publishedAt ?? null,
     sourceUrl: sourceUrl ?? null,
@@ -311,7 +346,12 @@ export async function getForYouFeed(
       // force the anchor (topics[0], ~60% of the stream) so refresh stays fast and
       // still visibly varies. excludeIds applies to every topic.
       const topicOpts: FeedOpts | undefined = opts
-        ? { force: opts.force && i === 0, excludeIds: opts.excludeIds }
+        ? {
+            force: opts.force && i === 0,
+            excludeIds: opts.excludeIds,
+            model: opts.model,
+            tuning: opts.tuning,
+          }
         : undefined;
       const feed = await withTimeout(getFeed(t.topic, level, language, topicOpts), FORYOU_TOPIC_TIMEOUT_MS);
       return feed.map((a) => ({ ...a, sourceTopic: t.topic, reason: t.reason }));
@@ -377,11 +417,17 @@ export async function getOrLevelArticle(id: string, model?: string): Promise<Rea
 
   if (!leveled) {
     try {
+      const tuning = normalizeArticleTuning({
+        length: body.length_adjustment,
+        difficulty: body.difficulty_adjustment,
+      });
+      const sourceContext = data.source_url ? await fetchArticleContext(data.source_url) : null;
       leveled = await levelArticleBody(
         { title: body.raw_title ?? data.title, description: body.raw_description ?? "" },
         data.level,
         learnLangName(body.language ?? "en"),
         model,
+        { tuning, sourceContext },
       );
       await admin
         .from("leveled_articles")
@@ -400,7 +446,11 @@ export async function getOrLevelArticle(id: string, model?: string): Promise<Rea
   const paragraphs = leveled.paragraphs ?? [];
   // Real read time from the actual leveled text; level estimate as fallback.
   const words = paragraphs.join(" ").split(/\s+/).filter(Boolean).length;
-  const minutes = words > 0 ? Math.min(8, Math.max(1, Math.round(words / 170))) : readMinutes(data.level);
+  const tuning = normalizeArticleTuning({
+    length: body.length_adjustment,
+    difficulty: body.difficulty_adjustment,
+  });
+  const minutes = words > 0 ? Math.min(20, Math.max(1, Math.round(words / 170))) : readMinutes(data.level, tuning);
 
   return {
     title: leveled.title || data.title,
@@ -418,6 +468,8 @@ export async function getOrLevelArticle(id: string, model?: string): Promise<Rea
     blocks: leveled.blocks ?? null,
     keyPoints: leveled.keyPoints ?? [],
     tags: leveled.tags ?? [],
+    profileKey: body.profile_key ?? null,
+    questions: leveled.questions ?? [],
   };
 }
 
@@ -441,13 +493,28 @@ interface RailRow {
   source_url: string | null;
   level: string;
   published_at: string | null;
+  length_adjustment: string | null;
+  difficulty_adjustment: string | null;
 }
 
-const RAIL_SELECT = "id, title, source_name, image_url, source_url, level, published_at:body->>published_at";
+const RAIL_SELECT = "id, title, source_name, image_url, source_url, level, published_at:body->>published_at, length_adjustment:body->>length_adjustment, difficulty_adjustment:body->>difficulty_adjustment";
 
 function railToArticles(rows: RailRow[] | null): FeedArticle[] {
   return (rows ?? []).map((r, i) =>
-    toFeedArticle(r.id, r.title, r.source_name, r.image_url, r.source_url, r.level, i, r.published_at),
+    toFeedArticle(
+      r.id,
+      r.title,
+      r.source_name,
+      r.image_url,
+      r.source_url,
+      r.level,
+      i,
+      r.published_at,
+      normalizeArticleTuning({
+        length: r.length_adjustment,
+        difficulty: r.difficulty_adjustment,
+      }),
+    ),
   );
 }
 
@@ -462,6 +529,7 @@ export async function getMostRead(
   level: string,
   language: string,
   limit = 5,
+  tuning?: ArticleTuning,
 ): Promise<FeedArticle[]> {
   const admin = createAdminClient();
   const since = new Date(Date.now() - RECENT_WINDOW_MS).toISOString();
@@ -470,6 +538,7 @@ export async function getMostRead(
     .select(RAIL_SELECT)
     .eq("level", level)
     .eq("body->>language", language)
+    .eq("body->>profile_key", articleGenerationKey(language, level, tuning))
     .gt("opens", 0)
     .gte("created_at", since)
     .order("opens", { ascending: false })
@@ -487,17 +556,20 @@ export async function getRelatedArticles(
   language: string,
   excludeId: string,
   limit = 3,
+  profileKey?: string | null,
 ): Promise<FeedArticle[]> {
   const admin = createAdminClient();
   const since = new Date(Date.now() - RECENT_WINDOW_MS).toISOString();
-  const { data } = await admin
+  let query = admin
     .from("leveled_articles")
     .select(RAIL_SELECT)
     .eq("topic", topic.toLowerCase().trim())
     .eq("level", level)
     .eq("body->>language", language)
     .neq("id", excludeId)
-    .gte("created_at", since)
+    .gte("created_at", since);
+  if (profileKey) query = query.eq("body->>profile_key", profileKey);
+  const { data } = await query
     .order("created_at", { ascending: false })
     .limit(limit);
   return railToArticles(data as RailRow[] | null);
@@ -518,9 +590,15 @@ export async function getArticleNeighbors(id: string): Promise<ArticleNeighbors>
   const admin = createAdminClient();
   const { data: cur } = await admin
     .from("leveled_articles")
-    .select("topic, level, created_at, language:body->>language")
+    .select("topic, level, created_at, language:body->>language, profile_key:body->>profile_key")
     .eq("id", id)
-    .maybeSingle<{ topic: string; level: string; created_at: string; language: string | null }>();
+    .maybeSingle<{
+      topic: string;
+      level: string;
+      created_at: string;
+      language: string | null;
+      profile_key: string | null;
+    }>();
   if (!cur) return none;
 
   const since = new Date(Date.now() - RECENT_WINDOW_MS).toISOString();
@@ -532,6 +610,7 @@ export async function getArticleNeighbors(id: string): Promise<ArticleNeighbors>
       .eq("topic", cur.topic)
       .eq("level", cur.level)
       .eq("body->>language", lang)
+      .match(cur.profile_key ? { "body->>profile_key": cur.profile_key } : {})
       .gte("created_at", since)
       .limit(1);
 

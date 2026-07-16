@@ -8,12 +8,16 @@ import {
   getFeed,
   FEED_MIN_CACHED,
   FEED_REFRESH_COST,
-  FEED_REFRESH_LOCK_TTL,
   FEED_VIABLE_MS,
 } from "@/lib/teaching/news/feed";
 import { translateWords, languageName } from "@/lib/teaching/translate";
 import { extractAllWords } from "@/lib/teaching/words";
 import { warmDisabled, acquireWarmLock, consumeWarmBudget } from "@/lib/teaching/news/warmGuards";
+import {
+  articleGenerationKey,
+  normalizeArticleTuning,
+  type ArticleTuning,
+} from "@/lib/teaching/articleProfiles";
 
 // Background pre-warm job (Instant Learn spec §3-4). Runs inside next/server
 // after() — post-response — so it must NEVER throw and never affects what the
@@ -122,15 +126,18 @@ export async function prewarmLearnLanguage(
   topics: string[],
   level: string,
   l1: string | null = null,
+  tuning?: ArticleTuning,
 ): Promise<void> {
   if (warmDisabled()) return;
   const admin = createAdminClient();
+  const normalizedTuning = normalizeArticleTuning(tuning);
+  const profileKey = articleGenerationKey(language, level, normalizedTuning);
   const since = new Date(Date.now() - FEED_VIABLE_MS).toISOString();
   for (const rawTopic of topics.slice(0, 3)) {
     const topic = rawTopic?.trim();
     if (!topic) continue;
     const topicNorm = topic.toLowerCase();
-    const cellKey = `${topicNorm}:${level}:${language}`;
+    const cellKey = `${topicNorm}:${profileKey}`;
     try {
       const lastPeek = prewarmPeekAt.get(cellKey);
       if (lastPeek && Date.now() - lastPeek < PREWARM_PEEK_TTL_MS) continue;
@@ -145,15 +152,16 @@ export async function prewarmLearnLanguage(
         .eq("topic", topicNorm)
         .eq("level", level)
         .eq("body->>language", language)
+        .eq("body->>profile_key", profileKey)
         .gte("created_at", since);
       if ((count ?? 0) >= FEED_MIN_CACHED) continue;
 
       // Same lock key family as feed.ts's scheduleFeedRefresh -> the staleness
       // top-up and this prewarm can never double-spend on one cell.
-      if (!(await acquireWarmLock(`feed:${topicNorm}:${level}:${language}`))) continue;
+      if (!(await acquireWarmLock(`feed:${topicNorm}:${profileKey}`))) continue;
       if (!(await consumeWarmBudget(FEED_REFRESH_COST))) return;
 
-      const feed = await getFeed(topic, level, language);
+      const feed = await getFeed(topic, level, language, { tuning: normalizedTuning });
       if (l1 !== null && feed.length > 0) await warmArticles([feed[0].id], l1);
     } catch (error) {
       console.error("[warm] prewarmLearnLanguage failed", language, topic, error);

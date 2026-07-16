@@ -15,7 +15,11 @@ npm run lint       # ESLint
 npx tsc --noEmit   # Standalone type-check
 ```
 
-No test runner configured.
+Vitest is configured. Run `npm test` for the regular suite; live AI sampling tests remain opt-in through their documented environment flag.
+
+### Generated learner content
+
+- Keep target language, per-language CEFR, independent length/difficulty tuning, generation-profile version, cache identity, validation, and display estimates synchronized. Validate a fixed topic across every CEFR level with bounded repairs before caching the result.
 
 ## How to work in here
 

@@ -27,6 +27,7 @@ import { updateStandaloneMistakeLog } from "@/lib/exercises/mistakeLog";
 import { placementMistakeLogEntries } from "@/lib/placement/mistakes";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { contentLanguageForExam } from "@/lib/teaching/language";
 
 interface SessionRow {
   id: string;
@@ -146,17 +147,37 @@ async function writeLevelIfCurrentTarget(
 ): Promise<void> {
   const { data, error: readError } = await supabase
     .from("profiles")
-    .select("target_exam")
+    .select("target_exam, preferences")
     .eq("id", userId)
-    .maybeSingle<{ target_exam: string | null }>();
+    .maybeSingle<{ target_exam: string | null; preferences: Record<string, unknown> | null }>();
   if (readError) throwDatabaseError(readError);
 
   const savedExam = examSchema.safeParse(data?.target_exam);
   if ((savedExam.success && savedExam.data !== exam) || (!savedExam.success && exam !== "FCE")) return;
 
+  const preferences = data?.preferences ?? {};
+  const learn =
+    preferences.learn && typeof preferences.learn === "object"
+      ? (preferences.learn as Record<string, unknown>)
+      : {};
+  const currentLevels =
+    learn.levelByLanguage && typeof learn.levelByLanguage === "object"
+      ? (learn.levelByLanguage as Record<string, unknown>)
+      : {};
+  const language = contentLanguageForExam(exam);
   const update = supabase
     .from("profiles")
-    .update({ cefr_level: level, updated_at: new Date().toISOString() })
+    .update({
+      cefr_level: level,
+      preferences: {
+        ...preferences,
+        learn: {
+          ...learn,
+          levelByLanguage: { ...currentLevels, [language]: level },
+        },
+      },
+      updated_at: new Date().toISOString(),
+    })
     .eq("id", userId);
   const { error } = savedExam.success
     ? await update.eq("target_exam", exam)

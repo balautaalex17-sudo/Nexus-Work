@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { examSchema } from "@/lib/exercises/types";
+import { articleTuningSchema } from "@/lib/teaching/articleProfiles";
 
 // CEFR levels used for the optional self-reported level (until a placement test
 // sets it automatically in a later phase).
@@ -106,6 +107,12 @@ export const preferencesSchema = z
         onboarded: z.boolean(),
         topic: z.string().max(60),
         contentLanguage: z.string().max(8),
+        // Learn proficiency is authoritative per TARGET language. cefr_level
+        // remains as a compatibility fallback for existing users and exam mode.
+        levelByLanguage: z.record(z.string().max(8), cefrSchema),
+        // Independent bounded adjustments: length votes never change difficulty,
+        // and difficulty votes never change the requested word range.
+        articleTuningByLanguage: z.record(z.string().max(8), articleTuningSchema),
         // User-configurable cap on new words promoted to active learning per day
         // (vocab pipeline tier-1). Undefined => DEFAULT_DAILY_SAVE_LIMIT applies.
         dailySaveLimit: z.number().int().min(1).max(50),
