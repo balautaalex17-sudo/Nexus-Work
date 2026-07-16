@@ -88,7 +88,7 @@ if (process.env.NODE_ENV !== "production") {
 
 export function HeroOrbs() {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 min-[1366px]:translate-x-8">
       {ORBS.map((orb, i) => (
         <div
           key={orb.label}
