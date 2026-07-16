@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import {
   exerciseSchema,
   writingPart1Zod,
@@ -34,6 +35,10 @@ import {
   writingExamSpec,
 } from "@/lib/exercises/writing";
 import { safeActionError } from "@/lib/errors";
+import {
+  placementMistakeLogEntries,
+  placementMistakeSource,
+} from "@/lib/placement/mistakes";
 
 export interface HistoryRow {
   id: string;
@@ -55,6 +60,14 @@ type HistoryDataRow = HistoryRow & {
   mistake_log?: unknown;
   writing_feedback?: unknown;
   genre?: unknown;
+};
+
+type PlacementSessionDataRow = {
+  id: string;
+  exam: unknown;
+  state: unknown;
+  mistake_log: unknown;
+  created_at: string;
 };
 
 export interface MistakeRow {
@@ -81,6 +94,7 @@ export interface MistakeRow {
   kind?: "question" | "writing_feedback";
   similarPractice?: SimilarPracticeStats;
   pattern?: MistakePattern;
+  source?: "placement";
 }
 
 export interface DrillSetItem {
@@ -178,6 +192,47 @@ function displayPartName(exam: Exam, part: string) {
   return isWritingPart(part)
     ? writingExamSpec(exam, part).selectorName
     : (PART_NAMES[part] ?? part);
+}
+
+function placementMistakeRowsFromSession(row: PlacementSessionDataRow): MistakeRow[] {
+  const rows: MistakeRow[] = [];
+  const log = placementMistakeLogEntries({
+    currentLog: row.mistake_log,
+    rawExam: row.exam,
+    state: row.state,
+    occurredAt: row.created_at,
+  });
+  for (const entry of log) {
+    const source = placementMistakeSource(row.exam, entry.itemKey, row.state);
+    if (!source) continue;
+
+    rows.push({
+      attemptId: row.id,
+      exam: source.exam,
+      part: source.part,
+      partName: source.partName,
+      title: source.title,
+      topic: source.topic,
+      created_at: row.created_at,
+      itemKey: entry.itemKey,
+      questionNumber: source.questionNumber,
+      prompt: source.prompt,
+      choices: source.choices,
+      userAnswer: entry.lastAnswer,
+      correctAnswer: entry.correctAnswer || source.correctAnswer,
+      resolved: Boolean(entry.resolvedAt),
+      dismissed: false,
+      firstAnswer: entry.firstAnswer,
+      lastMissedAt: entry.lastMissedAt,
+      timesMissed: entry.timesMissed,
+      drillable: true,
+      kind: "question",
+      similarPractice: entry.similarPractice,
+      pattern: entry.pattern,
+      source: "placement",
+    });
+  }
+  return rows;
 }
 
 function writingMistakeRowsFromAttempt(row: HistoryDataRow): MistakeRow[] {
@@ -403,6 +458,21 @@ async function resolveMistakeRefsForUser(
     }
   }
 
+  const { data: placementData } = await createAdminClient()
+    .from("placement_sessions")
+    .select("id, exam, state, mistake_log, created_at")
+    .eq("user_id", userId)
+    .eq("status", "completed")
+    .in("id", attemptIds);
+
+  for (const row of (placementData ?? []) as PlacementSessionDataRow[]) {
+    for (const item of placementMistakeRowsFromSession(row)) {
+      if (!item.dismissed && item.drillable !== false) {
+        available.set(drillRefKey(item), item);
+      }
+    }
+  }
+
   return wanted
     .map((item) => available.get(drillRefKey(item)))
     .filter((item): item is MistakeRow => Boolean(item));
@@ -553,10 +623,29 @@ export async function getMistakeLog(limit = 200, examOverride?: Exam): Promise<M
   // Scope to one exam so the Dashboard's mistake signals (loose end, due count)
   // only surface mistakes that apply to the selected exam.
   if (examOverride) query = query.eq("exam", examOverride);
-  const { data } = await query;
 
-  if (!data) return [];
-  return (data as HistoryDataRow[]).flatMap(loggedMistakeRowsFromAttempt);
+  let placementQuery = createAdminClient()
+    .from("placement_sessions")
+    .select("id, exam, state, mistake_log, created_at")
+    .eq("user_id", user.id)
+    .eq("status", "completed")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (examOverride) placementQuery = placementQuery.eq("exam", examOverride);
+
+  const [{ data }, { data: placementData }] = await Promise.all([query, placementQuery]);
+  const rows = [
+    ...((data ?? []) as HistoryDataRow[]).flatMap(loggedMistakeRowsFromAttempt),
+    ...((placementData ?? []) as PlacementSessionDataRow[]).flatMap(
+      placementMistakeRowsFromSession,
+    ),
+  ];
+
+  return rows.sort(
+    (a, b) =>
+      new Date(b.created_at).getTime() - new Date(a.created_at).getTime() ||
+      a.questionNumber - b.questionNumber,
+  );
 }
 
 export async function getAttemptProblemSet(attemptId: string): Promise<{
@@ -793,7 +882,52 @@ export async function deleteMistakeAction(input: {
     .eq("user_id", user.id)
     .maybeSingle();
 
-  if (error || !data) return { error: "Mistake not found." };
+  if (error) return { error: "Mistake not found." };
+
+  if (!data) {
+    const admin = createAdminClient();
+    const { data: placement, error: placementError } = await admin
+      .from("placement_sessions")
+      .select("exam, state, mistake_log, created_at")
+      .eq("id", input.attemptId)
+      .eq("user_id", user.id)
+      .maybeSingle<{
+        exam: unknown;
+        state: unknown;
+        mistake_log: unknown;
+        created_at: string;
+      }>();
+    if (placementError || !placement) return { error: "Mistake not found." };
+
+    const nextLog = placementMistakeLogEntries({
+      currentLog: placement.mistake_log,
+      rawExam: placement.exam,
+      state: placement.state,
+      occurredAt: placement.created_at,
+    }).filter((entry) => entry.itemKey !== input.itemKey);
+    const { error: updateError } = await admin
+      .from("placement_sessions")
+      .update({ mistake_log: nextLog })
+      .eq("id", input.attemptId)
+      .eq("user_id", user.id);
+    if (updateError) {
+      return { error: safeActionError(updateError, "Could not delete the mistake. Try again.") };
+    }
+
+    const pruneError = await pruneCustomDrillSetRefs(
+      supabase,
+      user.id,
+      (item) => item.attemptId === input.attemptId && item.itemKey === input.itemKey,
+    );
+    if (pruneError) return { error: pruneError };
+
+    revalidatePath("/dashboard");
+    revalidatePath("/dashboard/mistakes");
+    revalidatePath("/dashboard/review");
+    revalidatePath("/practice/mistakes");
+    revalidatePath("/placement");
+    return { ok: true };
+  }
 
   const next = Array.from(new Set([...dismissedKeys(data.dismissed_mistakes), input.itemKey]));
   const nextLog = normalizeMistakeLog(data.mistake_log).filter(

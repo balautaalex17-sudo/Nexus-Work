@@ -29,6 +29,7 @@ interface MistakeLibraryProps {
 }
 
 const partOrder: Record<string, number> = {
+  placement: 0,
   part1: 1,
   part2: 2,
   part3: 3,
@@ -68,7 +69,8 @@ function canDrill(row: MistakeRow) {
   return row.drillable !== false;
 }
 
-function attemptHref(row: { attemptId: string; part: string }) {
+function attemptHref(row: Pick<MistakeRow, "attemptId" | "exam" | "part" | "source">) {
+  if (row.source === "placement") return `/placement?exam=${row.exam}`;
   return isWritingPart(row.part)
     ? `/dashboard/writing/${row.attemptId}`
     : `/dashboard/history/${row.attemptId}`;
@@ -304,6 +306,8 @@ export function MistakeLibrary({ mistakes, drillSets, onDrillPart }: MistakeLibr
         const resolvedCount = group.rows.length - activeCount;
         const drillableCount = group.rows.filter(canDrill).length;
         const papers = uniquePapers(group.rows);
+        const displayedPartName =
+          group.part === "placement" ? t("library.placementTest") : group.partName;
 
         return (
           <Card
@@ -318,14 +322,22 @@ export function MistakeLibrary({ mistakes, drillSets, onDrillPart }: MistakeLibr
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <p className="eyebrow mb-2">
-                    {group.exam} - {partLabel(group.exam, group.part)}
+                    {group.exam} -{" "}
+                    {group.part === "placement"
+                      ? displayedPartName
+                      : partLabel(group.exam, group.part)}
                   </p>
-                  <h2 className="font-display text-3xl text-[#2C2C24]">{group.partName}</h2>
+                  <h2 className="font-display text-3xl text-[#2C2C24]">{displayedPartName}</h2>
                   <p className="mt-2 text-sm text-[#676256]">
-                    {t("library.partSummary", {
-                      mistakes: group.rows.length,
-                      papers: papers.length,
-                    })}
+                    {group.part === "placement"
+                      ? t("library.placementSummary", {
+                          mistakes: group.rows.length,
+                          tests: papers.length,
+                        })
+                      : t("library.partSummary", {
+                          mistakes: group.rows.length,
+                          papers: papers.length,
+                        })}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -395,7 +407,9 @@ export function MistakeLibrary({ mistakes, drillSets, onDrillPart }: MistakeLibr
                   </div>
                   <details className="mt-4 rounded-2xl border border-[#DED8CF] bg-[#FFFCF4]/80 p-4">
                     <summary className="cursor-pointer font-bold text-[#183F73]">
-                      {t("library.viewPapers")}
+                      {group.part === "placement"
+                        ? t("library.viewPlacementTests")
+                        : t("library.viewPapers")}
                     </summary>
                     <div className="mt-4 grid gap-3 md:grid-cols-2">
                       {papers.map((paper) => (
@@ -413,7 +427,11 @@ export function MistakeLibrary({ mistakes, drillSets, onDrillPart }: MistakeLibr
                           </div>
                           <p className="font-display text-xl text-[#2C2C24]">{paper.title}</p>
                           <Link href={attemptHref(paper)} className="mt-2 inline-flex font-bold text-[#183F73]">
-                            {isWritingPart(paper.part) ? t("library.openWritingFeedback") : t("library.openPaperFull")}
+                            {paper.source === "placement"
+                              ? t("library.openPlacementResult")
+                              : isWritingPart(paper.part)
+                                ? t("library.openWritingFeedback")
+                                : t("library.openPaperFull")}
                           </Link>
                         </div>
                       ))}
@@ -502,7 +520,11 @@ export function MistakeLibrary({ mistakes, drillSets, onDrillPart }: MistakeLibr
                         <div className="flex flex-wrap items-start gap-2 lg:justify-end">
                           <Link href={attemptHref(mistake)}>
                             <Button type="button" variant="outline" size="sm">
-                              {isWritingFeedback ? t("papers.openFeedback") : t("library.openPaper")}
+                              {mistake.source === "placement"
+                                ? t("library.openPlacementResult")
+                                : isWritingFeedback
+                                  ? t("papers.openFeedback")
+                                  : t("library.openPaper")}
                             </Button>
                           </Link>
                           <Button

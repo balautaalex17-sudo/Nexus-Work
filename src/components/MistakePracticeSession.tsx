@@ -137,7 +137,9 @@ export function MistakePracticeSession({
               <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="eyebrow mb-2">
-                    {mistake.part === "listening_part1"
+                    {mistake.source === "placement"
+                      ? t("library.placementTest")
+                      : mistake.part === "listening_part1"
                       ? "Listening Part 1"
                       : mistake.part.replace("part", "Part ")}{" "}
                     - {t("session.question", { number: mistake.questionNumber })}

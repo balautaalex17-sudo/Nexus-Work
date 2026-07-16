@@ -150,6 +150,8 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Lessons learned
 
+- **Placement mistakes reuse the review log without polluting graded history (2026-07-16).** Keep adaptive placement sessions in `placement_sessions`, add the shared `mistake_log` JSON shape, and adapt those rows at the review boundary. A nullable new column is a useful legacy sentinel: old states store wrong item IDs but not selected options, so `null` means “reconstruct wrong prompts with a blank user answer,” while `[]` means the log has been initialized. Audit every mistake consumer when adding a source: full library, daily queue, exact retry, AI-similar retry, deletion, and custom drill-set resolution.
+
 - **Transparent illustrated logo replacement (2026-07-15).** Remove only near-white pixels connected to the outer canvas so enclosed white book pages and pale watercolor details remain opaque. Generate a versioned 192px transparent WebP for sharp 3× mobile rendering plus the existing 192/512/Apple icon sizes, and render it with `object-contain` directly on the navigation surface without a tile, shadow, ring, or circular crop.
 
 - **Mobile wordmark visibility (2026-07-15).** Keep the product name visible in the landing header instead of hiding it below 400px. Fit long localized auth actions with a 40px emblem below 360px and 44px on normal phones, an 11–12px wordmark that may wrap only below 360px, and tighter action padding; then verify both brand and primary action retain 44px touch targets with zero page/nav overflow.
@@ -393,6 +395,7 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Never do
 
+- Pass Jest-only flags such as `--runInBand` to this repository's Vitest command; run the native `npm test` script.
 - **Never run review/parallel subagents (workflows, code reviews, verify panels, doc reviews) on Fable or Opus — always set `model: "sonnet"` explicitly on every agent/workflow call, unless the user explicitly asks for a bigger model (user rule, 2026-07-02).** Subagents inherit the session model by default, so a Fable/Opus session silently burns the scarce model across the whole fan-out — a 9-agent review ran entirely on Fable this way. The orchestrator stays on the session model; the fan-out is Sonnet.
 - Invent Supabase columns — check schema and migrations first.
 - Add `"use client"` without a reason.
