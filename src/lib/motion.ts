@@ -11,3 +11,12 @@
 export function prefersReducedMotion(): boolean {
   return false;
 }
+
+// The landing exercise demo is a long explanatory loop, so it respects the
+// visitor's OS preference even while the rest of the product keeps motion on.
+export function userPrefersReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}

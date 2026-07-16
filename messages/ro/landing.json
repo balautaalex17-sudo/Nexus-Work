@@ -29,6 +29,7 @@
   },
   "demo": {
     "chooseExam": "Alege un examen",
+    "answerGap": "Spațiu pentru răspuns",
     "submit": "Trimite",
     "marked": "Corectat",
     "addToNotes": "+ Adaugă la notițe"

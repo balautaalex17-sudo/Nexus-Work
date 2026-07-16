@@ -1,223 +1,243 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { prefersReducedMotion } from "@/lib/motion";
+import { userPrefersReducedMotion } from "@/lib/motion";
+import {
+  LIVE_MARK_EXERCISES,
+  liveMarkViewState,
+  type DemoOptionId,
+  type LiveMarkPhase,
+} from "@/components/landing/liveMarkDemoData";
 
-// The hero proof: a real, typeset exam question that marks ITSELF on a calm loop
-// — selects the answer, the examiner's pen draws a check, a connector draws, and
-// a reasoned verdict floats in. PRE-RENDERED + scripted: NO AI call, no network.
-// Small exam TABS let a visitor see THEIR exam (FCE/IELTS/TOEFL/DELE/DELF/Goethe) — the
-// "is this for me?" lever; the demo also auto-cycles through them. Under
-// prefers-reduced-motion it shows the final marked state of the current exam and
-// does not loop or auto-cycle. Demonstrates the core loop (generate -> answer ->
-// marked -> explained) before a visitor signs up.
+const GAP_TOKEN = "[gap]";
 
-type Phase = "ask" | "chosen" | "marked";
+function PromptWithGap({ prompt, gapLabel }: { prompt: string; gapLabel: string }) {
+  const gapIndex = prompt.indexOf(GAP_TOKEN);
+  if (gapIndex === -1) return prompt;
 
-interface Variant {
-  tab: string;
-  part: string;
-  paper: string;
-  range: string;
-  instruction: string;
-  qNum: string;
-  before: string;
-  after: string;
-  options: string[];
-  correct: number;
-  counter: string;
-  verdictTitle: string;
-  verdict: string;
-  tag: string;
+  return (
+    <>
+      {prompt.slice(0, gapIndex)}
+      <span
+        className="mx-1 inline-block min-w-[64px] border-b-2 border-[#DED8CF] align-middle"
+        aria-label={gapLabel}
+      />
+      {prompt.slice(gapIndex + GAP_TOKEN.length)}
+    </>
+  );
 }
-
-const VARIANTS: Variant[] = [
-  {
-    tab: "FCE",
-    part: "Part 1",
-    paper: "Reading & Use of English",
-    range: "Questions 1–8",
-    instruction: "For each question, choose the correct answer.",
-    qNum: "1",
-    before: "The new policy aims to",
-    after: ".",
-    options: ["reduce costs", "reduced costs", "reducing costs", "reduce cost"],
-    correct: 2,
-    counter: "8 / 56",
-    verdictTitle: "Correct",
-    verdict: "The verb aims is followed by the gerund — the -ing form.",
-    tag: "Grammar · Verb patterns",
-  },
-  {
-    tab: "IELTS",
-    part: "Section 2",
-    paper: "Academic Reading",
-    range: "Questions 14–26",
-    instruction: "Choose the word that best completes the sentence.",
-    qNum: "16",
-    before: "Sales rose",
-    after: "in the final quarter.",
-    options: ["sharp", "sharply", "sharpen", "sharpness"],
-    correct: 1,
-    counter: "16 / 40",
-    verdictTitle: "Correct",
-    verdict: "An adverb (sharply) is needed to modify the verb rose.",
-    tag: "Vocabulary · Adverbs",
-  },
-  {
-    tab: "TOEFL",
-    part: "Structure",
-    paper: "Reading",
-    range: "Questions 1–10",
-    instruction: "Choose the option that completes the sentence.",
-    qNum: "4",
-    before: "The committee will",
-    after: "the proposal next week.",
-    options: ["review", "reviews", "reviewing", "reviewed"],
-    correct: 0,
-    counter: "4 / 30",
-    verdictTitle: "Correct",
-    verdict: "After will, the verb takes its base form: review.",
-    tag: "Grammar · Future forms",
-  },
-  {
-    tab: "DELE",
-    part: "Tarea 1",
-    paper: "Comprensión de lectura",
-    range: "Preguntas 1–6",
-    instruction: "Elige la opción correcta para cada hueco.",
-    qNum: "3",
-    before: "Ayer",
-    after: "al cine con mis amigos.",
-    options: ["fui", "voy", "iré", "iba"],
-    correct: 0,
-    counter: "3 / 25",
-    verdictTitle: "Correcto",
-    verdict: "Pretérito indefinido (fui): una acción terminada en el pasado.",
-    tag: "Gramática · Pretérito",
-  },
-  {
-    tab: "DELF",
-    part: "Tâche 1",
-    paper: "Compréhension écrite",
-    range: "Questions 1–6",
-    instruction: "Choisissez la bonne réponse pour chaque trou.",
-    qNum: "2",
-    before: "Hier, je",
-    after: "au cinéma.",
-    options: ["suis allé", "vais", "irai", "allais"],
-    correct: 0,
-    counter: "2 / 24",
-    verdictTitle: "Correct",
-    verdict: "Passé composé (suis allé) : une action achevée dans le passé.",
-    tag: "Grammaire · Passé composé",
-  },
-  {
-    tab: "Goethe",
-    part: "Teil 1",
-    paper: "Lesen",
-    range: "Aufgaben 1–6",
-    instruction: "Wählen Sie die richtige Lösung.",
-    qNum: "2",
-    before: "Gestern",
-    after: "ich mit meiner Schwester ins Kino gegangen.",
-    options: ["bin", "habe", "werde", "war"],
-    correct: 0,
-    counter: "2 / 24",
-    verdictTitle: "Richtig",
-    verdict: "Perfekt mit sein: Bewegungsverben wie gehen bilden das Perfekt mit bin … gegangen.",
-    tag: "Grammatik · Perfekt",
-  },
-];
-
-const LETTERS = ["A", "B", "C", "D"];
-
 export function LiveMarkDemo() {
   const t = useTranslations("landing");
-  const [vi, setVi] = useState(0);
-  const [phase, setPhase] = useState<Phase>("ask");
-  const [reduce, setReduce] = useState(false);
+  const [exerciseIndex, setExerciseIndex] = useState(0);
+  const [animationRun, setAnimationRun] = useState(0);
+  const [phase, setPhase] = useState<LiveMarkPhase>("ask");
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [hoveredOptionId, setHoveredOptionId] = useState<DemoOptionId | null>(null);
+  const [feedbackFocused, setFeedbackFocused] = useState(false);
 
-  // Simulated cursor — glides onto the correct answer and clicks it on the loop.
   const cardRef = useRef<HTMLDivElement>(null);
-  const correctRef = useRef<HTMLLIElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const instructionRef = useRef<HTMLParagraphElement>(null);
+  const questionRef = useRef<HTMLParagraphElement>(null);
+  const submitRef = useRef<HTMLSpanElement>(null);
+  const verdictRef = useRef<HTMLDivElement>(null);
+  const optionRefs = useRef(new Map<DemoOptionId, HTMLLIElement>());
+  const tabRefs = useRef(new Map<number, HTMLButtonElement>());
+  const hasEnteredRef = useRef(false);
+
   const [cursor, setCursor] = useState({ x: 0, y: 0 });
+  const [cursorDuration, setCursorDuration] = useState(700);
   const [cursorOn, setCursorOn] = useState(false);
   const [clicking, setClicking] = useState(false);
 
+  const exercise = LIVE_MARK_EXERCISES[exerciseIndex];
+  const view = liveMarkViewState(exercise, phase, reducedMotion);
+
   useEffect(() => {
-    setReduce(prefersReducedMotion());
+    setReducedMotion(userPrefersReducedMotion());
   }, []);
 
-  // Run the mark loop for the current variant; when it finishes, advance to the
-  // next exam (auto-cycle). A tab click sets `vi`, which restarts this effect.
-  // The cursor moves onto the right answer during "ask", then clicks as the
-  // answer is chosen.
+  const resetVisibleState = useCallback(() => {
+    setPhase("ask");
+    setHoveredOptionId(null);
+    setFeedbackFocused(false);
+    setClicking(false);
+  }, []);
+
+  const selectExercise = (index: number) => {
+    resetVisibleState();
+    setExerciseIndex(index);
+    setAnimationRun((run) => run + 1);
+  };
+
+  const handleTabKeyDown = (
+    event: ReactKeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) => {
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowRight") nextIndex = (index + 1) % LIVE_MARK_EXERCISES.length;
+    if (event.key === "ArrowLeft") {
+      nextIndex = (index - 1 + LIVE_MARK_EXERCISES.length) % LIVE_MARK_EXERCISES.length;
+    }
+    if (event.key === "Home") nextIndex = 0;
+    if (event.key === "End") nextIndex = LIVE_MARK_EXERCISES.length - 1;
+    if (nextIndex === null) return;
+
+    event.preventDefault();
+    selectExercise(nextIndex);
+    requestAnimationFrame(() => tabRefs.current.get(nextIndex)?.focus());
+  };
+
+  // One complete, human-readable journey: enter the task, read the instruction
+  // and prompt, inspect a distractor, choose the keyed answer, submit, then read
+  // the feedback. Every waypoint is measured from the rendered target so the
+  // cursor stays aligned when text wraps at different widths.
   useEffect(() => {
-    if (reduce) {
+    if (reducedMotion) {
       setPhase("marked");
       setCursorOn(false);
+      setHoveredOptionId(null);
+      setFeedbackFocused(false);
       return;
     }
+
     let cancelled = false;
     const timers: ReturnType<typeof setTimeout>[] = [];
-    const after = (ms: number, fn: () => void) => {
+    const after = (ms: number, action: () => void) => {
       timers.push(
         setTimeout(() => {
-          if (!cancelled) fn();
+          if (!cancelled) action();
         }, ms),
       );
     };
-    const moveToCorrect = () => {
-      const card = cardRef.current;
-      const el = correctRef.current;
-      if (!card || !el) return;
-      const c = card.getBoundingClientRect();
-      const r = el.getBoundingClientRect();
-      setCursor({ x: r.left - c.left + r.width / 2, y: r.top - c.top + r.height / 2 });
+    const click = () => {
+      setClicking(true);
+      after(180, () => setClicking(false));
     };
-    setPhase("ask");
-    setCursorOn(true);
-    after(200, moveToCorrect); // glide onto the right answer
-    after(1400, () => {
-      setClicking(true); // click it
-      after(240, () => setClicking(false));
-      setPhase("chosen");
-      after(750, () => {
-        setPhase("marked");
-        after(3300, () => setVi((v) => (v + 1) % VARIANTS.length));
+    const moveTo = (
+      element: HTMLElement | null,
+      duration: number,
+      xFraction = 0.5,
+      yFraction = 0.5,
+    ) => {
+      const card = cardRef.current;
+      if (!card || !element) return;
+      const cardRect = card.getBoundingClientRect();
+      const targetRect = element.getBoundingClientRect();
+      setCursorDuration(duration);
+      setCursor({
+        x: targetRect.left - cardRect.left + targetRect.width * xFraction,
+        y: targetRect.top - cardRect.top + targetRect.height * yFraction,
       });
+    };
+    const moveToPoint = (xFraction: number, yFraction: number, duration: number) => {
+      const card = cardRef.current;
+      if (!card) return;
+      setCursorDuration(duration);
+      setCursor({
+        x: card.clientWidth * xFraction,
+        y: card.clientHeight * yFraction,
+      });
+    };
+
+    resetVisibleState();
+    if (!hasEnteredRef.current) {
+      moveToPoint(0.96, 0.08, 0);
+      setCursorOn(false);
+      hasEnteredRef.current = true;
+      after(80, () => setCursorOn(true));
+    } else {
+      setCursorOn(true);
+    }
+
+    after(180, () => moveTo(instructionRef.current, 620, 0.93, 0.55));
+    after(1080, () => moveTo(questionRef.current, 780, 0.9, 0.5));
+    after(2200, () => {
+      setHoveredOptionId(null);
+      moveTo(optionRefs.current.get(exercise.inspectOptionId) ?? null, 680, 0.08);
     });
+    after(2860, () => setHoveredOptionId(exercise.inspectOptionId));
+    after(3500, () => {
+      setHoveredOptionId(null);
+      moveTo(optionRefs.current.get(exercise.correctOptionId) ?? null, 820, 0.08);
+    });
+    after(4290, () => setHoveredOptionId(exercise.correctOptionId));
+    after(4780, () => {
+      click();
+      setPhase("chosen");
+    });
+    after(5260, () => {
+      setHoveredOptionId(null);
+      moveTo(submitRef.current, 640);
+    });
+    after(6000, () => {
+      click();
+      setPhase("marked");
+    });
+    after(6530, () => moveTo(verdictRef.current, 840, 0.1, 0.28));
+    after(7330, () => setFeedbackFocused(true));
+    after(8560, () => {
+      setFeedbackFocused(false);
+      moveTo(headerRef.current, 760, 0.92, 0.5);
+    });
+    after(9500, () => {
+      resetVisibleState();
+      setExerciseIndex((index) => (index + 1) % LIVE_MARK_EXERCISES.length);
+    });
+
     return () => {
       cancelled = true;
       timers.forEach(clearTimeout);
     };
-  }, [vi, reduce]);
+  }, [
+    animationRun,
+    exercise.correctOptionId,
+    exercise.inspectOptionId,
+    reducedMotion,
+    resetVisibleState,
+  ]);
 
-  const v = VARIANTS[vi];
-  const marked = phase === "marked";
-  const chosen = phase === "chosen" || marked;
+  const activeTabId = `landing-demo-tab-${exercise.id}`;
 
   return (
-    <div className="flex min-w-0 w-full max-w-lg flex-col gap-5 lg:max-w-xl">
-      {/* Exam tabs — see YOUR exam. Click to switch; the demo also auto-cycles. */}
+    <div
+      className="landing-exercise-demo flex min-w-0 w-full max-w-lg flex-col gap-4 lg:max-w-xl"
+      data-testid="live-mark-demo"
+      data-exercise-id={exercise.id}
+      data-phase={view.marked ? "marked" : phase}
+    >
       <div
-        className="flex flex-wrap items-center gap-1.5 max-lg:!flex-nowrap max-lg:overflow-x-auto max-lg:no-scrollbar max-lg:snap-x max-lg:-mx-1 max-lg:px-1"
+        className="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar -mx-1 px-1 snap-x"
         role="tablist"
         aria-label={t("demo.chooseExam")}
       >
-        {VARIANTS.map((variant, i) => (
+        {LIVE_MARK_EXERCISES.map((variant, index) => (
           <button
-            key={variant.tab}
+            key={variant.id}
+            ref={(node) => {
+              if (node) tabRefs.current.set(index, node);
+              else tabRefs.current.delete(index);
+            }}
+            id={`landing-demo-tab-${variant.id}`}
             type="button"
             role="tab"
-            aria-selected={i === vi}
-            onClick={() => setVi(i)}
+            aria-controls="landing-demo-panel"
+            aria-selected={index === exerciseIndex}
+            tabIndex={index === exerciseIndex ? 0 : -1}
+            onClick={() => selectExercise(index)}
+            onKeyDown={(event) => handleTabKeyDown(event, index)}
             className={cn(
-              "rounded-full px-3 py-1 text-[12px] font-bold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5D7052] max-lg:min-h-11 max-lg:snap-start max-lg:flex-none max-lg:px-4 max-lg:py-2 max-lg:text-[13px]",
-              i === vi
+              "min-h-11 flex-none snap-start rounded-full px-4 py-2 text-[12px] font-bold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5D7052]",
+              index === exerciseIndex
                 ? "bg-[#5D7052] text-white"
                 : "bg-[#5D7052]/[0.07] text-[#5C5C50] hover:bg-[#5D7052]/15",
             )}
@@ -227,9 +247,6 @@ export function LiveMarkDemo() {
         ))}
       </div>
 
-      {/* Layered paper stack — two offset sheets behind the live card for depth.
-          A soft halo sits behind the stack and the whole stack floats gently so
-          the marked paper reads as the star of the fold. */}
       <div className="hero-demo relative w-full">
         <div aria-hidden className="hero-demo-glow pointer-events-none absolute -inset-8" />
         <div
@@ -243,56 +260,83 @@ export function LiveMarkDemo() {
 
         <div
           ref={cardRef}
-          className="relative rounded-[1.75rem] border border-[#ECE6DC] bg-[#FFFDF8] p-6 shadow-[0_40px_80px_-32px_rgba(44,44,36,0.42)] sm:p-7 lg:p-9"
+          id="landing-demo-panel"
+          role="tabpanel"
+          aria-labelledby={activeTabId}
+          className="relative rounded-[1.75rem] border border-[#ECE6DC] bg-[#FFFDF8] p-6 shadow-[0_40px_80px_-32px_rgba(44,44,36,0.42)] sm:p-7"
         >
-          {/* Header */}
-          <div className="mb-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <div ref={headerRef} className="mb-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span className="rounded-md bg-[#5D7052]/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#5D7052]">
-              {v.part}
+              {exercise.part}
             </span>
-            <span className="font-display text-[15px] font-semibold text-[#2C2C24]">{v.paper}</span>
+            <span className="font-display text-[15px] font-semibold text-[#2C2C24]">
+              {exercise.paper}
+            </span>
           </div>
-          <p className="text-xs text-[#6E6A5B]">{v.range}</p>
-          <p className="mt-2 text-[13px] text-[#676256]">{v.instruction}</p>
-
-          {/* Question */}
-          <p className="mt-5 text-[15px] leading-relaxed text-[#2C2C24]">
-            <span className="mr-2 font-bold text-[#676256]">{v.qNum}</span>
-            {v.before}{" "}
-            <span className="mx-0.5 inline-block min-w-[64px] border-b-2 border-[#DED8CF] align-middle" />{" "}
-            {v.after}
+          <p className="text-xs text-[#6E6A5B]">{exercise.range}</p>
+          <p
+            ref={instructionRef}
+            className="mt-2 min-h-9 text-[13px] leading-snug text-[#676256] sm:min-h-0"
+          >
+            {exercise.instruction}
           </p>
 
-          {/* Options */}
-          <ul className="mt-4 space-y-1.5">
-            {v.options.map((text, i) => {
-              const isChosen = chosen && i === v.correct;
-              const isCorrect = marked && i === v.correct;
+          <div className="mt-4 flex min-h-[192px] flex-col justify-center sm:min-h-[149px]">
+            {exercise.context ? (
+              <div className="rounded-xl bg-[#F5F1E8] px-3 py-2.5">
+                <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#6E6A5B]">
+                  {exercise.contextLabel}
+                </span>
+                <p className="mt-0.5 text-[12px] leading-relaxed text-[#5C5C50]">
+                  {exercise.context}
+                </p>
+              </div>
+            ) : null}
+            <p ref={questionRef} className={cn("text-[15px] leading-relaxed text-[#2C2C24]", exercise.context && "mt-3")}>
+              <span className="mr-2 font-bold text-[#676256]">{exercise.questionNumber}</span>
+              <PromptWithGap prompt={exercise.prompt} gapLabel={t("demo.answerGap")} />
+            </p>
+          </div>
+
+          <ul className="mt-3 min-h-[186px] space-y-1.5">
+            {exercise.options.map((option) => {
+              const isSelected = view.selectedOptionId === option.id;
+              const isCorrect = view.marked && option.id === exercise.correctOptionId;
+              const isHovered = hoveredOptionId === option.id && !isSelected;
               return (
                 <li
-                  key={i}
-                  ref={i === v.correct ? correctRef : undefined}
+                  key={option.id}
+                  ref={(node) => {
+                    if (node) optionRefs.current.set(option.id, node);
+                    else optionRefs.current.delete(option.id);
+                  }}
+                  data-option-id={option.id}
+                  data-selected={isSelected ? "true" : "false"}
+                  data-correct={isCorrect ? "true" : "false"}
+                  data-hovered={isHovered ? "true" : "false"}
                   className={cn(
-                    "flex items-center gap-3 rounded-xl border px-3 py-2 max-lg:py-2.5 transition-colors duration-300",
+                    "flex min-h-9 items-center gap-3 rounded-xl border px-3 py-2 transition-[border-color,background-color] duration-200",
                     isCorrect
                       ? "border-[#5D7052]/40 bg-[#5D7052]/[0.07]"
-                      : isChosen
+                      : isSelected
                         ? "border-[#5D7052]/40 bg-transparent"
-                        : "border-transparent",
+                        : isHovered
+                          ? "border-[#C9BDAE] bg-[#F5F1E8]"
+                          : "border-transparent",
                   )}
                 >
                   <span
                     className={cn(
-                      "flex h-6 w-6 flex-none items-center justify-center rounded-full border text-[11px] font-bold transition-colors duration-300",
-                      isChosen
+                      "flex h-6 w-6 flex-none items-center justify-center rounded-full border text-[11px] font-bold transition-[border-color,background-color,color] duration-200",
+                      isSelected
                         ? "border-[#5D7052] bg-[#5D7052] text-white"
                         : "border-[#DED8CF] text-[#676256]",
                     )}
                   >
-                    {LETTERS[i]}
+                    {option.id}
                   </span>
-                  <span className={cn("text-[14px]", isCorrect ? "text-[#2C2C24]" : "text-[#5C5C50]")}>
-                    {text}
+                  <span className={cn("text-[14px] leading-snug", isCorrect ? "text-[#2C2C24]" : "text-[#5C5C50]")}>
+                    {option.label}
                   </span>
                   {isCorrect ? (
                     <span className="lm-badge ml-auto flex h-6 w-6 flex-none items-center justify-center rounded-full bg-[#5D7052]">
@@ -316,27 +360,26 @@ export function LiveMarkDemo() {
             })}
           </ul>
 
-          {/* Footer */}
-          <div className="mt-5 flex items-center justify-between border-t border-[#F0EBE2] pt-4">
-            <span className="text-xs font-semibold tabular-nums text-[#6E6A5B]">{v.counter}</span>
+          <div className="mt-4 flex items-center justify-between border-t border-[#F0EBE2] pt-4">
+            <span className="text-xs font-semibold tabular-nums text-[#6E6A5B]">
+              {exercise.marks}
+            </span>
             <span
+              ref={submitRef}
               className={cn(
-                "rounded-full px-4 py-1.5 text-xs font-bold transition-colors duration-300",
-                marked ? "bg-[#5D7052]/10 text-[#5D7052]" : "bg-[#5D7052] text-white",
+                "inline-flex min-h-11 items-center rounded-full px-4 text-xs font-bold transition-colors duration-200",
+                view.marked ? "bg-[#5D7052]/10 text-[#5D7052]" : "bg-[#5D7052] text-white",
               )}
             >
-              <span key={marked ? "marked" : "submit"} className="lm-label inline-block">
-                {marked ? `${t("demo.marked")} ✓` : t("demo.submit")}
+              <span key={view.marked ? "marked" : "submit"} className="lm-label inline-block">
+                {view.marked ? `${t("demo.marked")} ✓` : t("demo.submit")}
               </span>
             </span>
           </div>
 
-          {/* Floating verdict — always in the DOM (so the card height never
-              jumps); it floats in with elevation and a drawn connector when the
-              answer marks. */}
-          <div className="relative">
+          <div className="relative min-h-[112px]">
             <svg
-              className={cn("lm-connector pointer-events-none absolute -top-5 right-9 h-7 w-9", marked && "lm-on")}
+              className={cn("lm-connector pointer-events-none absolute -top-5 right-9 h-7 w-9", view.marked && "lm-on")}
               viewBox="0 0 36 28"
               fill="none"
               aria-hidden
@@ -350,32 +393,41 @@ export function LiveMarkDemo() {
               />
             </svg>
             <div
+              ref={verdictRef}
               className={cn(
-                "lm-verdict mt-4 rounded-2xl border border-[#5D7052]/20 bg-[#5D7052]/[0.05] p-4 shadow-[0_22px_44px_-26px_rgba(44,44,36,0.4)]",
-                marked && "lm-verdict--on",
+                "lm-verdict mt-4 rounded-2xl border border-[#5D7052]/20 bg-[#5D7052]/[0.05] p-3.5 transition-[box-shadow] duration-200",
+                view.marked && "lm-verdict--on",
+                feedbackFocused && "shadow-[0_0_0_3px_rgba(93,112,82,0.16)]",
               )}
-              aria-hidden={!marked}
+              aria-hidden={!view.marked}
             >
-              <p className="text-[13px] font-bold text-[#5D7052]">{v.verdictTitle}</p>
-              <p className="mt-1 text-[13px] leading-relaxed text-[#5C5C50]">{v.verdict}</p>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="rounded-full border border-[#DED8CF] bg-white px-3 py-1 text-[11px] font-semibold text-[#676256]">
-                  {v.tag}
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-[13px] font-bold text-[#5D7052]">{exercise.verdictTitle}</p>
+                <span className="rounded-full bg-[#5D7052]/10 px-3 py-1 text-[11px] font-bold text-[#5D7052]">
+                  100%
                 </span>
-                <span className="text-[11px] font-semibold text-[#6E6A5B]">{t("demo.addToNotes")}</span>
               </div>
+              <div className="mt-2 flex items-baseline gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#676256]">
+                  Result
+                </span>
+                <span className="font-display text-lg font-semibold text-[#2C2C24]">1 / 1</span>
+              </div>
+              <p className="mt-1 text-[12px] font-semibold text-[#5C5C50]">
+                {exercise.answerFeedback}
+              </p>
             </div>
           </div>
 
-          {/* Simulated cursor — glides onto the right answer and clicks it. */}
           <div
             aria-hidden
-            className="pointer-events-none absolute left-0 top-0 z-20"
+            data-testid="live-mark-cursor"
+            className="pointer-events-none absolute left-0 top-0 z-20 will-change-transform"
             style={
               {
-                transform: `translate(${cursor.x - 4}px, ${cursor.y - 2}px) scale(${clicking ? 0.8 : 1})`,
-                opacity: cursorOn ? 1 : 0,
-                transition: "transform 0.85s cubic-bezier(0.6, 0, 0.3, 1), opacity 0.5s ease",
+                transform: `translate(${cursor.x - 4}px, ${cursor.y - 2}px) scale(${clicking ? 0.82 : 1})`,
+                opacity: cursorOn && view.cursorVisible ? 1 : 0,
+                transition: `transform ${cursorDuration}ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out`,
               } as CSSProperties
             }
           >

@@ -29,6 +29,7 @@
   },
   "demo": {
     "chooseExam": "Choisissez un examen",
+    "answerGap": "Espace de réponse",
     "submit": "Valider",
     "marked": "Corrigé",
     "addToNotes": "+ Ajouter aux notes"
