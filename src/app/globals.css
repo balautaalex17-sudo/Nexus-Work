@@ -270,10 +270,16 @@ section.landing-hero-fit {
   .hero-demo-fit {
     zoom: 0.95;
   }
+  .landing-exercise-demo [role="tab"] {
+    min-height: 47px;
+  }
 }
 @media (min-width: 1024px) and (max-height: 790px) {
   .hero-demo-fit {
     zoom: 0.92;
+  }
+  .landing-exercise-demo [role="tab"] {
+    min-height: 48px;
   }
 }
 @media (min-width: 1024px) and (max-height: 730px) {
@@ -283,6 +289,9 @@ section.landing-hero-fit {
   .hero-demo-fit {
     zoom: 0.88;
   }
+  .landing-exercise-demo [role="tab"] {
+    min-height: 50px;
+  }
 }
 @media (min-width: 1024px) and (max-height: 700px) {
   .hero-left-fit {
@@ -290,6 +299,9 @@ section.landing-hero-fit {
   }
   .hero-demo-fit {
     zoom: 0.85;
+  }
+  .landing-exercise-demo [role="tab"] {
+    min-height: 52px;
   }
 }
 
@@ -1099,6 +1111,34 @@ section.landing-hero-fit {
   }
   100% {
     background-position: -80% 0;
+  }
+}
+
+/* The two landing exercise demonstrations are long explanatory timelines, so
+   they honor the visitor's reduced-motion setting even while the historical
+   product-wide switch below remains force-enabled. Their useful final states
+   are set in React; this block removes travel and transition effects before
+   hydration so no cursor or card motion can flash first. */
+@media (prefers-reduced-motion: reduce) {
+  .landing-exercise-demo,
+  .landing-exercise-demo *,
+  .landing-exercise-demo-shell,
+  .landing-exercise-demo-shell * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .landing-exercise-demo [data-testid="live-mark-cursor"],
+  .landing-exercise-demo [data-testid="journey-demo-cursor"] {
+    display: none;
+  }
+  .landing-exercise-demo .lm-check.lm-on path,
+  .landing-exercise-demo .lm-connector.lm-on path {
+    stroke-dashoffset: 0;
+  }
+  .landing-exercise-demo-shell .reveal-up {
+    opacity: 1;
+    transform: none;
   }
 }
 

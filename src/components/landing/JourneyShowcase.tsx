@@ -3,11 +3,11 @@
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { prefersReducedMotion } from "@/lib/motion";
+import { userPrefersReducedMotion } from "@/lib/motion";
 import { JourneyPaperCard } from "./JourneyPaperCard";
 
-// "Your journey, one paper" — explains the product's loop (generate → mark →
-// explain → drill → readiness) beside a marked-paper card. On scroll-in, PROGRESS
+// The app-accurate loop (generate → submit → compare → save mistake → practise
+// another) beside a marked-paper card. On scroll-in, PROGRESS
 // CLIMBS through the five steps on a loop, and the card's beats are LOCKED to the
 // active step (it receives `step` and runs the matching cursor beat for each
 // number 1..5). Reduced-motion shows the final states, no loops. (It owns its
@@ -53,8 +53,8 @@ export function JourneyShowcase() {
   // Climb the progress down steps 1→5 on a loop once the section is in view.
   useEffect(() => {
     if (!shown) return;
-    if (prefersReducedMotion()) {
-      setActive(STEPS.length - 1);
+    if (userPrefersReducedMotion()) {
+      setActive(STEP_KEYS.length - 1);
       return;
     }
     let cancelled = false;
@@ -65,11 +65,11 @@ export function JourneyShowcase() {
     const step = (i: number) => {
       if (cancelled) return;
       setActive(i);
-      if (i < 0)
-        timer = setTimeout(() => step(0), 900); // settle on the fresh question
-      else if (i < STEPS.length - 1)
-        timer = setTimeout(() => step(i + 1), 1900); // move + act, then climb
-      else timer = setTimeout(() => step(-1), 2600); // hold all-lit, then reset
+      if (i < 0) timer = setTimeout(() => step(0), 1000);
+      else if (i === 0) timer = setTimeout(() => step(1), 2400);
+      else if (i === 1) timer = setTimeout(() => step(2), 3200);
+      else if (i < STEP_KEYS.length - 1) timer = setTimeout(() => step(i + 1), 2400);
+      else timer = setTimeout(() => step(-1), 3400);
     };
     step(-1);
     return () => {
@@ -83,7 +83,7 @@ export function JourneyShowcase() {
   const activeStep = STEPS[activeIdx];
 
   return (
-    <div ref={ref}>
+    <div ref={ref} className="landing-exercise-demo-shell">
       {/* Desktop (`lg`+) — byte-identical to the original two-column layout. */}
       <div className="hidden gap-10 lg:grid lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
         {/* The stepper — progress climbs through 1..5 */}

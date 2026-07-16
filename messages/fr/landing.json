@@ -29,9 +29,9 @@
   },
   "demo": {
     "chooseExam": "Choisissez un examen",
-    "submit": "Valider",
-    "marked": "Corrigé",
-    "addToNotes": "+ Ajouter aux notes"
+    "answerGap": "Espace de réponse",
+    "submit": "Envoyer l'épreuve",
+    "marked": "Corrigé"
   },
   "exams": {
     "eyebrow": "Conçu pour de vrais examens"
@@ -110,32 +110,39 @@
     "title10": "Le retour du train de nuit"
   },
   "journey": {
-    "eyebrow": "Votre parcours, une épreuve",
-    "heading": "Chaque épreuve terminée fait grimper votre score de préparation.",
+    "eyebrow": "De l'épreuve à l'entraînement suivant",
+    "heading": "Chaque réponse devient une prochaine étape ciblée.",
     "generated": {
       "title": "Adaptée à votre niveau",
       "body": "Adaptée à votre examen, à votre niveau cible et à vos erreurs récurrentes."
     },
     "marked": {
-      "title": "Corrigée avec explication",
-      "body": "Vous voyez votre score et pourquoi chaque réponse est correcte, tout de suite."
+      "title": "Envoyée et notée",
+      "body": "Envoyez une fois, puis relisez l'épreuve corrigée."
     },
     "captured": {
-      "title": "Erreur enregistrée",
-      "body": "Nous nous en souvenons pour que vous ne la répétiez pas."
+      "title": "Réponse exacte comparée",
+      "body": "Voyez ce que vous avez écrit à côté de la réponse acceptée."
     },
     "drilled": {
-      "title": "Un entraînement ciblé sur vos points faibles",
-      "body": "Nous travaillons exactement les types de questions où vous perdez des points."
+      "title": "Erreur enregistrée automatiquement",
+      "body": "Les mauvaises réponses sont ajoutées aux Erreurs pour un entraînement ciblé."
     },
     "readiness": {
-      "title": "Votre préparation monte",
-      "body": "Regardez votre score de préparation grimper après chaque épreuve."
+      "title": "Une autre tâche, la même compétence",
+      "body": "Ouvrez un nouvel exercice de la même partie de l'examen."
     }
   },
   "journeyCard": {
     "part": "Partie {n}",
     "questions": "Questions {range}",
+    "result": "Résultat",
+    "incorrect": "Incorrecte",
+    "youWrote": "Votre réponse",
+    "answer": "Réponse",
+    "why": "Pourquoi",
+    "savedToMistakes": "Enregistré dans Erreurs",
+    "practiceAnother": "Refaire une Partie 3",
     "nextQuestion": "Question suivante",
     "whyCorrect": "Pourquoi c’est correct",
     "tag": "Grammaire · Constructions verbales",

@@ -29,9 +29,9 @@
   },
   "demo": {
     "chooseExam": "Elige un examen",
-    "submit": "Enviar",
-    "marked": "Corregido",
-    "addToNotes": "+ Añadir a las notas"
+    "answerGap": "Hueco de respuesta",
+    "submit": "Enviar examen",
+    "marked": "Corregido"
   },
   "exams": {
     "eyebrow": "Diseñado para exámenes reales"
@@ -110,32 +110,39 @@
     "title10": "El regreso del tren nocturno"
   },
   "journey": {
-    "eyebrow": "Tu camino, un examen",
-    "heading": "Cada examen que terminas sube tu puntuación de preparación.",
+    "eyebrow": "Del examen a la siguiente práctica",
+    "heading": "Cada respuesta se convierte en un siguiente paso enfocado.",
     "generated": {
       "title": "Adaptado a tu nivel",
       "body": "Se ajusta a tu examen, tu nivel objetivo y los errores que más repites."
     },
     "marked": {
-      "title": "Corregido con explicación",
-      "body": "Ves tu puntuación y por qué cada respuesta es correcta, al momento."
+      "title": "Enviado y puntuado",
+      "body": "Envías una vez y revisas el examen corregido."
     },
     "captured": {
-      "title": "Error registrado",
-      "body": "Lo recordamos para que no lo repitas."
+      "title": "Respuesta exacta comparada",
+      "body": "Ves lo que escribiste junto a la respuesta aceptada."
     },
     "drilled": {
-      "title": "Practicas justo lo que necesitas",
-      "body": "Practicamos exactamente los tipos de pregunta en los que fallas."
+      "title": "Error guardado automáticamente",
+      "body": "Las respuestas incorrectas se añaden a Errores para practicar con precisión."
     },
     "readiness": {
-      "title": "Tu preparación sube",
-      "body": "Ves cómo sube tu puntuación de preparación después de cada examen."
+      "title": "Otra tarea, la misma habilidad",
+      "body": "Abres una práctica nueva de la misma parte del examen."
     }
   },
   "journeyCard": {
     "part": "Parte {n}",
     "questions": "Preguntas {range}",
+    "result": "Resultado",
+    "incorrect": "Incorrecta",
+    "youWrote": "Escribiste",
+    "answer": "Respuesta",
+    "why": "Por qué",
+    "savedToMistakes": "Guardado en Errores",
+    "practiceAnother": "Practicar otra Parte 3",
     "nextQuestion": "Siguiente pregunta",
     "whyCorrect": "Por qué esto es correcto",
     "tag": "Gramática · Estructuras verbales",
