@@ -119,7 +119,7 @@ export default async function LandingPage() {
           sits just under the flush nav with no dead band above it; keep the
           generous bottom padding. `!` because cn() is a plain join, not merge. */}
       <Section maxWidth="2xl" spacing="lg" className="overflow-hidden landing-hero-fit">
-        <div className="relative grid grid-cols-[minmax(0,1fr)] items-center gap-12 max-lg:gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.25fr)] lg:gap-24">
+        <div className="relative grid grid-cols-[minmax(0,1fr)] items-start gap-12 max-lg:gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-[clamp(3rem,5vw,5rem)]">
           {/* Decorative exam "bubbles" scattered across the empty middle between
               the text column and the (right-aligned) demo card. Two tiers: a
               couple always in the safe gap, plus a few filling the wider space
@@ -132,7 +132,7 @@ export default async function LandingPage() {
               viewport beside the full demo card, at FULL readable type size (no
               zoom). Base/tablet spacing is untouched: below lg the hero stacks
               and scrolls, so it stays comfortably loose. */}
-          <div className="reveal-flat hero-left-fit min-w-0" style={{ "--reveal-delay": "0.05s" } as CSSProperties}>
+          <div className="reveal-flat hero-left-fit min-w-0 lg:pt-7" style={{ "--reveal-delay": "0.05s" } as CSSProperties}>
             <h1 className="mb-6 max-lg:mb-4 font-display text-4xl font-bold leading-[1.06] tracking-tight text-[#2C2C24] md:text-5xl lg:mb-4 lg:text-6xl">
               {t.rich("hero.headline", {
                 accent: (chunks) => <span className="text-[#5D7052]">{chunks}</span>,

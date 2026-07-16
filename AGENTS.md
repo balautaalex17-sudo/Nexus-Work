@@ -150,6 +150,8 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Lessons learned
 
+- **Desktop hero fold fitting uses real boxes, not zoom (2026-07-16).** Measure the headline, complete demo card, submit control, login line, and document width at every exact target viewport. Use equal grid tracks plus height-aware internal padding and reserved-row spacing; lowering a parent `min-height` alone cannot beat a taller child’s intrinsic height. Keep `zoom` and transform scaling out so painted dimensions match layout dimensions.
+
 - **Tall authentication forms should top-align (2026-07-16).** A form that fits while vertically centered can become clipped below the fold after adding another field. Keep horizontal centering, switch the content rail to `items-start`, use a small explicit top gap, and retain bottom padding so short viewports scroll naturally; verify at the user's exact viewport height.
 
 - **Account creation password confirmation (2026-07-16).** Keep confirmation opt-in on the shared auth form so login stays unchanged. Use one reveal toggle for both password fields, show an inline mismatch only after the confirmation field has been touched, set native custom validity to block the form immediately, and repeat the comparison in the server action before consuming auth quota or calling Supabase.
