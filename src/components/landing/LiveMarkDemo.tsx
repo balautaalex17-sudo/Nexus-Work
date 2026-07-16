@@ -175,26 +175,28 @@ export function LiveMarkDemo() {
       setHoveredOptionId(null);
       moveTo(optionRefs.current.get(exercise.correctOptionId) ?? null, 820, 0.08);
     });
-    after(4290, () => setHoveredOptionId(exercise.correctOptionId));
-    after(4780, () => {
+    after(4350, () => setHoveredOptionId(exercise.correctOptionId));
+    after(5000, () => {
       click();
       setPhase("chosen");
     });
-    after(5260, () => {
+    after(6000, () => {
       setHoveredOptionId(null);
       moveTo(submitRef.current, 640);
     });
-    after(6000, () => {
+    after(6740, () => {
       click();
+    });
+    after(6940, () => {
       setPhase("marked");
     });
-    after(6530, () => moveTo(verdictRef.current, 840, 0.1, 0.28));
-    after(7330, () => setFeedbackFocused(true));
-    after(8560, () => {
+    after(7380, () => moveTo(verdictRef.current, 840, 0.1, 0.28));
+    after(8320, () => setFeedbackFocused(true));
+    after(9500, () => {
       setFeedbackFocused(false);
       moveTo(headerRef.current, 760, 0.92, 0.5);
     });
-    after(9500, () => {
+    after(10400, () => {
       resetVisibleState();
       setExerciseIndex((index) => (index + 1) % LIVE_MARK_EXERCISES.length);
     });
