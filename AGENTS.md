@@ -150,6 +150,8 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Lessons learned
 
+- **Account creation password confirmation (2026-07-16).** Keep confirmation opt-in on the shared auth form so login stays unchanged. Use one reveal toggle for both password fields, show an inline mismatch only after the confirmation field has been touched, set native custom validity to block the form immediately, and repeat the comparison in the server action before consuming auth quota or calling Supabase.
+
 - **Transparent illustrated logo replacement (2026-07-15).** Remove only near-white pixels connected to the outer canvas so enclosed white book pages and pale watercolor details remain opaque. Generate a versioned 192px transparent WebP for sharp 3× mobile rendering plus the existing 192/512/Apple icon sizes, and render it with `object-contain` directly on the navigation surface without a tile, shadow, ring, or circular crop.
 
 - **Mobile wordmark visibility (2026-07-15).** Keep the product name visible in the landing header instead of hiding it below 400px. Fit long localized auth actions with a 40px emblem below 360px and 44px on normal phones, an 11–12px wordmark that may wrap only below 360px, and tighter action padding; then verify both brand and primary action retain 44px touch targets with zero page/nav overflow.

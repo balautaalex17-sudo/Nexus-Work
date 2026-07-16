@@ -97,6 +97,11 @@ export async function updatePasswordAction(_: AuthState, formData: FormData): Pr
 export async function signupAction(_: AuthState, formData: FormData): Promise<AuthState> {
   const email = String(formData.get("email") ?? "");
   const password = String(formData.get("password") ?? "");
+  const confirmPassword = String(formData.get("confirmPassword") ?? "");
+
+  if (password !== confirmPassword) {
+    return { error: "The two passwords do not match." };
+  }
 
   const quota = await consumeAuthQuota();
   if (!quota.allowed) {

@@ -28,9 +28,11 @@ export default async function SignupPage() {
         <Card shapeIndex={2} className="w-full max-w-md px-8 md:px-12 py-12">
           <AuthForm
             title={t("signup.title")}
+            subtitle={t("signup.subtitle")}
             submitLabel={t("signup.submit")}
             action={signupAction}
             passwordAutoComplete="new-password"
+            requiresPasswordConfirmation
           />
           <p className="mt-8 pt-6 border-t border-dashed border-[#DED8CF] text-sm text-[#676256]">
             {t("signup.haveAccount")}{" "}
