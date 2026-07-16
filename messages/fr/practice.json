@@ -253,6 +253,7 @@
   },
   "listeningStatus": {
     "preparing": "Préparation de l'audio…",
+    "preparingRest": "Préparation du reste de l'audio…",
     "unavailable": "Audio indisponible — lisez la transcription ci-dessous."
   },
   "player": {
@@ -263,7 +264,8 @@
     "playbackSpeed": "Vitesse de lecture {rate}× — touchez pour changer",
     "playbackSpeedTitle": "Vitesse de lecture",
     "seek": "Avancer",
-    "volume": "Volume"
+    "volume": "Volume",
+    "buffering": "Chargement…"
   },
   "writing": {
     "task": "Tâche.",

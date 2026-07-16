@@ -9,10 +9,10 @@ import { listeningPart1Zod } from "@/lib/exercises/types";
 import {
   useListeningAudio,
   segmentLineKeys,
-  segmentHasAudio,
   SequencePlayer,
   AudioStatusNotice,
 } from "@/components/exercises/listeningAudio";
+import { segmentAudioState, segmentShowsPlayer } from "@/lib/listening/audioKeys";
 import type { z } from "zod";
 
 type Listening = z.infer<typeof listeningPart1Zod>;
@@ -67,7 +67,7 @@ export function Listening({
   const [localResults, setLocalResults] = useState<Record<string, boolean>>(results ?? {});
   const [retryingKey, setRetryingKey] = useState<string | null>(null);
 
-  const { urls: audioUrls, status: audioStatus } = useListeningAudio(exercise);
+  const { urls: audioUrls, status: audioStatus, failedKeys } = useListeningAudio(exercise);
 
   const range = PART_QUESTION_RANGE.listening_part1;
   const isReview = mode === "review";
@@ -97,7 +97,7 @@ export function Listening({
             const interactive = !isReview || isRetrying;
 
             const lineKeys = segmentLineKeys(extract.id, extract.lines);
-            const extractHasAudio = segmentHasAudio(audioStatus, audioUrls, lineKeys);
+            const segState = segmentAudioState(audioUrls, failedKeys, lineKeys);
 
             return (
               <section key={extract.id} className="reading-question-card">
@@ -106,11 +106,17 @@ export function Listening({
                   {extract.contextPrompt}
                 </p>
 
-                {extractHasAudio && audioUrls ? (
-                  <SequencePlayer lineKeys={lineKeys} urls={audioUrls} />
+                {segmentShowsPlayer(audioUrls, segState, lineKeys) ? (
+                  <SequencePlayer
+                    lineKeys={lineKeys}
+                    urls={audioUrls!}
+                    warming={segState === "playable"}
+                  />
                 ) : null}
 
-                {audioStatus === "failed" ? <Transcript extract={extract} /> : null}
+                {audioStatus === "failed" || segState === "failed" ? (
+                  <Transcript extract={extract} />
+                ) : null}
 
                 <p style={{ marginBottom: 12, fontWeight: 600 }}>{extract.question}</p>
 

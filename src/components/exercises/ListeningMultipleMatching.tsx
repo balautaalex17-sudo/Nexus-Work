@@ -9,10 +9,10 @@ import { listeningPart3Zod, partIdByType } from "@/lib/exercises/types";
 import {
   useListeningAudio,
   segmentLineKeys,
-  segmentHasAudio,
   SequencePlayer,
   AudioStatusNotice,
 } from "@/components/exercises/listeningAudio";
+import { segmentAudioState, segmentShowsPlayer } from "@/lib/listening/audioKeys";
 import type { z } from "zod";
 
 type Part3 = z.infer<typeof listeningPart3Zod>;
@@ -58,7 +58,7 @@ export function ListeningMultipleMatching({
   const [localResults, setLocalResults] = useState<Record<string, boolean>>(results ?? {});
   const [retryingKey, setRetryingKey] = useState<string | null>(null);
 
-  const { urls: audioUrls, status: audioStatus } = useListeningAudio(exercise);
+  const { urls: audioUrls, status: audioStatus, failedKeys } = useListeningAudio(exercise);
 
   // partId-aware so this renderer serves both listening_part3 and the DELE
   // matching slug, each showing its own (English vs Spanish) heading/numbering.
@@ -103,7 +103,7 @@ export function ListeningMultipleMatching({
             const interactive = !isReview || isRetrying;
 
             const lineKeys = segmentLineKeys(extract.id, extract.lines);
-            const extractHasAudio = segmentHasAudio(audioStatus, audioUrls, lineKeys);
+            const segState = segmentAudioState(audioUrls, failedKeys, lineKeys);
 
             return (
               <section key={extract.id} className="reading-question-card">
@@ -113,11 +113,17 @@ export function ListeningMultipleMatching({
                   {`${t("speakerNumber", { n: index + 1 })} — ${extract.speaker.role}`}
                 </p>
 
-                {extractHasAudio && audioUrls ? (
-                  <SequencePlayer lineKeys={lineKeys} urls={audioUrls} />
+                {segmentShowsPlayer(audioUrls, segState, lineKeys) ? (
+                  <SequencePlayer
+                    lineKeys={lineKeys}
+                    urls={audioUrls!}
+                    warming={segState === "playable"}
+                  />
                 ) : null}
 
-                {audioStatus === "failed" ? <Transcript extract={extract} /> : null}
+                {audioStatus === "failed" || segState === "failed" ? (
+                  <Transcript extract={extract} />
+                ) : null}
 
                 <div className="reading-options">
                   {data.options.map((option, optionIndex) => {

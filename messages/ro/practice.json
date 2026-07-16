@@ -253,6 +253,7 @@
   },
   "listeningStatus": {
     "preparing": "Se pregătește audio…",
+    "preparingRest": "Se pregătește restul audio…",
     "unavailable": "Audio indisponibil — citește transcrierea de mai jos."
   },
   "player": {
@@ -263,7 +264,8 @@
     "playbackSpeed": "Viteză de redare {rate}× — atinge pentru a schimba",
     "playbackSpeedTitle": "Viteză de redare",
     "seek": "Derulează",
-    "volume": "Volum"
+    "volume": "Volum",
+    "buffering": "Se încarcă…"
   },
   "writing": {
     "task": "Sarcină.",
