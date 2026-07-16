@@ -133,10 +133,15 @@ export function LiveMarkDemo() {
       if (!card || !element) return;
       const cardRect = card.getBoundingClientRect();
       const targetRect = element.getBoundingClientRect();
+      // DOM rectangles are measured after the desktop `zoom`, while translate()
+      // uses the card's unzoomed coordinate system. Convert the screen-space
+      // target back to local coordinates so the cursor lands on the element.
+      const scaleX = card.offsetWidth > 0 ? cardRect.width / card.offsetWidth : 1;
+      const scaleY = card.offsetHeight > 0 ? cardRect.height / card.offsetHeight : 1;
       setCursorDuration(duration);
       setCursor({
-        x: targetRect.left - cardRect.left + targetRect.width * xFraction,
-        y: targetRect.top - cardRect.top + targetRect.height * yFraction,
+        x: (targetRect.left - cardRect.left + targetRect.width * xFraction) / scaleX,
+        y: (targetRect.top - cardRect.top + targetRect.height * yFraction) / scaleY,
       });
     };
     const moveToPoint = (xFraction: number, yFraction: number, duration: number) => {
@@ -210,7 +215,7 @@ export function LiveMarkDemo() {
 
   return (
     <div
-      className="landing-exercise-demo flex min-w-0 w-full max-w-lg flex-col gap-4 lg:max-w-xl"
+      className="landing-exercise-demo flex min-w-0 w-full max-w-lg flex-col gap-3 lg:max-w-xl"
       data-testid="live-mark-demo"
       data-exercise-id={exercise.id}
       data-phase={view.marked ? "marked" : phase}
@@ -236,7 +241,7 @@ export function LiveMarkDemo() {
             onClick={() => selectExercise(index)}
             onKeyDown={(event) => handleTabKeyDown(event, index)}
             className={cn(
-              "min-h-11 flex-none snap-start rounded-full px-4 py-2 text-[12px] font-bold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5D7052]",
+              "flex-none snap-start rounded-full px-3 py-1 text-[12px] font-bold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5D7052] max-lg:min-h-11 max-lg:px-4 max-lg:py-2 max-lg:text-[13px]",
               index === exerciseIndex
                 ? "bg-[#5D7052] text-white"
                 : "bg-[#5D7052]/[0.07] text-[#5C5C50] hover:bg-[#5D7052]/15",
@@ -281,7 +286,7 @@ export function LiveMarkDemo() {
             {exercise.instruction}
           </p>
 
-          <div className="mt-4 flex min-h-[192px] flex-col justify-center sm:min-h-[149px]">
+          <div className="mt-4 flex min-h-[192px] flex-col justify-center sm:min-h-[132px]">
             {exercise.context ? (
               <div className="rounded-xl bg-[#F5F1E8] px-3 py-2.5">
                 <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#6E6A5B]">
@@ -298,7 +303,7 @@ export function LiveMarkDemo() {
             </p>
           </div>
 
-          <ul className="mt-3 min-h-[186px] space-y-1.5">
+          <ul className="mt-3 min-h-[162px] space-y-1.5">
             {exercise.options.map((option) => {
               const isSelected = view.selectedOptionId === option.id;
               const isCorrect = view.marked && option.id === exercise.correctOptionId;
@@ -366,6 +371,7 @@ export function LiveMarkDemo() {
             </span>
             <span
               ref={submitRef}
+              data-testid="live-mark-submit"
               className={cn(
                 "inline-flex min-h-11 items-center rounded-full px-4 text-xs font-bold transition-colors duration-200",
                 view.marked ? "bg-[#5D7052]/10 text-[#5D7052]" : "bg-[#5D7052] text-white",
@@ -394,6 +400,7 @@ export function LiveMarkDemo() {
             </svg>
             <div
               ref={verdictRef}
+              data-testid="live-mark-feedback"
               className={cn(
                 "lm-verdict mt-4 rounded-2xl border border-[#5D7052]/20 bg-[#5D7052]/[0.05] p-3.5 transition-[box-shadow] duration-200",
                 view.marked && "lm-verdict--on",

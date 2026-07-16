@@ -150,6 +150,8 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Lessons learned
 
+- **Cursor coordinates inside a CSS-zoomed demo need scale conversion (2026-07-16).** `getBoundingClientRect()` returns post-zoom screen pixels, while `transform: translate()` consumes the element's unzoomed local CSS pixels. Convert each target delta by `cardRect.width / card.offsetWidth` and `cardRect.height / card.offsetHeight`; a CDP probe at the rendered desktop zoom confirmed the cursor hotspot lands within about 1px of the option, submit button, and feedback card. Keep compact desktop tabs separate from mobile accessibility: small pills at `lg`, `min-h-11` only below `lg` where touch targets matter.
+
 - **Placement mistakes reuse the review log without polluting graded history (2026-07-16).** Keep adaptive placement sessions in `placement_sessions`, add the shared `mistake_log` JSON shape, and adapt those rows at the review boundary. A nullable new column is a useful legacy sentinel: old states store wrong item IDs but not selected options, so `null` means “reconstruct wrong prompts with a blank user answer,” while `[]` means the log has been initialized. Audit every mistake consumer when adding a source: full library, daily queue, exact retry, AI-similar retry, deletion, and custom drill-set resolution.
 
 - **Sticky action bars must clear the mobile tab bar (2026-07-16).** A `bottom-4` sticky footer can look fine on desktop while its primary button sits behind the fixed 68px phone navigation. Offset shared mobile action bars by the tab-bar height plus safe-area inset, keep their z-index below navigation, and verify the button's full bounding rectangle ends above the nav before resetting the viewport.

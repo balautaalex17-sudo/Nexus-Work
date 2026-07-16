@@ -258,13 +258,11 @@ section.landing-hero-fit {
   }
 }
 /* Keep the richer marked-paper demo compact on desktop without changing the
-   left hero column. Pre-zoom tab heights preserve a 44px rendered target. */
+   left hero column. Its tabs use the original compact desktop pill style; the
+   component restores 44px targets below the desktop breakpoint. */
 @media (min-width: 1024px) {
   .hero-demo-fit {
     zoom: 0.86;
-  }
-  .landing-exercise-demo [role="tab"] {
-    min-height: 52px;
   }
 }
 /* Short viewports scale only the demo more decisively. */
@@ -275,32 +273,20 @@ section.landing-hero-fit {
   .hero-demo-fit {
     zoom: 0.82;
   }
-  .landing-exercise-demo [role="tab"] {
-    min-height: 54px;
-  }
 }
 @media (min-width: 1024px) and (max-height: 790px) {
   .hero-demo-fit {
     zoom: 0.78;
-  }
-  .landing-exercise-demo [role="tab"] {
-    min-height: 57px;
   }
 }
 @media (min-width: 1024px) and (max-height: 730px) {
   .hero-demo-fit {
     zoom: 0.74;
   }
-  .landing-exercise-demo [role="tab"] {
-    min-height: 60px;
-  }
 }
 @media (min-width: 1024px) and (max-height: 700px) {
   .hero-demo-fit {
     zoom: 0.7;
-  }
-  .landing-exercise-demo [role="tab"] {
-    min-height: 63px;
   }
 }
 
