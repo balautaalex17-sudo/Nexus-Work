@@ -263,6 +263,8 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Lessons learned
 
+- **Transparent logo rasterization needs an explicit transparent resize background (2026-07-16).** In Sharp, `resize({ fit: "contain" })` fills its unused area with opaque black unless `background: { r: 0, g: 0, b: 0, alpha: 0 }` is set. Build one trimmed transparent master for the in-app mark, export separate cream-backed favicon/PWA sizes for system surfaces, and bump the service-worker cache when icon filenames stay unchanged so installed apps receive the replacement.
+
 - **Lift one animated grid column with responsive margin, not transform (2026-07-16).** When a two-column section heading sits outside the grid, the example column can inherit empty vertical space needed only by the text column. Use a breakpoint-specific negative top margin on that column to reclaim the space; do not add another `transform` to an element whose reveal animation already owns `transform`. Verify wide desktop alignment separately from mobile, where the content order should remain unchanged.
 
 - **Restore historical UI from its full vertical slice, not only the visible component (2026-07-16).** When a screenshot matches an older design, search all commits using a distinctive visible phrase, then restore the component together with its state/data module, timing owner, localized labels, and reduced-motion path. This avoids recreating a close-looking but behaviorally incomplete copy.
