@@ -119,7 +119,7 @@ export default async function LandingPage() {
           sits just under the flush nav with no dead band above it; keep the
           generous bottom padding. `!` because cn() is a plain join, not merge. */}
       <Section maxWidth="2xl" spacing="lg" className="overflow-hidden landing-hero-fit">
-        <div className="relative grid grid-cols-[minmax(0,1fr)] items-center gap-12 max-lg:gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.25fr)] lg:gap-24">
+        <div className="relative grid grid-cols-[minmax(0,1fr)] items-center gap-12 max-lg:gap-8 lg:items-start lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.25fr)] lg:gap-24">
           {/* Decorative exam "bubbles" scattered across the empty middle between
               the text column and the (right-aligned) demo card. Two tiers: a
               couple always in the safe gap, plus a few filling the wider space

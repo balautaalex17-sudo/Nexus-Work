@@ -257,39 +257,31 @@ section.landing-hero-fit {
     padding-top: 2.25rem;
   }
 }
-/* Short viewports: KEEP a comfortable gap below the floating (sticky top-4) nav
-   so it has real breathing room above the hero content (the eyebrow / exam tabs
-   / card header) - do NOT squeeze it to the minimum. Fit the fold instead by
-   scaling the demo card, and the left column only when the viewport is genuinely
-   too short to fit it at full size (so the left text stays 100% on all but the
-   shortest screens). */
+/* Short viewports: keep a comfortable gap below the floating nav, then scale the
+   demo more decisively. The hero columns align at the top on desktop, so the
+   complete left-hand promise remains visible instead of being vertically centred
+   against an oversized preview. */
 @media (min-width: 1024px) and (max-height: 860px) {
   section.landing-hero-fit {
     padding-top: 2.25rem;
   }
   .hero-demo-fit {
-    zoom: 0.95;
+    zoom: 0.88;
   }
 }
 @media (min-width: 1024px) and (max-height: 790px) {
   .hero-demo-fit {
-    zoom: 0.92;
+    zoom: 0.83;
   }
 }
 @media (min-width: 1024px) and (max-height: 730px) {
-  .hero-left-fit {
-    zoom: 0.95;
-  }
   .hero-demo-fit {
-    zoom: 0.88;
+    zoom: 0.78;
   }
 }
 @media (min-width: 1024px) and (max-height: 700px) {
-  .hero-left-fit {
-    zoom: 0.92;
-  }
   .hero-demo-fit {
-    zoom: 0.85;
+    zoom: 0.74;
   }
 }
 
