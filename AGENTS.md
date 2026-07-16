@@ -267,6 +267,7 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Lessons learned
 
+- **Speaking timer truthfulness (2026-07-16).** The visible countdown and `VoiceTurnDetector` must share the same unconditional hard cap. Conditioning the detector cap on prior voice activity can leave the UI at `0:00` while a silent or very quiet `MediaRecorder` keeps running; end at the cap and let the existing failed-turn recovery handle unusable audio.
 - **Teacher exam drafts need immutable content versions (2026-07-16).** Store every generate, regenerate, edit, and restore operation as a new owner-scoped `custom_tests` JSONB row, while allowing only version metadata such as locks and approval status to update in place. Freeze the validated exercises into the approved version so previews and student assignments launch the exact same questions; legacy spec-only custom tests can keep generating fresh exercises.
 - **Production merges must preserve current brand asset wiring (2026-07-16).** When integrating delayed UI work, keep `LogoMark` pointed at the opaque transparent PNG: an older WebP variant can silently reintroduce a washed mark. Merge master and queued feature history into a release branch, run type and production builds, then fast-forward master only after resolving shared stylesheet behavior.
 

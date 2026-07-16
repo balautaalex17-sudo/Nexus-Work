@@ -1104,6 +1104,21 @@ section.landing-hero-fit {
    product-wide switch below remains force-enabled. Their useful final states
    are set in React; this block removes travel and transition effects before
    hydration so no cursor or card motion can flash first. */
+@keyframes speaking-state-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.speaking-state-enter {
+  animation: speaking-state-enter 180ms var(--ease-out) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .landing-exercise-demo,
   .landing-exercise-demo *,
@@ -3120,6 +3135,10 @@ section.landing-hero-fit {
   .practice-preparation__skeleton,
   .practice-preparation__status-update,
   .exercise-ready-enter {
+    animation: none;
+  }
+
+  .speaking-state-enter {
     animation: none;
   }
 

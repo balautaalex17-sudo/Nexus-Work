@@ -96,13 +96,42 @@ export class VoiceTurnDetector {
       const silentFor = now - lastVoiceTs;
       const endBySilence =
         hasVoiced && elapsed >= this.minSpeechMs && silentFor >= this.silenceMs;
-      const endByMax = hasVoiced && elapsed >= this.maxTurnMs;
+      // The visible timer and recorder must agree even when the candidate stays
+      // silent or speaks below the detector threshold.
+      const endByMax = elapsed >= this.maxTurnMs;
 
       if (!ended && (endBySilence || endByMax)) {
         ended = true;
         this.stopWindow();
         onTurnEnd();
       }
+    }, 60);
+  }
+
+  /**
+   * Monitor the live input without opening a scored speaking turn. The setup
+   * screen uses this to confirm permission, device availability, and level
+   * before the learner starts the examiner loop.
+   */
+  monitor() {
+    this.ensureGraph();
+    void this.ctx?.resume();
+    const analyser = this.analyser!;
+    const data = this.data!;
+    let noiseFloor = 0.02;
+
+    this.stopWindow();
+    this.timer = setInterval(() => {
+      analyser.getByteTimeDomainData(data);
+      let sum = 0;
+      for (let i = 0; i < data.length; i += 1) {
+        const v = (data[i] - 128) / 128;
+        sum += v * v;
+      }
+      const rms = Math.sqrt(sum / data.length);
+      const speaking = rms > noiseFloor * 2 + 0.012;
+      if (!speaking) noiseFloor = noiseFloor * 0.95 + rms * 0.05;
+      this.onLevel?.(rms, speaking);
     }, 60);
   }
 
