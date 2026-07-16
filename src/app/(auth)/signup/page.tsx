@@ -16,6 +16,13 @@ export default async function SignupPage() {
           { shape: 3, color: "#E6DCCD", size: 420, bottom: "-180px", left: "-140px", opacity: 0.5 },
         ]}
       />
+      <Link
+        href="/"
+        className="absolute left-[clamp(2rem,8vw,9rem)] top-10 z-10 hidden items-center gap-3 border-b-0 lg:inline-flex"
+      >
+        <LogoMark size={36} />
+        <span className="font-display text-xl font-semibold italic text-[#2C2C24]">{t("brand")}</span>
+      </Link>
       <header className="px-4 pt-8 sm:px-6 lg:hidden">
         <div className="mx-auto w-full max-w-7xl">
           <Link href="/" className="inline-flex items-center gap-3 border-b-0">
