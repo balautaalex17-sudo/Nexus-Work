@@ -30,9 +30,8 @@
   "demo": {
     "chooseExam": "Alege un examen",
     "answerGap": "Spațiu pentru răspuns",
-    "submit": "Trimite",
-    "marked": "Corectat",
-    "addToNotes": "+ Adaugă la notițe"
+    "submit": "Trimite testul",
+    "marked": "Corectat"
   },
   "exams": {
     "eyebrow": "Creat pentru examene reale"
@@ -111,32 +110,39 @@
     "title10": "Revenirea trenului de noapte"
   },
   "journey": {
-    "eyebrow": "Parcursul tău, un singur test",
-    "heading": "Fiecare test finalizat îți urcă scorul de pregătire.",
+    "eyebrow": "De la test la următorul exercițiu",
+    "heading": "Fiecare răspuns devine un pas următor bine țintit.",
     "generated": {
       "title": "Adaptat nivelului tău",
       "body": "Se potrivește examenului tău, nivelului țintă și greșelilor pe care le repeți."
     },
     "marked": {
-      "title": "Corectat cu explicații",
-      "body": "Vezi scorul și de ce fiecare răspuns e corect, imediat."
+      "title": "Trimis și punctat",
+      "body": "Trimiți o dată, apoi revezi testul corectat."
     },
     "captured": {
-      "title": "Greșeală reținută",
-      "body": "O reținem, ca să n-o repeți."
+      "title": "Răspuns exact comparat",
+      "body": "Vezi ce ai scris alături de răspunsul acceptat."
     },
     "drilled": {
-      "title": "Exersezi exact ce trebuie",
-      "body": "Exersăm exact tipurile de întrebări la care ești slab."
+      "title": "Greșeală salvată automat",
+      "body": "Răspunsurile greșite sunt adăugate la Greșeli pentru practică țintită."
     },
     "readiness": {
-      "title": "Pregătirea crește",
-      "body": "Vezi scorul de pregătire crescând după fiecare test."
+      "title": "Alt exercițiu, aceeași abilitate",
+      "body": "Deschizi un exercițiu nou din aceeași parte a examenului."
     }
   },
   "journeyCard": {
     "part": "Partea {n}",
     "questions": "Întrebările {range}",
+    "result": "Rezultat",
+    "incorrect": "Incorect",
+    "youWrote": "Ai scris",
+    "answer": "Răspuns",
+    "why": "De ce",
+    "savedToMistakes": "Salvat la Greșeli",
+    "practiceAnother": "Exersează încă o Parte 3",
     "nextQuestion": "Întrebarea următoare",
     "whyCorrect": "De ce este corect",
     "tag": "Gramatică · Tipare verbale",

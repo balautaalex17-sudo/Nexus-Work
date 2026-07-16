@@ -279,7 +279,7 @@ export default async function LandingPage() {
           ahead of Speaking/Learn Showcase so the core loop is explained
           before the deeper features. */}
       <Section maxWidth="2xl" spacing="default" id="how-it-works" className="scroll-mt-24">
-        <Reveal className="mb-10 md:mb-14">
+        <Reveal className="mb-7 md:mb-10">
           <p className="eyebrow mb-3 md:mb-4">{t("journey.eyebrow")}</p>
           <h2 className="max-w-2xl font-display text-3xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
             {t("journey.heading")}

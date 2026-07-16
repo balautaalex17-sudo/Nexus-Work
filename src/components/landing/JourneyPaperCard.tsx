@@ -3,300 +3,335 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { prefersReducedMotion } from "@/lib/motion";
-
-// The journey "marked paper" card. Its beats are LOCKED to the stepper's numbers
-// 1..5 — JourneyShowcase owns the single clock (the `step` index) and drives this
-// card — so each number lighting up runs its matching beat, and the simulated
-// cursor visibly TRAVELS to its target before acting:
-//   step 0 · "1 Generated" → fresh question, blank pulses, cursor drifts to the choices
-//   step 1 · "2 Marked"    → cursor moves to B, clicks, the paper marks (B wrong / C right)
-//   step 2 · "3 Mistake"   → cursor moves to the "Your mistake" block, it highlights
-//   step 3 · "4 Drilled"   → cursor moves to the "Learn this →" pill, it highlights
-//   step 4 · "5 Readiness" → cursor moves to "Next question", clicks, the count ticks up
-//   step -1 · reset        → cursor glides back to the question, everything clears
-// The pace is intentionally slow so each move completes and reads. Lightweight
-// (one cursor element + a ripple, transform/opacity only). Reduced motion shows
-// the final marked state with no cursor.
-
-const OPTIONS = [
-  { letter: "A", text: "reduce costs" },
-  { letter: "B", text: "reduced costs", chosen: true },
-  { letter: "C", text: "reducing costs", correct: true },
-  { letter: "D", text: "reduce cost" },
-];
-
-// Lead after a cursor move so the action lands AFTER the cursor has visibly
-// arrived (the glide is ~0.95s — see the cursor transition below).
-const ARRIVE = 1150;
+import { userPrefersReducedMotion } from "@/lib/motion";
+import {
+  JOURNEY_DEMO_COPY,
+  JOURNEY_WORD_FORMATION_ITEMS,
+  createJourneyDemoState,
+  createReducedMotionJourneyState,
+  type JourneyDemoState,
+} from "@/components/landing/journeyDemoData";
 
 export function JourneyPaperCard({ shown, step }: { shown: boolean; step: number }) {
   const t = useTranslations("landing");
   const cardRef = useRef<HTMLDivElement>(null);
-  const optionBRef = useRef<HTMLLIElement>(null);
-  const mistakeRef = useRef<HTMLDivElement>(null);
-  const learnRef = useRef<HTMLSpanElement>(null);
-  const nextRef = useRef<HTMLSpanElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const instructionRef = useRef<HTMLParagraphElement>(null);
+  const baseWordRef = useRef<HTMLSpanElement>(null);
+  const answerRef = useRef<HTMLInputElement>(null);
+  const submitRef = useRef<HTMLSpanElement>(null);
+  const comparisonRef = useRef<HTMLDivElement>(null);
+  const savedRef = useRef<HTMLSpanElement>(null);
+  const practiceAnotherRef = useRef<HTMLSpanElement>(null);
 
+  const [demoState, setDemoState] = useState<JourneyDemoState>(createJourneyDemoState);
   const [cursor, setCursor] = useState({ x: 0, y: 0 });
+  const [cursorDuration, setCursorDuration] = useState(720);
   const [cursorOn, setCursorOn] = useState(false);
   const [clicking, setClicking] = useState(false);
-  const [chosen, setChosen] = useState(false);
-  const [marked, setMarked] = useState(false);
-  const [mistakeFocus, setMistakeFocus] = useState(false);
-  const [drillFocus, setDrillFocus] = useState(false);
-  const [progress, setProgress] = useState(8);
 
-  // Run the beat for the current `step`. Each interactive step MOVES the cursor,
-  // then acts after ARRIVE so the move is visibly complete first. Short
-  // within-step timers are cleaned up when `step` changes.
+  const item = JOURNEY_WORD_FORMATION_ITEMS[demoState.itemIndex];
+
   useEffect(() => {
     if (!shown) {
       setCursorOn(false);
-      setChosen(false);
-      setMarked(false);
-      setMistakeFocus(false);
-      setDrillFocus(false);
-      setProgress(8);
+      setDemoState(createJourneyDemoState());
       return;
     }
-    if (prefersReducedMotion()) {
-      setChosen(true);
-      setMarked(true);
+    if (userPrefersReducedMotion()) {
       setCursorOn(false);
+      setDemoState(createReducedMotionJourneyState());
       return;
     }
+
     const timers: ReturnType<typeof setTimeout>[] = [];
-    const after = (ms: number, fn: () => void) => {
-      timers.push(setTimeout(fn, ms));
+    const after = (ms: number, action: () => void) => {
+      timers.push(setTimeout(action, ms));
+    };
+    const updateState = (patch: Partial<JourneyDemoState>) => {
+      setDemoState((current) => ({ ...current, ...patch }));
     };
     const click = () => {
       setClicking(true);
-      after(240, () => setClicking(false));
+      after(180, () => setClicking(false));
     };
-    const moveTo = (el: HTMLElement | null) => {
+    const moveTo = (
+      element: HTMLElement | null,
+      duration: number,
+      xFraction = 0.5,
+      yFraction = 0.5,
+    ) => {
       const card = cardRef.current;
-      if (!card || !el) return;
-      const c = card.getBoundingClientRect();
-      const r = el.getBoundingClientRect();
-      setCursor({ x: r.left - c.left + r.width / 2, y: r.top - c.top + r.height / 2 });
-    };
-    const moveToPoint = (fx: number, fy: number) => {
-      const card = cardRef.current;
-      if (card) setCursor({ x: card.clientWidth * fx, y: card.clientHeight * fy });
+      if (!card || !element) return;
+      const cardRect = card.getBoundingClientRect();
+      const targetRect = element.getBoundingClientRect();
+      const scaleX = card.offsetWidth > 0 ? cardRect.width / card.offsetWidth : 1;
+      const scaleY = card.offsetHeight > 0 ? cardRect.height / card.offsetHeight : 1;
+      setCursorDuration(duration);
+      setCursor({
+        x: (targetRect.left - cardRect.left + targetRect.width * xFraction) / scaleX,
+        y: (targetRect.top - cardRect.top + targetRect.height * yFraction) / scaleY,
+      });
     };
 
     setCursorOn(true);
 
     switch (step) {
       case 0: {
-        // 1 · Generated for you — fresh question, blank pulses, cursor drifts in.
-        setChosen(false);
-        setMarked(false);
-        setMistakeFocus(false);
-        setDrillFocus(false);
-        setProgress(8);
-        moveToPoint(0.42, 0.42);
+        setDemoState(createJourneyDemoState());
+        moveTo(instructionRef.current, 620, 0.92);
+        after(820, () => moveTo(baseWordRef.current, 640, 0.5));
+        after(1570, () => moveTo(answerRef.current, 620, 0.86));
         break;
       }
       case 1: {
-        // 2 · Marked with explanation — cursor to B, click, mark the paper.
-        moveTo(optionBRef.current);
-        after(ARRIVE, () => {
+        updateState({ mistakeFocused: false, drillFocused: false });
+        moveTo(answerRef.current, 620, 0.86);
+        after(680, () => {
           click();
-          setChosen(true);
+          updateState({ answer: JOURNEY_WORD_FORMATION_ITEMS[0].demoWrongAnswer });
         });
-        after(ARRIVE + 360, () => setMarked(true));
+        after(1250, () => moveTo(submitRef.current, 650));
+        after(1980, () => {
+          click();
+          updateState({ marked: true });
+        });
         break;
       }
       case 2: {
-        // 3 · Mistake captured — cursor to the "Your mistake" block, highlight.
-        setChosen(true);
-        setMarked(true);
-        setDrillFocus(false);
-        moveTo(mistakeRef.current);
-        after(ARRIVE, () => setMistakeFocus(true));
+        updateState({
+          itemIndex: 0,
+          answer: JOURNEY_WORD_FORMATION_ITEMS[0].demoWrongAnswer,
+          marked: true,
+          drillFocused: false,
+        });
+        moveTo(comparisonRef.current, 760, 0.1, 0.28);
+        after(760, () => updateState({ mistakeFocused: true }));
         break;
       }
       case 3: {
-        // 4 · Drilled smart — cursor to the "Learn this" pill, highlight.
-        setMistakeFocus(false);
-        moveTo(learnRef.current);
-        after(ARRIVE, () => setDrillFocus(true));
+        updateState({ mistakeFocused: false });
+        moveTo(savedRef.current, 660, 0.5);
+        after(680, () => updateState({ drillFocused: true }));
         break;
       }
       case 4: {
-        // 5 · Readiness climbs — cursor to "Next question", click, count ticks up.
-        setDrillFocus(false);
-        moveTo(nextRef.current);
-        after(ARRIVE, () => click());
-        after(ARRIVE + 360, () => setProgress(9));
+        updateState({ drillFocused: false });
+        moveTo(practiceAnotherRef.current, 700, 0.5);
+        after(760, click);
+        after(980, () => {
+          setDemoState({
+            ...createJourneyDemoState(),
+            itemIndex: 1,
+          });
+        });
+        after(1300, () => moveTo(answerRef.current, 720, 0.86));
         break;
       }
       default: {
-        // -1 reset — glide back to the question and clear before the next climb.
-        moveToPoint(0.5, 0.16);
-        setChosen(false);
-        setMarked(false);
-        setMistakeFocus(false);
-        setDrillFocus(false);
-        setProgress(8);
+        setDemoState(createJourneyDemoState());
+        moveTo(headerRef.current, 760, 0.9, 0.5);
       }
     }
+
     return () => timers.forEach(clearTimeout);
   }, [shown, step]);
 
   return (
-    <div ref={cardRef} className="journey-card relative rounded-[1.75rem] border border-[#ECE6DC] bg-[#FFFDF8] p-6 shadow-[0_30px_60px_-30px_rgba(44,44,36,0.3)] sm:p-8 lg:p-9">
-      <div className="grid gap-6 md:grid-cols-[1.2fr_1fr] lg:gap-8">
-        <div>
-          <div className="mb-1 flex items-baseline gap-2">
+    <div
+      ref={cardRef}
+      className="landing-exercise-demo journey-card relative rounded-[1.75rem] border border-[#ECE6DC] bg-[#FFFDF8] p-6 shadow-[0_30px_60px_-30px_rgba(44,44,36,0.3)] sm:p-8 lg:p-9"
+      data-testid="journey-demo"
+      data-item-id={item.id}
+      data-marked={demoState.marked ? "true" : "false"}
+    >
+      <div className="grid md:grid-cols-[1.08fr_0.92fr] md:gap-7 lg:gap-9">
+        <div
+          className={cn(
+            "col-start-1 row-start-1 transition-[opacity,transform] duration-300",
+            demoState.marked && "max-md:pointer-events-none max-md:translate-y-1 max-md:opacity-0",
+          )}
+        >
+          <div ref={headerRef} className="mb-1 flex items-baseline gap-2">
             <span className="rounded-md bg-[#5D7052]/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#5D7052]">
-              {t("journeyCard.part", { n: 1 })}
+              {JOURNEY_DEMO_COPY.part}
             </span>
-            <span className="font-display text-[15px] font-semibold text-[#2C2C24]">Reading &amp; Use of English</span>
+            <span className="font-display text-[15px] font-semibold text-[#2C2C24]">
+              {JOURNEY_DEMO_COPY.paper}
+            </span>
           </div>
-          <p className="text-xs text-[#6E6A5B]">{t("journeyCard.questions", { range: "1–8" })}</p>
-          <p className="mt-4 text-[15px] leading-relaxed text-[#2C2C24]">
-            <span className="mr-2 font-bold text-[#676256]">1</span>
-            The new policy aims to{" "}
-            <span
-              className={cn(
-                "mx-0.5 inline-block min-w-[64px] border-b-2 align-middle transition-colors duration-300",
-                step === 0 ? "animate-pulse border-[#5D7052]" : "border-[#DED8CF]",
-              )}
-            />
+          <p className="text-xs text-[#6E6A5B]">{JOURNEY_DEMO_COPY.range}</p>
+          <p ref={instructionRef} className="mt-3 text-[13px] leading-relaxed text-[#676256]">
+            {JOURNEY_DEMO_COPY.instruction}
           </p>
-          <ul className="mt-4 space-y-1.5">
-            {OPTIONS.map((opt) => {
-              const bWrong = opt.chosen && marked;
-              const bChosen = opt.chosen && chosen && !marked;
-              const cCorrect = opt.correct && marked;
-              return (
-                <li
-                  key={opt.letter}
-                  ref={opt.chosen ? optionBRef : undefined}
+
+          <div className="mt-5 rounded-xl bg-[#F5F1E8] p-3.5">
+            <div className="flex items-start gap-3">
+              <span className="mt-1 flex h-6 w-6 flex-none items-center justify-center rounded-full bg-white text-[11px] font-bold text-[#676256]">
+                {item.questionNumber}
+              </span>
+              <p className="min-w-0 flex-1 text-[15px] leading-[2.15] text-[#2C2C24]">
+                {item.before}{" "}
+                <input
+                  ref={answerRef}
+                  readOnly
+                  tabIndex={-1}
+                  spellCheck={false}
+                  aria-label={`Answer for question ${item.questionNumber}`}
+                  value={demoState.answer}
                   className={cn(
-                    "flex items-center gap-3 rounded-xl border px-3 py-2 transition-colors duration-300",
-                    bWrong
-                      ? "border-[#A85448]/40 bg-[#A85448]/[0.06]"
-                      : cCorrect
-                        ? "border-[#5D7052]/40 bg-[#5D7052]/[0.07]"
-                        : bChosen
-                          ? "border-[#5D7052]/40"
-                          : "border-transparent",
+                    "h-9 w-[132px] rounded-md border bg-white px-2 text-center text-[14px] font-semibold outline-none transition-[border-color,background-color,color] duration-200",
+                    demoState.marked
+                      ? "border-[#A85448] bg-[#A85448]/[0.04] text-[#A85448]"
+                      : demoState.answer
+                        ? "border-[#5D7052] text-[#2C2C24]"
+                        : "border-[#CFC6B9] text-[#2C2C24]",
                   )}
-                >
-                  <span
-                    className={cn(
-                      "flex h-6 w-6 flex-none items-center justify-center rounded-full text-[11px] font-bold transition-colors duration-300",
-                      bWrong
-                        ? "border-2 border-[#A85448] text-[#A85448]"
-                        : cCorrect
-                          ? "border-2 border-[#5D7052] text-[#5D7052]"
-                          : bChosen
-                            ? "bg-[#5D7052] text-white"
-                            : "border border-[#DED8CF] text-[#676256]",
-                    )}
-                  >
-                    {opt.letter}
-                  </span>
-                  <span className="text-[14px] text-[#5C5C50]">{opt.text}</span>
-                  {cCorrect ? (
-                    <span className="lm-badge ml-auto flex h-6 w-6 flex-none items-center justify-center rounded-full bg-[#5D7052]">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M5 13l4 4L19 7" />
-                      </svg>
-                    </span>
-                  ) : bWrong ? (
-                    <span className="lm-badge ml-auto flex h-6 w-6 flex-none items-center justify-center rounded-full bg-[#A85448]">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round">
-                        <path d="M6 6l12 12M18 6L6 18" />
-                      </svg>
-                    </span>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-          <div className="mt-5 flex items-center justify-between border-t border-[#F0EBE2] pt-4 text-xs">
-            <span
-              className={cn(
-                "font-semibold tabular-nums transition-colors duration-300",
-                step === 4 ? "text-[#5D7052]" : "text-[#6E6A5B]",
-              )}
-            >
-              {progress} / 56
+                />
+                {item.after}
+              </p>
+            </div>
+            <div className="mt-3 flex items-center justify-end gap-2 border-t border-[#E6DED1] pt-3">
+              <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#817B6E]">
+                Base word
+              </span>
+              <span
+                ref={baseWordRef}
+                className="rounded-md bg-white px-2.5 py-1 text-[12px] font-bold tracking-[0.08em] text-[#5D7052]"
+              >
+                {item.baseWord}
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-5 flex items-center justify-between border-t border-[#F0EBE2] pt-4">
+            <span className="text-xs font-semibold tabular-nums text-[#6E6A5B]">
+              {item.marks}
             </span>
             <span
-              ref={nextRef}
+              ref={submitRef}
               className={cn(
-                "rounded-md px-1 font-semibold transition-colors duration-300",
-                step === 4 ? "bg-[#5D7052]/10 text-[#5D7052]" : "text-[#676256]",
+                "inline-flex min-h-11 items-center rounded-full px-4 text-xs font-bold transition-colors duration-200",
+                demoState.marked ? "bg-[#5D7052]/10 text-[#5D7052]" : "bg-[#5D7052] text-white",
               )}
             >
-              {t("journeyCard.nextQuestion")} →
+              {demoState.marked ? `${t("demo.marked")} ✓` : t("demo.submit")}
             </span>
           </div>
         </div>
 
-        {/* Explanation — fades in once the paper is marked. Below `lg` the card
-            stacks into one column, so while unmarked this block would sit as
-            reserved-but-invisible whitespace under the question; collapse it
-            to zero height there (mobile/tablet only — `lg`+ is untouched, the
-            two-column layout already has room and never showed this). */}
         <div
           className={cn(
-            "space-y-4 border-t border-[#F0EBE2] pt-5 transition-all duration-500 md:border-l md:border-t-0 md:pl-6 md:pt-0",
-            !marked && "max-lg:h-0 max-lg:overflow-hidden max-lg:!border-t-0 max-lg:!pt-0",
+            "col-start-1 row-start-1 space-y-4 transition-[opacity,transform] duration-300 md:col-start-2 md:border-l md:border-[#F0EBE2] md:pl-7",
+            demoState.marked
+              ? "translate-y-0 opacity-100"
+              : "pointer-events-none translate-y-1 opacity-0",
           )}
-          style={{ opacity: marked ? 1 : 0, transform: marked ? "translateY(0)" : "translateY(6px)" }}
-          aria-hidden={!marked}
+          aria-hidden={!demoState.marked}
         >
-          <div>
-            <p className="text-[13px] font-bold text-[#2C2C24]">{t("journeyCard.whyCorrect")}</p>
-            <p className="mt-1 text-[13px] leading-relaxed text-[#5C5C50]">
-              After verbs like <span className="font-semibold">aim</span>, we use the{" "}
-              <span className="font-semibold">-ing</span> form (gerund) of the verb.
-            </p>
-            <span className="mt-3 inline-block rounded-full border border-[#DED8CF] bg-white px-3 py-1 text-[11px] font-semibold text-[#676256]">
-              {t("journeyCard.tag")}
+          <div className="flex min-h-11 items-center gap-3 rounded-xl bg-[#5D7052]/[0.06] px-3.5 py-2.5">
+            <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#676256]">
+              {t("journeyCard.result")}
+            </span>
+            <span className="font-display text-lg font-semibold text-[#2C2C24]">
+              {JOURNEY_DEMO_COPY.score}
+            </span>
+            <span className="ml-auto rounded-full bg-[#5D7052]/10 px-3 py-1 text-[11px] font-bold text-[#5D7052]">
+              {JOURNEY_DEMO_COPY.percentage}
             </span>
           </div>
           <div
-            ref={mistakeRef}
+            ref={comparisonRef}
             className={cn(
-              "rounded-xl transition-all duration-300",
-              mistakeFocus && "bg-[#A85448]/[0.04] ring-1 ring-[#A85448]/30 ring-offset-4 ring-offset-[#FFFDF8]",
+              "rounded-xl border border-[#DED8CF]/70 bg-white p-3.5 transition-[background-color,box-shadow] duration-200",
+              demoState.mistakeFocused
+                ? "bg-[#FFFDF8] shadow-[0_0_0_2px_rgba(168,84,72,0.18)]"
+                : "bg-white",
             )}
           >
-            <p className="text-[13px] font-bold text-[#A85448]">{t("journeyCard.yourMistake")}</p>
-            <p className="mt-1 text-[13px] leading-relaxed text-[#5C5C50]">
-              You chose <span className="font-semibold">B</span> — “aims” needs a verb in the{" "}
-              <span className="font-semibold">-ing</span> form.
+            <div className="mb-3 flex items-center gap-2">
+              <span className="rounded-full bg-[#DED8CF]/50 px-2.5 py-1 text-[11px] font-bold text-[#4A4A40]">
+                Q{JOURNEY_WORD_FORMATION_ITEMS[0].questionNumber}
+              </span>
+              <span className="rounded-full bg-[#A85448] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-white">
+                {t("journeyCard.incorrect")}
+              </span>
+            </div>
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 rounded-lg bg-[#A85448]/[0.06] px-3 py-2 text-[12px]">
+                <span
+                  className="flex h-[18px] w-[18px] flex-none items-center justify-center rounded-full border border-[#A85448] bg-white font-bold text-[#A85448]"
+                  aria-hidden
+                >
+                  ×
+                </span>
+                <span className="w-[68px] flex-none text-[#676256]">
+                  {t("journeyCard.youWrote")}
+                </span>
+                <span className="min-w-0 font-bold text-[#A85448]">
+                  {JOURNEY_WORD_FORMATION_ITEMS[0].demoWrongAnswer}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 rounded-lg bg-[#5D7052]/[0.06] px-3 py-2 text-[12px]">
+                <span
+                  className="flex h-[18px] w-[18px] flex-none items-center justify-center rounded-full border border-[#5D7052] bg-white font-bold text-[#5D7052]"
+                  aria-hidden
+                >
+                  ✓
+                </span>
+                <span className="w-[68px] flex-none text-[#676256]">
+                  {t("journeyCard.answer")}
+                </span>
+                <span className="min-w-0 font-bold text-[#2C2C24]">
+                  {JOURNEY_WORD_FORMATION_ITEMS[0].correctAnswer}
+                </span>
+              </div>
+            </div>
+            <p className="mb-1 mt-3 text-[10px] font-bold uppercase tracking-[0.1em] text-[#676256]">
+              {t("journeyCard.why")}
             </p>
+            <p className="text-[12px] leading-relaxed text-[#5C5C50]">
+              {JOURNEY_DEMO_COPY.explanation}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#F0EBE2] pt-3">
             <span
-              ref={learnRef}
+              ref={savedRef}
               className={cn(
-                "mt-3 inline-block origin-left rounded-full border border-[#A85448]/30 bg-[#A85448]/[0.06] px-3 py-1 text-[11px] font-semibold text-[#A85448] transition-all duration-300",
-                drillFocus && "scale-105 ring-1 ring-[#A85448]/40",
+                "inline-flex min-h-11 origin-left items-center gap-1.5 rounded-full px-3 text-[11px] font-bold text-[#5D7052] transition-[transform,box-shadow,background-color] duration-200",
+                demoState.drillFocused
+                  ? "scale-[1.03] bg-[#5D7052]/10 shadow-[0_0_0_2px_rgba(93,112,82,0.14)]"
+                  : "bg-[#5D7052]/[0.06]",
               )}
             >
-              {t("journeyCard.learnThis")} →
+              <span aria-hidden>✓</span>
+              {t("journeyCard.savedToMistakes")}
+            </span>
+            <span
+              ref={practiceAnotherRef}
+              className={cn(
+                "inline-flex min-h-11 items-center rounded-full px-3 text-[11px] font-bold transition-[background-color,color,box-shadow] duration-200",
+                step === 4
+                  ? "bg-[#5D7052] text-white shadow-[0_4px_10px_-5px_rgba(93,112,82,0.7)]"
+                  : "bg-[#5D7052]/10 text-[#5D7052]",
+              )}
+            >
+              {t("journeyCard.practiceAnother")} →
             </span>
           </div>
         </div>
       </div>
 
-      {/* Simulated cursor — drives the click interaction with a smooth glide. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute left-0 top-0 z-20"
+        data-testid="journey-demo-cursor"
+        className="pointer-events-none absolute left-0 top-0 z-20 will-change-transform"
         style={
           {
-            transform: `translate(${cursor.x - 4}px, ${cursor.y - 2}px) scale(${clicking ? 0.8 : 1})`,
+            transform: `translate(${cursor.x - 4}px, ${cursor.y - 2}px) scale(${clicking ? 0.82 : 1})`,
             opacity: cursorOn ? 1 : 0,
-            transition: "transform 0.95s cubic-bezier(0.6, 0, 0.3, 1), opacity 0.5s ease",
+            transition: `transform ${cursorDuration}ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out`,
           } as CSSProperties
         }
       >
@@ -309,7 +344,9 @@ export function JourneyPaperCard({ shown, step }: { shown: boolean; step: number
             strokeLinejoin="round"
           />
         </svg>
-        {clicking ? <span className="click-ripple absolute left-[5px] top-[4px] h-7 w-7 rounded-full bg-[#5D7052]/40" /> : null}
+        {clicking ? (
+          <span className="click-ripple absolute left-[5px] top-[4px] h-7 w-7 rounded-full bg-[#5D7052]/40" />
+        ) : null}
       </div>
     </div>
   );

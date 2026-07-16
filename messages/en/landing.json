@@ -30,9 +30,8 @@
   "demo": {
     "chooseExam": "Choose an exam",
     "answerGap": "Answer gap",
-    "submit": "Submit",
-    "marked": "Marked",
-    "addToNotes": "+ Add to notes"
+    "submit": "Submit paper",
+    "marked": "Marked"
   },
   "exams": {
     "eyebrow": "Built for real exams"
@@ -111,37 +110,44 @@
     "title10": "The comeback of the night train"
   },
   "journey": {
-    "eyebrow": "Your journey, one paper",
-    "heading": "Every paper you finish moves your readiness score.",
+    "eyebrow": "From paper to next practice",
+    "heading": "Every answer becomes a focused next step.",
     "generated": {
       "title": "Built for your level",
       "body": "Matches your exam, your target level, and what you keep getting wrong."
     },
     "marked": {
-      "title": "Marked with explanation",
-      "body": "See your score and why each answer was right, right away."
+      "title": "Submitted and scored",
+      "body": "Submit once, then review the marked paper."
     },
     "captured": {
-      "title": "Mistake captured",
-      "body": "We remember it, so you don't repeat it."
+      "title": "Exact answer compared",
+      "body": "See what you wrote beside the accepted answer."
     },
     "drilled": {
-      "title": "Practice where it counts",
-      "body": "We drill the exact question types you're weak on."
+      "title": "Mistake saved automatically",
+      "body": "Wrong answers are added to Mistakes for focused practice."
     },
     "readiness": {
-      "title": "Readiness climbs",
-      "body": "Watch your readiness score go up after every paper."
+      "title": "Another task, same skill",
+      "body": "Open fresh practice from the same exam part."
     }
   },
   "journeyCard": {
     "part": "Part {n}",
     "questions": "Questions {range}",
+    "result": "Result",
     "nextQuestion": "Next question",
     "whyCorrect": "Why this is correct",
     "tag": "Grammar · Verb patterns",
     "yourMistake": "Your mistake",
-    "learnThis": "Learn this"
+    "learnThis": "Learn this",
+    "incorrect": "Incorrect",
+    "youWrote": "You wrote",
+    "answer": "Answer",
+    "why": "Why",
+    "savedToMistakes": "Saved to Mistakes",
+    "practiceAnother": "Practice another Part 3"
   },
   "speaking": {
     "eyebrow": "Speaking that speaks back",
