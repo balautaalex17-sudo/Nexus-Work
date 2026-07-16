@@ -16,7 +16,7 @@ export default async function SignupPage() {
           { shape: 3, color: "#E6DCCD", size: 420, bottom: "-180px", left: "-140px", opacity: 0.5 },
         ]}
       />
-      <header className="px-4 sm:px-6 lg:px-8 pt-8">
+      <header className="px-4 pt-8 sm:px-6 lg:hidden">
         <div className="mx-auto w-full max-w-7xl">
           <Link href="/" className="inline-flex items-center gap-3 border-b-0">
             <LogoMark size={36} />
@@ -24,7 +24,7 @@ export default async function SignupPage() {
           </Link>
         </div>
       </header>
-      <div className="flex flex-1 items-start justify-center px-4 pb-12 pt-0">
+      <div className="flex flex-1 items-start justify-center px-4 pb-12 pt-0 lg:pt-0">
         <Card shapeIndex={2} className="w-full max-w-md px-8 md:px-12 py-12">
           <AuthForm
             title={t("signup.title")}
