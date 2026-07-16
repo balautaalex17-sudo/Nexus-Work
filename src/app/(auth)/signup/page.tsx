@@ -16,7 +16,14 @@ export default async function SignupPage() {
           { shape: 3, color: "#E6DCCD", size: 420, bottom: "-180px", left: "-140px", opacity: 0.5 },
         ]}
       />
-      <header className="px-4 sm:px-6 lg:px-8 pt-8">
+      <Link
+        href="/"
+        className="absolute left-[clamp(2rem,8vw,9rem)] top-10 z-10 hidden items-center gap-3 border-b-0 lg:inline-flex"
+      >
+        <LogoMark size={36} />
+        <span className="font-display text-xl font-semibold italic text-[#2C2C24]">{t("brand")}</span>
+      </Link>
+      <header className="px-4 pt-8 sm:px-6 lg:hidden">
         <div className="mx-auto w-full max-w-7xl">
           <Link href="/" className="inline-flex items-center gap-3 border-b-0">
             <LogoMark size={36} />
@@ -24,13 +31,15 @@ export default async function SignupPage() {
           </Link>
         </div>
       </header>
-      <div className="flex-1 flex items-center justify-center px-4 py-12">
+      <div className="flex flex-1 items-start justify-center px-4 pb-12 pt-0 lg:pt-0">
         <Card shapeIndex={2} className="w-full max-w-md px-8 md:px-12 py-12">
           <AuthForm
             title={t("signup.title")}
+            subtitle={t("signup.subtitle")}
             submitLabel={t("signup.submit")}
             action={signupAction}
             passwordAutoComplete="new-password"
+            requiresPasswordConfirmation
           />
           <p className="mt-8 pt-6 border-t border-dashed border-[#DED8CF] text-sm text-[#676256]">
             {t("signup.haveAccount")}{" "}

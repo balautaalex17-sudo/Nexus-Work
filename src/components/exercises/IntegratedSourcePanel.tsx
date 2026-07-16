@@ -8,6 +8,7 @@ import {
   SequencePlayer,
   AudioStatusNotice,
 } from "@/components/exercises/listeningAudio";
+import { segmentAudioState, segmentShowsPlayer } from "@/lib/listening/audioKeys";
 
 /**
  * The TOEFL integrated task's source bundle: the reading passage (always shown)
@@ -28,10 +29,11 @@ export function IntegratedSourcePanel({
   source: IntegratedSource;
 }) {
   const t = useTranslations("practice.writing");
-  const { urls, status } = useListeningAudio(exercise);
+  const { urls, status, failedKeys } = useListeningAudio(exercise);
   const src = source;
 
   const lineKeys = segmentLineKeys("lecture", src.lectureLines);
+  const segState = segmentAudioState(urls, failedKeys, lineKeys);
 
   return (
     <div className="space-y-6">
@@ -48,9 +50,16 @@ export function IntegratedSourcePanel({
       <section className="border-t border-dashed border-[#DED8CF] pt-6">
         <p className="eyebrow mb-3">{t("lecture")}</p>
         <AudioStatusNotice status={status} />
-        {status === "failed" ? (
+        {/* Independent conditionals (same as the other listening components):
+            a failed TAIL keeps the loaded-prefix player mounted with the
+            transcript alongside; only a fully-unplayable lecture drops to
+            transcript-only. */}
+        {segmentShowsPlayer(urls, segState, lineKeys) ? (
+          <SequencePlayer lineKeys={lineKeys} urls={urls!} warming={segState === "playable"} />
+        ) : null}
+        {status === "failed" || segState === "failed" ? (
           <>
-            <p className="mb-3 text-xs text-[#A85448]">{t("lectureFailed")}</p>
+            <p className="mb-3 mt-3 text-xs text-[#A85448]">{t("lectureFailed")}</p>
             <article
               className="passage-text rounded-[1.5rem] border border-[#DED8CF]/60 bg-[#FDFCF8] p-5"
               style={{ whiteSpace: "pre-wrap" }}
@@ -58,8 +67,6 @@ export function IntegratedSourcePanel({
               {src.lectureLines.map((line) => line.text).join(" ")}
             </article>
           </>
-        ) : urls ? (
-          <SequencePlayer lineKeys={lineKeys} urls={urls} />
         ) : null}
       </section>
     </div>

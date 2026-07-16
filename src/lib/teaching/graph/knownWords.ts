@@ -4,6 +4,12 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { normalizeWord } from "@/lib/teaching/words";
 import type { DueReview, UnknownWord, VocabularyStats, VocabularyWord, WordStatus } from "@/lib/teaching/feedTypes";
 import { initialSrs, isDue, isGraduated, schedule, type SrsState } from "@/lib/teaching/graph/srs";
+import {
+  hasGrammaticalMetadata,
+  mergeGrammaticalMetadata,
+  normalizeGrammaticalMetadata,
+  type GrammaticalMetadata,
+} from "@/lib/teaching/wordDetails";
 
 // The Personal Language Graph read/write layer (U6 + U7 — the keystone table).
 // Every call uses the REQUEST-SCOPED supabase client so RLS scopes rows to the
@@ -24,6 +30,7 @@ interface WordRow {
   display: string | null;
   status: WordStatus;
   gloss: string | null;
+  grammar: unknown;
   first_context: string | null;
   created_at: string;
   source_article_id: string | null;
@@ -41,6 +48,7 @@ export interface SaveWordInput {
   /** Canonical lemma (AI-lemmatized by the caller); defaults to the surface form. */
   lemma?: string | null;
   gloss?: string | null;
+  grammar?: GrammaticalMetadata | null;
   context?: string | null;
   articleId?: string | null;
 }
@@ -97,15 +105,15 @@ export async function saveWord(
   dailyLimit: number,
   language: string,
 ): Promise<SaveWordResult | { error: string; limitReached?: boolean; limit?: number }> {
-  const lemma = normalizeWord(input.lemma || input.word);
+  const lemma = normalizeWord(input.lemma || input.grammar?.lemma || input.word);
   if (!lemma) return { error: "Empty word." };
   const display = input.word.trim().slice(0, 80);
-  const context = input.context?.trim().slice(0, 400) || null;
+  const context = input.context?.trim().slice(0, 500) || null;
   const gloss = input.gloss?.trim() || null;
 
   const { data: existing } = await supabase
     .from("word_knowledge")
-    .select("id, first_context, gloss, times_seen, status, save_taps")
+    .select("id, first_context, gloss, grammar, times_seen, status, save_taps")
     .eq("user_id", userId)
     .eq("lemma", lemma)
     .eq("language", language)
@@ -113,6 +121,7 @@ export async function saveWord(
       id: string;
       first_context: string | null;
       gloss: string | null;
+      grammar: unknown;
       times_seen: number;
       status: WordStatus;
       save_taps: number;
@@ -124,8 +133,12 @@ export async function saveWord(
       last_seen: now.toISOString(),
       times_seen: (existing.times_seen ?? 1) + 1,
     };
-    if (gloss && !existing.gloss) patch.gloss = gloss;
-    if (context && !existing.first_context) patch.first_context = context;
+    if (gloss) patch.gloss = gloss;
+    if (context) patch.first_context = context;
+    if (input.articleId) patch.source_article_id = input.articleId;
+    if (input.grammar && hasGrammaticalMetadata(input.grammar)) {
+      patch.grammar = mergeGrammaticalMetadata(existing.grammar, input.grammar, language);
+    }
     const { error } = await supabase.from("word_knowledge").update(patch).eq("id", existing.id);
     if (error) return { error: error.message };
     return { ok: true, confirmed: true };
@@ -159,8 +172,12 @@ export async function saveWord(
     save_taps: nextTaps,
   };
   if (existing) patch.times_seen = (existing.times_seen ?? 1) + 1;
-  if (gloss && !existing?.gloss) patch.gloss = gloss;
-  if (context && !existing?.first_context) patch.first_context = context;
+  if (gloss) patch.gloss = gloss;
+  if (context) patch.first_context = context;
+  if (input.articleId) patch.source_article_id = input.articleId;
+  if (input.grammar && hasGrammaticalMetadata(input.grammar)) {
+    patch.grammar = mergeGrammaticalMetadata(existing?.grammar, input.grammar, language);
+  }
   if (confirming) {
     patch.status = "learning";
     patch.srs = initialSrs(now);
@@ -180,6 +197,7 @@ export async function saveWord(
     language,
     status: confirming ? "learning" : "new",
     gloss,
+    grammar: normalizeGrammaticalMetadata(input.grammar, language),
     first_context: context,
     source_article_id: input.articleId ?? null,
     save_taps: nextTaps,
@@ -202,7 +220,7 @@ export async function getVocabulary(
   // horizon, not this list).
   let query = supabase
     .from("word_knowledge")
-    .select("lemma, display, status, gloss, first_context, created_at, source_article_id, language")
+    .select("lemma, display, status, gloss, grammar, first_context, created_at, source_article_id, language")
     .eq("user_id", userId)
     .in("status", ["learning", "known"]);
   if (language) query = query.eq("language", language);
@@ -231,6 +249,7 @@ export async function getVocabulary(
       lemma: r.lemma,
       language: r.language,
       gloss: r.gloss ?? "",
+      grammar: normalizeGrammaticalMetadata(r.grammar, r.language),
       status: r.status,
       sentence: r.first_context ?? "",
       topic: article?.topic ?? "",

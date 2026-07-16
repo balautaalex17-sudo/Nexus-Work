@@ -1099,23 +1099,31 @@ section.landing-hero-fit {
   }
 }
 
-/* This explanatory demo opts into reduced motion independently from the
-   historical product-wide motion switch below. React shows its final state. */
+/* The two landing exercise demonstrations are long explanatory timelines, so
+   they honor the visitor's reduced-motion setting even while the historical
+   product-wide switch below remains force-enabled. Their useful final states
+   are set in React; this block removes travel and transition effects before
+   hydration so no cursor or card motion can flash first. */
 @media (prefers-reduced-motion: reduce) {
   .landing-exercise-demo,
   .landing-exercise-demo *,
-  .landing-exercise-demo-shell .reveal-up,
-  .landing-exercise-demo-shell .reveal-up * {
+  .landing-exercise-demo-shell,
+  .landing-exercise-demo-shell * {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  .landing-exercise-demo [data-testid="live-mark-cursor"] {
+  .landing-exercise-demo [data-testid="live-mark-cursor"],
+  .landing-exercise-demo [data-testid="journey-demo-cursor"] {
     display: none;
   }
   .landing-exercise-demo .lm-check.lm-on path,
   .landing-exercise-demo .lm-connector.lm-on path {
     stroke-dashoffset: 0;
+  }
+  .landing-exercise-demo-shell .reveal-up {
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -2137,6 +2145,10 @@ section.landing-hero-fit {
 .reader-word:hover {
   background: var(--primary-soft);
 }
+.reader-word:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
 .reader-word:active {
   background: var(--primary-soft);
 }
@@ -2369,7 +2381,6 @@ section.landing-hero-fit {
     width: 100%;
   }
 }
-
 /* Practice preparation: a stable preview of the exam paper that replaces the
    route while its server action is running. The preview mirrors the exercise
    hierarchy so the finished paper arrives without a large composition jump. */

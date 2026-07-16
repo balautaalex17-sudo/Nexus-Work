@@ -73,6 +73,12 @@ import {
   tuningForLanguage,
   type ArticleTuning,
 } from "@/lib/teaching/articleProfiles";
+import {
+  EMPTY_GRAMMATICAL_METADATA,
+  grammaticalMetadataSchema,
+  normalizeGrammaticalMetadata,
+  normalizeWordEntry,
+} from "@/lib/teaching/wordDetails";
 
 // Teaching session lifecycle (U1 of the functional plan). A "session" is the thin
 // container for a daily loop (start → read/talk → complete). RLS scopes every
@@ -862,7 +868,22 @@ export async function glossArticleAction(articleId: string): Promise<GlossResult
       }
     }
 
-    const saved = await getWordStatuses(supabase, userId, words, src.language);
+    // Saved rows are keyed by lemma, while the article renders surface forms.
+    // Map the contextual surface words back through their canonical lemmas so
+    // "went" correctly finds a saved "go" row instead of appearing unsaved.
+    const lemmaMap = await lemmatize(words);
+    const savedByLemma = await getWordStatuses(
+      supabase,
+      userId,
+      words.map((word) => lemmaMap[normalizeWord(word)] ?? word),
+      src.language,
+    );
+    const saved: GlossResult["saved"] = {};
+    for (const word of words) {
+      const lemma = normalizeWord(lemmaMap[normalizeWord(word)] ?? word);
+      const status = savedByLemma[lemma];
+      if (status) saved[word] = status;
+    }
     return { glosses, saved };
   } catch (error) {
     console.error("[teaching] glossArticleAction failed", error);
@@ -904,8 +925,8 @@ export async function wordEntryAction(
     // penalty. Best-effort: a cache failure falls through to the live lookup.
     if (articleId) {
       try {
-        const cached = (await getArticleEntries(articleId, l1))[key];
-        if (cached?.gloss) return { entry: cached };
+        const cached = normalizeWordEntry((await getArticleEntries(articleId, l1))[key], fromLang);
+        if (cached) return { entry: cached };
       } catch {
         // fall through to the live lookup
       }
@@ -929,6 +950,7 @@ export async function wordEntryAction(
 const saveWordSchema = z.object({
   word: z.string().min(1).max(80),
   gloss: z.string().max(200).nullish(),
+  grammar: grammaticalMetadataSchema.nullish(),
   context: z.string().max(500).nullish(),
   articleId: z.string().max(80).nullish(),
   // The Learn content language the word was met in ("en"|"es"|"fr"). Optional —
@@ -958,10 +980,25 @@ export async function saveWordAction(
       .maybeSingle<{ preferences: { learn?: { dailySaveLimit?: number } } | null }>();
     const dailyLimit = prof?.preferences?.learn?.dailySaveLimit ?? DEFAULT_DAILY_SAVE_LIMIT;
     const language = await resolveWordLanguage(supabase, userId, parsed.data.language, parsed.data.articleId);
-    // Lemmatize so a saved word shares the canonical key with its harvested form.
-    const lemmaMap = await lemmatize([parsed.data.word]);
-    const lemma = lemmaMap[normalizeWord(parsed.data.word)] ?? null;
-    return await saveWord(supabase, userId, { ...parsed.data, lemma }, new Date(), dailyLimit, language);
+    // Prefer the sentence-context lemma returned with the visible details. Older
+    // callers do not send grammar, so they retain the durable lemmatizer fallback.
+    let lemma = parsed.data.grammar?.lemma ? normalizeWord(parsed.data.grammar.lemma) : "";
+    if (!lemma) {
+      const lemmaMap = await lemmatize([parsed.data.word]);
+      lemma = lemmaMap[normalizeWord(parsed.data.word)] ?? normalizeWord(parsed.data.word);
+    }
+    const grammar = normalizeGrammaticalMetadata({
+      ...(parsed.data.grammar ?? EMPTY_GRAMMATICAL_METADATA),
+      lemma: parsed.data.grammar?.lemma ?? lemma,
+    }, language);
+    return await saveWord(
+      supabase,
+      userId,
+      { ...parsed.data, lemma, grammar },
+      new Date(),
+      dailyLimit,
+      language,
+    );
   } catch (error) {
     return { error: safeActionError(error, "Could not save the word.") };
   }

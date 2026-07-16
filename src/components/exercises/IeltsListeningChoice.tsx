@@ -10,10 +10,10 @@ import { ieltsListeningMcqZod, partIdByType } from "@/lib/exercises/types";
 import {
   useListeningAudio,
   segmentLineKeys,
-  segmentHasAudio,
   SequencePlayer,
   AudioStatusNotice,
 } from "@/components/exercises/listeningAudio";
+import { segmentAudioState, segmentShowsPlayer } from "@/lib/listening/audioKeys";
 import type { z } from "zod";
 
 type Mcq = z.infer<typeof ieltsListeningMcqZod>;
@@ -59,7 +59,7 @@ export function IeltsListeningChoice({
   const [localResults, setLocalResults] = useState<Record<string, boolean>>(results ?? {});
   const [retryingKey, setRetryingKey] = useState<string | null>(null);
 
-  const { urls: audioUrls, status: audioStatus } = useListeningAudio(exercise);
+  const { urls: audioUrls, status: audioStatus, failedKeys } = useListeningAudio(exercise);
 
   // partId-aware so this renderer serves both ielts_listening_mcq and the DELE
   // listening MCQ slug, each showing its own heading/rubric/numbering.
@@ -68,7 +68,7 @@ export function IeltsListeningChoice({
   const isReview = mode === "review";
 
   const lineKeys = segmentLineKeys("discussion", data.lines);
-  const hasAudio = segmentHasAudio(audioStatus, audioUrls, lineKeys);
+  const segState = segmentAudioState(audioUrls, failedKeys, lineKeys);
 
   const handleSelect = async (key: string, value: string) => {
     setAnswers((prev) => ({ ...prev, [key]: value }));
@@ -90,8 +90,10 @@ export function IeltsListeningChoice({
           <p className="reading-question-title reading-question-title--plain">
             {data.speakers.map((speaker) => speaker.role).join(" Â· ")}
           </p>
-          {hasAudio && audioUrls ? <SequencePlayer lineKeys={lineKeys} urls={audioUrls} /> : null}
-          {audioStatus === "failed" ? <Transcript exercise={data} /> : null}
+          {segmentShowsPlayer(audioUrls, segState, lineKeys) ? (
+            <SequencePlayer lineKeys={lineKeys} urls={audioUrls!} warming={segState === "playable"} />
+          ) : null}
+          {audioStatus === "failed" || segState === "failed" ? <Transcript exercise={data} /> : null}
         </section>
 
         <div className="grid gap-4" style={{ marginTop: 16 }}>

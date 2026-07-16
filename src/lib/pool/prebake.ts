@@ -2,10 +2,10 @@
 // bearing pool row AT FILL TIME so the Storage cache (getOrCreateAudioUrl,
 // keyed by model|voiceId|text — see audioCache.ts) is already warm by the
 // time a learner is served the row. Without this, the FIRST learner served a
-// fresh pool row would pay the same cold ~10-30s "Preparing audio…" wait a
-// live-generated exercise pays; after pre-bake, the client's warm call
-// (ensureListeningAudioAction) is an instant cache hit for every server after
-// this one.
+// fresh pool row would pay the cold progressive warm (a few seconds to first
+// audio, ~10s to the full sequence) a live-generated exercise pays; after
+// pre-bake, the client's warm call (ensureListeningAudioAction) is an instant
+// cache hit for every server after this one.
 //
 // Speaking exam photos need NO pre-bake here: generateExamPhotos already
 // bakes image URLs into the exercise JSONB at GENERATION time (inside the
@@ -26,7 +26,10 @@ import { getOrCreateAudioUrl } from "@/lib/listening/audioCache";
 import { runWithConcurrency } from "@/lib/concurrency";
 
 const DEFAULT_MAX_CHARS = 6000;
-const DEFAULT_CONCURRENCY = 2;
+// Measured 2026-07-16 (active/listening-metrics.json): zero 429s across 24
+// cold synth calls at concurrency 4-6 on F0; 4 is the conservative default
+// (shared key). AZURE_SPEECH_CONCURRENCY overrides, tts.ts retries 429.
+const DEFAULT_CONCURRENCY = 4;
 
 function ttsConcurrency(): number {
   const raw = Number(process.env.AZURE_SPEECH_CONCURRENCY ?? DEFAULT_CONCURRENCY);

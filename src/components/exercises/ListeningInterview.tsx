@@ -10,10 +10,10 @@ import { listeningPart4Zod } from "@/lib/exercises/types";
 import {
   useListeningAudio,
   segmentLineKeys,
-  segmentHasAudio,
   SequencePlayer,
   AudioStatusNotice,
 } from "@/components/exercises/listeningAudio";
+import { segmentAudioState, segmentShowsPlayer } from "@/lib/listening/audioKeys";
 import type { z } from "zod";
 
 type Part4 = z.infer<typeof listeningPart4Zod>;
@@ -62,13 +62,13 @@ export function ListeningInterview({
   const [localResults, setLocalResults] = useState<Record<string, boolean>>(results ?? {});
   const [retryingKey, setRetryingKey] = useState<string | null>(null);
 
-  const { urls: audioUrls, status: audioStatus } = useListeningAudio(exercise);
+  const { urls: audioUrls, status: audioStatus, failedKeys } = useListeningAudio(exercise);
 
   const range = PART_QUESTION_RANGE.listening_part4;
   const isReview = mode === "review";
 
   const lineKeys = segmentLineKeys("interview", data.lines);
-  const hasAudio = segmentHasAudio(audioStatus, audioUrls, lineKeys);
+  const segState = segmentAudioState(audioUrls, failedKeys, lineKeys);
 
   const handleSelect = async (key: string, value: string) => {
     setAnswers((prev) => ({ ...prev, [key]: value }));
@@ -87,9 +87,11 @@ export function ListeningInterview({
 
       <div className="paper-body reading-paper-body">
         <section className="reading-question-card" style={{ marginBottom: 16 }}>
-          <p className="reading-question-title reading-question-title--plain">{data.speakers.map((s) => s.role).join(" Â· ")}</p>
-          {hasAudio && audioUrls ? <SequencePlayer lineKeys={lineKeys} urls={audioUrls} /> : null}
-          {audioStatus === "failed" ? <Transcript exercise={data} /> : null}
+          <p className="reading-question-title reading-question-title--plain">{data.speakers.map((s) => s.role).join(" · ")}</p>
+          {segmentShowsPlayer(audioUrls, segState, lineKeys) ? (
+            <SequencePlayer lineKeys={lineKeys} urls={audioUrls!} warming={segState === "playable"} />
+          ) : null}
+          {audioStatus === "failed" || segState === "failed" ? <Transcript exercise={data} /> : null}
         </section>
 
         <div className="grid gap-6">

@@ -12,8 +12,9 @@ export function prefersReducedMotion(): boolean {
   return false;
 }
 
-// The landing exercise demo is a long explanatory loop, so it respects the
-// visitor's OS preference even while the rest of the product keeps motion on.
+// Landing exercise demonstrations are explanatory, long-running timelines.
+// They respect the visitor's OS preference even while the rest of the product
+// keeps the historical force-motion setting above.
 export function userPrefersReducedMotion(): boolean {
   return (
     typeof window !== "undefined" &&

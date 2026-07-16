@@ -10,10 +10,10 @@ import { listeningPart2Zod } from "@/lib/exercises/types";
 import {
   useListeningAudio,
   segmentLineKeys,
-  segmentHasAudio,
   SequencePlayer,
   AudioStatusNotice,
 } from "@/components/exercises/listeningAudio";
+import { segmentAudioState, segmentShowsPlayer } from "@/lib/listening/audioKeys";
 import type { z } from "zod";
 
 type Part2 = z.infer<typeof listeningPart2Zod>;
@@ -57,13 +57,13 @@ export function ListeningSentenceCompletion({
   const [localResults, setLocalResults] = useState<Record<string, boolean>>(results ?? {});
   const [retryingKey, setRetryingKey] = useState<string | null>(null);
 
-  const { urls: audioUrls, status: audioStatus } = useListeningAudio(exercise);
+  const { urls: audioUrls, status: audioStatus, failedKeys } = useListeningAudio(exercise);
 
   const range = PART_QUESTION_RANGE.listening_part2;
   const isReview = mode === "review";
 
   const lineKeys = segmentLineKeys("monologue", data.lines);
-  const hasAudio = segmentHasAudio(audioStatus, audioUrls, lineKeys);
+  const segState = segmentAudioState(audioUrls, failedKeys, lineKeys);
 
   const handleChange = (key: string, value: string) => {
     setAnswers((prev) => ({ ...prev, [key]: value }));
@@ -85,8 +85,10 @@ export function ListeningSentenceCompletion({
       <div className="paper-body reading-paper-body">
         <section className="reading-question-card">
           <p className="reading-question-title reading-question-title--plain">{data.speaker.role}</p>
-          {hasAudio && audioUrls ? <SequencePlayer lineKeys={lineKeys} urls={audioUrls} /> : null}
-          {audioStatus === "failed" ? <Transcript exercise={data} /> : null}
+          {segmentShowsPlayer(audioUrls, segState, lineKeys) ? (
+            <SequencePlayer lineKeys={lineKeys} urls={audioUrls!} warming={segState === "playable"} />
+          ) : null}
+          {audioStatus === "failed" || segState === "failed" ? <Transcript exercise={data} /> : null}
         </section>
 
         <div className="grid gap-4" style={{ marginTop: 16 }}>
