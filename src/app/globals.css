@@ -238,10 +238,17 @@ textarea {
   background: transparent;
 }
 
-/* Hero fold fit. The desktop grid uses true layout dimensions: both columns
-   share the width evenly, and short viewports compact only the demo's reserved
-   whitespace. No zoom/transform scaling is involved, so text stays sharp and
-   each element's box matches what the browser paints. */
+/* Hero fold fit.
+   The landing hero (the whole left column + the complete demo card) must both
+   sit in ONE viewport. On roomy screens it does, at full size. But a 1080p
+   laptop at 125-150% Windows display scaling yields a ~700-820 CSS px tall
+   viewport, where the full-size hero + card overflow the fold (the card bottom
+   and the "already practising" link fall off). Fix WITHOUT shrinking the left
+   text: on short desktop viewports, reclaim the hero top padding and gently
+   scale only the demo card so everything stays visible. Tall screens are
+   untouched (full size); base/tablet (below lg) is untouched too - there the
+   hero stacks and scrolls. The element+class selector wins over the section's
+   spacing="lg" top padding without needing !important. */
 section.landing-hero-fit {
   padding-top: 1.25rem;
 }
@@ -250,70 +257,36 @@ section.landing-hero-fit {
     padding-top: 2.25rem;
   }
 }
-@media (min-width: 1024px) and (min-height: 961px) {
-  .landing-exercise-demo {
-    gap: 1rem;
-  }
-  .landing-demo-card {
-    padding-block: 2rem;
-  }
-  .landing-demo-question {
-    min-height: 149px;
-  }
-  .landing-demo-options {
-    min-height: 176px;
-  }
-  .landing-demo-feedback {
-    min-height: 120px;
-  }
-  .landing-demo-feedback .lm-verdict {
-    margin-top: 1rem;
-    padding: 0.875rem;
+/* Keep the richer marked-paper demo compact on desktop without changing the
+   left hero column. Its tabs use the original compact desktop pill style; the
+   component restores 44px targets below the desktop breakpoint. */
+@media (min-width: 1024px) {
+  .hero-demo-fit {
+    zoom: 0.86;
   }
 }
-
-@media (min-width: 1024px) and (max-height: 820px) {
+/* Short viewports scale only the demo more decisively. */
+@media (min-width: 1024px) and (max-height: 860px) {
   section.landing-hero-fit {
-    padding-top: 2rem;
+    padding-top: 2.25rem;
   }
-  .landing-hero-fit .hero-left-fit {
-    padding-top: 1.5rem;
+  .hero-demo-fit {
+    zoom: 0.82;
   }
-  .landing-exercise-demo {
-    gap: 0.625rem;
+}
+@media (min-width: 1024px) and (max-height: 790px) {
+  .hero-demo-fit {
+    zoom: 0.78;
   }
-  .landing-demo-card {
-    padding-block: 1.25rem;
+}
+@media (min-width: 1024px) and (max-height: 730px) {
+  .hero-demo-fit {
+    zoom: 0.78;
   }
-  .landing-demo-question {
-    min-height: 84px;
-  }
-  .landing-demo-options {
-    min-height: 140px;
-  }
-  .landing-demo-options > :not([hidden]) ~ :not([hidden]) {
-    margin-top: 0.25rem;
-  }
-  .landing-demo-option {
-    min-height: 2rem;
-    padding-block: 0.25rem;
-  }
-  .landing-demo-actions {
-    margin-top: 0.625rem;
-    padding-top: 0.625rem;
-  }
-  .landing-demo-feedback {
-    min-height: 84px;
-  }
-  .landing-demo-feedback .lm-verdict {
-    margin-top: 0.5rem;
-    padding: 0.5rem;
-  }
-  .landing-demo-feedback .lm-verdict > .mt-2 {
-    margin-top: 0.25rem;
-  }
-  .landing-demo-feedback .lm-verdict > .mt-1 {
-    margin-top: 0;
+}
+@media (min-width: 1024px) and (max-height: 700px) {
+  .hero-demo-fit {
+    zoom: 0.7;
   }
 }
 
