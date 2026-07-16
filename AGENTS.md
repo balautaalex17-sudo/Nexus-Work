@@ -150,6 +150,7 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Lessons learned
 
+- **Contextual word metadata must round-trip as one sentence-backed object (2026-07-16).** Generate part of speech, lemma, and morphology from the exact sentence; persist that same normalized JSON and sentence on save instead of re-lemmatizing the isolated surface form. Normalize legacy rows to explicit null fallbacks, apply language-aware guards for impossible claims such as English noun gender, and render viewport-fixed word panels through a body portal because transformed reader ancestors otherwise capture `position: fixed`.
 - **Desktop hero fold fitting uses real boxes, not zoom (2026-07-16).** Measure the headline, complete demo card, submit control, login line, and document width at every exact target viewport. Use equal grid tracks plus height-aware internal padding and reserved-row spacing; lowering a parent `min-height` alone cannot beat a taller child’s intrinsic height. Keep `zoom` and transform scaling out so painted dimensions match layout dimensions.
 
 - **Tall authentication forms should top-align (2026-07-16).** A form that fits while vertically centered can become clipped below the fold after adding another field. Keep horizontal centering, switch the content rail to `items-start`, use a small explicit top gap, and retain bottom padding so short viewports scroll naturally; verify at the user's exact viewport height.

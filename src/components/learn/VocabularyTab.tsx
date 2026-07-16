@@ -21,6 +21,7 @@ import type {
 } from "@/lib/teaching/feedTypes";
 import { getDueReviewsAction, getVocabularyAction, saveWordAction } from "@/actions/teaching";
 import { LanguageSelect } from "./ExploreFeed";
+import { WordDetails } from "./WordDetails";
 
 const EMPTY_HORIZON: VocabHorizonData = { wordsKnown: 0, learning: 0, eRVS: null, dueCount: 0 };
 const UNKNOWN_WORD_PAGE_SIZE = 24;
@@ -475,20 +476,12 @@ export function VocabularyTab({
           >
             {selectedWord ? (
               <div className="flex min-h-[246px] flex-col">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#6E6A5B]">{t("vocab.wordDetails")}</p>
-                <span className={cn("rounded-full px-2.5 py-0.5 text-[11px] font-bold", STATUS_CLS[selectedWord.status])}>
-                  {statusLabel[selectedWord.status]}
-                </span>
-              </div>
-              <h2 className="mt-4 max-w-full break-words font-display text-3xl font-bold leading-tight text-[#2C2C24]">{selectedWord.word}</h2>
-              {selectedWord.gloss && <p className="mt-1 text-base font-semibold text-[#5D7052]">{selectedWord.gloss}</p>}
-              <div className="mt-5 border-t border-[#DED8CF] pt-4">
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#6E6A5B]">{t("vocab.contextLabel")}</p>
-                <p className="mt-2 break-words text-sm italic leading-relaxed text-[#45403A]">
-                  {selectedWord.sentence ? `“${selectedWord.sentence}”` : t("vocab.noContext")}
-                </p>
-              </div>
+              <WordDetails
+                word={selectedWord.word}
+                entry={{ gloss: selectedWord.gloss, grammar: selectedWord.grammar }}
+                sentence={selectedWord.sentence}
+                statusLabel={statusLabel[selectedWord.status]}
+              />
               <div className="mt-auto pt-5">
                 <p className="mb-2 text-xs font-semibold text-[#6E6A5B]">{t("vocab.nextStep")}</p>
                 <Link

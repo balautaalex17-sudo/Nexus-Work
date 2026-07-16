@@ -67,6 +67,7 @@ export function ArticleReader({
   const [dueWords, setDueWords] = useState<Record<string, boolean>>({});
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [active, setActive] = useState<ActiveWord | null>(null);
+  const [savingId, setSavingId] = useState<string | null>(null);
   // On-demand fuller entries, keyed by word ("loading" while in flight).
   const [entries, setEntries] = useState<Record<string, WordEntry | "loading" | null>>({});
 
@@ -113,7 +114,7 @@ export function ArticleReader({
   );
 
   const openWord = useCallback(
-    (id: string, word: string, sentence: string, flip: boolean) => {
+    (id: string, word: string, sentence: string) => {
       // Keep side effects OUT of the state updater (StrictMode double-invokes
       // updaters; a lookup inside one would double-fire the fetch in dev).
       if (active?.id === id) {
@@ -123,7 +124,7 @@ export function ArticleReader({
       // Fetch the contextual translation once per occurrence; a re-open of an
       // already-fetched (or in-flight) occurrence reuses the cached entry.
       if (entries[id] === undefined) lookupEntry(id, word, sentence);
-      setActive({ id, word, sentence, flip });
+      setActive({ id, word, sentence });
       emitTourEvent("learn:glossOpened");
     },
     [active, entries, lookupEntry],
@@ -134,17 +135,26 @@ export function ArticleReader({
       const entry = entries[id];
       const gloss = (typeof entry === "object" && entry ? entry.gloss : null) ?? glosses[word] ?? "";
       setSaveNotice(null);
-      void saveWordAction({ word, gloss: gloss || null, context: sentence, articleId }).then((res) => {
-        if ("error" in res) {
-          if (res.limitReached) setSaveNotice(t("reader.limitReached"));
-          return;
-        }
-        if (res.confirmed) {
-          setWordSaved((prev) => ({ ...prev, [word]: "learning" }));
-        } else {
-          setSaveNotice(t("reader.tapAgainToSave"));
-        }
-      });
+      setSavingId(id);
+      void saveWordAction({
+        word,
+        gloss: gloss || null,
+        grammar: typeof entry === "object" && entry ? entry.grammar : undefined,
+        context: sentence,
+        articleId,
+      })
+        .then((res) => {
+          if ("error" in res) {
+            if (res.limitReached) setSaveNotice(t("reader.limitReached"));
+            return;
+          }
+          if (res.confirmed) {
+            setWordSaved((prev) => ({ ...prev, [word]: "learning" }));
+          } else {
+            setSaveNotice(t("reader.tapAgainToSave"));
+          }
+        })
+        .finally(() => setSavingId((current) => (current === id ? null : current)));
     },
     [glosses, entries, articleId, t],
   );
@@ -166,11 +176,11 @@ export function ArticleReader({
     due: dueWords,
     active,
     entries,
+    savingId,
     statusLabel,
-    savedLabel: t("reader.saved"),
-    saveLabel: t("reader.saveWord"),
-    moreLabel: t("reader.more"),
+    notSavedLabel: t("wordDetails.notSaved"),
     openWord,
+    closeWord: () => setActive(null),
     onSave: saveWord,
     onRetry: (id, word, sentence) => lookupEntry(id, word, sentence),
   };

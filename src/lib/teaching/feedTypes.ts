@@ -1,3 +1,6 @@
+import type { GrammaticalMetadata } from "@/lib/teaching/wordDetails";
+export type { GrammaticalMetadata, PartOfSpeech, WordEntry } from "@/lib/teaching/wordDetails";
+
 // Client-safe types shared by the feed pipeline (server) and the UI (client).
 // No server imports here — both src/lib/teaching/news/feed.ts and the client
 // components import these.
@@ -94,13 +97,6 @@ export interface GlossResult {
   saved: Record<string, WordStatus>;
 }
 
-/** The fuller second-tap entry for one word. */
-export interface WordEntry {
-  gloss: string;
-  partOfSpeech?: string;
-  example?: string;
-}
-
 export interface VocabularyWord {
   word: string;
   /** Canonical lemma key — used to scope a flashcard/practice deck. */
@@ -108,6 +104,7 @@ export interface VocabularyWord {
   /** The Learn content language this word was met in ("en" | "es" | "fr"). */
   language: string;
   gloss: string;
+  grammar: GrammaticalMetadata;
   status: WordStatus;
   sentence: string;
   /** The source article's feed topic ("" when the word has no article, e.g. an

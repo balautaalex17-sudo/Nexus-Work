@@ -3,9 +3,13 @@ import "server-only";
 import { chatCompletion, chatJson, extractFirstJsonObject, stripJsonFence } from "@/lib/gemini/client";
 import { runWithConcurrency } from "@/lib/concurrency";
 import { LANGUAGES } from "@/lib/profile/types";
-import type { WordEntry } from "@/lib/teaching/feedTypes";
+import {
+  buildWordEntryPrompt,
+  normalizeWordEntry,
+  type WordEntry,
+} from "@/lib/teaching/wordDetails";
 
-export type { WordEntry } from "@/lib/teaching/feedTypes";
+export type { WordEntry } from "@/lib/teaching/wordDetails";
 
 // Real tap-to-gloss translation (U5). Reuses the batched chatJson pattern from
 // aiExplain: one JSON call for many words, a timeout, and a graceful empty-map
@@ -257,31 +261,18 @@ export async function translateWordEntry(
   const key = `${fromLang}|${toLang}|${wordEntryKey(w, sentence)}`;
   const cached = entryCache.get(key);
   if (cached) return cached;
-  const sameLang = fromLang === toLang;
-  const prompt = [
-    `The ${fromLang} word "${w}" appears in this sentence: ${JSON.stringify(sentence)}.`,
-    sameLang
-      ? `Give a short ${toLang} definition for the sense used here.`
-      : `Give its ${toLang} translation for the sense used in THIS sentence (not other meanings), matching the EXACT grammatical form "${w}" has in that sentence — the same verb tense/person/number if it's a conjugated verb (never the bare infinitive), and if a natural ${toLang} phrase needs an article/determiner for the noun, include one agreeing in gender and number. Including if it's a function word (article, preposition, conjunction, pronoun, auxiliary): translate what it actually means in this context, never a grammatical role label. Only if it truly has no crossable meaning in ${toLang}, give the closest natural ${toLang} word/particle instead of inventing one — never a bare label like "preposition".`,
-    `Also give its part of speech and ONE very short ${fromLang} example sentence using the word.`,
-    `Return JSON exactly: {"gloss": "<short ${toLang} ${sameLang ? "definition" : "translation"}>", "partOfSpeech": "<noun/verb/adjective/...>", "example": "<short ${fromLang} sentence>"}.`,
-  ].join(" ");
+  const prompt = buildWordEntryPrompt({ word: w, sentence, fromLang, toLang });
 
   try {
-    const parsed = await chatJson<{ gloss?: string; partOfSpeech?: string; example?: string }>({
+    const parsed = await chatJson<unknown>({
       prompt,
       model: model ?? GLOSS_MODEL,
       temperature: 0.2,
-      maxTokens: 300,
+      maxTokens: 450,
       signal: translateSignal(),
     });
-    const gloss = (parsed.gloss ?? "").trim();
-    if (!gloss) return null;
-    const entry: WordEntry = {
-      gloss,
-      partOfSpeech: (parsed.partOfSpeech ?? "").trim() || undefined,
-      example: (parsed.example ?? "").trim() || undefined,
-    };
+    const entry = normalizeWordEntry(parsed, fromLang);
+    if (!entry) return null;
     if (entryCache.size < MAX_ENTRY_CACHE) entryCache.set(key, entry);
     return entry;
   } catch (error) {
