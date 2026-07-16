@@ -1103,7 +1103,9 @@ section.landing-hero-fit {
    historical product-wide motion switch below. React shows its final state. */
 @media (prefers-reduced-motion: reduce) {
   .landing-exercise-demo,
-  .landing-exercise-demo * {
+  .landing-exercise-demo *,
+  .landing-exercise-demo-shell .reveal-up,
+  .landing-exercise-demo-shell .reveal-up * {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
