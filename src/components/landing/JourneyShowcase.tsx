@@ -135,7 +135,7 @@ export function JourneyShowcase() {
 
         {/* The marked paper — its beats are locked to the active step number. */}
         <div
-          className={cn("reveal-up lg:-mt-12 xl:-mt-20", shown && "in")}
+          className={cn("reveal-up lg:-mt-12 xl:-mt-16", shown && "in")}
           style={{ "--reveal-delay": "0.15s" } as CSSProperties}
         >
           <JourneyPaperCard shown={shown} step={active} />
