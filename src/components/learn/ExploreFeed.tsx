@@ -938,7 +938,7 @@ function RefreshButton({
       disabled={disabled}
       aria-label={t("feed.refreshAriaLabel")}
       title={t("feed.refreshTitle")}
-      className="flex-none rounded-full border border-[#DED8CF] bg-[#FEFEFA] p-2.5 text-[#5D7052] transition-colors hover:border-[#5D7052]/50 disabled:opacity-50"
+      className="flex min-h-11 min-w-11 flex-none items-center justify-center rounded-full border border-[#DED8CF] bg-[#FEFEFA] p-2.5 text-[#5D7052] transition-colors hover:border-[#5D7052]/50 disabled:opacity-50"
     >
       <HugeiconsIcon icon={Refresh01Icon} size={18} strokeWidth={2} className={cn(spinning && "animate-spin")} aria-hidden />
     </button>
