@@ -37,7 +37,10 @@ import { SectionHeader } from "./portal/SectionHeader";
 import { ARTICLE_PROFILE_REVISION_KEY } from "@/lib/teaching/clientProfileRevision";
 import {
   createClientRequestCoordinator,
+  createFeedGenerationRequestTracker,
+  EMPTY_FEED_RETRY_DELAYS_MS,
   emptyFeedRetryDelay,
+  isEmptyFeedTakingLonger,
   shouldRequestFeedGeneration,
 } from "@/lib/teaching/clientRequestCoordinator";
 
@@ -58,7 +61,9 @@ const BUNDLE_CACHE_TTL_MS = 30_000;
 const bundleCache = new Map<string, { bundle: FeedBundle; savedAt: number }>();
 let latestSavedSnapshot: SavedArticle[] | null = null;
 type BundleActionResult = { bundle: FeedBundle } | { error: string };
+type EmptyFeedStatus = "idle" | "preparing" | "slow" | "error";
 const bundleRequests = createClientRequestCoordinator<BundleActionResult>();
+const feedGenerationRequests = createFeedGenerationRequestTracker();
 function bundleCacheKey(
   mode: "foryou" | "topic",
   topic: string,
@@ -159,7 +164,7 @@ export function ExploreFeed({
   const [cooling, setCooling] = useState(false);
   const [refreshNote, setRefreshNote] = useState<string | null>(null);
   const [emptyRetryRevision, setEmptyRetryRevision] = useState(0);
-  const [emptyPreparing, setEmptyPreparing] = useState(false);
+  const [emptyFeedStatus, setEmptyFeedStatus] = useState<EmptyFeedStatus>("idle");
   const requestVersionRef = useRef(0);
   const coolingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const emptyRetryKeyRef = useRef("");
@@ -203,7 +208,7 @@ export function ExploreFeed({
       emptyRetryTimerRef.current = null;
       emptyRetryKeyRef.current = key;
       emptyRetryAttemptRef.current = 0;
-      setEmptyPreparing(false);
+      setEmptyFeedStatus("idle");
     }
     const requestVersion = ++requestVersionRef.current;
     const cached = bundleCache.get(key);
@@ -220,11 +225,12 @@ export function ExploreFeed({
       setVisibleLatest(LATEST_STEP);
       setLoading(false);
       setRefreshNote(null);
+      if (cached.bundle.feed.length > 0) feedGenerationRequests.clear(key);
       if (cached.bundle.feed.length > 0 && Date.now() - cached.savedAt < BUNDLE_CACHE_TTL_MS) {
         if (isSearchResolve) emitTourEvent("learn:feedLoaded");
         return;
       }
-      if (cached.bundle.feed.length === 0) setEmptyPreparing(true);
+      if (cached.bundle.feed.length === 0) setEmptyFeedStatus("preparing");
       // Stale — keep showing it while quietly revalidating in the background.
     } else {
       setLoading(true);
@@ -249,36 +255,62 @@ export function ExploreFeed({
               ? emptyFeedRetryDelay(emptyRetryAttemptRef.current)
               : null;
           if (retryDelay !== null) {
-            if (shouldRequestFeedGeneration(emptyRetryAttemptRef.current)) {
+            if (
+              shouldRequestFeedGeneration(emptyRetryAttemptRef.current) &&
+              feedGenerationRequests.start(key)
+            ) {
               void requestFeedGenerationAction({
                 mode,
                 topic: mode === "topic" ? topic : null,
                 level,
                 language,
-              });
+              })
+                .then((generationResult) => {
+                  if ("error" in generationResult) feedGenerationRequests.clear(key);
+                  if (cancelled || requestVersion !== requestVersionRef.current) return;
+                  if (!("error" in generationResult)) return;
+                  if (emptyRetryTimerRef.current) clearTimeout(emptyRetryTimerRef.current);
+                  emptyRetryTimerRef.current = null;
+                  setEmptyFeedStatus("error");
+                })
+                .catch(() => {
+                  feedGenerationRequests.clear(key);
+                  if (cancelled || requestVersion !== requestVersionRef.current) return;
+                  if (emptyRetryTimerRef.current) clearTimeout(emptyRetryTimerRef.current);
+                  emptyRetryTimerRef.current = null;
+                  setEmptyFeedStatus("error");
+                });
             }
-            emptyRetryAttemptRef.current += 1;
-            setEmptyPreparing(true);
+            setEmptyFeedStatus(
+              isEmptyFeedTakingLonger(emptyRetryAttemptRef.current) ? "slow" : "preparing",
+            );
+            emptyRetryAttemptRef.current = Math.min(
+              emptyRetryAttemptRef.current + 1,
+              EMPTY_FEED_RETRY_DELAYS_MS.length,
+            );
             if (emptyRetryTimerRef.current) clearTimeout(emptyRetryTimerRef.current);
             emptyRetryTimerRef.current = setTimeout(() => {
               emptyRetryTimerRef.current = null;
               setEmptyRetryRevision((revision) => revision + 1);
             }, retryDelay);
           } else {
-            if (res.bundle.feed.length > 0) emptyRetryAttemptRef.current = 0;
-            setEmptyPreparing(false);
+            if (res.bundle.feed.length > 0) {
+              emptyRetryAttemptRef.current = 0;
+              feedGenerationRequests.clear(key);
+            }
+            setEmptyFeedStatus(res.bundle.feed.length > 0 ? "idle" : "error");
           }
         } else if (!cached) {
           setBundle(null);
           setVisibleLatest(LATEST_STEP);
-          setEmptyPreparing(false);
+          setEmptyFeedStatus("error");
         }
         setLoading(false);
       })
       .catch(() => {
         if (cancelled || requestVersion !== requestVersionRef.current) return;
         if (!cached) setBundle(null);
-        setEmptyPreparing(false);
+        setEmptyFeedStatus("error");
         setLoading(false);
       });
     return () => {
@@ -347,10 +379,11 @@ export function ExploreFeed({
   const retryEmpty = () => {
     const key = bundleCacheKey(mode, topic, level, language, profileRevision);
     bundleCache.delete(key);
+    feedGenerationRequests.clear(key);
     emptyRetryAttemptRef.current = 0;
     if (emptyRetryTimerRef.current) clearTimeout(emptyRetryTimerRef.current);
     emptyRetryTimerRef.current = null;
-    setEmptyPreparing(true);
+    setEmptyFeedStatus("preparing");
     setEmptyRetryRevision((revision) => revision + 1);
   };
   const openTopic = (next: string) => {
@@ -615,13 +648,16 @@ export function ExploreFeed({
         <div data-tour="learn-feed">
           {loading ? (
             <PortalSkeleton />
-          ) : emptyPreparing && (!bundle || bundle.feed.length === 0) ? (
-            <PreparingTopic topic={mode === "foryou" ? t("feed.yourTopics") : topic} />
           ) : !bundle || bundle.feed.length === 0 ? (
-            <EmptyTopic
-              topic={mode === "foryou" ? t("feed.yourTopics") : topic}
-              onRetry={retryEmpty}
-            />
+            emptyFeedStatus === "error" ? (
+              <FeedLoadError onRetry={retryEmpty} />
+            ) : (
+              <PreparingTopic
+                topic={mode === "foryou" ? t("feed.yourTopics") : topic}
+                slow={emptyFeedStatus === "slow"}
+                onRetry={retryEmpty}
+              />
+            )
           ) : mode === "foryou" ? (
             <ForYouPortal
               bundle={bundle}
@@ -1044,28 +1080,72 @@ function PortalSkeleton() {
   );
 }
 
-function PreparingTopic({ topic }: { topic: string }) {
+function PreparingTopic({
+  topic,
+  slow,
+  onRetry,
+}: {
+  topic: string;
+  slow: boolean;
+  onRetry: () => void;
+}) {
   const t = useTranslations("learn");
   return (
-    <div
-      className="rounded-[1.5rem] border border-dashed border-[#DED8CF] bg-[#FEFEFA]/60 px-6 py-12 text-center"
-      role="status"
-    >
-      <p className="font-display text-xl font-bold text-[#2C2C24]">
-        {t("feed.preparingTitle", { topic })}
-      </p>
-      <p className="mx-auto mt-1 max-w-sm text-sm text-[#65645C]">{t("feed.preparingBody")}</p>
+    <div className="space-y-5" aria-busy="true">
+      <div
+        className="rounded-[1.5rem] border border-[#DED8CF] bg-[#FEFEFA] px-5 py-8 text-center shadow-soft sm:px-8 sm:py-10"
+        role="status"
+        aria-live="polite"
+      >
+        <span
+          className="mx-auto mb-4 block size-3 rounded-full bg-[#5D7052] motion-safe:animate-pulse"
+          aria-hidden="true"
+        />
+        <p className="font-display text-xl font-bold text-[#2C2C24]">
+          {t("feed.preparingTitle", { topic })}
+        </p>
+        <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#65645C]">
+          {t(slow ? "feed.preparingSlowBody" : "feed.preparingBody")}
+        </p>
+        {slow && (
+          <button type="button" onClick={onRetry} className="submit-btn mt-5 min-h-11">
+            {t("feed.retryStories")}
+          </button>
+        )}
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+        {Array.from({ length: 3 }).map((_, index) => (
+          <div
+            key={index}
+            className={cn(
+              "overflow-hidden rounded-[1.25rem] border border-[#E6E0D7] bg-[#FEFEFA]",
+              index === 2 && "sm:hidden lg:block",
+            )}
+          >
+            <div className="aspect-[16/9] bg-[#EDE8E1] motion-safe:animate-pulse" />
+            <div className="space-y-2 p-4">
+              <div className="h-3.5 w-4/5 rounded bg-[#E6E0D7] motion-safe:animate-pulse" />
+              <div className="h-3.5 w-3/5 rounded bg-[#EEE9E2] motion-safe:animate-pulse" />
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
 
-function EmptyTopic({ topic, onRetry }: { topic: string; onRetry: () => void }) {
+function FeedLoadError({ onRetry }: { onRetry: () => void }) {
   const t = useTranslations("learn");
   return (
-    <div className="rounded-[1.5rem] border border-dashed border-[#DED8CF] bg-[#FEFEFA]/60 px-6 py-12 text-center">
-      <p className="font-display text-xl font-bold text-[#2C2C24]">{t("feed.emptyTitle", { topic })}</p>
-      <p className="mx-auto mt-1 max-w-sm text-sm text-[#65645C]">{t("feed.emptyBody")}</p>
-      <button type="button" onClick={onRetry} className="submit-btn mt-5">
+    <div
+      className="rounded-[1.5rem] border border-[#DED8CF] bg-[#FEFEFA] px-5 py-10 text-center shadow-soft sm:px-8"
+      role="alert"
+    >
+      <p className="font-display text-xl font-bold text-[#2C2C24]">{t("feed.loadErrorTitle")}</p>
+      <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#65645C]">
+        {t("feed.loadErrorBody")}
+      </p>
+      <button type="button" onClick={onRetry} className="submit-btn mt-5 min-h-11">
         {t("feed.retryStories")}
       </button>
     </div>

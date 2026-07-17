@@ -9,6 +9,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 // failure (the card then uses its gradient fallback).
 
 const BUCKET = "leveled-content";
+const IMAGE_CACHE_HEAD_TIMEOUT_MS = 1_500;
+const IMAGE_SOURCE_TIMEOUT_MS = 3_000;
 
 function publicUrl(path: string): string {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -24,11 +26,16 @@ export async function cacheNewsImage(srcUrl: string | null): Promise<string | nu
     const url = publicUrl(path);
 
     // Cache hit — HEAD the CDN URL (no bytes).
-    const head = await fetch(url, { method: "HEAD" });
+    const head = await fetch(url, {
+      method: "HEAD",
+      signal: AbortSignal.timeout(IMAGE_CACHE_HEAD_TIMEOUT_MS),
+    });
     if (head.ok) return url;
 
     // Cache miss — fetch the source image and upload.
-    const res = await fetch(srcUrl);
+    const res = await fetch(srcUrl, {
+      signal: AbortSignal.timeout(IMAGE_SOURCE_TIMEOUT_MS),
+    });
     if (!res.ok) return null;
     const contentType = res.headers.get("content-type") ?? "image/jpeg";
     if (!contentType.startsWith("image/")) return null;

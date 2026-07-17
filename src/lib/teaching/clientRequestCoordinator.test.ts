@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   createClientRequestCoordinator,
+  createFeedGenerationRequestTracker,
+  EMPTY_FEED_RETRY_DELAYS_MS,
   emptyFeedRetryDelay,
+  isEmptyFeedTakingLonger,
   shouldRequestFeedGeneration,
 } from "./clientRequestCoordinator";
 
@@ -38,20 +41,34 @@ describe("createClientRequestCoordinator", () => {
     expect(load).toHaveBeenCalledTimes(2);
   });
 
-  it("bounds empty-feed publication checks to 30.25 seconds", () => {
-    expect([0, 1, 2, 3, 4, 5, 6].map(emptyFeedRetryDelay)).toEqual([
+  it("checks quickly for the first minute, then keeps watching every 15 seconds", () => {
+    expect([0, 1, 2, 3, 4, 5].map(emptyFeedRetryDelay)).toEqual([
+      500,
       750,
+      1_000,
       1_500,
-      3_000,
-      5_000,
-      8_000,
-      12_000,
-      null,
+      2_000,
+      2_500,
     ]);
+    expect(emptyFeedRetryDelay(EMPTY_FEED_RETRY_DELAYS_MS.length)).toBe(15_000);
+    expect(emptyFeedRetryDelay(EMPTY_FEED_RETRY_DELAYS_MS.length + 20)).toBe(15_000);
     expect(emptyFeedRetryDelay(-1)).toBeNull();
+    expect(isEmptyFeedTakingLonger(EMPTY_FEED_RETRY_DELAYS_MS.length - 1)).toBe(false);
+    expect(isEmptyFeedTakingLonger(EMPTY_FEED_RETRY_DELAYS_MS.length)).toBe(true);
   });
 
   it("starts generation once and treats later empty reads as cache polls", () => {
     expect([-1, 0, 1, 5].map(shouldRequestFeedGeneration)).toEqual([false, true, false, false]);
+  });
+
+  it("does not restart the same generation after a language or level round trip", () => {
+    const tracker = createFeedGenerationRequestTracker();
+
+    expect(tracker.start("fr|C2|health")).toBe(true);
+    expect(tracker.start("en|C2|health")).toBe(true);
+    expect(tracker.start("fr|C2|health")).toBe(false);
+
+    tracker.clear("fr|C2|health");
+    expect(tracker.start("fr|C2|health")).toBe(true);
   });
 });

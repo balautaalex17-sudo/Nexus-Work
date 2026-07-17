@@ -22,6 +22,7 @@ import {
   type ArticleTuning,
 } from "@/lib/teaching/articleProfiles";
 import { ARTICLE_GENERATION_VERSION } from "./generation";
+import { runInteractiveFeedGeneration } from "./interactiveGeneration";
 
 // The feed orchestrator. A topic's leveled feed is generated once and reused for
 // an hour (across all learners at that level). Headlines are leveled at feed
@@ -286,7 +287,12 @@ export function scheduleInteractiveFeedGeneration(
       const profileKey = articleGenerationKey(language, level, tuning);
       const key = `feed:${topic.toLowerCase().trim()}:${profileKey}`;
       if (!(await acquireWarmLock(key, FEED_REFRESH_LOCK_TTL))) return;
-      await fetchAndStoreFeed(topic, level, language, new Set(), undefined, tuning);
+      const generated = await runInteractiveFeedGeneration(() =>
+        fetchAndStoreFeed(topic, level, language, new Set(), undefined, tuning),
+      );
+      if (generated.length === 0) {
+        console.warn("[feed] interactive generation returned no stories", topic);
+      }
     } catch (error) {
       console.error("[feed] interactive generation failed", topic, error);
     }

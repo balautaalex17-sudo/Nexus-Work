@@ -20,12 +20,46 @@ export function createClientRequestCoordinator<T>() {
   };
 }
 
-/** Recheck a newly-banked feed quickly, then stop. No indefinite polling. */
-export const EMPTY_FEED_RETRY_DELAYS_MS = [750, 1_500, 3_000, 5_000, 8_000, 12_000] as const;
+/** Recheck a newly-banked feed quickly, then keep a cheap background watch. */
+export const EMPTY_FEED_RETRY_DELAYS_MS = [
+  500,
+  750,
+  1_000,
+  1_500,
+  2_000,
+  2_500,
+  3_500,
+  5_000,
+  8_000,
+  12_000,
+  15_000,
+] as const;
+export const EMPTY_FEED_STEADY_RETRY_DELAY_MS = 15_000;
 
 export function emptyFeedRetryDelay(attempt: number): number | null {
   if (!Number.isInteger(attempt) || attempt < 0) return null;
-  return EMPTY_FEED_RETRY_DELAYS_MS[attempt] ?? null;
+  return EMPTY_FEED_RETRY_DELAYS_MS[attempt] ?? EMPTY_FEED_STEADY_RETRY_DELAY_MS;
+}
+
+/** Remember cells already generating so a language/level round trip cannot repay. */
+export function createFeedGenerationRequestTracker() {
+  const requested = new Set<string>();
+
+  return {
+    start(key: string): boolean {
+      if (requested.has(key)) return false;
+      requested.add(key);
+      return true;
+    },
+
+    clear(key: string): void {
+      requested.delete(key);
+    },
+  };
+}
+
+export function isEmptyFeedTakingLonger(attempt: number): boolean {
+  return attempt >= EMPTY_FEED_RETRY_DELAYS_MS.length;
 }
 
 /** Only the first empty read may spend quota; later attempts are cache polls. */
