@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { createClientRequestCoordinator } from "./clientRequestCoordinator";
+import {
+  createClientRequestCoordinator,
+  emptyFeedRetryDelay,
+} from "./clientRequestCoordinator";
 
 describe("createClientRequestCoordinator", () => {
   it("shares one in-flight request for duplicate switch keys", async () => {
@@ -32,5 +35,10 @@ describe("createClientRequestCoordinator", () => {
     await expect(coordinator.request("en|C1", load)).rejects.toThrow("network timeout");
     await expect(coordinator.request("en|C1", load)).resolves.toBe("retry bundle");
     expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it("bounds empty-feed publication checks to 5.25 seconds", () => {
+    expect([0, 1, 2, 3].map(emptyFeedRetryDelay)).toEqual([750, 1_500, 3_000, null]);
+    expect(emptyFeedRetryDelay(-1)).toBeNull();
   });
 });

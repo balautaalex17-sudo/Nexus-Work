@@ -19,3 +19,11 @@ export function createClientRequestCoordinator<T>() {
     },
   };
 }
+
+/** Recheck a newly-banked feed quickly, then stop. No indefinite polling. */
+export const EMPTY_FEED_RETRY_DELAYS_MS = [750, 1_500, 3_000] as const;
+
+export function emptyFeedRetryDelay(attempt: number): number | null {
+  if (!Number.isInteger(attempt) || attempt < 0) return null;
+  return EMPTY_FEED_RETRY_DELAYS_MS[attempt] ?? null;
+}

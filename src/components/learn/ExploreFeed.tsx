@@ -34,7 +34,10 @@ import { StayInformedCard } from "./portal/StayInformedCard";
 import { CategoryColumns, SubtopicBand } from "./portal/Bands";
 import { SectionHeader } from "./portal/SectionHeader";
 import { ARTICLE_PROFILE_REVISION_KEY } from "@/lib/teaching/clientProfileRevision";
-import { createClientRequestCoordinator } from "@/lib/teaching/clientRequestCoordinator";
+import {
+  createClientRequestCoordinator,
+  emptyFeedRetryDelay,
+} from "@/lib/teaching/clientRequestCoordinator";
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 const DEFAULT_LEVEL = "B1";
@@ -153,8 +156,13 @@ export function ExploreFeed({
   const [refreshing, setRefreshing] = useState(false);
   const [cooling, setCooling] = useState(false);
   const [refreshNote, setRefreshNote] = useState<string | null>(null);
+  const [emptyRetryRevision, setEmptyRetryRevision] = useState(0);
+  const [emptyPreparing, setEmptyPreparing] = useState(false);
   const requestVersionRef = useRef(0);
   const coolingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const emptyRetryKeyRef = useRef("");
+  const emptyRetryAttemptRef = useRef(0);
+  const emptyRetryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Set inside openTopic() — every USER-INITIATED topic fetch (search submit,
   // a chip/tag/tile click) — so the tour-walkthrough "learn:feedLoaded" event
   // fires on any of those success paths. Initial mount and background
@@ -188,6 +196,13 @@ export function ExploreFeed({
 
   useEffect(() => {
     const key = bundleCacheKey(mode, topic, level, language, profileRevision);
+    if (emptyRetryKeyRef.current !== key) {
+      if (emptyRetryTimerRef.current) clearTimeout(emptyRetryTimerRef.current);
+      emptyRetryTimerRef.current = null;
+      emptyRetryKeyRef.current = key;
+      emptyRetryAttemptRef.current = 0;
+      setEmptyPreparing(false);
+    }
     const requestVersion = ++requestVersionRef.current;
     const cached = bundleCache.get(key);
     // Captured once per effect run so a later unrelated re-run (level/language
@@ -203,10 +218,11 @@ export function ExploreFeed({
       setVisibleLatest(LATEST_STEP);
       setLoading(false);
       setRefreshNote(null);
-      if (Date.now() - cached.savedAt < BUNDLE_CACHE_TTL_MS) {
+      if (cached.bundle.feed.length > 0 && Date.now() - cached.savedAt < BUNDLE_CACHE_TTL_MS) {
         if (isSearchResolve) emitTourEvent("learn:feedLoaded");
         return;
       }
+      if (cached.bundle.feed.length === 0) setEmptyPreparing(true);
       // Stale — keep showing it while quietly revalidating in the background.
     } else {
       setLoading(true);
@@ -226,25 +242,44 @@ export function ExploreFeed({
           setSaved(res.bundle.saved);
           setVisibleLatest(LATEST_STEP);
           if (isSearchResolve) emitTourEvent("learn:feedLoaded");
+          const retryDelay =
+            res.bundle.feed.length === 0
+              ? emptyFeedRetryDelay(emptyRetryAttemptRef.current)
+              : null;
+          if (retryDelay !== null) {
+            emptyRetryAttemptRef.current += 1;
+            setEmptyPreparing(true);
+            if (emptyRetryTimerRef.current) clearTimeout(emptyRetryTimerRef.current);
+            emptyRetryTimerRef.current = setTimeout(() => {
+              emptyRetryTimerRef.current = null;
+              setEmptyRetryRevision((revision) => revision + 1);
+            }, retryDelay);
+          } else {
+            if (res.bundle.feed.length > 0) emptyRetryAttemptRef.current = 0;
+            setEmptyPreparing(false);
+          }
         } else if (!cached) {
           setBundle(null);
           setVisibleLatest(LATEST_STEP);
+          setEmptyPreparing(false);
         }
         setLoading(false);
       })
       .catch(() => {
         if (cancelled || requestVersion !== requestVersionRef.current) return;
         if (!cached) setBundle(null);
+        setEmptyPreparing(false);
         setLoading(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [mode, topic, level, language, profileRevision]);
+  }, [mode, topic, level, language, profileRevision, emptyRetryRevision]);
 
   useEffect(
     () => () => {
       if (coolingTimerRef.current) clearTimeout(coolingTimerRef.current);
+      if (emptyRetryTimerRef.current) clearTimeout(emptyRetryTimerRef.current);
     },
     [],
   );
@@ -299,6 +334,15 @@ export function ExploreFeed({
     setQuery("");
     setMode("foryou");
   };
+  const retryEmpty = () => {
+    const key = bundleCacheKey(mode, topic, level, language, profileRevision);
+    bundleCache.delete(key);
+    emptyRetryAttemptRef.current = 0;
+    if (emptyRetryTimerRef.current) clearTimeout(emptyRetryTimerRef.current);
+    emptyRetryTimerRef.current = null;
+    setEmptyPreparing(true);
+    setEmptyRetryRevision((revision) => revision + 1);
+  };
   const openTopic = (next: string) => {
     // openTopic is the single choke point for every USER-INITIATED topic
     // fetch — search submit, a suggested topic chip, a trending tag, a
@@ -308,10 +352,13 @@ export function ExploreFeed({
     // step, not just a typed search. Initial mount and background refreshes
     // never call openTopic, so they can't set this flag.
     searchIntentRef.current = true;
+    if (mode === "topic" && next === topic && (!bundle || bundle.feed.length === 0)) {
+      retryEmpty();
+      return;
+    }
     setTopic(next);
     setQuery("");
     setMode("topic");
-    // A chip/tag tap re-fires the effect even for the same topic string.
     if (mode !== "topic" || next !== topic) window.scrollTo({ top: 0 });
   };
   const submit = (e: FormEvent) => {
@@ -558,10 +605,12 @@ export function ExploreFeed({
         <div data-tour="learn-feed">
           {loading ? (
             <PortalSkeleton />
+          ) : emptyPreparing && (!bundle || bundle.feed.length === 0) ? (
+            <PreparingTopic topic={mode === "foryou" ? t("feed.yourTopics") : topic} />
           ) : !bundle || bundle.feed.length === 0 ? (
             <EmptyTopic
               topic={mode === "foryou" ? t("feed.yourTopics") : topic}
-              onBrowse={() => openTopic("Space")}
+              onRetry={retryEmpty}
             />
           ) : mode === "foryou" ? (
             <ForYouPortal
@@ -985,14 +1034,29 @@ function PortalSkeleton() {
   );
 }
 
-function EmptyTopic({ topic, onBrowse }: { topic: string; onBrowse: () => void }) {
+function PreparingTopic({ topic }: { topic: string }) {
+  const t = useTranslations("learn");
+  return (
+    <div
+      className="rounded-[1.5rem] border border-dashed border-[#DED8CF] bg-[#FEFEFA]/60 px-6 py-12 text-center"
+      role="status"
+    >
+      <p className="font-display text-xl font-bold text-[#2C2C24]">
+        {t("feed.preparingTitle", { topic })}
+      </p>
+      <p className="mx-auto mt-1 max-w-sm text-sm text-[#65645C]">{t("feed.preparingBody")}</p>
+    </div>
+  );
+}
+
+function EmptyTopic({ topic, onRetry }: { topic: string; onRetry: () => void }) {
   const t = useTranslations("learn");
   return (
     <div className="rounded-[1.5rem] border border-dashed border-[#DED8CF] bg-[#FEFEFA]/60 px-6 py-12 text-center">
       <p className="font-display text-xl font-bold text-[#2C2C24]">{t("feed.emptyTitle", { topic })}</p>
       <p className="mx-auto mt-1 max-w-sm text-sm text-[#65645C]">{t("feed.emptyBody")}</p>
-      <button type="button" onClick={onBrowse} className="submit-btn mt-5">
-        {t("feed.browseSpace", { topic: "Space" })}
+      <button type="button" onClick={onRetry} className="submit-btn mt-5">
+        {t("feed.retryStories")}
       </button>
     </div>
   );
