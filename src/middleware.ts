@@ -65,6 +65,6 @@ export const config = {
   // without the exclusion a logged-out visitor's <img> request gets redirected
   // to /login and the card falls back to its gradient.
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|icons|icon.png|apple-icon.png|mascot|learn/news|logo-emblem|logo.png).*)",
+    "/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|icons|icon.png|apple-icon.png|mascot|learn/news|logo-emblem|logo.png|.well-known/workflow/).*)",
   ],
 };

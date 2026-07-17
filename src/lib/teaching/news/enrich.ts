@@ -96,14 +96,14 @@ export async function enrichArticle(url: string): Promise<Enriched> {
 
 /** Fetch richer factual context only when an article body is first generated.
  * The extracted publisher text is transient input: it is never stored or shown. */
-export async function fetchArticleContext(url: string | null): Promise<string | null> {
+export async function fetchArticleContext(url: string | null, timeoutMs = 7_000): Promise<string | null> {
   if (!url) return null;
   try {
     const res = await fetch(url, {
       redirect: "follow",
       headers: { "user-agent": UA, "accept-language": "en-US,en;q=0.9" },
       cache: "no-store",
-      signal: AbortSignal.timeout(7000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     const contentType = res.headers.get("content-type") ?? "";
     if (!res.ok || !contentType.includes("html")) return null;
