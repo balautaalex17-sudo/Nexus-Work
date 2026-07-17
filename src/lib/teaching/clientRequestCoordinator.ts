@@ -21,9 +21,14 @@ export function createClientRequestCoordinator<T>() {
 }
 
 /** Recheck a newly-banked feed quickly, then stop. No indefinite polling. */
-export const EMPTY_FEED_RETRY_DELAYS_MS = [750, 1_500, 3_000] as const;
+export const EMPTY_FEED_RETRY_DELAYS_MS = [750, 1_500, 3_000, 5_000, 8_000, 12_000] as const;
 
 export function emptyFeedRetryDelay(attempt: number): number | null {
   if (!Number.isInteger(attempt) || attempt < 0) return null;
   return EMPTY_FEED_RETRY_DELAYS_MS[attempt] ?? null;
+}
+
+/** Only the first empty read may spend quota; later attempts are cache polls. */
+export function shouldRequestFeedGeneration(attempt: number): boolean {
+  return attempt === 0;
 }

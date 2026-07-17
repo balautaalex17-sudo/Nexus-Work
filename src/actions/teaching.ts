@@ -20,6 +20,7 @@ import {
   recordArticleOpen,
   saveArticleEntries,
   saveArticleGlosses,
+  scheduleInteractiveFeedGeneration,
 } from "@/lib/teaching/news/feed";
 import { getArticleJob, requestArticleGeneration } from "@/lib/teaching/news/jobs";
 import type { NewsArticleJob } from "@/lib/teaching/news/jobTypes";
@@ -66,6 +67,7 @@ import {
   saveWord,
 } from "@/lib/teaching/graph/knownWords";
 import { cefrSchema } from "@/lib/profile/types";
+import { consumeAiQuota, quotaErrorMessage } from "@/lib/security/rateLimit";
 import { DEFAULT_DAILY_SAVE_LIMIT } from "@/lib/teaching/feedTypes";
 import {
   applyArticleFeedback,
@@ -282,6 +284,61 @@ const feedOptsSchema = z
   })
   .optional();
 type FeedOptsInput = z.infer<typeof feedOptsSchema>;
+
+const feedGenerationInputSchema = z.object({
+  mode: z.enum(["foryou", "topic"]),
+  topic: topicSchema.nullable(),
+  level: z.string().refine((value) => cefrSchema.safeParse(value).success),
+  language: z.string().refine(isLearnLang),
+});
+
+/**
+ * Start one learner-requested cold feed outside the speculative warm budget.
+ * The browser calls this only after an actual empty bundle, then polls the
+ * shared article bank; duplicate cells still collapse through the warm lock.
+ */
+export async function requestFeedGenerationAction(
+  input: z.infer<typeof feedGenerationInputSchema>,
+): Promise<{ ok: true } | { error: string }> {
+  const parsed = feedGenerationInputSchema.safeParse(input);
+  if (!parsed.success) return { error: "Invalid feed request." };
+
+  try {
+    const supabase = await createClient();
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const userId = claimsData?.claims.sub;
+    if (!userId) return { error: "Unauthorized" };
+    if (warmDisabled()) return { error: "Story generation is temporarily unavailable." };
+
+    const context = await resolveFeedContext(
+      supabase,
+      userId,
+      parsed.data.level,
+      parsed.data.language,
+    );
+    let targetTopic = parsed.data.topic;
+    if (parsed.data.mode === "foryou") {
+      const topics = await deriveForYouTopics(supabase, userId, interestFromLearn(context.learn));
+      targetTopic = topics.find((item) => item.anchor)?.topic ?? topics[0]?.topic ?? null;
+    }
+    if (!targetTopic || !topicSchema.safeParse(targetTopic).success) {
+      return { error: "No topic is available to generate." };
+    }
+
+    const quota = await consumeAiQuota();
+    if (!quota.allowed) return { error: quotaErrorMessage(quota) };
+
+    scheduleInteractiveFeedGeneration(
+      targetTopic,
+      context.level,
+      context.language,
+      context.tuning,
+    );
+    return { ok: true };
+  } catch (error) {
+    return { error: safeActionError(error, "Could not prepare stories.") };
+  }
+}
 
 /** Resolve the effective level: a valid client override wins, else the profile, else B1. */
 /** The learner's chosen Learn CONTENT language: preference wins, else derived from

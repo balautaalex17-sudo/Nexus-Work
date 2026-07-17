@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   createClientRequestCoordinator,
   emptyFeedRetryDelay,
+  shouldRequestFeedGeneration,
 } from "./clientRequestCoordinator";
 
 describe("createClientRequestCoordinator", () => {
@@ -37,8 +38,20 @@ describe("createClientRequestCoordinator", () => {
     expect(load).toHaveBeenCalledTimes(2);
   });
 
-  it("bounds empty-feed publication checks to 5.25 seconds", () => {
-    expect([0, 1, 2, 3].map(emptyFeedRetryDelay)).toEqual([750, 1_500, 3_000, null]);
+  it("bounds empty-feed publication checks to 30.25 seconds", () => {
+    expect([0, 1, 2, 3, 4, 5, 6].map(emptyFeedRetryDelay)).toEqual([
+      750,
+      1_500,
+      3_000,
+      5_000,
+      8_000,
+      12_000,
+      null,
+    ]);
     expect(emptyFeedRetryDelay(-1)).toBeNull();
+  });
+
+  it("starts generation once and treats later empty reads as cache polls", () => {
+    expect([-1, 0, 1, 5].map(shouldRequestFeedGeneration)).toEqual([false, true, false, false]);
   });
 });

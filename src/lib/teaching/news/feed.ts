@@ -241,7 +241,7 @@ export async function getFeed(
     );
 }
 
-/** Background top-up: re-run the cold pipeline post-response. Lock + budget +
+/** Background top-up: re-run the cold pipeline post-response. Budget + lock +
  *  kill-switch guarded; best-effort (a failure just leaves the stale-but-viable
  *  feed serving until the next trigger). Only called from request scope. */
 function scheduleFeedRefresh(
@@ -256,11 +256,39 @@ function scheduleFeedRefresh(
     try {
       const profileKey = articleGenerationKey(language, level, tuning);
       const key = `feed:${topic.toLowerCase().trim()}:${profileKey}`;
-      if (!(await acquireWarmLock(key, FEED_REFRESH_LOCK_TTL))) return;
+      // Check spend before taking the shared lock. When the optional warm
+      // budget is exhausted, holding the lock would block the learner-initiated
+      // cold path below for the full three-minute TTL without doing any work.
       if (!(await consumeWarmBudget(FEED_REFRESH_COST))) return;
+      if (!(await acquireWarmLock(key, FEED_REFRESH_LOCK_TTL))) return;
       await fetchAndStoreFeed(topic, level, language, new Set(excludeIds), undefined, tuning);
     } catch (error) {
       console.error("[warm] feed refresh failed", topic, error);
+    }
+  });
+}
+
+/**
+ * Reliable cold path for a real learner request. The caller applies the
+ * existing per-user AI quota before reaching this function, so interactive
+ * generation cannot be starved by the separate speculative-warm budget.
+ */
+export function scheduleInteractiveFeedGeneration(
+  topic: string,
+  level: string,
+  language: string,
+  tuningInput?: ArticleTuning,
+): void {
+  if (warmDisabled()) return;
+  const tuning = normalizeArticleTuning(tuningInput);
+  after(async () => {
+    try {
+      const profileKey = articleGenerationKey(language, level, tuning);
+      const key = `feed:${topic.toLowerCase().trim()}:${profileKey}`;
+      if (!(await acquireWarmLock(key, FEED_REFRESH_LOCK_TTL))) return;
+      await fetchAndStoreFeed(topic, level, language, new Set(), undefined, tuning);
+    } catch (error) {
+      console.error("[feed] interactive generation failed", topic, error);
     }
   });
 }

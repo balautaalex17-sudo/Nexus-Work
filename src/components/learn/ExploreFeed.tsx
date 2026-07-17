@@ -17,6 +17,7 @@ import type { FeedArticle, FeedBundle, SavedArticle } from "@/lib/teaching/feedT
 import {
   getFeedBundleAction,
   getForYouBundleAction,
+  requestFeedGenerationAction,
   setLearnLanguageAction,
   setLearnLevelAction,
   toggleSavedArticleAction,
@@ -37,6 +38,7 @@ import { ARTICLE_PROFILE_REVISION_KEY } from "@/lib/teaching/clientProfileRevisi
 import {
   createClientRequestCoordinator,
   emptyFeedRetryDelay,
+  shouldRequestFeedGeneration,
 } from "@/lib/teaching/clientRequestCoordinator";
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
@@ -247,6 +249,14 @@ export function ExploreFeed({
               ? emptyFeedRetryDelay(emptyRetryAttemptRef.current)
               : null;
           if (retryDelay !== null) {
+            if (shouldRequestFeedGeneration(emptyRetryAttemptRef.current)) {
+              void requestFeedGenerationAction({
+                mode,
+                topic: mode === "topic" ? topic : null,
+                level,
+                language,
+              });
+            }
             emptyRetryAttemptRef.current += 1;
             setEmptyPreparing(true);
             if (emptyRetryTimerRef.current) clearTimeout(emptyRetryTimerRef.current);
