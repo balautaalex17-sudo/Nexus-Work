@@ -300,9 +300,10 @@ begin
   if should_start then
     -- Claim the start inside this transaction. A duplicate request sees this
     -- sentinel and cannot start a second Workflow run.
-    update public.news_article_jobs
+    update public.news_article_jobs as claimed_job
     set workflow_run_id = 'starting', updated_at = now()
-    where id = v_job.id and attempt_token = v_job.attempt_token;
+    where claimed_job.id = v_job.id
+      and claimed_job.attempt_token = v_job.attempt_token;
   end if;
 
   return next;
@@ -573,12 +574,13 @@ begin
   correlation_id := v_edition.correlation_id;
 
   if should_start then
-    update public.news_editions
+    update public.news_editions as claimed_edition
     set workflow_run_id = 'starting',
         started_at = coalesce(started_at, now()),
         heartbeat_at = now(),
         updated_at = now()
-    where edition_key = p_edition_key and attempt_token = v_edition.attempt_token;
+    where claimed_edition.edition_key = p_edition_key
+      and claimed_edition.attempt_token = v_edition.attempt_token;
   end if;
 
   return next;
