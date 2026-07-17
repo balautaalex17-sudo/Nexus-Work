@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 
 const createNextIntlPlugin = require("next-intl/plugin");
+const { withWorkflow } = require("workflow/next");
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 // Vercel injects the Live toolbar + feedback widget (vercel.live, Pusher
@@ -41,6 +42,10 @@ const securityHeaders = [
 ];
 
 const nextConfig = {
+  // Workflow's Vercel authentication helper reads its own package path. Keep
+  // these Node-only packages external so Next page-data workers do not erase
+  // require.main/process.argv while bundling them (notably on Windows/Node 24).
+  serverExternalPackages: ["@vercel/oidc", "@vercel/cli-config", "xdg-app-paths"],
   // Keep already-visited pages in the client router cache so switching back to a
   // tab reuses its rendered output instead of refetching from the server. Every
   // mutation that changes dashboard data already calls revalidatePath(), which
@@ -73,4 +78,4 @@ const nextConfig = {
   },
 };
 
-module.exports = withNextIntl(nextConfig);
+module.exports = withWorkflow(withNextIntl(nextConfig));

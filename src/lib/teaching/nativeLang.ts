@@ -23,7 +23,15 @@ export async function resolveNativeLang(
     .select("native_language, ui_language")
     .eq("id", userId)
     .maybeSingle<{ native_language: string | null; ui_language: string | null }>();
-  const fromProfile = nativeLangFromProfile(data?.native_language, data?.ui_language);
+  return resolveNativeLangFromProfile(data?.native_language, data?.ui_language);
+}
+
+/** Resolve the native language when the caller already loaded the profile. */
+export async function resolveNativeLangFromProfile(
+  native: string | null | undefined,
+  ui: string | null | undefined,
+): Promise<string | null> {
+  const fromProfile = nativeLangFromProfile(native, ui);
   if (fromProfile) return fromProfile;
 
   const resolved = await resolveLocale();

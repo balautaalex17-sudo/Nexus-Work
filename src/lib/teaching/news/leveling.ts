@@ -261,6 +261,7 @@ async function repairQuestions(
     model,
     temperature: 0.15,
     maxTokens: 1200,
+    timeoutMs: 45_000,
     prompt: `Replace only the comprehension questions for this ${language} CEFR ${profile.level} article. Correct these failures: ${issues.join("; ")}. Write exactly ${profile.questionCount} distinct questions following this blueprint exactly: ${profile.questions}. Every answer must be stated or defensibly inferable from the finished article itself. Do not use source facts absent from the article. Do not use quotation-mark characters inside strings. Return JSON exactly: {"questions":[{"question":"...","answer":"..."}]} with all strings in ${language}.\n\nARTICLE:\n${JSON.stringify({ title: candidate.title, blocks: candidate.blocks })}`,
   });
   return { ...candidate, questions: normalizeQuestions(out.questions, profile.questionCount) };
@@ -281,6 +282,7 @@ async function addMissingHeadings(
     model,
     temperature: 0.1,
     maxTokens: 600,
+    timeoutMs: 45_000,
     prompt: `Add exactly ${missingCount} short, meaningful section heading${missingCount === 1 ? "" : "s"} to this ${language} article without changing its prose. Paragraph numbers are 1-based. Each heading must describe the section beginning at its paragraph and must be placed before paragraph 2 through ${paragraphs.length}. Do not reuse an existing heading. Return JSON exactly: {"headings":[{"beforeParagraph":2,"text":"..."}]} with all heading text in ${language}.\n\nARTICLE:\n${JSON.stringify(blocks)}`,
   });
   const additions = new Map<number, string>();
@@ -325,6 +327,7 @@ async function linguisticIssues(
       model,
       temperature: 0,
       maxTokens: 900,
+      timeoutMs: 45_000,
       prompt: `Audit this learner article. Target language: ${language}. Target CEFR: ${profile.level}. Expected vocabulary and grammar: ${compactGuidance(profile)} Required inference and questions: ${profile.inference}; ${profile.questions}.
 
 Check requested language, broad CEFR complexity, a complete non-padded argument, no repeated ideas, every question answerable from the article, and question difficulty matching the level. Fail only for a clear, material mismatch. An isolated necessary term that is explained in context is acceptable. Put only actual validation failures in issues, never optional improvement suggestions. Return JSON exactly: {"requestedLanguage":true,"complexityMatches":true,"complete":true,"nonRepetitive":true,"questionsGrounded":true,"questionsAtLevel":true,"issues":[]}. Return no extra keys and do not copy article or question text.
@@ -387,7 +390,7 @@ export async function levelArticleBody(
   let issues: string[] = [];
   let generationError: unknown = null;
 
-  for (let attempt = 0; attempt < 3; attempt += 1) {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const out = await chatJson<RawLeveledBody>({
         prompt: previous
@@ -396,6 +399,7 @@ export async function levelArticleBody(
         model,
         temperature: attempt === 0 ? 0.45 : 0.25,
         maxTokens: profile.maxTokens,
+        timeoutMs: 75_000,
       });
       const candidate = normalizeCandidate(out, item.title, profile);
       issues = await validationIssues(candidate, language, profile, model);

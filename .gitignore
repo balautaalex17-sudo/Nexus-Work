@@ -18,3 +18,4 @@ tsconfig.tsbuildinfo
 loops/
 nul
 .firecrawl/
+/.swc

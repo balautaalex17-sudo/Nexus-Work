@@ -21,6 +21,7 @@ import {
   normalizeArticleTuning,
   type ArticleTuning,
 } from "@/lib/teaching/articleProfiles";
+import { ARTICLE_GENERATION_VERSION } from "./generation";
 
 // The feed orchestrator. A topic's leveled feed is generated once and reused for
 // an hour (across all learners at that level). Headlines are leveled at feed
@@ -46,8 +47,17 @@ function readMinutes(level: string, tuning?: ArticleTuning): number {
   return estimateArticleMinutes(articleLevelProfile(level, tuning).targetWords);
 }
 
-function articleId(topicNorm: string, profileKey: string, language: string, url: string): string {
-  return crypto.createHash("sha256").update(`${topicNorm}|${profileKey}|${language}|${url}`).digest("hex");
+function articleId(
+  topicNorm: string,
+  profileKey: string,
+  language: string,
+  url: string,
+  editionKey: string | null = null,
+): string {
+  return crypto
+    .createHash("sha256")
+    .update(`${editionKey ?? "legacy"}|${ARTICLE_GENERATION_VERSION}|${topicNorm}|${profileKey}|${language}|${url}`)
+    .digest("hex");
 }
 
 interface ArticleBody {
@@ -83,6 +93,47 @@ interface ArticleRow {
   body: ArticleBody;
 }
 
+function readableArticle(data: ArticleRow, leveled: LeveledBody): ReadableArticle {
+  const body = data.body ?? {};
+  const paragraphs = leveled.paragraphs ?? [];
+  const words = paragraphs.join(" ").split(/\s+/).filter(Boolean).length;
+  const tuning = normalizeArticleTuning({
+    length: body.length_adjustment,
+    difficulty: body.difficulty_adjustment,
+  });
+  const minutes = words > 0 ? Math.min(20, Math.max(1, Math.round(words / 170))) : readMinutes(data.level, tuning);
+  return {
+    title: leveled.title || data.title,
+    source: data.source_name ?? "News",
+    sourceUrl: data.source_url ?? null,
+    topic: data.topic,
+    language: body.language ?? "en",
+    level: data.level,
+    minutes,
+    image: data.image_url,
+    publishedAt: body.published_at ?? null,
+    paragraphs,
+    blocks: leveled.blocks ?? null,
+    keyPoints: leveled.keyPoints ?? [],
+    tags: leveled.tags ?? [],
+    profileKey: body.profile_key ?? null,
+    questions: leveled.questions ?? [],
+  };
+}
+
+/** Database-only reader lookup. It never fetches news or calls a model. */
+export async function getStoredArticle(id: string): Promise<ReadableArticle | null> {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from("leveled_articles")
+    .select("id, topic, level, title, source_name, source_url, image_url, body")
+    .eq("id", id)
+    .maybeSingle<ArticleRow>();
+  if (error) throw error;
+  const leveled = data?.body?.leveled;
+  return data && leveled ? readableArticle(data, leveled) : null;
+}
+
 /** Refresh options (A3): `force` skips the warm-cache early return; `excludeIds`
  *  drops already-shown stories so a re-fetch actually varies the set. `model`
  *  overrides the leveling model for THIS call only (the landing demo passes its
@@ -106,6 +157,34 @@ export async function getFeed(
   const profileKey = articleGenerationKey(language, level, tuning);
   const since = new Date(Date.now() - FEED_VIABLE_MS).toISOString();
   const exclude = new Set(opts?.excludeIds ?? []);
+
+  // Prefer the newest atomically-published daily edition. Rows for an edition
+  // still being built are never served, so yesterday remains the safe fallback.
+  const { data: edition } = await admin
+    .from("news_editions")
+    .select("edition_key")
+    .eq("status", "published")
+    .order("edition_date", { ascending: false })
+    .limit(1)
+    .maybeSingle<{ edition_key: string }>();
+  if (edition?.edition_key) {
+    const { data: editionRows } = await admin
+      .from("leveled_articles")
+      .select("id, title, source_name, image_url, source_url, level, created_at, published_at:body->>published_at")
+      .eq("edition_key", edition.edition_key)
+      .eq("topic", topicNorm)
+      .eq("level", level)
+      .eq("content_language", language)
+      .eq("profile_key", profileKey)
+      .order("created_at", { ascending: false })
+      .limit(FEED_LIMIT);
+    const visible = (editionRows ?? []).filter((row) => !exclude.has(row.id));
+    if (visible.length > 0) {
+      return visible.map((row, index) =>
+        toFeedArticle(row.id, row.title, row.source_name, row.image_url, row.source_url, level, index, row.published_at, tuning),
+      );
+    }
+  }
 
   // Bank-first (Instant Learn spec §1-2): serve any VIABLE banked rows
   // immediately — the 3-day window, not the old 1h TTL. The 1h mark now only
@@ -142,7 +221,24 @@ export async function getFeed(
     }
   }
 
-  return fetchAndStoreFeed(topic, level, language, exclude, opts?.model, tuning);
+  // No external request or AI call may block a page response. Return any older
+  // published/banked rows and let a bounded post-response top-up do the work.
+  const { data: fallback } = await admin
+    .from("leveled_articles")
+    .select("id, title, source_name, image_url, source_url, level, created_at, published_at:body->>published_at")
+    .eq("topic", topicNorm)
+    .eq("level", level)
+    .eq("body->>language", language)
+    .eq("body->>profile_key", profileKey)
+    .order("created_at", { ascending: false })
+    .limit(FEED_LIMIT * 2);
+  scheduleFeedRefresh(topic, level, language, [...exclude], tuning);
+  return (fallback ?? [])
+    .filter((row) => !exclude.has(row.id))
+    .slice(0, FEED_LIMIT)
+    .map((row, index) =>
+      toFeedArticle(row.id, row.title, row.source_name, row.image_url, row.source_url, level, index, row.published_at, tuning),
+    );
 }
 
 /** Background top-up: re-run the cold pipeline post-response. Lock + budget +
@@ -176,13 +272,14 @@ function scheduleFeedRefresh(
 // already-shown stories, rank interest-first, proxy images for the chosen
 // stories, and store. Shared by the blocking cold serve and the background
 // top-up above.
-async function fetchAndStoreFeed(
+export async function fetchAndStoreFeed(
   topic: string,
   level: string,
   language: string,
   exclude: Set<string>,
   model?: string,
   tuningInput?: ArticleTuning,
+  editionKey: string | null = null,
 ): Promise<FeedArticle[]> {
   const admin = createAdminClient();
   const topicNorm = topic.toLowerCase().trim();
@@ -228,7 +325,7 @@ async function fetchAndStoreFeed(
   // the final (merged) url — same as before, so client excludeIds still match.
   const kept =
     exclude.size > 0
-      ? merged.filter((m) => !exclude.has(articleId(topicNorm, profileKey, language, m.item.url)))
+      ? merged.filter((m) => !exclude.has(articleId(topicNorm, profileKey, language, m.item.url, editionKey)))
       : merged;
   if (kept.length === 0) return [];
 
@@ -250,13 +347,17 @@ async function fetchAndStoreFeed(
   // neighbors in the reader follow the feed's own sequence.
   const now = Date.now();
   const rows = selected.map((s, i) => ({
-    id: articleId(topicNorm, profileKey, language, s.item.url),
+    id: articleId(topicNorm, profileKey, language, s.item.url, editionKey),
     topic: topicNorm,
     level,
     title: s.headline,
     source_name: s.item.source,
     source_url: s.item.url,
     image_url: images[i],
+    edition_key: editionKey,
+    generation_version: ARTICLE_GENERATION_VERSION,
+    content_language: language,
+    profile_key: profileKey,
     body: {
       raw_title: s.item.title,
       raw_description: s.item.description,
@@ -270,7 +371,8 @@ async function fetchAndStoreFeed(
     created_at: new Date(now - i * 1000).toISOString(),
   }));
 
-  await admin.from("leveled_articles").upsert(rows, { onConflict: "id" });
+  const { error: persistError } = await admin.from("leveled_articles").upsert(rows, { onConflict: "id" });
+  if (persistError) throw persistError;
 
   return rows.map((r, i) =>
     toFeedArticle(
@@ -314,7 +416,7 @@ function toFeedArticle(
 // --- "For you" blended feed (U3) ---
 
 const FORYOU_MAX = FEED_LIMIT; // total items in the blended stream (portal depth)
-const FORYOU_TOPIC_CONCURRENCY = 2; // a cold getFeed is heavy; cap parallel topics
+const FORYOU_TOPIC_CONCURRENCY = 3; // all three stored-news topics resolve in one bounded wave
 const FORYOU_TOPIC_TIMEOUT_MS = 12000; // drop a slow topic, ship what resolved
 
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {

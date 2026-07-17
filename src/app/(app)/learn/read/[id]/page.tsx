@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getArticleAction } from "@/actions/teaching";
 import { ArticleReader } from "@/components/learn/ArticleReader";
+import { ArticleGenerationStatus } from "@/components/learn/ArticleGenerationStatus";
 import { Section } from "@/components/ui/Section";
 import { StartTour } from "@/components/tours/StartTour";
 import { createClient } from "@/lib/supabase/server";
@@ -13,9 +14,8 @@ export async function generateMetadata() {
   const t = await getTranslations("learn");
   return { title: t("reader.metaTitle") };
 }
-// First open of an article levels its body via the model; cached after that.
-// C1/C2 drafts are substantially longer and may use one bounded repair pass.
-export const maxDuration = 300;
+// A cold article only enqueues durable work. The page request never waits for AI.
+export const maxDuration = 30;
 
 async function readInitialSaved(articleId: string): Promise<boolean> {
   try {
@@ -54,6 +54,13 @@ export default async function ReadPage({ params }: { params: Promise<{ id: strin
     );
   }
   const { article } = res;
+  if (!article) {
+    return (
+      <Section maxWidth="xl" className="!pt-8 pb-12">
+        <ArticleGenerationStatus articleId={id} initialJob={res.job} />
+      </Section>
+    );
+  }
 
   const [related, neighbors, initialSaved] = await Promise.all([
     getRelatedArticles(article.topic, article.level, article.language, id, 3, article.profileKey),

@@ -34,6 +34,7 @@ import { StayInformedCard } from "./portal/StayInformedCard";
 import { CategoryColumns, SubtopicBand } from "./portal/Bands";
 import { SectionHeader } from "./portal/SectionHeader";
 import { ARTICLE_PROFILE_REVISION_KEY } from "@/lib/teaching/clientProfileRevision";
+import { createClientRequestCoordinator } from "@/lib/teaching/clientRequestCoordinator";
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 const DEFAULT_LEVEL = "B1";
@@ -50,6 +51,9 @@ const LATEST_STEP = 5; // rows revealed per "Load more"
 // same thing across route navigation and this in-page feed fetch.
 const BUNDLE_CACHE_TTL_MS = 30_000;
 const bundleCache = new Map<string, { bundle: FeedBundle; savedAt: number }>();
+let latestSavedSnapshot: SavedArticle[] | null = null;
+type BundleActionResult = { bundle: FeedBundle } | { error: string };
+const bundleRequests = createClientRequestCoordinator<BundleActionResult>();
 function bundleCacheKey(
   mode: "foryou" | "topic",
   topic: string,
@@ -58,6 +62,32 @@ function bundleCacheKey(
   revision: string,
 ) {
   return `${mode}|${mode === "foryou" ? "" : topic}|${level}|${language}|${revision}`;
+}
+
+function requestBundle(
+  key: string,
+  mode: "foryou" | "topic",
+  topic: string,
+  level: string,
+  language: string,
+): Promise<BundleActionResult> {
+  return bundleRequests.request(key, () =>
+    (mode === "foryou"
+      ? getForYouBundleAction(level, language)
+      : getFeedBundleAction(topic, level, language)
+    ).then((result) => {
+      // Cache a successful response even when the component that started it
+      // has switched away. A return to this cell is then immediate.
+      if ("bundle" in result) {
+        const bundle = latestSavedSnapshot
+          ? { ...result.bundle, saved: latestSavedSnapshot }
+          : result.bundle;
+        bundleCache.set(key, { bundle, savedAt: Date.now() });
+        return { bundle };
+      }
+      return result;
+    }),
+  );
 }
 
 function normalizeLevel(v: string | undefined): string {
@@ -123,6 +153,8 @@ export function ExploreFeed({
   const [refreshing, setRefreshing] = useState(false);
   const [cooling, setCooling] = useState(false);
   const [refreshNote, setRefreshNote] = useState<string | null>(null);
+  const requestVersionRef = useRef(0);
+  const coolingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Set inside openTopic() — every USER-INITIATED topic fetch (search submit,
   // a chip/tag/tile click) — so the tour-walkthrough "learn:feedLoaded" event
   // fires on any of those success paths. Initial mount and background
@@ -156,6 +188,7 @@ export function ExploreFeed({
 
   useEffect(() => {
     const key = bundleCacheKey(mode, topic, level, language, profileRevision);
+    const requestVersion = ++requestVersionRef.current;
     const cached = bundleCache.get(key);
     // Captured once per effect run so a later unrelated re-run (level/language
     // change) never inherits a stale "this was a search" flag.
@@ -179,50 +212,65 @@ export function ExploreFeed({
       setLoading(true);
       setRefreshNote(null);
     }
+    setRefreshing(false);
 
     let cancelled = false;
     const load = measurePerf(mode === "foryou" ? "feed for-you" : `feed ${topic}`, "news", () =>
-      mode === "foryou"
-        ? getForYouBundleAction(level, language)
-        : getFeedBundleAction(topic, level, language),
+      requestBundle(key, mode, topic, level, language),
     );
-    load.then((res) => {
-      if (cancelled) return;
-      if ("bundle" in res) {
-        setBundle(res.bundle);
-        setSaved(res.bundle.saved);
-        bundleCache.set(key, { bundle: res.bundle, savedAt: Date.now() });
-        setVisibleLatest(LATEST_STEP);
-        if (isSearchResolve) emitTourEvent("learn:feedLoaded");
-      } else if (!cached) {
-        setBundle(null);
-        setVisibleLatest(LATEST_STEP);
-      }
-      setLoading(false);
-    });
+    load
+      .then((res) => {
+        if (cancelled || requestVersion !== requestVersionRef.current) return;
+        if ("bundle" in res) {
+          setBundle(res.bundle);
+          setSaved(res.bundle.saved);
+          setVisibleLatest(LATEST_STEP);
+          if (isSearchResolve) emitTourEvent("learn:feedLoaded");
+        } else if (!cached) {
+          setBundle(null);
+          setVisibleLatest(LATEST_STEP);
+        }
+        setLoading(false);
+      })
+      .catch(() => {
+        if (cancelled || requestVersion !== requestVersionRef.current) return;
+        if (!cached) setBundle(null);
+        setLoading(false);
+      });
     return () => {
       cancelled = true;
     };
   }, [mode, topic, level, language, profileRevision]);
 
+  useEffect(
+    () => () => {
+      if (coolingTimerRef.current) clearTimeout(coolingTimerRef.current);
+    },
+    [],
+  );
+
   // Keep the cached bundle's saved list in sync with optimistic toggles, so a
-  // quick leave-and-return within the cache window reflects the current save
-  // state instead of what was saved at fetch time.
+  // quick switch reflects the current save state instead of the snapshot each
+  // prefetched level/language happened to receive.
   useEffect(() => {
     if (!bundle) return;
-    const key = bundleCacheKey(mode, topic, level, language, profileRevision);
-    const entry = bundleCache.get(key);
-    if (entry) entry.bundle = { ...entry.bundle, saved };
-  }, [saved, bundle, mode, topic, level, language, profileRevision]);
+    latestSavedSnapshot = saved;
+    for (const entry of bundleCache.values()) {
+      entry.bundle = { ...entry.bundle, saved };
+    }
+  }, [saved, bundle]);
 
   // Force a fresher set, excluding what's already shown so the feed visibly
   // varies. Keeps current cards on screen; degrades softly when nothing is newer.
   const refresh = () => {
     if (refreshing || cooling) return;
+    const requestVersion = ++requestVersionRef.current;
+    const key = bundleCacheKey(mode, topic, level, language, profileRevision);
     setRefreshing(true);
     setRefreshNote(null);
     setCooling(true);
-    setTimeout(() => setCooling(false), 3000);
+    if (coolingTimerRef.current) clearTimeout(coolingTimerRef.current);
+    coolingTimerRef.current = setTimeout(() => setCooling(false), 3000);
     const excludeIds = (bundle?.feed ?? []).map((f) => f.id).slice(0, 20);
     const opts = { force: true, excludeIds };
     const load = measurePerf(mode === "foryou" ? "refresh for-you" : `refresh ${topic}`, "news", () =>
@@ -231,11 +279,12 @@ export function ExploreFeed({
         : getFeedBundleAction(topic, level, language, opts),
     );
     load.then((res) => {
+      if (requestVersion !== requestVersionRef.current) return;
       if ("bundle" in res && res.bundle.feed.length > 0) {
         setBundle(res.bundle);
         setSaved(res.bundle.saved);
         setVisibleLatest(LATEST_STEP);
-        bundleCache.set(bundleCacheKey(mode, topic, level, language, profileRevision), {
+        bundleCache.set(key, {
           bundle: res.bundle,
           savedAt: Date.now(),
         });
@@ -270,8 +319,29 @@ export function ExploreFeed({
     const q = query.trim();
     if (q) openTopic(q);
   };
+  const prefetchBundle = (nextLevel: string, nextLanguage: string) => {
+    const key = bundleCacheKey(mode, topic, nextLevel, nextLanguage, profileRevision);
+    if (bundleCache.has(key) || bundleRequests.has(key)) return;
+    void requestBundle(key, mode, topic, nextLevel, nextLanguage).catch(() => {
+      // Prefetch is opportunistic. The normal switch path retries visibly.
+    });
+  };
+  const prefetchAdjacentLevels = () => {
+    const currentIndex = LEVELS.indexOf(level as (typeof LEVELS)[number]);
+    for (const index of [currentIndex - 1, currentIndex + 1]) {
+      const next = LEVELS[index];
+      if (next) prefetchBundle(next, language);
+    }
+  };
+  const prefetchLanguages = () => {
+    for (const candidate of LEARN_LANGUAGES) {
+      if (candidate.code === language) continue;
+      prefetchBundle(normalizeLevel(levels[candidate.code]), candidate.code);
+    }
+  };
   const changeLevel = (lvl: string) => {
     const next = normalizeLevel(lvl);
+    prefetchBundle(next, language);
     setLevel(next);
     setLevels((current) => ({ ...current, [language]: next }));
     void setLearnLevelAction(next, language);
@@ -279,6 +349,7 @@ export function ExploreFeed({
   const changeLanguage = (code: string) => {
     const nextLanguage = normalizeLearnLang(code);
     const rememberedLevel = normalizeLevel(levels[nextLanguage]);
+    prefetchBundle(rememberedLevel, nextLanguage);
     languageRef.current = nextLanguage;
     setLanguage(nextLanguage);
     setLevel(rememberedLevel);
@@ -430,8 +501,13 @@ export function ExploreFeed({
               labels cut off mid-word. Then the DESKTOP bar — same handlers. */}
           <div className="flex flex-col gap-2 lg:hidden">
             <div className="flex items-center gap-2">
-              <LanguageSelect language={language} onChange={changeLanguage} />
-              <LevelSelect level={level} language={language} onChange={changeLevel} />
+              <LanguageSelect language={language} onChange={changeLanguage} onPrefetch={prefetchLanguages} />
+              <LevelSelect
+                level={level}
+                language={language}
+                onChange={changeLevel}
+                onPrefetch={prefetchAdjacentLevels}
+              />
               <RefreshButton onClick={refresh} disabled={refreshing || cooling} spinning={refreshing} />
             </div>
             <TopicChips
@@ -452,8 +528,13 @@ export function ExploreFeed({
               onTopic={openTopic}
             />
             <div className="flex flex-none items-center gap-2">
-              <LanguageSelect language={language} onChange={changeLanguage} />
-              <LevelSelect level={level} language={language} onChange={changeLevel} />
+              <LanguageSelect language={language} onChange={changeLanguage} onPrefetch={prefetchLanguages} />
+              <LevelSelect
+                level={level}
+                language={language}
+                onChange={changeLevel}
+                onPrefetch={prefetchAdjacentLevels}
+              />
               <RefreshButton onClick={refresh} disabled={refreshing || cooling} spinning={refreshing} />
             </div>
           </div>
@@ -724,10 +805,12 @@ function LevelSelect({
   level,
   language,
   onChange,
+  onPrefetch,
 }: {
   level: string;
   language: string;
   onChange: (l: string) => void;
+  onPrefetch: () => void;
 }) {
   const t = useTranslations("learn");
   const lang = t(`feed.langName.${language}`);
@@ -735,6 +818,8 @@ function LevelSelect({
     <select
       value={level}
       onChange={(e) => onChange(e.target.value)}
+      onFocus={onPrefetch}
+      onPointerDown={onPrefetch}
       className="flex-none rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-2 pl-3 pr-7 text-sm font-semibold text-[#45403A] outline-none transition-colors focus:border-[#5D7052] max-lg:py-3"
       aria-label={t("feed.levelAriaLabel", { lang })}
       title={t("feed.levelTitle", { lang })}
@@ -748,12 +833,22 @@ function LevelSelect({
   );
 }
 
-export function LanguageSelect({ language, onChange }: { language: string; onChange: (c: string) => void }) {
+export function LanguageSelect({
+  language,
+  onChange,
+  onPrefetch,
+}: {
+  language: string;
+  onChange: (c: string) => void;
+  onPrefetch?: () => void;
+}) {
   const t = useTranslations("learn");
   return (
     <select
       value={language}
       onChange={(e) => onChange(e.target.value)}
+      onFocus={onPrefetch}
+      onPointerDown={onPrefetch}
       className="flex-none rounded-full border border-[#DED8CF] bg-[#FEFEFA] py-2 pl-3 pr-7 text-sm font-semibold text-[#45403A] outline-none transition-colors focus:border-[#5D7052] max-lg:py-3"
       aria-label={t("feed.contentLangAria")}
       title={t("feed.contentLangTitle")}

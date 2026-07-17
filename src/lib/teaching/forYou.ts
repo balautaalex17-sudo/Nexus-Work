@@ -18,18 +18,23 @@ const ARTICLE_LIMIT = 50; // distinct articles to weight
 export async function deriveForYouTopics(
   supabase: SupabaseClient,
   userId: string,
+  knownInterest?: string | null | Promise<string | null>,
 ) {
-  // Interest anchor (set at onboarding; always the dominant topic).
-  const { data: prof } = await supabase
-    .from("profiles")
-    .select("preferences")
-    .eq("id", userId)
-    .maybeSingle<{ preferences: { learn?: { topic?: string } } | null }>();
-  const interest = prof?.preferences?.learn?.topic?.trim() || null;
+  // Callers that already load the profile pass its interest here. The interest
+  // and word-history reads start together instead of forming a DB waterfall.
+  const interestPromise =
+    knownInterest === undefined
+      ? supabase
+          .from("profiles")
+          .select("preferences")
+          .eq("id", userId)
+          .maybeSingle<{ preferences: { learn?: { topic?: string } } | null }>()
+          .then(({ data: prof }) => prof?.preferences?.learn?.topic?.trim() || null)
+      : Promise.resolve(knownInterest).then((interest) => interest?.trim() || null);
 
   // Articles the learner read (harvested 'new' words carry source_article_id) or
   // saved a word from (learning/known) — newest first.
-  const { data: wk } = await supabase
+  const wordKnowledgePromise = supabase
     .from("word_knowledge")
     .select("source_article_id, status, last_seen")
     .eq("user_id", userId)
@@ -37,6 +42,7 @@ export async function deriveForYouTopics(
     .order("last_seen", { ascending: false })
     .limit(ROW_LIMIT)
     .returns<{ source_article_id: string; status: WordStatus; last_seen: string | null }[]>();
+  const [interest, { data: wk }] = await Promise.all([interestPromise, wordKnowledgePromise]);
 
   // One entry per distinct article (a saved word upgrades the article to "saved").
   const articleSaved = new Map<string, boolean>();
