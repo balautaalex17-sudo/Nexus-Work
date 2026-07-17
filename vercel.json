@@ -1,6 +1,5 @@
 {
   "crons": [
-    { "path": "/api/push/dispatch", "schedule": "0 17 * * *" },
-    { "path": "/api/learn/warm", "schedule": "0 4 * * *" }
+    { "path": "/api/push/dispatch", "schedule": "0 17 * * *" }
   ]
 }

@@ -24,6 +24,15 @@ export function generationModelFor(attempt: number): string | undefined {
   return attempt === 0 ? GENERATION_MODEL : undefined;
 }
 
+// Long news sections are simpler than exam generation and are latency-sensitive.
+// Nitro keeps the same model while routing to its highest-throughput provider.
+export const LONG_ARTICLE_MODEL =
+  process.env.OPENROUTER_LONG_ARTICLE_MODEL ?? "google/gemini-3.1-flash-lite:nitro";
+
+export function longArticleModelFor(attempt: number): string | undefined {
+  return attempt === 0 ? LONG_ARTICLE_MODEL : undefined;
+}
+
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 
 export interface ChatRequest {
@@ -34,6 +43,9 @@ export interface ChatRequest {
   topP?: number;
   maxTokens?: number;
   signal?: AbortSignal;
+  /** Hard provider deadline. It starts after this process acquires an AI slot. */
+  timeoutMs?: number;
+  trace?: { correlationId: string; stage: string };
 }
 
 const DEFAULT_MAX_TOKENS = (() => {
@@ -45,6 +57,20 @@ export class OpenRouterError extends Error {
   constructor(message: string, public readonly status?: number) {
     super(message);
     this.name = "OpenRouterError";
+  }
+}
+
+export class OpenRouterTimeoutError extends OpenRouterError {
+  constructor(public readonly timeoutMs: number) {
+    super(`OpenRouter did not finish within ${Math.round(timeoutMs / 1000)} seconds.`, 504);
+    this.name = "OpenRouterTimeoutError";
+  }
+}
+
+export class OpenRouterTruncatedError extends OpenRouterError {
+  constructor() {
+    super("OpenRouter stopped because the output-token limit was reached.", 422);
+    this.name = "OpenRouterTruncatedError";
   }
 }
 
@@ -62,7 +88,7 @@ function parsePositiveInt(raw: string | undefined, fallback: number): number {
 const AI_SEMAPHORE = new CountedSemaphore({
   maxConcurrent: parsePositiveInt(process.env.AI_MAX_CONCURRENT, 6),
   maxQueue: parsePositiveInt(process.env.AI_MAX_QUEUE, 12),
-  maxWaitMs: parsePositiveInt(process.env.AI_QUEUE_WAIT_MS, 15000),
+  maxWaitMs: parsePositiveInt(process.env.AI_QUEUE_WAIT_MS, 2_000),
 });
 
 // Extends OpenRouterError so every existing `instanceof OpenRouterError`
@@ -98,13 +124,17 @@ export async function chatCompletion({
   topP,
   maxTokens,
   signal,
+  timeoutMs = 90_000,
+  trace,
 }: ChatRequest): Promise<string> {
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) {
     throw new OpenRouterError("OPENROUTER_API_KEY is not configured.");
   }
 
+  const queuedAt = Date.now();
   return withAiSlot(async () => {
+    const requestStartedAt = Date.now();
     const body: Record<string, unknown> = {
       model,
       messages: [{ role: "user", content: prompt }],
@@ -115,18 +145,47 @@ export async function chatCompletion({
     if (topP !== undefined) body.top_p = topP;
 
     const referer = process.env.OPENROUTER_REFERER ?? "http://localhost:3000";
+    if (trace) {
+      console.info("[ai-stage]", {
+        ...trace,
+        event: "model_request",
+        model,
+        promptChars: prompt.length,
+        maxTokens: maxTokens ?? DEFAULT_MAX_TOKENS,
+        queueMs: requestStartedAt - queuedAt,
+      });
+    }
 
-    const response = await fetch(OPENROUTER_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-        "HTTP-Referer": referer,
-        "X-Title": "Nexas Work",
-      },
-      body: JSON.stringify(body),
-      signal,
-    });
+    const controller = new AbortController();
+    let timedOut = false;
+    const abortFromCaller = () => controller.abort(signal?.reason);
+    if (signal?.aborted) abortFromCaller();
+    else signal?.addEventListener("abort", abortFromCaller, { once: true });
+    const timeout = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, Math.max(1, timeoutMs));
+
+    let response: Response;
+    try {
+      response = await fetch(OPENROUTER_URL, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+          "HTTP-Referer": referer,
+          "X-Title": "Nexas Work",
+        },
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      });
+    } catch (error) {
+      if (timedOut) throw new OpenRouterTimeoutError(timeoutMs);
+      throw error;
+    } finally {
+      clearTimeout(timeout);
+      signal?.removeEventListener("abort", abortFromCaller);
+    }
 
     if (!response.ok) {
       const errorBody = await response.text();
@@ -137,11 +196,29 @@ export async function chatCompletion({
     }
 
     const data = (await response.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
+      choices?: Array<{
+        finish_reason?: string | null;
+        native_finish_reason?: string | null;
+        message?: { content?: string };
+      }>;
     };
-    const text = data.choices?.[0]?.message?.content;
+    const choice = data.choices?.[0];
+    if (choice?.finish_reason === "length" || choice?.native_finish_reason === "length") {
+      throw new OpenRouterTruncatedError();
+    }
+    const text = choice?.message?.content;
     if (typeof text !== "string" || text.length === 0) {
       throw new OpenRouterError("OpenRouter returned no content.");
+    }
+    if (trace) {
+      console.info("[ai-stage]", {
+        ...trace,
+        event: "model_response",
+        model,
+        responseChars: text.length,
+        finishReason: choice?.finish_reason ?? choice?.native_finish_reason ?? null,
+        durationMs: Date.now() - requestStartedAt,
+      });
     }
     return text;
   });
@@ -188,9 +265,18 @@ export function extractFirstJsonObject(text: string): string | null {
 
 export async function chatJson<T = unknown>(request: ChatRequest): Promise<T> {
   const text = await chatCompletion({ ...request, json: true });
+  const parseStartedAt = Date.now();
   const stripped = stripJsonFence(text);
   try {
-    return JSON.parse(stripped) as T;
+    const value = JSON.parse(stripped) as T;
+    if (request.trace) {
+      console.info("[ai-stage]", {
+        ...request.trace,
+        event: "response_parsed",
+        durationMs: Date.now() - parseStartedAt,
+      });
+    }
+    return value;
   } catch (parseError) {
     const candidate = extractFirstJsonObject(stripped);
     if (candidate) {

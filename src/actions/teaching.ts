@@ -15,16 +15,18 @@ import {
   getFeed,
   getForYouFeed,
   getMostRead,
-  getOrLevelArticle,
+  getStoredArticle,
   getRelatedArticles,
   recordArticleOpen,
   saveArticleEntries,
   saveArticleGlosses,
 } from "@/lib/teaching/news/feed";
+import { getArticleJob, requestArticleGeneration } from "@/lib/teaching/news/jobs";
+import type { NewsArticleJob } from "@/lib/teaching/news/jobTypes";
 import { predictOpens } from "@/lib/teaching/news/predictOpens";
 import { warmArticles, MAX_PREGLOSS_WORDS, prewarmLearnLanguage } from "@/lib/teaching/news/warm";
 import { warmDisabled, acquireWarmLock, consumeWarmBudget } from "@/lib/teaching/news/warmGuards";
-import { resolveNativeLang } from "@/lib/teaching/nativeLang";
+import { resolveNativeLang, resolveNativeLangFromProfile } from "@/lib/teaching/nativeLang";
 import { extractTrending } from "@/lib/teaching/news/trending";
 import { getSubtopics } from "@/lib/teaching/news/subtopics";
 import { deriveForYouTopics } from "@/lib/teaching/forYou";
@@ -193,6 +195,8 @@ interface LearnProfileRow {
   preferences: Record<string, unknown> | null;
   target_exam: string | null;
   cefr_level: string | null;
+  native_language: string | null;
+  ui_language: string | null;
 }
 
 interface FeedContext {
@@ -212,10 +216,26 @@ function learnPreferences(row: LearnProfileRow | null | undefined): Record<strin
 async function readLearnProfile(supabase: SupabaseClient, userId: string): Promise<LearnProfileRow> {
   const { data } = await supabase
     .from("profiles")
-    .select("preferences, target_exam, cefr_level")
+    .select("preferences, target_exam, cefr_level, native_language, ui_language")
     .eq("id", userId)
     .maybeSingle<LearnProfileRow>();
-  return data ?? { preferences: null, target_exam: null, cefr_level: null };
+  return (
+    data ?? {
+      preferences: null,
+      target_exam: null,
+      cefr_level: null,
+      native_language: null,
+      ui_language: null,
+    }
+  );
+}
+
+function interestFromLearn(learn: Record<string, unknown>): string | null {
+  return typeof learn.topic === "string" ? learn.topic.trim() || null : null;
+}
+
+function nativeLangFromContext(context: FeedContext): Promise<string | null> {
+  return resolveNativeLangFromProfile(context.profile.native_language, context.profile.ui_language);
 }
 
 function feedContextFromProfile(
@@ -503,7 +523,7 @@ export async function getFeedAction(
     // entirely when warming is off.
     const [feed, l1] = await Promise.all([
       getFeed(topic, context.level, context.language, feedOpts),
-      warmDisabled() ? Promise.resolve(null) : resolveNativeLang(supabase, userId),
+      warmDisabled() ? Promise.resolve(null) : nativeLangFromContext(context),
     ]);
     scheduleFeedWarm(feed, l1, NO_AFFINITY);
     return { feed };
@@ -529,12 +549,17 @@ export async function getForYouFeedAction(
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
 
-    const context = await resolveFeedContext(supabase, userId, level, language);
+    const contextPromise = resolveFeedContext(supabase, userId, level, language);
+    const topicsPromise = deriveForYouTopics(
+      supabase,
+      userId,
+      contextPromise.then((context) => interestFromLearn(context.learn)),
+    );
+    const [context, topics] = await Promise.all([contextPromise, topicsPromise]);
     const feedOpts = { ...(parsedOpts.success ? parsedOpts.data : {}), tuning: context.tuning };
-    const topics = await deriveForYouTopics(supabase, userId);
     const [feed, l1] = await Promise.all([
       getForYouFeed(context.level, context.language, topics, feedOpts),
-      warmDisabled() ? Promise.resolve(null) : resolveNativeLang(supabase, userId),
+      warmDisabled() ? Promise.resolve(null) : nativeLangFromContext(context),
     ]);
     scheduleFeedWarm(feed, l1, {
       anchorTopic: topics.find((t) => t.anchor)?.topic ?? null,
@@ -570,15 +595,6 @@ function parseSavedArticles(prefs: Record<string, unknown> | null | undefined): 
     });
   }
   return out;
-}
-
-async function readSavedArticles(supabase: SupabaseClient, userId: string): Promise<SavedArticle[]> {
-  const { data } = await supabase
-    .from("profiles")
-    .select("preferences")
-    .eq("id", userId)
-    .maybeSingle<{ preferences: Record<string, unknown> | null }>();
-  return parseSavedArticles(data?.preferences);
 }
 
 // "Most read" honesty: only genuinely-opened rows come ranked from the DB; when
@@ -630,12 +646,12 @@ export async function getFeedBundleAction(
 
     const context = await resolveFeedContext(supabase, userId, level, language);
     const feedOpts = { ...(parsedOpts.success ? parsedOpts.data : {}), tuning: context.tuning };
-    const [feed, mostReadDb, subtopics, saved, l1] = await Promise.all([
+    const saved = parseSavedArticles(context.profile.preferences);
+    const [feed, mostReadDb, subtopics, l1] = await Promise.all([
       getFeed(topic, context.level, context.language, feedOpts),
       getMostRead(topic, context.level, context.language, 5, context.tuning),
       getSubtopics(topic, context.language),
-      readSavedArticles(supabase, userId),
-      warmDisabled() ? Promise.resolve(null) : resolveNativeLang(supabase, userId),
+      warmDisabled() ? Promise.resolve(null) : nativeLangFromContext(context),
     ]);
     scheduleFeedWarm(feed, l1, NO_AFFINITY);
     return {
@@ -666,14 +682,19 @@ export async function getForYouBundleAction(
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
 
-    const context = await resolveFeedContext(supabase, userId, level, language);
+    const contextPromise = resolveFeedContext(supabase, userId, level, language);
+    const topicsPromise = deriveForYouTopics(
+      supabase,
+      userId,
+      contextPromise.then((context) => interestFromLearn(context.learn)),
+    );
+    const [context, topics] = await Promise.all([contextPromise, topicsPromise]);
     const feedOpts = { ...(parsedOpts.success ? parsedOpts.data : {}), tuning: context.tuning };
-    const topics = await deriveForYouTopics(supabase, userId);
-    const [feed, mostReadDb, saved, l1] = await Promise.all([
+    const saved = parseSavedArticles(context.profile.preferences);
+    const [feed, mostReadDb, l1] = await Promise.all([
       getForYouFeed(context.level, context.language, topics, feedOpts),
       getMostRead(null, context.level, context.language, 5, context.tuning),
-      readSavedArticles(supabase, userId),
-      warmDisabled() ? Promise.resolve(null) : resolveNativeLang(supabase, userId),
+      warmDisabled() ? Promise.resolve(null) : nativeLangFromContext(context),
     ]);
     scheduleFeedWarm(feed, l1, {
       anchorTopic: topics.find((t) => t.anchor)?.topic ?? null,
@@ -780,7 +801,11 @@ export async function recordArticleOpenAction(id: string): Promise<{ ok: true } 
  */
 export async function getArticleAction(
   id: string,
-): Promise<{ article: ReadableArticle } | { error: string; notFound: boolean }> {
+): Promise<
+  | { article: ReadableArticle; job: null }
+  | { article: null; job: NewsArticleJob }
+  | { error: string; notFound: boolean }
+> {
   if (!z.string().min(10).max(80).safeParse(id).success) return { error: "Invalid article.", notFound: true };
   try {
     const supabase = await createClient();
@@ -789,10 +814,13 @@ export async function getArticleAction(
     if (!userId) return { error: "Unauthorized", notFound: true };
 
     const [article, l1] = await Promise.all([
-      getOrLevelArticle(id),
+      getStoredArticle(id),
       warmDisabled() ? Promise.resolve(null) : resolveNativeLang(supabase, userId),
     ]);
-    if (!article) return { error: "Article not found.", notFound: true };
+    if (!article) {
+      const job = await requestArticleGeneration(id, userId);
+      return { article: null, job };
+    }
 
     // Strongest live signal (Instant Learn spec §3b): while they read this,
     // pre-warm where they'll go next — prev/next neighbors + top related. l1
@@ -815,9 +843,40 @@ export async function getArticleAction(
         }
       });
     }
-    return { article };
+    return { article, job: null };
   } catch (error) {
-    return { error: safeActionError(error, "Could not load the article."), notFound: false };
+    const notFound = error instanceof Error && error.message.includes("ARTICLE_NOT_FOUND");
+    return { error: safeActionError(error, "Could not load the article."), notFound };
+  }
+}
+
+export async function retryArticleGenerationAction(
+  articleId: string,
+): Promise<{ job: NewsArticleJob } | { error: string }> {
+  if (!z.string().min(10).max(80).safeParse(articleId).success) return { error: "Invalid article." };
+  try {
+    const supabase = await createClient();
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const userId = claimsData?.claims.sub;
+    if (!userId) return { error: "Unauthorized" };
+    return { job: await requestArticleGeneration(articleId, userId, true) };
+  } catch (error) {
+    return { error: safeActionError(error, "Could not retry the article.") };
+  }
+}
+
+export async function getArticleGenerationStatusAction(
+  jobId: string,
+): Promise<{ job: NewsArticleJob } | { error: string }> {
+  if (!z.string().uuid().safeParse(jobId).success) return { error: "Invalid job." };
+  try {
+    const supabase = await createClient();
+    const { data: claimsData } = await supabase.auth.getClaims();
+    if (!claimsData?.claims.sub) return { error: "Unauthorized" };
+    const job = await getArticleJob(jobId);
+    return job ? { job } : { error: "Generation job not found." };
+  } catch (error) {
+    return { error: safeActionError(error, "Could not check article progress.") };
   }
 }
 
