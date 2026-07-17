@@ -3,6 +3,7 @@ import "server-only";
 import { chatJson } from "@/lib/gemini/client";
 import type { ArticleBlock, ArticleQuestion } from "@/lib/teaching/feedTypes";
 import {
+  articleDeliveryProfile,
   articleLevelProfile,
   type ArticleLevelProfile,
   type ArticleTuning,
@@ -385,7 +386,7 @@ export async function levelArticleBody(
   model?: string,
   options: ArticleGenerationOptions = {},
 ): Promise<LeveledBody> {
-  const profile = articleLevelProfile(level, options.tuning);
+  const profile = articleDeliveryProfile(level, options.tuning);
   let previous: LeveledBody | null = null;
   let issues: string[] = [];
   let generationError: unknown = null;

@@ -2,8 +2,8 @@ import "server-only";
 
 import { chatJson, generationModelFor, longArticleModelFor } from "@/lib/gemini/client";
 import {
+  articleDeliveryProfile,
   articleGenerationKey,
-  articleLevelProfile,
   type ArticleLevelProfile,
   type ArticleTuning,
 } from "@/lib/teaching/articleProfiles";
@@ -94,21 +94,11 @@ function sourceMaterial(source: GenerationSource, maxChars = 12_000): string {
 }
 
 function advancedProfile(source: GenerationSource): ArticleLevelProfile {
-  const base = articleLevelProfile(source.level, source.tuning);
-  if (base.level !== "C1" && base.level !== "C2") {
+  const profile = articleDeliveryProfile(source.level, source.tuning);
+  if (profile.level !== "C1" && profile.level !== "C2") {
     throw new Error("LONG_FORM_REQUIRES_C1_OR_C2");
   }
-  // Cold C1/C2 is intentionally shorter than the old 11-minute profile. The
-  // CEFR vocabulary, grammar, inference and question blueprint stay unchanged.
-  const fast = base.level === "C1"
-    ? { minWords: 700, maxWords: 950, targetWords: 820, minParagraphs: 6, minHeadings: 3 }
-    : { minWords: 800, maxWords: 1_100, targetWords: 950, minParagraphs: 8, minHeadings: 4 };
-  return {
-    ...base,
-    ...fast,
-    maxTokens: Math.ceil(fast.maxWords * 2.5 + 600),
-    cacheKey: `${base.cacheKey}:fast-v1`,
-  };
+  return profile;
 }
 
 function advancedTargetWords(profile: ArticleLevelProfile): number {

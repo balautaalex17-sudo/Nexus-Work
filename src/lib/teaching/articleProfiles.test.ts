@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   ARTICLE_LEVELS,
   applyArticleFeedback,
+  articleDeliveryProfile,
   articleGenerationKey,
   articleLevelProfile,
+  estimateArticleMinutes,
   levelForLanguage,
   preserveLegacyLanguageLevel,
   tuningForLanguage,
@@ -40,6 +42,18 @@ describe("article level profiles", () => {
     expect(harder.minWords).toBe(base.minWords);
     expect(harder.maxWords).toBe(base.maxWords);
     expect(harder.tuning.difficulty).toBe(1);
+  });
+
+  it("uses the shorter delivery profile for fast C1/C2 articles", () => {
+    const c1 = articleDeliveryProfile("C1");
+    const c2 = articleDeliveryProfile("C2");
+
+    expect([c1.minWords, c1.maxWords, c1.targetWords]).toEqual([700, 950, 820]);
+    expect([c2.minWords, c2.maxWords, c2.targetWords]).toEqual([800, 1_100, 950]);
+    expect(estimateArticleMinutes(c1.targetWords)).toBe(5);
+    expect(estimateArticleMinutes(c2.targetWords)).toBe(6);
+    expect(c1.vocabulary).toBe(articleLevelProfile("C1").vocabulary);
+    expect(articleDeliveryProfile("B2")).toEqual(articleLevelProfile("B2"));
   });
 
   it("handles conflicting feedback gradually and within bounds", () => {

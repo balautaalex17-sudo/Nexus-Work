@@ -253,6 +253,31 @@ export function articleLevelProfile(
   };
 }
 
+/**
+ * The profile used for the article a learner actually opens. C1/C2 retain their
+ * CEFR language difficulty while using the shorter, fast-generation word bands.
+ * Keep ARTICLE_GENERATION_VERSION in news/generation.ts in sync when these bands
+ * change so an older cached body is never mistaken for the current format.
+ */
+export function articleDeliveryProfile(
+  levelInput: unknown,
+  tuningInput: unknown = DEFAULT_ARTICLE_TUNING,
+): ArticleLevelProfile {
+  const base = articleLevelProfile(levelInput, tuningInput);
+  if (base.level !== "C1" && base.level !== "C2") return base;
+
+  const fast =
+    base.level === "C1"
+      ? { minWords: 700, maxWords: 950, targetWords: 820, minParagraphs: 6, minHeadings: 3 }
+      : { minWords: 800, maxWords: 1_100, targetWords: 950, minParagraphs: 8, minHeadings: 4 };
+
+  return {
+    ...base,
+    ...fast,
+    maxTokens: Math.ceil(fast.maxWords * 2.5 + 600),
+  };
+}
+
 export function articleGenerationKey(
   language: string,
   level: unknown,

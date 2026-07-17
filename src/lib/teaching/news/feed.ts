@@ -15,8 +15,8 @@ import { levelArticleBody, levelHeadlines, type LeveledBody } from "./leveling";
 import { rankAndSelect } from "./rank";
 import { learnLangName } from "@/lib/teaching/language";
 import {
+  articleDeliveryProfile,
   articleGenerationKey,
-  articleLevelProfile,
   estimateArticleMinutes,
   normalizeArticleTuning,
   type ArticleTuning,
@@ -45,7 +45,7 @@ const ENRICH_CONCURRENCY = 18; // ≥ candidate pool → a single best-effort en
 const RECENT_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
 
 function readMinutes(level: string, tuning?: ArticleTuning): number {
-  return estimateArticleMinutes(articleLevelProfile(level, tuning).targetWords);
+  return estimateArticleMinutes(articleDeliveryProfile(level, tuning).targetWords);
 }
 
 function articleId(
