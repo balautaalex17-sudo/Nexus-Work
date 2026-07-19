@@ -66,6 +66,46 @@ describe("chatCompletion terminal provider failures", () => {
 
     await expect(chatJson({ prompt: "structured" })).rejects.toBeInstanceOf(OpenRouterError);
   });
+
+  it("recovers an incomplete Unicode escape without another provider call", async () => {
+    const fetchMock = vi.fn(async () =>
+      new Response(
+        JSON.stringify({
+          choices: [
+            {
+              finish_reason: "stop",
+              message: { content: String.raw`{"city":"B\u00furger"}` },
+            },
+          ],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      ),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(chatJson<{ city: string }>({ prompt: "German JSON" })).resolves.toEqual({
+      city: "Burger",
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("forwards a minimal reasoning budget without changing the model", async () => {
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
+      void _url;
+      void init;
+      return new Response(
+        JSON.stringify({ choices: [{ finish_reason: "stop", message: { content: "{}" } }] }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await chatCompletion({ prompt: "simple article", reasoningEffort: "minimal" });
+
+    const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
+    expect(body.model).toBe("anthropic/claude-haiku-4.5");
+    expect(body.reasoning).toEqual({ effort: "minimal", exclude: true });
+  });
 });
 
 describe("long article model routing", () => {

@@ -42,6 +42,7 @@ export interface ChatRequest {
   temperature?: number;
   topP?: number;
   maxTokens?: number;
+  reasoningEffort?: "minimal" | "low" | "medium" | "high";
   signal?: AbortSignal;
   /** Hard provider deadline. It starts after this process acquires an AI slot. */
   timeoutMs?: number;
@@ -123,6 +124,7 @@ export async function chatCompletion({
   temperature,
   topP,
   maxTokens,
+  reasoningEffort,
   signal,
   timeoutMs = 90_000,
   trace,
@@ -143,6 +145,7 @@ export async function chatCompletion({
     if (json) body.response_format = { type: "json_object" };
     if (temperature !== undefined) body.temperature = temperature;
     if (topP !== undefined) body.top_p = topP;
+    if (reasoningEffort) body.reasoning = { effort: reasoningEffort, exclude: true };
 
     const referer = process.env.OPENROUTER_REFERER ?? "http://localhost:3000";
     if (trace) {
@@ -263,6 +266,15 @@ export function extractFirstJsonObject(text: string): string | null {
   return null;
 }
 
+/**
+ * Recover text from a malformed, incomplete `\\u` escape without another AI
+ * request. For example, `B\\u00furger` becomes `Burger`; valid four-digit
+ * Unicode escapes are left untouched for JSON.parse to decode normally.
+ */
+export function repairInvalidUnicodeEscapes(text: string): string {
+  return text.replace(/\\u[0-9a-fA-F]{0,3}(?=[^0-9a-fA-F]|$)/g, "");
+}
+
 export async function chatJson<T = unknown>(request: ChatRequest): Promise<T> {
   const text = await chatCompletion({ ...request, json: true });
   const parseStartedAt = Date.now();
@@ -278,7 +290,13 @@ export async function chatJson<T = unknown>(request: ChatRequest): Promise<T> {
     }
     return value;
   } catch (parseError) {
-    const candidate = extractFirstJsonObject(stripped);
+    const repaired = repairInvalidUnicodeEscapes(stripped);
+    if (repaired !== stripped) {
+      try {
+        return JSON.parse(repaired) as T;
+      } catch {}
+    }
+    const candidate = extractFirstJsonObject(repaired);
     if (candidate) {
       try {
         return JSON.parse(candidate) as T;

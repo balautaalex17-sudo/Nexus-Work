@@ -90,6 +90,8 @@ interface ArticleGenerationOptions {
   tuning?: ArticleTuning;
   /** Transient publisher context fetched on first open; never persisted. */
   sourceContext?: string | null;
+  /** Optional benchmark/production correlation without changing output. */
+  correlationId?: string;
 }
 
 interface RawLeveledBody {
@@ -143,31 +145,40 @@ function normalizeCandidate(
   };
 }
 
-function generationPrompt(
+const SOURCE_LIMITS: Record<string, number> = {
+  A1: 4_000,
+  A2: 6_000,
+  B1: 10_000,
+  B2: 14_000,
+  C1: 18_000,
+  C2: 22_000,
+};
+
+function generationSource(
   item: { title: string; description: string },
-  language: string,
   profile: ArticleLevelProfile,
   sourceContext: string | null,
 ): string {
-  const sourceLimits: Record<string, number> = {
-    A1: 4_000,
-    A2: 6_000,
-    B1: 10_000,
-    B2: 14_000,
-    C1: 18_000,
-    C2: 22_000,
-  };
-  const sourceLimit = sourceLimits[profile.level] ?? 10_000;
+  const sourceLimit = SOURCE_LIMITS[profile.level] ?? 10_000;
   const scopedContext = sourceContext?.slice(0, sourceLimit) ?? null;
-  const draftMin = Math.max(profile.minWords, Math.round(profile.targetWords * 0.9));
-  const draftMax = Math.min(profile.maxWords, Math.round(profile.targetWords * 1.08));
-  const source = [
+  return [
     `Headline: ${item.title}`,
     item.description.trim() ? `Summary: ${item.description.trim()}` : "",
     scopedContext ? `Source context (facts only; paraphrase deeply):\n${scopedContext}` : "",
   ]
     .filter(Boolean)
     .join("\n\n");
+}
+
+function generationPrompt(
+  item: { title: string; description: string },
+  language: string,
+  profile: ArticleLevelProfile,
+  sourceContext: string | null,
+): string {
+  const draftMin = Math.max(profile.minWords, Math.round(profile.targetWords * 0.9));
+  const draftMax = Math.min(profile.maxWords, Math.round(profile.targetWords * 1.08));
+  const source = generationSource(item, profile, sourceContext);
   return `Write an original, complete news explainer IN ${language} for CEFR ${profile.level}.
 
 LENGTH (independent from difficulty): the hard accepted range is ${profile.minWords}-${profile.maxWords} words of prose inside blocks. Draft between ${draftMin} and ${draftMax} words and aim near ${profile.targetWords}. Count before returning JSON. Select source details proportionate to this budget; you do not need to cover every fact. Add meaningful sections, explanations, examples, contrasting ideas, implications, and a conclusion only when the level's word budget supports them. Never pad, repeat, recap the same point in new words, or split one idea into filler paragraphs.
@@ -190,6 +201,165 @@ JSON SAFETY: Do not use quotation-mark characters inside any user-facing string.
 Return JSON exactly: {"title":"...","blocks":[{"t":"p","text":"..."},{"t":"h2","text":"..."},{"t":"ul","items":["..."]},{"t":"quote","text":"...","by":"..."}],"keyPoints":["...","...","..."],"tags":["..."],"questions":[{"question":"...","answer":"..."}]}. All user-facing strings must be in ${language}.
 
 SOURCE MATERIAL:\n${source}`;
+}
+
+interface StandardSectionPlan {
+  heading: string;
+  purpose: string;
+  targetWords: number;
+  paragraphCount: number;
+  questionCount: number;
+  keyPointCount: number;
+}
+
+interface RawStandardSection {
+  title?: unknown;
+  paragraphs?: unknown;
+  keyPoints?: unknown;
+  tags?: unknown;
+  questions?: unknown;
+}
+
+const STANDARD_HEADINGS: Record<string, string[]> = {
+  English: ["What happened", "Why it matters", "The wider picture", "What comes next"],
+  Spanish: ["Qué ocurrió", "Por qué importa", "El panorama general", "Qué viene ahora"],
+  French: ["Ce qui s’est passé", "Pourquoi cela compte", "Une vue d’ensemble", "Et maintenant"],
+  German: ["Was geschehen ist", "Warum es wichtig ist", "Das größere Bild", "Wie es weitergeht"],
+};
+
+const STANDARD_PURPOSES = [
+  "Explain the verified event and the concrete background needed to understand it.",
+  "Develop effects, examples, and relevant viewpoints without repeating the opening.",
+  "Connect the event to its broader context, trade-offs, or implications.",
+  "Explain uncertainty and next steps, then end with a complete substantive conclusion.",
+];
+
+function standardSectionPlan(
+  profile: ArticleLevelProfile,
+  language: string,
+): StandardSectionPlan[] | null {
+  const shape =
+    profile.level === "A2"
+      ? { paragraphs: [2, 1, 1], questions: [2, 2, 2], keyPoints: [1, 1, 1] }
+      : profile.level === "B1"
+        ? { paragraphs: [2, 2, 2], questions: [2, 2, 2], keyPoints: [1, 1, 1] }
+        : profile.level === "B2"
+          ? { paragraphs: [2, 2, 2, 2], questions: [2, 2, 2, 2], keyPoints: [1, 1, 1, 1] }
+          : null;
+  if (!shape) return null;
+
+  const headings = STANDARD_HEADINGS[language] ?? STANDARD_HEADINGS.English;
+  // Independently generated sections tend to undershoot their requested word
+  // count. Bias only the drafting target upward while preserving the same
+  // delivery profile and deterministic accepted min/max bands.
+  const draftingFactor = profile.level === "B2" ? 1.15 : profile.level === "B1" ? 1.2 : 1.05;
+  const draftingWords = Math.round(profile.targetWords * draftingFactor);
+  const baseWords = Math.floor(draftingWords / shape.paragraphs.length);
+  let remainder = draftingWords - baseWords * shape.paragraphs.length;
+  return shape.paragraphs.map((paragraphCount, index) => ({
+    heading: headings[index],
+    purpose: STANDARD_PURPOSES[index],
+    targetWords: baseWords + (remainder-- > 0 ? 1 : 0),
+    paragraphCount,
+    questionCount: shape.questions[index],
+    keyPointCount: shape.keyPoints[index],
+  }));
+}
+
+function standardSectionParagraphs(raw: unknown, expected: number): string[] {
+  if (!Array.isArray(raw)) throw new Error("Standard section paragraphs are missing.");
+  const paragraphs = raw.map((value) => String(value ?? "").trim()).filter(Boolean);
+  if (paragraphs.length !== expected) {
+    throw new Error(`Standard section needs ${expected} paragraphs; found ${paragraphs.length}.`);
+  }
+  return paragraphs;
+}
+
+async function generateParallelStandardBody(
+  item: { title: string; description: string },
+  language: string,
+  profile: ArticleLevelProfile,
+  model: string | undefined,
+  options: ArticleGenerationOptions,
+): Promise<LeveledBody | null> {
+  const plan = standardSectionPlan(profile, language);
+  if (!plan) return null;
+  const outline = plan
+    .map((section, index) => `${index + 1}. ${section.heading}: ${section.purpose}`)
+    .join("\n");
+  const source = generationSource(item, profile, options.sourceContext ?? null);
+
+  const sections = await Promise.all(
+    plan.map(async (section, index) => {
+      const minWords = Math.round(section.targetWords * 0.9);
+      const maxWords = Math.round(section.targetWords * 1.1);
+      const raw = await chatJson<RawStandardSection>({
+        trace: options.correlationId
+          ? { correlationId: options.correlationId, stage: `standard_section_${index + 1}` }
+          : undefined,
+        model,
+        temperature: 0.35,
+        maxTokens: Math.ceil(section.targetWords * 2.8 + 1_400),
+        reasoningEffort: "minimal",
+        timeoutMs: 45_000,
+        prompt: `Write section ${index + 1} of ${plan.length} for an original ${language} CEFR ${profile.level} news explainer.
+
+FULL OUTLINE:\n${outline}
+
+THIS SECTION: ${section.heading}. ${section.purpose}
+Write exactly ${section.paragraphCount} substantive paragraphs and ${minWords}-${maxWords} prose words. Do not repeat information assigned to another section. ${index === plan.length - 1 ? "The final paragraph must be a complete conclusion." : "Do not conclude the whole article yet."}
+
+DIFFICULTY: ${profile.vocabulary}. ${profile.grammar}. ${profile.idioms}. ${profile.difficultyModifier}
+SENTENCE LENGTH: Keep the article's average sentence length inside ${profile.sentenceWords.min}-${profile.sentenceWords.max} words. Prefer several shorter sentences to one sentence above ${profile.sentenceWords.max} words.
+DEPTH: ${profile.topicDepth}. ${profile.inference}
+QUESTIONS: Return exactly ${section.questionCount} distinct questions about this section. ${profile.questions}. Every answer must be supported by this section.
+KEY POINTS: Return exactly ${section.keyPointCount} concise key points from this section.
+TITLE AND TAGS: ${index === 0 ? `Return a clear ${language} CEFR ${profile.level} title and up to 6 concise tags.` : "Return an empty title and an empty tags array; section 1 owns them."}
+ACCURACY: Use only verified event facts from the source or stable explanatory background. Preserve uncertainty. Never invent quotes, names, numbers, causes, or outcomes. Do not copy source sentences.
+
+JSON SAFETY: Do not use quotation-mark characters inside user-facing strings.
+Return JSON exactly: {"title":"...","paragraphs":["..."],"keyPoints":["..."],"tags":["..."],"questions":[{"question":"...","answer":"..."}]}. All user-facing strings must be in ${language}.
+
+SOURCE MATERIAL:\n${source}`,
+      });
+      const paragraphs = standardSectionParagraphs(raw.paragraphs, section.paragraphCount);
+      const questions = normalizeQuestions(raw.questions, section.questionCount);
+      return {
+        title: String(raw.title ?? "").trim(),
+        heading: section.heading,
+        paragraphs,
+        keyPoints: cleanStrings(raw.keyPoints, section.keyPointCount, 220),
+        tags: cleanStrings(raw.tags, 6, 40),
+        questions,
+      };
+    }),
+  );
+
+  const blocks: ArticleBlock[] = [];
+  for (const section of sections) {
+    blocks.push({ t: "h2", text: section.heading });
+    for (const paragraph of section.paragraphs) blocks.push({ t: "p", text: paragraph });
+  }
+  const questions: ArticleQuestion[] = [];
+  const questionRounds = Math.max(0, ...sections.map((section) => section.questions.length));
+  for (let round = 0; round < questionRounds && questions.length < profile.questionCount; round += 1) {
+    for (const section of sections) {
+      const question = section.questions[round];
+      if (question) questions.push(question);
+      if (questions.length >= profile.questionCount) break;
+    }
+  }
+  if (questions.length !== profile.questionCount) {
+    throw new Error(`Standard sections produced ${questions.length} usable questions.`);
+  }
+  return {
+    title: sections[0]?.title || item.title,
+    paragraphs: blocksToParagraphs(blocks),
+    blocks,
+    keyPoints: cleanStrings(sections.flatMap((section) => section.keyPoints), 3, 220),
+    tags: cleanStrings(sections.flatMap((section) => section.tags), 6, 40),
+    questions,
+  };
 }
 
 function repairPrompt(
@@ -248,6 +418,7 @@ async function repairQuestions(
     model,
     temperature: 0.15,
     maxTokens: 1200,
+    reasoningEffort: "minimal",
     timeoutMs: 45_000,
     prompt: `Replace only the comprehension questions for this ${language} CEFR ${profile.level} article. Correct these failures: ${issues.join("; ")}. Write exactly ${profile.questionCount} distinct questions following this blueprint exactly: ${profile.questions}. Every answer must be stated or defensibly inferable from the finished article itself. Do not use source facts absent from the article. Do not use quotation-mark characters inside strings. Return JSON exactly: {"questions":[{"question":"...","answer":"..."}]} with all strings in ${language}.\n\nARTICLE:\n${JSON.stringify({ title: candidate.title, blocks: candidate.blocks })}`,
   });
@@ -269,6 +440,7 @@ async function addMissingHeadings(
     model,
     temperature: 0.1,
     maxTokens: 600,
+    reasoningEffort: "minimal",
     timeoutMs: 45_000,
     prompt: `Add exactly ${missingCount} short, meaningful section heading${missingCount === 1 ? "" : "s"} to this ${language} article without changing its prose. Paragraph numbers are 1-based. Each heading must describe the section beginning at its paragraph and must be placed before paragraph 2 through ${paragraphs.length}. Do not reuse an existing heading. Return JSON exactly: {"headings":[{"beforeParagraph":2,"text":"..."}]} with all heading text in ${language}.\n\nARTICLE:\n${JSON.stringify(blocks)}`,
   });
@@ -335,15 +507,43 @@ export async function levelArticleBody(
   let issues: string[] = [];
   let generationError: unknown = null;
 
+  try {
+    const parallel = await generateParallelStandardBody(item, language, profile, model, options);
+    if (parallel) {
+      issues = validationIssues(parallel, language, profile);
+      if (issues.length === 0) return parallel;
+      if (options.correlationId) {
+        console.info("[leveling] parallel standard validation failed", {
+          correlationId: options.correlationId,
+          level: profile.level,
+          language,
+          issues,
+        });
+      }
+      previous = parallel;
+    }
+  } catch (error) {
+    generationError = error;
+    console.error("[leveling] parallel standard generation failed", {
+      level: profile.level,
+      language,
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const out = await chatJson<RawLeveledBody>({
+        trace: options.correlationId
+          ? { correlationId: options.correlationId, stage: `standard_generation_attempt_${attempt + 1}` }
+          : undefined,
         prompt: previous
           ? repairPrompt(previous, issues, language, profile)
           : generationPrompt(item, language, profile, options.sourceContext ?? null),
         model,
         temperature: attempt === 0 ? 0.45 : 0.25,
         maxTokens: profile.maxTokens,
+        reasoningEffort: "minimal",
         timeoutMs: 75_000,
       });
       const candidate = normalizeCandidate(out, item.title, profile);

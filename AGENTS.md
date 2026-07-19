@@ -267,6 +267,8 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Lessons learned
 
+- **A model-backed feature cannot promise a hard latency maximum from prompt tuning alone (2026-07-19).** Minimal reasoning and bounded parallel sections moved 45/48 validated A1-C2 × en/es/fr/de samples below 10 seconds, but Gemini 3.5 Flash still produced 11-13 second tails and one output-limit fallback. Keep parsing and validation deterministic, avoid whole-article retries where possible, and report measured tails instead of claiming a guaranteed provider deadline.
+
 - **Do not serialize a second full-article AI audit after a deterministic publication gate (2026-07-19).** The A1-B2 path generated a complete article, then sent that same article through another OpenRouter call before publishing; preview logs showed cold opens taking 37-52 seconds while atomic publication itself took only 153-250 ms. Keep the CEFR contract in the generation prompt, validate language signals, length, structure, repetition, sentence complexity, conclusion, and question shape locally, and spend another model call only when a concrete local failure triggers the existing bounded repair. A valid A1 article should require exactly one OpenRouter request.
 
 - **Article generation has two loading surfaces (2026-07-19).** Keep the route-level suspense state in `src/app/(app)/learn/read/[id]/loading.tsx` aligned with the durable job state in `ArticleGenerationStatus.tsx`: the first covers initial navigation, while the second can show real workflow stages. Map the persisted stage names explicitly so validation and the short pre-publication state do not collapse into one vague message.

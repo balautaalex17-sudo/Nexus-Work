@@ -102,7 +102,10 @@ function advancedProfile(source: GenerationSource): ArticleLevelProfile {
 }
 
 function advancedTargetWords(profile: ArticleLevelProfile): number {
-  return profile.targetWords;
+  // C2 sections can slightly overshoot independent word requests when they are
+  // assembled. A 900-word drafting target stays safely inside the unchanged
+  // 800-1,100 delivery band while reducing output and avoiding a repair pass.
+  return profile.level === "C2" ? 900 : profile.targetWords;
 }
 
 const SECTION_BLUEPRINTS: Record<string, Array<{ heading: string; purpose: string }>> = {
