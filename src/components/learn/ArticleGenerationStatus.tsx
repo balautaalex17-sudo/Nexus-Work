@@ -33,20 +33,35 @@ export function ArticleGenerationStatus({
   const [retrying, setRetrying] = useState(false);
   const refreshed = useRef(false);
   const mountedAt = useRef(Date.now());
+  const refreshRunning = useRef(false);
+  const queuedRefresh = useRef<"poll" | "realtime" | null>(null);
 
-  const refreshStatus = useCallback(async (source: "poll" | "realtime") => {
-    const result = await getArticleGenerationStatusAction(job.id);
-    if (!("error" in result)) {
-      console.info("[news-client]", {
-        correlationId: result.job.correlationId,
-        jobId: result.job.id,
-        event: "status_received",
-        source,
-        status: result.job.status,
-        stage: result.job.stage,
-        elapsedMs: Date.now() - mountedAt.current,
-      });
-      setJob(result.job);
+  const refreshStatus = useCallback(async function refreshStatusOnce(source: "poll" | "realtime") {
+    if (refreshRunning.current) {
+      if (source === "realtime" || queuedRefresh.current === null) queuedRefresh.current = source;
+      return;
+    }
+
+    refreshRunning.current = true;
+    try {
+      const result = await getArticleGenerationStatusAction(job.id);
+      if (!("error" in result)) {
+        console.info("[news-client]", {
+          correlationId: result.job.correlationId,
+          jobId: result.job.id,
+          event: "status_received",
+          source,
+          status: result.job.status,
+          stage: result.job.stage,
+          elapsedMs: Date.now() - mountedAt.current,
+        });
+        setJob(result.job);
+      }
+    } finally {
+      refreshRunning.current = false;
+      const queuedSource = queuedRefresh.current;
+      queuedRefresh.current = null;
+      if (queuedSource) void refreshStatusOnce(queuedSource);
     }
   }, [job.id]);
 
