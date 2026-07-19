@@ -15,8 +15,8 @@ function stageKey(stage: string) {
   if (/source/i.test(stage)) return "stageSource" as const;
   if (/outline|plan/i.test(stage)) return "stageOutline" as const;
   if (/section|generating_article/i.test(stage)) return "stageSections" as const;
+  if (/article_validated|publish/i.test(stage)) return "stagePublishing" as const;
   if (/validat/i.test(stage)) return "stageValidation" as const;
-  if (/publish/i.test(stage)) return "stagePublishing" as const;
   return "stageQueued" as const;
 }
 
@@ -157,9 +157,9 @@ export function ArticleGenerationStatus({
     <div className="mx-auto max-w-3xl" aria-busy="true">
       <div role="status" aria-live="polite" className="rounded-3xl border border-[#DED8CA] bg-white px-6 py-8 shadow-sm sm:px-10">
         <div className="flex items-start gap-4">
-          <span className="mt-1 size-3 shrink-0 animate-pulse rounded-full bg-[#E36F4F]" aria-hidden="true" />
-          <div>
-            <h1 className="font-display text-2xl font-bold text-[#2C2C24]">{t("generationTitle")}</h1>
+          <span className="mt-1 size-3 shrink-0 rounded-full bg-[#E36F4F] motion-safe:animate-pulse" aria-hidden="true" />
+          <div className="min-w-0">
+            <h1 className="font-display text-2xl font-bold text-[#2C2C24]">{t("preparingCaption")}</h1>
             <p className="mt-2 text-sm leading-6 text-[#676256]">{t("generationBody")}</p>
             <p className="mt-4 text-sm font-semibold text-[#2C2C24]">
               {t(stageKey(job.stage))}
@@ -168,22 +168,6 @@ export function ArticleGenerationStatus({
         </div>
       </div>
 
-      {job.preview?.paragraphs?.length ? (
-        <article className="mt-6 rounded-3xl border border-[#DED8CA] bg-[#FBFAF6] px-6 py-8 sm:px-10">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#A34D35]">{t("previewTitle")}</p>
-          {job.preview.title ? (
-            <h2 className="mt-3 font-display text-2xl font-bold text-[#2C2C24]">{job.preview.title}</h2>
-          ) : null}
-          {job.preview.heading ? (
-            <h3 className="mt-6 font-display text-xl font-semibold text-[#2C2C24]">{job.preview.heading}</h3>
-          ) : null}
-          <div className="mt-4 space-y-4 text-[1.02rem] leading-8 text-[#45423B]">
-            {job.preview.paragraphs.map((paragraph, index) => (
-              <p key={`${index}:${paragraph.slice(0, 24)}`}>{paragraph}</p>
-            ))}
-          </div>
-        </article>
-      ) : null}
     </div>
   );
 }

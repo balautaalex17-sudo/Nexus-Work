@@ -267,6 +267,8 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Lessons learned
 
+- **Article generation has two loading surfaces (2026-07-19).** Keep the route-level suspense state in `src/app/(app)/learn/read/[id]/loading.tsx` aligned with the durable job state in `ArticleGenerationStatus.tsx`: the first covers initial navigation, while the second can show real workflow stages. Map the persisted stage names explicitly so validation and the short pre-publication state do not collapse into one vague message.
+
 - **Short article profiles must cover every body generator (2026-07-17).** A fast C1/C2 override used only by the durable workflow leaves lazy opening and background warming on the old 1,200–2,200-word path, while feed cards still advertise the old duration. Keep the delivery profile shared by durable generation, fallback leveling, validation, token limits, and read-time estimates; retain the generation-version boundary so old cached bodies remain distinguishable.
 
 - **Durable browser jobs need both the live migration and statically inlined public env vars (2026-07-17).** Shipping workflow code is insufficient when its claim-function migration has not reached Supabase: compare the live `pg_get_functiondef` with the repository migration when no job row is created. In client-imported Next.js modules, reference `process.env.NEXT_PUBLIC_*` by its full literal name so webpack can inline it; `process.env[name]` works on the server but becomes undefined in the deployed browser bundle.
