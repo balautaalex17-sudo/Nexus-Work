@@ -1104,7 +1104,6 @@ function PreparingTopic({
               icon={Search01Icon}
               size={20}
               strokeWidth={2}
-              className="story-search-icon"
             />
           </span>
           <div className="min-w-0">

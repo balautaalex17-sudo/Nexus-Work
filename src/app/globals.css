@@ -2315,7 +2315,7 @@ section.landing-hero-fit {
   color: var(--secondary);
 }
 
-.story-search-icon {
+.story-search-effect svg {
   transform-origin: 65% 65%;
   animation: story-search-scan 1.8s ease-in-out infinite;
 }
@@ -2326,7 +2326,7 @@ section.landing-hero-fit {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .story-search-icon {
+  .story-search-effect svg {
     animation: none;
   }
 }
