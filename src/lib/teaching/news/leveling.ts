@@ -237,20 +237,6 @@ Return JSON exactly: {"title":"...","blocks":[{"t":"p","text":"..."},{"t":"h2","
 PREVIOUS DRAFT:\n${JSON.stringify(previous)}`;
 }
 
-function auditIssueStrings(raw: unknown): string[] {
-  if (!Array.isArray(raw)) return [];
-  const values: string[] = [];
-  for (const issue of raw) {
-    if (typeof issue === "string") values.push(issue);
-    else if (issue && typeof issue === "object") {
-      const object = issue as Record<string, unknown>;
-      const value = object.issue ?? object.message ?? object.reason;
-      if (typeof value === "string") values.push(value);
-    }
-  }
-  return cleanStrings(values, 8, 240);
-}
-
 async function repairQuestions(
   candidate: LeveledBody,
   issues: string[],
@@ -309,48 +295,6 @@ async function addMissingHeadings(
   return { ...candidate, blocks: nextBlocks, paragraphs: blocksToParagraphs(nextBlocks) };
 }
 
-async function linguisticIssues(
-  candidate: LeveledBody,
-  language: string,
-  profile: ArticleLevelProfile,
-  model?: string,
-): Promise<string[]> {
-  try {
-    const out = await chatJson<{
-      requestedLanguage?: boolean;
-      complexityMatches?: boolean;
-      complete?: boolean;
-      nonRepetitive?: boolean;
-      questionsGrounded?: boolean;
-      questionsAtLevel?: boolean;
-      issues?: unknown;
-    }>({
-      model,
-      temperature: 0,
-      maxTokens: 900,
-      timeoutMs: 45_000,
-      prompt: `Audit this learner article. Target language: ${language}. Target CEFR: ${profile.level}. Expected vocabulary and grammar: ${compactGuidance(profile)} Required inference and questions: ${profile.inference}; ${profile.questions}.
-
-Check requested language, broad CEFR complexity, a complete non-padded argument, no repeated ideas, every question answerable from the article, and question difficulty matching the level. Fail only for a clear, material mismatch. An isolated necessary term that is explained in context is acceptable. Put only actual validation failures in issues, never optional improvement suggestions. Return JSON exactly: {"requestedLanguage":true,"complexityMatches":true,"complete":true,"nonRepetitive":true,"questionsGrounded":true,"questionsAtLevel":true,"issues":[]}. Return no extra keys and do not copy article or question text.
-
-ARTICLE:\n${JSON.stringify(candidate)}`,
-    });
-    const issues = auditIssueStrings(out.issues);
-    if (out.requestedLanguage === false) issues.push(`Article is not consistently in ${language}.`);
-    if (out.complexityMatches === false) issues.push(`Linguistic complexity does not match CEFR ${profile.level}.`);
-    if (out.complete === false) issues.push("Article is incomplete or lacks a meaningful conclusion.");
-    if (out.nonRepetitive === false) issues.push("Article repeats or pads ideas.");
-    if (out.questionsGrounded === false) issues.push("One or more questions are not grounded in the article.");
-    if (out.questionsAtLevel === false) issues.push(`Questions do not match CEFR ${profile.level}.`);
-    return [...new Set(issues)];
-  } catch (error) {
-    // Deterministic validation still enforces language signals, range,
-    // structure, questions, and repetition when the audit call is unavailable.
-    console.error("[leveling] linguistic validation unavailable", error);
-    return [];
-  }
-}
-
 function languageCode(language: string): string {
   if (language === "Spanish") return "es";
   if (language === "French") return "fr";
@@ -358,13 +302,15 @@ function languageCode(language: string): string {
   return "en";
 }
 
-async function validationIssues(
+function validationIssues(
   candidate: LeveledBody,
   language: string,
   profile: ArticleLevelProfile,
-  model?: string,
-): Promise<string[]> {
-  const local = validateArticleDraft(
+): string[] {
+  // The generation prompt already carries the full CEFR contract. Keep the
+  // publication gate local so a valid article is not sent through a second,
+  // serial OpenRouter request that repeats the complete article as input.
+  return validateArticleDraft(
     {
       title: candidate.title,
       paragraphs: candidate.paragraphs,
@@ -374,8 +320,6 @@ async function validationIssues(
     profile,
     languageCode(language),
   ).issues;
-  const linguistic = await linguisticIssues(candidate, language, profile, model);
-  return [...new Set([...local, ...linguistic])];
 }
 
 /** Generate, validate, and use at most two measured repair passes. */
@@ -403,7 +347,7 @@ export async function levelArticleBody(
         timeoutMs: 75_000,
       });
       const candidate = normalizeCandidate(out, item.title, profile);
-      issues = await validationIssues(candidate, language, profile, model);
+      issues = validationIssues(candidate, language, profile);
       if (issues.length === 0) return candidate;
       previous = candidate;
     } catch (error) {
@@ -433,12 +377,12 @@ export async function levelArticleBody(
         language,
         model,
       );
-      issues = await validationIssues(repaired, language, profile, model);
+      issues = validationIssues(repaired, language, profile);
       if (issues.length === 0) return repaired;
     }
     if (issues.length > 0 && issues.every((issue) => /question|answer/i.test(issue))) {
       repaired = await repairQuestions(repaired, issues, language, profile, model);
-      issues = await validationIssues(repaired, language, profile, model);
+      issues = validationIssues(repaired, language, profile);
       if (issues.length === 0) return repaired;
     }
   }
