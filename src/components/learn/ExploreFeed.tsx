@@ -1092,23 +1092,32 @@ function PreparingTopic({
   const t = useTranslations("learn");
   return (
     <div className="space-y-5" aria-busy="true">
-      <div
-        className="rounded-[1.5rem] border border-[#DED8CF] bg-[#FEFEFA] px-5 py-8 text-center shadow-soft sm:px-8 sm:py-10"
-        role="status"
-        aria-live="polite"
-      >
-        <span
-          className="mx-auto mb-4 block size-3 rounded-full bg-[#5D7052] motion-safe:animate-pulse"
-          aria-hidden="true"
-        />
-        <p className="font-display text-xl font-bold text-[#2C2C24]">
-          {t("feed.preparingTitle", { topic })}
-        </p>
-        <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#65645C]">
-          {t(slow ? "feed.preparingSlowBody" : "feed.preparingBody")}
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div
+          className="flex min-w-0 items-start gap-3"
+          role="status"
+          aria-live="polite"
+          aria-atomic="false"
+        >
+          <span className="story-search-effect" aria-hidden="true">
+            <HugeiconsIcon
+              icon={Search01Icon}
+              size={20}
+              strokeWidth={2}
+              className="story-search-icon"
+            />
+          </span>
+          <div className="min-w-0">
+            <p className="break-words font-display text-lg font-bold text-[#2C2C24] sm:text-xl">
+              {t("feed.preparingTitle", { topic })}
+            </p>
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-[#65645C]">
+              {t(slow ? "feed.preparingSlowBody" : "feed.preparingBody")}
+            </p>
+          </div>
+        </div>
         {slow && (
-          <button type="button" onClick={onRetry} className="submit-btn mt-5 min-h-11">
+          <button type="button" onClick={onRetry} className="submit-btn min-h-11 shrink-0">
             {t("feed.retryStories")}
           </button>
         )}

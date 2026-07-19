@@ -2304,6 +2304,33 @@ section.landing-hero-fit {
   30% { opacity: 0.9; }
 }
 
+.story-search-effect {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--secondary) 10%, transparent);
+  color: var(--secondary);
+}
+
+.story-search-icon {
+  transform-origin: 65% 65%;
+  animation: story-search-scan 1.8s ease-in-out infinite;
+}
+
+@keyframes story-search-scan {
+  0%, 100% { transform: translateX(-2px) rotate(-7deg); }
+  50% { transform: translateX(3px) rotate(5deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-search-icon {
+    animation: none;
+  }
+}
+
 /* ── Mobile-native horizontal carousels ─────────────────────────────────
    Hide the scrollbar on swipeable rows (scroll-snap carousels) while keeping
    touch/wheel scrollability. Apply ONLY to mobile-gated scroll containers,

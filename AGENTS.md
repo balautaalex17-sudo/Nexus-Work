@@ -547,6 +547,7 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Never do
 
+- Replace a content-shaped loading skeleton with a generic centered status card when the request is to keep the existing loader. Preserve the destination geometry and add concise progress text inside or immediately above its skeleton.
 - Chain workspace commands with `&&` in Windows PowerShell; run them separately (and in parallel when independent).
 - Pass Jest-only flags such as `--runInBand` to this repository's Vitest command; run the native `npm test` script.
 - **Never run review/parallel subagents (workflows, code reviews, verify panels, doc reviews) on Fable or Opus — always set `model: "sonnet"` explicitly on every agent/workflow call, unless the user explicitly asks for a bigger model (user rule, 2026-07-02).** Subagents inherit the session model by default, so a Fable/Opus session silently burns the scarce model across the whole fan-out — a 9-agent review ran entirely on Fable this way. The orchestrator stays on the session model; the fan-out is Sonnet.
