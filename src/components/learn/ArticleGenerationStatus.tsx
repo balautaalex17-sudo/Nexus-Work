@@ -35,6 +35,7 @@ export function ArticleGenerationStatus({
   const mountedAt = useRef(Date.now());
   const refreshRunning = useRef(false);
   const queuedRefresh = useRef<"poll" | "realtime" | null>(null);
+  const publishedSignal = useRef(initialJob.status === "published");
 
   const refreshStatus = useCallback(async function refreshStatusOnce(source: "poll" | "realtime") {
     if (refreshRunning.current) {
@@ -46,6 +47,7 @@ export function ArticleGenerationStatus({
     try {
       const result = await getArticleGenerationStatusAction(job.id);
       if (!("error" in result)) {
+        if (result.job.status === "published") publishedSignal.current = true;
         console.info("[news-client]", {
           correlationId: result.job.correlationId,
           jobId: result.job.id,
@@ -55,7 +57,7 @@ export function ArticleGenerationStatus({
           stage: result.job.stage,
           elapsedMs: Date.now() - mountedAt.current,
         });
-        setJob(result.job);
+        if (!publishedSignal.current || result.job.status === "published") setJob(result.job);
       }
     } finally {
       refreshRunning.current = false;
@@ -86,7 +88,29 @@ export function ArticleGenerationStatus({
       .on(
         "postgres_changes",
         { event: "UPDATE", schema: "public", table: "news_article_jobs", filter: `id=eq.${job.id}` },
-        () => void refreshStatus("realtime"),
+        (payload) => {
+          if (payload.new.status === "published") {
+            publishedSignal.current = true;
+            console.info("[news-client]", {
+              correlationId: job.correlationId,
+              jobId: job.id,
+              event: "published_signal_received",
+              source: "realtime",
+              elapsedMs: Date.now() - mountedAt.current,
+            });
+            setJob((current) => ({
+              ...current,
+              status: "published",
+              stage: typeof payload.new.stage === "string" ? payload.new.stage : "published",
+              publishedAt:
+                typeof payload.new.published_at === "string"
+                  ? payload.new.published_at
+                  : current.publishedAt,
+            }));
+            return;
+          }
+          void refreshStatus("realtime");
+        },
       )
       .subscribe();
     const poll = window.setInterval(() => void refreshStatus("poll"), 4_000);
@@ -94,13 +118,14 @@ export function ArticleGenerationStatus({
       window.clearInterval(poll);
       void supabase.removeChannel(channel);
     };
-  }, [job.id, job.status, refreshStatus]);
+  }, [job.id, job.status, job.correlationId, refreshStatus]);
 
   const retry = async () => {
     setRetrying(true);
     const result = await retryArticleGenerationAction(articleId);
     if (!("error" in result)) {
       refreshed.current = false;
+      publishedSignal.current = result.job.status === "published";
       setJob(result.job);
     }
     setRetrying(false);
