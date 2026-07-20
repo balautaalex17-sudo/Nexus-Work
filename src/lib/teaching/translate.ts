@@ -269,6 +269,7 @@ export async function translateWordEntry(
       model: model ?? GLOSS_MODEL,
       temperature: 0.2,
       maxTokens: 450,
+      reasoningEffort: "minimal",
       signal: translateSignal(),
     });
     const entry = normalizeWordEntry(parsed, fromLang);
