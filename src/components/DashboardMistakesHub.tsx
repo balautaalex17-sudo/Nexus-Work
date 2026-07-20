@@ -14,7 +14,7 @@ import { BlobField } from "@/components/ui/BlobField";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
-import { PART_NAMES } from "@/lib/exercises/itemDetails";
+import { formatPartLabel, PART_NAMES } from "@/lib/exercises/itemDetails";
 import { EXAM_CODES, type Exam } from "@/lib/exercises/types";
 import { isWritingPart, type WritingPartId, writingExamSpec } from "@/lib/exercises/writing";
 import { selectReviewQueue } from "@/lib/study/reviewQueue";
@@ -57,8 +57,7 @@ function specForWriting(exam: Exam, part: WritingPartId) {
 
 function partLabel(exam: Exam, part: string) {
   if (isWritingPart(part)) return specForWriting(exam, part).selectorLabel;
-  if (part === "listening_part1") return "Listening Part 1";
-  return part.replace("part", "Part ");
+  return formatPartLabel(part);
 }
 
 function partName(exam: Exam, part: string) {

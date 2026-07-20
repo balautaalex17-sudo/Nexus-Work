@@ -149,7 +149,10 @@ export function formatPartLabel(part: string): string {
   if (part === "toefl_listening_mcq") return "TOEFL Listening — Multiple Choice";
   if (part === "toefl_speaking_independent") return "TOEFL Speaking — Independent Task";
   if (part === "toefl_speaking_integrated") return "TOEFL Speaking — Integrated Task";
-  return part.replace("part", "Part ");
+  return part
+    .replace(/^part(\d+)$/i, "Part $1")
+    .replace(/_part(\d+)$/i, " Part $1")
+    .replace(/_/g, " ");
 }
 
 export function questionNumberForKey(part: string, key: string) {

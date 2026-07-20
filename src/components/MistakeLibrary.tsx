@@ -19,6 +19,7 @@ import { Card } from "@/components/ui/Card";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { MistakeDismissButton } from "@/components/MistakeDismissButton";
 import type { Exam } from "@/lib/exercises/types";
+import { formatPartLabel } from "@/lib/exercises/itemDetails";
 import { isWritingPart, writingExamSpec } from "@/lib/exercises/writing";
 import { cn } from "@/lib/utils";
 
@@ -78,8 +79,7 @@ function attemptHref(row: Pick<MistakeRow, "attemptId" | "exam" | "part" | "sour
 
 function partLabel(exam: Exam, part: string) {
   if (isWritingPart(part)) return writingExamSpec(exam, part).selectorLabel;
-  if (part === "listening_part1") return "Listening Part 1";
-  return part.replace("part", "Part ");
+  return formatPartLabel(part);
 }
 
 export function MistakeLibrary({ mistakes, drillSets, onDrillPart }: MistakeLibraryProps) {

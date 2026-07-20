@@ -10,6 +10,7 @@ import { DrillSourceText } from "@/components/DrillSourceText";
 import { hasGapTokens } from "@/components/exercises/shared";
 import { MiniDrillPanel } from "@/components/MiniDrillPanel";
 import { ActionBar } from "@/components/ui/ActionBar";
+import { formatPartLabel } from "@/lib/exercises/itemDetails";
 
 interface MistakePracticeSessionProps {
   mistakes: MistakeRow[];
@@ -139,9 +140,7 @@ export function MistakePracticeSession({
                   <p className="eyebrow mb-2">
                     {mistake.source === "placement"
                       ? t("library.placementTest")
-                      : mistake.part === "listening_part1"
-                      ? "Listening Part 1"
-                      : mistake.part.replace("part", "Part ")}{" "}
+                      : formatPartLabel(mistake.part)}{" "}
                     - {t("session.question", { number: mistake.questionNumber })}
                   </p>
                   <h2 className="font-display text-2xl text-[#2C2C24]">{mistake.prompt}</h2>
