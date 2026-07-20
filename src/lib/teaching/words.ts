@@ -119,6 +119,23 @@ export function extractAllWords(text: string): string[] {
   return out;
 }
 
+/** First real sentence for each normalized word. Quick-gloss generation sends
+ * these in a deduplicated sentence table, so ambiguous function words get one
+ * useful article sense without a separate request when the learner taps. */
+export function firstSentenceByWord(text: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const paragraph of text.split(/\n+/)) {
+    for (const sentence of splitSentences(paragraph)) {
+      const boundedSentence = sentence.slice(0, 500);
+      for (const match of sentence.matchAll(WORD_RE)) {
+        const word = normalizeWord(match[0]);
+        if (!(word in out)) out[word] = boundedSentence;
+      }
+    }
+  }
+  return out;
+}
+
 export interface DisplayToken {
   /** Literal text to render (may include leading/trailing punctuation + spaces). */
   text: string;

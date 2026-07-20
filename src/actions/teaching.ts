@@ -45,7 +45,7 @@ import type {
   VocabularyWord,
   WordEntry,
 } from "@/lib/teaching/feedTypes";
-import { extractAllWords, normalizeWord } from "@/lib/teaching/words";
+import { extractAllWords, firstSentenceByWord, normalizeWord } from "@/lib/teaching/words";
 import { GLOSS_CHUNK_SIZE, languageName, translateWordEntry, translateWords, wordEntryKey } from "@/lib/teaching/translate";
 import { contentLanguageForExam, isLearnLang, normalizeLearnLang } from "@/lib/teaching/language";
 import { availableTopics, theoryListItems } from "@/lib/teaching/theory";
@@ -971,13 +971,20 @@ export async function glossArticleAction(articleId: string): Promise<GlossResult
     const src = await getArticleGlossSource(articleId, langKey);
     if (!src) return empty;
 
-    const words = extractAllWords(src.paragraphs.join("\n")).slice(0, MAX_PREGLOSS_WORDS);
+    const articleText = src.paragraphs.join("\n");
+    const words = extractAllWords(articleText).slice(0, MAX_PREGLOSS_WORDS);
     const missing = words.filter((w) => !(w in src.cached));
 
     let glosses = src.cached;
     if (missing.length > 0) {
       // Translate FROM the article's content language (en/es/fr) TO the learner's L1.
-      const fresh = await translateWords(missing, src.sourceLangName, toLang);
+      const fresh = await translateWords(
+        missing,
+        src.sourceLangName,
+        toLang,
+        undefined,
+        firstSentenceByWord(articleText),
+      );
       if (Object.keys(fresh).length > 0) {
         glosses = { ...src.cached, ...fresh };
         await saveArticleGlosses(articleId, langKey, glosses);

@@ -267,6 +267,8 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Lessons learned
 
+- **Instant word help needs two demand tiers and keyed contextual batching (2026-07-20).** Hydrate durable article glosses into the server render so an ordinary tap opens a cached translation without a server/model request; fetch sentence-level grammar only when its semantic accordion opens, guarded by a per-occurrence single-flight set. For cache fill, never trust a positional translation array: a model can skip a function word and shift every later value while preserving array length. Use exact source-word keys plus a deduplicated sentence-index table, minimal reasoning, and partial keyed-pair salvage so one failed tail does not discard or repay the completed prefix.
+
 - **Visible exercise punctuation must remain valid UTF-8 (2026-07-20).** A double-encoded em dash/checkmark rendered as `â€”`/`âœ“` inside native exercise controls. When a screenshot shows corrupted glyphs, search the rendered component source for mojibake and replace the literal with the intended Unicode character before changing the control itself.
 
 - **A model-backed feature cannot promise a hard latency maximum from prompt tuning alone (2026-07-19).** Minimal reasoning and bounded parallel sections moved 45/48 validated A1-C2 × en/es/fr/de samples below 10 seconds, but Gemini 3.5 Flash still produced 11-13 second tails and one output-limit fallback. Keep parsing and validation deterministic, avoid whole-article retries where possible, and report measured tails instead of claiming a guaranteed provider deadline.
@@ -546,6 +548,7 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Token-saving rules
 
+- For quick-gloss batches, reuse one concise keyed contract for 40 words, deduplicate sentence context by index, and request minimal reasoning; do not repeat a long grammar prompt across 20-word chunks or repay valid pairs after a truncated tail.
 - Read AGENTS.md first before scanning the whole project.
 - Inspect only relevant files before making changes.
 - Search before opening many files.

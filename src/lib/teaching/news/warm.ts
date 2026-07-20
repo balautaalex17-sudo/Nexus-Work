@@ -11,7 +11,7 @@ import {
   FEED_VIABLE_MS,
 } from "@/lib/teaching/news/feed";
 import { translateWords, languageName } from "@/lib/teaching/translate";
-import { extractAllWords } from "@/lib/teaching/words";
+import { extractAllWords, firstSentenceByWord } from "@/lib/teaching/words";
 import { warmDisabled, acquireWarmLock, consumeWarmBudget } from "@/lib/teaching/news/warmGuards";
 import {
   articleGenerationKey,
@@ -45,10 +45,17 @@ export async function ensureArticleGlosses(
 ): Promise<Record<string, string>> {
   const src = await getArticleGlossSource(articleId, langKey);
   if (!src) return {};
-  const words = extractAllWords(src.paragraphs.join("\n")).slice(0, MAX_PREGLOSS_WORDS);
+  const articleText = src.paragraphs.join("\n");
+  const words = extractAllWords(articleText).slice(0, MAX_PREGLOSS_WORDS);
   const missing = words.filter((w) => !(w in src.cached));
   if (missing.length === 0) return src.cached;
-  const fresh = await translateWords(missing, src.sourceLangName, toLangName, model);
+  const fresh = await translateWords(
+    missing,
+    src.sourceLangName,
+    toLangName,
+    model,
+    firstSentenceByWord(articleText),
+  );
   if (Object.keys(fresh).length === 0) return src.cached;
   const merged = { ...src.cached, ...fresh };
   await saveArticleGlosses(articleId, langKey, merged);

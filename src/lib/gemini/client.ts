@@ -43,6 +43,9 @@ export interface ChatRequest {
   topP?: number;
   maxTokens?: number;
   reasoningEffort?: "minimal" | "low" | "medium" | "high";
+  /** Return a non-empty truncated prefix so a caller with its own safe parser
+   * can salvage partial work. Defaults to false for atomic JSON contracts. */
+  allowTruncated?: boolean;
   signal?: AbortSignal;
   /** Hard provider deadline. It starts after this process acquires an AI slot. */
   timeoutMs?: number;
@@ -125,6 +128,7 @@ export async function chatCompletion({
   topP,
   maxTokens,
   reasoningEffort,
+  allowTruncated = false,
   signal,
   timeoutMs = 90_000,
   trace,
@@ -206,10 +210,11 @@ export async function chatCompletion({
       }>;
     };
     const choice = data.choices?.[0];
-    if (choice?.finish_reason === "length" || choice?.native_finish_reason === "length") {
+    const text = choice?.message?.content;
+    const truncated = choice?.finish_reason === "length" || choice?.native_finish_reason === "length";
+    if (truncated && !(allowTruncated && typeof text === "string" && text.length > 0)) {
       throw new OpenRouterTruncatedError();
     }
-    const text = choice?.message?.content;
     if (typeof text !== "string" || text.length === 0) {
       throw new OpenRouterError("OpenRouter returned no content.");
     }

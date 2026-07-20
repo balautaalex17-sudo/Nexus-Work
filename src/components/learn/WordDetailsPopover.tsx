@@ -18,10 +18,12 @@ export function WordDetailsPopover({
   sentence,
   saved,
   statusLabel,
+  translationLoading = false,
   loading,
   failed,
   saving = false,
   onSave,
+  onRequestDetails,
   onRetry,
   onDismiss,
 }: {
@@ -32,10 +34,12 @@ export function WordDetailsPopover({
   sentence: string;
   saved: boolean;
   statusLabel: string;
+  translationLoading?: boolean;
   loading: boolean;
   failed: boolean;
   saving?: boolean;
   onSave: () => void;
+  onRequestDetails: () => void;
   onRetry: () => void;
   onDismiss: () => void;
 }) {
@@ -90,7 +94,11 @@ export function WordDetailsPopover({
           quickGloss={quickGloss}
           sentence={sentence}
           statusLabel={statusLabel}
+          translationLoading={translationLoading}
           loading={loading}
+          failed={failed}
+          onRequestDetails={onRequestDetails}
+          onRetry={onRetry}
           compact
         />
         <span className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#DED8CF] pt-3">
@@ -107,15 +115,6 @@ export function WordDetailsPopover({
               <><HugeiconsIcon icon={Bookmark01Icon} size={14} strokeWidth={2} aria-hidden /> {saving ? t("saving") : t("save")}</>
             )}
           </button>
-          {failed && (
-            <button
-              type="button"
-              onClick={onRetry}
-              className="min-h-11 rounded-full px-3 text-xs font-bold text-[#6E6A5B] transition-colors hover:bg-[#F0EBE5] hover:text-[#45403A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5D7052] motion-reduce:transition-none"
-            >
-              {t("retry")}
-            </button>
-          )}
         </span>
       </span>
     </>,

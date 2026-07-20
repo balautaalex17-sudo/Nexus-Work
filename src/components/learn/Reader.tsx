@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { reader } from "@/lib/teaching/stub";
@@ -21,6 +21,7 @@ export function Reader({ onDone }: { onDone: () => void }) {
   const [statuses, setStatuses] = useState<Record<string, WordStatus>>({});
   const [savingId, setSavingId] = useState<string | null>(null);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
+  const detailRequestsRef = useRef(new Set<string>());
 
   const statusLabel: Record<WordStatus, string> = {
     new: t("reader.statusNew"),
@@ -44,21 +45,24 @@ export function Reader({ onDone }: { onDone: () => void }) {
     };
   }, []);
 
-  const lookup = useCallback((id: string, word: string, sentence: string) => {
+  const requestDetails = useCallback((id: string, word: string, sentence: string) => {
+    const current = entries[id];
+    if (current === "loading" || (current !== null && typeof current === "object")) return;
+    if (detailRequestsRef.current.has(id)) return;
+    detailRequestsRef.current.add(id);
     setEntries((current) => ({ ...current, [id]: "loading" }));
     void wordEntryAction({ word, sentence, sourceLang: "en" }).then((result) => {
       setEntries((current) => ({ ...current, [id]: "error" in result ? null : result.entry }));
-    });
-  }, []);
+    }).finally(() => detailRequestsRef.current.delete(id));
+  }, [entries]);
 
   const openWord = useCallback((id: string, word: string, sentence: string) => {
     if (active?.id === id) {
       setActive(null);
       return;
     }
-    if (entries[id] === undefined) lookup(id, word, sentence);
     setActive({ id, word, sentence });
-  }, [active, entries, lookup]);
+  }, [active]);
 
   const saveWord = useCallback((id: string, word: string, sentence: string) => {
     const entry = entries[id];
@@ -135,7 +139,8 @@ export function Reader({ onDone }: { onDone: () => void }) {
                 failed={entry === null}
                 saving={savingId === id}
                 onSave={() => saveWord(id, token.word!, sentence)}
-                onRetry={() => lookup(id, token.word!, sentence)}
+                onRequestDetails={() => requestDetails(id, token.word!, sentence)}
+                onRetry={() => requestDetails(id, token.word!, sentence)}
                 onDismiss={() => setActive(null)}
               />
             )}

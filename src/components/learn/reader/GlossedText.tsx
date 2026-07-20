@@ -16,6 +16,7 @@ export interface ActiveWord {
 
 export interface GlossContext {
   glosses: Record<string, string>;
+  glossesLoading: boolean;
   saved: Record<string, WordStatus>;
   due: Record<string, boolean>;
   active: ActiveWord | null;
@@ -25,6 +26,7 @@ export interface GlossContext {
   notSavedLabel: string;
   openWord: (id: string, word: string, sentence: string) => void;
   closeWord: () => void;
+  onRequestDetails: (id: string, word: string, sentence: string) => void;
   onSave: (id: string, word: string, sentence: string) => void;
   onRetry: (id: string, word: string, sentence: string) => void;
 }
@@ -91,9 +93,11 @@ export function GlossedText({
                   sentence={sentence.sentence}
                   saved={Boolean(status)}
                   statusLabel={status ? ctx.statusLabel[status] : ctx.notSavedLabel}
+                  translationLoading={ctx.glossesLoading && !ctx.glosses[word] && !entry}
                   loading={entry === "loading"}
                   failed={entry === null}
                   saving={ctx.savingId === id}
+                  onRequestDetails={() => ctx.onRequestDetails(id, word, sentence.sentence)}
                   onRetry={() => ctx.onRetry(id, word, sentence.sentence)}
                   onSave={() => ctx.onSave(id, word, sentence.sentence)}
                   onDismiss={ctx.closeWord}
