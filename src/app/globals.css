@@ -2466,7 +2466,7 @@ section.landing-hero-fit {
   position: relative;
   display: grid;
   flex: 0 0 auto;
-  width: 30px;
+  width: 36px;
   height: 36px;
   place-content: center;
   gap: 4px;
@@ -2477,7 +2477,7 @@ section.landing-hero-fit {
 
 .practice-preparation__status-glyph span {
   display: block;
-  width: 15px;
+  width: 18px;
   height: 1.5px;
   border-radius: 1px;
   background: currentColor;
@@ -2488,8 +2488,8 @@ section.landing-hero-fit {
   content: "";
   position: absolute;
   top: 9px;
-  left: 7px;
-  width: 15px;
+  left: calc(50% - 9px);
+  width: 18px;
   height: 1.5px;
   border-radius: 1px;
   background: currentColor;
@@ -2503,7 +2503,6 @@ section.landing-hero-fit {
 
 .practice-preparation__status-glyph.is-failed::after {
   top: 16px;
-  left: 7px;
   height: 2px;
   animation: none;
   transform: rotate(-40deg);
@@ -2513,8 +2512,8 @@ section.landing-hero-fit {
   content: "";
   position: absolute;
   top: 16px;
-  left: 7px;
-  width: 15px;
+  left: calc(50% - 9px);
+  width: 18px;
   height: 2px;
   border-radius: 1px;
   background: currentColor;
