@@ -152,6 +152,8 @@
     "notAvailable": "Indisponible",
     "loading": "Chargement…",
     "translationLoading": "Recherche de la traduction…",
+    "translationUnavailable": "La traduction n’a pas pu être chargée.",
+    "translationRetry": "Réessayer",
     "moreDetails": "Grammaire et contexte",
     "detailsLoading": "Vérification de l’emploi du mot ici…",
     "detailsUnavailable": "Les détails supplémentaires ne sont pas encore disponibles.",

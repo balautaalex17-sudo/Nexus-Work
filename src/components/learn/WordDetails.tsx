@@ -48,9 +48,11 @@ export function WordDetails({
   sentence,
   statusLabel,
   translationLoading = false,
+  translationFailed = false,
   loading = false,
   failed = false,
   onRequestDetails,
+  onRetryTranslation,
   onRetry,
   compact = false,
 }: {
@@ -60,9 +62,11 @@ export function WordDetails({
   sentence?: string;
   statusLabel: string;
   translationLoading?: boolean;
+  translationFailed?: boolean;
   loading?: boolean;
   failed?: boolean;
   onRequestDetails?: () => void;
+  onRetryTranslation?: () => void;
   onRetry?: () => void;
   compact?: boolean;
 }) {
@@ -95,6 +99,19 @@ export function WordDetails({
               <span role="status" className="mt-1.5 flex items-center gap-2 text-xs font-semibold text-[#6E6A5B]">
                 <span aria-hidden className="h-3 w-20 animate-pulse rounded-full bg-[#5D7052]/18 motion-reduce:animate-none" />
                 {t("translationLoading")}
+              </span>
+            ) : translationFailed ? (
+              <span className="mt-1 flex flex-wrap items-center gap-x-2 text-xs font-semibold text-[#6E6A5B]">
+                <span role="status">{t("translationUnavailable")}</span>
+                {onRetryTranslation && (
+                  <button
+                    type="button"
+                    onClick={onRetryTranslation}
+                    className="min-h-11 rounded-full px-2 font-bold text-[#5D7052] transition-colors hover:bg-[#5D7052]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5D7052] motion-reduce:transition-none"
+                  >
+                    {t("translationRetry")}
+                  </button>
+                )}
               </span>
             ) : (
               <span data-testid="word-translation" className="mt-0.5 block font-semibold text-[#6E6A5B]">

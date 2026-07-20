@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon";
@@ -10,13 +11,14 @@ import type { ArticleBlock, FeedArticle, ReadableArticle, WordEntry, WordStatus 
 import {
   getDueReviewsAction,
   glossArticleAction,
+  glossWordAction,
   harvestArticleAction,
   recordArticleOpenAction,
   saveWordAction,
   toggleSavedArticleAction,
   wordEntryAction,
 } from "@/actions/teaching";
-import { normalizeWord } from "@/lib/teaching/words";
+import { articleGlossText, normalizeWord } from "@/lib/teaching/words";
 import { emitTourEvent } from "@/components/tours/tourBus";
 import { BylineRow } from "@/components/learn/reader/BylineRow";
 import { GlossedText, type ActiveWord, type GlossContext } from "@/components/learn/reader/GlossedText";
@@ -54,8 +56,15 @@ export function ArticleReader({
   initialGlosses: Record<string, string>;
 }) {
   const t = useTranslations("learn");
+  const router = useRouter();
   const [imgFailed, setImgFailed] = useState(false);
   const [saved, setSavedArticle] = useState(initialSaved);
+  // This is also the exact string sent to the server preload. Keeping one
+  // projection prevents a regenerated database row from translating different
+  // words than the article snapshot currently visible in the browser.
+  const blocks: ArticleBlock[] =
+    article.blocks ?? article.paragraphs.map((text) => ({ t: "p" as const, text }));
+  const articleText = articleGlossText(article.paragraphs, article.blocks);
 
   const statusLabel: Record<WordStatus, string> = {
     new: t("reader.statusNew"),
@@ -75,17 +84,41 @@ export function ArticleReader({
   // On-demand fuller entries, keyed by word ("loading" while in flight).
   const [entries, setEntries] = useState<Record<string, WordEntry | "loading" | null>>({});
   const detailRequestsRef = useRef(new Set<string>());
+  const [quickGlossState, setQuickGlossState] = useState<Record<string, "loading" | "failed">>({});
+  const quickGlossRequestsRef = useRef(new Set<string>());
 
   useEffect(() => {
     let cancelled = false;
-    void Promise.all([glossArticleAction(articleId), getDueReviewsAction(article.language)])
-      .then(([res, dueRes]) => {
+    // Translation owns its own response path. Vocabulary lemmatization and due
+    // reviews are useful, but neither is allowed to hold the quick glosses back.
+    void glossArticleAction({ articleId, articleText })
+      .then((res) => {
         if (cancelled) return;
+        if (res.stale) {
+          cancelled = true;
+          router.refresh();
+          return;
+        }
         setGlosses((current) => ({ ...current, ...res.glosses }));
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (!cancelled) setGlossesLoading(false);
+      });
+
+    void harvestArticleAction({ articleId, articleText })
+      .then((res) => {
+        if (cancelled || "error" in res) return;
         // Passive-exposure ("new") words are harvested silently in the background for
         // spaced-repetition scheduling, but were never explicitly saved by the learner
         // — never show them as saved in the reader.
         setWordSaved(Object.fromEntries(Object.entries(res.saved).filter(([, s]) => s !== "new")));
+      })
+      .catch(() => undefined);
+
+    void getDueReviewsAction(article.language)
+      .then((dueRes) => {
+        if (cancelled) return;
         if (!("error" in dueRes)) {
           const dueSet: Record<string, boolean> = {};
           for (const r of dueRes.reviews) {
@@ -95,19 +128,45 @@ export function ArticleReader({
           setDueWords(dueSet);
         }
       })
-      .catch(() => undefined)
-      .finally(() => {
-        if (!cancelled) setGlossesLoading(false);
-      });
-    // Record reading into the Personal Language Graph (passive exposure) and the
-    // "Most read" opens counter — both fire and forget from the client mount so a
-    // <Link> prefetch never counts as a read.
-    void harvestArticleAction(articleId);
+      .catch(() => undefined);
+    // The "Most read" counter fires from the client mount so a Link prefetch
+    // never counts as a real read.
     void recordArticleOpenAction(articleId);
     return () => {
       cancelled = true;
     };
-  }, [article.language, articleId]);
+  }, [article.language, articleId, articleText, router]);
+
+  const requestQuickGloss = useCallback(
+    (word: string) => {
+      if (glosses[word] || quickGlossRequestsRef.current.has(word)) return;
+      quickGlossRequestsRef.current.add(word);
+      setQuickGlossState((current) => ({ ...current, [word]: "loading" }));
+      void glossWordAction({ articleId, word })
+        .then(({ gloss }) => {
+          if (gloss) {
+            setGlosses((current) => ({ ...current, [word]: gloss }));
+            setQuickGlossState((current) => {
+              const next = { ...current };
+              delete next[word];
+              return next;
+            });
+          } else {
+            setQuickGlossState((current) => ({ ...current, [word]: "failed" }));
+          }
+        })
+        .catch(() => setQuickGlossState((current) => ({ ...current, [word]: "failed" })))
+        .finally(() => quickGlossRequestsRef.current.delete(word));
+    },
+    [articleId, glosses],
+  );
+
+  // Initial article words arrive from the batch preload. Only a genuine miss
+  // starts this one-word fallback, and only after the batch has had first chance.
+  useEffect(() => {
+    if (!active || glossesLoading || glosses[active.word] || quickGlossState[active.word]) return;
+    requestQuickGloss(active.word);
+  }, [active, glosses, glossesLoading, quickGlossState, requestQuickGloss]);
 
   // Contextual grammar is demand-driven. A single-flight set closes the small
   // gap before React commits "loading", so rapid accordion toggles still issue
@@ -183,6 +242,7 @@ export function ArticleReader({
   const glossCtx: GlossContext = {
     glosses,
     glossesLoading,
+    quickGlossState,
     saved: wordSaved,
     due: dueWords,
     active,
@@ -192,14 +252,11 @@ export function ArticleReader({
     notSavedLabel: t("wordDetails.notSaved"),
     openWord,
     closeWord: () => setActive(null),
+    onRetryTranslation: requestQuickGloss,
     onRequestDetails: requestDetails,
     onSave: saveWord,
     onRetry: requestDetails,
   };
-
-  // Old cached rows (paragraphs-only, before the structured-body pipeline) render
-  // as plain paragraph blocks so R10 backcompat holds without a re-level.
-  const blocks: ArticleBlock[] = article.blocks ?? article.paragraphs.map((text) => ({ t: "p" as const, text }));
 
   return (
     <div onClick={() => setActive(null)}>

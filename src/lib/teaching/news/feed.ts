@@ -23,6 +23,7 @@ import {
 } from "@/lib/teaching/articleProfiles";
 import { ARTICLE_GENERATION_VERSION } from "./generation";
 import { runInteractiveFeedGeneration } from "./interactiveGeneration";
+import { articleGlossText } from "@/lib/teaching/words";
 
 // The feed orchestrator. A topic's leveled feed is generated once and reused for
 // an hour (across all learners at that level). Headlines are leveled at feed
@@ -761,6 +762,8 @@ export async function getArticleNeighbors(id: string): Promise<ArticleNeighbors>
 
 export interface ArticleGlossSource {
   paragraphs: string[];
+  /** Exact text rendered as tappable words, including structured block text. */
+  text: string;
   /** Cached gloss map for the requested L1, or {} if not yet generated. */
   cached: Record<string, string>;
   /** The article's CONTENT language NAME (translate FROM this), e.g. "Spanish". */
@@ -787,10 +790,17 @@ export async function getArticleGlossSource(
     .maybeSingle<{ body: ArticleBody }>();
   if (!data) return null;
   const body = data.body ?? {};
-  const paragraphs = body.leveled?.paragraphs ?? [];
+  const leveled = body.leveled;
+  const paragraphs = leveled?.paragraphs ?? [];
   const cached = body.glosses?.[langCode] ?? {};
   const language = body.language ?? "en";
-  return { paragraphs, cached, sourceLangName: learnLangName(language), language };
+  return {
+    paragraphs,
+    text: articleGlossText(paragraphs, leveled?.blocks),
+    cached,
+    sourceLangName: learnLangName(language),
+    language,
+  };
 }
 
 /** Persist a generated gloss map for one L1 onto the shared article row. */

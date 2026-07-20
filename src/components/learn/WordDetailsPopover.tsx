@@ -21,11 +21,13 @@ export function WordDetailsPopover({
   saved,
   statusLabel,
   translationLoading = false,
+  translationFailed = false,
   loading,
   failed,
   saving = false,
   onSave,
   onRequestDetails,
+  onRetryTranslation,
   onRetry,
   onDismiss,
 }: {
@@ -37,11 +39,13 @@ export function WordDetailsPopover({
   saved: boolean;
   statusLabel: string;
   translationLoading?: boolean;
+  translationFailed?: boolean;
   loading: boolean;
   failed: boolean;
   saving?: boolean;
   onSave: () => void;
   onRequestDetails: () => void;
+  onRetryTranslation?: () => void;
   onRetry: () => void;
   onDismiss: () => void;
 }) {
@@ -164,9 +168,11 @@ export function WordDetailsPopover({
           sentence={sentence}
           statusLabel={statusLabel}
           translationLoading={translationLoading}
+          translationFailed={translationFailed}
           loading={loading}
           failed={failed}
           onRequestDetails={onRequestDetails}
+          onRetryTranslation={onRetryTranslation}
           onRetry={onRetry}
           compact
         />

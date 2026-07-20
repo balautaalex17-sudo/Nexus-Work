@@ -152,6 +152,8 @@
     "notAvailable": "Indisponibil",
     "loading": "Se încarcă…",
     "translationLoading": "Căutăm traducerea…",
+    "translationUnavailable": "Traducerea nu s-a încărcat.",
+    "translationRetry": "Încearcă din nou",
     "moreDetails": "Gramatică și context",
     "detailsLoading": "Verificăm cum este folosit cuvântul aici…",
     "detailsUnavailable": "Detaliile suplimentare nu sunt disponibile momentan.",

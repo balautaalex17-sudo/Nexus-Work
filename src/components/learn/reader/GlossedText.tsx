@@ -17,6 +17,7 @@ export interface ActiveWord {
 export interface GlossContext {
   glosses: Record<string, string>;
   glossesLoading: boolean;
+  quickGlossState: Record<string, "loading" | "failed">;
   saved: Record<string, WordStatus>;
   due: Record<string, boolean>;
   active: ActiveWord | null;
@@ -26,6 +27,7 @@ export interface GlossContext {
   notSavedLabel: string;
   openWord: (id: string, word: string, sentence: string) => void;
   closeWord: () => void;
+  onRetryTranslation: (word: string) => void;
   onRequestDetails: (id: string, word: string, sentence: string) => void;
   onSave: (id: string, word: string, sentence: string) => void;
   onRetry: (id: string, word: string, sentence: string) => void;
@@ -93,11 +95,19 @@ export function GlossedText({
                   sentence={sentence.sentence}
                   saved={Boolean(status)}
                   statusLabel={status ? ctx.statusLabel[status] : ctx.notSavedLabel}
-                  translationLoading={ctx.glossesLoading && !ctx.glosses[word] && !entry}
+                  translationLoading={
+                    !ctx.glosses[word] &&
+                    !entry &&
+                    (ctx.glossesLoading ||
+                      ctx.quickGlossState[word] === "loading" ||
+                      ctx.quickGlossState[word] === undefined)
+                  }
+                  translationFailed={ctx.quickGlossState[word] === "failed"}
                   loading={entry === "loading"}
                   failed={entry === null}
                   saving={ctx.savingId === id}
                   onRequestDetails={() => ctx.onRequestDetails(id, word, sentence.sentence)}
+                  onRetryTranslation={() => ctx.onRetryTranslation(word)}
                   onRetry={() => ctx.onRetry(id, word, sentence.sentence)}
                   onSave={() => ctx.onSave(id, word, sentence.sentence)}
                   onDismiss={ctx.closeWord}

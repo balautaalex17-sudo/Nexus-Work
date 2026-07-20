@@ -267,6 +267,8 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Lessons learned
 
+- **Generated article text needs one writer and one gloss projection (2026-07-20).** A speculative `getOrLevelArticle` warm and the durable workflow generated the same article concurrently; the browser displayed one body while the row and its 238-word gloss map belonged to another, so even the opening word could show unavailable. Let only the durable workflow create bodies, pre-warm glosses only after publication, flatten the exact tappable `blocks` (headings/lists/quotes included), and refresh when a browser snapshot no longer matches the durable text. Return quick glosses before AI lemmatization, reuse the harvest action for personal word state, and spend a one-word translation call only on a genuine preload miss.
+
 - **Portaled word panels need trigger-relative collision handling (2026-07-20).** Keep the desktop panel fixed in a body portal, derive its coordinates from the clicked word's viewport rectangle, flip left or right when space runs out, and clamp both axes inside safe viewport edges. Recompute on scroll, resize, breakpoint changes, and panel `ResizeObserver` updates while preserving the separate mobile bottom sheet; a permanent right rail breaks the visible relationship between the word and its explanation.
 
 - **Animated status glyphs need one shared geometric center (2026-07-20).** Keep the container square when the symbol should read as balanced, and center absolutely positioned scan/error strokes from `50%` instead of a fixed left offset; a border changes the usable inner box and makes hard-coded offsets visibly uneven at scaled desktop DPI.

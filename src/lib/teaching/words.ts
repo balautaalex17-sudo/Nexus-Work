@@ -1,3 +1,5 @@
+import type { ArticleBlock } from "@/lib/teaching/feedTypes";
+
 // Shared, CLIENT-SAFE word tokenization. The reader (client) and the gloss
 // pipeline (server) must derive the SAME key for a word, or a tap would miss the
 // pre-glossed map. Keep this pure and free of server-only imports.
@@ -117,6 +119,21 @@ export function extractAllWords(text: string): string[] {
     out.push(w);
   }
   return out;
+}
+
+/**
+ * Flatten exactly the article text rendered through GlossedText. Structured
+ * articles include tappable headings, list items, and quotes that are absent
+ * from the legacy paragraphs array, so browser and server must share this view.
+ */
+export function articleGlossText(
+  paragraphs: string[],
+  blocks?: ArticleBlock[] | null,
+): string {
+  if (!blocks) return paragraphs.join("\n");
+  return blocks
+    .flatMap((block) => (block.t === "ul" ? block.items : [block.text]))
+    .join("\n");
 }
 
 /** First real sentence for each normalized word. Quick-gloss generation sends
