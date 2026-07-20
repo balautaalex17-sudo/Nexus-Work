@@ -267,6 +267,8 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Lessons learned
 
+- **Portaled word panels need trigger-relative collision handling (2026-07-20).** Keep the desktop panel fixed in a body portal, derive its coordinates from the clicked word's viewport rectangle, flip left or right when space runs out, and clamp both axes inside safe viewport edges. Recompute on scroll, resize, breakpoint changes, and panel `ResizeObserver` updates while preserving the separate mobile bottom sheet; a permanent right rail breaks the visible relationship between the word and its explanation.
+
 - **Animated status glyphs need one shared geometric center (2026-07-20).** Keep the container square when the symbol should read as balanced, and center absolutely positioned scan/error strokes from `50%` instead of a fixed left offset; a border changes the usable inner box and makes hard-coded offsets visibly uneven at scaled desktop DPI.
 
 - **Instant word help needs two demand tiers and keyed contextual batching (2026-07-20).** Hydrate durable article glosses into the server render so an ordinary tap opens a cached translation without a server/model request; fetch sentence-level grammar only when its semantic accordion opens, guarded by a per-occurrence single-flight set. For cache fill, never trust a positional translation array: a model can skip a function word and shift every later value while preserving array length. Use exact source-word keys plus a deduplicated sentence-index table, minimal reasoning, and partial keyed-pair salvage so one failed tail does not discard or repay the completed prefix.
