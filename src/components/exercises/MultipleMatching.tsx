@@ -143,7 +143,7 @@ export function MultipleMatching({
                         : "var(--border-strong)",
                   }}
                 >
-                  <option value="">â€”</option>
+                  <option value="">—</option>
                   {textIds.map((id) => (
                     <option key={id} value={id}>
                       {id}

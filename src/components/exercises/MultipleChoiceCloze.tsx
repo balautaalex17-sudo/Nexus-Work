@@ -79,7 +79,7 @@ export function MultipleChoiceCloze({
                 : "var(--ink-mid)",
           }}
         >
-          <option value="">â€”</option>
+          <option value="">—</option>
           {data.options[key as keyof typeof data.options].map((option, optionIndex) => (
             <option key={option} value={option}>
               {optionLabel[optionIndex]}. {option}
@@ -103,7 +103,7 @@ export function MultipleChoiceCloze({
         ) : null}
         {isReview && ok && key in localResults && (results?.[key] === false) ? (
           <span style={{ fontSize: "var(--text-xs)", color: "var(--correct)", marginLeft: 4 }}>
-            âœ“ {t("accepted")}
+            ✓ {t("accepted")}
           </span>
         ) : null}
       </>
