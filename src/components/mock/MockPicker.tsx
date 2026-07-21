@@ -1,14 +1,12 @@
 "use client";
 
-import { HugeiconsIcon } from "@hugeicons/react";
-import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import { useMemo, useState, useTransition } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
+import { BackLink } from "@/components/ui/BackLink";
 import type { Exam } from "@/lib/exercises/types";
 import { EXAM_REGISTRY } from "@/lib/exams/registry";
 import { EXAM_FAMILIES, catalogPartsForExam } from "@/lib/exams/partCatalog";
@@ -55,10 +53,9 @@ export function MockPicker() {
 
   return (
     <Section maxWidth="2xl" spacing="sm">
-      <Link href="/practice" className="begin-button !px-5 !py-2 !text-xs mb-6">
-        <HugeiconsIcon icon={ArrowLeft01Icon} size={14} strokeWidth={2} aria-hidden />
+      <BackLink href="/practice" className="mb-6">
         {tp("backToPractice")}
-      </Link>
+      </BackLink>
       <p className="eyebrow mb-3">{t("eyebrow")}</p>
       <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight text-[#2C2C24] mb-3">
         {t("heading")}

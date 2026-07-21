@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { getWritingAttemptById } from "@/actions/history";
 import { WritingBrief } from "@/components/exercises/WritingBrief";
 import { WritingFeedbackPanel } from "@/components/exercises/WritingFeedbackPanel";
+import { BackLink } from "@/components/ui/BackLink";
 import { BlobField } from "@/components/ui/BlobField";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -63,12 +64,9 @@ export default async function WritingAttemptPage({ params }: WritingAttemptPageP
             <span className="ml-2">{new Date(row.created_at).toLocaleString()}</span>
           </div>
           <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-            <Link
-              href="/dashboard/mistakes?mode=papers"
-              className="no-underline font-bold text-[#5D7052] hover:text-[#486040] hover:no-underline"
-            >
+            <BackLink href="/dashboard/mistakes?mode=papers">
               {t("backToCompleted")}
-            </Link>
+            </BackLink>
             <Link href={practiceHref} className="no-underline hover:no-underline">
               <Button variant="outline" size="sm">{t("practiceAnother", { label: spec.selectorLabel })}</Button>
             </Link>

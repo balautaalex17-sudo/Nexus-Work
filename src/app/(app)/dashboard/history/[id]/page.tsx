@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getAttemptById } from "@/actions/history";
 import { ReviewRenderer } from "@/components/ReviewRenderer";
+import { BackLink } from "@/components/ui/BackLink";
 import { Button } from "@/components/ui/Button";
 import { formatPartLabel } from "@/lib/exercises/itemDetails";
 
@@ -34,12 +35,9 @@ export default async function HistoryReviewPage({ params }: HistoryPageProps) {
           {new Date(attempt.row.created_at).toLocaleString()}
         </span>
         <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-          <Link
-            href="/dashboard/mistakes?mode=papers"
-            className="no-underline font-bold text-[#5D7052] hover:text-[#486040] hover:no-underline"
-          >
+          <BackLink href="/dashboard/mistakes?mode=papers">
             {t("backToCompleted")}
-          </Link>
+          </BackLink>
           <Link href={practiceHref} className="no-underline hover:no-underline">
             <Button size="sm">{t("practiceAnother", { label: partLabel })}</Button>
           </Link>

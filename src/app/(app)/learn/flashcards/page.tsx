@@ -1,7 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { HugeiconsIcon } from "@hugeicons/react";
-import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
+import { BackLink } from "@/components/ui/BackLink";
 import { Section } from "@/components/ui/Section";
 import { FlashcardDeck } from "@/components/learn/FlashcardDeck";
 import { getVocabularyAction } from "@/actions/teaching";
@@ -24,13 +23,9 @@ export default async function FlashcardsPage({
 
   return (
     <Section maxWidth="md" className="!pt-5 sm:!pt-7">
-      <Link
-        href="/learn?tab=vocab"
-        className="mb-2 inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm font-bold text-[#5D7052] transition-colors hover:bg-[#5D7052]/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5D7052] motion-reduce:transition-none"
-      >
-        <HugeiconsIcon icon={ArrowLeft01Icon} size={14} strokeWidth={2} aria-hidden />
+      <BackLink href="/learn?tab=vocab" className="mb-2">
         {t("backToVocabulary")}
-      </Link>
+      </BackLink>
       <div className="grid max-w-3xl gap-2 sm:grid-cols-[minmax(0,1.1fr)_minmax(16rem,0.9fr)] sm:items-end sm:gap-8">
         <h1 className="font-display text-[var(--text-2xl)] font-bold leading-tight text-[#2C2C24]">{t("heading")}</h1>
         <p className="text-sm leading-relaxed text-[#676256]">{t("intro")}</p>

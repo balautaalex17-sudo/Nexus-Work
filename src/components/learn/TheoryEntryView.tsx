@@ -1,10 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
-import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
 import type { ReactNode } from "react";
 import { theoryTopicLabel, type TheoryEntry } from "@/lib/teaching/theory/types";
+import { BackLink } from "@/components/ui/BackLink";
 
 // Safe Theory entry reader. Renders the entry's light-markdown body with a
 // HAND-ROLLED renderer (paragraphs, **bold**, `code`, and "- " lists) — NEVER raw
@@ -100,10 +100,9 @@ export async function TheoryEntryView({ entry, related }: { entry: TheoryEntry; 
   const lang = entry.language ?? "en";
   return (
     <div className="reveal mx-auto w-full max-w-2xl space-y-6">
-      <Link href="/learn/theory" className="begin-button !px-5 !py-2 !text-xs">
-        <HugeiconsIcon icon={ArrowLeft01Icon} size={14} strokeWidth={2} aria-hidden />
+      <BackLink href="/learn/theory">
         {t("theory.backLink")}
-      </Link>
+      </BackLink>
 
       <div>
         <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#676256]">
