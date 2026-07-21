@@ -278,7 +278,7 @@ export function VocabularyTab({
               </Link>
             )}
             {horizon.dueCount > 0 && (
-              <Link href={`/learn/review?lang=${language}`} className="submit-btn flex-1 sm:flex-none">
+              <Link href={`/learn/flashcards?scope=due&lang=${language}`} className="submit-btn flex-1 sm:flex-none">
                 <HugeiconsIcon icon={ArrowReloadHorizontalIcon} size={16} strokeWidth={2} aria-hidden />
                 {t("vocab.review", { count: horizon.dueCount })}
               </Link>
@@ -516,7 +516,7 @@ export function VocabularyTab({
                     </span>
                   ))}
                 </div>
-                <Link href={`/learn/review?lang=${language}`} className="submit-btn mt-4 flex w-full justify-center">
+                <Link href={`/learn/flashcards?scope=due&lang=${language}`} className="submit-btn mt-4 flex w-full justify-center">
                   <HugeiconsIcon icon={ArrowReloadHorizontalIcon} size={16} strokeWidth={2} aria-hidden />
                   {t("vocab.review", { count: horizon.dueCount })}
                 </Link>

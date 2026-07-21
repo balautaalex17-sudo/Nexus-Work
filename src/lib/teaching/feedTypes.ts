@@ -1,4 +1,5 @@
 import type { GrammaticalMetadata } from "@/lib/teaching/wordDetails";
+import type { SrsState } from "@/lib/teaching/graph/srs";
 export type { GrammaticalMetadata, PartOfSpeech, WordEntry } from "@/lib/teaching/wordDetails";
 
 // Client-safe types shared by the feed pipeline (server) and the UI (client).
@@ -125,6 +126,11 @@ export interface VocabularyWord {
   topic: string;
   articleId: string | null;
   articleTitle: string | null;
+  /** Real spaced-repetition state for study filtering and interval previews. */
+  review: {
+    due: boolean;
+    srs: SrsState;
+  };
 }
 
 export interface VocabularyStats {
@@ -155,6 +161,7 @@ export interface DueReview {
   gloss: string;
   sentence: string;
   language: string;
+  srs: SrsState;
 }
 
 /** The learner's words-known + eRVS for the vocab horizon (honest, calibratable). */

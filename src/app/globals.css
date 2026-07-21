@@ -142,6 +142,30 @@ body > #react-joyride-portal {
   z-index: auto;
 }
 
+/* Flashcard state motion: a short settle communicates front/back and next-card
+   changes without simulating a physical 3D flip. Content remains visible even
+   if animation is interrupted. */
+@keyframes flashcard-face-in {
+  from {
+    opacity: 0.55;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.flashcard-face {
+  animation: flashcard-face-in 180ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flashcard-face {
+    animation: none;
+  }
+}
+
 h1,
 h2,
 h3,
