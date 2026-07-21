@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState, useTransition } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { HugeiconsIcon } from "@hugeicons/react";
-import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import CheckmarkBadge02Icon from "@hugeicons/core-free-icons/CheckmarkBadge02Icon";
 import Delete02Icon from "@hugeicons/core-free-icons/Delete02Icon";
 import Edit02Icon from "@hugeicons/core-free-icons/Edit02Icon";
@@ -19,6 +17,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Section } from "@/components/ui/Section";
+import { BackButton, BackLink } from "@/components/ui/BackLink";
 import type { ClassRow } from "@/lib/classroom/types";
 import type { Exam, Exercise, PartId } from "@/lib/exercises/types";
 import { partIdByType } from "@/lib/exercises/types";
@@ -417,14 +416,9 @@ export function CustomTestBuilder({
     const changes = changedSections(active, previousVersion);
     return (
       <Section maxWidth="2xl" spacing="sm">
-        <button
-          type="button"
-          onClick={() => setActive(null)}
-          className="begin-button mb-6 min-h-11 !px-5 !py-2 !text-xs"
-        >
-          <HugeiconsIcon icon={ArrowLeft01Icon} size={14} strokeWidth={2} aria-hidden />
+        <BackButton onClick={() => setActive(null)} className="mb-6">
           {t("builder.studio.back")}
-        </button>
+        </BackButton>
 
         <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
@@ -686,10 +680,9 @@ export function CustomTestBuilder({
 
   return (
     <Section maxWidth="2xl" spacing="sm">
-      <Link href="/practice" className="begin-button mb-6 min-h-11 !px-5 !py-2 !text-xs">
-        <HugeiconsIcon icon={ArrowLeft01Icon} size={14} strokeWidth={2} aria-hidden />
+      <BackLink href="/practice" className="mb-6">
         {t("backToPractice")}
-      </Link>
+      </BackLink>
       <div className="mb-9 max-w-3xl">
         <div className="mb-3 flex flex-wrap items-center gap-3">
           <p className="eyebrow">{t("builder.studio.eyebrow")}</p>

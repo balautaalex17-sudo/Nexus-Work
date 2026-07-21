@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getAttemptById } from "@/actions/history";
 import { PrintableTest } from "@/components/print/PrintableTest";
 import { PrintButton } from "@/components/print/PrintButton";
+import { BackLink } from "@/components/ui/BackLink";
 
 interface PrintAttemptPageProps {
   params: Promise<{ id: string }>;
@@ -20,9 +20,9 @@ export default async function PrintAttemptPage({ params }: PrintAttemptPageProps
     <>
       <div className="print-toolbar no-print">
         <PrintButton />
-        <Link href={`/dashboard/history/${id}`} className="text-sm text-[#5D7052] underline">
+        <BackLink href={`/dashboard/history/${id}`}>
           {t("backToReview")}
-        </Link>
+        </BackLink>
       </div>
       <PrintableTest
         exercises={[attempt.exercise]}

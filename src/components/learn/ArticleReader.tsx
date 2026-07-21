@@ -31,6 +31,7 @@ import { PrevNextNav } from "@/components/learn/reader/PrevNextNav";
 import { ComprehensionCheck } from "@/components/learn/reader/ComprehensionCheck";
 import { StayInformedCard } from "@/components/learn/portal/StayInformedCard";
 import { PerfMarker } from "@/components/dev/PerfMarker";
+import { BackLink } from "@/components/ui/BackLink";
 
 // The article reader opened from a feed card: a real, AI-leveled news story at the
 // learner's CEFR level. Tap ANY word (headings, bullets, quote included) for an
@@ -263,10 +264,9 @@ export function ArticleReader({
       {process.env.NODE_ENV !== "production" && (
         <PerfMarker label="open article" category="article" />
       )}
-      <Link href="/learn" className="begin-button !px-5 !py-2 !text-xs">
-        <HugeiconsIcon icon={ArrowLeft01Icon} size={14} strokeWidth={2} aria-hidden />
+      <BackLink href="/learn">
         {t("reader.backToFeedLink")}
-      </Link>
+      </BackLink>
 
       <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8">
         <div className="max-w-[720px]">

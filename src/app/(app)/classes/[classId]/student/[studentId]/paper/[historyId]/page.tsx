@@ -1,8 +1,5 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { HugeiconsIcon } from "@hugeicons/react";
-import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import { getStudentPaperRowForTeacher } from "@/lib/classroom/paperView";
 import { ReviewRenderer } from "@/components/ReviewRenderer";
 import { WritingBrief } from "@/components/exercises/WritingBrief";
@@ -33,6 +30,7 @@ import {
 import { speakingRubricSpec } from "@/lib/exercises/speakingRubric";
 import { PART_NAMES } from "@/lib/exercises/itemDetails";
 import { Card } from "@/components/ui/Card";
+import { BackLink } from "@/components/ui/BackLink";
 import { Section } from "@/components/ui/Section";
 
 interface PaperPageProps {
@@ -65,10 +63,9 @@ export default async function TeacherStudentPaperPage({ params }: PaperPageProps
 
   const header = (
     <>
-      <Link href={backHref} className="begin-button !px-5 !py-2 !text-xs mb-4">
-        <HugeiconsIcon icon={ArrowLeft01Icon} size={14} strokeWidth={2} aria-hidden />
+      <BackLink href={backHref} className="mb-4">
         {t("backToStudentProgress")}
-      </Link>
+      </BackLink>
       <div className="mb-6">
         <h1 className="font-display text-3xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
           {title}

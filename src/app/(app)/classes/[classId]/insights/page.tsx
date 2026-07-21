@@ -1,14 +1,12 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { HugeiconsIcon } from "@hugeicons/react";
-import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import { getClassDiagnostics } from "@/lib/classroom/classDiagnostics";
 import { ReadinessPanel } from "@/components/diagnostics/ReadinessPanel";
 import { ScoreReport, type ScoreReportSkill } from "@/components/diagnostics/ScoreReport";
 import { SkillBreakdown } from "@/components/diagnostics/SkillBreakdown";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
+import { BackLink } from "@/components/ui/BackLink";
 
 interface InsightsPageProps {
   params: Promise<{ classId: string }>;
@@ -26,10 +24,9 @@ export default async function ClassInsightsPage({ params }: InsightsPageProps) {
   return (
     <>
       <Section maxWidth="2xl" spacing="sm">
-        <Link href={`/classes/${classId}`} className="begin-button !px-5 !py-2 !text-xs mb-4">
-          <HugeiconsIcon icon={ArrowLeft01Icon} size={14} strokeWidth={2} aria-hidden />
+        <BackLink href={`/classes/${classId}`} className="mb-4">
           {t("backToRoster")}
-        </Link>
+        </BackLink>
         <h1 className="font-display text-4xl font-bold tracking-tight text-[#2C2C24] md:text-5xl">
           {t("insightsTitle")}
         </h1>

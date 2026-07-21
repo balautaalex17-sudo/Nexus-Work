@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { examSchema, partSchema, type Exercise } from "@/lib/exercises/types";
@@ -8,6 +7,7 @@ import { generateExercise } from "@/lib/exercises/generate";
 import { generateListening } from "@/lib/listening/generate";
 import { PrintableTest } from "@/components/print/PrintableTest";
 import { PrintButton } from "@/components/print/PrintButton";
+import { BackLink } from "@/components/ui/BackLink";
 
 // Generates one fresh exercise on each load; give the function headroom.
 export const maxDuration = 200;
@@ -42,9 +42,9 @@ export default async function PrintWorksheetPage({ params }: PrintWorksheetPageP
     <>
       <div className="print-toolbar no-print">
         <PrintButton />
-        <Link href="/practice" className="text-sm text-[#5D7052] underline">
+        <BackLink href="/practice">
           {t("backToPractice")}
-        </Link>
+        </BackLink>
       </div>
       <PrintableTest
         exercises={[exercise]}

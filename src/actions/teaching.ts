@@ -66,7 +66,9 @@ import {
   harvestWords,
   promoteExposedWords,
   saveWord,
+  undoReview,
 } from "@/lib/teaching/graph/knownWords";
+import { openReviewUndoToken, sealReviewUndoToken } from "@/lib/teaching/graph/reviewUndoToken";
 import { cefrSchema } from "@/lib/profile/types";
 import { consumeAiQuota, quotaErrorMessage } from "@/lib/security/rateLimit";
 import { DEFAULT_DAILY_SAVE_LIMIT } from "@/lib/teaching/feedTypes";
@@ -1256,7 +1258,16 @@ const gradeSchema = z.object({
 /** Grade a reviewed word (0..5); reschedules its SRS and graduates it to known. */
 export async function gradeReviewAction(
   input: z.infer<typeof gradeSchema>,
-): Promise<{ ok: true; graduated: boolean } | { error: string }> {
+): Promise<
+  | {
+      ok: true;
+      graduated: boolean;
+      nextSrs: DueReview["srs"];
+      nextStatus: WordStatus;
+      undoToken: string | null;
+    }
+  | { error: string }
+> {
   const parsed = gradeSchema.safeParse(input);
   if (!parsed.success) return { error: "Invalid review." };
   try {
@@ -1264,7 +1275,7 @@ export async function gradeReviewAction(
     const { data: claimsData } = await supabase.auth.getClaims();
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
-    return await gradeReview(
+    const result = await gradeReview(
       supabase,
       userId,
       parsed.data.lemma,
@@ -1272,8 +1283,56 @@ export async function gradeReviewAction(
       new Date(),
       isLearnLang(parsed.data.language) ? parsed.data.language : undefined,
     );
+    if ("error" in result) return result;
+    const secret = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.OPENROUTER_API_KEY;
+    const undoToken = secret
+      ? sealReviewUndoToken(
+          {
+            version: 1,
+            userId,
+            wordId: result.undo.wordId,
+            issuedAt: Date.now(),
+            before: result.undo.before,
+            after: result.undo.after,
+          },
+          secret,
+        )
+      : null;
+    return {
+      ok: true,
+      graduated: result.graduated,
+      nextSrs: result.nextSrs,
+      nextStatus: result.nextStatus,
+      undoToken,
+    };
   } catch (error) {
     return { error: safeActionError(error, "Could not save the review.") };
+  }
+}
+
+const undoReviewSchema = z.object({ token: z.string().min(40).max(8_000) });
+
+export async function undoReviewAction(
+  input: z.infer<typeof undoReviewSchema>,
+): Promise<{ ok: true; srs: DueReview["srs"]; status: WordStatus } | { error: string }> {
+  const parsed = undoReviewSchema.safeParse(input);
+  if (!parsed.success) return { error: "Invalid undo request." };
+  try {
+    const supabase = await createClient();
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const userId = claimsData?.claims.sub;
+    if (!userId) return { error: "Unauthorized" };
+    const secret = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.OPENROUTER_API_KEY;
+    if (!secret) return { error: "Undo is unavailable." };
+    const payload = openReviewUndoToken(parsed.data.token, secret, userId);
+    if (!payload) return { error: "This undo has expired." };
+    return await undoReview(supabase, userId, {
+      wordId: payload.wordId,
+      before: payload.before,
+      after: payload.after,
+    });
+  } catch (error) {
+    return { error: safeActionError(error, "Could not undo the review.") };
   }
 }
 

@@ -35,6 +35,7 @@ interface WordRow {
   created_at: string;
   source_article_id: string | null;
   language: string;
+  srs: unknown;
 }
 
 interface ArticleMetaRow {
@@ -220,7 +221,7 @@ export async function getVocabulary(
   // horizon, not this list).
   let query = supabase
     .from("word_knowledge")
-    .select("lemma, display, status, gloss, grammar, first_context, created_at, source_article_id, language")
+    .select("lemma, display, status, gloss, grammar, first_context, created_at, source_article_id, language, srs")
     .eq("user_id", userId)
     .in("status", ["learning", "known"]);
   if (language) query = query.eq("language", language);
@@ -242,8 +243,10 @@ export async function getVocabulary(
   }
 
   const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const now = new Date();
   const words: VocabularyWord[] = rows.map((r) => {
     const article = r.source_article_id ? articleMeta.get(r.source_article_id) : undefined;
+    const srs = parseSrs(r.srs, now);
     return {
       word: r.display ?? r.lemma,
       lemma: r.lemma,
@@ -255,6 +258,10 @@ export async function getVocabulary(
       topic: article?.topic ?? "",
       articleId: r.source_article_id,
       articleTitle: article?.title ?? null,
+      review: {
+        due: isDue(srs, now),
+        srs,
+      },
     };
   });
   const stats: VocabularyStats = {
@@ -375,6 +382,18 @@ interface ReviewRowWithLang extends ReviewRow {
   language: string;
 }
 
+export interface ReviewStateSnapshot {
+  srs: SrsState;
+  status: WordStatus;
+  lastSeen: string;
+}
+
+export interface ReviewUndoSnapshot {
+  wordId: string;
+  before: ReviewStateSnapshot;
+  after: ReviewStateSnapshot;
+}
+
 /** Words in active review whose SRS due date has arrived (warm retrieval).
  *  `language`, when given, scopes to one Learn content language. */
 export async function getDueReviews(
@@ -411,6 +430,7 @@ export async function getDueReviews(
     gloss: r.gloss ?? "",
     sentence: r.first_context ?? "",
     language: r.language,
+    srs: parseSrs(r.srs, now),
   }));
 }
 
@@ -448,25 +468,105 @@ export async function gradeReview(
   grade: number,
   now: Date,
   language?: string,
-): Promise<{ ok: true; graduated: boolean } | { error: string }> {
+): Promise<
+  | {
+      ok: true;
+      graduated: boolean;
+      nextSrs: SrsState;
+      nextStatus: WordStatus;
+      undo: ReviewUndoSnapshot;
+    }
+  | { error: string }
+> {
   const l = normalizeWord(lemma);
   let query = supabase
     .from("word_knowledge")
-    .select("id, srs, status")
+    .select("id, srs, status, last_seen")
     .eq("user_id", userId)
     .eq("lemma", l);
   if (language) query = query.eq("language", language);
-  const { data: row } = await query.maybeSingle<{ id: string; srs: unknown; status: WordStatus }>();
+  const { data: row } = await query.maybeSingle<{
+    id: string;
+    srs: unknown;
+    status: WordStatus;
+    last_seen: string;
+  }>();
   if (!row) return { error: "Word not found." };
 
-  const next = schedule(parseSrs(row.srs, now), grade, now);
+  const previousSrs = parseSrs(row.srs, now);
+  const next = schedule(previousSrs, grade, now);
   const graduated = isGraduated(next);
-  const patch: Record<string, unknown> = { srs: next, last_seen: now.toISOString() };
-  if (graduated) patch.status = "known";
+  const nextStatus: WordStatus = graduated ? "known" : "learning";
+  const nextLastSeen = now.toISOString();
+  const patch: Record<string, unknown> = { srs: next, status: nextStatus, last_seen: nextLastSeen };
 
   const { error } = await supabase.from("word_knowledge").update(patch).eq("id", row.id);
   if (error) return { error: error.message };
-  return { ok: true, graduated };
+  return {
+    ok: true,
+    graduated,
+    nextSrs: next,
+    nextStatus,
+    undo: {
+      wordId: row.id,
+      before: { srs: previousSrs, status: row.status, lastSeen: row.last_seen },
+      after: { srs: next, status: nextStatus, lastSeen: nextLastSeen },
+    },
+  };
+}
+
+function sameSrs(left: SrsState, right: SrsState): boolean {
+  return (
+    left.reps === right.reps &&
+    left.ease === right.ease &&
+    left.intervalDays === right.intervalDays &&
+    left.due === right.due &&
+    left.lapses === right.lapses
+  );
+}
+
+function sameInstant(left: string, right: string): boolean {
+  return new Date(left).getTime() === new Date(right).getTime();
+}
+
+/** Restore only the exact latest state represented by a verified undo token. */
+export async function undoReview(
+  supabase: SupabaseClient,
+  userId: string,
+  snapshot: ReviewUndoSnapshot,
+): Promise<{ ok: true; srs: SrsState; status: WordStatus } | { error: string }> {
+  const { data: row } = await supabase
+    .from("word_knowledge")
+    .select("srs, status, last_seen")
+    .eq("id", snapshot.wordId)
+    .eq("user_id", userId)
+    .maybeSingle<{ srs: unknown; status: WordStatus; last_seen: string }>();
+  if (!row) return { error: "Review not found." };
+
+  const currentSrs = parseSrs(row.srs, new Date());
+  if (
+    row.status !== snapshot.after.status ||
+    !sameInstant(row.last_seen, snapshot.after.lastSeen) ||
+    !sameSrs(currentSrs, snapshot.after.srs)
+  ) {
+    return { error: "This review can no longer be undone." };
+  }
+
+  const { data: restored, error } = await supabase
+    .from("word_knowledge")
+    .update({
+      srs: snapshot.before.srs,
+      status: snapshot.before.status,
+      last_seen: snapshot.before.lastSeen,
+    })
+    .eq("id", snapshot.wordId)
+    .eq("user_id", userId)
+    .eq("last_seen", snapshot.after.lastSeen)
+    .select("id")
+    .maybeSingle<{ id: string }>();
+  if (error) return { error: error.message };
+  if (!restored) return { error: "This review can no longer be undone." };
+  return { ok: true, srs: snapshot.before.srs, status: snapshot.before.status };
 }
 
 const EXPOSURE_KNOWN_THRESHOLD = 4;

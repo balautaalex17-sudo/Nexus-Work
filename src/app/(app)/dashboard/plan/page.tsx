@@ -1,5 +1,4 @@
 import { HugeiconsIcon } from "@hugeicons/react";
-import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import ChevronRightIcon from "@hugeicons/core-free-icons/ChevronRightIcon";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -12,6 +11,7 @@ import { PlanDriftNotice } from "@/components/study/PlanDriftNotice";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
+import { BackLink } from "@/components/ui/BackLink";
 import { EXAM_REGISTRY } from "@/lib/exams/registry";
 import { createClient } from "@/lib/supabase/server";
 
@@ -99,10 +99,9 @@ export default async function StudyPlanPage() {
 
   return (
     <Section maxWidth="xl" spacing="sm" className="!pt-2 md:!pt-4">
-      <Link href="/dashboard" className="begin-button !px-5 !py-2 !text-xs mb-4">
-        <HugeiconsIcon icon={ArrowLeft01Icon} size={14} strokeWidth={2} aria-hidden />
+      <BackLink href="/dashboard" className="mb-4">
         {t("backToDashboard")}
-      </Link>
+      </BackLink>
       <header className="mb-7 max-w-4xl">
           <p className="eyebrow mb-3">{t("eyebrow")}</p>
           <h1 className="mb-2 font-display text-3xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">

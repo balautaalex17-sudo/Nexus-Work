@@ -1,6 +1,4 @@
-import Link from "next/link";
-import { HugeiconsIcon } from "@hugeicons/react";
-import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
+import { BackLink } from "@/components/ui/BackLink";
 
 function SkeletonLines({
   widths,
@@ -40,10 +38,9 @@ export function ArticleGenerationSkeleton({
 }) {
   return (
     <div aria-busy="true">
-      <Link href="/learn" className="begin-button min-h-11 !px-5 !py-2 !text-xs">
-        <HugeiconsIcon icon={ArrowLeft01Icon} size={14} strokeWidth={2} aria-hidden />
+      <BackLink href="/learn">
         {backLabel}
-      </Link>
+      </BackLink>
 
       <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8">
         <div className="max-w-[720px]">

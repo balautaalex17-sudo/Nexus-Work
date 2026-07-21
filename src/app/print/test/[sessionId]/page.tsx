@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getMockSessionAction } from "@/actions/mock";
 import { PrintableTest } from "@/components/print/PrintableTest";
 import { PrintButton } from "@/components/print/PrintButton";
+import { BackLink } from "@/components/ui/BackLink";
 
 interface PrintTestPageProps {
   params: Promise<{ sessionId: string }>;
@@ -23,9 +23,9 @@ export default async function PrintTestPage({ params }: PrintTestPageProps) {
     <>
       <div className="print-toolbar no-print">
         <PrintButton />
-        <Link href={`/mock/${sessionId}/results`} className="text-sm text-[#5D7052] underline">
+        <BackLink href={`/mock/${sessionId}/results`}>
           {t("backToResults")}
-        </Link>
+        </BackLink>
       </div>
       <PrintableTest
         exercises={exercises}

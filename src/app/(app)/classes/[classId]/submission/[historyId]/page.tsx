@@ -1,11 +1,9 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { HugeiconsIcon } from "@hugeicons/react";
-import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import { getSubmissionForTeacher } from "@/lib/classroom/submissionView";
 import { ReviewRenderer } from "@/components/ReviewRenderer";
 import { PART_NAMES } from "@/lib/exercises/itemDetails";
+import { BackLink } from "@/components/ui/BackLink";
 import { Section } from "@/components/ui/Section";
 
 interface SubmissionPageProps {
@@ -29,13 +27,9 @@ export default async function TeacherSubmissionPage({ params }: SubmissionPagePr
 
   return (
     <Section maxWidth="xl" spacing="sm">
-      <Link
-        href={`/classes/${classId}/gradebook`}
-        className="begin-button !px-5 !py-2 !text-xs mb-4"
-      >
-        <HugeiconsIcon icon={ArrowLeft01Icon} size={14} strokeWidth={2} aria-hidden />
+      <BackLink href={`/classes/${classId}/gradebook`} className="mb-4">
         {t("backToGradebook")}
-      </Link>
+      </BackLink>
 
       <div className="mb-6">
         <h1 className="font-display text-3xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
