@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { getAttemptById } from "@/actions/history";
 import { ReviewRenderer } from "@/components/ReviewRenderer";
 import { Button } from "@/components/ui/Button";
+import { formatPartLabel } from "@/lib/exercises/itemDetails";
 
 interface HistoryPageProps {
   params: Promise<{ id: string }>;
@@ -17,10 +18,7 @@ export default async function HistoryReviewPage({ params }: HistoryPageProps) {
     redirect(`/dashboard/writing/${id}`);
   }
 
-  const partLabel =
-    attempt.row.part === "listening_part1"
-      ? "Listening Part 1"
-      : attempt.row.part.replace("part", "Part ");
+  const partLabel = formatPartLabel(attempt.row.part);
   const practiceHref = `/practice/${attempt.row.exam}/${attempt.row.part}`;
   const t = await getTranslations("dashboard.history");
 

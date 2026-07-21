@@ -1,5 +1,6 @@
 import { examSchema, partSchema, type Exam } from "@/lib/exercises/types";
 import { isListeningSlug, isReadingSlug } from "@/lib/exams/slugs";
+import { formatPartLabel } from "@/lib/exercises/itemDetails";
 
 export type MistakeSkillId = "use-of-english" | "reading" | "listening";
 
@@ -62,8 +63,7 @@ export function skillForPart(part: string): MistakeSkillId {
 }
 
 export function partLabel(part: string) {
-  if (part === "listening_part1") return "Listening Part 1";
-  return part.replace("part", "Part ");
+  return formatPartLabel(part);
 }
 
 export function clusterHref(cluster: Pick<MistakeCluster<MistakeLike>, "exam" | "part">) {

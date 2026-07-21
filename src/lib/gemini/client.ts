@@ -42,6 +42,10 @@ export interface ChatRequest {
   temperature?: number;
   topP?: number;
   maxTokens?: number;
+  reasoningEffort?: "minimal" | "low" | "medium" | "high";
+  /** Return a non-empty truncated prefix so a caller with its own safe parser
+   * can salvage partial work. Defaults to false for atomic JSON contracts. */
+  allowTruncated?: boolean;
   signal?: AbortSignal;
   /** Hard provider deadline. It starts after this process acquires an AI slot. */
   timeoutMs?: number;
@@ -123,6 +127,8 @@ export async function chatCompletion({
   temperature,
   topP,
   maxTokens,
+  reasoningEffort,
+  allowTruncated = false,
   signal,
   timeoutMs = 90_000,
   trace,
@@ -143,6 +149,7 @@ export async function chatCompletion({
     if (json) body.response_format = { type: "json_object" };
     if (temperature !== undefined) body.temperature = temperature;
     if (topP !== undefined) body.top_p = topP;
+    if (reasoningEffort) body.reasoning = { effort: reasoningEffort, exclude: true };
 
     const referer = process.env.OPENROUTER_REFERER ?? "http://localhost:3000";
     if (trace) {
@@ -203,10 +210,11 @@ export async function chatCompletion({
       }>;
     };
     const choice = data.choices?.[0];
-    if (choice?.finish_reason === "length" || choice?.native_finish_reason === "length") {
+    const text = choice?.message?.content;
+    const truncated = choice?.finish_reason === "length" || choice?.native_finish_reason === "length";
+    if (truncated && !(allowTruncated && typeof text === "string" && text.length > 0)) {
       throw new OpenRouterTruncatedError();
     }
-    const text = choice?.message?.content;
     if (typeof text !== "string" || text.length === 0) {
       throw new OpenRouterError("OpenRouter returned no content.");
     }
@@ -263,6 +271,15 @@ export function extractFirstJsonObject(text: string): string | null {
   return null;
 }
 
+/**
+ * Recover text from a malformed, incomplete `\\u` escape without another AI
+ * request. For example, `B\\u00furger` becomes `Burger`; valid four-digit
+ * Unicode escapes are left untouched for JSON.parse to decode normally.
+ */
+export function repairInvalidUnicodeEscapes(text: string): string {
+  return text.replace(/\\u[0-9a-fA-F]{0,3}(?=[^0-9a-fA-F]|$)/g, "");
+}
+
 export async function chatJson<T = unknown>(request: ChatRequest): Promise<T> {
   const text = await chatCompletion({ ...request, json: true });
   const parseStartedAt = Date.now();
@@ -278,7 +295,13 @@ export async function chatJson<T = unknown>(request: ChatRequest): Promise<T> {
     }
     return value;
   } catch (parseError) {
-    const candidate = extractFirstJsonObject(stripped);
+    const repaired = repairInvalidUnicodeEscapes(stripped);
+    if (repaired !== stripped) {
+      try {
+        return JSON.parse(repaired) as T;
+      } catch {}
+    }
+    const candidate = extractFirstJsonObject(repaired);
     if (candidate) {
       try {
         return JSON.parse(candidate) as T;

@@ -108,7 +108,7 @@ export function GappedText({
           onChange={(event) => void handleSelect(key, event.target.value)}
           style={{ minWidth: 70 }}
         >
-          <option value="">â€”</option>
+          <option value="">—</option>
           {data.paragraphs.map((p) => (
             <option key={p.id} value={p.id}>
               {p.id}

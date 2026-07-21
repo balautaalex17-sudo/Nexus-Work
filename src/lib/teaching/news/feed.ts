@@ -15,13 +15,15 @@ import { levelArticleBody, levelHeadlines, type LeveledBody } from "./leveling";
 import { rankAndSelect } from "./rank";
 import { learnLangName } from "@/lib/teaching/language";
 import {
+  articleDeliveryProfile,
   articleGenerationKey,
-  articleLevelProfile,
   estimateArticleMinutes,
   normalizeArticleTuning,
   type ArticleTuning,
 } from "@/lib/teaching/articleProfiles";
 import { ARTICLE_GENERATION_VERSION } from "./generation";
+import { runInteractiveFeedGeneration } from "./interactiveGeneration";
+import { articleGlossText } from "@/lib/teaching/words";
 
 // The feed orchestrator. A topic's leveled feed is generated once and reused for
 // an hour (across all learners at that level). Headlines are leveled at feed
@@ -44,7 +46,7 @@ const ENRICH_CONCURRENCY = 18; // ≥ candidate pool → a single best-effort en
 const RECENT_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
 
 function readMinutes(level: string, tuning?: ArticleTuning): number {
-  return estimateArticleMinutes(articleLevelProfile(level, tuning).targetWords);
+  return estimateArticleMinutes(articleDeliveryProfile(level, tuning).targetWords);
 }
 
 function articleId(
@@ -241,7 +243,7 @@ export async function getFeed(
     );
 }
 
-/** Background top-up: re-run the cold pipeline post-response. Lock + budget +
+/** Background top-up: re-run the cold pipeline post-response. Budget + lock +
  *  kill-switch guarded; best-effort (a failure just leaves the stale-but-viable
  *  feed serving until the next trigger). Only called from request scope. */
 function scheduleFeedRefresh(
@@ -256,11 +258,44 @@ function scheduleFeedRefresh(
     try {
       const profileKey = articleGenerationKey(language, level, tuning);
       const key = `feed:${topic.toLowerCase().trim()}:${profileKey}`;
-      if (!(await acquireWarmLock(key, FEED_REFRESH_LOCK_TTL))) return;
+      // Check spend before taking the shared lock. When the optional warm
+      // budget is exhausted, holding the lock would block the learner-initiated
+      // cold path below for the full three-minute TTL without doing any work.
       if (!(await consumeWarmBudget(FEED_REFRESH_COST))) return;
+      if (!(await acquireWarmLock(key, FEED_REFRESH_LOCK_TTL))) return;
       await fetchAndStoreFeed(topic, level, language, new Set(excludeIds), undefined, tuning);
     } catch (error) {
       console.error("[warm] feed refresh failed", topic, error);
+    }
+  });
+}
+
+/**
+ * Reliable cold path for a real learner request. The caller applies the
+ * existing per-user AI quota before reaching this function, so interactive
+ * generation cannot be starved by the separate speculative-warm budget.
+ */
+export function scheduleInteractiveFeedGeneration(
+  topic: string,
+  level: string,
+  language: string,
+  tuningInput?: ArticleTuning,
+): void {
+  if (warmDisabled()) return;
+  const tuning = normalizeArticleTuning(tuningInput);
+  after(async () => {
+    try {
+      const profileKey = articleGenerationKey(language, level, tuning);
+      const key = `feed:${topic.toLowerCase().trim()}:${profileKey}`;
+      if (!(await acquireWarmLock(key, FEED_REFRESH_LOCK_TTL))) return;
+      const generated = await runInteractiveFeedGeneration(() =>
+        fetchAndStoreFeed(topic, level, language, new Set(), undefined, tuning),
+      );
+      if (generated.length === 0) {
+        console.warn("[feed] interactive generation returned no stories", topic);
+      }
+    } catch (error) {
+      console.error("[feed] interactive generation failed", topic, error);
     }
   });
 }
@@ -727,6 +762,8 @@ export async function getArticleNeighbors(id: string): Promise<ArticleNeighbors>
 
 export interface ArticleGlossSource {
   paragraphs: string[];
+  /** Exact text rendered as tappable words, including structured block text. */
+  text: string;
   /** Cached gloss map for the requested L1, or {} if not yet generated. */
   cached: Record<string, string>;
   /** The article's CONTENT language NAME (translate FROM this), e.g. "Spanish". */
@@ -753,10 +790,17 @@ export async function getArticleGlossSource(
     .maybeSingle<{ body: ArticleBody }>();
   if (!data) return null;
   const body = data.body ?? {};
-  const paragraphs = body.leveled?.paragraphs ?? [];
+  const leveled = body.leveled;
+  const paragraphs = leveled?.paragraphs ?? [];
   const cached = body.glosses?.[langCode] ?? {};
   const language = body.language ?? "en";
-  return { paragraphs, cached, sourceLangName: learnLangName(language), language };
+  return {
+    paragraphs,
+    text: articleGlossText(paragraphs, leveled?.blocks),
+    cached,
+    sourceLangName: learnLangName(language),
+    language,
+  };
 }
 
 /** Persist a generated gloss map for one L1 onto the shared article row. */

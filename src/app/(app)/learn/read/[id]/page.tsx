@@ -7,7 +7,12 @@ import { ArticleGenerationStatus } from "@/components/learn/ArticleGenerationSta
 import { Section } from "@/components/ui/Section";
 import { StartTour } from "@/components/tours/StartTour";
 import { createClient } from "@/lib/supabase/server";
-import { getArticleNeighbors, getRelatedArticles } from "@/lib/teaching/news/feed";
+import {
+  getArticleGlossSource,
+  getArticleNeighbors,
+  getRelatedArticles,
+} from "@/lib/teaching/news/feed";
+import { resolveNativeLangFromProfile } from "@/lib/teaching/nativeLang";
 import type { SavedArticle } from "@/lib/teaching/feedTypes";
 
 export async function generateMetadata() {
@@ -17,27 +22,47 @@ export async function generateMetadata() {
 // A cold article only enqueues durable work. The page request never waits for AI.
 export const maxDuration = 30;
 
-async function readInitialSaved(articleId: string): Promise<boolean> {
+interface InitialReaderState {
+  saved: boolean;
+  glosses: Record<string, string>;
+}
+
+async function readInitialReaderState(articleId: string): Promise<InitialReaderState> {
   try {
     const supabase = await createClient();
     const { data: claimsData } = await supabase.auth.getClaims();
     const userId = claimsData?.claims.sub;
-    if (!userId) return false;
+    if (!userId) return { saved: false, glosses: {} };
     const { data: prof } = await supabase
       .from("profiles")
-      .select("preferences")
+      .select("preferences, native_language, ui_language")
       .eq("id", userId)
-      .maybeSingle<{ preferences: { learn?: { savedArticles?: SavedArticle[] } } | null }>();
+      .maybeSingle<{
+        preferences: { learn?: { savedArticles?: SavedArticle[] } } | null;
+        native_language: string | null;
+        ui_language: string | null;
+      }>();
     const list = prof?.preferences?.learn?.savedArticles;
-    return Array.isArray(list) ? list.some((a) => a?.id === articleId) : false;
+    const nativeCode = await resolveNativeLangFromProfile(
+      prof?.native_language,
+      prof?.ui_language,
+    );
+    const glossSource = await getArticleGlossSource(articleId, nativeCode ?? "en");
+    return {
+      saved: Array.isArray(list) ? list.some((a) => a?.id === articleId) : false,
+      glosses: glossSource?.cached ?? {},
+    };
   } catch {
-    return false;
+    return { saved: false, glosses: {} };
   }
 }
 
 export default async function ReadPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const res = await getArticleAction(id);
+  const [res, initialReaderState] = await Promise.all([
+    getArticleAction(id),
+    readInitialReaderState(id),
+  ]);
   if ("error" in res) {
     if (res.notFound) notFound();
     // The article exists but couldn't be prepared right now (e.g. a transient
@@ -62,10 +87,9 @@ export default async function ReadPage({ params }: { params: Promise<{ id: strin
     );
   }
 
-  const [related, neighbors, initialSaved] = await Promise.all([
+  const [related, neighbors] = await Promise.all([
     getRelatedArticles(article.topic, article.level, article.language, id, 3, article.profileKey),
     getArticleNeighbors(id),
-    readInitialSaved(id),
   ]);
 
   return (
@@ -76,7 +100,8 @@ export default async function ReadPage({ params }: { params: Promise<{ id: strin
         articleId={id}
         related={related}
         neighbors={neighbors}
-        initialSaved={initialSaved}
+        initialSaved={initialReaderState.saved}
+        initialGlosses={initialReaderState.glosses}
       />
     </Section>
   );

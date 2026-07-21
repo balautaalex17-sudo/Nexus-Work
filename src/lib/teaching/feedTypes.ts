@@ -103,10 +103,10 @@ export interface FeedBundle {
 
 export type WordStatus = "new" | "learning" | "known";
 
-/** Pre-glossed words for an article + the learner's already-saved statuses. */
+/** Pre-glossed words for an article. Personal word state loads independently. */
 export interface GlossResult {
   glosses: Record<string, string>;
-  saved: Record<string, WordStatus>;
+  stale: boolean;
 }
 
 export interface VocabularyWord {

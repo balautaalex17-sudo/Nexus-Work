@@ -20,6 +20,7 @@ import {
   recordArticleOpen,
   saveArticleEntries,
   saveArticleGlosses,
+  scheduleInteractiveFeedGeneration,
 } from "@/lib/teaching/news/feed";
 import { getArticleJob, requestArticleGeneration } from "@/lib/teaching/news/jobs";
 import type { NewsArticleJob } from "@/lib/teaching/news/jobTypes";
@@ -43,8 +44,9 @@ import type {
   VocabularyStats,
   VocabularyWord,
   WordEntry,
+  WordStatus,
 } from "@/lib/teaching/feedTypes";
-import { extractAllWords, normalizeWord } from "@/lib/teaching/words";
+import { extractAllWords, firstSentenceByWord, normalizeWord } from "@/lib/teaching/words";
 import { GLOSS_CHUNK_SIZE, languageName, translateWordEntry, translateWords, wordEntryKey } from "@/lib/teaching/translate";
 import { contentLanguageForExam, isLearnLang, normalizeLearnLang } from "@/lib/teaching/language";
 import { availableTopics, theoryListItems } from "@/lib/teaching/theory";
@@ -66,6 +68,7 @@ import {
   saveWord,
 } from "@/lib/teaching/graph/knownWords";
 import { cefrSchema } from "@/lib/profile/types";
+import { consumeAiQuota, quotaErrorMessage } from "@/lib/security/rateLimit";
 import { DEFAULT_DAILY_SAVE_LIMIT } from "@/lib/teaching/feedTypes";
 import {
   applyArticleFeedback,
@@ -282,6 +285,61 @@ const feedOptsSchema = z
   })
   .optional();
 type FeedOptsInput = z.infer<typeof feedOptsSchema>;
+
+const feedGenerationInputSchema = z.object({
+  mode: z.enum(["foryou", "topic"]),
+  topic: topicSchema.nullable(),
+  level: z.string().refine((value) => cefrSchema.safeParse(value).success),
+  language: z.string().refine(isLearnLang),
+});
+
+/**
+ * Start one learner-requested cold feed outside the speculative warm budget.
+ * The browser calls this only after an actual empty bundle, then polls the
+ * shared article bank; duplicate cells still collapse through the warm lock.
+ */
+export async function requestFeedGenerationAction(
+  input: z.infer<typeof feedGenerationInputSchema>,
+): Promise<{ ok: true } | { error: string }> {
+  const parsed = feedGenerationInputSchema.safeParse(input);
+  if (!parsed.success) return { error: "Invalid feed request." };
+
+  try {
+    const supabase = await createClient();
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const userId = claimsData?.claims.sub;
+    if (!userId) return { error: "Unauthorized" };
+    if (warmDisabled()) return { error: "Story generation is temporarily unavailable." };
+
+    const context = await resolveFeedContext(
+      supabase,
+      userId,
+      parsed.data.level,
+      parsed.data.language,
+    );
+    let targetTopic = parsed.data.topic;
+    if (parsed.data.mode === "foryou") {
+      const topics = await deriveForYouTopics(supabase, userId, interestFromLearn(context.learn));
+      targetTopic = topics.find((item) => item.anchor)?.topic ?? topics[0]?.topic ?? null;
+    }
+    if (!targetTopic || !topicSchema.safeParse(targetTopic).success) {
+      return { error: "No topic is available to generate." };
+    }
+
+    const quota = await consumeAiQuota();
+    if (!quota.allowed) return { error: quotaErrorMessage(quota) };
+
+    scheduleInteractiveFeedGeneration(
+      targetTopic,
+      context.level,
+      context.language,
+      context.tuning,
+    );
+    return { ok: true };
+  } catch (error) {
+    return { error: safeActionError(error, "Could not prepare stories.") };
+  }
+}
 
 /** Resolve the effective level: a valid client override wins, else the profile, else B1. */
 /** The learner's chosen Learn CONTENT language: preference wins, else derived from
@@ -894,13 +952,26 @@ const MAX_HARVEST_WORDS = 160;
 
 /**
  * Pre-gloss an article's content AND function words into the learner's L1 (one
- * batched call, cached on the shared article row) and return the learner's
- * already-saved statuses, so taps are instant. Never throws — an empty map
- * degrades to on-demand lookups in the reader.
+ * batched call and cache it on the shared article row, so taps are instant.
+ * Personal vocabulary state loads separately and cannot delay this response.
+ * Never throws; a missing key degrades to one demand-loaded quick gloss.
  */
-export async function glossArticleAction(articleId: string): Promise<GlossResult> {
-  const empty: GlossResult = { glosses: {}, saved: {} };
-  if (!z.string().min(10).max(80).safeParse(articleId).success) return empty;
+const articleGlossInputSchema = z.object({
+  articleId: z.string().min(10).max(80),
+  articleText: z.string().min(1).max(30_000),
+});
+
+const quickGlossInputSchema = z.object({
+  articleId: z.string().min(10).max(80),
+  word: z.string().min(1).max(80),
+});
+
+export async function glossArticleAction(
+  input: z.infer<typeof articleGlossInputSchema>,
+): Promise<GlossResult> {
+  const empty: GlossResult = { glosses: {}, stale: false };
+  const parsed = articleGlossInputSchema.safeParse(input);
+  if (!parsed.success) return empty;
   try {
     const supabase = await createClient();
     const { data: claimsData } = await supabase.auth.getClaims();
@@ -911,42 +982,79 @@ export async function glossArticleAction(articleId: string): Promise<GlossResult
     const langKey = nativeCode ?? "en";
     const toLang = languageName(nativeCode);
 
-    const src = await getArticleGlossSource(articleId, langKey);
+    const src = await getArticleGlossSource(parsed.data.articleId, langKey);
     if (!src) return empty;
 
-    const words = extractAllWords(src.paragraphs.join("\n")).slice(0, MAX_PREGLOSS_WORDS);
+    // Never send client-provided prose to a model. A mismatch means a background
+    // job replaced the article after this page rendered; the browser refreshes
+    // to the durable version and retries from its trusted server text.
+    if (parsed.data.articleText !== src.text) {
+      return { glosses: src.cached, stale: true };
+    }
+    const articleText = src.text;
+    const words = extractAllWords(articleText).slice(0, MAX_PREGLOSS_WORDS);
     const missing = words.filter((w) => !(w in src.cached));
 
     let glosses = src.cached;
     if (missing.length > 0) {
       // Translate FROM the article's content language (en/es/fr) TO the learner's L1.
-      const fresh = await translateWords(missing, src.sourceLangName, toLang);
+      const fresh = await translateWords(
+        missing,
+        src.sourceLangName,
+        toLang,
+        undefined,
+        firstSentenceByWord(articleText),
+      );
       if (Object.keys(fresh).length > 0) {
         glosses = { ...src.cached, ...fresh };
-        await saveArticleGlosses(articleId, langKey, glosses);
+        await saveArticleGlosses(parsed.data.articleId, langKey, glosses);
       }
     }
-
-    // Saved rows are keyed by lemma, while the article renders surface forms.
-    // Map the contextual surface words back through their canonical lemmas so
-    // "went" correctly finds a saved "go" row instead of appearing unsaved.
-    const lemmaMap = await lemmatize(words);
-    const savedByLemma = await getWordStatuses(
-      supabase,
-      userId,
-      words.map((word) => lemmaMap[normalizeWord(word)] ?? word),
-      src.language,
-    );
-    const saved: GlossResult["saved"] = {};
-    for (const word of words) {
-      const lemma = normalizeWord(lemmaMap[normalizeWord(word)] ?? word);
-      const status = savedByLemma[lemma];
-      if (status) saved[word] = status;
-    }
-    return { glosses, saved };
+    return { glosses, stale: false };
   } catch (error) {
     console.error("[teaching] glossArticleAction failed", error);
     return empty;
+  }
+}
+
+/** Translate one genuine preload miss without generating contextual grammar. */
+export async function glossWordAction(
+  input: z.infer<typeof quickGlossInputSchema>,
+): Promise<{ gloss: string | null }> {
+  const parsed = quickGlossInputSchema.safeParse(input);
+  if (!parsed.success) return { gloss: null };
+  try {
+    const supabase = await createClient();
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const userId = claimsData?.claims.sub;
+    if (!userId) return { gloss: null };
+
+    const nativeCode = await resolveNativeLang(supabase, userId);
+    const langKey = nativeCode ?? "en";
+    const src = await getArticleGlossSource(parsed.data.articleId, langKey);
+    if (!src) return { gloss: null };
+
+    const word = normalizeWord(parsed.data.word);
+    const cached = src.cached[word];
+    if (cached) return { gloss: cached };
+    const trustedSentence = firstSentenceByWord(src.text)[word];
+    if (!trustedSentence) return { gloss: null };
+
+    const fresh = await translateWords(
+      [word],
+      src.sourceLangName,
+      languageName(nativeCode),
+      undefined,
+      { [word]: trustedSentence },
+    );
+    const gloss = fresh[word] ?? null;
+    if (gloss && extractAllWords(src.text).includes(word)) {
+      await saveArticleGlosses(parsed.data.articleId, langKey, { ...src.cached, [word]: gloss });
+    }
+    return { gloss };
+  } catch (error) {
+    console.error("[teaching] glossWordAction failed", error);
+    return { gloss: null };
   }
 }
 
@@ -1071,31 +1179,45 @@ export async function saveWordAction(
  * fire-and-forget when an article opens; never blocks reading.
  */
 export async function harvestArticleAction(
-  articleId: string,
-): Promise<{ ok: true } | { error: string }> {
-  if (!z.string().min(10).max(80).safeParse(articleId).success) return { error: "Invalid article." };
+  input: z.infer<typeof articleGlossInputSchema>,
+): Promise<{ ok: true; saved: Record<string, WordStatus> } | { error: string }> {
+  const parsed = articleGlossInputSchema.safeParse(input);
+  if (!parsed.success) return { error: "Invalid article." };
   try {
     const supabase = await createClient();
     const { data: claimsData } = await supabase.auth.getClaims();
     const userId = claimsData?.claims.sub;
     if (!userId) return { error: "Unauthorized" };
 
-    const src = await getArticleGlossSource(articleId, "en");
-    if (!src || src.paragraphs.length === 0) return { ok: true };
+    const src = await getArticleGlossSource(parsed.data.articleId, "en");
+    if (!src) return { ok: true, saved: {} };
+    if (parsed.data.articleText !== src.text) return { ok: true, saved: {} };
+    const paragraphs = parsed.data.articleText.split(/\n+/).filter(Boolean);
 
-    const candidates = harvestCandidates(src.paragraphs, src.language)
+    const candidates = harvestCandidates(paragraphs, src.language)
       .filter((w) => !isAutoKnownWord(w))
       .slice(0, MAX_HARVEST_WORDS);
-    if (candidates.length === 0) return { ok: true };
+    if (candidates.length === 0) return { ok: true, saved: {} };
 
-    const contextByWord = firstContextFor(candidates, src.paragraphs);
+    const contextByWord = firstContextFor(candidates, paragraphs);
     const lemmaMap = await lemmatize(candidates);
     const items = candidates.map((w) => ({ lemma: lemmaMap[w] ?? w, display: w, sentence: contextByWord.get(w) }));
-    await harvestWords(supabase, userId, items, articleId, src.language);
+    await harvestWords(supabase, userId, items, parsed.data.articleId, src.language);
     // Move heavily-exposed words into active review — never straight to "known"
     // (vocab pipeline tier-1: exposure alone is not proof of recall).
     await promoteExposedWords(supabase, userId, new Date());
-    return { ok: true };
+    const savedByLemma = await getWordStatuses(
+      supabase,
+      userId,
+      items.map((item) => item.lemma),
+      src.language,
+    );
+    const saved: Record<string, WordStatus> = {};
+    for (const item of items) {
+      const status = savedByLemma[normalizeWord(item.lemma)];
+      if (status) saved[item.display] = status;
+    }
+    return { ok: true, saved };
   } catch (error) {
     console.error("[teaching] harvestArticleAction failed", error);
     return { error: safeActionError(error, "Could not record reading.") };

@@ -7,7 +7,7 @@ import {
   type PreparationKind,
 } from "@/components/practice/PracticePreparation";
 import { isListeningSlug, isSpeakingSlug } from "@/lib/exams/slugs";
-import { PART_NAMES } from "@/lib/exercises/itemDetails";
+import { formatPartLabel, PART_NAMES } from "@/lib/exercises/itemDetails";
 import { PART_INSTRUCTIONS, PART_QUESTION_RANGE } from "@/lib/exercises/questionNumbers";
 import { EXAM_CODES, partSchema, type Exam, type PartId } from "@/lib/exercises/types";
 import { isWritingPart, type WritingPartId, writingExamSpec } from "@/lib/exercises/writing";
@@ -28,7 +28,7 @@ export default function PracticeLoading() {
   const part = params.part;
   const validExam = EXAM_CODES.includes(exam as Exam) ? (exam as Exam) : null;
   const validPart = partSchema.safeParse(part).success ? (part as PartId) : null;
-  const partName = part ? PART_NAMES[part] ?? part.replace("part", "Part ") : "Practice paper";
+  const partName = part ? PART_NAMES[part] ?? formatPartLabel(part) : "Practice paper";
   const kind: PreparationKind = !part
     ? "generic"
     : isWritingPart(part)

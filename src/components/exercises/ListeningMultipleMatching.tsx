@@ -112,7 +112,7 @@ export function ListeningMultipleMatching({
                 <p className="reading-question-title">
                   <span className="reading-question-number">{qNo}</span>
                   {/* "Speaker N" is chrome; extract.speaker.role is content (R6). */}
-                  {`${t("speakerNumber", { n: index + 1 })} â€” ${extract.speaker.role}`}
+                  {`${t("speakerNumber", { n: index + 1 })} — ${extract.speaker.role}`}
                 </p>
 
                 {segmentShowsPlayer(audioUrls, segState, lineKeys) ? (

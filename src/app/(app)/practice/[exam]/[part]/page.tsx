@@ -4,7 +4,7 @@ import { generateExerciseAction } from "@/actions/practice";
 import { PracticeSession } from "@/components/PracticeSession";
 import { PracticeGenerationFailure } from "@/components/practice/PracticePreparation";
 import { examSupportsPart } from "@/lib/exams/registry";
-import { PART_NAMES } from "@/lib/exercises/itemDetails";
+import { formatPartLabel, PART_NAMES } from "@/lib/exercises/itemDetails";
 import { examSchema, partSchema, type Exam, type PartId } from "@/lib/exercises/types";
 
 const EXAM_LABELS: Record<string, string> = {
@@ -52,7 +52,7 @@ export default async function PracticePartPage({ params, searchParams }: Practic
       <div className="px-4 pb-10 pt-5 sm:px-6 md:pt-8 lg:px-8">
         <PracticeGenerationFailure
           examLabel={EXAM_LABELS[exam] ?? exam}
-          partName={PART_NAMES[part] ?? part.replace("part", "Part ")}
+          partName={PART_NAMES[part] ?? formatPartLabel(part)}
           eyebrow={t("eyebrow")}
           heading={t("heading")}
           error={generated.error}

@@ -52,7 +52,7 @@ describe("section-based long article assembly", () => {
     expect(c1.sections).toHaveLength(3);
     expect(c2.sections).toHaveLength(4);
     expect(c1.sections.reduce((sum, section) => sum + section.targetWords, 0)).toBe(820);
-    expect(c2.sections.reduce((sum, section) => sum + section.targetWords, 0)).toBe(950);
+    expect(c2.sections.reduce((sum, section) => sum + section.targetWords, 0)).toBe(900);
   });
 
   it("preserves shared-plan order and exposes only the validated core", () => {

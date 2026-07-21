@@ -2304,6 +2304,33 @@ section.landing-hero-fit {
   30% { opacity: 0.9; }
 }
 
+.story-search-effect {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--secondary) 10%, transparent);
+  color: var(--secondary);
+}
+
+.story-search-effect svg {
+  transform-origin: 65% 65%;
+  animation: story-search-scan 1.8s ease-in-out infinite;
+}
+
+@keyframes story-search-scan {
+  0%, 100% { transform: translateX(-2px) rotate(-7deg); }
+  50% { transform: translateX(3px) rotate(5deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-search-effect svg {
+    animation: none;
+  }
+}
+
 /* ── Mobile-native horizontal carousels ─────────────────────────────────
    Hide the scrollbar on swipeable rows (scroll-snap carousels) while keeping
    touch/wheel scrollability. Apply ONLY to mobile-gated scroll containers,
@@ -2439,7 +2466,7 @@ section.landing-hero-fit {
   position: relative;
   display: grid;
   flex: 0 0 auto;
-  width: 30px;
+  width: 36px;
   height: 36px;
   place-content: center;
   gap: 4px;
@@ -2450,7 +2477,7 @@ section.landing-hero-fit {
 
 .practice-preparation__status-glyph span {
   display: block;
-  width: 15px;
+  width: 18px;
   height: 1.5px;
   border-radius: 1px;
   background: currentColor;
@@ -2461,8 +2488,8 @@ section.landing-hero-fit {
   content: "";
   position: absolute;
   top: 9px;
-  left: 7px;
-  width: 15px;
+  left: calc(50% - 9px);
+  width: 18px;
   height: 1.5px;
   border-radius: 1px;
   background: currentColor;
@@ -2476,7 +2503,6 @@ section.landing-hero-fit {
 
 .practice-preparation__status-glyph.is-failed::after {
   top: 16px;
-  left: 7px;
   height: 2px;
   animation: none;
   transform: rotate(-40deg);
@@ -2486,8 +2512,8 @@ section.landing-hero-fit {
   content: "";
   position: absolute;
   top: 16px;
-  left: 7px;
-  width: 15px;
+  left: calc(50% - 9px);
+  width: 18px;
   height: 2px;
   border-radius: 1px;
   background: currentColor;

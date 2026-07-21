@@ -17,6 +17,7 @@ import type { FeedArticle, FeedBundle, SavedArticle } from "@/lib/teaching/feedT
 import {
   getFeedBundleAction,
   getForYouBundleAction,
+  requestFeedGenerationAction,
   setLearnLanguageAction,
   setLearnLevelAction,
   toggleSavedArticleAction,
@@ -34,7 +35,14 @@ import { StayInformedCard } from "./portal/StayInformedCard";
 import { CategoryColumns, SubtopicBand } from "./portal/Bands";
 import { SectionHeader } from "./portal/SectionHeader";
 import { ARTICLE_PROFILE_REVISION_KEY } from "@/lib/teaching/clientProfileRevision";
-import { createClientRequestCoordinator } from "@/lib/teaching/clientRequestCoordinator";
+import {
+  createClientRequestCoordinator,
+  createFeedGenerationRequestTracker,
+  EMPTY_FEED_RETRY_DELAYS_MS,
+  emptyFeedRetryDelay,
+  isEmptyFeedTakingLonger,
+  shouldRequestFeedGeneration,
+} from "@/lib/teaching/clientRequestCoordinator";
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 const DEFAULT_LEVEL = "B1";
@@ -53,7 +61,9 @@ const BUNDLE_CACHE_TTL_MS = 30_000;
 const bundleCache = new Map<string, { bundle: FeedBundle; savedAt: number }>();
 let latestSavedSnapshot: SavedArticle[] | null = null;
 type BundleActionResult = { bundle: FeedBundle } | { error: string };
+type EmptyFeedStatus = "idle" | "preparing" | "slow" | "error";
 const bundleRequests = createClientRequestCoordinator<BundleActionResult>();
+const feedGenerationRequests = createFeedGenerationRequestTracker();
 function bundleCacheKey(
   mode: "foryou" | "topic",
   topic: string,
@@ -153,8 +163,13 @@ export function ExploreFeed({
   const [refreshing, setRefreshing] = useState(false);
   const [cooling, setCooling] = useState(false);
   const [refreshNote, setRefreshNote] = useState<string | null>(null);
+  const [emptyRetryRevision, setEmptyRetryRevision] = useState(0);
+  const [emptyFeedStatus, setEmptyFeedStatus] = useState<EmptyFeedStatus>("idle");
   const requestVersionRef = useRef(0);
   const coolingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const emptyRetryKeyRef = useRef("");
+  const emptyRetryAttemptRef = useRef(0);
+  const emptyRetryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Set inside openTopic() — every USER-INITIATED topic fetch (search submit,
   // a chip/tag/tile click) — so the tour-walkthrough "learn:feedLoaded" event
   // fires on any of those success paths. Initial mount and background
@@ -188,6 +203,13 @@ export function ExploreFeed({
 
   useEffect(() => {
     const key = bundleCacheKey(mode, topic, level, language, profileRevision);
+    if (emptyRetryKeyRef.current !== key) {
+      if (emptyRetryTimerRef.current) clearTimeout(emptyRetryTimerRef.current);
+      emptyRetryTimerRef.current = null;
+      emptyRetryKeyRef.current = key;
+      emptyRetryAttemptRef.current = 0;
+      setEmptyFeedStatus("idle");
+    }
     const requestVersion = ++requestVersionRef.current;
     const cached = bundleCache.get(key);
     // Captured once per effect run so a later unrelated re-run (level/language
@@ -203,10 +225,12 @@ export function ExploreFeed({
       setVisibleLatest(LATEST_STEP);
       setLoading(false);
       setRefreshNote(null);
-      if (Date.now() - cached.savedAt < BUNDLE_CACHE_TTL_MS) {
+      if (cached.bundle.feed.length > 0) feedGenerationRequests.clear(key);
+      if (cached.bundle.feed.length > 0 && Date.now() - cached.savedAt < BUNDLE_CACHE_TTL_MS) {
         if (isSearchResolve) emitTourEvent("learn:feedLoaded");
         return;
       }
+      if (cached.bundle.feed.length === 0) setEmptyFeedStatus("preparing");
       // Stale — keep showing it while quietly revalidating in the background.
     } else {
       setLoading(true);
@@ -226,25 +250,78 @@ export function ExploreFeed({
           setSaved(res.bundle.saved);
           setVisibleLatest(LATEST_STEP);
           if (isSearchResolve) emitTourEvent("learn:feedLoaded");
+          const retryDelay =
+            res.bundle.feed.length === 0
+              ? emptyFeedRetryDelay(emptyRetryAttemptRef.current)
+              : null;
+          if (retryDelay !== null) {
+            if (
+              shouldRequestFeedGeneration(emptyRetryAttemptRef.current) &&
+              feedGenerationRequests.start(key)
+            ) {
+              void requestFeedGenerationAction({
+                mode,
+                topic: mode === "topic" ? topic : null,
+                level,
+                language,
+              })
+                .then((generationResult) => {
+                  if ("error" in generationResult) feedGenerationRequests.clear(key);
+                  if (cancelled || requestVersion !== requestVersionRef.current) return;
+                  if (!("error" in generationResult)) return;
+                  if (emptyRetryTimerRef.current) clearTimeout(emptyRetryTimerRef.current);
+                  emptyRetryTimerRef.current = null;
+                  setEmptyFeedStatus("error");
+                })
+                .catch(() => {
+                  feedGenerationRequests.clear(key);
+                  if (cancelled || requestVersion !== requestVersionRef.current) return;
+                  if (emptyRetryTimerRef.current) clearTimeout(emptyRetryTimerRef.current);
+                  emptyRetryTimerRef.current = null;
+                  setEmptyFeedStatus("error");
+                });
+            }
+            setEmptyFeedStatus(
+              isEmptyFeedTakingLonger(emptyRetryAttemptRef.current) ? "slow" : "preparing",
+            );
+            emptyRetryAttemptRef.current = Math.min(
+              emptyRetryAttemptRef.current + 1,
+              EMPTY_FEED_RETRY_DELAYS_MS.length,
+            );
+            if (emptyRetryTimerRef.current) clearTimeout(emptyRetryTimerRef.current);
+            emptyRetryTimerRef.current = setTimeout(() => {
+              emptyRetryTimerRef.current = null;
+              setEmptyRetryRevision((revision) => revision + 1);
+            }, retryDelay);
+          } else {
+            if (res.bundle.feed.length > 0) {
+              emptyRetryAttemptRef.current = 0;
+              feedGenerationRequests.clear(key);
+            }
+            setEmptyFeedStatus(res.bundle.feed.length > 0 ? "idle" : "error");
+          }
         } else if (!cached) {
           setBundle(null);
           setVisibleLatest(LATEST_STEP);
+          setEmptyFeedStatus("error");
         }
         setLoading(false);
       })
       .catch(() => {
         if (cancelled || requestVersion !== requestVersionRef.current) return;
         if (!cached) setBundle(null);
+        setEmptyFeedStatus("error");
         setLoading(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [mode, topic, level, language, profileRevision]);
+  }, [mode, topic, level, language, profileRevision, emptyRetryRevision]);
 
   useEffect(
     () => () => {
       if (coolingTimerRef.current) clearTimeout(coolingTimerRef.current);
+      if (emptyRetryTimerRef.current) clearTimeout(emptyRetryTimerRef.current);
     },
     [],
   );
@@ -299,6 +376,16 @@ export function ExploreFeed({
     setQuery("");
     setMode("foryou");
   };
+  const retryEmpty = () => {
+    const key = bundleCacheKey(mode, topic, level, language, profileRevision);
+    bundleCache.delete(key);
+    feedGenerationRequests.clear(key);
+    emptyRetryAttemptRef.current = 0;
+    if (emptyRetryTimerRef.current) clearTimeout(emptyRetryTimerRef.current);
+    emptyRetryTimerRef.current = null;
+    setEmptyFeedStatus("preparing");
+    setEmptyRetryRevision((revision) => revision + 1);
+  };
   const openTopic = (next: string) => {
     // openTopic is the single choke point for every USER-INITIATED topic
     // fetch — search submit, a suggested topic chip, a trending tag, a
@@ -308,10 +395,13 @@ export function ExploreFeed({
     // step, not just a typed search. Initial mount and background refreshes
     // never call openTopic, so they can't set this flag.
     searchIntentRef.current = true;
+    if (mode === "topic" && next === topic && (!bundle || bundle.feed.length === 0)) {
+      retryEmpty();
+      return;
+    }
     setTopic(next);
     setQuery("");
     setMode("topic");
-    // A chip/tag tap re-fires the effect even for the same topic string.
     if (mode !== "topic" || next !== topic) window.scrollTo({ top: 0 });
   };
   const submit = (e: FormEvent) => {
@@ -559,10 +649,15 @@ export function ExploreFeed({
           {loading ? (
             <PortalSkeleton />
           ) : !bundle || bundle.feed.length === 0 ? (
-            <EmptyTopic
-              topic={mode === "foryou" ? t("feed.yourTopics") : topic}
-              onBrowse={() => openTopic("Space")}
-            />
+            emptyFeedStatus === "error" ? (
+              <FeedLoadError onRetry={retryEmpty} />
+            ) : (
+              <PreparingTopic
+                topic={mode === "foryou" ? t("feed.yourTopics") : topic}
+                slow={emptyFeedStatus === "slow"}
+                onRetry={retryEmpty}
+              />
+            )
           ) : mode === "foryou" ? (
             <ForYouPortal
               bundle={bundle}
@@ -879,7 +974,7 @@ function RefreshButton({
       disabled={disabled}
       aria-label={t("feed.refreshAriaLabel")}
       title={t("feed.refreshTitle")}
-      className="flex-none rounded-full border border-[#DED8CF] bg-[#FEFEFA] p-2.5 text-[#5D7052] transition-colors hover:border-[#5D7052]/50 disabled:opacity-50"
+      className="flex min-h-11 min-w-11 flex-none items-center justify-center rounded-full border border-[#DED8CF] bg-[#FEFEFA] p-2.5 text-[#5D7052] transition-colors hover:border-[#5D7052]/50 disabled:opacity-50"
     >
       <HugeiconsIcon icon={Refresh01Icon} size={18} strokeWidth={2} className={cn(spinning && "animate-spin")} aria-hidden />
     </button>
@@ -985,14 +1080,81 @@ function PortalSkeleton() {
   );
 }
 
-function EmptyTopic({ topic, onBrowse }: { topic: string; onBrowse: () => void }) {
+function PreparingTopic({
+  topic,
+  slow,
+  onRetry,
+}: {
+  topic: string;
+  slow: boolean;
+  onRetry: () => void;
+}) {
   const t = useTranslations("learn");
   return (
-    <div className="rounded-[1.5rem] border border-dashed border-[#DED8CF] bg-[#FEFEFA]/60 px-6 py-12 text-center">
-      <p className="font-display text-xl font-bold text-[#2C2C24]">{t("feed.emptyTitle", { topic })}</p>
-      <p className="mx-auto mt-1 max-w-sm text-sm text-[#65645C]">{t("feed.emptyBody")}</p>
-      <button type="button" onClick={onBrowse} className="submit-btn mt-5">
-        {t("feed.browseSpace", { topic: "Space" })}
+    <div className="space-y-5" aria-busy="true">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div
+          className="flex min-w-0 items-start gap-3"
+          role="status"
+          aria-live="polite"
+          aria-atomic="false"
+        >
+          <span className="story-search-effect" aria-hidden="true">
+            <HugeiconsIcon
+              icon={Search01Icon}
+              size={20}
+              strokeWidth={2}
+            />
+          </span>
+          <div className="min-w-0">
+            <p className="break-words font-display text-lg font-bold text-[#2C2C24] sm:text-xl">
+              {t("feed.preparingTitle", { topic })}
+            </p>
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-[#65645C]">
+              {t(slow ? "feed.preparingSlowBody" : "feed.preparingBody")}
+            </p>
+          </div>
+        </div>
+        {slow && (
+          <button type="button" onClick={onRetry} className="submit-btn min-h-11 shrink-0">
+            {t("feed.retryStories")}
+          </button>
+        )}
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+        {Array.from({ length: 3 }).map((_, index) => (
+          <div
+            key={index}
+            className={cn(
+              "overflow-hidden rounded-[1.25rem] border border-[#E6E0D7] bg-[#FEFEFA]",
+              index === 2 && "sm:hidden lg:block",
+            )}
+          >
+            <div className="aspect-[16/9] bg-[#EDE8E1] motion-safe:animate-pulse" />
+            <div className="space-y-2 p-4">
+              <div className="h-3.5 w-4/5 rounded bg-[#E6E0D7] motion-safe:animate-pulse" />
+              <div className="h-3.5 w-3/5 rounded bg-[#EEE9E2] motion-safe:animate-pulse" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function FeedLoadError({ onRetry }: { onRetry: () => void }) {
+  const t = useTranslations("learn");
+  return (
+    <div
+      className="rounded-[1.5rem] border border-[#DED8CF] bg-[#FEFEFA] px-5 py-10 text-center shadow-soft sm:px-8"
+      role="alert"
+    >
+      <p className="font-display text-xl font-bold text-[#2C2C24]">{t("feed.loadErrorTitle")}</p>
+      <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#65645C]">
+        {t("feed.loadErrorBody")}
+      </p>
+      <button type="button" onClick={onRetry} className="submit-btn mt-5 min-h-11">
+        {t("feed.retryStories")}
       </button>
     </div>
   );

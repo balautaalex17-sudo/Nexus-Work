@@ -8,9 +8,7 @@ import {
   generateLongArticlePlan,
   generateLongArticleSection,
   validateLongArticleCore,
-  type GeneratedLongSection,
   type GenerationSource,
-  type LongArticlePlan,
 } from "@/lib/teaching/news/generation";
 import { generationModelFor } from "@/lib/gemini/client";
 import { normalizeArticleTuning } from "@/lib/teaching/articleProfiles";
@@ -98,67 +96,46 @@ async function loadArticleStep(input: NewsArticleWorkflowInput): Promise<Generat
 }
 loadArticleStep.maxRetries = 1;
 
-async function planLongArticleStep(
+async function generateLongArticleCoreStep(
   input: NewsArticleWorkflowInput,
   source: GenerationSource,
-): Promise<LongArticlePlan> {
+): Promise<LeveledBody> {
   "use step";
-  const startedAt = Date.now();
+  const planStartedAt = Date.now();
   await heartbeat(input, "constructing_plan", null, 0);
   const plan = await generateLongArticlePlan(source);
-  await heartbeat(input, "plan_ready", Date.now() - startedAt, 0, null, {
+  await heartbeat(input, "plan_ready", Date.now() - planStartedAt, 0, null, {
     sectionCount: plan.sections.length,
     plannedWords: plan.sections.reduce((sum, section) => sum + section.targetWords, 0),
   });
-  return plan;
-}
-planLongArticleStep.maxRetries = 0;
 
-async function generateLongSectionStep(
-  input: NewsArticleWorkflowInput,
-  source: GenerationSource,
-  plan: LongArticlePlan,
-  sectionIndex: number,
-): Promise<GeneratedLongSection> {
-  "use step";
-  const { attempt } = getStepMetadata();
-  const stage = `section_${sectionIndex + 1}_generated`;
-  const startedAt = Date.now();
-  await heartbeat(input, `generating_section_${sectionIndex + 1}`, null, 1);
-  const section = await generateLongArticleSection(
-    source,
-    plan,
-    sectionIndex,
-    Math.max(0, attempt - 1),
+  const sections = await Promise.all(
+    plan.sections.map(async (_section, sectionIndex) => {
+      const stage = `section_${sectionIndex + 1}_generated`;
+      const sectionStartedAt = Date.now();
+      await heartbeat(input, `generating_section_${sectionIndex + 1}`, null, 1);
+      const section = await generateLongArticleSection(source, plan, sectionIndex, 0);
+      const preview =
+        sectionIndex === 0
+          ? { title: plan.title, heading: section.heading, paragraphs: section.paragraphs }
+          : null;
+      await heartbeat(input, stage, Date.now() - sectionStartedAt, 0, preview, {
+        wordCount: section.wordCount,
+      });
+      return section;
+    }),
   );
-  const preview =
-    sectionIndex === 0
-      ? { title: plan.title, heading: section.heading, paragraphs: section.paragraphs }
-      : null;
-  await heartbeat(input, stage, Date.now() - startedAt, 0, preview, {
-    wordCount: section.wordCount,
-  });
-  return section;
-}
-generateLongSectionStep.maxRetries = 0;
 
-async function validateLongArticleStep(
-  input: NewsArticleWorkflowInput,
-  source: GenerationSource,
-  plan: LongArticlePlan,
-  sections: GeneratedLongSection[],
-): Promise<LeveledBody> {
-  "use step";
-  const startedAt = Date.now();
+  const validationStartedAt = Date.now();
   await heartbeat(input, "validating_article");
   const assembled = assembleLongArticle(plan, sections);
   const validated = await validateLongArticleCore(source, assembled);
-  await heartbeat(input, "article_validated", Date.now() - startedAt, 0, null, {
+  await heartbeat(input, "article_validated", Date.now() - validationStartedAt, 0, null, {
     wordCount: validated.wordCount,
   });
   return validated.article;
 }
-validateLongArticleStep.maxRetries = 0;
+generateLongArticleCoreStep.maxRetries = 0;
 
 async function generateStandardArticleStep(
   input: NewsArticleWorkflowInput,
@@ -271,13 +248,7 @@ export async function generateNewsArticleWorkflow(input: NewsArticleWorkflowInpu
   try {
     const source = await loadArticleStep(input);
     if (source.level === "C1" || source.level === "C2") {
-      const plan = await planLongArticleStep(input, source);
-      const sections = await Promise.all(
-        plan.sections.map((_section, index) =>
-          generateLongSectionStep(input, source, plan, index),
-        ),
-      );
-      const article = await validateLongArticleStep(input, source, plan, sections);
+      const article = await generateLongArticleCoreStep(input, source);
       await publishArticleStep(input, article);
       await enrichArticleStep(input, source, article);
     } else {
