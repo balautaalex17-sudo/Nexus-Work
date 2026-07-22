@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { GENERATION_MODEL } from "@/lib/gemini/client";
 import { FEED_VIABLE_MS } from "@/lib/teaching/news/feed";
 import type { LiveDemoArticle } from "@/components/landing/learn-demo/demoData";
 
@@ -10,11 +11,9 @@ import type { LiveDemoArticle } from "@/components/landing/learn-demo/demoData";
 // cache read). Falls back to null (→ the preset demo stories) whenever the
 // bank is thin or unreachable, so the landing never depends on it.
 
-/** The model the landing demo's AI calls run on (search leveling, on-open body
- *  leveling, glossing). Deliberately the cheapest known-good slug — the demo is
- *  a public unauthenticated surface. Override via OPENROUTER_LANDING_MODEL. */
-export const LANDING_DEMO_MODEL =
-  process.env.OPENROUTER_LANDING_MODEL?.trim() || "google/gemini-3.5-flash";
+/** Search leveling, on-open bodies, and glossing use the shared text-generation
+ * model so the public demo cannot silently drift onto a slower default. */
+export const LANDING_DEMO_MODEL = GENERATION_MODEL;
 
 export const DEMO_CONTENT_LANG = "en";
 export const CEFR_LEVELS = new Set(["A1", "A2", "B1", "B2", "C1", "C2"]);

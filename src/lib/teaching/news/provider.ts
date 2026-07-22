@@ -1,6 +1,6 @@
 import "server-only";
 
-import { chatJson } from "@/lib/gemini/client";
+import { chatJson, generationModelFor } from "@/lib/gemini/client";
 import { runWithConcurrency } from "@/lib/concurrency";
 import { bingLocale, learnLangName } from "@/lib/teaching/language";
 
@@ -151,7 +151,12 @@ async function expandQueries(topic: string, language: string): Promise<string[]>
   try {
     const inLang = language === "en" ? "" : ` Write the queries in ${learnLangName(language)}.`;
     const prompt = `A curious learner wants news about "${topic}". Give 2 alternative news SEARCH QUERIES that surface DIFFERENT and more SPECIFIC angles on the SAME subject — use concrete named entities, sub-topics, specialist or technical terms a niche outlet would use (not generic words).${inLang} Do NOT change the subject, and do NOT return a single brand or website name. Return JSON exactly: {"queries":["...","..."]}.`;
-    const out = await chatJson<{ queries?: string[] }>({ prompt, temperature: 0.6, maxTokens: 200 });
+    const out = await chatJson<{ queries?: string[] }>({
+      model: generationModelFor(0),
+      prompt,
+      temperature: 0.6,
+      maxTokens: 200,
+    });
     const extra = Array.isArray(out.queries)
       ? out.queries.map((q) => String(q ?? "").trim()).filter(Boolean).slice(0, 2)
       : [];

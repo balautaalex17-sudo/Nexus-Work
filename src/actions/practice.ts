@@ -55,7 +55,7 @@ import { writingRubricSpec } from "@/lib/exercises/writingRubric";
 import { consumeAiQuota, quotaErrorMessage } from "@/lib/security/rateLimit";
 import { maybeMockExercise } from "@/lib/perf/aiMock";
 import { safeActionError } from "@/lib/errors";
-import { chatJson, OpenRouterError } from "@/lib/gemini/client";
+import { chatJson, generationModelFor, OpenRouterError } from "@/lib/gemini/client";
 import type {
   SimilarDrillSetItem,
   SimilarDrillSetResult,
@@ -755,6 +755,7 @@ export async function generateContextualDrillAction(input: {
 
     const prompt = buildContextualDrillPrompt(word, validExam.data, partType);
     const raw = await chatJson<unknown>({
+      model: generationModelFor(0),
       prompt,
       temperature: 0.8,
       maxTokens: 600,
@@ -1148,6 +1149,7 @@ async function generateOneSimilarDrill(
   for (let attempt = 0; attempt < SIMILAR_DRILL_TEMPERATURES.length; attempt++) {
     try {
       const raw = await chatJson<unknown>({
+        model: generationModelFor(attempt),
         prompt,
         temperature: SIMILAR_DRILL_TEMPERATURES[attempt],
         maxTokens: 900,

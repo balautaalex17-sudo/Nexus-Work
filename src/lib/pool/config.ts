@@ -7,7 +7,7 @@
  * discipline as the audio cache's model key). Rows with an older version are
  * never served and get replaced by the background refill.
  */
-export const POOL_PROMPT_VERSION = 1;
+export const POOL_PROMPT_VERSION = 2;
 
 /** Target number of ready rows per (exam, part, genre) cell. */
 export function poolDepth(): number {

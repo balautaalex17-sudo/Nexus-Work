@@ -15,7 +15,7 @@
 
 import "server-only";
 
-import { chatJson } from "@/lib/gemini/client";
+import { chatJson, generationModelFor } from "@/lib/gemini/client";
 import { normalizeGeneratedPayload, validatePartShape } from "@/lib/exercises/generate";
 import { exerciseSchema, type Exam, type Exercise, type PartId } from "@/lib/exercises/types";
 import type { WritingGenre } from "@/lib/exercises/writing";
@@ -69,10 +69,8 @@ export async function reviseCandidate(
 ): Promise<Exercise | null> {
   try {
     const prompt = buildRevisePrompt(candidate);
-    // Model omitted deliberately: uses the app default (chatCompletion falls
-    // back to process.env.OPENROUTER_MODEL ?? MODEL_NAME), same as the judge
-    // and every other quality-gate call — not the fast generation model.
     const parsed = await chatJson<unknown>({
+      model: generationModelFor(0),
       prompt,
       temperature: 0.3,
       maxTokens: 6000,

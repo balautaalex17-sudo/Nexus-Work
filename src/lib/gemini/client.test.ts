@@ -3,12 +3,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import {
+  DEFAULT_GENERATION_MODEL,
+  GENERATION_MODEL,
   OpenRouterError,
   OpenRouterTimeoutError,
   OpenRouterTruncatedError,
   LONG_ARTICLE_MODEL,
   chatCompletion,
   chatJson,
+  generationModelFor,
   longArticleModelFor,
 } from "./client";
 
@@ -106,11 +109,40 @@ describe("chatCompletion terminal provider failures", () => {
     expect(body.model).toBe("anthropic/claude-haiku-4.5");
     expect(body.reasoning).toEqual({ effort: "minimal", exclude: true });
   });
+
+  it("uses Flash-Lite compatibility settings for generation requests", async () => {
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => {
+      void _url;
+      void _init;
+      return new Response(
+        JSON.stringify({ choices: [{ finish_reason: "stop", message: { content: "{}" } }] }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await chatCompletion({
+      prompt: "structured exercise",
+      model: DEFAULT_GENERATION_MODEL,
+      temperature: 0.75,
+      topP: 0.9,
+    });
+
+    const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
+    expect(body.model).toBe("google/gemini-3.5-flash-lite:nitro");
+    expect(body.temperature).toBeUndefined();
+    expect(body.top_p).toBeUndefined();
+    expect(body.reasoning).toEqual({ effort: "minimal", exclude: true });
+  });
 });
 
-describe("long article model routing", () => {
-  it("uses the Nitro model only for the first zero-based provider attempt", () => {
+describe("generation model routing", () => {
+  it("uses one Flash-Lite model for every retry and article path", () => {
+    expect(DEFAULT_GENERATION_MODEL).toBe("google/gemini-3.5-flash-lite:nitro");
+    expect(generationModelFor(0)).toBe(GENERATION_MODEL);
+    expect(generationModelFor(1)).toBe(GENERATION_MODEL);
+    expect(LONG_ARTICLE_MODEL).toBe(GENERATION_MODEL);
     expect(longArticleModelFor(0)).toBe(LONG_ARTICLE_MODEL);
-    expect(longArticleModelFor(1)).toBeUndefined();
+    expect(longArticleModelFor(1)).toBe(LONG_ARTICLE_MODEL);
   });
 });

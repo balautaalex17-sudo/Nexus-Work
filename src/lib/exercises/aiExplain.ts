@@ -1,4 +1,4 @@
-import { chatJson } from "@/lib/gemini/client";
+import { chatJson, generationModelFor } from "@/lib/gemini/client";
 import { partIdByType, type Exam, type Exercise } from "@/lib/exercises/types";
 import {
   describeExerciseItem,
@@ -314,6 +314,7 @@ async function translateExplanations(
 
   try {
     const parsed = await chatJson<{ translations?: Record<string, unknown> }>({
+      model: generationModelFor(0),
       prompt,
       temperature: 0.2,
       maxTokens: 1800,
@@ -370,6 +371,7 @@ export async function generateExplanations(
 
   try {
     const parsed = await chatJson<{ explanations?: Record<string, unknown> }>({
+      model: generationModelFor(0),
       prompt,
       temperature: 0.2,
       maxTokens: 1600,

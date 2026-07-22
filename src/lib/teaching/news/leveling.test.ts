@@ -4,7 +4,10 @@ vi.mock("server-only", () => ({}));
 
 const { chatJson } = vi.hoisted(() => ({ chatJson: vi.fn() }));
 
-vi.mock("@/lib/gemini/client", () => ({ chatJson }));
+vi.mock("@/lib/gemini/client", () => ({
+  chatJson,
+  GENERATION_MODEL: "google/gemini-3.5-flash-lite:nitro",
+}));
 
 import { levelArticleBody } from "./leveling";
 

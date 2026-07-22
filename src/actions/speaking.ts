@@ -4,7 +4,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { chatCompletion } from "@/lib/gemini/client";
+import { chatCompletion, generationModelFor } from "@/lib/gemini/client";
 import { exerciseSchema, type SpeakingExercise } from "@/lib/exercises/types";
 import { isSpeakingSlug } from "@/lib/exams/slugs";
 import { SPEAKING_FRAMES } from "@/lib/speaking/persona";
@@ -194,6 +194,7 @@ async function planTurn(
     }
     const text = (
       await chatCompletion({
+        model: generationModelFor(0),
         prompt: buildSpeakerPrompt("peer", exercise, history, candidateTranscript),
         temperature: 0.8,
         maxTokens: 200,
@@ -219,6 +220,7 @@ async function planTurn(
   if (done) return { speaker: "examiner", text: CLOSE_TEXT };
   const text = (
     await chatCompletion({
+      model: generationModelFor(0),
       prompt: buildSpeakerPrompt("examiner", exercise, history, candidateTranscript),
       temperature: 0.7,
       maxTokens: 200,

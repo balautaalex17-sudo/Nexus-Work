@@ -1,4 +1,4 @@
-import { chatJson, OpenRouterError } from "@/lib/gemini/client";
+import { chatJson, generationModelFor, OpenRouterError } from "@/lib/gemini/client";
 import { exerciseSchema, type Exam, type Exercise } from "@/lib/exercises/types";
 import {
   generationSignal,
@@ -74,6 +74,7 @@ export async function generateFromText(input: {
           ? "\n\nThe previous response was invalid or incomplete. Return ONLY valid JSON that satisfies every required field of the contract."
           : "");
       const parsed = await chatJson<unknown>({
+        model: generationModelFor(attempt),
         prompt,
         temperature: 0.5,
         topP: 0.9,

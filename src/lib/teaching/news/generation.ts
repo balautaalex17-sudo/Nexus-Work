@@ -13,8 +13,8 @@ import { learnLangName } from "@/lib/teaching/language";
 import { cleanStrings } from "./bodyBlocks";
 import type { LeveledBody } from "./leveling";
 
-export const ARTICLE_GENERATION_VERSION = "article-v5-nitro";
-export const NEWS_EDITION_VERSION = "news-v1";
+export const ARTICLE_GENERATION_VERSION = "article-v6-gemini-35-flash-lite";
+export const NEWS_EDITION_VERSION = "news-v2-gemini-35-flash-lite";
 export const NEWS_TIMEZONE = "Europe/Bucharest";
 
 export interface ArticleCachePartition {

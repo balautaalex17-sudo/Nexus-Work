@@ -1,6 +1,6 @@
 import "server-only";
 
-import { chatJson } from "@/lib/gemini/client";
+import { chatJson, generationModelFor } from "@/lib/gemini/client";
 import { learnLangName } from "@/lib/teaching/language";
 
 // AI-derived subtopic display names for the topic portal's "Explore by category"
@@ -20,6 +20,7 @@ export async function getSubtopics(topic: string, language: string): Promise<str
   try {
     const langName = learnLangName(language);
     const out = await chatJson<{ subtopics?: unknown }>({
+      model: generationModelFor(0),
       prompt: `A learner explores news about "${topic}". Give 5 SUBTOPIC display names within this subject (SHORT, 1-3 words each, written in ${langName}) that a news portal would use as category cards — concrete subdivisions of "${topic}", not synonyms of it. Example for "Space": Planets, Astronomy, Missions, Technology, Rockets. Return JSON exactly: {"subtopics": ["...", "...", "...", "...", "..."]}.`,
       temperature: 0.4,
       maxTokens: 200,
