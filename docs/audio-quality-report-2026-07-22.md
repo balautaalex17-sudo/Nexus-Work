@@ -56,6 +56,8 @@ A second device/speed review rendered 30 production-normalized clips: five local
 | Uncached configured provider | 0.16–0.73 s to HTTP 401, no playable audio | 0.38–2.02 s, mean 1.06 s, playable audio |
 | Five-locale normalized stress run | No playable uncached audio | 1.53–5.93 s, mean 3.41 s; one Spanish retest tail reached 6.74 s |
 | Three concurrent British recovery probes | 60.9–76.3 s during a stalled same-model fallback sequence | 7.6–8.5 s with the 10 s cap and cross-provider-first order |
+| Deployed 30-clip content suite | 147.1 s total; British clips individually reached 60.9–76.3 s | 30.8 s total; every clip completed in 1.03–2.90 s |
+| Warm deployed cache | 0.13–0.47 s per clip | 0.12–0.47 s per clip |
 | Existing cache | Playable CDN clip | Same clip reused; no resynthesis |
 | Long content | No article narration | First block is independent; optional tail cannot block it |
 
@@ -63,7 +65,7 @@ Latency values are request-completion measurements from the six final matched sa
 
 ## Verification
 
-The final local gate passed 200 tests (plus one intentional expected failure and four skips), standalone TypeScript checking, lint, and the 44-page production build. Provider rejection recovery, legacy-cache lookup, segmentation coverage, exact cache identity, locale routing, money normalization, and all 30 device/speed renders have regression evidence. The deployed browser checks and preview URL are recorded in the task handoff.
+The final local gate passed 201 tests (plus one intentional expected failure and four skips), standalone TypeScript checking, lint, and the 44-page production build. Provider rejection recovery, legacy-cache lookup, segmentation coverage, exact cache identity, locale routing, money normalization, and all 30 device/speed renders have regression evidence. The deployed browser suite produced 30/30 playable clips with no reported synthesis errors; all audio elements reached `readyState = 4`, with durations from 0.85 to 35.57 seconds. The final article-reader checks and preview URL are recorded in the task handoff.
 
 ## Remaining pronunciation limits
 
