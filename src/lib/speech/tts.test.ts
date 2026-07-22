@@ -54,8 +54,8 @@ describe("synthesizeSpeech", () => {
       voice: "bf_emma",
     });
     expect(fallbackRequest).toMatchObject({
-      model: "hexgrad/kokoro-82m",
-      voice: "bf_lily",
+      model: "deepgram/aura-2",
+      voice: "aura-2-pandora-en",
     });
     expect(synthesizeAzureSpeechMock).not.toHaveBeenCalled();
   });

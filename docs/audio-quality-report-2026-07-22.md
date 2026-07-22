@@ -40,6 +40,7 @@ Selected listening pairs: Kokoro `bf_emma` / `bm_daniel` for British English, Gr
 - Clearly marked money is rewritten into locale-specific spoken form. A blind retest rated the corrected Spanish amount 10/10 versus 6/10 raw and confirmed the exact euros/céntimos reading.
 - Long narration uses sentence-aware blocks: first block at most 450 characters, later blocks at most 800. Coverage tests prove no loss or duplication across accented text and realistic long monologues.
 - Articles synthesize the first block first and warm remaining blocks concurrently. The player keeps positional gaps, buffers only when reached, preloads one next clip after playback starts, preserves speed across clips, and exposes retry/fallback states.
+- A stalled provider candidate is capped at 10 seconds. Fallbacks are spread across different models before another voice on the same model is attempted, so one provider outage cannot consume two consecutive 30-second waits.
 - Current caches deduplicate simultaneous misses. The new key includes model, voice, locale, content type, rate, format, normalized text, and pipeline version. Existing Azure-keyed clips are checked before replacement synthesis.
 
 ## Objective audio results
@@ -54,6 +55,7 @@ A second device/speed review rendered 30 production-normalized clips: five local
 |---|---:|---:|
 | Uncached configured provider | 0.16–0.73 s to HTTP 401, no playable audio | 0.38–2.02 s, mean 1.06 s, playable audio |
 | Five-locale normalized stress run | No playable uncached audio | 1.53–5.93 s, mean 3.41 s; one Spanish retest tail reached 6.74 s |
+| Three concurrent British recovery probes | 60.9–76.3 s during a stalled same-model fallback sequence | 7.6–8.5 s with the 10 s cap and cross-provider-first order |
 | Existing cache | Playable CDN clip | Same clip reused; no resynthesis |
 | Long content | No article narration | First block is independent; optional tail cannot block it |
 

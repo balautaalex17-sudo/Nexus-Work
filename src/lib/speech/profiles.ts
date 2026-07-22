@@ -1,4 +1,4 @@
-export const SPEECH_PIPELINE_VERSION = "openrouter-speech-v5-2026-07-22";
+export const SPEECH_PIPELINE_VERSION = "openrouter-speech-v6-2026-07-22";
 export const SPEECH_OUTPUT_FORMAT = "mp3";
 
 export const SPEECH_LOCALES = ["en-GB", "en-US", "es-ES", "fr-FR", "de-DE"] as const;
@@ -33,6 +33,12 @@ const VOICES = [
   { id: "bm_george", model: "hexgrad/kokoro-82m", provider: "kokoro", locale: "en-GB", gender: "male" },
   { id: "aura-2-thalia-en", model: "deepgram/aura-2", provider: "deepgram", locale: "en-US", gender: "female" },
   { id: "aura-2-arcas-en", model: "deepgram/aura-2", provider: "deepgram", locale: "en-US", gender: "male" },
+  { id: "aura-2-diana-es", model: "deepgram/aura-2", provider: "deepgram", locale: "es-ES", gender: "female" },
+  { id: "aura-2-alvaro-es", model: "deepgram/aura-2", provider: "deepgram", locale: "es-ES", gender: "male" },
+  { id: "aura-2-agathe-fr", model: "deepgram/aura-2", provider: "deepgram", locale: "fr-FR", gender: "female" },
+  { id: "aura-2-hector-fr", model: "deepgram/aura-2", provider: "deepgram", locale: "fr-FR", gender: "male" },
+  { id: "aura-2-elara-de", model: "deepgram/aura-2", provider: "deepgram", locale: "de-DE", gender: "female" },
+  { id: "aura-2-fabian-de", model: "deepgram/aura-2", provider: "deepgram", locale: "de-DE", gender: "male" },
   { id: "en-US-Harper:MAI-Voice-2", model: "microsoft/mai-voice-2", provider: "mai", locale: "en-US", gender: "female" },
   { id: "en-US-Ethan:MAI-Voice-2", model: "microsoft/mai-voice-2", provider: "mai", locale: "en-US", gender: "male" },
   { id: "es-ES-Marta:MAI-Voice-2", model: "microsoft/mai-voice-2", provider: "mai", locale: "es-ES", gender: "female" },
@@ -62,6 +68,29 @@ const LISTENING_POOLS: Record<SpeechLocale, Record<SpeechGender, readonly string
   "de-DE": {
     female: ["de-DE-Mia:MAI-Voice-2", "eve"],
     male: ["de-DE-Klaus:MAI-Voice-2", "leo"],
+  },
+};
+
+const PROVIDER_FALLBACKS: Record<SpeechLocale, Record<SpeechGender, readonly string[]>> = {
+  "en-GB": {
+    female: ["aura-2-pandora-en", "eve"],
+    male: ["aura-2-draco-en", "rex"],
+  },
+  "en-US": {
+    female: ["en-US-Harper:MAI-Voice-2", "aura-2-thalia-en"],
+    male: ["en-US-Ethan:MAI-Voice-2", "aura-2-arcas-en"],
+  },
+  "es-ES": {
+    female: ["es-ES-Marta:MAI-Voice-2", "aura-2-diana-es"],
+    male: ["aura-2-alvaro-es", "rex"],
+  },
+  "fr-FR": {
+    female: ["eve", "aura-2-agathe-fr"],
+    male: ["rex", "aura-2-hector-fr"],
+  },
+  "de-DE": {
+    female: ["eve", "aura-2-elara-de"],
+    male: ["leo", "aura-2-fabian-de"],
   },
 };
 
@@ -327,8 +356,24 @@ export function resolveSpeechPlan({
 }
 
 export function fallbackVoiceIds(plan: SpeechPlan): string[] {
-  const candidates = [...LISTENING_POOLS[plan.locale][plan.gender]];
+  const candidates = [
+    ...LISTENING_POOLS[plan.locale][plan.gender],
+    ...PROVIDER_FALLBACKS[plan.locale][plan.gender],
+  ];
   const xaiFallback = plan.gender === "female" ? "eve" : "rex";
   candidates.push(xaiFallback);
-  return [...new Set(candidates)].filter((voiceId) => voiceId !== plan.voice);
+  const unique = [...new Set(candidates)].filter((voiceId) => voiceId !== plan.voice);
+  const seenModels = new Set([plan.model]);
+  const distinctProviders: string[] = [];
+  const repeatedProviders: string[] = [];
+  for (const voiceId of unique) {
+    const model = VOICE_BY_ID.get(voiceId)?.model;
+    if (model && !seenModels.has(model)) {
+      seenModels.add(model);
+      distinctProviders.push(voiceId);
+    } else {
+      repeatedProviders.push(voiceId);
+    }
+  }
+  return [...distinctProviders, ...repeatedProviders];
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  fallbackVoiceIds,
   genderFromVoiceId,
   listeningVoicePool,
   normalizeSpeechLocale,
@@ -45,6 +46,16 @@ describe("speech locale and voice routing", () => {
     expect(listeningVoicePool("en-GB", "male")[0]).toBe("bm_daniel");
     expect(listeningVoicePool("de-DE", "female")[0]).toBe("de-DE-Mia:MAI-Voice-2");
     expect(listeningVoicePool("de-DE", "male")[0]).toBe("de-DE-Klaus:MAI-Voice-2");
+  });
+
+  it("spreads recovery across different providers before retrying the same model", () => {
+    const plan = resolveSpeechPlan({
+      text: "A short British prompt",
+      voiceId: "bf_emma",
+      locale: "en-GB",
+      contentType: "speaking_prompt",
+    });
+    expect(fallbackVoiceIds(plan).slice(0, 2)).toEqual(["aura-2-pandora-en", "eve"]);
   });
 
   it("recognizes legacy male and female names", () => {

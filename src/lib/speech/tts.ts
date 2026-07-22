@@ -11,7 +11,7 @@ import {
 } from "@/lib/speech/profiles";
 
 const OPENROUTER_SPEECH_URL = "https://openrouter.ai/api/v1/audio/speech";
-const SYNTH_TIMEOUT_MS = 30_000;
+const SYNTH_TIMEOUT_MS = 10_000;
 const MAX_TRANSIENT_RETRIES = 1;
 
 const AZURE_FALLBACK_VOICES: Record<SpeechLocale, Record<SpeechGender, string>> = {
@@ -44,6 +44,11 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function synthesisSignal(signal?: AbortSignal): AbortSignal {
+  const timeout = AbortSignal.timeout(SYNTH_TIMEOUT_MS);
+  return signal ? AbortSignal.any([signal, timeout]) : timeout;
+}
+
 async function synthesizeWithOpenRouter(
   plan: SpeechPlan,
   signal?: AbortSignal,
@@ -68,7 +73,7 @@ async function synthesizeWithOpenRouter(
         response_format: "mp3",
         speed: plan.speed,
       }),
-      signal: signal ?? AbortSignal.timeout(SYNTH_TIMEOUT_MS),
+      signal: synthesisSignal(signal),
     });
 
     if (response.ok) {
