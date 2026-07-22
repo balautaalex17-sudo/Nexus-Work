@@ -29,7 +29,7 @@ export function IntegratedSourcePanel({
   source: IntegratedSource;
 }) {
   const t = useTranslations("practice.writing");
-  const { urls, status, failedKeys } = useListeningAudio(exercise);
+  const { urls, status, failedKeys, retry: retryAudio } = useListeningAudio(exercise);
   const src = source;
 
   const lineKeys = segmentLineKeys("lecture", src.lectureLines);
@@ -49,7 +49,7 @@ export function IntegratedSourcePanel({
 
       <section className="border-t border-dashed border-[#DED8CF] pt-6">
         <p className="eyebrow mb-3">{t("lecture")}</p>
-        <AudioStatusNotice status={status} />
+        <AudioStatusNotice status={status} onRetry={retryAudio} />
         {/* Independent conditionals (same as the other listening components):
             a failed TAIL keeps the loaded-prefix player mounted with the
             transcript alongside; only a fully-unplayable lecture drops to

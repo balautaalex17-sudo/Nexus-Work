@@ -9,7 +9,7 @@ import CheckmarkCircle02Icon from "@hugeicons/core-free-icons/CheckmarkCircle02I
 import VolumeHighIcon from "@hugeicons/core-free-icons/VolumeHighIcon";
 import Undo02Icon from "@hugeicons/core-free-icons/Undo02Icon";
 import { gradeReviewAction, undoReviewAction } from "@/actions/teaching";
-import { speakWordAction } from "@/actions/speaking";
+import { speakModelAction, speakWordAction } from "@/actions/speaking";
 import { buildCloze } from "@/lib/teaching/cloze";
 import type { VocabularyWord } from "@/lib/teaching/feedTypes";
 import {
@@ -87,7 +87,7 @@ export function FlashcardDeck({
   const [done, setDone] = useState(false);
   const [ratingPending, setRatingPending] = useState<RecallGrade | null>(null);
   const [undoPending, setUndoPending] = useState(false);
-  const [audioPending, setAudioPending] = useState(false);
+  const [audioPending, setAudioPending] = useState<"word" | "sentence" | null>(null);
   const [lastRating, setLastRating] = useState<LastRating | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [ratingCounts, setRatingCounts] = useState<Record<RecallGrade, number>>({ 1: 0, 3: 0, 4: 0, 5: 0 });
@@ -128,25 +128,37 @@ export function FlashcardDeck({
     setRatingCounts({ 1: 0, 3: 0, 4: 0, 5: 0 });
   }
 
-  async function listen() {
+  async function listen(kind: "word" | "sentence") {
     if (!current || audioLockRef.current) return;
     audioLockRef.current = true;
-    setAudioPending(true);
+    setAudioPending(kind);
     setError(null);
     try {
-      const result = await speakWordAction({ word: current.word });
+      const result =
+        kind === "word"
+          ? await speakWordAction({ word: current.word, language: current.language })
+          : await speakModelAction({
+              text: current.sentence,
+              language: current.language,
+              contentType: "sentence",
+            });
       if (!("url" in result)) {
         setError(t("audioError"));
         return;
       }
-      if (!audioRef.current) audioRef.current = new Audio();
-      audioRef.current.src = result.url;
-      await audioRef.current.play();
+      if (!audioRef.current) {
+        audioRef.current = new Audio();
+        audioRef.current.preload = "auto";
+      }
+      const audio = audioRef.current;
+      if (audio.src === result.url) audio.currentTime = 0;
+      else audio.src = result.url;
+      await audio.play();
     } catch {
       setError(t("audioError"));
     } finally {
       audioLockRef.current = false;
-      setAudioPending(false);
+      setAudioPending(null);
     }
   }
 
@@ -464,13 +476,15 @@ export function FlashcardDeck({
                 </div>
                 <button
                   type="button"
-                  onClick={() => void listen()}
-                  disabled={audioPending}
+                  onClick={() => void listen("word")}
+                  disabled={audioPending !== null}
                   className="flex min-h-11 flex-none items-center gap-2 rounded-lg border border-[#DED8CF] px-3 text-sm font-bold text-[#5D7052] transition-colors hover:border-[#5D7052] hover:bg-[#5D7052]/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5D7052] disabled:cursor-wait disabled:opacity-55 motion-reduce:transition-none"
                   aria-label={t("listenTo", { word: current.word })}
                 >
                   <HugeiconsIcon icon={VolumeHighIcon} size={18} strokeWidth={2} aria-hidden />
-                  <span className="hidden sm:inline">{audioPending ? t("audioLoading") : t("listen")}</span>
+                  <span className="hidden sm:inline">
+                    {audioPending === "word" ? t("audioLoading") : t("listen")}
+                  </span>
                 </button>
               </div>
 
@@ -495,9 +509,21 @@ export function FlashcardDeck({
 
               {current.sentence && (
                 <div className="mt-6 border-t border-[#DED8CF] pt-5">
-                  <p className="text-xs font-semibold text-[#676256]">
-                    {current.articleTitle ? t("fromSource", { title: current.articleTitle }) : t("sourceContext")}
-                  </p>
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-xs font-semibold text-[#676256]">
+                      {current.articleTitle ? t("fromSource", { title: current.articleTitle }) : t("sourceContext")}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => void listen("sentence")}
+                      disabled={audioPending !== null}
+                      className="flex min-h-11 flex-none items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold text-[#5D7052] transition-colors hover:bg-[#5D7052]/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5D7052] disabled:cursor-wait disabled:opacity-55 motion-reduce:transition-none"
+                      aria-label={t("listenToSentence")}
+                    >
+                      <HugeiconsIcon icon={VolumeHighIcon} size={16} strokeWidth={2} aria-hidden />
+                      {audioPending === "sentence" ? t("audioLoading") : t("listenSentence")}
+                    </button>
+                  </div>
                   <p className="mt-2 break-words text-sm leading-relaxed text-[#45403A]">“{current.sentence}”</p>
                 </div>
               )}

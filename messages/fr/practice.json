@@ -255,6 +255,7 @@
     "preparing": "Préparation de l'audio…",
     "preparingRest": "Préparation du reste de l'audio…",
     "unavailable": "Audio indisponible — lisez la transcription ci-dessous."
+    ,"retry": "Réessayer l'audio"
   },
   "player": {
     "play": "Lecture",
@@ -266,6 +267,8 @@
     "seek": "Avancer",
     "volume": "Volume",
     "buffering": "Chargement…"
+    ,"retry": "Réessayer"
+    ,"retryAudio": "Réessayer cet extrait audio"
   },
   "writing": {
     "task": "Tâche.",

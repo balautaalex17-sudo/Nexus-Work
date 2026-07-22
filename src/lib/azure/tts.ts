@@ -69,11 +69,12 @@ export class AzureSpeechError extends Error {
   }
 }
 
-interface SynthesizeParams {
+export interface AzureSynthesizeParams {
   text: string;
   voiceId: string;
   modelId?: string;
   signal?: AbortSignal;
+  speed?: number;
 }
 
 function sleep(ms: number): Promise<void> {
@@ -90,19 +91,25 @@ function escapeXml(text: string): string {
     .replace(/'/g, "&apos;");
 }
 
-function buildSsml(text: string, voiceName: string, lang: string): string {
+function buildSsml(text: string, voiceName: string, lang: string, speed: number): string {
+  const rate = `${Math.round((Math.min(2, Math.max(0.5, speed)) - 1) * 100)}%`;
   return (
-    `<speak version='1.0' xml:lang='${lang}'>` +
-    `<voice xml:lang='${lang}' name='${voiceName}'>${escapeXml(text)}</voice>` +
+    `<speak version='1.0' xmlns:mstts='http://www.w3.org/2001/mstts' xml:lang='${lang}'>` +
+    `<voice xml:lang='${lang}' name='${voiceName}'>` +
+    `<mstts:silence type='Leading-exact' value='35ms'/>` +
+    `<mstts:silence type='Tailing-exact' value='90ms'/>` +
+    `<prosody rate='${rate}'>${escapeXml(text)}</prosody>` +
+    `</voice>` +
     `</speak>`
   );
 }
 
-export async function synthesizeSpeech({
+export async function synthesizeAzureSpeech({
   text,
   voiceId,
   signal,
-}: SynthesizeParams): Promise<ArrayBuffer> {
+  speed = 1,
+}: AzureSynthesizeParams): Promise<ArrayBuffer> {
   const apiKey = process.env.AZURE_SPEECH_KEY;
   const region = process.env.AZURE_SPEECH_REGION;
   if (!apiKey || !region) {
@@ -117,7 +124,7 @@ export async function synthesizeSpeech({
   // Spanish; only fall back to the env / "en-GB" for a non-standard ShortName.
   const lang = localeFromVoiceId(resolvedVoice) ?? process.env.AZURE_VOICE_LANG ?? "en-GB";
   const url = `https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`;
-  const ssml = buildSsml(text, resolvedVoice, lang);
+  const ssml = buildSsml(text, resolvedVoice, lang, speed);
 
   let lastError: AzureSpeechError = new AzureSpeechError("Azure synthesis failed.");
 

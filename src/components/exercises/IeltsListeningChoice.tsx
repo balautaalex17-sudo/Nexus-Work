@@ -59,7 +59,7 @@ export function IeltsListeningChoice({
   const [localResults, setLocalResults] = useState<Record<string, boolean>>(results ?? {});
   const [retryingKey, setRetryingKey] = useState<string | null>(null);
 
-  const { urls: audioUrls, status: audioStatus, failedKeys } = useListeningAudio(exercise);
+  const { urls: audioUrls, status: audioStatus, failedKeys, retry: retryAudio } = useListeningAudio(exercise);
 
   // partId-aware so this renderer serves both ielts_listening_mcq and the DELE
   // listening MCQ slug, each showing its own heading/rubric/numbering.
@@ -83,7 +83,7 @@ export function IeltsListeningChoice({
     <>
       <ExerciseHeader partId={partId} title={data.title} reading />
 
-      <AudioStatusNotice status={audioStatus} />
+      <AudioStatusNotice status={audioStatus} onRetry={retryAudio} />
 
       <div className="paper-body reading-paper-body">
         <section className="reading-question-card">

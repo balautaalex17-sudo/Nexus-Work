@@ -563,6 +563,12 @@ section.landing-hero-fit {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .audio-spinner {
+    animation: none;
+  }
+}
+
 /* =========================================================
    Dashboard motion — entrance reveal + living blobs.
    Purely decorative; fully disabled under prefers-reduced-motion.

@@ -39,9 +39,8 @@ export function audioBlockKey(segmentId: string, blockIndex: number): string {
 }
 
 /**
- * Block-length caps. Azure F0 synth latency ≈ ~2s fixed + ~4.3ms/char
- * (measured 2026-07-16, active/listening-metrics.json), so an unbounded
- * same-speaker merge turns a ~2,800-char monologue into ONE ~13s call. Capping
+ * Block-length caps. Speech synthesis has a fixed request cost, so an unbounded
+ * same-speaker merge turns a long monologue into one slow call. Capping
  * blocks lets them synthesize in parallel; the segment's FIRST block gets a
  * smaller cap so the first playable clip lands fast (progressive playback).
  * Both caps are part of the client/server key contract — change them and every
@@ -100,7 +99,7 @@ function splitLongText(text: string, cap: number): string[] {
 /**
  * Group consecutive same-speaker lines of a segment into synthesis blocks,
  * bounded by MAX_BLOCK_CHARS (and FIRST_BLOCK_CHARS for the segment's first
- * block). Azure is called ONCE per block; capped blocks parallelize, and a
+ * block). The provider is called once per block; capped blocks parallelize, and a
  * small first block makes the first clip playable in ~2-3s cold instead of
  * ~13s for an unbounded monologue merge.
  *

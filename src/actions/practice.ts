@@ -169,9 +169,8 @@ export async function generateExerciseAction(
       // NOTE deliberately NO after() prewarm here: the listening player mounts
       // immediately after this response and fires its own progressive warm
       // (ensure-first + warm-remaining), so a generation-time prebake would
-      // just race those calls and double-synthesize every cold block —
-      // getOrCreateAudioUrl has no single-flight lock (evaluated + rejected
-      // 2026-07-16; pool FILL-time prebake is different: no user is racing it).
+      // just race those calls. The cache now collapses duplicate requests, but
+      // generation-time work would still spend unnecessary network round trips.
       return { exercise: exerciseSchema.parse(generated) };
     }
 

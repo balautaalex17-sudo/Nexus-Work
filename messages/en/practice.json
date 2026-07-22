@@ -255,6 +255,7 @@
     "preparing": "Preparing audio…",
     "preparingRest": "Preparing the rest of the audio…",
     "unavailable": "Audio unavailable — read the transcript below."
+    ,"retry": "Try audio again"
   },
   "player": {
     "play": "Play",
@@ -266,6 +267,8 @@
     "seek": "Seek",
     "volume": "Volume",
     "buffering": "Buffering…"
+    ,"retry": "Retry"
+    ,"retryAudio": "Retry this audio clip"
   },
   "writing": {
     "task": "Task.",

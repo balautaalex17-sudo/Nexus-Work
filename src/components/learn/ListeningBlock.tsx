@@ -1,62 +1,41 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { HugeiconsIcon } from "@hugeicons/react";
 import ChevronDownIcon from "@hugeicons/core-free-icons/ChevronDownIcon";
-import PauseIcon from "@hugeicons/core-free-icons/PauseIcon";
-import PlayIcon from "@hugeicons/core-free-icons/PlayIcon";
+import CircleArrowReload02Icon from "@hugeicons/core-free-icons/CircleArrowReload02Icon";
+import { speakModelAction } from "@/actions/speaking";
+import { SequencePlayer } from "@/components/exercises/listeningAudio";
 import { cn } from "@/lib/utils";
 import { listening } from "@/lib/teaching/stub";
 
-// The listening block — a first-class part of the loop (reuses the seekable
-// player aesthetic). Stub playback animates a progress bar; the transcript is
-// hidden by default (a visible transcript defeats listening) behind a toggle.
-
-const TOTAL_SEC = 18;
-
-function mmss(sec: number) {
-  const m = Math.floor(sec / 60);
-  const s = Math.floor(sec % 60);
-  return `${m}:${s.toString().padStart(2, "0")}`;
-}
+const AUDIO_KEY = "daily-session-listening";
 
 export function ListeningBlock({ onDone }: { onDone: () => void }) {
   const t = useTranslations("learn");
-  const [playing, setPlaying] = useState(false);
-  const [progress, setProgress] = useState(0); // 0..100
   const [showText, setShowText] = useState(false);
-  const timer = useRef<number | null>(null);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [audioStatus, setAudioStatus] = useState<"loading" | "ready" | "failed">("loading");
 
-  useEffect(
-    () => () => {
-      if (timer.current) window.clearInterval(timer.current);
-    },
-    [],
-  );
-
-  const toggle = () => {
-    if (playing) {
-      setPlaying(false);
-      if (timer.current) window.clearInterval(timer.current);
+  const prepareAudio = useCallback(async () => {
+    setAudioStatus("loading");
+    const result = await speakModelAction({
+      text: listening.lines.join(" "),
+      language: "en-GB",
+      contentType: "listening",
+    }).catch(() => null);
+    if (!result || !("url" in result)) {
+      setAudioStatus("failed");
       return;
     }
-    if (progress >= 100) setProgress(0);
-    setPlaying(true);
-    timer.current = window.setInterval(() => {
-      setProgress((p) => {
-        const next = p + 100 / (TOTAL_SEC * 10);
-        if (next >= 100) {
-          if (timer.current) window.clearInterval(timer.current);
-          setPlaying(false);
-          return 100;
-        }
-        return next;
-      });
-    }, 100);
-  };
+    setAudioUrl(result.url);
+    setAudioStatus("ready");
+  }, []);
 
-  const elapsed = Math.round((progress / 100) * TOTAL_SEC);
+  useEffect(() => {
+    void prepareAudio();
+  }, [prepareAudio]);
 
   return (
     <div>
@@ -64,36 +43,52 @@ export function ListeningBlock({ onDone }: { onDone: () => void }) {
       <h2 className="font-display text-2xl font-bold text-[#2C2C24]">{listening.title}</h2>
       <p className="text-sm text-[#676256]">{listening.speaker}</p>
 
-      <div className="audio-player mt-4">
-        <button
-          type="button"
-          className="audio-player__btn"
-          onClick={toggle}
-          aria-label={playing ? t("reader.pause") : t("reader.play")}
-        >
-          {playing ? <HugeiconsIcon icon={PauseIcon} size={15} strokeWidth={2.25} /> : <HugeiconsIcon icon={PlayIcon} size={15} strokeWidth={2.25} />}
-        </button>
-        <span className="audio-player__time">{mmss(elapsed)}</span>
-        <div className="h-1.5 min-w-[90px] flex-1 overflow-hidden rounded-full bg-[#E6DCCD]">
-          <div className="h-full rounded-full bg-[#5D7052]" style={{ width: `${progress}%` }} />
-        </div>
-        <span className="audio-player__time">{mmss(TOTAL_SEC)}</span>
+      <div className="mt-4" aria-live="polite">
+        {audioStatus === "loading" && (
+          <p className="flex min-h-11 items-center gap-2 text-sm font-semibold text-[#676256]">
+            <span className="audio-spinner" aria-hidden="true" />
+            {t("reader.narrationPreparing")}
+          </p>
+        )}
+        {audioStatus === "ready" && audioUrl && (
+          <SequencePlayer lineKeys={[AUDIO_KEY]} urls={{ [AUDIO_KEY]: audioUrl }} />
+        )}
+        {audioStatus === "failed" && (
+          <div className="flex flex-wrap items-center gap-2" role="alert">
+            <span className="text-sm font-semibold text-[#676256]">
+              {t("reader.narrationUnavailable")}
+            </span>
+            <button
+              type="button"
+              onClick={() => void prepareAudio()}
+              className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-bold text-[#5D7052] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5D7052]"
+            >
+              <HugeiconsIcon icon={CircleArrowReload02Icon} size={17} strokeWidth={2} aria-hidden />
+              {t("reader.narrationRetry")}
+            </button>
+          </div>
+        )}
       </div>
 
       <button
         type="button"
-        onClick={() => setShowText((v) => !v)}
-        className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[#5D7052]"
+        onClick={() => setShowText((visible) => !visible)}
+        className="mt-4 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-[#5D7052] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5D7052]"
       >
-        <HugeiconsIcon icon={ChevronDownIcon} size={14} strokeWidth={2} className={cn("transition-transform", showText && "rotate-180")} />
+        <HugeiconsIcon
+          icon={ChevronDownIcon}
+          size={14}
+          strokeWidth={2}
+          className={cn("transition-transform motion-reduce:transition-none", showText && "rotate-180")}
+        />
         {showText ? t("reader.hideTranscript") : t("reader.showTranscript")}
       </button>
 
       {showText && (
-        <div className="bubble-in mt-3 space-y-2 rounded-2xl border border-[#DED8CF]/70 bg-[#FEFEFA] p-4 text-[#45403A]">
-          {listening.lines.map((l, i) => (
-            <p key={i} className="m-0 text-[1.02rem] leading-relaxed">
-              {l}
+        <div className="bubble-in mt-3 space-y-2 rounded-2xl border border-[#DED8CF]/70 bg-[#FEFEFA] p-4 text-[#45403A] motion-reduce:animate-none">
+          {listening.lines.map((line, index) => (
+            <p key={index} className="m-0 text-[1.02rem] leading-relaxed">
+              {line}
             </p>
           ))}
         </div>

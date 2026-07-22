@@ -612,7 +612,7 @@ export function examLanguage(exam: Exam): ExamLanguage {
   return EXAM_REGISTRY[exam].language ?? "en";
 }
 
-/** Azure voice locale for an exam's listening/speaking audio (defaults en-GB). */
+/** Voice locale for an exam's listening/speaking audio (defaults en-GB). */
 export function examVoiceLocale(exam: Exam): string {
   return EXAM_REGISTRY[exam].voiceLocale ?? "en-GB";
 }

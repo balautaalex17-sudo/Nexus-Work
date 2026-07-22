@@ -9,16 +9,13 @@ import { consumeAiQuota, quotaErrorMessage } from "@/lib/security/rateLimit";
 import { runWithConcurrency } from "@/lib/concurrency";
 
 const DEFAULT_MAX_CHARS = 6000;
-const MODEL_ID = "azure-neural";
 
-// Azure F0 (free tier) synth latency measures ≈2s fixed + ~4.3ms/char, with
-// ZERO 429 throttles observed across 24 cold synth calls at concurrency 4 AND
-// 6 (measured 2026-07-16, active/listening-metrics.json). Default raised from
-// the earlier folklore value of 2 to a still-conservative 4 — the key is
-// shared across every user, and tts.ts still retries 429 with backoff as the
-// safety net regardless. Configurable via AZURE_SPEECH_CONCURRENCY for paid tiers.
+// Speech providers are shared across users. Four parallel blocks kept the first
+// clip responsive in the benchmark without creating an excessive request burst.
 const CONCURRENCY = (() => {
-  const raw = Number(process.env.AZURE_SPEECH_CONCURRENCY ?? 4);
+  const raw = Number(
+    process.env.SPEECH_TTS_CONCURRENCY ?? process.env.AZURE_SPEECH_CONCURRENCY ?? 4,
+  );
   return Number.isFinite(raw) && raw >= 1 ? Math.floor(raw) : 4;
 })();
 
@@ -126,7 +123,8 @@ async function synthesizeJobsFailSoft(jobs: AudioJob[]): Promise<SettledJob[]> {
       const url = await getOrCreateAudioUrl({
         text: job.text,
         voiceId: job.voiceId,
-        modelId: MODEL_ID,
+        locale: job.locale,
+        contentType: "listening",
       });
       return { key: job.lineKey, url };
     } catch (error) {
@@ -152,7 +150,12 @@ async function ensureFirstScope(jobs: AudioJob[]): Promise<EnsureListeningAudioR
   }
 
   const cacheHits = await runWithConcurrency(jobs, LOOKUP_CONCURRENCY, (job) =>
-    findCachedAudioUrl({ text: job.text, voiceId: job.voiceId, modelId: MODEL_ID }),
+    findCachedAudioUrl({
+      text: job.text,
+      voiceId: job.voiceId,
+      locale: job.locale,
+      contentType: "listening",
+    }),
   );
 
   const urls: Record<string, string> = {};
@@ -167,7 +170,8 @@ async function ensureFirstScope(jobs: AudioJob[]): Promise<EnsureListeningAudioR
       urls[first.lineKey] = await getOrCreateAudioUrl({
         text: first.text,
         voiceId: first.voiceId,
-        modelId: MODEL_ID,
+        locale: first.locale,
+        contentType: "listening",
       });
     } catch (error) {
       console.error(
