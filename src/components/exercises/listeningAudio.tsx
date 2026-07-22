@@ -50,10 +50,15 @@ export function useListeningAudio(exercise: Exercise) {
   const [urls, setUrls] = useState<Record<string, string> | null>(null);
   const [status, setStatus] = useState<AudioStatus>("warming");
   const [failedKeys, setFailedKeys] = useState<Set<string>>(() => new Set());
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => setAttempt((current) => current + 1), []);
 
   useEffect(() => {
     let cancelled = false;
     const timers: ReturnType<typeof setTimeout>[] = [];
+    setUrls(null);
+    setStatus("warming");
+    setFailedKeys(new Set());
 
     // Local trackers mirror the exposed state so every branch below can read
     // the CURRENT merged picture synchronously — the whole flow is one
@@ -207,10 +212,12 @@ export function useListeningAudio(exercise: Exercise) {
       cancelled = true;
       timers.forEach(clearTimeout);
     };
+    // Exercise is stable for the renderer's lifetime; `attempt` intentionally
+    // reruns the complete cache/synthesis state machine after a manual retry.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // warm once on mount; exercise is stable for the component's lifetime
+  }, [attempt]);
 
-  return { urls, status, failedKeys };
+  return { urls, status, failedKeys, retry };
 }
 
 /** Ordered audio-block keys for one segment (extract / monologue / interview). */
@@ -222,7 +229,13 @@ export function segmentLineKeys(
 }
 
 /** Shared warming / playable / failure status chip used by every listening part. */
-export function AudioStatusNotice({ status }: { status: AudioStatus }) {
+export function AudioStatusNotice({
+  status,
+  onRetry,
+}: {
+  status: AudioStatus;
+  onRetry?: () => void;
+}) {
   const t = useTranslations("practice.listeningStatus");
   if (status === "ready") return null;
 
@@ -242,7 +255,23 @@ export function AudioStatusNotice({ status }: { status: AudioStatus }) {
           color: "var(--ink-mid, #676256)",
         }}
       >
-        {t("unavailable")}
+        <span>{t("unavailable")}</span>
+        {onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            style={{
+              minHeight: 44,
+              border: 0,
+              background: "transparent",
+              color: "var(--sage-dark, #486040)",
+              fontWeight: 700,
+              cursor: "pointer",
+            }}
+          >
+            {t("retry")}
+          </button>
+        )}
       </div>
     );
   }
@@ -330,6 +359,7 @@ export function SequencePlayer({ lineKeys, urls, warming = false }: SequencePlay
   const [time, setTime] = useState(0); // position across the whole timeline
   const [playing, setPlaying] = useState(false);
   const [waiting, setWaiting] = useState(false); // playhead caught up to a not-yet-arrived block
+  const [mediaError, setMediaError] = useState(false);
   const [volume, setVolume] = useState(1);
   const [rate, setRate] = useState(1);
   const indexRef = useRef(0);
@@ -337,6 +367,7 @@ export function SequencePlayer({ lineKeys, urls, warming = false }: SequencePlay
   const pendingResumeRef = useRef(false);
   const waitingIndexRef = useRef<number | null>(null);
   const probedRef = useRef<Set<number>>(new Set());
+  const prefetchedRef = useRef<Map<number, HTMLAudioElement>>(new Map());
   const mountedRef = useRef(true);
 
   useEffect(
@@ -345,6 +376,8 @@ export function SequencePlayer({ lineKeys, urls, warming = false }: SequencePlay
       // Stop playback promptly on unmount (exercise switch) — without this a
       // beat of audio can keep playing until the node is garbage-collected.
       audioRef.current?.pause();
+      prefetchedRef.current.forEach((audio) => audio.removeAttribute("src"));
+      prefetchedRef.current.clear();
     },
     [],
   );
@@ -414,6 +447,21 @@ export function SequencePlayer({ lineKeys, urls, warming = false }: SequencePlay
     });
   }, [slots]);
 
+  // Once playback has begun, pre-buffer only the next clip. This smooths the
+  // block boundary without making optional tail audio compete with time to
+  // first play on a slow network.
+  useEffect(() => {
+    if (!playing) return;
+    const next = indexRef.current + 1;
+    const url = slots[next];
+    if (!url || prefetchedRef.current.has(next)) return;
+    const preload = new Audio();
+    preload.preload = "auto";
+    preload.src = url;
+    preload.load();
+    prefetchedRef.current.set(next, preload);
+  }, [playing, slots, time]);
+
   // Keep the element volume in sync (persists across src swaps).
   useEffect(() => {
     if (audioRef.current) audioRef.current.volume = volume;
@@ -435,8 +483,12 @@ export function SequencePlayer({ lineKeys, urls, warming = false }: SequencePlay
       const audio = audioRef.current;
       const url = slots[i];
       if (!audio || !url) return;
+      setMediaError(false);
       indexRef.current = i;
-      if (audio.src !== url) audio.src = url;
+      if (audio.src !== url) {
+        audio.src = url;
+        audio.load();
+      }
 
       const applyTime = () => {
         try {
@@ -576,6 +628,23 @@ export function SequencePlayer({ lineKeys, urls, warming = false }: SequencePlay
     if (audio) setTime(offsetOf(indexRef.current) + audio.currentTime);
   }, [offsetOf]);
 
+  const handleMediaError = useCallback(() => {
+    playingRef.current = false;
+    setPlaying(false);
+    setWaiting(false);
+    setMediaError(true);
+  }, []);
+
+  const retryMedia = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio || !slots[indexRef.current]) return;
+    const localTime = Math.max(0, time - offsetOf(indexRef.current));
+    audio.removeAttribute("src");
+    audio.load();
+    setMediaError(false);
+    loadClip(indexRef.current, localTime, true);
+  }, [loadClip, offsetOf, slots, time]);
+
   if (slots.length === 0) return null;
 
   const seekDisabled = loadedDuration <= 0;
@@ -587,7 +656,10 @@ export function SequencePlayer({ lineKeys, urls, warming = false }: SequencePlay
         ref={audioRef}
         onEnded={handleEnded}
         onTimeUpdate={handleTimeUpdate}
-        preload="metadata"
+        onWaiting={() => setWaiting(true)}
+        onPlaying={() => setWaiting(false)}
+        onError={handleMediaError}
+        preload="auto"
         style={{ display: "none" }}
       />
       <button
@@ -665,6 +737,18 @@ export function SequencePlayer({ lineKeys, urls, warming = false }: SequencePlay
         >
           <span className="audio-spinner" aria-hidden="true" /> {t("buffering")}
         </span>
+      ) : null}
+      {mediaError ? (
+        <button
+          type="button"
+          className="audio-player__btn"
+          onClick={retryMedia}
+          aria-label={t("retryAudio")}
+          title={t("retryAudio")}
+          style={{ width: "auto", minWidth: 72, padding: "0 10px", fontSize: 12, fontWeight: 700 }}
+        >
+          {t("retry")}
+        </button>
       ) : null}
     </div>
   );

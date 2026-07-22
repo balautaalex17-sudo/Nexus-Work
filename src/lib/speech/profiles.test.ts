@@ -1,0 +1,83 @@
+import { describe, expect, it } from "vitest";
+import {
+  genderFromVoiceId,
+  listeningVoicePool,
+  normalizeSpeechLocale,
+  normalizeSpeechText,
+  resolveSpeechPlan,
+} from "./profiles";
+
+describe("speech locale and voice routing", () => {
+  it.each([
+    ["en", "en-GB"],
+    ["en-US", "en-US"],
+    ["es", "es-ES"],
+    ["fr", "fr-FR"],
+    ["de", "de-DE"],
+  ] as const)("routes %s to %s", (input, expected) => {
+    expect(normalizeSpeechLocale(input)).toBe(expected);
+  });
+
+  it("maps a legacy Azure male voice to the benchmarked locale-specific pool", () => {
+    const plan = resolveSpeechPlan({
+      text: "Guten Morgen",
+      voiceId: "de-DE-FlorianMultilingualNeural",
+      contentType: "listening",
+    });
+    expect(plan.locale).toBe("de-DE");
+    expect(plan.gender).toBe("male");
+    expect(plan.voice).toBe(listeningVoicePool("de-DE", "male")[0]);
+  });
+
+  it("preserves a selected OpenRouter voice", () => {
+    const plan = resolveSpeechPlan({
+      text: "Bonjour",
+      voiceId: "fr-FR-Marc:MAI-Voice-2",
+      locale: "fr-FR",
+      contentType: "listening",
+    });
+    expect(plan.model).toBe("microsoft/mai-voice-2");
+    expect(plan.voice).toBe("fr-FR-Marc:MAI-Voice-2");
+  });
+
+  it("recognizes legacy male and female names", () => {
+    expect(genderFromVoiceId("en-GB-RyanNeural")).toBe("male");
+    expect(genderFromVoiceId("es-ES-XimenaMultilingualNeural")).toBe("female");
+  });
+});
+
+describe("speech text normalization", () => {
+  it("preserves accents and expands initialisms without lowercasing", () => {
+    expect(normalizeSpeechText("Élodie read the BBC résumé", "en-GB", "sentence")).toBe(
+      "Élodie read the B B C résumé.",
+    );
+  });
+
+  it("does not mistake an uppercase accented word for an initialism", () => {
+    expect(normalizeSpeechText("ÉTÉ ÜBER BBC", "fr-FR", "sentence")).toBe(
+      "ÉTÉ ÜBER B B C.",
+    );
+  });
+
+  it("expands locale-specific symbols and abbreviations", () => {
+    expect(normalizeSpeechText("Dr. Álvarez scored 50%", "es-ES", "sentence")).toBe(
+      "Doctor Álvarez scored 50 por ciento.",
+    );
+    expect(normalizeSpeechText("It cost £12.50", "en-GB", "sentence")).toBe(
+      "It cost 12.50 pounds.",
+    );
+  });
+
+  it("normalizes whitespace and gives short clips a clean ending", () => {
+    expect(normalizeSpeechText("  über\n  ", "de-DE", "vocabulary")).toBe("über.");
+    expect(normalizeSpeechText('“écureuil”', "fr-FR", "vocabulary")).toBe("écureuil.");
+  });
+
+  it("changes cache identity when case or content profile changes", () => {
+    const word = resolveSpeechPlan({ text: "Polish", locale: "en", contentType: "vocabulary" });
+    const lowercase = resolveSpeechPlan({ text: "polish", locale: "en", contentType: "vocabulary" });
+    const sentence = resolveSpeechPlan({ text: "Polish", locale: "en", contentType: "sentence" });
+    expect(word.cacheIdentity).not.toBe(lowercase.cacheIdentity);
+    expect(word.cacheIdentity).not.toBe(sentence.cacheIdentity);
+  });
+});

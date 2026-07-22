@@ -1,22 +1,18 @@
 import "server-only";
 
 import crypto from "crypto";
-import { synthesizeSpeech } from "@/lib/azure/tts";
+import { resolveSpeechPlan, type SpeechContentType } from "@/lib/speech/profiles";
+import { synthesizeSpeech } from "@/lib/speech/tts";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-// Public, content-addressed cache for reusable speaking assets: examiner TTS
-// clips and Part 2 generated photos. Same approach as the listening audio cache
-// (lib/listening/audioCache.ts) — HEAD the CDN URL, synthesize/generate on miss,
-// upload once, serve the stable public URL to everyone. Candidate recordings do
-// NOT go here (they are per-user and live in the private speaking-recordings
-// bucket); only non-sensitive, reusable assets belong in this cache.
 const BUCKET = "speaking-media";
+const inFlight = new Map<string, Promise<string>>();
 
 function sha256(input: string): string {
   return crypto.createHash("sha256").update(input).digest("hex");
 }
 
-function normalize(text: string): string {
+function normalizeImagePrompt(text: string): string {
   return text.toLowerCase().trim().replace(/\s+/g, " ");
 }
 
@@ -27,9 +23,9 @@ function publicUrl(path: string): string {
 }
 
 interface CacheParams {
-  hashInput: string; // stable identity of the asset (already model-scoped below)
-  ext: string; // "mp3" | "png"
-  contentType: string; // "audio/mpeg" | "image/png"
+  hashInput: string;
+  ext: "mp3" | "png";
+  contentType: "audio/mpeg" | "image/png";
   kind: "tts" | "image";
   model: string;
   charCount?: number;
@@ -48,67 +44,68 @@ async function getOrCreateMedia({
   const hash = sha256(`${kind}|${model}|${hashInput}`);
   const path = `${hash}.${ext}`;
   const url = publicUrl(path);
+  const existing = inFlight.get(path);
+  if (existing) return existing;
 
-  // Cache hit: HEAD the public CDN URL — no bytes downloaded, no API call.
-  const head = await fetch(url, { method: "HEAD" });
-  if (head.ok) return url;
+  const pending = (async () => {
+    const head = await fetch(url, { method: "HEAD" });
+    if (head.ok) return url;
 
-  // Cache miss: produce the bytes (synthesize / generate) and upload once.
-  const bytes = await produce();
+    const bytes = await produce();
+    const admin = createAdminClient();
+    const { error } = await admin.storage.from(BUCKET).upload(path, bytes, {
+      contentType,
+      upsert: true,
+    });
+    if (error) throw new Error(`Speaking media upload failed: ${error.message}`);
 
-  const admin = createAdminClient();
-  const { error } = await admin.storage.from(BUCKET).upload(path, bytes, {
-    contentType,
-    upsert: true,
+    void (async () => {
+      try {
+        await admin.from("speaking_media").upsert({
+          hash,
+          kind,
+          model,
+          char_count: charCount ?? null,
+          last_used_at: new Date().toISOString(),
+        });
+      } catch {
+        // Metadata is non-critical.
+      }
+    })();
+    return url;
+  })().finally(() => {
+    if (inFlight.get(path) === pending) inFlight.delete(path);
   });
-  if (error) {
-    throw new Error(`Speaking media upload failed: ${error.message}`);
-  }
-
-  // Best-effort metadata upsert for cost/observability (non-critical).
-  void (async () => {
-    try {
-      await admin.from("speaking_media").upsert({
-        hash,
-        kind,
-        model,
-        char_count: charCount ?? null,
-        last_used_at: new Date().toISOString(),
-      });
-    } catch {
-      // ignore
-    }
-  })();
-
-  return url;
+  inFlight.set(path, pending);
+  return pending;
 }
 
-/** Stable public CDN URL for an examiner TTS line (synthesized once). */
+/** Stable public CDN URL for a reusable spoken line. */
 export async function getOrCreateExaminerAudioUrl({
   text,
   voiceId,
-  modelId,
+  locale,
+  contentType = "speaking_prompt",
 }: {
   text: string;
-  voiceId: string;
-  modelId: string;
+  voiceId?: string;
+  locale?: string;
+  contentType?: SpeechContentType;
+  modelId?: string;
 }): Promise<string> {
+  const plan = resolveSpeechPlan({ text, voiceId, locale, contentType });
   return getOrCreateMedia({
-    hashInput: `${voiceId}|${normalize(text)}`,
+    hashInput: plan.cacheIdentity,
     ext: "mp3",
     contentType: "audio/mpeg",
     kind: "tts",
-    model: modelId,
-    charCount: text.length,
-    produce: () => synthesizeSpeech({ text, voiceId, modelId }),
+    model: plan.model,
+    charCount: plan.text.length,
+    produce: () => synthesizeSpeech({ text, voiceId, locale, contentType }),
   });
 }
 
-/**
- * Stable public CDN URL for a generated exam photo. `produce` returns the image
- * bytes (the caller owns the image-gen API call); the cache keys on the prompt
- * so the same scene description is generated once.
- */
+/** Stable public CDN URL for a generated exam photo. */
 export async function getOrCreateImageUrl({
   prompt,
   model,
@@ -119,7 +116,7 @@ export async function getOrCreateImageUrl({
   produce: () => Promise<ArrayBuffer>;
 }): Promise<string> {
   return getOrCreateMedia({
-    hashInput: normalize(prompt),
+    hashInput: normalizeImagePrompt(prompt),
     ext: "png",
     contentType: "image/png",
     kind: "image",

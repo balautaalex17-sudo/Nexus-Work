@@ -1,4 +1,5 @@
 import type { Exercise } from "@/lib/exercises/types";
+import { examVoiceLocale } from "@/lib/exams/registry";
 import { listeningSegments, segmentAudioBlocks } from "@/lib/listening/audioKeys";
 import { voiceForSpeaker } from "@/lib/listening/voices";
 
@@ -6,6 +7,7 @@ export interface AudioJob {
   lineKey: string;
   text: string;
   voiceId: string;
+  locale: string;
 }
 
 /**
@@ -19,6 +21,7 @@ export interface AudioJob {
  */
 export function collectListeningAudioJobs(exercise: Exercise): AudioJob[] {
   const jobs: AudioJob[] = [];
+  const locale = examVoiceLocale(exercise.exam);
 
   for (const segment of listeningSegments(exercise)) {
     for (const block of segmentAudioBlocks(segment.id, segment.lines)) {
@@ -29,12 +32,13 @@ export function collectListeningAudioJobs(exercise: Exercise): AudioJob[] {
         };
       const voiceId =
         ("voiceId" in speaker && speaker.voiceId) ||
-        voiceForSpeaker(speaker, segment.speakers);
+        voiceForSpeaker(speaker, segment.speakers, locale);
 
       jobs.push({
         lineKey: block.key,
         text: block.text,
         voiceId,
+        locale,
       });
     }
   }

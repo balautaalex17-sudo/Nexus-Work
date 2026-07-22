@@ -12,7 +12,7 @@ export default function AudioAuditPage() {
       <p className="eyebrow">Preview QA</p>
       <h1 className="mt-2 font-display text-3xl font-bold text-[#2C2C24]">Audio quality lab</h1>
       <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#676256]">
-        Fixed multilingual samples rendered with the deployed Azure Speech configuration. This route is unavailable in production and accepts only the test account.
+        Fixed multilingual samples rendered through the revised, benchmark-selected speech pipeline. This route is unavailable in production and accepts only the test account.
       </p>
       <div className="mt-6">
         <AudioAuditLab />

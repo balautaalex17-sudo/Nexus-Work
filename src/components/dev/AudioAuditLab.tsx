@@ -78,6 +78,9 @@ export function AudioAuditLab() {
                         {row.locale} · {row.kind}
                       </p>
                       <p className="mt-1 text-sm font-bold text-[#2C2C24]">{row.voiceId}</p>
+                      <p className="mt-0.5 text-xs font-semibold text-[#676256]">
+                        {row.provider} · {row.rank}
+                      </p>
                     </div>
                     <span className="text-xs font-semibold tabular-nums text-[#676256]">
                       {row.latencyMs} ms

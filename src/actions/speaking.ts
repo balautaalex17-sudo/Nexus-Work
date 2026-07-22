@@ -21,6 +21,12 @@ import { speakingRubricSpec } from "@/lib/exercises/speakingRubric";
 import { examVoiceLocale } from "@/lib/exams/registry";
 import { consumeAiQuota, quotaErrorMessage } from "@/lib/security/rateLimit";
 import { safeActionError } from "@/lib/errors";
+import {
+  SPEECH_CONTENT_TYPES,
+  listeningVoicePool,
+  voiceForContent,
+  type SpeechContentType,
+} from "@/lib/speech/profiles";
 
 const RECORDINGS_BUCKET = "speaking-recordings";
 // Decoded-audio ceiling (must stay under the server-action body limit set in
@@ -28,43 +34,14 @@ const RECORDINGS_BUCKET = "speaking-recordings";
 const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
 
 function examinerVoiceId(locale = "en-GB"): string {
-  if (locale === "es-ES") {
-    return (process.env.SPEAKING_VOICE_ES_EXAMINER ?? "").trim() || "es-ES-XimenaMultilingualNeural";
-  }
-  if (locale === "fr-FR") {
-    return (process.env.SPEAKING_VOICE_FR_EXAMINER ?? "").trim() || "fr-FR-VivienneMultilingualNeural";
-  }
-  if (locale === "de-DE") {
-    return (process.env.SPEAKING_VOICE_DE_EXAMINER ?? "").trim() || "de-DE-SeraphinaMultilingualNeural";
-  }
-  if (locale === "en-US") {
-    return (process.env.SPEAKING_VOICE_US_EXAMINER ?? "").trim() || "en-US-AvaMultilingualNeural";
-  }
-  const configured = (process.env.AZURE_VOICE_NARRATOR ?? "").split(",")[0]?.trim();
-  // Multilingual neural (female): natural-sounding AND fast on F0. DragonHD is the
-  // most natural tier but ~6x slower (past the synth timeout) and not in the free
-  // quota, so the examiner audio would fail and degrade to text.
-  return configured || "en-GB-AdaMultilingualNeural";
+  return voiceForContent(locale, "speaking_prompt", "female");
 }
 
 // A distinct voice for the simulated Part 3 peer so the candidate can tell it apart
 // from the examiner. Locale-aware (es-ES for DELE); defaults in code (no required
 // new env var).
 function peerVoiceId(locale = "en-GB"): string {
-  if (locale === "es-ES") {
-    return (process.env.SPEAKING_VOICE_ES_PEER ?? "").trim() || "es-ES-AlvaroNeural";
-  }
-  if (locale === "fr-FR") {
-    return (process.env.SPEAKING_VOICE_FR_PEER ?? "").trim() || "fr-FR-RemyMultilingualNeural";
-  }
-  if (locale === "de-DE") {
-    return (process.env.SPEAKING_VOICE_DE_PEER ?? "").trim() || "de-DE-FlorianMultilingualNeural";
-  }
-  const configured = (process.env.SPEAKING_PEER_VOICE ?? "").split(",")[0]?.trim();
-  // Multilingual neural male — natural like the examiner, but a distinct voice and
-  // gender from the (female) examiner so the candidate can tell the peer apart. Fast
-  // tier for the same F0 reason as the examiner voice.
-  return configured || "en-GB-OllieMultilingualNeural";
+  return listeningVoicePool(locale, "male")[0];
 }
 
 // Conversation roles: examiner, the human candidate, and (Part 3 only) a
@@ -308,7 +285,8 @@ export async function speakingTurnAction(input: unknown): Promise<SpeakingTurnRe
       examinerAudioUrl = await getOrCreateExaminerAudioUrl({
         text: examinerText,
         voiceId: speaker === "peer" ? peerVoiceId(voiceLocale) : examinerVoiceId(voiceLocale),
-        modelId: "azure-neural",
+        locale: voiceLocale,
+        contentType: "speaking_prompt",
       });
     } catch (ttsError) {
       console.error("speakingTurnAction TTS failed:", ttsError);
@@ -402,7 +380,8 @@ export async function speakingOpeningAction(
     audioUrl = await getOrCreateExaminerAudioUrl({
       text,
       voiceId: examinerVoiceId(examVoiceLocale(exercise.exam)),
-      modelId: "azure-neural",
+      locale: examVoiceLocale(exercise.exam),
+      contentType: "speaking_prompt",
     });
   } catch (error) {
     console.error("speakingOpeningAction TTS failed:", error);
@@ -516,7 +495,13 @@ export async function gradeSpeakingAction(
 // Phase 4: synthesize a single word/short phrase so the pronunciation heatmap
 // can "tap a word to hear the model". Reuses the examiner voice + content-hash
 // TTS cache, so repeated taps of the same word are free.
-const speakTextSchema = z.object({ text: z.string().trim().min(1).max(600) });
+const speakTextSchema = z.object({
+  text: z.string().trim().min(1).max(600),
+  language: z
+    .enum(["en", "es", "fr", "de", "en-GB", "en-US", "es-ES", "fr-FR", "de-DE"])
+    .default("en"),
+  contentType: z.enum(SPEECH_CONTENT_TYPES).default("sentence"),
+});
 
 async function synthesizeText(input: unknown): Promise<{ url: string } | { error: string }> {
   const parsed = speakTextSchema.safeParse(input);
@@ -533,8 +518,8 @@ async function synthesizeText(input: unknown): Promise<{ url: string } | { error
 
     const url = await getOrCreateExaminerAudioUrl({
       text: parsed.data.text,
-      voiceId: examinerVoiceId(),
-      modelId: "azure-neural",
+      locale: parsed.data.language,
+      contentType: parsed.data.contentType,
     });
     return { url };
   } catch (error) {
@@ -543,13 +528,28 @@ async function synthesizeText(input: unknown): Promise<{ url: string } | { error
 }
 
 /** Synthesize a single word/short phrase for the pronunciation heatmap. */
-export async function speakWordAction(input: { word: string }): Promise<{ url: string } | { error: string }> {
-  return synthesizeText({ text: input?.word });
+export async function speakWordAction(input: {
+  word: string;
+  language?: string;
+}): Promise<{ url: string } | { error: string }> {
+  return synthesizeText({
+    text: input?.word,
+    language: input?.language,
+    contentType: "vocabulary",
+  });
 }
 
 /** Synthesize a model answer for the shadowing loop. */
-export async function speakModelAction(input: { text: string }): Promise<{ url: string } | { error: string }> {
-  return synthesizeText({ text: input?.text });
+export async function speakModelAction(input: {
+  text: string;
+  language?: string;
+  contentType?: SpeechContentType;
+}): Promise<{ url: string } | { error: string }> {
+  return synthesizeText({
+    text: input?.text,
+    language: input?.language,
+    contentType: input?.contentType ?? "shadowing",
+  });
 }
 
 // Phase 4 (U5/U6): assess one recorded utterance against a reference (a stress

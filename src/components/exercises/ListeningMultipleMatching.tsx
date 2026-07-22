@@ -60,7 +60,7 @@ export function ListeningMultipleMatching({
   const [localResults, setLocalResults] = useState<Record<string, boolean>>(results ?? {});
   const [retryingKey, setRetryingKey] = useState<string | null>(null);
 
-  const { urls: audioUrls, status: audioStatus, failedKeys } = useListeningAudio(exercise);
+  const { urls: audioUrls, status: audioStatus, failedKeys, retry: retryAudio } = useListeningAudio(exercise);
 
   // partId-aware so this renderer serves both listening_part3 and the DELE
   // matching slug, each showing its own (English vs Spanish) heading/numbering.
@@ -81,7 +81,7 @@ export function ListeningMultipleMatching({
     <>
       <ExerciseHeader partId={partId} title={data.title} reading />
 
-      <AudioStatusNotice status={audioStatus} />
+      <AudioStatusNotice status={audioStatus} onRetry={retryAudio} />
 
       <div className="paper-body reading-paper-body">
         {/* Shared option list A-H */}

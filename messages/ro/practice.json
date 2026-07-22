@@ -255,6 +255,7 @@
     "preparing": "Se pregătește audio…",
     "preparingRest": "Se pregătește restul audio…",
     "unavailable": "Audio indisponibil — citește transcrierea de mai jos."
+    ,"retry": "Încearcă sunetul din nou"
   },
   "player": {
     "play": "Redă",
@@ -266,6 +267,8 @@
     "seek": "Derulează",
     "volume": "Volum",
     "buffering": "Se încarcă…"
+    ,"retry": "Reîncearcă"
+    ,"retryAudio": "Reîncearcă acest fragment audio"
   },
   "writing": {
     "task": "Sarcină.",

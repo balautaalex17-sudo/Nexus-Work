@@ -57,7 +57,7 @@ export function IeltsListeningCompletion({
   const [localResults, setLocalResults] = useState<Record<string, boolean>>(results ?? {});
   const [retryingKey, setRetryingKey] = useState<string | null>(null);
 
-  const { urls: audioUrls, status: audioStatus, failedKeys } = useListeningAudio(exercise);
+  const { urls: audioUrls, status: audioStatus, failedKeys, retry: retryAudio } = useListeningAudio(exercise);
 
   const range = PART_QUESTION_RANGE.ielts_listening_completion;
   const isReview = mode === "review";
@@ -80,7 +80,7 @@ export function IeltsListeningCompletion({
     <>
       <ExerciseHeader partId="ielts_listening_completion" title={data.title} reading />
 
-      <AudioStatusNotice status={audioStatus} />
+      <AudioStatusNotice status={audioStatus} onRetry={retryAudio} />
 
       <div className="paper-body reading-paper-body">
         <section className="reading-question-card">

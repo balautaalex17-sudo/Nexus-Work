@@ -77,7 +77,12 @@ export async function prebakeExerciseMedia(exercise: Exercise): Promise<void> {
     }
 
     await runWithConcurrency(jobs, ttsConcurrency(), (job) =>
-      getOrCreateAudioUrl({ text: job.text, voiceId: job.voiceId, modelId: "azure-neural" }),
+      getOrCreateAudioUrl({
+        text: job.text,
+        voiceId: job.voiceId,
+        locale: job.locale,
+        contentType: "listening",
+      }),
     );
   } catch (error) {
     console.warn("[pool] media pre-bake failed (row ships cold)", {

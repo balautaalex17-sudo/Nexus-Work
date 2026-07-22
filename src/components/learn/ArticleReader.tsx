@@ -32,6 +32,7 @@ import { ComprehensionCheck } from "@/components/learn/reader/ComprehensionCheck
 import { StayInformedCard } from "@/components/learn/portal/StayInformedCard";
 import { PerfMarker } from "@/components/dev/PerfMarker";
 import { BackLink } from "@/components/ui/BackLink";
+import { ArticleNarration } from "@/components/learn/ArticleNarration";
 
 // The article reader opened from a feed card: a real, AI-leveled news story at the
 // learner's CEFR level. Tap ANY word (headings, bullets, quote included) for an
@@ -290,6 +291,8 @@ export function ArticleReader({
             saved={saved}
             onToggleSave={toggleArticleSave}
           />
+
+          <ArticleNarration articleId={articleId} />
 
           {article.image && !imgFailed && (
             <div className="mt-5">

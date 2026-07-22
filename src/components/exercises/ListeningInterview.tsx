@@ -62,7 +62,7 @@ export function ListeningInterview({
   const [localResults, setLocalResults] = useState<Record<string, boolean>>(results ?? {});
   const [retryingKey, setRetryingKey] = useState<string | null>(null);
 
-  const { urls: audioUrls, status: audioStatus, failedKeys } = useListeningAudio(exercise);
+  const { urls: audioUrls, status: audioStatus, failedKeys, retry: retryAudio } = useListeningAudio(exercise);
 
   const range = PART_QUESTION_RANGE.listening_part4;
   const isReview = mode === "review";
@@ -83,7 +83,7 @@ export function ListeningInterview({
     <>
       <ExerciseHeader partId="listening_part4" title={data.title} reading />
 
-      <AudioStatusNotice status={audioStatus} />
+      <AudioStatusNotice status={audioStatus} onRetry={retryAudio} />
 
       <div className="paper-body reading-paper-body">
         <section className="reading-question-card" style={{ marginBottom: 16 }}>
