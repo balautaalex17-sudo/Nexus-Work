@@ -40,6 +40,13 @@ describe("speech locale and voice routing", () => {
     expect(plan.voice).toBe("fr-FR-Marc:MAI-Voice-2");
   });
 
+  it("uses blind-test winners with closely matched dialogue loudness", () => {
+    expect(listeningVoicePool("en-GB", "female")[0]).toBe("bf_emma");
+    expect(listeningVoicePool("en-GB", "male")[0]).toBe("bm_daniel");
+    expect(listeningVoicePool("de-DE", "female")[0]).toBe("de-DE-Mia:MAI-Voice-2");
+    expect(listeningVoicePool("de-DE", "male")[0]).toBe("de-DE-Klaus:MAI-Voice-2");
+  });
+
   it("recognizes legacy male and female names", () => {
     expect(genderFromVoiceId("en-GB-RyanNeural")).toBe("male");
     expect(genderFromVoiceId("es-ES-XimenaMultilingualNeural")).toBe("female");
@@ -64,8 +71,17 @@ describe("speech text normalization", () => {
       "Doctor Álvarez scored 50 por ciento.",
     );
     expect(normalizeSpeechText("It cost £12.50", "en-GB", "sentence")).toBe(
-      "It cost 12.50 pounds.",
+      "It cost 12 pounds and 50 pence.",
     );
+  });
+
+  it.each([
+    ["Costó 1.250,50 euros", "es-ES", "Costó 1250 euros con 50 céntimos."],
+    ["Il coûtait 1 250,50 €", "fr-FR", "Il coûtait 1250 euros et 50 centimes."],
+    ["Es kostete € 1.250,50", "de-DE", "Es kostete 1250 Euro und 50 Cent."],
+    ["It cost $1,250.50", "en-US", "It cost 1250 dollars and 50 cents."],
+  ] as const)("disambiguates money for %s", (input, locale, expected) => {
+    expect(normalizeSpeechText(input, locale, "sentence")).toBe(expected);
   });
 
   it("normalizes whitespace and gives short clips a clean ending", () => {

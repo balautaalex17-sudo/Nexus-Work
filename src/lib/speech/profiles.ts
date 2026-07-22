@@ -1,4 +1,4 @@
-export const SPEECH_PIPELINE_VERSION = "openrouter-speech-v2-2026-07-22";
+export const SPEECH_PIPELINE_VERSION = "openrouter-speech-v5-2026-07-22";
 export const SPEECH_OUTPUT_FORMAT = "mp3";
 
 export const SPEECH_LOCALES = ["en-GB", "en-US", "es-ES", "fr-FR", "de-DE"] as const;
@@ -27,6 +27,9 @@ const VOICES = [
   { id: "aura-2-pandora-en", model: "deepgram/aura-2", provider: "deepgram", locale: "en-GB", gender: "female" },
   { id: "aura-2-draco-en", model: "deepgram/aura-2", provider: "deepgram", locale: "en-GB", gender: "male" },
   { id: "bf_emma", model: "hexgrad/kokoro-82m", provider: "kokoro", locale: "en-GB", gender: "female" },
+  { id: "bf_lily", model: "hexgrad/kokoro-82m", provider: "kokoro", locale: "en-GB", gender: "female" },
+  { id: "bm_daniel", model: "hexgrad/kokoro-82m", provider: "kokoro", locale: "en-GB", gender: "male" },
+  { id: "bm_fable", model: "hexgrad/kokoro-82m", provider: "kokoro", locale: "en-GB", gender: "male" },
   { id: "bm_george", model: "hexgrad/kokoro-82m", provider: "kokoro", locale: "en-GB", gender: "male" },
   { id: "aura-2-thalia-en", model: "deepgram/aura-2", provider: "deepgram", locale: "en-US", gender: "female" },
   { id: "aura-2-arcas-en", model: "deepgram/aura-2", provider: "deepgram", locale: "en-US", gender: "male" },
@@ -47,8 +50,8 @@ const VOICE_BY_ID = new Map<string, SpeechVoice>(VOICES.map((voice) => [voice.id
 
 const LISTENING_POOLS: Record<SpeechLocale, Record<SpeechGender, readonly string[]>> = {
   "en-GB": {
-    female: ["aura-2-pandora-en", "bf_emma"],
-    male: ["aura-2-draco-en", "bm_george"],
+    female: ["bf_emma", "bf_lily", "aura-2-pandora-en"],
+    male: ["bm_daniel", "bm_fable", "aura-2-draco-en"],
   },
   "en-US": { female: ["eve", "ara"], male: ["rex", "leo"] },
   "es-ES": { female: ["eve", "ara"], male: ["rex", "leo"] },
@@ -58,17 +61,17 @@ const LISTENING_POOLS: Record<SpeechLocale, Record<SpeechGender, readonly string
   },
   "de-DE": {
     female: ["de-DE-Mia:MAI-Voice-2", "eve"],
-    male: ["de-DE-Klaus:MAI-Voice-2", "rex"],
+    male: ["de-DE-Klaus:MAI-Voice-2", "leo"],
   },
 };
 
 const NARRATORS: Record<SpeechLocale, Record<Exclude<SpeechContentType, "listening">, string>> = {
   "en-GB": {
     vocabulary: "bf_emma",
-    sentence: "aura-2-pandora-en",
-    article: "aura-2-pandora-en",
-    speaking_prompt: "aura-2-pandora-en",
-    shadowing: "aura-2-pandora-en",
+    sentence: "bf_emma",
+    article: "bf_emma",
+    speaking_prompt: "bf_emma",
+    shadowing: "bf_emma",
   },
   "en-US": {
     vocabulary: "en-US-Harper:MAI-Voice-2",
@@ -185,6 +188,50 @@ function expandInitialisms(text: string): string {
   );
 }
 
+function spokenMoney(
+  whole: string,
+  fraction: string | undefined,
+  unit: string,
+  fractionalUnit: string,
+  joiner: string,
+  groupingPattern: RegExp,
+): string {
+  const integer = whole.replace(groupingPattern, "").replace(/^0+(?=\d)/, "") || "0";
+  const cents = fraction?.padEnd(2, "0").slice(0, 2);
+  return cents && Number(cents) > 0
+    ? `${integer} ${unit} ${joiner} ${cents} ${fractionalUnit}`
+    : `${integer} ${unit}`;
+}
+
+function expandMoney(text: string, locale: SpeechLocale): string {
+  if (locale === "en-GB" || locale === "en-US") {
+    let result = text.replace(
+      /£\s*(\d{1,3}(?:,\d{3})*|\d+)(?:\.(\d{1,2}))?/g,
+      (_match, whole: string, fraction: string | undefined) =>
+        spokenMoney(whole, fraction, "pounds", "pence", "and", /,/g),
+    );
+    result = result.replace(
+      /\$\s*(\d{1,3}(?:,\d{3})*|\d+)(?:\.(\d{1,2}))?/g,
+      (_match, whole: string, fraction: string | undefined) =>
+        spokenMoney(whole, fraction, "dollars", "cents", "and", /,/g),
+    );
+    return result;
+  }
+
+  const words = {
+    "es-ES": { unit: "euros", fractionalUnit: "céntimos", joiner: "con" },
+    "fr-FR": { unit: "euros", fractionalUnit: "centimes", joiner: "et" },
+    "de-DE": { unit: "Euro", fractionalUnit: "Cent", joiner: "und" },
+  }[locale];
+  const amount = "(\\d{1,3}(?:[.\\s]\\d{3})*|\\d+)(?:,(\\d{1,2}))?";
+  const currencyWord = locale === "de-DE" ? "Euro" : "euros?";
+  const format = (_match: string, whole: string, fraction: string | undefined) =>
+    spokenMoney(whole, fraction, words.unit, words.fractionalUnit, words.joiner, /[.\s]/g);
+  return text
+    .replace(new RegExp(`€\\s*${amount}`, "gi"), format)
+    .replace(new RegExp(`${amount}\\s*(?:€|${currencyWord}\\b)`, "gi"), format);
+}
+
 function expandSymbols(text: string, locale: SpeechLocale): string {
   const percent: Record<SpeechLocale, string> = {
     "en-GB": "percent",
@@ -193,13 +240,7 @@ function expandSymbols(text: string, locale: SpeechLocale): string {
     "fr-FR": "pour cent",
     "de-DE": "Prozent",
   };
-  let result = text.replace(/(\d(?:[\d.,\s]*\d)?)\s*%/g, `$1 ${percent[locale]}`);
-  if (locale === "en-GB") result = result.replace(/£\s*([\d.,]+)/g, "$1 pounds");
-  if (locale === "en-US") result = result.replace(/\$\s*([\d.,]+)/g, "$1 dollars");
-  if (locale === "es-ES" || locale === "fr-FR" || locale === "de-DE") {
-    result = result.replace(/€\s*([\d.,\s]+)/g, "$1 euros");
-  }
-  return result;
+  return expandMoney(text, locale).replace(/(\d(?:[\d.,\s]*\d)?)\s*%/g, `$1 ${percent[locale]}`);
 }
 
 export function normalizeSpeechText(

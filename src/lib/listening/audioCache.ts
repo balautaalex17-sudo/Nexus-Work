@@ -12,6 +12,15 @@ function hashKey(identity: string): string {
   return crypto.createHash("sha256").update(identity).digest("hex");
 }
 
+function legacyAzureHash(text: string, voiceId: string): string {
+  const normalized = text.toLowerCase().trim().replace(/\s+/g, " ");
+  return hashKey(`azure-neural|${voiceId}|${normalized}`);
+}
+
+function isLegacyAzureVoice(voiceId?: string): voiceId is string {
+  return Boolean(voiceId && /^[a-z]{2}-[A-Z]{2}-.+Neural$/.test(voiceId));
+}
+
 function publicUrl(hash: string): string {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (!base) throw new Error("NEXT_PUBLIC_SUPABASE_URL is not set.");
@@ -31,10 +40,27 @@ function resolveAudioIdentity(identity: AudioIdentity) {
   return { hash, url: publicUrl(hash), plan };
 }
 
+async function findLegacyAzureUrl(identity: AudioIdentity): Promise<string | null> {
+  if (!isLegacyAzureVoice(identity.voiceId)) return null;
+  const url = publicUrl(legacyAzureHash(identity.text, identity.voiceId));
+  try {
+    const headRes = await fetch(url, { method: "HEAD" });
+    return headRes.ok ? url : null;
+  } catch {
+    return null;
+  }
+}
+
 async function createAudio(identity: AudioIdentity): Promise<string> {
   const { hash, url, plan } = resolveAudioIdentity(identity);
   const headRes = await fetch(url, { method: "HEAD" });
   if (headRes.ok) return url;
+
+  // Existing exercises store their original Azure ShortName. Reuse a proven
+  // legacy clip before synthesizing a replacement; a miss still falls through
+  // to the benchmark-selected locale/gender route.
+  const legacyUrl = await findLegacyAzureUrl(identity);
+  if (legacyUrl) return legacyUrl;
 
   const audioBuffer = await synthesizeSpeech(identity);
   const admin = createAdminClient();
@@ -78,8 +104,9 @@ export async function findCachedAudioUrl(identity: AudioIdentity): Promise<strin
   const { url } = resolveAudioIdentity(identity);
   try {
     const headRes = await fetch(url, { method: "HEAD" });
-    return headRes.ok ? url : null;
+    if (headRes.ok) return url;
+    return findLegacyAzureUrl(identity);
   } catch {
-    return null;
+    return findLegacyAzureUrl(identity);
   }
 }
