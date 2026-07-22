@@ -1,6 +1,6 @@
 import "server-only";
 
-import { chatJson } from "@/lib/gemini/client";
+import { chatJson, GENERATION_MODEL } from "@/lib/gemini/client";
 import type { ArticleBlock, ArticleQuestion } from "@/lib/teaching/feedTypes";
 import {
   articleDeliveryProfile,
@@ -37,7 +37,7 @@ export async function levelHeadlines(
   items: RawNewsItem[],
   level: string,
   language = "English",
-  model?: string,
+  model: string = GENERATION_MODEL,
   tuning?: ArticleTuning,
 ): Promise<LeveledHeadline[]> {
   if (items.length === 0) return [];
@@ -412,7 +412,7 @@ async function repairQuestions(
   issues: string[],
   language: string,
   profile: ArticleLevelProfile,
-  model?: string,
+  model: string = GENERATION_MODEL,
 ): Promise<LeveledBody> {
   const out = await chatJson<{ questions?: unknown }>({
     model,
@@ -429,7 +429,7 @@ async function addMissingHeadings(
   candidate: LeveledBody,
   missingCount: number,
   language: string,
-  model?: string,
+  model: string = GENERATION_MODEL,
 ): Promise<LeveledBody> {
   const blocks = candidate.blocks ?? [];
   const paragraphs = blocks.filter((block): block is Extract<ArticleBlock, { t: "p" }> => block.t === "p");
@@ -499,7 +499,7 @@ export async function levelArticleBody(
   item: { title: string; description: string },
   level: string,
   language = "English",
-  model?: string,
+  model: string = GENERATION_MODEL,
   options: ArticleGenerationOptions = {},
 ): Promise<LeveledBody> {
   const profile = articleDeliveryProfile(level, options.tuning);

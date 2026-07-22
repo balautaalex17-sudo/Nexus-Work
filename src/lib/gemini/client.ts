@@ -1,36 +1,38 @@
 import "server-only";
 import { CountedSemaphore, SemaphoreRejection } from "@/lib/security/semaphore";
 
-// Default model. OpenRouter slug; override per-env with OPENROUTER_MODEL.
-// (The `gemini/` namespace is historical — calls go to OpenRouter, not Gemini.)
+// Default evaluation model (grading, judging, classification). OpenRouter slug;
+// override per-env with OPENROUTER_MODEL. The `gemini/` namespace is historical:
+// calls go to OpenRouter, not the Gemini SDK.
 export const MODEL_NAME = "anthropic/claude-haiku-4.5";
 
-// Fast model for exercise GENERATION only (reading/UoE/writing items, listening
-// transcripts, speaking seeds). Judges and graders — the answer-key check,
-// verifyAlternativeAnswers, writing/speaking grading, explanations — stay on
-// MODEL_NAME/OPENROUTER_MODEL. Measured on real prompts: haiku streams ~120
-// tok/s (a cloze = ~8s); gemini-3.5-flash returns the same JSON in ~5s with
-// answer keys the haiku examiner flags LESS often. Override per-env with
-// OPENROUTER_GENERATION_MODEL (set it to "anthropic/claude-haiku-4.5" to
-// restore the previous behavior).
+// One text-generation model for exercises, listening/speaking seeds, articles,
+// retries, and revisions. `:nitro` tells OpenRouter to prefer the highest-
+// throughput provider. Judges and graders stay on their quality-focused models.
+export const DEFAULT_GENERATION_MODEL = "google/gemini-3.5-flash-lite:nitro";
 export const GENERATION_MODEL =
-  process.env.OPENROUTER_GENERATION_MODEL ?? "google/gemini-3.5-flash";
+  process.env.OPENROUTER_GENERATION_MODEL?.trim() || DEFAULT_GENERATION_MODEL;
 
-// Per-attempt generation model: the first attempt uses the fast model; any
-// retry falls back to the default (strict) model, so an output that fails the
-// Zod/shape/key validators self-heals on the model with the strongest prompt
-// adherence instead of re-rolling the fast one.
-export function generationModelFor(attempt: number): string | undefined {
-  return attempt === 0 ? GENERATION_MODEL : undefined;
+// Retries keep the same model. The prompt becomes stricter on each retry, while
+// staying on Flash-Lite avoids a hidden slow-model fallback.
+export function generationModelFor(attempt: number): string {
+  void attempt;
+  return GENERATION_MODEL;
 }
 
-// Long news sections are simpler than exam generation and are latency-sensitive.
-// Nitro keeps the same model while routing to its highest-throughput provider.
-export const LONG_ARTICLE_MODEL =
-  process.env.OPENROUTER_LONG_ARTICLE_MODEL ?? "google/gemini-3.1-flash-lite:nitro";
+// Compatibility alias for the article workflow. Long and standard content now
+// share the same generation router instead of drifting across model versions.
+export const LONG_ARTICLE_MODEL = GENERATION_MODEL;
 
-export function longArticleModelFor(attempt: number): string | undefined {
-  return attempt === 0 ? LONG_ARTICLE_MODEL : undefined;
+export function longArticleModelFor(attempt: number): string {
+  void attempt;
+  return LONG_ARTICLE_MODEL;
+}
+
+const GEMINI_35_FLASH_LITE_ID = "google/gemini-3.5-flash-lite";
+
+function isGemini35FlashLite(model: string): boolean {
+  return model === GEMINI_35_FLASH_LITE_ID || model.startsWith(`${GEMINI_35_FLASH_LITE_ID}:`);
 }
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
@@ -147,9 +149,18 @@ export async function chatCompletion({
       max_tokens: maxTokens ?? DEFAULT_MAX_TOKENS,
     };
     if (json) body.response_format = { type: "json_object" };
-    if (temperature !== undefined) body.temperature = temperature;
-    if (topP !== undefined) body.top_p = topP;
-    if (reasoningEffort) body.reasoning = { effort: reasoningEffort, exclude: true };
+
+    // Gemini 3.5 Flash-Lite deprecates sampling controls. Keeping this check in
+    // the shared client prevents every generation caller from needing its own
+    // compatibility branch and avoids future provider-side 400 responses.
+    const flashLite = isGemini35FlashLite(model);
+    if (!flashLite && temperature !== undefined) body.temperature = temperature;
+    if (!flashLite && topP !== undefined) body.top_p = topP;
+
+    const effectiveReasoningEffort = reasoningEffort ?? (flashLite ? "minimal" : undefined);
+    if (effectiveReasoningEffort) {
+      body.reasoning = { effort: effectiveReasoningEffort, exclude: true };
+    }
 
     const referer = process.env.OPENROUTER_REFERER ?? "http://localhost:3000";
     if (trace) {

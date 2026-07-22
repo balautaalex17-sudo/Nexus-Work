@@ -1,6 +1,12 @@
 import "server-only";
 
-import { chatCompletion, chatJson, extractFirstJsonObject, stripJsonFence } from "@/lib/gemini/client";
+import {
+  chatCompletion,
+  chatJson,
+  extractFirstJsonObject,
+  GENERATION_MODEL,
+  stripJsonFence,
+} from "@/lib/gemini/client";
 import { runWithConcurrency } from "@/lib/concurrency";
 import { LANGUAGES } from "@/lib/profile/types";
 import {
@@ -88,13 +94,9 @@ export const GLOSS_CHUNK_SIZE = 40;
 const GLOSS_CHUNK_MAX_TOKENS = 500;
 const GLOSS_CHUNK_CONCURRENCY = 5;
 
-// Gloss batches and word entries default to a fast model: a 40-word chunk is
-// output-bound (~350 tokens), so the default haiku's ~115-125 tok/s makes it
-// ~3s while flash serves the same chunk in ~1-1.5s — and flash already handles
-// the leveling + landing-demo gloss pipelines. An explicit `model` param (the
-// landing demo passes its own) still wins. Override via OPENROUTER_GLOSS_MODEL
-// (trim+fallback so a blank env var can't silently select "").
-const GLOSS_MODEL = process.env.OPENROUTER_GLOSS_MODEL?.trim() || "google/gemini-3.5-flash";
+// Glosses share the central content-generation router. An explicit model from
+// a caller still wins, but separate defaults can no longer drift by surface.
+const GLOSS_MODEL = GENERATION_MODEL;
 
 function chunk<T>(items: T[], size: number): T[][] {
   const out: T[][] = [];

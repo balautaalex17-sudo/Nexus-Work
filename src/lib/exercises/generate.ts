@@ -38,21 +38,6 @@ export function generationSignal(minMs = 0) {
   return AbortSignal.timeout(Math.max(base, minMs));
 }
 
-// Parts whose items live or die on fine single-word distinctions (collocation,
-// fixed phrases, transformations). A blind Sonnet-judged bake-off scored the
-// fast model's part1 at 31/100 (duplicate options, non-unique keys) vs haiku's
-// 84, and its DELE cloze at 62 (one wrong key + a typo) vs 81 — so this family
-// keeps the default strict model. Reading MC / gapped / matching / listening /
-// writing scored equal or better on the fast model (82v79, 82v71, 88v61) and
-// use it via generationModelFor.
-const STRICT_MODEL_PARTS: ReadonlySet<PartId> = new Set([
-  "part1",
-  "part2",
-  "part3",
-  "part4",
-  "dele_reading_cloze",
-]);
-
 function stricterSuffix(attempt: number) {
   if (attempt === 1) {
     return "\nFollow the JSON contract exactly. Do not omit required fields.";
@@ -991,7 +976,7 @@ export async function generateExercise({
           teacherGuidance,
         }) + stricterSuffix(attempt);
       const parsed = await chatJson<unknown>({
-        model: STRICT_MODEL_PARTS.has(part) ? undefined : generationModelFor(attempt),
+        model: generationModelFor(attempt),
         prompt,
         temperature: 0.75,
         topP: 0.9,
@@ -1017,10 +1002,9 @@ export async function generateExercise({
         attempt,
         message: lastError,
       });
-      // A timeout only justifies giving up when the NEXT attempt would rerun
-      // the SAME model (strict parts, or we already failed over). Attempt 0 on
-      // the fast model must still fall back to the strict default on a stall.
-      if (isTimeoutAbort(error) && (STRICT_MODEL_PARTS.has(part) || attempt > 0)) break;
+      // A retry uses the same model, so a timeout is not worth paying twice.
+      // Validation failures still retry with the stricter prompt suffix above.
+      if (isTimeoutAbort(error)) break;
     }
   }
 
