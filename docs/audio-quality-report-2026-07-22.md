@@ -58,6 +58,8 @@ A second device/speed review rendered 30 production-normalized clips: five local
 | Three concurrent British recovery probes | 60.9–76.3 s during a stalled same-model fallback sequence | 7.6–8.5 s with the 10 s cap and cross-provider-first order |
 | Deployed 30-clip content suite | 147.1 s total; British clips individually reached 60.9–76.3 s | 30.8 s total; every clip completed in 1.03–2.90 s |
 | Warm deployed cache | 0.13–0.47 s per clip | 0.12–0.47 s per clip |
+| Deployed cached C2 article, Play to audible | No article narration | 1.10 s; media reached `readyState = 4` in 0.64 s |
+| Deployed C2 article, throttled 64 KB/s + 400 ms RTT | No article narration | Player in 4.04 s; audible in 11.19 s without error |
 | Existing cache | Playable CDN clip | Same clip reused; no resynthesis |
 | Long content | No article narration | First block is independent; optional tail cannot block it |
 
@@ -65,7 +67,7 @@ Latency values are request-completion measurements from the six final matched sa
 
 ## Verification
 
-The final local gate passed 201 tests (plus one intentional expected failure and four skips), standalone TypeScript checking, lint, and the 44-page production build. Provider rejection recovery, legacy-cache lookup, segmentation coverage, exact cache identity, locale routing, money normalization, and all 30 device/speed renders have regression evidence. The deployed browser suite produced 30/30 playable clips with no reported synthesis errors; all audio elements reached `readyState = 4`, with durations from 0.85 to 35.57 seconds. The final article-reader checks and preview URL are recorded in the task handoff.
+The final local gate passed 201 tests (plus one intentional expected failure and four skips), standalone TypeScript checking, lint, and the 44-page production build. Provider rejection recovery, legacy-cache lookup, segmentation coverage, exact cache identity, locale routing, money normalization, and all 30 device/speed renders have regression evidence. The deployed browser suite produced 30/30 playable clips with no reported synthesis errors; all audio elements reached `readyState = 4`, with durations from 0.85 to 35.57 seconds. A published 1,064-word C2 article exposed a progressive 9:03 narration, changed the real media rate at `0.75×`, `1×`, and `1.25×`, rewound 4.64 seconds on the five-second replay control, and survived rapid pause/resume. Under a forced CDN failure it retained readable text, exposed “Retry this audio clip,” and recovered in 0.78 seconds after unblocking. At 390 px, the player had no horizontal overflow and its three buttons measured 44–46 px; the loading spinner is static under reduced motion.
 
 ## Remaining pronunciation limits
 
