@@ -8,9 +8,9 @@ import { chatCompletion, generationModelFor } from "@/lib/gemini/client";
 import { exerciseSchema, type SpeakingExercise } from "@/lib/exercises/types";
 import { isSpeakingSlug } from "@/lib/exams/slugs";
 import { SPEAKING_FRAMES } from "@/lib/speaking/persona";
-import { transcribeSpeech } from "@/lib/azure/stt";
+import { transcribeSpeech } from "@/lib/speech/stt";
 import { getOrCreateExaminerAudioUrl } from "@/lib/speaking/mediaCache";
-import { assessPronunciation } from "@/lib/azure/pronunciation";
+import { assessScriptedUtterance } from "@/lib/speaking/assessment";
 import {
   gradeSpeaking,
   speakingMaxBand,
@@ -241,23 +241,10 @@ export async function speakingTurnAction(input: unknown): Promise<SpeakingTurnRe
   const audioPath = `${user.id}/${attemptId}/${candidateTurnsSoFar}.webm`;
 
   try {
-    // 1) Persist the candidate audio (private bucket; service role).
-    const admin = createAdminClient();
-    const { error: uploadError } = await admin.storage
-      .from(RECORDINGS_BUCKET)
-      .upload(audioPath, audio, { contentType: mimeType, upsert: true });
-    if (uploadError) {
-      console.error("speakingTurnAction recording upload failed:", uploadError);
-      return { ok: false, reason: "upload_error" };
-    }
-
-    // 2) Transcribe. STT failure (including an unsupported audio format — KTD4)
-    //    degrades to an empty transcript so the examiner loop still advances.
+    // 1) Transcribe before accepting the turn. A provider failure or silence is
+    //    not a valid candidate answer and must not advance the conversation.
     let candidateTranscript = "";
     try {
-      // Recognize in the exam's voice locale (es-ES for DELE, en-US for TOEFL);
-      // exams whose locale is en-GB pass undefined → the env/en-GB default, so
-      // Cambridge/IELTS are unchanged (R1).
       candidateTranscript = await transcribeSpeech({
         audio,
         mimeType,
@@ -265,7 +252,21 @@ export async function speakingTurnAction(input: unknown): Promise<SpeakingTurnRe
           examVoiceLocale(exercise.exam) !== "en-GB" ? examVoiceLocale(exercise.exam) : undefined,
       });
     } catch (sttError) {
-      console.error("speakingTurnAction STT failed (continuing without transcript):", sttError);
+      console.error("speakingTurnAction STT failed:", sttError);
+      return { ok: false, reason: "transcription_error" };
+    }
+    if (!candidateTranscript.trim()) {
+      return { ok: false, reason: "no_speech" };
+    }
+
+    // 2) Persist the accepted candidate audio (private bucket; service role).
+    const admin = createAdminClient();
+    const { error: uploadError } = await admin.storage
+      .from(RECORDINGS_BUCKET)
+      .upload(audioPath, audio, { contentType: mimeType, upsert: true });
+    if (uploadError) {
+      console.error("speakingTurnAction recording upload failed:", uploadError);
+      return { ok: false, reason: "upload_error" };
     }
 
     // 3) Next turn — examiner-led for Parts 1/2/4; for Part 3 the peer responds
@@ -554,7 +555,7 @@ export async function speakModelAction(input: {
 
 // Phase 4 (U5/U6): assess one recorded utterance against a reference (a stress
 // word or a shadowing model answer). Returns 0-100 scores, or unavailable when
-// Azure assessment fails (the webm/opus risk) so the UI degrades cleanly.
+// every configured assessment provider fails, so the UI degrades cleanly.
 const assessSchema = z.object({
   referenceText: z.string().trim().min(1).max(600),
   audioBase64: z.string().min(1),
@@ -590,7 +591,7 @@ export async function assessUtteranceAction(input: unknown): Promise<AssessUtter
       return { ok: false, reason: "invalid" };
     }
 
-    const result = await assessPronunciation({
+    const result = await assessScriptedUtterance({
       audio,
       mimeType: parsed.data.mimeType,
       referenceText: parsed.data.referenceText,
