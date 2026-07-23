@@ -4,6 +4,20 @@
     "signUp": "Registrarse",
     "home": "Inicio"
   },
+  "languageWelcome": {
+    "eyebrow": "Te damos la bienvenida a Nexas Work",
+    "title": "¿Cuál es tu lengua materna?",
+    "body": "Elígela una sola vez. La usaremos para la interfaz cuando esté disponible y para las explicaciones después de crear tu cuenta.",
+    "interfaceAvailable": "Interfaz disponible",
+    "more": "Mi idioma no aparece",
+    "moreHint": "Elige tu lengua materna real. Hasta que su traducción esté disponible, Nexas Work continuará en inglés.",
+    "selectLabel": "Lengua materna",
+    "selectPlaceholder": "Elige un idioma",
+    "continue": "Continuar",
+    "saving": "Guardando…",
+    "later": "Puedes cambiarlo más tarde en Ajustes.",
+    "error": "No pudimos guardar tu elección. Inténtalo de nuevo."
+  },
   "hero": {
     "eyebrow": "Examen en vivo",
     "headline": "Míralo <accent>enseñarte</accent>.",

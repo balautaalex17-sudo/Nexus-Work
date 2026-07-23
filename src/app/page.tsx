@@ -5,6 +5,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import type { CSSProperties } from "react";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Section";
@@ -19,6 +20,8 @@ import { ScrollProgress } from "@/components/landing/ScrollProgress";
 import { ScrollTop } from "@/components/landing/ScrollTop";
 import { Reveal } from "@/components/landing/Reveal";
 import { CountUp } from "@/components/landing/CountUp";
+import { WelcomeLanguage } from "@/components/landing/WelcomeLanguage";
+import { LOCALE_COOKIE, NATIVE_LANGUAGE_COOKIE } from "@/i18n/config";
 
 // Below-fold landing sections: chunk-split via next/dynamic (still
 // server-rendered — no `ssr: false`) so their JS doesn't sit in the landing's
@@ -69,13 +72,22 @@ export default async function LandingPage() {
   } = await supabase.auth.getUser();
   if (user) redirect("/dashboard");
 
+  const cookieStore = await cookies();
+  const shouldWelcomeLanguage =
+    !cookieStore.has(LOCALE_COOKIE) && !cookieStore.has(NATIVE_LANGUAGE_COOKIE);
   const t = await getTranslations("landing");
   // Real stories for the Learn demo, straight from the shared article bank
   // (pure cache read; null → the demo falls back to its preset stories).
   const demoArticles = await loadDemoArticles();
 
   return (
-    <main className="app-page relative">
+    <>
+      {shouldWelcomeLanguage ? <WelcomeLanguage /> : null}
+      <main
+        aria-hidden={shouldWelcomeLanguage || undefined}
+        inert={shouldWelcomeLanguage || undefined}
+        className="app-page relative"
+      >
       {/* Continuous hero ambience. The warm wash AND the drifting blobs span
           from the very top of the page, through the nav, into the hero — one
           clipped container starting at y=0 — so the decorative tint has no seam
@@ -407,7 +419,8 @@ export default async function LandingPage() {
         </div>
       </footer>
 
-      <StickyCta />
-    </main>
+        <StickyCta />
+      </main>
+    </>
   );
 }

@@ -18,6 +18,10 @@ export function isSupportedLocale(value: string | undefined | null): value is Lo
   return typeof value === "string" && (SUPPORTED_LOCALES as readonly string[]).includes(value);
 }
 
+export function interfaceLocaleForNativeLanguage(language: string): Locale {
+  return isSupportedLocale(language) ? language : DEFAULT_LOCALE;
+}
+
 // Message catalogs are split per namespace (one file per surface) so parallel
 // translation work touches disjoint files. request.ts merges these into a
 // single message tree; the parity check diffs each locale's namespaces vs en.
@@ -41,3 +45,8 @@ export const NAMESPACES = [
 
 // Cookie name next-intl + the resolver use as the SSR source of truth.
 export const LOCALE_COOKIE = "NEXT_LOCALE";
+
+// Set by the first-visit language screen. This is separate from NEXT_LOCALE
+// because a learner can choose a native language whose UI catalog is not
+// available yet; in that case the interface safely falls back to English.
+export const NATIVE_LANGUAGE_COOKIE = "NEXAS_NATIVE_LANGUAGE";

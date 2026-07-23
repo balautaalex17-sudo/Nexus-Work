@@ -1,10 +1,17 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { authQuotaErrorMessage, consumeAuthQuota } from "@/lib/security/authRateLimit";
 import { friendlyLoginError, safeActionError } from "@/lib/errors";
+import {
+  LOCALE_COOKIE,
+  NATIVE_LANGUAGE_COOKIE,
+  interfaceLocaleForNativeLanguage,
+  isSupportedLocale,
+} from "@/i18n/config";
+import { isKnownLanguageCode } from "@/lib/profile/languages";
 
 export interface AuthState {
   error?: string;
@@ -110,12 +117,28 @@ export async function signupAction(_: AuthState, formData: FormData): Promise<Au
 
   const supabase = await createClient();
   const headerStore = await headers();
+  const cookieStore = await cookies();
   const origin = headerStore.get("origin") ?? "https://examcraft-ai.vercel.app";
+  const nativeLanguageValue = cookieStore.get(NATIVE_LANGUAGE_COOKIE)?.value;
+  const uiLanguageValue = cookieStore.get(LOCALE_COOKIE)?.value;
+  const nativeLanguage = isKnownLanguageCode(nativeLanguageValue) ? nativeLanguageValue : null;
+  const uiLanguage = nativeLanguage
+    ? interfaceLocaleForNativeLanguage(nativeLanguage)
+    : isSupportedLocale(uiLanguageValue)
+      ? uiLanguageValue
+      : null;
   const { error } = await supabase.auth.signUp({
     email,
     password,
     options: {
       emailRedirectTo: `${origin}/auth/callback`,
+      data:
+        nativeLanguage || uiLanguage
+          ? {
+              ...(nativeLanguage ? { native_language: nativeLanguage } : {}),
+              ...(uiLanguage ? { ui_language: uiLanguage } : {}),
+            }
+          : undefined,
     },
   });
   if (error) {

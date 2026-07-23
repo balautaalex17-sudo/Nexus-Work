@@ -4,6 +4,20 @@
     "signUp": "Creează cont",
     "home": "Acasă"
   },
+  "languageWelcome": {
+    "eyebrow": "Bine ai venit la Nexas Work",
+    "title": "Care este limba ta nativă?",
+    "body": "Alege o singură dată. O vom folosi pentru interfață când este disponibilă și pentru explicații după ce îți creezi contul.",
+    "interfaceAvailable": "Interfață disponibilă",
+    "more": "Limba mea nu este în listă",
+    "moreHint": "Alege limba ta nativă reală. Până când traducerea interfeței devine disponibilă, Nexas Work va continua în engleză.",
+    "selectLabel": "Limba nativă",
+    "selectPlaceholder": "Alege o limbă",
+    "continue": "Continuă",
+    "saving": "Se salvează…",
+    "later": "Poți schimba alegerea mai târziu din Setări.",
+    "error": "Nu am putut salva alegerea. Încearcă din nou."
+  },
   "hero": {
     "eyebrow": "Test în timp real",
     "headline": "Privește-l cum te <accent>învață</accent>.",
