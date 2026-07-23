@@ -31,7 +31,7 @@ async function saveLanguageWithTimeout(language: string) {
   }
 }
 
-export function WelcomeLanguage() {
+export function LanguageOnboarding() {
   const t = useTranslations("landing.languageWelcome");
   const router = useRouter();
   const [otherLanguage, setOtherLanguage] = useState("");

@@ -7,7 +7,7 @@
   "languageWelcome": {
     "eyebrow": "Welcome to Nexas Work",
     "title": "What's your native language?",
-    "body": "Choose once. We'll use it for the interface when available and for explanations after you create an account.",
+    "body": "Choose once. We'll use it for the interface when available and for explanations throughout Nexas Work.",
     "interfaceAvailable": "Interface available",
     "more": "My language isn't listed",
     "moreHint": "Choose your real native language. Until its interface translation is available, Nexas Work will continue in English.",

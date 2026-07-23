@@ -46,7 +46,7 @@ export const NAMESPACES = [
 // Cookie name next-intl + the resolver use as the SSR source of truth.
 export const LOCALE_COOKIE = "NEXT_LOCALE";
 
-// Set by the first-visit language screen. This is separate from NEXT_LOCALE
+// Set by the signed-in language onboarding screen. This is separate from NEXT_LOCALE
 // because a learner can choose a native language whose UI catalog is not
 // available yet; in that case the interface safely falls back to English.
 export const NATIVE_LANGUAGE_COOKIE = "NEXAS_NATIVE_LANGUAGE";

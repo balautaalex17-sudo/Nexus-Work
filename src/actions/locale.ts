@@ -20,9 +20,9 @@ const PREFERENCE_COOKIE_OPTIONS = {
 };
 
 /**
- * Save the public first-visit choice. The native language is kept separately
- * from the UI locale so any learner can choose their real L1 while unsupported
- * interface catalogs fall back to English.
+ * Save the signed-in learner's onboarding choice. Native language and UI locale
+ * stay separate so unsupported interface catalogs can fall back to English
+ * without losing the learner's real L1.
  */
 export async function setWelcomeLanguageAction(
   nativeLanguage: string,
@@ -33,13 +33,34 @@ export async function setWelcomeLanguageAction(
 
   try {
     const uiLocale = interfaceLocaleForNativeLanguage(nativeLanguage);
+    const supabase = await createClient();
+    const { data, error: authError } = await supabase.auth.getClaims();
+    const userId = data?.claims.sub;
+    const email = data?.claims.email;
+    if (authError || !userId) {
+      return { error: "Unauthorized" };
+    }
+
+    const { error: profileError } = await supabase.from("profiles").upsert(
+      {
+        id: userId,
+        ...(email ? { email } : {}),
+        native_language: nativeLanguage,
+        ui_language: uiLocale,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "id" },
+    );
+    if (profileError) {
+      return {
+        error: safeActionError(profileError, "Could not save the language. Try again."),
+      };
+    }
+
     const cookieStore = await cookies();
     cookieStore.set(NATIVE_LANGUAGE_COOKIE, nativeLanguage, PREFERENCE_COOKIE_OPTIONS);
     cookieStore.set(LOCALE_COOKIE, uiLocale, PREFERENCE_COOKIE_OPTIONS);
 
-    // Keep the public first step independent from Supabase latency. The signup
-    // action copies these cookies into auth metadata, and the confirmation
-    // callback persists that metadata to the profile.
     revalidatePath("/", "layout");
     return { ok: true };
   } catch (error) {
