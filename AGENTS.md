@@ -267,6 +267,8 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Lessons learned
 
+- **iOS speaking audio must preserve the Start tap across asynchronous server work (2026-07-24).** A valid public MP3 with the correct `audio/mpeg` header can still fail when `audio.play()` runs only after an awaited server action, because WebKit no longer treats that delayed call as user-initiated. Prime one persistent `<audio>` element synchronously from the Start-button handler with a tiny silent clip, then reuse that exact element by swapping `src` for every examiner turn. Diagnose this class by combining runtime traces, object headers, and a codec probe: successful speaking POSTs plus a decodable MP3 isolate client autoplay from STT/TTS failure.
+
 - **A clean educational short should keep the question, explanation, and payoff in one coordinate system (2026-07-24).** Switching backgrounds or replacing the task with a separate rule card makes a restrained design feel templated again. Keep one canvas and let the selected answer physically complete the original sentence; for the loop, reverse that same semantic movement so the opening reconstructs itself without a wipe, flash, CTA, or recap screen.
 
 - **Removing an AI-generated look requires deleting structural tells, not adding polish (2026-07-24).** Cream gradients, rounded border-plus-shadow cards, uppercase eyebrow labels, gamified hero scores, generic aphorisms, checkmarks, and ornamental wipes collectively read as an AI ed-tech template even when each element is tidy. Replace the whole grammar with one committed canvas, plain editorial type, sentence-specific motion, natural copy, and a real payoff; then use symmetry and whitespace as structure instead of compensating decoration.
