@@ -58,6 +58,24 @@ describe("speech locale and voice routing", () => {
     expect(fallbackVoiceIds(plan).slice(0, 2)).toEqual(["aura-2-pandora-en", "eve"]);
   });
 
+  it("uses separate natural pacing for examiners and conversational peers", () => {
+    const examiner = resolveSpeechPlan({
+      text: "What do you think?",
+      voiceId: "bf_emma",
+      locale: "en-GB",
+      contentType: "speaking_prompt",
+    });
+    const peer = resolveSpeechPlan({
+      text: "What do you think?",
+      voiceId: "bm_daniel",
+      locale: "en-GB",
+      contentType: "speaking_peer",
+    });
+    expect(examiner.speed).toBe(0.98);
+    expect(peer.speed).toBe(1);
+    expect(examiner.cacheIdentity).not.toBe(peer.cacheIdentity);
+  });
+
   it("recognizes legacy male and female names", () => {
     expect(genderFromVoiceId("en-GB-RyanNeural")).toBe("male");
     expect(genderFromVoiceId("es-ES-XimenaMultilingualNeural")).toBe("female");
@@ -98,6 +116,16 @@ describe("speech text normalization", () => {
   it("normalizes whitespace and gives short clips a clean ending", () => {
     expect(normalizeSpeechText("  über\n  ", "de-DE", "vocabulary")).toBe("über.");
     expect(normalizeSpeechText('“écureuil”', "fr-FR", "vocabulary")).toBe("écureuil.");
+  });
+
+  it("turns Cambridge slash prompts into natural examiner speech", () => {
+    expect(
+      normalizeSpeechText(
+        "Do cities offer more opportunities? (Why? / Why not?)",
+        "en-GB",
+        "speaking_prompt",
+      ),
+    ).toBe("Do cities offer more opportunities? Why, or why not?");
   });
 
   it("changes cache identity when case or content profile changes", () => {

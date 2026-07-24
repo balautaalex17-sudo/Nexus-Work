@@ -1,18 +1,118 @@
 // Client-only voice-activity detector for the Speaking simulator's continuous
-// open-mic loop. It does NOT record audio — the component owns a MediaRecorder.
-// This watches the live mic stream and fires `onTurnEnd` once the candidate has
-// spoken and then gone quiet, so the loop can segment turns without the user
-// clicking stop. Uses the Web Audio API (no dependency); browser-only.
+// open-mic loop. The component owns MediaRecorder; this module only decides
+// whether the learner is speaking, thinking, or genuinely finished.
+
+export type VoiceTurnEndReason = "silence" | "max";
+
+export interface VoiceActivityUpdate {
+  rms: number;
+  speaking: boolean;
+  hasVoiced: boolean;
+  /** Time from the first detected voice frame to the latest one. */
+  speechSpanMs: number;
+  pauseMs: number;
+  remainingGraceMs: number;
+}
 
 export interface VoiceTurnOptions {
-  /** Trailing silence (ms) after speech that ends the turn. */
+  /** Trailing silence after speech that ends the turn. */
   silenceMs?: number;
-  /** Minimum listening time (ms) before a turn may end — guards against blips. */
+  /** Minimum listening time before a turn may end. */
   minSpeechMs?: number;
-  /** Hard cap (ms) on a single turn so a noisy room can't listen forever. */
+  /** Absolute safety cap so a broken/noisy microphone cannot listen forever. */
   maxTurnMs?: number;
-  /** Per-frame level callback for a live "speaking" indicator. */
-  onLevel?: (rms: number, speaking: boolean) => void;
+  /** Per-frame state for the microphone meter and pause reassurance. */
+  onActivity?: (update: VoiceActivityUpdate) => void;
+}
+
+interface TrackerOptions {
+  silenceMs: number;
+  minSpeechMs: number;
+  maxTurnMs: number;
+  initialNoiseFloor?: number;
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+/**
+ * Pure endpointing state machine. "Hysteresis" means speech uses a lower
+ * threshold once it has started, so quiet endings are not reclassified as
+ * room noise. Keeping this separate from Web Audio makes real pause sequences
+ * deterministic in tests.
+ */
+export class VoiceActivityTracker {
+  private readonly silenceMs: number;
+  private readonly minSpeechMs: number;
+  private readonly maxTurnMs: number;
+  private readonly startTs: number;
+  private noiseFloor: number;
+  private hasVoiced = false;
+  private firstVoiceTs: number | null = null;
+  private lastVoiceTs: number;
+  private ended = false;
+
+  constructor(options: TrackerOptions, startTs = 0) {
+    this.silenceMs = options.silenceMs;
+    this.minSpeechMs = options.minSpeechMs;
+    this.maxTurnMs = options.maxTurnMs;
+    this.startTs = startTs;
+    this.lastVoiceTs = startTs;
+    this.noiseFloor = options.initialNoiseFloor ?? 0.008;
+  }
+
+  sample(rms: number, now: number): {
+    update: VoiceActivityUpdate;
+    endReason: VoiceTurnEndReason | null;
+  } {
+    const startThreshold = clamp(this.noiseFloor * 2.1 + 0.006, 0.014, 0.08);
+    const continuationThreshold = clamp(this.noiseFloor * 1.15 + 0.002, 0.007, 0.055);
+    const speaking = rms > (this.hasVoiced ? continuationThreshold : startThreshold);
+
+    if (speaking) {
+      if (!this.hasVoiced) this.firstVoiceTs = now;
+      this.hasVoiced = true;
+      this.lastVoiceTs = now;
+    } else if (!this.hasVoiced && rms <= Math.max(0.015, this.noiseFloor * 1.5)) {
+      // Calibrate only before the learner starts. The previous implementation
+      // kept adapting here during speech and absorbed quiet syllables into the
+      // floor, which raised its own threshold until it cut the learner off.
+      this.noiseFloor = this.noiseFloor * 0.92 + rms * 0.08;
+    }
+
+    const elapsed = now - this.startTs;
+    const pauseMs = this.hasVoiced ? Math.max(0, now - this.lastVoiceTs) : 0;
+    const update: VoiceActivityUpdate = {
+      rms,
+      speaking,
+      hasVoiced: this.hasVoiced,
+      speechSpanMs:
+        this.firstVoiceTs === null ? 0 : Math.max(0, this.lastVoiceTs - this.firstVoiceTs),
+      pauseMs,
+      remainingGraceMs: Math.max(0, this.silenceMs - pauseMs),
+    };
+
+    if (this.ended) return { update, endReason: null };
+
+    const endBySilence =
+      this.hasVoiced && elapsed >= this.minSpeechMs && pauseMs >= this.silenceMs;
+    const endByMax = elapsed >= this.maxTurnMs;
+    if (endBySilence || endByMax) {
+      this.ended = true;
+      return { update, endReason: endBySilence ? "silence" : "max" };
+    }
+    return { update, endReason: null };
+  }
+}
+
+function frameRms(data: Uint8Array<ArrayBuffer>): number {
+  let sum = 0;
+  for (let i = 0; i < data.length; i += 1) {
+    const value = (data[i] - 128) / 128;
+    sum += value * value;
+  }
+  return Math.sqrt(sum / data.length);
 }
 
 export class VoiceTurnDetector {
@@ -26,14 +126,14 @@ export class VoiceTurnDetector {
   private readonly silenceMs: number;
   private readonly minSpeechMs: number;
   private readonly maxTurnMs: number;
-  private readonly onLevel?: (rms: number, speaking: boolean) => void;
+  private readonly onActivity?: (update: VoiceActivityUpdate) => void;
 
   constructor(stream: MediaStream, options: VoiceTurnOptions = {}) {
     this.stream = stream;
-    this.silenceMs = options.silenceMs ?? 1600;
+    this.silenceMs = options.silenceMs ?? 3_500;
     this.minSpeechMs = options.minSpeechMs ?? 500;
-    this.maxTurnMs = options.maxTurnMs ?? 45000;
-    this.onLevel = options.onLevel;
+    this.maxTurnMs = options.maxTurnMs ?? 90_000;
+    this.onActivity = options.onActivity;
   }
 
   private ensureGraph() {
@@ -47,91 +147,65 @@ export class VoiceTurnDetector {
     this.analyser = this.ctx.createAnalyser();
     this.analyser.fftSize = 1024;
     this.source.connect(this.analyser);
-    // Explicit ArrayBuffer backing → Uint8Array<ArrayBuffer>, which
-    // getByteTimeDomainData requires under strict TS (a bare `new Uint8Array(n)`
-    // widens to ArrayBufferLike and fails the assignment).
     this.data = new Uint8Array(new ArrayBuffer(this.analyser.fftSize));
   }
 
   /**
-   * Begin one listening window. `onTurnEnd` is called exactly once, when the
-   * candidate has spoken and then fallen silent (or hit the max-turn cap).
-   * Call `start` again for the next turn — the audio graph is reused.
+   * Begin one listening window. The callback fires exactly once after genuine
+   * trailing silence or the absolute safety cap.
    */
-  start(onTurnEnd: () => void) {
+  start(onTurnEnd: (reason: VoiceTurnEndReason) => void) {
     this.ensureGraph();
     void this.ctx?.resume();
     const analyser = this.analyser!;
     const data = this.data!;
-
-    let noiseFloor = 0.02; // adaptive ambient floor
-    let hasVoiced = false;
-    let lastVoiceTs = performance.now();
     const startTs = performance.now();
-    let ended = false;
+    const tracker = new VoiceActivityTracker(
+      {
+        silenceMs: this.silenceMs,
+        minSpeechMs: this.minSpeechMs,
+        maxTurnMs: this.maxTurnMs,
+      },
+      startTs,
+    );
 
-    this.stopWindow(); // clear any previous window, keep the graph
+    this.stopWindow();
     this.timer = setInterval(() => {
       analyser.getByteTimeDomainData(data);
-      let sum = 0;
-      for (let i = 0; i < data.length; i += 1) {
-        const v = (data[i] - 128) / 128;
-        sum += v * v;
-      }
-      const rms = Math.sqrt(sum / data.length);
-      const now = performance.now();
-      const speakingThreshold = noiseFloor * 2 + 0.012;
-      const speaking = rms > speakingThreshold;
-
-      if (speaking) {
-        hasVoiced = true;
-        lastVoiceTs = now;
-      } else {
-        // Only adapt the floor while quiet, so speech doesn't inflate it.
-        noiseFloor = noiseFloor * 0.95 + rms * 0.05;
-      }
-      this.onLevel?.(rms, speaking);
-
-      const elapsed = now - startTs;
-      const silentFor = now - lastVoiceTs;
-      const endBySilence =
-        hasVoiced && elapsed >= this.minSpeechMs && silentFor >= this.silenceMs;
-      // The visible timer and recorder must agree even when the candidate stays
-      // silent or speaks below the detector threshold.
-      const endByMax = elapsed >= this.maxTurnMs;
-
-      if (!ended && (endBySilence || endByMax)) {
-        ended = true;
+      const { update, endReason } = tracker.sample(frameRms(data), performance.now());
+      this.onActivity?.(update);
+      if (endReason) {
         this.stopWindow();
-        onTurnEnd();
+        onTurnEnd(endReason);
       }
     }, 60);
   }
 
-  /**
-   * Monitor the live input without opening a scored speaking turn. The setup
-   * screen uses this to confirm permission, device availability, and level
-   * before the learner starts the examiner loop.
-   */
+  /** Monitor input without opening a scored speaking turn. */
   monitor() {
     this.ensureGraph();
     void this.ctx?.resume();
     const analyser = this.analyser!;
     const data = this.data!;
-    let noiseFloor = 0.02;
+    let noiseFloor = 0.008;
 
     this.stopWindow();
     this.timer = setInterval(() => {
       analyser.getByteTimeDomainData(data);
-      let sum = 0;
-      for (let i = 0; i < data.length; i += 1) {
-        const v = (data[i] - 128) / 128;
-        sum += v * v;
+      const rms = frameRms(data);
+      const threshold = clamp(noiseFloor * 2.1 + 0.006, 0.014, 0.08);
+      const speaking = rms > threshold;
+      if (!speaking && rms <= Math.max(0.015, noiseFloor * 1.5)) {
+        noiseFloor = noiseFloor * 0.92 + rms * 0.08;
       }
-      const rms = Math.sqrt(sum / data.length);
-      const speaking = rms > noiseFloor * 2 + 0.012;
-      if (!speaking) noiseFloor = noiseFloor * 0.95 + rms * 0.05;
-      this.onLevel?.(rms, speaking);
+      this.onActivity?.({
+        rms,
+        speaking,
+        hasVoiced: speaking,
+        speechSpanMs: 0,
+        pauseMs: 0,
+        remainingGraceMs: this.silenceMs,
+      });
     }, 60);
   }
 
@@ -143,7 +217,7 @@ export class VoiceTurnDetector {
     }
   }
 
-  /** Full teardown — releases the audio graph (not the MediaStream tracks). */
+  /** Full teardown; MediaStream track ownership remains with the component. */
   close() {
     this.stopWindow();
     try {

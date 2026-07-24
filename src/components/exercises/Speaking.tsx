@@ -20,8 +20,14 @@ import {
   gradeSpeakingAction,
 } from "@/actions/speaking";
 import { Button } from "@/components/ui/Button";
-import { VoiceTurnDetector } from "@/lib/speaking/voiceActivity";
+import {
+  VoiceTurnDetector,
+  type VoiceActivityUpdate,
+  type VoiceTurnEndReason,
+} from "@/lib/speaking/voiceActivity";
 import { createRecorder } from "@/lib/speaking/recorderMime";
+import { playAudioUrl, primeAudioElement } from "@/lib/speaking/audioPlayback";
+import { speakingTiming } from "@/lib/speaking/timing";
 import { IntegratedSourcePanel } from "@/components/exercises/IntegratedSourcePanel";
 import type { ExerciseProps } from "@/components/exercises/shared";
 import type { SpeakingExercise } from "@/lib/exercises/types";
@@ -39,6 +45,7 @@ type Phase =
   | "preparing"
   | "listening"
   | "processing"
+  | "reviewing"
   | "advancing"
   | "ending"
   | "grading"
@@ -46,6 +53,21 @@ type Phase =
   | "error";
 type Turn = { role: "examiner" | "candidate" | "peer"; text: string };
 type PreflightStatus = "idle" | "testing" | "ready" | "error";
+type RecordingEndReason = VoiceTurnEndReason | "manual";
+type PendingTurn = {
+  audioBase64: string;
+  mimeType: string;
+  durationMs: number;
+  speechDurationMs: number;
+  endReason: RecordingEndReason;
+};
+type TranscriptReview = {
+  candidateIndexes: number[];
+  drafts: Record<number, string>;
+  examinerAudioUrl: string;
+  done: boolean;
+  uncertain: boolean;
+};
 
 const TIMER_PREFERENCE_KEY = "nexas-speaking-timer-enabled";
 
@@ -62,26 +84,6 @@ function blobToBase64(blob: Blob): Promise<string> {
     reader.onerror = () => reject(reader.error);
     reader.readAsDataURL(blob);
   });
-}
-
-// Hard cap (ms) for one candidate turn — mirrors the VAD's maxTurnMs and drives
-// the visible countdown, so what the timer shows is exactly when the turn ends.
-function turnCapMs(type: SpeakingExercise["type"]): number {
-  switch (type) {
-    case "ielts_speaking_part2":
-    case "dele_speaking_monologo":
-    case "delf_speaking_monologue":
-    case "goethe_speaking_monolog":
-      return 150000; // uninterrupted cue-card / monologue long turn (~2 min)
-    case "toefl_speaking_independent":
-    case "toefl_speaking_integrated":
-      return 90000; // prepared response (~45-60s), capped above that
-    case "speaking_part2":
-    case "dele_speaking_photo":
-      return 75000; // single photo long turn (~1 min)
-    default:
-      return 45000; // interview / discussion answers
-  }
 }
 
 function questionCountForType(type: SpeakingExercise["type"]): number {
@@ -147,7 +149,7 @@ type SpeakingExtraProps = {
   sessionMode?: "practice" | "exam";
   // Development-only visual harness used by the authenticated /dev/speaking
   // route to inspect the completed state when external AI quota is unavailable.
-  developmentPreview?: "complete";
+  developmentPreview?: "complete" | "reviewing" | "turn-error";
 };
 
 export function Speaking({
@@ -161,7 +163,8 @@ export function Speaking({
   const router = useRouter();
   const t = useTranslations("practice.speaking");
 
-  const turnCap = turnCapMs(speaking.type);
+  const timing = speakingTiming(speaking.type, sessionMode);
+  const turnCap = timing.maxTurnMs;
 
   const [phase, setPhase] = useState<Phase>("intro");
   const [history, setHistory] = useState<Turn[]>([]);
@@ -172,13 +175,16 @@ export function Speaking({
   const [error, setError] = useState<string | null>(null);
   const [audioNotice, setAudioNotice] = useState<string | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [pauseDetected, setPauseDetected] = useState(false);
   const [micLevel, setMicLevel] = useState(0);
   const [preflightStatus, setPreflightStatus] = useState<PreflightStatus>("idle");
   const [microphoneName, setMicrophoneName] = useState("");
   const [timerEnabled, setTimerEnabled] = useState(false);
   const [preparationMs, setPreparationMs] = useState<number | null>(null);
   const [confirmEnding, setConfirmEnding] = useState(false);
-  const [retryKind, setRetryKind] = useState<"session" | "grading">("session");
+  const [retryKind, setRetryKind] = useState<"session" | "turn" | "grading">("session");
+  const [processingStage, setProcessingStage] = useState<"finishing" | "transcribing">("finishing");
+  const [transcriptReview, setTranscriptReview] = useState<TranscriptReview | null>(null);
   const [completionResult, setCompletionResult] = useState<{ id: string; total: number; max: number } | null>(null);
 
   const attemptIdRef = useRef<string>(newAttemptId());
@@ -189,8 +195,15 @@ export function Speaking({
   const streamRef = useRef<MediaStream | null>(null);
   const detectorRef = useRef<VoiceTurnDetector | null>(null);
   const audioElRef = useRef<HTMLAudioElement | null>(null);
+  const candidateAudioElRef = useRef<HTMLAudioElement | null>(null);
+  const candidateAudioUrlRef = useRef("");
+  const pendingTurnRef = useRef<PendingTurn | null>(null);
   const endingRef = useRef(false);
   const speakingRef = useRef(false);
+  const stoppingTurnRef = useRef(false);
+  const recordingStartedAtRef = useRef(0);
+  const speechDurationMsRef = useRef(0);
+  const endReasonRef = useRef<RecordingEndReason>("manual");
   const turnEndsAtRef = useRef(0);
   const preparationTimerRef = useRef<number | null>(null);
   const preparationEndsAtRef = useRef(0);
@@ -207,16 +220,70 @@ export function Speaking({
   }, []);
 
   useEffect(() => {
-    if (process.env.NODE_ENV === "production" || developmentPreview !== "complete") return;
-    const previewTurns: Turn[] = Array.from({ length: questionCountForType(speaking.type) }, () => ({
-      role: "candidate",
-      text: "Preview response",
-    }));
-    historyRef.current = previewTurns;
-    setHistory(previewTurns);
-    setCompletionResult({ id: "preview", total: 0, max: 0 });
-    setPhase("complete");
-  }, [developmentPreview, speaking.type]);
+    if (process.env.NODE_ENV === "production" || !developmentPreview) return;
+    if (developmentPreview === "complete") {
+      const previewTurns: Turn[] = Array.from({ length: questionCountForType(speaking.type) }, () => ({
+        role: "candidate",
+        text: "Preview response",
+      }));
+      historyRef.current = previewTurns;
+      setHistory(previewTurns);
+      setCompletionResult({ id: "preview", total: 0, max: 0 });
+      setPhase("complete");
+      return;
+    }
+
+    const previewOpening =
+      "openingQuestion" in speaking
+        ? speaking.openingQuestion
+        : "Tell me about your free time.";
+    const previewHistory: Turn[] = [
+      { role: "examiner", text: previewOpening },
+      {
+        role: "candidate",
+        text: "I usually spend my free time playing music because it helps me relax after school.",
+      },
+      {
+        role: "examiner",
+        text: "That sounds enjoyable. Do you prefer practising alone or with other people?",
+      },
+    ];
+    if (developmentPreview === "reviewing") {
+      historyRef.current = previewHistory;
+      setHistory(previewHistory);
+      setExaminerText(previewHistory[2].text);
+      setTranscriptReview({
+        candidateIndexes: [1],
+        drafts: { 1: previewHistory[1].text },
+        examinerAudioUrl: "",
+        done: false,
+        uncertain: true,
+      });
+      candidateAudioUrlRef.current = URL.createObjectURL(
+        new Blob([new Uint8Array([0])], { type: "audio/webm" }),
+      );
+      setPhase("reviewing");
+      return;
+    }
+
+    const errorHistory = [previewHistory[0]];
+    historyRef.current = errorHistory;
+    setHistory(errorHistory);
+    setExaminerText(previewHistory[0].text);
+    pendingTurnRef.current = {
+      audioBase64: "cHJldmlldw==",
+      mimeType: "audio/webm",
+      durationMs: 8_000,
+      speechDurationMs: 5_500,
+      endReason: "manual",
+    };
+    candidateAudioUrlRef.current = URL.createObjectURL(
+      new Blob([new Uint8Array([0])], { type: "audio/webm" }),
+    );
+    setRetryKind("turn");
+    setError("Your answer was recorded, but the transcript failed. Retry it or record again.");
+    setPhase("error");
+  }, [developmentPreview, speaking]);
 
   // Keyboard shortcuts only act while the student is recording, and never
   // intercept typing inside a form control.
@@ -227,12 +294,7 @@ export function Speaking({
 
       if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && phase === "listening") {
         event.preventDefault();
-        detectorRef.current?.stopWindow();
-        const recorder = recorderRef.current;
-        if (recorder && recorder.state !== "inactive") {
-          setPhase("processing");
-          recorder.stop();
-        }
+        stopCurrentTurn("manual");
       }
 
       if (event.altKey && event.key.toLowerCase() === "r" && phase === "listening" && sessionMode === "practice") {
@@ -272,12 +334,33 @@ export function Speaking({
     setHistory(historyRef.current);
   }
 
-  function handleLevel(rms: number, speakingNow: boolean) {
-    setMicLevel(Math.min(1, rms * 12));
-    if (speakingNow !== speakingRef.current) {
-      speakingRef.current = speakingNow;
-      setIsSpeaking(speakingNow);
+  function handleActivity(update: VoiceActivityUpdate) {
+    setMicLevel(Math.min(1, update.rms * 12));
+    speechDurationMsRef.current = Math.max(
+      speechDurationMsRef.current,
+      update.speechSpanMs,
+    );
+    const isPaused =
+      update.hasVoiced && !update.speaking && update.pauseMs >= timing.pauseNoticeMs;
+    setPauseDetected(isPaused);
+    if (update.speaking !== speakingRef.current) {
+      speakingRef.current = update.speaking;
+      setIsSpeaking(update.speaking);
     }
+  }
+
+  function clearCandidateAudio() {
+    candidateAudioElRef.current?.pause();
+    candidateAudioElRef.current = null;
+    if (candidateAudioUrlRef.current) {
+      URL.revokeObjectURL(candidateAudioUrlRef.current);
+      candidateAudioUrlRef.current = "";
+    }
+  }
+
+  function setCandidateAudio(blob: Blob) {
+    clearCandidateAudio();
+    candidateAudioUrlRef.current = URL.createObjectURL(blob);
   }
 
   function cleanup() {
@@ -290,6 +373,9 @@ export function Speaking({
       audioElRef.current.pause();
       audioElRef.current = null;
     }
+    clearCandidateAudio();
+    pendingTurnRef.current = null;
+    setTranscriptReview(null);
     detectorRef.current?.close();
     detectorRef.current = null;
     const rec = recorderRef.current;
@@ -304,9 +390,11 @@ export function Speaking({
       }
     }
     recorderRef.current = null;
+    stoppingTurnRef.current = false;
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
     setMicLevel(0);
+    setPauseDetected(false);
   }
 
   function fail(message: string) {
@@ -349,7 +437,14 @@ export function Speaking({
 
       navigator.mediaDevices
         .getUserMedia({
-          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+            channelCount: { ideal: 1 },
+            sampleRate: { ideal: 48_000 },
+            sampleSize: { ideal: 16 },
+          },
         })
         .then((stream) => {
           window.clearTimeout(timeout);
@@ -372,26 +467,14 @@ export function Speaking({
 
   // Play the examiner clip and resolve when it finishes OR can't play (autoplay
   // block / error) — so the conversation loop never stalls waiting on audio.
+  function examinerAudioElement(): HTMLAudioElement {
+    if (!audioElRef.current) audioElRef.current = new Audio();
+    return audioElRef.current;
+  }
+
   function playExaminerAudio(url: string): Promise<boolean> {
-    return new Promise((resolve) => {
-      if (!url) {
-        resolve(false);
-        return;
-      }
-      audioElRef.current?.pause();
-      const audio = new Audio(url);
-      audioElRef.current = audio;
-      let settled = false;
-      const finish = (played: boolean) => {
-        if (!settled) {
-          settled = true;
-          resolve(played);
-        }
-      };
-      audio.onended = () => finish(true);
-      audio.onerror = () => finish(false);
-      void audio.play().catch(() => finish(false));
-    });
+    if (!url) return Promise.resolve(false);
+    return playAudioUrl(examinerAudioElement(), url);
   }
 
   async function speakThenAdvance(url: string, done: boolean) {
@@ -406,6 +489,10 @@ export function Speaking({
       await gradeAndGo(historyRef.current);
       return;
     }
+    // Give phone speakers a brief tail before reopening the microphone. This
+    // keeps the examiner's final phoneme out of the learner's next recording.
+    await new Promise((resolve) => window.setTimeout(resolve, 200));
+    if (endingRef.current) return;
     beginPreparationOrListening();
   }
 
@@ -451,11 +538,23 @@ export function Speaking({
     chunksRef.current = [];
     const recorder = createRecorder(stream);
     recorderRef.current = recorder;
+    stoppingTurnRef.current = false;
+    speechDurationMsRef.current = 0;
+    endReasonRef.current = "manual";
     recorder.ondataavailable = (e) => {
       if (e.data.size > 0) chunksRef.current.push(e.data);
     };
     recorder.onstop = () => {
       const mimeType = recorder.mimeType || "audio/webm";
+      const durationMs = Math.max(
+        0,
+        Math.round(performance.now() - recordingStartedAtRef.current),
+      );
+      const speechDurationMs = Math.min(
+        durationMs,
+        Math.max(0, Math.round(speechDurationMsRef.current)),
+      );
+      stoppingTurnRef.current = false;
       if (endingRef.current) {
         finishSession();
         return;
@@ -468,66 +567,199 @@ export function Speaking({
         void resumeDiscardedTurn(replay);
         return;
       }
-      void handleTurnBlob(mimeType);
+      void handleTurnBlob(mimeType, durationMs, speechDurationMs, endReasonRef.current);
     };
-    recorder.start();
+    recorder.start(timing.chunkMs);
+    recordingStartedAtRef.current = performance.now();
     setIsSpeaking(false);
+    setPauseDetected(false);
     speakingRef.current = false;
     setPhase("listening");
     // Detector only times the turn; the recorder above captures the audio.
-    detector.start(() => {
-      const rec = recorderRef.current;
-      if (rec && rec.state !== "inactive") {
-        setPhase("processing");
-        rec.stop();
-      }
-    });
+    detector.start((reason) => stopCurrentTurn(reason));
   }
 
-  async function handleTurnBlob(mimeType: string) {
+  function stopCurrentTurn(reason: RecordingEndReason) {
+    if (stoppingTurnRef.current) return;
+    const recorder = recorderRef.current;
+    if (!recorder || recorder.state === "inactive") return;
+
+    stoppingTurnRef.current = true;
+    endReasonRef.current = reason;
     detectorRef.current?.stopWindow();
+    setPauseDetected(false);
+    setProcessingStage("finishing");
+    setPhase("processing");
+    try {
+      recorder.requestData();
+    } catch {
+      // Safari may not expose requestData at the instant a recorder is ending.
+      // The 250 ms timeslice still preserves the last available audio chunk.
+    }
+    recorder.stop();
+  }
+
+  async function handleTurnBlob(
+    mimeType: string,
+    durationMs: number,
+    speechDurationMs: number,
+    endReason: RecordingEndReason,
+  ) {
+    detectorRef.current?.stopWindow();
+    setProcessingStage("transcribing");
     setPhase("processing");
     try {
       const blob = new Blob(chunksRef.current, { type: mimeType });
       const audioBase64 = await blobToBase64(blob);
+      if (!audioBase64) {
+        setRetryKind("turn");
+        setError(t("errorTurnFailed"));
+        setPhase("error");
+        return;
+      }
+      setCandidateAudio(blob);
+      pendingTurnRef.current = {
+        audioBase64,
+        mimeType,
+        durationMs,
+        speechDurationMs,
+        endReason,
+      };
+      await submitPendingTurn();
+    } catch {
+      if (endingRef.current) {
+        finishSession();
+        return;
+      }
+      setRetryKind("turn");
+      setError(t("errorTurnGeneric"));
+      setPhase("error");
+    }
+  }
+
+  async function submitPendingTurn() {
+    const pending = pendingTurnRef.current;
+    if (!pending) return;
+    setError(null);
+    setProcessingStage("transcribing");
+    setPhase("processing");
+    try {
       const res = await speakingTurnAction({
         exercise,
         attemptId: attemptIdRef.current,
         history: historyRef.current,
-        audioBase64,
-        mimeType,
+        audioBase64: pending.audioBase64,
+        mimeType: pending.mimeType,
+        durationMs: pending.durationMs,
+        speechDurationMs: pending.speechDurationMs,
+        endReason: pending.endReason,
       });
       if (endingRef.current) {
         finishSession();
         return;
       }
       if (!res.ok) {
-        // Don't abort the whole session on one bad turn — re-open the mic.
+        // Keep the exact local recording. The learner can replay it, retry the
+        // provider, or deliberately record a new answer.
+        setRetryKind("turn");
         setError(t("errorTurnFailed"));
-        beginListening();
+        setPhase("error");
         return;
       }
+      pendingTurnRef.current = null;
       setError(null);
-      audioPathsRef.current.push(res.audioPath);
-      pushHistory([
+      if (!audioPathsRef.current.includes(res.audioPath)) {
+        audioPathsRef.current.push(res.audioPath);
+      }
+      const candidateIndex = historyRef.current.length;
+      const nextHistory = [
+        ...historyRef.current,
         { role: "candidate", text: res.candidateTranscript },
         { role: res.speaker, text: res.examinerText },
-      ]);
+      ] satisfies Turn[];
+      historyRef.current = nextHistory;
+      setHistory(nextHistory);
       setCurrentSpeaker(res.speaker);
       setExaminerText(res.examinerText);
-      if (res.done !== true) {
-        setPhase("advancing");
-        await new Promise((resolve) => window.setTimeout(resolve, 220));
+
+      const shouldReview =
+        res.transcriptNeedsReview ||
+        pending.endReason === "max" ||
+        (sessionMode === "practice" && res.done === true);
+      if (shouldReview) {
+        const candidateIndexes =
+          sessionMode === "practice" && res.done
+            ? nextHistory.flatMap((turn, index) => (turn.role === "candidate" ? [index] : []))
+            : [candidateIndex];
+        const drafts = Object.fromEntries(
+          candidateIndexes.map((index) => [index, nextHistory[index]?.text ?? ""]),
+        );
+        setTranscriptReview({
+          candidateIndexes,
+          drafts,
+          examinerAudioUrl: res.examinerAudioUrl,
+          done: res.done,
+          uncertain: res.transcriptNeedsReview,
+        });
+        setPhase("reviewing");
+        return;
       }
-      await speakThenAdvance(res.examinerAudioUrl, res.done === true);
+
+      clearCandidateAudio();
+      await continueAcceptedTurn(res.examinerAudioUrl, res.done);
     } catch {
       if (endingRef.current) {
         finishSession();
         return;
       }
+      setRetryKind("turn");
       setError(t("errorTurnGeneric"));
-      beginListening();
+      setPhase("error");
     }
+  }
+
+  async function continueAcceptedTurn(examinerAudioUrl: string, done: boolean) {
+    if (!done) {
+      setPhase("advancing");
+      await new Promise((resolve) => window.setTimeout(resolve, 220));
+    }
+    await speakThenAdvance(examinerAudioUrl, done);
+  }
+
+  function updateTranscriptDraft(index: number, text: string) {
+    setTranscriptReview((current) =>
+      current
+        ? { ...current, drafts: { ...current.drafts, [index]: text } }
+        : current,
+    );
+  }
+
+  function confirmTranscriptReview() {
+    if (!transcriptReview) return;
+    const corrected = historyRef.current.map((turn, index) => {
+      const draft = transcriptReview.drafts[index]?.trim();
+      return draft && turn.role === "candidate" ? { ...turn, text: draft } : turn;
+    });
+    historyRef.current = corrected;
+    setHistory(corrected);
+    const { examinerAudioUrl, done } = transcriptReview;
+    setTranscriptReview(null);
+    clearCandidateAudio();
+    void continueAcceptedTurn(examinerAudioUrl, done);
+  }
+
+  function replayCandidateAnswer() {
+    if (!candidateAudioUrlRef.current) return;
+    if (!candidateAudioElRef.current) candidateAudioElRef.current = new Audio();
+    void playAudioUrl(candidateAudioElRef.current, candidateAudioUrlRef.current);
+  }
+
+  function recordTurnAgain() {
+    pendingTurnRef.current = null;
+    clearCandidateAudio();
+    setError(null);
+    setRetryKind("session");
+    beginListening();
   }
 
   async function gradeAndGo(finalHistory: Turn[]) {
@@ -582,8 +814,9 @@ export function Speaking({
       const stream = await requestMicrophone();
       streamRef.current = stream;
       const detector = new VoiceTurnDetector(stream, {
-        onLevel: handleLevel,
-        maxTurnMs: turnCap,
+        onActivity: handleActivity,
+        silenceMs: timing.silenceMs,
+        maxTurnMs: timing.maxTurnMs,
       });
       detectorRef.current = detector;
       detector.monitor();
@@ -599,6 +832,9 @@ export function Speaking({
   }
 
   async function startSession() {
+    // This must run before the first await so iOS treats it as part of the
+    // learner's Start-button gesture. Later turns reuse the same audio element.
+    primeAudioElement(examinerAudioElement());
     setError(null);
     setAudioNotice(null);
     setConfirmEnding(false);
@@ -610,6 +846,9 @@ export function Speaking({
     setCurrentSpeaker("examiner");
     setExaminerText("");
     audioPathsRef.current = [];
+    pendingTurnRef.current = null;
+    clearCandidateAudio();
+    setTranscriptReview(null);
     attemptIdRef.current = newAttemptId();
     setPhase("connecting");
     try {
@@ -625,11 +864,9 @@ export function Speaking({
       detectorRef.current?.stopWindow();
       if (!detectorRef.current) {
         detectorRef.current = new VoiceTurnDetector(stream, {
-          onLevel: handleLevel,
-          // Per-part hard cap so a genuine long answer isn't truncated mid-turn
-          // (trailing-silence ends most turns earlier). The same value drives the
-          // visible countdown, so the timer shows exactly when the turn auto-ends.
-          maxTurnMs: turnCap,
+          onActivity: handleActivity,
+          silenceMs: timing.silenceMs,
+          maxTurnMs: timing.maxTurnMs,
         });
       }
       setMicrophoneName(stream.getAudioTracks()[0]?.label || t("microphoneDefault"));
@@ -651,12 +888,7 @@ export function Speaking({
   // Force the current turn to end without stopping the session — a fallback for
   // when silence detection mistunes (noisy room, quiet speaker).
   function endTurnNow() {
-    detectorRef.current?.stopWindow();
-    const rec = recorderRef.current;
-    if (rec && rec.state !== "inactive") {
-      setPhase("processing");
-      rec.stop();
-    }
+    stopCurrentTurn("manual");
   }
 
   function requestEndConversation() {
@@ -735,19 +967,38 @@ export function Speaking({
   const startKey = isLongTurn ? "startLongTurn" : isDiscussion ? "startDiscussion" : "startInterview";
   const speakerIsPeer = currentSpeaker === "peer";
   const totalQuestions = questionCountForType(speaking.type);
-  const currentQuestion = Math.min(totalQuestions, candidateTurns + 1);
+  const currentQuestion = Math.min(
+    totalQuestions,
+    phase === "reviewing" ? Math.max(1, candidateTurns) : candidateTurns + 1,
+  );
   const progressPercent = Math.round((candidateTurns / totalQuestions) * 100);
   const latestCandidateTranscript = [...history].reverse().find((turn) => turn.role === "candidate")?.text;
+  const reviewHasEmpty =
+    transcriptReview?.candidateIndexes.some(
+      (index) => !(transcriptReview.drafts[index] ?? "").trim(),
+    ) ?? false;
   const stateCopy = {
     intro: [t("stateReady"), t("stateReadyHint")],
     connecting: [t("stateConnecting"), t("stateConnectingHint")],
     examiner: [t("stateExaminer"), t("stateExaminerHint")],
     preparing: [t("statePreparing"), t("statePreparingHint")],
     listening: [
-      isSpeaking ? t("stateRecordingActive") : t("stateRecordingWaiting"),
-      isSpeaking ? t("stateRecordingActiveHint") : t("stateRecordingWaitingHint"),
+      pauseDetected
+        ? t("stateRecordingPause")
+        : isSpeaking
+          ? t("stateRecordingActive")
+          : t("stateRecordingWaiting"),
+      pauseDetected
+        ? t("stateRecordingPauseHint")
+        : isSpeaking
+          ? t("stateRecordingActiveHint")
+          : t("stateRecordingWaitingHint"),
     ],
-    processing: [t("stateProcessing"), t("stateProcessingHint")],
+    processing:
+      processingStage === "finishing"
+        ? [t("stateFinishing"), t("stateFinishingHint")]
+        : [t("stateProcessing"), t("stateProcessingHint")],
+    reviewing: [t("stateReviewing"), t("stateReviewingHint")],
     advancing: [t("stateAdvancing"), t("stateAdvancingHint")],
     ending: [t("stateEnding"), t("stateEndingHint")],
     grading: [t("stateGrading"), t("stateGradingHint")],
@@ -785,7 +1036,10 @@ export function Speaking({
                 className={`mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${
                   phase === "error"
                     ? "border-[#A85448]/30 bg-[#A85448]/10 text-[#A85448]"
-                    : phase === "listening" || phase === "preparing" || phase === "complete"
+                    : phase === "listening" ||
+                        phase === "preparing" ||
+                        phase === "reviewing" ||
+                        phase === "complete"
                       ? "border-[#5D7052]/30 bg-[#5D7052]/10 text-[#5D7052]"
                       : "border-[#183F73]/20 bg-[#183F73]/[0.08] text-[#183F73]"
                 }`}
@@ -798,11 +1052,16 @@ export function Speaking({
                         ? CheckmarkCircle02Icon
                         : phase === "preparing"
                           ? Timer01Icon
+                          : phase === "reviewing"
+                            ? KeyboardIcon
                           : phase === "advancing"
                             ? ArrowRight01Icon
                           : phase === "examiner"
                             ? VolumeHighIcon
-                            : phase === "connecting" || phase === "processing" || phase === "ending" || phase === "grading"
+                            : phase === "connecting" ||
+                                phase === "processing" ||
+                                phase === "ending" ||
+                                phase === "grading"
                               ? AudioWaveformIcon
                               : Mic01Icon
                   }
@@ -1041,9 +1300,18 @@ export function Speaking({
             <div className="max-w-lg space-y-3 rounded-xl border border-[#C9D4C3] bg-[#F7FAF4] p-4">
               <div className="inline-flex items-center gap-2 text-sm font-bold text-[#2C2C24]">
                 <HugeiconsIcon icon={Mic01Icon} size={18} strokeWidth={2} className="text-[#5D7052]" aria-hidden />
-                {isSpeaking ? t("keepGoing") : t("speakNow")}
+                {pauseDetected
+                  ? t("stateRecordingPause")
+                  : isSpeaking
+                    ? t("keepGoing")
+                    : t("speakNow")}
               </div>
               <MicrophoneLevel level={micLevel} label={t("inputLevel")} />
+              {pauseDetected ? (
+                <p className="text-xs font-medium leading-5 text-[#486040]" role="status">
+                  {t("stateRecordingPauseHint")}
+                </p>
+              ) : null}
               <p className="truncate text-xs text-[#676256]" title={microphoneName}>
                 {microphoneName}
               </p>
@@ -1115,8 +1383,84 @@ export function Speaking({
           </details>
         ) : null}
 
+        {phase === "reviewing" && transcriptReview ? (
+          <div className="speaking-state-enter space-y-4" aria-live="polite">
+            {transcriptReview.uncertain ? (
+              <div
+                role="status"
+                className="flex items-start gap-2 rounded-lg border border-[#8F5E35]/25 bg-[#8F5E35]/[0.08] px-4 py-3 text-sm leading-6 text-[#6F492C]"
+              >
+                <HugeiconsIcon
+                  icon={Alert02Icon}
+                  size={18}
+                  strokeWidth={2}
+                  className="mt-0.5 shrink-0"
+                  aria-hidden
+                />
+                <span>{t("transcriptUncertain")}</span>
+              </div>
+            ) : null}
+
+            {transcriptReview.candidateIndexes.map((index) => {
+              const answerNumber = history
+                .slice(0, index + 1)
+                .filter((turn) => turn.role === "candidate").length;
+              const label = t("transcriptCorrectionLabel", { number: answerNumber });
+              return (
+                <div key={index}>
+                  <label
+                    htmlFor={`speaking-transcript-${index}`}
+                    className="mb-2 block text-sm font-bold text-[#2C2C24]"
+                  >
+                    {label}
+                  </label>
+                  {sessionMode === "practice" ? (
+                    <textarea
+                      id={`speaking-transcript-${index}`}
+                      value={transcriptReview.drafts[index] ?? ""}
+                      onChange={(event) => updateTranscriptDraft(index, event.target.value)}
+                      rows={3}
+                      className="min-h-24 w-full resize-y rounded-lg border border-[#BDB6AA] bg-white px-3 py-2.5 text-sm leading-6 text-[#2C2C24] outline-none transition-colors focus:border-[#183F73] focus:ring-2 focus:ring-[#183F73]/20"
+                    />
+                  ) : (
+                    <p
+                      id={`speaking-transcript-${index}`}
+                      className="rounded-lg border border-[#D8D2C8] bg-[#F7F4EE] px-4 py-3 text-sm leading-6 text-[#2C2C24]"
+                    >
+                      {transcriptReview.drafts[index]}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+              {candidateAudioUrlRef.current ? (
+                <Button type="button" variant="outline" onClick={replayCandidateAnswer}>
+                  <HugeiconsIcon icon={VolumeHighIcon} size={17} strokeWidth={2} aria-hidden />
+                  {t("replayYourAnswer")}
+                </Button>
+              ) : null}
+              <Button
+                type="button"
+                onClick={confirmTranscriptReview}
+                disabled={reviewHasEmpty}
+              >
+                {sessionMode === "practice" ? t("saveTranscript") : t("continueConversation")}
+                <HugeiconsIcon icon={ArrowRight01Icon} size={17} strokeWidth={2} aria-hidden />
+              </Button>
+            </div>
+          </div>
+        ) : null}
+
         {phase === "processing" ? (
-          <StatusActivity label={t("processingStatus")} />
+          <StatusActivity
+            label={
+              processingStage === "finishing"
+                ? t("stateFinishingHint")
+                : t("processingStatus")
+            }
+          />
         ) : null}
 
         {phase === "advancing" ? <StatusActivity label={t("advancingStatus")} /> : null}
@@ -1166,21 +1510,41 @@ export function Speaking({
         ) : null}
 
         {phase === "error" ? (
-          <Button
-            onClick={
-              retryKind === "grading"
-                ? () => void gradeAndGo(historyRef.current)
+          retryKind === "turn" ? (
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+              {candidateAudioUrlRef.current ? (
+                <Button type="button" variant="outline" onClick={replayCandidateAnswer}>
+                  <HugeiconsIcon icon={VolumeHighIcon} size={17} strokeWidth={2} aria-hidden />
+                  {t("replayYourAnswer")}
+                </Button>
+              ) : null}
+              {pendingTurnRef.current ? (
+                <Button type="button" onClick={() => void submitPendingTurn()}>
+                  {t("retryTranscript")}
+                </Button>
+              ) : null}
+              <Button type="button" variant="ghost" onClick={recordTurnAgain}>
+                <HugeiconsIcon icon={Refresh01Icon} size={17} strokeWidth={2} aria-hidden />
+                {t("recordAgain")}
+              </Button>
+            </div>
+          ) : (
+            <Button
+              onClick={
+                retryKind === "grading"
+                  ? () => void gradeAndGo(historyRef.current)
+                  : preflightStatus === "error"
+                    ? testMicrophone
+                    : startSession
+              }
+            >
+              {retryKind === "grading"
+                ? t("retrySaving")
                 : preflightStatus === "error"
-                  ? testMicrophone
-                  : startSession
-            }
-          >
-            {retryKind === "grading"
-              ? t("retrySaving")
-              : preflightStatus === "error"
-                ? t("microphoneTest")
-                : t("tryAgain")}
-          </Button>
+                  ? t("microphoneTest")
+                  : t("tryAgain")}
+            </Button>
+          )
         ) : null}
           </div>
         </div>

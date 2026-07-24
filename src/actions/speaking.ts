@@ -72,6 +72,9 @@ const turnSchema = z.object({
     .string()
     .regex(/^audio\/[a-z0-9.+-]+(?:\s*;\s*[a-z0-9.+-]+=[a-z0-9.+-]+)*$/i)
     .default("audio/webm"),
+  durationMs: z.number().int().min(0).max(300_000),
+  speechDurationMs: z.number().int().min(0).max(300_000).optional(),
+  endReason: z.enum(["silence", "manual", "max"]).default("manual"),
 });
 
 export interface SpeakingTurnResult {
@@ -82,6 +85,7 @@ export interface SpeakingTurnResult {
   examinerText: string;
   examinerAudioUrl: string; // "" when TTS failed → client shows text
   audioPath: string;
+  transcriptNeedsReview: boolean;
   done: boolean;
 }
 type SpeakingTurnError = { ok: false; reason: string };
@@ -89,6 +93,43 @@ type SpeakingTurnError = { ok: false; reason: string };
 function isSpeaking(ex: unknown): ex is SpeakingExercise {
   const parsed = exerciseSchema.safeParse(ex);
   return parsed.success && isSpeakingSlug(parsed.data.type);
+}
+
+function recordingExtension(mimeType: string): string {
+  const normalized = mimeType.toLowerCase();
+  if (normalized.includes("mp4") || normalized.includes("aac")) return "m4a";
+  if (normalized.includes("mpeg") || normalized.includes("mp3")) return "mp3";
+  if (normalized.includes("ogg")) return "ogg";
+  if (normalized.includes("wav")) return "wav";
+  return "webm";
+}
+
+function transcriptionContext(exercise: SpeakingExercise, history: Turn[]): string {
+  const source = exercise as unknown as Record<string, unknown>;
+  const values: string[] = [
+    exercise.exam,
+    exercise.title,
+    exercise.topic,
+    typeof source.openingQuestion === "string" ? source.openingQuestion : "",
+    typeof source.centralQuestion === "string" ? source.centralQuestion : "",
+    typeof source.longTurnInstruction === "string" ? source.longTurnInstruction : "",
+    typeof source.topicCard === "string" ? source.topicCard : "",
+    typeof source.prompt === "string" ? source.prompt : "",
+  ];
+
+  for (const key of ["prompts", "bulletPrompts", "questionThemes"] as const) {
+    const candidate = source[key];
+    if (Array.isArray(candidate)) {
+      values.push(...candidate.filter((item): item is string => typeof item === "string"));
+    }
+  }
+
+  const latestPrompt = [...history]
+    .reverse()
+    .find((turn) => turn.role !== "candidate")?.text;
+  if (latestPrompt) values.push(latestPrompt);
+
+  return [...new Set(values.map((value) => value.trim()).filter(Boolean))].join(". ").slice(0, 600);
 }
 
 function buildSpeakerPrompt(
@@ -220,7 +261,15 @@ export async function speakingTurnAction(input: unknown): Promise<SpeakingTurnRe
   if (!isSpeaking(parsed.data.exercise)) return { ok: false, reason: "not_speaking" };
 
   const exercise = exerciseSchema.parse(parsed.data.exercise) as SpeakingExercise;
-  const { attemptId, history, audioBase64, mimeType } = parsed.data;
+  const {
+    attemptId,
+    history,
+    audioBase64,
+    mimeType,
+    durationMs,
+    speechDurationMs,
+    endReason,
+  } = parsed.data;
 
   const supabase = await createClient();
   const {
@@ -238,28 +287,13 @@ export async function speakingTurnAction(input: unknown): Promise<SpeakingTurnRe
   const candidateTurnsSoFar = history.filter((t) => t.role === "candidate").length + 1;
   const frame = SPEAKING_FRAMES[exercise.type];
   const done = candidateTurnsSoFar >= frame.maxCandidateTurns;
-  const audioPath = `${user.id}/${attemptId}/${candidateTurnsSoFar}.webm`;
+  const audioPath =
+    `${user.id}/${attemptId}/${candidateTurnsSoFar}.${recordingExtension(mimeType)}`;
 
   try {
-    // 1) Transcribe before accepting the turn. A provider failure or silence is
-    //    not a valid candidate answer and must not advance the conversation.
-    let candidateTranscript = "";
-    try {
-      candidateTranscript = await transcribeSpeech({
-        audio,
-        mimeType,
-        language:
-          examVoiceLocale(exercise.exam) !== "en-GB" ? examVoiceLocale(exercise.exam) : undefined,
-      });
-    } catch (sttError) {
-      console.error("speakingTurnAction STT failed:", sttError);
-      return { ok: false, reason: "transcription_error" };
-    }
-    if (!candidateTranscript.trim()) {
-      return { ok: false, reason: "no_speech" };
-    }
-
-    // 2) Persist the accepted candidate audio (private bucket; service role).
+    // 1) Preserve the exact recording before any provider call. A transcription
+    //    retry can then reuse the same answer instead of asking the learner to
+    //    repeat it, and Safari's M4A container keeps its real extension.
     const admin = createAdminClient();
     const { error: uploadError } = await admin.storage
       .from(RECORDINGS_BUCKET)
@@ -268,6 +302,36 @@ export async function speakingTurnAction(input: unknown): Promise<SpeakingTurnRe
       console.error("speakingTurnAction recording upload failed:", uploadError);
       return { ok: false, reason: "upload_error" };
     }
+
+    // 2) Transcribe with the task locale and a bounded vocabulary hint.
+    let transcription;
+    try {
+      const voiceLocale = examVoiceLocale(exercise.exam);
+      transcription = await transcribeSpeech({
+        audio,
+        mimeType,
+        language: voiceLocale,
+        durationMs,
+        speechDurationMs,
+        context: transcriptionContext(exercise, history),
+      });
+    } catch (sttError) {
+      console.error("speakingTurnAction STT failed:", sttError);
+      return { ok: false, reason: "transcription_error" };
+    }
+    const candidateTranscript = transcription.text;
+    if (!candidateTranscript.trim()) {
+      return { ok: false, reason: "no_speech" };
+    }
+    console.info("Speaking transcription completed", {
+      part: exercise.type,
+      durationMs,
+      speechDurationMs,
+      endReason,
+      model: transcription.model,
+      needsReview: transcription.needsReview,
+      agreement: transcription.agreement,
+    });
 
     // 3) Next turn — examiner-led for Parts 1/2/4; for Part 3 the peer responds
     //    during the collaborative phase, then the examiner asks for the decision.
@@ -287,13 +351,22 @@ export async function speakingTurnAction(input: unknown): Promise<SpeakingTurnRe
         text: examinerText,
         voiceId: speaker === "peer" ? peerVoiceId(voiceLocale) : examinerVoiceId(voiceLocale),
         locale: voiceLocale,
-        contentType: "speaking_prompt",
+        contentType: speaker === "peer" ? "speaking_peer" : "speaking_prompt",
       });
     } catch (ttsError) {
       console.error("speakingTurnAction TTS failed:", ttsError);
     }
 
-    return { ok: true, candidateTranscript, speaker, examinerText, examinerAudioUrl, audioPath, done };
+    return {
+      ok: true,
+      candidateTranscript,
+      speaker,
+      examinerText,
+      examinerAudioUrl,
+      audioPath,
+      transcriptNeedsReview: transcription.needsReview,
+      done,
+    };
   } catch (error) {
     console.error("speakingTurnAction failed:", error);
     return { ok: false, reason: "turn_error" };
@@ -440,7 +513,7 @@ export async function gradeSpeakingAction(
       const { data, error } = await admin.storage.from(RECORDINGS_BUCKET).download(path);
       if (error || !data) continue;
       const base64 = Buffer.from(await data.arrayBuffer()).toString("base64");
-      audioClips.push({ base64, format: path.endsWith(".webm") ? "webm" : "mp3" });
+      audioClips.push({ base64, format: path.split(".").at(-1) ?? "webm" });
     }
 
     const feedback = await gradeSpeaking({

@@ -19,6 +19,8 @@ const PREFERRED_MIMES = [
   "audio/mpeg",
 ] as const;
 
+export const SPEAKING_AUDIO_BITS_PER_SECOND = 128_000;
+
 export function pickRecorderMime(): string | undefined {
   if (
     typeof MediaRecorder === "undefined" ||
@@ -34,5 +36,10 @@ export function pickRecorderMime(): string | undefined {
 // simulator and the single-clip drill recorder.
 export function createRecorder(stream: MediaStream): MediaRecorder {
   const mimeType = pickRecorderMime();
-  return mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+  return new MediaRecorder(stream, {
+    ...(mimeType ? { mimeType } : {}),
+    // Browsers may clamp or ignore this hint, but capable devices now preserve
+    // learner consonants above the lower default bitrates seen in real clips.
+    audioBitsPerSecond: SPEAKING_AUDIO_BITS_PER_SECOND,
+  });
 }
