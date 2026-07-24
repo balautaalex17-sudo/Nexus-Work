@@ -99,6 +99,33 @@ describe("speech transcription routing", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it("keeps a short utterance on Whisper when surrounding silence makes the file long", async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (_url, init) => {
+      const body = JSON.parse(String(init?.body)) as { model: string };
+      return Response.json({
+        text:
+          body.model === "openai/whisper-large-v3"
+            ? "I would say that watching films with subtitles is very useful."
+            : "Watching films on Saturdays is useful.",
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await transcribeSpeech({
+      audio: new Uint8Array([1, 2, 3]),
+      durationMs: 14_000,
+      speechDurationMs: 8_000,
+      language: "en-GB",
+    });
+
+    expect(result.text).toBe(
+      "I would say that watching films with subtitles is very useful.",
+    );
+    expect(result.model).toBe("openai/whisper-large-v3");
+    expect(result.needsReview).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it("marks an abruptly ending short transcript for learner review", async () => {
     const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (_url, init) => {
       const body = JSON.parse(String(init?.body)) as { model: string };

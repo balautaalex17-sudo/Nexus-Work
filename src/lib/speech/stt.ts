@@ -62,6 +62,8 @@ export interface TranscribeSpeechParams {
   language?: string;
   /** Measured browser recording duration used for short/extended routing. */
   durationMs?: number;
+  /** First-to-last voice span, excluding startup and trailing silence. */
+  speechDurationMs?: number;
   /** Bounded task vocabulary. Applied only by providers that support hints. */
   context?: string;
   signal?: AbortSignal;
@@ -252,15 +254,26 @@ export async function transcribeSpeech(
   input: TranscribeSpeechParams,
 ): Promise<SpeechTranscriptionResult> {
   const errors: string[] = [];
-  const durationMs = input.durationMs ?? 0;
-  const [primaryModel, reviewModel] = transcriptionModels(durationMs);
-  const isExtended = durationMs >= extendedThresholdMs();
+  const recordingDurationMs = input.durationMs ?? 0;
+  const speechDurationMs =
+    input.speechDurationMs === undefined
+      ? recordingDurationMs
+      : Math.min(
+          Math.max(0, input.speechDurationMs),
+          recordingDurationMs > 0 ? recordingDurationMs : input.speechDurationMs,
+        );
+  const [primaryModel, reviewModel] = transcriptionModels(speechDurationMs);
+  const isExtendedSpeech = speechDurationMs >= extendedThresholdMs();
+  // A long file with a short utterance still deserves a second opinion, but
+  // startup/thinking/trailing silence must not choose the extended model.
+  const requiresCrossCheck =
+    isExtendedSpeech || recordingDurationMs >= extendedThresholdMs();
 
   if (process.env.OPENROUTER_API_KEY) {
     let primary: ProviderTranscript | null = null;
     let review: ProviderTranscript | null = null;
 
-    if (isExtended && primaryModel !== reviewModel) {
+    if (requiresCrossCheck && primaryModel !== reviewModel) {
       const [primaryResult, reviewResult] = await Promise.allSettled([
         transcribeWithOpenRouter(input, primaryModel),
         transcribeWithOpenRouter(input, reviewModel),
@@ -275,7 +288,7 @@ export async function transcribeSpeech(
       } catch (error) {
         errors.push(errorMessage(error));
       }
-      if (!primary?.text || transcriptLooksUncertain(primary.text, durationMs)) {
+      if (!primary?.text || transcriptLooksUncertain(primary.text, speechDurationMs)) {
         try {
           if (reviewModel !== primaryModel) {
             review = await transcribeWithOpenRouter(input, reviewModel);
@@ -291,14 +304,14 @@ export async function transcribeSpeech(
       const other = chosen === primary ? review : primary;
       const agreement = other?.text ? transcriptAgreement(chosen.text, other.text) : null;
       const lostPrimary = chosen !== primary;
-      const missingExtendedCrossCheck = isExtended && !other?.text;
+      const missingRequiredCrossCheck = requiresCrossCheck && !other?.text;
       return {
         text: chosen.text,
         model: chosen.model,
         needsReview:
           lostPrimary ||
-          missingExtendedCrossCheck ||
-          transcriptLooksUncertain(chosen.text, durationMs) ||
+          missingRequiredCrossCheck ||
+          transcriptLooksUncertain(chosen.text, speechDurationMs) ||
           (agreement !== null && agreement < 0.72),
         agreement,
       };
@@ -313,7 +326,7 @@ export async function transcribeSpeech(
         return {
           text: transcript,
           model: "azure-fast-transcription",
-          needsReview: transcriptLooksUncertain(transcript, durationMs),
+          needsReview: transcriptLooksUncertain(transcript, speechDurationMs),
           agreement: null,
         };
       }

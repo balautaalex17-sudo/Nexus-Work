@@ -8,6 +8,8 @@ export interface VoiceActivityUpdate {
   rms: number;
   speaking: boolean;
   hasVoiced: boolean;
+  /** Time from the first detected voice frame to the latest one. */
+  speechSpanMs: number;
   pauseMs: number;
   remainingGraceMs: number;
 }
@@ -47,6 +49,7 @@ export class VoiceActivityTracker {
   private readonly startTs: number;
   private noiseFloor: number;
   private hasVoiced = false;
+  private firstVoiceTs: number | null = null;
   private lastVoiceTs: number;
   private ended = false;
 
@@ -68,6 +71,7 @@ export class VoiceActivityTracker {
     const speaking = rms > (this.hasVoiced ? continuationThreshold : startThreshold);
 
     if (speaking) {
+      if (!this.hasVoiced) this.firstVoiceTs = now;
       this.hasVoiced = true;
       this.lastVoiceTs = now;
     } else if (!this.hasVoiced && rms <= Math.max(0.015, this.noiseFloor * 1.5)) {
@@ -83,6 +87,8 @@ export class VoiceActivityTracker {
       rms,
       speaking,
       hasVoiced: this.hasVoiced,
+      speechSpanMs:
+        this.firstVoiceTs === null ? 0 : Math.max(0, this.lastVoiceTs - this.firstVoiceTs),
       pauseMs,
       remainingGraceMs: Math.max(0, this.silenceMs - pauseMs),
     };
@@ -196,6 +202,7 @@ export class VoiceTurnDetector {
         rms,
         speaking,
         hasVoiced: speaking,
+        speechSpanMs: 0,
         pauseMs: 0,
         remainingGraceMs: this.silenceMs,
       });

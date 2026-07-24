@@ -73,6 +73,7 @@ const turnSchema = z.object({
     .regex(/^audio\/[a-z0-9.+-]+(?:\s*;\s*[a-z0-9.+-]+=[a-z0-9.+-]+)*$/i)
     .default("audio/webm"),
   durationMs: z.number().int().min(0).max(300_000),
+  speechDurationMs: z.number().int().min(0).max(300_000).optional(),
   endReason: z.enum(["silence", "manual", "max"]).default("manual"),
 });
 
@@ -260,7 +261,15 @@ export async function speakingTurnAction(input: unknown): Promise<SpeakingTurnRe
   if (!isSpeaking(parsed.data.exercise)) return { ok: false, reason: "not_speaking" };
 
   const exercise = exerciseSchema.parse(parsed.data.exercise) as SpeakingExercise;
-  const { attemptId, history, audioBase64, mimeType, durationMs, endReason } = parsed.data;
+  const {
+    attemptId,
+    history,
+    audioBase64,
+    mimeType,
+    durationMs,
+    speechDurationMs,
+    endReason,
+  } = parsed.data;
 
   const supabase = await createClient();
   const {
@@ -303,6 +312,7 @@ export async function speakingTurnAction(input: unknown): Promise<SpeakingTurnRe
         mimeType,
         language: voiceLocale,
         durationMs,
+        speechDurationMs,
         context: transcriptionContext(exercise, history),
       });
     } catch (sttError) {
@@ -316,6 +326,7 @@ export async function speakingTurnAction(input: unknown): Promise<SpeakingTurnRe
     console.info("Speaking transcription completed", {
       part: exercise.type,
       durationMs,
+      speechDurationMs,
       endReason,
       model: transcription.model,
       needsReview: transcription.needsReview,
