@@ -58,6 +58,7 @@ type PendingTurn = {
   audioBase64: string;
   mimeType: string;
   durationMs: number;
+  speechDurationMs: number;
   endReason: RecordingEndReason;
 };
 type TranscriptReview = {
@@ -201,6 +202,7 @@ export function Speaking({
   const speakingRef = useRef(false);
   const stoppingTurnRef = useRef(false);
   const recordingStartedAtRef = useRef(0);
+  const speechDurationMsRef = useRef(0);
   const endReasonRef = useRef<RecordingEndReason>("manual");
   const turnEndsAtRef = useRef(0);
   const preparationTimerRef = useRef<number | null>(null);
@@ -272,6 +274,7 @@ export function Speaking({
       audioBase64: "cHJldmlldw==",
       mimeType: "audio/webm",
       durationMs: 8_000,
+      speechDurationMs: 5_500,
       endReason: "manual",
     };
     candidateAudioUrlRef.current = URL.createObjectURL(
@@ -333,6 +336,10 @@ export function Speaking({
 
   function handleActivity(update: VoiceActivityUpdate) {
     setMicLevel(Math.min(1, update.rms * 12));
+    speechDurationMsRef.current = Math.max(
+      speechDurationMsRef.current,
+      update.speechSpanMs,
+    );
     const isPaused =
       update.hasVoiced && !update.speaking && update.pauseMs >= timing.pauseNoticeMs;
     setPauseDetected(isPaused);
@@ -532,6 +539,7 @@ export function Speaking({
     const recorder = createRecorder(stream);
     recorderRef.current = recorder;
     stoppingTurnRef.current = false;
+    speechDurationMsRef.current = 0;
     endReasonRef.current = "manual";
     recorder.ondataavailable = (e) => {
       if (e.data.size > 0) chunksRef.current.push(e.data);
@@ -541,6 +549,10 @@ export function Speaking({
       const durationMs = Math.max(
         0,
         Math.round(performance.now() - recordingStartedAtRef.current),
+      );
+      const speechDurationMs = Math.min(
+        durationMs,
+        Math.max(0, Math.round(speechDurationMsRef.current)),
       );
       stoppingTurnRef.current = false;
       if (endingRef.current) {
@@ -555,7 +567,7 @@ export function Speaking({
         void resumeDiscardedTurn(replay);
         return;
       }
-      void handleTurnBlob(mimeType, durationMs, endReasonRef.current);
+      void handleTurnBlob(mimeType, durationMs, speechDurationMs, endReasonRef.current);
     };
     recorder.start(timing.chunkMs);
     recordingStartedAtRef.current = performance.now();
@@ -590,6 +602,7 @@ export function Speaking({
   async function handleTurnBlob(
     mimeType: string,
     durationMs: number,
+    speechDurationMs: number,
     endReason: RecordingEndReason,
   ) {
     detectorRef.current?.stopWindow();
@@ -605,7 +618,13 @@ export function Speaking({
         return;
       }
       setCandidateAudio(blob);
-      pendingTurnRef.current = { audioBase64, mimeType, durationMs, endReason };
+      pendingTurnRef.current = {
+        audioBase64,
+        mimeType,
+        durationMs,
+        speechDurationMs,
+        endReason,
+      };
       await submitPendingTurn();
     } catch {
       if (endingRef.current) {
@@ -632,6 +651,7 @@ export function Speaking({
         audioBase64: pending.audioBase64,
         mimeType: pending.mimeType,
         durationMs: pending.durationMs,
+        speechDurationMs: pending.speechDurationMs,
         endReason: pending.endReason,
       });
       if (endingRef.current) {

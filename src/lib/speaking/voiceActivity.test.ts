@@ -53,6 +53,18 @@ describe("VoiceActivityTracker", () => {
     expect(vad.sample(0.018, 4_750).update.speaking).toBe(true);
   });
 
+  it("reports the spoken span without startup or trailing silence", () => {
+    const vad = tracker();
+    vad.sample(0.001, 1_500);
+    vad.sample(0.07, 1_700);
+    const finalVoice = vad.sample(0.05, 9_700);
+    const ended = vad.sample(0.001, 14_200);
+
+    expect(finalVoice.update.speechSpanMs).toBe(8_000);
+    expect(ended.update.speechSpanMs).toBe(8_000);
+    expect(ended.endReason).toBe("silence");
+  });
+
   it("still has a finite safety stop without detected speech", () => {
     const vad = tracker();
     expect(vad.sample(0.001, 119_999).endReason).toBeNull();
