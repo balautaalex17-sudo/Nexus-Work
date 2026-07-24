@@ -267,6 +267,8 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Lessons learned
 
+- **iOS speaking audio must preserve the Start tap across asynchronous server work (2026-07-24).** A valid public MP3 with the correct `audio/mpeg` header can still fail when `audio.play()` runs only after an awaited server action, because WebKit no longer treats that delayed call as user-initiated. Prime one persistent `<audio>` element synchronously from the Start-button handler with a tiny silent clip, then reuse that exact element by swapping `src` for every examiner turn. Diagnose this class by combining runtime traces, object headers, and a codec probe: successful speaking POSTs plus a decodable MP3 isolate client autoplay from STT/TTS failure.
+
 - **Automated engagement variants should preserve the deterministic card and vary only the learner action prompt (2026-07-25).** On a phone, `Pick A, B, or C.` remained readable and actionable while a longer comment CTA became too small; keep cinematic Higgsfield hooks as optional experiments when a pixel-identical loop matters.
 
 - **ElevenLabs subscription state is workspace-scoped, not implied by the browser plan badge (2026-07-24).** A signed-in UI can show Starter while an older `.env.local` API key still receives `paid_plan_required` or lacks `user_read`. After a paid-plan upgrade, stop repeated 402 calls, verify the authenticated web workspace separately, add the exact Voice Library voice to My Voices, and export there when the key belongs to the wrong workspace. Cache those manual exports under a distinct voice/settings identity; do not mislabel them as API-seeded or context-conditioned audio.

@@ -22,6 +22,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { VoiceTurnDetector } from "@/lib/speaking/voiceActivity";
 import { createRecorder } from "@/lib/speaking/recorderMime";
+import { playAudioUrl, primeAudioElement } from "@/lib/speaking/audioPlayback";
 import { IntegratedSourcePanel } from "@/components/exercises/IntegratedSourcePanel";
 import type { ExerciseProps } from "@/components/exercises/shared";
 import type { SpeakingExercise } from "@/lib/exercises/types";
@@ -372,26 +373,14 @@ export function Speaking({
 
   // Play the examiner clip and resolve when it finishes OR can't play (autoplay
   // block / error) — so the conversation loop never stalls waiting on audio.
+  function examinerAudioElement(): HTMLAudioElement {
+    if (!audioElRef.current) audioElRef.current = new Audio();
+    return audioElRef.current;
+  }
+
   function playExaminerAudio(url: string): Promise<boolean> {
-    return new Promise((resolve) => {
-      if (!url) {
-        resolve(false);
-        return;
-      }
-      audioElRef.current?.pause();
-      const audio = new Audio(url);
-      audioElRef.current = audio;
-      let settled = false;
-      const finish = (played: boolean) => {
-        if (!settled) {
-          settled = true;
-          resolve(played);
-        }
-      };
-      audio.onended = () => finish(true);
-      audio.onerror = () => finish(false);
-      void audio.play().catch(() => finish(false));
-    });
+    if (!url) return Promise.resolve(false);
+    return playAudioUrl(examinerAudioElement(), url);
   }
 
   async function speakThenAdvance(url: string, done: boolean) {
@@ -599,6 +588,9 @@ export function Speaking({
   }
 
   async function startSession() {
+    // This must run before the first await so iOS treats it as part of the
+    // learner's Start-button gesture. Later turns reuse the same audio element.
+    primeAudioElement(examinerAudioElement());
     setError(null);
     setAudioNotice(null);
     setConfirmEnding(false);
