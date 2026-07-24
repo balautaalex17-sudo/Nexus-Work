@@ -267,6 +267,8 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Lessons learned
 
+- **Compact jury dossiers need chapter flow, not one sparse page per subsection (2026-07-24).** Reserve hard page breaks for major chapter starts and evidence spreads, let related technical sections flow continuously, and pair replaceable screenshots. Render the final PDF page by page so orphaned labels, split bullet groups, and accidental empty areas are caught before delivery.
+
 - **A clean educational short should keep the question, explanation, and payoff in one coordinate system (2026-07-24).** Switching backgrounds or replacing the task with a separate rule card makes a restrained design feel templated again. Keep one canvas and let the selected answer physically complete the original sentence; for the loop, reverse that same semantic movement so the opening reconstructs itself without a wipe, flash, CTA, or recap screen.
 
 - **Removing an AI-generated look requires deleting structural tells, not adding polish (2026-07-24).** Cream gradients, rounded border-plus-shadow cards, uppercase eyebrow labels, gamified hero scores, generic aphorisms, checkmarks, and ornamental wipes collectively read as an AI ed-tech template even when each element is tidy. Replace the whole grammar with one committed canvas, plain editorial type, sentence-specific motion, natural copy, and a real payoff; then use symmetry and whitespace as structure instead of compensating decoration.
