@@ -12,6 +12,7 @@ import { PerfMetricsCollector } from "@/components/dev/PerfMetricsCollector";
 import { TourProvider } from "@/components/tours/TourProvider";
 import { HelpButton } from "@/components/tours/HelpButton";
 import { ScrollTopOnNav } from "@/components/ui/ScrollTopOnNav";
+import { isKnownLanguageCode } from "@/lib/profile/languages";
 import { createClient } from "@/lib/supabase/server";
 
 // Local perf tester: instrument in-app timing. Only in the tree in dev AND only
@@ -34,6 +35,16 @@ export default async function AppLayout({
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
   if (error || !data?.claims) redirect("/login");
+  const userId = data.claims.sub;
+  if (!userId) redirect("/login");
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("native_language")
+    .eq("id", userId)
+    .maybeSingle<{ native_language: string | null }>();
+  const shouldWelcomeLanguage = !isKnownLanguageCode(profile?.native_language);
+  if (shouldWelcomeLanguage) redirect("/onboarding/language");
 
   // Settings is account-level, so it sits as a gear button beside the brand
   // (leftSlot), not among the feature tabs. Nav labels come from the active

@@ -2444,7 +2444,7 @@ section.landing-hero-fit {
   }
 }
 
-@media (max-width: 389px) {
+@media (max-width: 639px) {
   .exercise-submit-row {
     grid-template-columns: minmax(0, 1fr);
   }
