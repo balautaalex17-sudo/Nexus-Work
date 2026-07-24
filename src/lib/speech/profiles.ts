@@ -1,4 +1,4 @@
-export const SPEECH_PIPELINE_VERSION = "openrouter-speech-v6-2026-07-22";
+export const SPEECH_PIPELINE_VERSION = "openrouter-speech-v7-2026-07-24";
 export const SPEECH_OUTPUT_FORMAT = "mp3";
 
 export const SPEECH_LOCALES = ["en-GB", "en-US", "es-ES", "fr-FR", "de-DE"] as const;
@@ -10,6 +10,7 @@ export const SPEECH_CONTENT_TYPES = [
   "article",
   "listening",
   "speaking_prompt",
+  "speaking_peer",
   "shadowing",
 ] as const;
 export type SpeechContentType = (typeof SPEECH_CONTENT_TYPES)[number];
@@ -100,6 +101,7 @@ const NARRATORS: Record<SpeechLocale, Record<Exclude<SpeechContentType, "listeni
     sentence: "bf_emma",
     article: "bf_emma",
     speaking_prompt: "bf_emma",
+    speaking_peer: "bf_emma",
     shadowing: "bf_emma",
   },
   "en-US": {
@@ -107,6 +109,7 @@ const NARRATORS: Record<SpeechLocale, Record<Exclude<SpeechContentType, "listeni
     sentence: "en-US-Harper:MAI-Voice-2",
     article: "en-US-Harper:MAI-Voice-2",
     speaking_prompt: "eve",
+    speaking_peer: "eve",
     shadowing: "eve",
   },
   "es-ES": {
@@ -114,6 +117,7 @@ const NARRATORS: Record<SpeechLocale, Record<Exclude<SpeechContentType, "listeni
     sentence: "es-ES-Marta:MAI-Voice-2",
     article: "es-ES-Marta:MAI-Voice-2",
     speaking_prompt: "es-ES-Marta:MAI-Voice-2",
+    speaking_peer: "es-ES-Marta:MAI-Voice-2",
     shadowing: "eve",
   },
   "fr-FR": {
@@ -121,6 +125,7 @@ const NARRATORS: Record<SpeechLocale, Record<Exclude<SpeechContentType, "listeni
     sentence: "fr-FR-Soleil:MAI-Voice-2",
     article: "fr-FR-Soleil:MAI-Voice-2",
     speaking_prompt: "fr-FR-Soleil:MAI-Voice-2",
+    speaking_peer: "fr-FR-Soleil:MAI-Voice-2",
     shadowing: "fr-FR-Soleil:MAI-Voice-2",
   },
   "de-DE": {
@@ -128,6 +133,7 @@ const NARRATORS: Record<SpeechLocale, Record<Exclude<SpeechContentType, "listeni
     sentence: "de-DE-Klaus:MAI-Voice-2",
     article: "de-DE-Klaus:MAI-Voice-2",
     speaking_prompt: "de-DE-Mia:MAI-Voice-2",
+    speaking_peer: "de-DE-Mia:MAI-Voice-2",
     shadowing: "de-DE-Mia:MAI-Voice-2",
   },
 };
@@ -137,7 +143,8 @@ const SPEED_BY_CONTENT: Record<SpeechContentType, number> = {
   sentence: 0.98,
   article: 0.97,
   listening: 1,
-  speaking_prompt: 0.94,
+  speaking_prompt: 0.98,
+  speaking_peer: 1,
   shadowing: 0.92,
 };
 
@@ -290,6 +297,12 @@ export function normalizeSpeechText(
   text = expandCommonAbbreviations(text, resolvedLocale);
   text = expandInitialisms(text);
   text = expandSymbols(text, resolvedLocale).replace(/\s+/g, " ").trim();
+  if (
+    resolvedLocale === "en-GB" &&
+    (contentType === "speaking_prompt" || contentType === "speaking_peer")
+  ) {
+    text = text.replace(/\(\s*Why\?\s*\/\s*Why not\?\s*\)/gi, "Why, or why not?");
+  }
   if (contentType === "vocabulary") {
     text = text.replace(/^[“”"]+|[“”"]+$/g, "").trim();
   }

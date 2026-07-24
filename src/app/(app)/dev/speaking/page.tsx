@@ -46,7 +46,12 @@ export default async function DevSpeakingPage({
   const preview = await searchParams;
   const fixture = preview.kind === "long" ? longTurnFixture : interviewFixture;
   const sessionMode = preview.mode === "exam" ? "exam" : "practice";
-  const developmentPreview = preview.state === "complete" ? "complete" : undefined;
+  const developmentPreview =
+    preview.state === "complete" ||
+    preview.state === "reviewing" ||
+    preview.state === "turn-error"
+      ? preview.state
+      : undefined;
 
   return (
     <Section maxWidth="xl" spacing="sm">
