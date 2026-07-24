@@ -267,6 +267,8 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Lessons learned
 
+- **ElevenLabs subscription state is workspace-scoped, not implied by the browser plan badge (2026-07-24).** A signed-in UI can show Starter while an older `.env.local` API key still receives `paid_plan_required` or lacks `user_read`. After a paid-plan upgrade, stop repeated 402 calls, verify the authenticated web workspace separately, add the exact Voice Library voice to My Voices, and export there when the key belongs to the wrong workspace. Cache those manual exports under a distinct voice/settings identity; do not mislabel them as API-seeded or context-conditioned audio.
+
 - **Compact jury dossiers need chapter flow, not one sparse page per subsection (2026-07-24).** Reserve hard page breaks for major chapter starts and evidence spreads, let related technical sections flow continuously, and pair replaceable screenshots. Render the final PDF page by page so orphaned labels, split bullet groups, and accidental empty areas are caught before delivery.
 
 - **A clean educational short should keep the question, explanation, and payoff in one coordinate system (2026-07-24).** Switching backgrounds or replacing the task with a separate rule card makes a restrained design feel templated again. Keep one canvas and let the selected answer physically complete the original sentence; for the loop, reverse that same semantic movement so the opening reconstructs itself without a wipe, flash, CTA, or recap screen.
