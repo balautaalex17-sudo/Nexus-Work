@@ -267,6 +267,8 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Lessons learned
 
+- **Automated engagement variants should preserve the deterministic card and vary only the learner action prompt (2026-07-25).** On a phone, `Pick A, B, or C.` remained readable and actionable while a longer comment CTA became too small; keep cinematic Higgsfield hooks as optional experiments when a pixel-identical loop matters.
+
 - **ElevenLabs subscription state is workspace-scoped, not implied by the browser plan badge (2026-07-24).** A signed-in UI can show Starter while an older `.env.local` API key still receives `paid_plan_required` or lacks `user_read`. After a paid-plan upgrade, stop repeated 402 calls, verify the authenticated web workspace separately, add the exact Voice Library voice to My Voices, and export there when the key belongs to the wrong workspace. Cache those manual exports under a distinct voice/settings identity; do not mislabel them as API-seeded or context-conditioned audio.
 
 - **Compact jury dossiers need chapter flow, not one sparse page per subsection (2026-07-24).** Reserve hard page breaks for major chapter starts and evidence spreads, let related technical sections flow continuously, and pair replaceable screenshots. Render the final PDF page by page so orphaned labels, split bullet groups, and accidental empty areas are caught before delivery.
