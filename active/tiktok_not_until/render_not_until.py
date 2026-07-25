@@ -101,8 +101,8 @@ def font(path: Path, size: int) -> ImageFont.FreeTypeFont:
 
 F = {
     "hook": font(FONT_SERIF, 67),
-    "question": font(FONT_SERIF, 72),
-    "question_bold": font(FONT_SERIF_BOLD, 72),
+    "question": font(FONT_SERIF, 58),
+    "question_bold": font(FONT_SERIF_BOLD, 58),
     "option_letter": font(FONT_SANS_BOLD, 33),
     "option": font(FONT_SERIF, 53),
     "countdown": font(FONT_SANS_BOLD, 39),
@@ -138,6 +138,10 @@ VOICE_CUES = (
     VoiceCue("explanation", 5.42, "Not until triggers inversion."),
     VoiceCue("formula", 7.18, "Did before I."),
 )
+ANAYA_UI_EXPORTS = {
+    cue.slug: AUDIO_DIR / f"anaya_{cue.slug}_ui.mp3"
+    for cue in VOICE_CUES
+}
 
 
 def clamp(value: float, low: float = 0.0, high: float = 1.0) -> float:
@@ -183,6 +187,37 @@ def draw_center_segments(draw: ImageDraw.ImageDraw, y: float, segments: list[tup
     for (text, typeface, fill), width in zip(segments, widths):
         draw.text((cursor, y), text, font=typeface, fill=fill, anchor="lm")
         cursor += width
+
+
+def centered_option_positions(
+    draw: ImageDraw.ImageDraw,
+    letter: str,
+    text: str,
+    gap: float = 42.0,
+) -> tuple[float, float, float, float]:
+    letter_width = draw.textlength(letter, font=F["option_letter"])
+    text_width = draw.textlength(text, font=F["option"])
+    total = letter_width + gap + text_width
+    left = AXIS - total / 2
+    letter_center = left + letter_width / 2
+    text_left = left + letter_width + gap
+    text_center = text_left + text_width / 2
+    return letter_center, text_center, text_left, text_left + text_width
+
+
+def centered_token_positions(
+    draw: ImageDraw.ImageDraw,
+    tokens: tuple[str, ...],
+    gap: float = 28.0,
+) -> dict[str, float]:
+    widths = [draw.textlength(token, font=F["formula"]) for token in tokens]
+    total = sum(widths) + gap * (len(tokens) - 1)
+    cursor = AXIS - total / 2
+    positions: dict[str, float] = {}
+    for token, width in zip(tokens, widths):
+        positions[token] = cursor + width / 2
+        cursor += width + gap
+    return positions
 
 
 BRAND_LOGO = Image.open(LOGO_PATH).convert("RGBA").resize((LOGO_SIZE, LOGO_SIZE), Image.Resampling.LANCZOS) if LOGO_PATH.exists() else None
@@ -248,11 +283,16 @@ def draw_question(time: float, reveal: float = 0.0, opacity: float = 1.0) -> Ima
             option_color = blend_color(option_color, CANVAS, 0.70 * reveal)
         if reveal > 0 and letter == CONTENT["correct_letter"]:
             option_color = blend_color(option_color, GREEN, 0.65 * reveal)
-        center_text(draw, OPTION_CENTER_Y[index], letter, F["option_letter"], option_color, 225)
-        center_text(draw, OPTION_CENTER_Y[index], text, F["option"], option_color, 640)
-    if reveal > 0:
-        underline = ease_out(progress(reveal, 0.02, 0.42))
-        draw.line((440, OPTION_CENTER_Y[1] + 47, 840, OPTION_CENTER_Y[1] + 47), fill=alpha(ORANGE, underline * opacity), width=5)
+        letter_center, text_center, text_left, text_right = centered_option_positions(draw, letter, text)
+        center_text(draw, OPTION_CENTER_Y[index], letter, F["option_letter"], option_color, letter_center)
+        center_text(draw, OPTION_CENTER_Y[index], text, F["option"], option_color, text_center)
+        if reveal > 0 and letter == CONTENT["correct_letter"]:
+            underline = ease_out(progress(reveal, 0.02, 0.42))
+            draw.line(
+                (text_left, OPTION_CENTER_Y[1] + 47, text_left + (text_right - text_left) * underline, OPTION_CENTER_Y[1] + 47),
+                fill=alpha(ORANGE, underline * opacity),
+                width=5,
+            )
     return frame
 
 
@@ -311,15 +351,23 @@ def draw_explanation(time: float) -> Image.Image:
 
     # The auxiliary physically crosses the subject, making inversion visible instead of merely naming it.
     # Keeping the three tokens separate prevents a doubled phrase during the hand-off.
-    did_x = lerp(590, 400, transfer)
-    i_x = lerp(400, 515, transfer)
+    normal_positions = centered_token_positions(draw, ("I", "did", "understand"))
+    inverted_positions = centered_token_positions(draw, ("did", "I", "understand"))
+    did_x = lerp(normal_positions["did"], inverted_positions["did"], transfer)
+    i_x = lerp(normal_positions["I"], inverted_positions["I"], transfer)
+    understand_x = inverted_positions["understand"]
     token_alpha = 0.35 + 0.65 * ease_out(progress(time, 6.45, 6.72))
     center_text(draw, TRANSFER_Y, "I", F["formula"], alpha(INK, token_alpha), i_x)
     center_text(draw, TRANSFER_Y, "did", F["formula"], alpha(GREEN, token_alpha), did_x)
-    center_text(draw, TRANSFER_Y, "understand", F["formula"], alpha(INK, token_alpha), 760)
+    center_text(draw, TRANSFER_Y, "understand", F["formula"], alpha(INK, token_alpha), understand_x)
     if transfer > 0.7:
         underline = ease_out(progress(transfer, 0.7, 1.0))
-        draw.line((352, TRANSFER_Y + 31, 352 + 96 * underline, TRANSFER_Y + 31), fill=alpha(ORANGE, underline), width=3)
+        did_width = draw.textlength("did", font=F["formula"])
+        draw.line(
+            (did_x - did_width / 2, TRANSFER_Y + 31, did_x - did_width / 2 + did_width * underline, TRANSFER_Y + 31),
+            fill=alpha(ORANGE, underline),
+            width=3,
+        )
 
     formula_alpha = ease_out(progress(time, 7.22, 7.55))
     center_text(draw, FORMULA_Y, CONTENT["formula"], F["formula"], alpha(ORANGE, formula_alpha))
@@ -444,23 +492,23 @@ $s.Dispose()
 
 async def synthesize_voices() -> list[tuple[VoiceCue, Path, float]]:
     api_key = load_secret("ELEVENLABS_API_KEY")
-    if not api_key:
+    if not api_key and any(not path.exists() for path in ANAYA_UI_EXPORTS.values()):
         raise RuntimeError("ELEVENLABS_API_KEY is required")
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     prepared: list[tuple[VoiceCue, Path, float]] = []
-    use_elevenlabs = True
     for cue in VOICE_CUES:
-        if use_elevenlabs:
+        ui_export = ANAYA_UI_EXPORTS[cue.slug]
+        if ui_export.exists():
+            raw = ui_export
+            print(f"ELEVENLABS: using local Anaya UI export for {cue.slug}")
+        else:
             try:
                 raw = await asyncio.to_thread(generate_voice, cue, api_key)
             except RuntimeError as error:
                 if "paid_plan_required" not in str(error):
                     raise
                 print("ELEVENLABS: library voice unavailable through this API key; using Microsoft Hazel Desktop fallback")
-                use_elevenlabs = False
                 raw = await asyncio.to_thread(generate_system_voice, cue)
-        else:
-            raw = await asyncio.to_thread(generate_system_voice, cue)
         trimmed = AUDIO_DIR / f"{raw.stem}_trimmed.wav"
         run([
             tool_path("ffmpeg"), "-y", "-i", str(raw),
