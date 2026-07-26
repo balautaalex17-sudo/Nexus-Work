@@ -185,6 +185,9 @@ export function Speaking({
   const [retryKind, setRetryKind] = useState<"session" | "turn" | "grading">("session");
   const [processingStage, setProcessingStage] = useState<"finishing" | "transcribing">("finishing");
   const [transcriptReview, setTranscriptReview] = useState<TranscriptReview | null>(null);
+  const [candidateAudioStatus, setCandidateAudioStatus] = useState<
+    "idle" | "playing" | "error"
+  >("idle");
   const [completionResult, setCompletionResult] = useState<{ id: string; total: number; max: number } | null>(null);
 
   const attemptIdRef = useRef<string>(newAttemptId());
@@ -352,6 +355,7 @@ export function Speaking({
   function clearCandidateAudio() {
     candidateAudioElRef.current?.pause();
     candidateAudioElRef.current = null;
+    setCandidateAudioStatus("idle");
     if (candidateAudioUrlRef.current) {
       URL.revokeObjectURL(candidateAudioUrlRef.current);
       candidateAudioUrlRef.current = "";
@@ -748,10 +752,15 @@ export function Speaking({
     void continueAcceptedTurn(examinerAudioUrl, done);
   }
 
-  function replayCandidateAnswer() {
+  async function replayCandidateAnswer() {
     if (!candidateAudioUrlRef.current) return;
     if (!candidateAudioElRef.current) candidateAudioElRef.current = new Audio();
-    void playAudioUrl(candidateAudioElRef.current, candidateAudioUrlRef.current);
+    setCandidateAudioStatus("playing");
+    const played = await playAudioUrl(
+      candidateAudioElRef.current,
+      candidateAudioUrlRef.current,
+    );
+    setCandidateAudioStatus(played ? "idle" : "error");
   }
 
   function recordTurnAgain() {
@@ -1436,9 +1445,17 @@ export function Speaking({
 
             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               {candidateAudioUrlRef.current ? (
-                <Button type="button" variant="outline" onClick={replayCandidateAnswer}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => void replayCandidateAnswer()}
+                  disabled={candidateAudioStatus === "playing"}
+                  aria-busy={candidateAudioStatus === "playing"}
+                >
                   <HugeiconsIcon icon={VolumeHighIcon} size={17} strokeWidth={2} aria-hidden />
-                  {t("replayYourAnswer")}
+                  {candidateAudioStatus === "playing"
+                    ? t("replayingYourAnswer")
+                    : t("replayYourAnswer")}
                 </Button>
               ) : null}
               <Button
@@ -1450,6 +1467,11 @@ export function Speaking({
                 <HugeiconsIcon icon={ArrowRight01Icon} size={17} strokeWidth={2} aria-hidden />
               </Button>
             </div>
+            {candidateAudioStatus === "error" ? (
+              <p role="alert" className="text-sm leading-6 text-[#A85448]">
+                {t("replayYourAnswerError")}
+              </p>
+            ) : null}
           </div>
         ) : null}
 
@@ -1513,9 +1535,17 @@ export function Speaking({
           retryKind === "turn" ? (
             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               {candidateAudioUrlRef.current ? (
-                <Button type="button" variant="outline" onClick={replayCandidateAnswer}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => void replayCandidateAnswer()}
+                  disabled={candidateAudioStatus === "playing"}
+                  aria-busy={candidateAudioStatus === "playing"}
+                >
                   <HugeiconsIcon icon={VolumeHighIcon} size={17} strokeWidth={2} aria-hidden />
-                  {t("replayYourAnswer")}
+                  {candidateAudioStatus === "playing"
+                    ? t("replayingYourAnswer")
+                    : t("replayYourAnswer")}
                 </Button>
               ) : null}
               {pendingTurnRef.current ? (
@@ -1527,6 +1557,11 @@ export function Speaking({
                 <HugeiconsIcon icon={Refresh01Icon} size={17} strokeWidth={2} aria-hidden />
                 {t("recordAgain")}
               </Button>
+              {candidateAudioStatus === "error" ? (
+                <p role="alert" className="basis-full text-sm leading-6 text-[#A85448]">
+                  {t("replayYourAnswerError")}
+                </p>
+              ) : null}
             </div>
           ) : (
             <Button

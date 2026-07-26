@@ -14,9 +14,9 @@ const csp = [
   `script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com${vercelLive ? " https://vercel.live" : ""}`,
   `style-src 'self' 'unsafe-inline'${vercelLive ? " https://vercel.live" : ""}`,
   `img-src 'self' data: blob: https://*.supabase.co${vercelLive ? " https://vercel.live https://vercel.com" : ""}`,
-  // Listening audio is served from the Supabase Storage CDN; without media-src
-  // it falls back to default-src 'self' and the browser blocks every <audio> load.
-  "media-src 'self' https://*.supabase.co",
+  // Listening audio comes from Supabase; speaking-answer replay uses a local
+  // blob: URL. Both must be explicit or CSP blocks the <audio> load in-browser.
+  "media-src 'self' blob: https://*.supabase.co",
   `font-src 'self' data:${vercelLive ? " https://vercel.live https://assets.vercel.com" : ""}`,
   `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://openrouter.ai${vercelLive ? " https://vercel.live wss://ws-us3.pusher.com https://*.pusher.com" : ""}`,
   ...(vercelLive ? ["frame-src https://vercel.live"] : []),

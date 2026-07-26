@@ -1,12 +1,20 @@
 import { describe, expect, it, vi } from "vitest";
 
+const { chatJsonMock } = vi.hoisted(() => ({ chatJsonMock: vi.fn() }));
+
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/gemini/client", () => ({
+  chatJson: chatJsonMock,
+  generationModelFor: () => "test-model",
+  longArticleModelFor: () => "test-model",
+}));
 
 import {
   ARTICLE_GENERATION_VERSION,
   articleCacheKey,
   assembleLongArticle,
   editionDate,
+  generateLongArticleSection,
   generateLongArticlePlan,
   newsEditionKey,
   type GeneratedLongSection,
@@ -73,5 +81,39 @@ describe("section-based long article assembly", () => {
     expect(article.blocks?.map((block) => block.t)).toEqual(["h2", "p", "p", "h2", "p", "p"]);
     expect(article.paragraphs).toEqual(["One.", "Two.", "Three.", "Four."]);
     expect(article.questions).toEqual([]);
+  });
+
+  it("splits a valid single-paragraph model response into the required two paragraphs", async () => {
+    chatJsonMock.mockResolvedValueOnce({
+      heading: "First",
+      paragraphs: ["One two three four five. Six seven eight nine ten."],
+    });
+    const plan: LongArticlePlan = {
+      title: "A shared title",
+      thesis: "A shared thesis",
+      terminology: [],
+      sections: [
+        { heading: "First", purpose: "Open", targetWords: 10, paragraphCount: 2 },
+      ],
+    };
+
+    const section = await generateLongArticleSection(
+      {
+        title: "A current headline",
+        description: "Verified context",
+        sourceContext: null,
+        level: "C1",
+        language: "en",
+        tuning: { length: 0, difficulty: 0 },
+      },
+      plan,
+      0,
+    );
+
+    expect(section.paragraphs).toEqual([
+      "One two three four five.",
+      "Six seven eight nine ten.",
+    ]);
+    expect(section.wordCount).toBe(10);
   });
 });
