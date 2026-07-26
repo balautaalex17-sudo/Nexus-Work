@@ -163,7 +163,7 @@ function normalizeSection(
   strictBudget = true,
 ): GeneratedLongSection {
   if (!Array.isArray(raw.paragraphs)) throw new Error("Section paragraphs are missing.");
-  const paragraphs = raw.paragraphs.map((value) => String(value ?? "").trim()).filter(Boolean);
+  const paragraphs = normalizeParagraphs(raw.paragraphs, plan.paragraphCount);
   if (paragraphs.length !== plan.paragraphCount) {
     throw new Error(`Section needs exactly ${plan.paragraphCount} paragraphs; found ${paragraphs.length}.`);
   }
@@ -174,6 +174,56 @@ function normalizeSection(
     throw new Error(`Section has ${wordCount} words; required ${min}-${max}.`);
   }
   return { heading: plan.heading, paragraphs, wordCount };
+}
+
+function splitParagraphNearMiddle(paragraph: string): [string, string] | null {
+  const midpoint = paragraph.length / 2;
+  const boundaries = [
+    ...paragraph.matchAll(/[.!?…]["'”’»)]?\s+/gu),
+    ...paragraph.matchAll(/[,;:]["'”’»)]?\s+/gu),
+  ]
+    .map((match) => (match.index ?? 0) + match[0].length)
+    .filter((index) => index > paragraph.length * 0.25 && index < paragraph.length * 0.75)
+    .sort((a, b) => Math.abs(a - midpoint) - Math.abs(b - midpoint));
+  const wordStarts = [...paragraph.matchAll(/\S+/g)].map((match) => match.index ?? 0);
+  const splitAt = boundaries[0] ?? wordStarts[Math.floor(wordStarts.length / 2)];
+  if (!splitAt) return null;
+  const first = paragraph.slice(0, splitAt).trim();
+  const second = paragraph.slice(splitAt).trim();
+  return first && second ? [first, second] : null;
+}
+
+function normalizeParagraphs(rawParagraphs: unknown[], expectedCount: number): string[] {
+  const paragraphs = rawParagraphs
+    .flatMap((value) => String(value ?? "").split(/\r?\n\s*\r?\n/))
+    .map((value) => value.trim())
+    .filter(Boolean);
+  if (paragraphs.length === expectedCount || expectedCount !== 2) return paragraphs;
+  if (paragraphs.length === 1) {
+    return splitParagraphNearMiddle(paragraphs[0]) ?? paragraphs;
+  }
+  if (paragraphs.length > 2) {
+    const totalWords = paragraphs.reduce(
+      (sum, paragraph) => sum + articleWords(paragraph).length,
+      0,
+    );
+    let bestSplit = 1;
+    let firstHalfWords = articleWords(paragraphs[0]).length;
+    let smallestDifference = Math.abs(totalWords - firstHalfWords * 2);
+    for (let index = 2; index < paragraphs.length; index++) {
+      firstHalfWords += articleWords(paragraphs[index - 1]).length;
+      const difference = Math.abs(totalWords - firstHalfWords * 2);
+      if (difference < smallestDifference) {
+        bestSplit = index;
+        smallestDifference = difference;
+      }
+    }
+    return [
+      paragraphs.slice(0, bestSplit).join(" "),
+      paragraphs.slice(bestSplit).join(" "),
+    ];
+  }
+  return paragraphs;
 }
 
 /** One bounded response per section prevents output-token truncation. */
