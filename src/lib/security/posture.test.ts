@@ -99,4 +99,21 @@ describe("security posture", () => {
       "create index if not exists news_article_jobs_requested_by_idx",
     );
   });
+
+  it("keeps the teacher student view read-only for authenticated users", () => {
+    const migration = fs.readFileSync(
+      path.join(
+        root,
+        "supabase/migrations/20260728222209_restrict_teacher_student_card_privileges.sql",
+      ),
+      "utf8",
+    );
+
+    expect(migration).toContain(
+      "revoke all privileges on table public.teacher_student_card from authenticated",
+    );
+    expect(migration).toContain(
+      "grant select on table public.teacher_student_card to authenticated",
+    );
+  });
 });
