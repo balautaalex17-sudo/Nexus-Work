@@ -8,7 +8,11 @@ import { UpdatePasswordForm } from "@/components/UpdatePasswordForm";
 export default async function UpdatePasswordPage() {
   const t = await getTranslations("auth");
   return (
-    <main className="app-page relative flex min-h-screen flex-col overflow-hidden">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="app-page relative flex min-h-screen flex-col overflow-hidden"
+    >
       <BlobField
         blobs={[
           { shape: 1, color: "#5D7052", size: 440, top: "-140px", right: "-150px", opacity: 0.18 },

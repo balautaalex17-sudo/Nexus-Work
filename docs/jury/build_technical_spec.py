@@ -19,6 +19,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from random import Random
+from re import IGNORECASE, finditer
 from textwrap import wrap
 from typing import Iterable, Sequence
 
@@ -30,10 +31,12 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
+from reportlab.graphics.barcode.qr import QrCodeWidget
 
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSET_DIR = ROOT / "tmp" / "jury-spec" / "assets"
+SCREENSHOT_DIR = ROOT / "docs" / "jury" / "screenshots"
 OUTPUT_DOCX = (
     ROOT
     / "docs"
@@ -79,7 +82,36 @@ WHITE = "FFFFFF"
 URL = "https://nexaswork.com"
 TEST_EMAIL = "test@nexuswork.app"
 TEST_PASSWORD = "NexusDemo2026!"
-EDITION_DATE = "24 IULIE 2026"
+EDITION_DATE = "28 IULIE 2026"
+
+SOURCE_TS_COUNT = sum(
+    1 for path in (ROOT / "src").rglob("*") if path.suffix in {".ts", ".tsx"}
+)
+REACT_COMPONENT_COUNT = sum(
+    1 for path in (ROOT / "src" / "components").rglob("*.tsx")
+)
+PAGE_ROUTE_COUNT = sum(1 for _ in (ROOT / "src" / "app").rglob("page.tsx"))
+TEST_FILE_COUNT = sum(
+    1
+    for directory in (ROOT / "src", ROOT / "tests")
+    if directory.exists()
+    for path in directory.rglob("*")
+    if path.suffix in {".ts", ".tsx"}
+    and (".test." in path.name or ".spec." in path.name)
+)
+MIGRATION_FILES = tuple(sorted((ROOT / "supabase" / "migrations").glob("*.sql")))
+MIGRATION_COUNT = len(MIGRATION_FILES)
+PUBLIC_TABLE_COUNT = len(
+    {
+        match.group(1).lower()
+        for migration in MIGRATION_FILES
+        for match in finditer(
+            r"create\s+table\s+(?:if\s+not\s+exists\s+)?public\.([a-zA-Z0-9_]+)",
+            migration.read_text(encoding="utf-8"),
+            flags=IGNORECASE,
+        )
+    }
+)
 
 
 def rgb(value: str) -> RGBColor:
@@ -231,99 +263,40 @@ def create_cover() -> Path:
     return path
 
 
-def create_access_placeholder() -> Path:
-    path = ASSET_DIR / "qr-placeholder.png"
+def create_access_qr() -> Path:
+    path = ASSET_DIR / "qr-nexaswork.png"
     image = Image.new("RGBA", (1000, 1000), f"#{SURFACE}")
     draw = ImageDraw.Draw(image)
     rounded_panel(image, (24, 24, 976, 976), fill=SURFACE, radius=70, shadow=False)
 
-    # A deliberate placeholder that has the weight of a QR without pretending
-    # to be scannable.
-    module = 54
-    origin = 95
-    for col, row in [
-        (0, 0), (1, 0), (2, 0), (0, 1), (2, 1), (0, 2), (1, 2), (2, 2),
-        (11, 0), (12, 0), (13, 0), (11, 1), (13, 1), (11, 2), (12, 2), (13, 2),
-        (0, 11), (1, 11), (2, 11), (0, 12), (2, 12), (0, 13), (1, 13), (2, 13),
-    ]:
-        x0 = origin + col * module
-        y0 = origin + row * module
-        draw.rounded_rectangle((x0, y0, x0 + 42, y0 + 42), radius=6, fill=f"#{MOSS}")
+    qr = QrCodeWidget(URL)
+    qr.qr.make()
+    modules = qr.qr.modules
+    quiet_zone = 4
+    module_size = 24
+    total_modules = len(modules) + quiet_zone * 2
+    origin = (1000 - total_modules * module_size) // 2
+    for row_index, row in enumerate(modules):
+        for column_index, filled in enumerate(row):
+            if not filled:
+                continue
+            x0 = origin + (column_index + quiet_zone) * module_size
+            y0 = origin + (row_index + quiet_zone) * module_size
+            draw.rectangle(
+                (x0, y0, x0 + module_size - 1, y0 + module_size - 1),
+                fill=f"#{MOSS_DARK}",
+            )
 
-    title = pil_font(FONT_CALIBRI_BOLD, 64)
-    body = pil_font(FONT_CALIBRI, 42)
-    draw_centered_wrapped(
-        draw,
-        (170, 300, 830, 690),
-        "SPAȚIU REZERVAT\nCODULUI QR",
-        title,
-        fill=INK,
-        spacing=14,
-        max_chars=16,
-    )
-    draw_centered_wrapped(
-        draw,
-        (150, 675, 850, 865),
-        "Destinație finală:\nnexaswork.com",
-        body,
-        fill=MUTED,
-        spacing=10,
-        max_chars=28,
-    )
-    draw.rounded_rectangle((85, 900, 915, 926), radius=13, fill=f"#{CLAY}")
-    image.convert("RGB").save(path, quality=95)
-    return path
-
-
-def create_screenshot_placeholder(
-    number: int,
-    title: str,
-    capture_note: str,
-    *,
-    accent: str,
-) -> Path:
-    path = ASSET_DIR / f"screenshot-{number:02d}.png"
-    image = Image.new("RGBA", (1600, 900), f"#{CREAM}")
-    rounded_panel(image, (36, 32, 1564, 868), fill=SURFACE, radius=46, shadow=True)
-    draw = ImageDraw.Draw(image)
-
-    # Browser chrome.
-    draw.rounded_rectangle((36, 32, 1564, 145), radius=46, fill=f"#{STONE}")
-    draw.rectangle((36, 96, 1564, 145), fill=f"#{STONE}")
-    for index, color in enumerate((RED, CLAY, MOSS)):
-        x = 92 + index * 48
-        draw.ellipse((x, 77, x + 22, 99), fill=f"#{color}")
-    draw.rounded_rectangle((250, 64, 1290, 112), radius=24, fill=f"#{WHITE}")
-    url_font = pil_font(FONT_CALIBRI, 27)
-    draw.text((290, 73), "nexaswork.com", font=url_font, fill=f"#{MUTED}")
-
-    draw.rounded_rectangle((85, 185, 1515, 760), radius=38, fill=f"#{CREAM}", outline=f"#{BORDER}", width=5)
-    # Dashed inner guide.
-    for x in range(130, 1470, 38):
-        draw.line((x, 225, min(x + 20, 1470), 225), fill=f"#{accent}", width=3)
-        draw.line((x, 720, min(x + 20, 1470), 720), fill=f"#{accent}", width=3)
-    for y in range(225, 720, 38):
-        draw.line((130, y, 130, min(y + 20, 720)), fill=f"#{accent}", width=3)
-        draw.line((1470, y, 1470, min(y + 20, 720)), fill=f"#{accent}", width=3)
-
-    badge_font = pil_font(FONT_CALIBRI_BOLD, 28)
-    draw.rounded_rectangle((130, 270, 360, 325), radius=27, fill=f"#{accent}")
-    draw.text((164, 280), f"ECRAN {number:02d}", font=badge_font, fill=f"#{WHITE}")
-
-    title_font = fit_text(draw, title, FONT_GEORGIA_BOLD, 1120, 78, 48)
-    draw.text((130, 375), title, font=title_font, fill=f"#{INK}")
-    note_font = pil_font(FONT_CALIBRI, 34)
-    note_lines = "\n".join(wrap(capture_note, 67))
-    draw.multiline_text((130, 490), note_lines, font=note_font, fill=f"#{MUTED}", spacing=12)
-
-    instruction_font = pil_font(FONT_CALIBRI_BOLD, 25)
+    label = pil_font(FONT_CALIBRI_BOLD, 36)
+    label_text = "DESCHIDE NEXASWORK.COM"
+    label_width = draw.textbbox((0, 0), label_text, font=label)[2]
     draw.text(
-        (96, 805),
-        "ÎNLOCUIEȘTE ÎN WORD: CLIC DREAPTA > SCHIMBARE IMAGINE",
-        font=instruction_font,
-        fill=f"#{accent}",
+        ((1000 - label_width) / 2, 918),
+        label_text,
+        font=label,
+        fill=f"#{MUTED}",
     )
-    image.convert("RGB").save(path, quality=94)
+    image.convert("RGB").save(path, quality=95)
     return path
 
 
@@ -598,7 +571,7 @@ def create_verification_diagram() -> Path:
     return path
 
 
-def create_back_cover(qr_placeholder: Path) -> Path:
+def create_back_cover(qr_code: Path) -> Path:
     path = ASSET_DIR / "back-cover.png"
     canvas = Image.new("RGBA", (2480, 3508), f"#{MOSS}")
     draw = ImageDraw.Draw(canvas)
@@ -634,9 +607,9 @@ def create_back_cover(qr_placeholder: Path) -> Path:
         spacing=16,
     )
 
-    placeholder = Image.open(qr_placeholder).convert("RGBA")
-    placeholder.thumbnail((780, 780), Image.Resampling.LANCZOS)
-    canvas.alpha_composite(placeholder, (150, 1840))
+    qr_image = Image.open(qr_code).convert("RGBA")
+    qr_image.thumbnail((780, 780), Image.Resampling.LANCZOS)
+    canvas.alpha_composite(qr_image, (150, 1840))
     draw.text((1020, 1910), "APLICAȚIE LIVE", font=small, fill=f"#{SAND}")
     draw.text((1020, 1980), URL, font=bold, fill=f"#{WHITE}")
     draw.text((1020, 2100), "CONT DEMO", font=small, fill=f"#{SAND}")
@@ -644,7 +617,7 @@ def create_back_cover(qr_placeholder: Path) -> Path:
     draw.text((1020, 2240), TEST_PASSWORD, font=body, fill=f"#{WHITE}")
     draw.multiline_text(
         (1020, 2380),
-        "Spațiu QR rezervat.\nAdresa scrisă rămâne utilizabilă.",
+        "Scanează pentru aplicația live.\nAdresa scrisă rămâne disponibilă.",
         font=body,
         fill=f"#{STONE}",
         spacing=12,
@@ -665,28 +638,30 @@ def create_back_cover(qr_placeholder: Path) -> Path:
 
 def prepare_assets() -> dict[str, Path]:
     ASSET_DIR.mkdir(parents=True, exist_ok=True)
-    qr_placeholder = create_access_placeholder()
-    screenshots = {}
-    specs = [
-        (1, "Pagina publică și dovada punctării live", "Surprinde zona principală desktop cu demonstrația interactivă de punctare complet vizibilă.", MOSS),
-        (2, "Panou: următoarea acțiune utilă", "Folosește un cont demo realist cu recomandarea principală, progres și contextul examenului.", CLAY),
-        (3, "Selectorul de examene și probe", "Arată familiile de examene, examenul ales și selecția competenței sau a probei.", BLUE),
-        (4, "Spațiul de lucru al exercițiului", "Surprinde o probă reală cu instrucțiuni, conținut, răspunsuri și progres.", MOSS_DARK),
-        (5, "Feedback AI care explică", "Arată feedback de scriere sau vorbire, cu rubrică, dovezi și o prioritate clară.", CLAY),
-        (6, "Centrul de greșeli și recapitularea", "Folosește o stare populată care arată gruparea, reîncercarea și practica similară.", RED),
-        (7, "Learn și ajutor contextual instant", "Arată un articol pe nivel cu un cuvânt selectat și traducerea sau explicația vizibilă.", MOSS),
-        (8, "Clasă și catalog", "Folosește o clasă demo, progresul temei și numai nume fictive.", BLUE),
+    qr_code = create_access_qr()
+    screenshot_files = (
+        "01-public-hero.png",
+        "02-dashboard-populated.png",
+        "03-practice-selector.png",
+        "04-exercise-part1.png",
+        "05-writing-feedback.png",
+        "06-mistakes-populated.png",
+        "07-article-word-panel.png",
+        "08-classroom-progress.png",
+    )
+    screenshots = {
+        f"screenshot_{number}": SCREENSHOT_DIR / filename
+        for number, filename in enumerate(screenshot_files, start=1)
+    }
+    missing_screenshots = [
+        path for path in screenshots.values() if not path.is_file()
     ]
-    for number, title, note, accent in specs:
-        screenshots[f"screenshot_{number}"] = create_screenshot_placeholder(
-            number,
-            title,
-            note,
-            accent=accent,
-        )
+    if missing_screenshots:
+        missing = ", ".join(str(path.relative_to(ROOT)) for path in missing_screenshots)
+        raise FileNotFoundError(f"Missing verified jury screenshots: {missing}")
     return {
         "cover": create_cover(),
-        "qr_placeholder": qr_placeholder,
+        "qr_code": qr_code,
         "learning_loop": create_learning_loop(),
         "architecture": create_architecture_diagram(),
         "generation": create_generation_diagram(),
@@ -694,7 +669,7 @@ def prepare_assets() -> dict[str, Path]:
         "speech": create_speech_diagram(),
         "data": create_data_diagram(),
         "verification": create_verification_diagram(),
-        "back_cover": create_back_cover(qr_placeholder),
+        "back_cover": create_back_cover(qr_code),
         **screenshots,
     }
 
@@ -1352,7 +1327,7 @@ def add_screenshot_page(
         document,
         image_path,
         width=6.55,
-        alt_text=f"Screenshot placeholder {number}: {title}",
+        alt_text=f"Verified product screenshot {number}: {title}",
         before=3,
         after=2,
     )
@@ -1370,7 +1345,7 @@ def build_document(assets: dict[str, Path]) -> Path:
     document.core_properties.subject = "Jury engineering dossier"
     document.core_properties.author = "Alex"
     document.core_properties.keywords = "Nexas Work, InfoEducatie, technical specification, education, AI"
-    document.core_properties.comments = "Generated from the verified Nexas Work repository snapshot dated 24 July 2026."
+    document.core_properties.comments = "Generated from the verified Nexas Work repository snapshot dated 28 July 2026."
 
     bullet_num_id = add_numbering_definition(document, kind="bullet")
 
@@ -1420,8 +1395,8 @@ def build_document(assets: dict[str, Path]) -> Path:
         )
     p = left.paragraphs[0]
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    inline = p.add_run().add_picture(str(assets["qr_placeholder"]), width=Inches(2.05))
-    set_image_alt(inline, "Reserved QR code placeholder for nexaswork.com")
+    inline = p.add_run().add_picture(str(assets["qr_code"]), width=Inches(2.05))
+    set_image_alt(inline, "QR code that opens nexaswork.com")
     p = right.paragraphs[0]
     p.paragraph_format.space_after = Pt(4)
     r = p.add_run("LIVE APPLICATION")
@@ -1443,7 +1418,7 @@ def build_document(assets: dict[str, Path]) -> Path:
     p = right.add_paragraph()
     p.paragraph_format.space_before = Pt(6)
     p.paragraph_format.space_after = Pt(0)
-    r = p.add_run("QR status: reserved placeholder. Use the typed URL for this edition.")
+    r = p.add_run("Scan the QR code or use the typed URL.")
     set_run_font(r, size=9.2, color=MUTED, italic=True)
     add_heading(document, "Suggested five-minute jury route", level=2)
     add_bullets(
@@ -1488,7 +1463,7 @@ def build_document(assets: dict[str, Path]) -> Path:
     add_heading(document, "Specification status", level=2)
     add_body(
         document,
-        "Edition 01 is the complete design and content foundation. Screenshot frames and the QR area are intentionally replaceable. The engineering claims, counts, credentials, and production URL reflect the repository snapshot reviewed on 24 July 2026.",
+        "Edition 01 is the complete design and content foundation. The engineering claims, counts, credentials, and production URL reflect the repository snapshot reviewed on 28 July 2026.",
     )
     finish_page(document)
 
@@ -1588,10 +1563,10 @@ def build_document(assets: dict[str, Path]) -> Path:
     add_metric_strip(
         document,
         [
-            ("55", "page routes", CLAY),
-            ("28", "RLS-protected tables", MOSS),
-            ("35", "test files", BLUE),
-            ("60", "database migrations", MOSS_DARK),
+            (str(PAGE_ROUTE_COUNT), "page routes", CLAY),
+            (str(PUBLIC_TABLE_COUNT), "RLS-protected tables", MOSS),
+            (str(TEST_FILE_COUNT), "test files", BLUE),
+            (str(MIGRATION_COUNT), "database migrations", MOSS_DARK),
         ],
     )
     add_heading(document, "Exam coverage", level=2)
@@ -1602,7 +1577,7 @@ def build_document(assets: dict[str, Path]) -> Path:
     add_heading(document, "Technical breadth", level=2)
     add_body(
         document,
-        "The TypeScript source contains 532 files and 192 React component files. That count is not presented as quality by itself; it demonstrates that the product is a multi-surface system with independently modeled exercises, classroom flows, speech processing, learning content, diagnostics, account controls, and operations.",
+        f"The TypeScript source contains {SOURCE_TS_COUNT} files and {REACT_COMPONENT_COUNT} React component files. That count is not presented as quality by itself; it demonstrates that the product is a multi-surface system with independently modeled exercises, classroom flows, speech processing, learning content, diagnostics, account controls, and operations.",
     )
     add_callout(
         document,
@@ -2097,7 +2072,7 @@ def build_document(assets: dict[str, Path]) -> Path:
     add_metric_strip(
         document,
         [
-            ("35", "test files", BLUE),
+            (str(TEST_FILE_COUNT), "test files", BLUE),
             ("Vitest", "regular suite", MOSS),
             ("TypeScript", "compile gate", CLAY),
             ("Vercel", "preview gate", MOSS_DARK),
@@ -2115,7 +2090,7 @@ def build_document(assets: dict[str, Path]) -> Path:
     add_callout(
         document,
         "Scope honesty",
-        "The suite is meaningful but not complete end-to-end coverage. Full automated browser regression, chaos testing, and production monitoring remain improvement areas.",
+        "Playwright now covers the public experience in Chromium, Firefox, and mobile WebKit, including WCAG AA, keyboard, touch targets, zoom, overflow, CSP, and runtime errors. Broader authenticated workflow regression, chaos testing, and production monitoring remain improvement areas.",
         fill=CLAY_PALE,
         accent=CLAY,
     )
@@ -2238,7 +2213,7 @@ def build_document(assets: dict[str, Path]) -> Path:
         accent=MOSS,
     )
     roadmap_rows = [
-        ("Before final print", "Insert eight verified screenshots, replace the QR placeholder, proof the printed colors, and freeze a tagged demo build."),
+        ("Release evidence", "Use verified screenshots, a tested QR destination, proofed print colors, and a tagged demo build."),
         ("Before jury day", "Run the five-minute route on the production account, verify audio and AI credits, and keep a transcript-first fallback ready."),
         ("Before public minors", "Finalize privacy terms, age policy, parental consent decision, and clear signup disclosure."),
         ("Before real-user scale", "Upgrade database recovery, add monitoring, automate storage cleanup, and rehearse restore procedures."),
@@ -2276,7 +2251,7 @@ def build_document(assets: dict[str, Path]) -> Path:
         ("Speech", "src/lib/speech/*; src/lib/listening/*", "Locale profiles, OpenRouter routes, Azure fallback and cache identity"),
         ("Data security", "supabase/migrations/*; src/lib/supabase/*", "Tables, constraints, RLS policies and server clients"),
         ("Localization", "messages/*; src/i18n/*; scripts/check-i18n-parity.mjs", "Four UI catalogs and parity validation"),
-        ("Product surfaces", "src/app/*; src/components/*", "55 page routes and reusable interface components"),
+        ("Product surfaces", "src/app/*; src/components/*", f"{PAGE_ROUTE_COUNT} page routes and reusable interface components"),
         ("Testing", "vitest.config.ts; *.test.ts; package.json", "Regular suite, opt-in live tests and build commands"),
     ]
     add_data_table(document, ["Claim", "Primary evidence", "What to inspect"], evidence_rows, [1500, 4200, 4188], font_size=8.2)
@@ -2294,7 +2269,7 @@ def build_document(assets: dict[str, Path]) -> Path:
         document,
         kicker="06 / Appendices",
         title="Final screenshot capture plan",
-        lead="Each placeholder has a precise purpose, state, and privacy rule so the finished booklet tells one coherent product story.",
+        lead="Each verified screenshot has a precise purpose, state, and privacy rule so the booklet tells one coherent product story.",
         accent=CLAY,
     )
     capture_rows = [
@@ -2399,7 +2374,7 @@ def build_document(assets: dict[str, Path]) -> Path:
         document,
         assets["back_cover"],
         width=7.75,
-        alt_text="Back cover with Nexas Work live application details and reserved QR placeholder",
+        alt_text="Back cover with Nexas Work live application details and QR code",
         before=0,
         after=0,
     )
@@ -2434,14 +2409,14 @@ def add_screenshot_pair_page(
         document,
         kicker=f"02 / Tur vizual / Perechea {pair_number:02d}",
         title=f"{first_title} + {second_title}",
-        lead="Două cadre deliberate, pregătite pentru capturile finale din aplicația publicată.",
+        lead="Două capturi verificate din aplicația publicată, folosind exclusiv date demo.",
         accent=accent,
     )
     add_picture(
         document,
         assets[f"screenshot_{first_number}"],
-        width=5.72,
-        alt_text=f"Placeholder captură {first_number}: {first_title}",
+        width=6.35,
+        alt_text=f"Captură verificată {first_number}: {first_title}",
         before=1,
         after=0,
     )
@@ -2449,8 +2424,8 @@ def add_screenshot_pair_page(
     add_picture(
         document,
         assets[f"screenshot_{second_number}"],
-        width=5.72,
-        alt_text=f"Placeholder captură {second_number}: {second_title}",
+        width=6.35,
+        alt_text=f"Captură verificată {second_number}: {second_title}",
         before=0,
         after=0,
     )
@@ -2459,7 +2434,7 @@ def add_screenshot_pair_page(
 
 
 def build_compact_romanian_document(assets: dict[str, Path]) -> Path:
-    """Build the 16-page Romanian jury edition.
+    """Build the compact Romanian jury edition.
 
     The page plan is intentionally compact: only major chapter boundaries and
     the four screenshot spreads receive hard page breaks. Sections inside each
@@ -2477,7 +2452,7 @@ def build_compact_romanian_document(assets: dict[str, Path]) -> Path:
         "Nexas Work, InfoEducație, specificație tehnică, educație, inteligență artificială"
     )
     document.core_properties.comments = (
-        "Ediție compactă în limba română, bazată pe repository-ul verificat la 24 iulie 2026."
+        "Ediție compactă în limba română, bazată pe repository-ul verificat la 28 iulie 2026."
     )
 
     bullet_num_id = add_numbering_definition(document, kind="bullet")
@@ -2526,8 +2501,8 @@ def build_compact_romanian_document(assets: dict[str, Path]) -> Path:
         )
     p = left.paragraphs[0]
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    inline = p.add_run().add_picture(str(assets["qr_placeholder"]), width=Inches(1.42))
-    set_image_alt(inline, "Spațiu rezervat pentru codul QR final")
+    inline = p.add_run().add_picture(str(assets["qr_code"]), width=Inches(1.42))
+    set_image_alt(inline, "Cod QR care deschide nexaswork.com")
     p = right.paragraphs[0]
     p.paragraph_format.space_after = Pt(3)
     r = p.add_run("APLICAȚIE LIVE")
@@ -2549,7 +2524,7 @@ def build_compact_romanian_document(assets: dict[str, Path]) -> Path:
     p = right.add_paragraph()
     p.paragraph_format.space_before = Pt(2)
     p.paragraph_format.space_after = Pt(0)
-    r = p.add_run("Codul QR este intenționat doar un placeholder în această ediție.")
+    r = p.add_run("Scanează codul QR sau folosește adresa scrisă.")
     set_run_font(r, size=8.6, color=MUTED, italic=True)
 
     add_heading(document, "Traseu recomandat pentru demonstrația de 5 minute", level=2)
@@ -2570,9 +2545,10 @@ def build_compact_romanian_document(assets: dict[str, Path]) -> Path:
         ["Capitol", "Conținut", "Pagini"],
         [
             ("00-01 Start + Produs", "Acces, scop, amploare și buclă", "2-4"),
-            ("02 Tur vizual", "Opt spații pentru capturile finale", "5-8"),
+            ("02 Tur vizual", "Opt capturi verificate ale aplicației", "5-8"),
             ("03 Inginerie", "Arhitectură, AI, punctare, voce, date", "9-12"),
             ("04 Dovezi", "Calitate, operațiuni, riscuri și întrebări", "12-14"),
+            ("05 Barem oficial", "Trasabilitate pentru toate cele 100 de puncte", "15"),
         ],
         [1900, 6188, 1800],
         font_size=8.8,
@@ -2582,8 +2558,8 @@ def build_compact_romanian_document(assets: dict[str, Path]) -> Path:
         ["Pentru", "Începe cu", "Urmărește"],
         [
             ("Juriu de produs", "Paginile 3-8", "Problemă, valoare, parcurs și capturi"),
-            ("Juriu tehnic", "Paginile 9-14", "Frontiere, validare, date și verificare"),
-            ("Discuția live", "Paginile 13-14", "Riscuri, dovezi și răspunsuri scurte"),
+            ("Juriu tehnic", "Paginile 9-15", "Frontiere, validare, date și verificare"),
+            ("Discuția live", "Paginile 13-15", "Riscuri, dovezi și răspunsuri scurte"),
         ],
         [2000, 2600, 5288],
         font_size=8.5,
@@ -2591,7 +2567,7 @@ def build_compact_romanian_document(assets: dict[str, Path]) -> Path:
     add_callout(
         document,
         "Starea ediției",
-        "Textul tehnic și structura sunt finale. Cele opt imagini și codul QR sunt componente înlocuibile, cu geometria deja blocată pentru a nu schimba paginarea.",
+        "Textul, cele opt capturi și codul QR sunt finale și verificate. Cifrele sunt calculate direct din repository-ul din 28 iulie 2026.",
         fill=CLAY_PALE,
         accent=CLAY,
     )
@@ -2624,10 +2600,10 @@ def build_compact_romanian_document(assets: dict[str, Path]) -> Path:
     add_metric_strip(
         document,
         [
-            ("55", "rute de pagină", CLAY),
-            ("28", "tabele cu RLS", MOSS),
-            ("35", "fișiere de test", BLUE),
-            ("60", "migrări de date", MOSS_DARK),
+            (str(PAGE_ROUTE_COUNT), "rute de pagină", CLAY),
+            (str(PUBLIC_TABLE_COUNT), "tabele cu RLS", MOSS),
+            (str(TEST_FILE_COUNT), "fișiere de test", BLUE),
+            (str(MIGRATION_COUNT), "migrări de date", MOSS_DARK),
         ],
     )
     finish_page(document)
@@ -2654,10 +2630,10 @@ def build_compact_romanian_document(assets: dict[str, Path]) -> Path:
         document,
         ["Dovadă", "Interpretare corectă"],
         [
-            ("532 fișiere TypeScript/TSX", "Arată un sistem cu mai multe suprafețe, nu calitate prin volum."),
-            ("192 componente React", "Exercițiile, clasele, Learn și contul au interfețe modelate separat."),
-            ("28 tabele protejate prin RLS", "Autorizarea rămâne în baza de date, aproape de informația privată."),
-            ("60 migrări SQL", "Evoluția schemei este secvențială, repetabilă și poate fi auditată."),
+            (f"{SOURCE_TS_COUNT} fișiere TypeScript/TSX", "Arată un sistem cu mai multe suprafețe, nu calitate prin volum."),
+            (f"{REACT_COMPONENT_COUNT} componente React", "Exercițiile, clasele, Learn și contul au interfețe modelate separat."),
+            (f"{PUBLIC_TABLE_COUNT} tabele protejate prin RLS", "Autorizarea rămâne în baza de date, aproape de informația privată."),
+            (f"{MIGRATION_COUNT} migrări SQL", "Evoluția schemei este secvențială, repetabilă și poate fi auditată."),
         ],
         [2600, 7288],
         font_size=8.8,
@@ -3034,7 +3010,7 @@ def build_compact_romanian_document(assets: dict[str, Path]) -> Path:
             ("RLS", "Row Level Security: politici Postgres decid ce rânduri poate citi sau modifica utilizatorul."),
             ("Validare", "Zod respinge payload-uri deformate înainte de operații sau persistare."),
             ("Secrete", "Cheile OpenRouter, service-role și semnare rămân exclusiv pe server."),
-            ("Evoluție", "60 de migrări SQL secvențiale fac schimbările bazei verificabile și repetabile."),
+            ("Evoluție", f"{MIGRATION_COUNT} de migrări SQL secvențiale fac schimbările bazei verificabile și repetabile."),
         ],
         [1900, 7988],
         font_size=8.7,
@@ -3059,7 +3035,7 @@ def build_compact_romanian_document(assets: dict[str, Path]) -> Path:
     add_metric_strip(
         document,
         [
-            ("35", "fișiere de test", BLUE),
+            (str(TEST_FILE_COUNT), "fișiere de test", BLUE),
             ("Vitest", "suită regulată", MOSS),
             ("TypeScript", "poartă de compilare", CLAY),
             ("Vercel", "poartă de preview", MOSS_DARK),
@@ -3104,7 +3080,7 @@ def build_compact_romanian_document(assets: dict[str, Path]) -> Path:
     add_callout(
         document,
         "Limită declarată",
-        "Suita este relevantă, dar acoperirea end-to-end în browser și monitorizarea de producție trebuie extinse înainte de scară mare.",
+        "Playwright acoperă pagina publică în Chromium, Firefox și WebKit mobil, inclusiv WCAG AA, tastatură, ținte tactile, zoom, overflow, CSP și erori runtime. Fluxurile autentificate complete și monitorizarea de producție trebuie extinse înainte de scară mare.",
         fill=CLAY_PALE,
         accent=CLAY,
     )
@@ -3215,7 +3191,7 @@ def build_compact_romanian_document(assets: dict[str, Path]) -> Path:
             ("Greșeli", "mistakeLog.ts; itemDetails.ts", "Chei stabile, istoric și retry"),
             ("Voce", "src/lib/speech/*; src/lib/listening/*", "Profiluri, fallback și identitate de cache"),
             ("Securitate", "supabase/migrations/*; src/lib/supabase/*", "Tabele, constrângeri și politici RLS"),
-            ("Calitate", "vitest.config.ts; *.test.ts; package.json", "Teste, verificări statice și build"),
+            ("Calitate", "vitest.config.ts; playwright.config.ts; tests/e2e/*", "Teste de domeniu, WCAG și trei motoare de browser"),
         ],
         [1500, 4700, 3688],
         font_size=7.7,
@@ -3236,7 +3212,7 @@ def build_compact_romanian_document(assets: dict[str, Path]) -> Path:
         ),
         (
             "Ce nu este încă terminat?",
-            "Revizuirea juridică pentru minori, recuperarea mai puternică, curățarea Storage și acoperirea browser end-to-end.",
+            "Revizuirea juridică pentru minori, recuperarea mai puternică, curățarea Storage și regresia completă a fluxurilor autentificate.",
         ),
     ]
     add_data_table(
@@ -3248,25 +3224,102 @@ def build_compact_romanian_document(assets: dict[str, Path]) -> Path:
     )
     add_callout(
         document,
-        "Înainte de tipărirea finală",
-        "Înlocuiește cele opt capturi, adaugă destinația QR verificată, repetă traseul de 5 minute și îngheață o versiune demo etichetată.",
+        "Transparență pentru jurizare",
+        "Dovezile descriu implementarea verificabilă din repository. Nu atribuim proiectului capabilități oferite implicit de framework-uri și nu prezentăm drept studiu de utilizatori un test tehnic automat.",
+        fill=BLUE_PALE,
+        accent=BLUE,
+    )
+    finish_page(document)
+
+    # Pagina 18: aliniere explicită la baremul oficial.
+    add_page_title(
+        document,
+        kicker="05 / Barem oficial",
+        title="Acoperirea criteriilor InfoEducație - 100 de puncte",
+        lead="Fiecare capitol are implementare și dovadă repetabilă; punctajul final aparține exclusiv juriului.",
+        accent=MOSS,
+    )
+    add_metric_strip(
+        document,
+        [
+            ("25", "inginerie", MOSS),
+            ("20", "funcționalități", CLAY),
+            ("20", "UX + design", BLUE),
+            ("15", "originalitate", MOSS_DARK),
+        ],
+    )
+    add_metric_strip(
+        document,
+        [
+            ("10", "securitate", RED),
+            ("10", "prezentare", CLAY),
+            ("100", "total", MOSS),
+            ("6", "capitole", BLUE),
+        ],
+    )
+    add_data_table(
+        document,
+        ["Capitol", "Dovadă verificabilă"],
+        [
+            (
+                "I. Inginerie web și programare - 25",
+                f"Arhitectură modulară, algoritmi de punctare/adaptare, {MIGRATION_COUNT} migrări, Git, CI, {TEST_FILE_COUNT} fișiere de test și Playwright în 3 motoare.",
+            ),
+            (
+                "II. Funcționalități și utilitate - 20",
+                "26 coduri de examen, 48 probe, Learn, clase, simulări, feedback, PWA, cache și mod offline controlat.",
+            ),
+            (
+                "III. Interacțiune + design - 20",
+                "Interfață proprie, responsive, 4 limbi UI, zoom permis, skip link, tastatură, touch 44 px, reduced motion și audit WCAG AA.",
+            ),
+            (
+                "IV. Originalitate - 15",
+                "Motor hibrid determinist + AI, greșeala transformată în următoarea acțiune, graf lingvistic și aceeași dovadă reutilizată în Learn, examene și clase.",
+            ),
+            (
+                "V. Securitate - 10",
+                f"RLS pe {PUBLIC_TABLE_COUNT} tabele, Zod la granițe, cote fail-closed, CSP/HSTS, roluri explicite, politici multi-tenant și teste de postură.",
+            ),
+            (
+                "VII. Prezentare - 10",
+                "Specificație tehnică, capturi reale, hartă de dovezi, cont demo, cazuri de utilizare și limite declarate fără afirmații fabricate.",
+            ),
+        ],
+        [3200, 6688],
+        font_size=7.45,
+    )
+    add_heading(document, "Contribuție proprie versus tehnologii externe", level=2, compact=True)
+    add_data_table(
+        document,
+        ["Categorie", "Delimitare"],
+        [
+            (
+                "Concepție și cod propriu",
+                "Modelarea probelor, schemele și migrările, algoritmii de punctare/adaptare, designul UI, fluxurile elev-profesor, integrarea providerilor, testele și documentația.",
+            ),
+            (
+                "Tehnologii externe",
+                "Next.js, React, Tailwind, Supabase, OpenRouter, Azure și Vercel furnizează runtime, infrastructură sau modele; funcțiile lor implicite nu sunt revendicate drept contribuție proprie.",
+            ),
+            (
+                "Controlul rezultatului",
+                "Conținutul AI nu intră direct în produs: codul propriu normalizează, validează, punctează, limitează, memorează și degradează controlat fiecare flux.",
+            ),
+        ],
+        [2600, 7288],
+        font_size=7.6,
+    )
+    add_callout(
+        document,
+        "Ținta 100/100",
+        "Repository-ul și dosarul acoperă toate criteriile tehnice observabile. Un pilot real cu elevi, evaluarea demonstrației și aprecierea originalității sunt dovezi umane; nu pot fi înlocuite onest printr-un test automat.",
         fill=MOSS_PALE,
         accent=MOSS,
     )
-    add_heading(document, "Standard pentru capturile finale", level=2, compact=True)
-    add_bullets(
-        document,
-        [
-            "Folosește același cont demo și o versiune Vercel READY.",
-            "Păstrează zoom 100%, fără date personale, tooltips sau Developer Tools.",
-            "Înlocuiește imaginea din Word fără a șterge legenda și cadrul.",
-        ],
-        num_id=bullet_num_id,
-        size=8.8,
-        after=1.8,
-    )
+    finish_page(document)
 
-    # Pagina 18: copertă finală.
+    # Pagina 19: copertă finală.
     back_section = document.add_section(WD_SECTION.NEW_PAGE)
     configure_section(back_section, cover=True)
     back_section.header.is_linked_to_previous = False
@@ -3277,7 +3330,7 @@ def build_compact_romanian_document(assets: dict[str, Path]) -> Path:
         document,
         assets["back_cover"],
         width=7.75,
-        alt_text="Coperta finală cu datele aplicației Nexas Work și spațiul rezervat codului QR",
+        alt_text="Coperta finală cu datele aplicației Nexas Work și codul QR verificat",
         before=0,
         after=0,
     )

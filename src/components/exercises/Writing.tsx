@@ -10,7 +10,6 @@ import { WritingBrief } from "@/components/exercises/WritingBrief";
 import { IntegratedSourcePanel } from "@/components/exercises/IntegratedSourcePanel";
 import { useWordCount, wordCountClasses } from "@/components/exercises/useWordCount";
 import {
-  WRITING_GENRE_LABEL,
   writingExamSpec,
   writingMinimumWords,
   writingWordTarget,

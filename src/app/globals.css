@@ -115,6 +115,34 @@ body {
   overflow-x: clip;
 }
 
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 1000;
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  border: 2px solid var(--foreground);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--foreground);
+  font-weight: 700;
+  transform: translateY(calc(-100% - 1rem));
+  transition: transform 140ms var(--ease-out);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+  outline: 3px solid var(--secondary);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skip-link {
+    transition: none;
+  }
+}
+
 /* Grain texture — fixed paper-like noise overlay across the whole app */
 body::before {
   content: "";

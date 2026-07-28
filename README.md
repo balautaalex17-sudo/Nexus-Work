@@ -2,7 +2,7 @@
 
 AI exam-prep and language-acquisition platform. Built for InfoEducatie 2026 by Alex (solo, 18, RO).
 
-**Live:** [examcraft-ai.vercel.app](https://examcraft-ai.vercel.app)
+**Live:** [nexaswork.com](https://nexaswork.com)
 
 ## What it does
 
@@ -13,7 +13,7 @@ AI exam-prep and language-acquisition platform. Built for InfoEducatie 2026 by A
 
 ## Stack
 
-Next.js 15 (App Router) + React 19 + TypeScript + Tailwind. Supabase (auth, Postgres with RLS, Storage). All AI via OpenRouter (default `anthropic/claude-haiku-4.5`). Azure AI Speech for TTS/STT/pronunciation assessment. Deployed on Vercel.
+Next.js 15 (App Router) + React 19 + TypeScript + Tailwind. Supabase (auth, Postgres with RLS, Storage). All AI calls route through OpenRouter; generated text uses `google/gemini-3.5-flash-lite:nitro` by default. Speech uses locale-aware OpenRouter models with Azure as the final configured fallback. Deployed on Vercel.
 
 ## Commands
 
@@ -22,10 +22,13 @@ npm run dev        # dev server
 npm run build      # production build (includes type-check)
 npm run lint       # ESLint
 npx tsc --noEmit   # standalone type-check
+npm test           # deterministic Vitest suite
+npm run test:e2e   # Chromium, Firefox, and mobile WebKit
 npm run i18n:check # catalog key parity (en/ro/es/fr)
+npm run jury:check # complete local jury verification chain
 ```
 
-No test runner is configured; verification is tsc + build + targeted probes.
+Playwright also checks WCAG AA, keyboard navigation, touch targets, zoom, responsive overflow, browser errors, and production security headers.
 
 ## Setup
 
@@ -40,4 +43,4 @@ Start at [docs/README.md](docs/README.md) for the docs index. Architecture and A
 
 ## Branches
 
-`master` is production (auto-deploys to examcraft-ai.vercel.app). Feature work happens on `feat/*` branches with Vercel preview deployments.
+`master` is production (auto-deploys to nexaswork.com). Work happens on `codex/*` or `feat/*` branches with isolated Vercel preview deployments.

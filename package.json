@@ -11,7 +11,11 @@
     "ui:audit": "node scripts/check-hardcoded-ui.mjs",
     "placement:check": "node scripts/check-bank.mjs",
     "theory:check": "node scripts/check-theory.mjs",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:e2e:public": "playwright test tests/e2e/public.spec.ts",
+    "test:e2e:install": "playwright install chromium firefox webkit",
+    "jury:check": "npm run lint && npx tsc --noEmit && npm test && npm run i18n:check && npm run placement:check && npm run theory:check && npm run build"
   },
   "dependencies": {
     "@hugeicons/core-free-icons": "^4.2.2",
@@ -19,7 +23,7 @@
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "^2.105.4",
     "@vercel/speed-insights": "^2.0.0",
-    "next": "^15.5.18",
+    "next": "15.5.22",
     "next-intl": "^4.13.0",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
@@ -29,6 +33,8 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.12.1",
+    "@playwright/test": "^1.62.0",
     "@types/node": "^25.8.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
@@ -36,7 +42,7 @@
     "autoprefixer": "^10.5.0",
     "axe-core": "^4.12.1",
     "eslint": "^9.39.4",
-    "eslint-config-next": "^15.5.18",
+    "eslint-config-next": "15.5.22",
     "postcss": "^8.5.14",
     "supabase": "^2.100.1",
     "tailwindcss": "^3.4.19",

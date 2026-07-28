@@ -53,27 +53,13 @@ const MINUTE_CAP = parseLimit(process.env.AI_MINUTE_LIMIT, DEFAULT_MINUTE_LIMIT)
  * the DB by Postgres overload resolution, but only this 2-arg version is
  * called from the app now.)
  *
- * Fails OPEN (allowed: true) on a TRANSIENT auth/RPC/network error -- an
- * outage in the quota check must never block all generation on a blip. But a
- * SUSTAINED outage would leave every expensive AI call unthrottled, so after
- * FAILURE_TRIP consecutive failures (per warm instance) it fails CLOSED until a
- * check succeeds again. Fails CLOSED immediately when the RPC cleanly reports
- * the day's count is over the cap.
+ * Fails CLOSED on auth/RPC/network errors. A quota outage may temporarily
+ * pause generation, but it can never turn into an unmetered path to expensive
+ * AI calls. It also fails closed when the RPC reports that a cap was reached.
  */
-const FAILURE_TRIP = 5;
-let consecutiveFailures = 0;
-
 function onQuotaCheckFailure(context: string, detail: unknown): QuotaResult {
-  consecutiveFailures++;
-  console.error(
-    `consumeAiQuota ${context} (consecutive=${consecutiveFailures}):`,
-    detail,
-  );
-  if (consecutiveFailures >= FAILURE_TRIP) {
-    // Sustained outage: stop failing open so abuse can't ride the blind window.
-    return { allowed: false, reason: "quota_check_failed" };
-  }
-  return { allowed: true, reason: null };
+  console.error(`consumeAiQuota ${context}:`, detail);
+  return { allowed: false, reason: "quota_check_failed" };
 }
 
 export async function consumeAiQuota(): Promise<QuotaResult> {
@@ -100,7 +86,6 @@ export async function consumeAiQuota(): Promise<QuotaResult> {
       return onQuotaCheckFailure("empty RPC response", null);
     }
 
-    consecutiveFailures = 0; // clean check — reset the trip counter
     if (row.allowed) return { allowed: true, reason: null };
     return { allowed: false, reason: row.reason ?? "day_cap" };
   } catch (error) {
