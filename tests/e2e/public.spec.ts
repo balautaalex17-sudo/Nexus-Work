@@ -3,23 +3,27 @@ import { expect, test, type Page } from "@playwright/test";
 
 function isKnownExternalNoise(message: string): boolean {
   return (
-    /cookie .*__cf_bm.*rejected for invalid domain/i.test(message) &&
-    /supabase\.co/i.test(message)
+    (/cookie .*__cf_bm.*rejected for invalid domain/i.test(message) &&
+      /supabase\.co/i.test(message)) ||
+    (/navigator\.storage\.persisted/i.test(message) &&
+      /vercel\.live/i.test(message))
   );
 }
 
 function captureRuntimeErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on("console", (message) => {
+    const detail = `${message.text()} ${message.location().url}`;
     if (
       message.type() === "error" &&
-      !isKnownExternalNoise(message.text())
+      !isKnownExternalNoise(detail)
     ) {
       errors.push(message.text());
     }
   });
   page.on("pageerror", (error) => {
-    if (!isKnownExternalNoise(error.message)) errors.push(error.message);
+    const detail = `${error.message} ${error.stack ?? ""}`;
+    if (!isKnownExternalNoise(detail)) errors.push(error.message);
   });
   return errors;
 }
