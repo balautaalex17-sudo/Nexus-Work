@@ -83,7 +83,7 @@ describe("security posture", () => {
     const migration = fs.readFileSync(
       path.join(
         root,
-        "supabase/migrations/20260728143436_jury_security_hardening.sql",
+        "supabase/migrations/20260728143653_jury_security_hardening.sql",
       ),
       "utf8",
     );
