@@ -10,7 +10,11 @@ import { LogoMark } from "@/components/ui/Logo";
 export default async function OfflinePage() {
   const t = await getTranslations("pwa");
   return (
-    <main className="flex min-h-[100dvh] flex-col items-center justify-center px-6 text-center">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="flex min-h-[100dvh] flex-col items-center justify-center px-6 text-center"
+    >
       <LogoMark size={56} />
       <h1 className="mt-6 font-display text-3xl font-bold text-[#2C2C24]">{t("offlineTitle")}</h1>
       <p className="mt-3 max-w-md text-[#676256]">{t("offlineBody")}</p>

@@ -13,9 +13,11 @@ npm run dev        # Next.js dev server
 npm run build      # Production build (also runs type-check)
 npm run lint       # ESLint
 npx tsc --noEmit   # Standalone type-check
+npm test           # Deterministic Vitest suite
+npm run test:e2e   # Chromium, Firefox, and mobile WebKit
 ```
 
-No test runner configured.
+Vitest covers domain and contract logic. Playwright covers responsive browser behavior, WCAG checks, keyboard navigation, touch targets, zoom, and runtime errors.
 
 ## How to work in here
 

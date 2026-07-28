@@ -1,0 +1,24 @@
+name: Browser QA
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1"
+
+jobs:
+  public-browser-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Verify production in three browser engines
+        run: npm run test:e2e:public
+        env:
+          PLAYWRIGHT_BASE_URL: https://nexaswork.com
+          EXPECT_PRODUCTION_CSP: "1"

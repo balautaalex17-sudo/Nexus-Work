@@ -19,7 +19,11 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const noticeTone = params.error ? "error" : "neutral";
 
   return (
-    <main className="app-page min-h-screen relative overflow-hidden flex flex-col">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="app-page min-h-screen relative overflow-hidden flex flex-col"
+    >
       <BlobField
         blobs={[
           { shape: 0, color: "#5D7052", size: 480, top: "-160px", left: "-160px", opacity: 0.18 },

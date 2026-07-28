@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -214,10 +214,6 @@ export function Speaking({
   const discardRecordingRef = useRef(false);
   const replayAfterDiscardRef = useRef(false);
 
-  // Tear everything down on unmount so the mic light turns off if the user
-  // navigates away mid-conversation.
-  useEffect(() => () => cleanup(), []);
-
   useEffect(() => {
     setTimerEnabled(window.localStorage.getItem(TIMER_PREFERENCE_KEY) === "true");
   }, []);
@@ -352,7 +348,7 @@ export function Speaking({
     }
   }
 
-  function clearCandidateAudio() {
+  const clearCandidateAudio = useCallback(() => {
     candidateAudioElRef.current?.pause();
     candidateAudioElRef.current = null;
     setCandidateAudioStatus("idle");
@@ -360,14 +356,14 @@ export function Speaking({
       URL.revokeObjectURL(candidateAudioUrlRef.current);
       candidateAudioUrlRef.current = "";
     }
-  }
+  }, []);
 
   function setCandidateAudio(blob: Blob) {
     clearCandidateAudio();
     candidateAudioUrlRef.current = URL.createObjectURL(blob);
   }
 
-  function cleanup() {
+  const cleanup = useCallback(() => {
     if (preparationTimerRef.current !== null) {
       window.clearInterval(preparationTimerRef.current);
       preparationTimerRef.current = null;
@@ -399,7 +395,11 @@ export function Speaking({
     streamRef.current = null;
     setMicLevel(0);
     setPauseDetected(false);
-  }
+  }, [clearCandidateAudio]);
+
+  // Tear everything down on unmount so the mic light turns off if the user
+  // navigates away mid-conversation.
+  useEffect(() => () => cleanup(), [cleanup]);
 
   function fail(message: string) {
     cleanup();
