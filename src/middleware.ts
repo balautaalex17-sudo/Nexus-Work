@@ -19,36 +19,54 @@ function isPublicPath(pathname: string) {
   return publicPrefixes.some((prefix) => pathname.startsWith(prefix));
 }
 
+function hasSupabaseAuthCookie(request: NextRequest) {
+  return request.cookies
+    .getAll()
+    .some(({ name }) => name.startsWith("sb-") && name.includes("-auth-token"));
+}
+
 export async function middleware(request: NextRequest) {
-  let supabase: Awaited<ReturnType<typeof updateSession>>["supabase"];
+  const pathname = request.nextUrl.pathname;
+  const publicPath = isPublicPath(pathname);
+
+  // A logged-out public visit has no session to validate or refresh. Skipping
+  // Supabase here removes a cross-region network round trip from the landing,
+  // login, and signup response while protected routes remain fail-closed.
+  if (publicPath && !hasSupabaseAuthCookie(request)) {
+    return NextResponse.next();
+  }
+
   let response: NextResponse;
+  let user: Awaited<ReturnType<typeof updateSession>>["user"];
 
   try {
-    ({ supabase, response } = await updateSession(request));
+    ({ response, user } = await updateSession(request));
   } catch {
     // Supabase unreachable (e.g. project paused): let public paths render so
     // the app isn't a blank page, but fail CLOSED on protected paths —
     // redirect to /login rather than letting an unauthenticated request through.
-    if (isPublicPath(request.nextUrl.pathname)) {
+    if (publicPath) {
       return NextResponse.next();
     }
     const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("next", request.nextUrl.pathname);
+    loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);
   }
 
-  let user: { id: string } | null = null;
-  try {
-    const { data } = await supabase.auth.getUser();
-    user = data.user;
-  } catch {
-    // Supabase unreachable — treat as unauthenticated but allow public paths
-  }
-
-  if (!user && !isPublicPath(request.nextUrl.pathname)) {
+  if (!user && !publicPath) {
     const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("next", request.nextUrl.pathname);
+    loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);
+  }
+
+  // The landing page no longer performs its own auth request. Preserve the
+  // existing signed-in behavior here and carry refreshed cookies onto the
+  // redirect response.
+  if (user && pathname === "/") {
+    const dashboardUrl = new URL("/dashboard", request.url);
+    const redirect = NextResponse.redirect(dashboardUrl);
+    response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+    return redirect;
   }
 
   return response;

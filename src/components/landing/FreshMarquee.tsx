@@ -3,10 +3,12 @@
 // illustrative passage TOPICS (true to what the generator produces — not fake
 // quotes or stats). The track is the list duplicated and shifted -50% in a
 // seamless linear loop (CSS), paused on hover; reduced-motion freezes it to a
-// static row. Server-rendered; no client JS. Topics are localized marketing
-// chrome (translate the illustrative titles per interface language).
+// static row. This component lives inside the deferred client-only landing
+// tail, so it reads the already-provided client message catalog.
 
-import { getTranslations } from "next-intl/server";
+"use client";
+
+import { useTranslations } from "next-intl";
 
 const TITLE_KEYS = [
   "marquee.title1",
@@ -37,8 +39,8 @@ function Row({ titles }: { titles: string[] }) {
   );
 }
 
-export async function FreshMarquee() {
-  const t = await getTranslations("landing");
+export function FreshMarquee() {
+  const t = useTranslations("landing");
   const titles = TITLE_KEYS.map((k) => t(k));
   return (
     <div

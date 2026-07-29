@@ -23,6 +23,12 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
-  await supabase.auth.getUser();
-  return { supabase, response };
+  // getUser() both validates the JWT and refreshes auth cookies when needed.
+  // Return that result so the caller does not make the same network request a
+  // second time.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  return { response, user };
 }
