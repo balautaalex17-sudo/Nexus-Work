@@ -56,8 +56,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: "cover",
   themeColor: "#fdfcf8",
 };
@@ -68,6 +66,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const locale = await getLocale();
+  const tCommon = await getTranslations("common");
   return (
     <html lang={locale} className={`${fraunces.variable} ${nunito.variable} ${mono.variable}`}>
       <body>
@@ -96,6 +95,9 @@ export default async function RootLayout({
         />
         <NextIntlClientProvider>
           <ServiceWorkerRegister />
+          <a href="#main-content" className="skip-link">
+            {tCommon("skipToContent")}
+          </a>
           {children}
           <SpeedInsights />
         </NextIntlClientProvider>

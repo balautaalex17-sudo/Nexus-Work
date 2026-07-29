@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import type { WritingExercise } from "@/lib/exercises/types";
 import {
-  WRITING_GENRE_LABEL,
   writingExamSpec,
   writingWordTarget,
   type WritingPartId,

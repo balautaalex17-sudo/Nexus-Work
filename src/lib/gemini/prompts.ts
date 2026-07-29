@@ -301,11 +301,6 @@ export function keyWordBand(exam: Exam): [number, number] {
   }
 }
 
-function keyWordLimit(exam: Exam) {
-  const [min, max] = keyWordBand(exam);
-  return `${min}-${max}`;
-}
-
 function readingWordTarget(exam: Exam) {
   switch (exam) {
     case "KET":

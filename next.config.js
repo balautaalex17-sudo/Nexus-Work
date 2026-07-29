@@ -8,10 +8,11 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 // realtime) on preview/development deployments only — never in production. Allow
 // it there so it isn't CSP-blocked, while keeping production's CSP strict.
 const vercelLive = !!process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production";
+const productionBuild = process.env.NODE_ENV === "production";
 
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com${vercelLive ? " https://vercel.live" : ""}`,
+  `script-src 'self' 'unsafe-inline'${productionBuild ? "" : " 'unsafe-eval'"} https://va.vercel-scripts.com${vercelLive ? " https://vercel.live" : ""}`,
   `style-src 'self' 'unsafe-inline'${vercelLive ? " https://vercel.live" : ""}`,
   `img-src 'self' data: blob: https://*.supabase.co${vercelLive ? " https://vercel.live https://vercel.com" : ""}`,
   // Listening audio comes from Supabase; speaking-answer replay uses a local
@@ -21,8 +22,12 @@ const csp = [
   `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://openrouter.ai${vercelLive ? " https://vercel.live wss://ws-us3.pusher.com https://*.pusher.com" : ""}`,
   ...(vercelLive ? ["frame-src https://vercel.live"] : []),
   "frame-ancestors 'none'",
+  "object-src 'none'",
+  "manifest-src 'self'",
+  "worker-src 'self'",
   "base-uri 'self'",
   "form-action 'self'",
+  ...(productionBuild ? ["upgrade-insecure-requests"] : []),
 ].join("; ");
 
 const securityHeaders = [
