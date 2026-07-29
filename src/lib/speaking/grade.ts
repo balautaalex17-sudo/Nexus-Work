@@ -224,8 +224,61 @@ async function gradeTranscript(
     `Return ONLY JSON: {"bands":{${bandsShape}},"overall":"one-paragraph summary","notes":{${notesShape}},"turnFeedback":[{"candidateText":"...","note":"..."}]}`,
   ].join("\n");
 
-  const raw = await chatJson<unknown>({ prompt, temperature: 0.2, maxTokens: 1200, signal: gradeSignal() });
-  const parsed = transcriptShape.parse(raw);
+  const requestGrade = async (requestPrompt: string) => {
+    const raw = await chatJson<unknown>({
+      prompt: requestPrompt,
+      temperature: 0.2,
+      maxTokens: 1200,
+      signal: gradeSignal(),
+    });
+    return transcriptShape.parse(raw);
+  };
+
+  let parsed = await requestGrade(prompt);
+  const missingBandIds = criteria
+    .filter((c) => !Object.prototype.hasOwnProperty.call(parsed.bands, c.id))
+    .map((c) => c.id);
+  const hasCandidateLanguage = transcript.some(
+    (turn) => turn.role === "candidate" && wordCount(turn.text) > 0,
+  );
+  const zeroBandIds = hasCandidateLanguage
+    ? criteria.filter((c) => clampSpeakingBand(spec, parsed.bands[c.id]) === 0).map((c) => c.id)
+    : [];
+
+  // A zero is valid for silence, but suspicious when the transcript contains
+  // assessable candidate language. Ask the grader to audit its own output once
+  // instead of silently saving a score that contradicts its written feedback.
+  if (missingBandIds.length > 0 || zeroBandIds.length > 0) {
+    const concerns = [
+      missingBandIds.length > 0
+        ? `Missing required band keys: ${missingBandIds.join(", ")}.`
+        : "",
+      zeroBandIds.length > 0
+        ? `Zero bands despite assessable candidate language: ${zeroBandIds.join(", ")}.`
+        : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+    parsed = await requestGrade(
+      [
+        prompt,
+        "",
+        "AUDIT REQUIRED: Re-check the previous grading JSON against the transcript and your own notes.",
+        concerns,
+        `Previous JSON: ${JSON.stringify(parsed)}`,
+        "A band of 0 means there is no assessable evidence for that criterion. Keep 0 only when the transcript genuinely justifies it; otherwise correct the band.",
+        `Return every exact criterion key (${criteria.map((c) => c.id).join(", ")}) in both bands and notes, with notes and overall consistent with the numbers.`,
+      ].join("\n"),
+    );
+  }
+
+  const stillMissingBandIds = criteria
+    .filter((c) => !Object.prototype.hasOwnProperty.call(parsed.bands, c.id))
+    .map((c) => c.id);
+  if (stillMissingBandIds.length > 0) {
+    throw new Error(`Speaking grader omitted required bands: ${stillMissingBandIds.join(", ")}`);
+  }
+
   const bands: Record<string, number> = {};
   const notes: Record<string, string[]> = {};
   for (const c of criteria) {

@@ -9,7 +9,11 @@ import { LogoMark } from "@/components/ui/Logo";
 export default async function SignupPage() {
   const t = await getTranslations("auth");
   return (
-    <main className="app-page min-h-screen relative overflow-hidden flex flex-col">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="app-page min-h-screen relative overflow-hidden flex flex-col"
+    >
       <BlobField
         blobs={[
           { shape: 1, color: "#5D7052", size: 460, top: "-140px", right: "-140px", opacity: 0.18 },

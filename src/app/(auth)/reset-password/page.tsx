@@ -8,7 +8,11 @@ import { PasswordResetRequestForm } from "@/components/PasswordResetRequestForm"
 export default async function ResetPasswordPage() {
   const t = await getTranslations("auth");
   return (
-    <main className="app-page relative flex min-h-screen flex-col overflow-hidden">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="app-page relative flex min-h-screen flex-col overflow-hidden"
+    >
       <BlobField
         blobs={[
           { shape: 0, color: "#5D7052", size: 460, top: "-140px", left: "-150px", opacity: 0.18 },

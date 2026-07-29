@@ -4,6 +4,10 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { authQuotaErrorMessage, consumeAuthQuota } from "@/lib/security/authRateLimit";
+import {
+  resolveAuthRedirectOrigin,
+  safeAuthRedirectPath,
+} from "@/lib/security/authRedirect";
 import { friendlyLoginError, safeActionError } from "@/lib/errors";
 
 export interface AuthState {
@@ -30,13 +34,7 @@ export async function loginAction(_: AuthState, formData: FormData): Promise<Aut
   // Only same-origin absolute paths. Reject protocol-relative ("//host") and
   // the backslash variant ("/\host" — browsers normalise "\" to "/" in the
   // Location path, yielding scheme-relative "//host"), plus any explicit scheme.
-  const isSafeRedirect =
-    next.startsWith("/") &&
-    !next.startsWith("//") &&
-    !next.startsWith("/\\") &&
-    !next.includes("\\") &&
-    !next.includes("://");
-  redirect(isSafeRedirect ? next : "/dashboard");
+  redirect(safeAuthRedirectPath(next));
 }
 
 export async function requestPasswordResetAction(
@@ -56,7 +54,12 @@ export async function requestPasswordResetAction(
 
   const supabase = await createClient();
   const headerStore = await headers();
-  const origin = headerStore.get("origin") ?? "https://examcraft-ai.vercel.app";
+  const origin = resolveAuthRedirectOrigin({
+    nodeEnv: process.env.NODE_ENV,
+    vercelEnv: process.env.VERCEL_ENV,
+    vercelUrl: process.env.VERCEL_URL,
+    requestOrigin: headerStore.get("origin"),
+  });
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${origin}/auth/callback?next=/reset-password/update`,
   });
@@ -110,7 +113,12 @@ export async function signupAction(_: AuthState, formData: FormData): Promise<Au
 
   const supabase = await createClient();
   const headerStore = await headers();
-  const origin = headerStore.get("origin") ?? "https://examcraft-ai.vercel.app";
+  const origin = resolveAuthRedirectOrigin({
+    nodeEnv: process.env.NODE_ENV,
+    vercelEnv: process.env.VERCEL_ENV,
+    vercelUrl: process.env.VERCEL_URL,
+    requestOrigin: headerStore.get("origin"),
+  });
   const { error } = await supabase.auth.signUp({
     email,
     password,

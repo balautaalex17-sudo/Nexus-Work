@@ -15,17 +15,20 @@ const fraunces = Fraunces({
   subsets: ["latin"],
   style: ["normal", "italic"],
   variable: "--font-display",
+  preload: false,
 });
 
 const nunito = Nunito({
   subsets: ["latin"],
   variable: "--font-sans",
+  preload: false,
 });
 
 const mono = IBM_Plex_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
   variable: "--font-mono",
+  preload: false,
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -53,8 +56,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: "cover",
   themeColor: "#fdfcf8",
 };
@@ -65,17 +66,15 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const locale = await getLocale();
+  const tCommon = await getTranslations("common");
   return (
     <html lang={locale} className={`${fraunces.variable} ${nunito.variable} ${mono.variable}`}>
       <body>
-        {/* Manual font preloads: a webfont swap of a text element creates a NEW
-            LCP entry, so on slow networks LCP ≈ Fraunces arrival. next/font
-            injects no preload links on this dynamic root layout, and a
-            ReactDOM.preload() call from this server component only rides the
-            RSC flight payload as an :HL hint (verified — no literal tag in the
-            served HTML). Rendering the <link> elements as JSX makes React 19
-            hoist them into the streamed <head> as real tags. crossOrigin
-            "anonymous" is required for fonts or the browser double-fetches. */}
+        {/* Preload only the two normal faces used above the fold. next/font's
+            automatic preload would also compete for bandwidth with Fraunces
+            italic and both mono weights before the hero can paint. Rendering
+            these links as JSX lets React hoist them into the streamed head;
+            crossOrigin avoids a duplicate font fetch. */}
         {PRELOAD_FONTS.map((href) => (
           <link
             key={href}
@@ -96,6 +95,9 @@ export default async function RootLayout({
         />
         <NextIntlClientProvider>
           <ServiceWorkerRegister />
+          <a href="#main-content" className="skip-link">
+            {tCommon("skipToContent")}
+          </a>
           {children}
           <SpeedInsights />
         </NextIntlClientProvider>

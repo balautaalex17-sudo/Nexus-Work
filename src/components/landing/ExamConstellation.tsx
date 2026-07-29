@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 // "Built for real exams" — the breadth band. Shows the actual exams the
@@ -23,6 +24,7 @@ const EXAMS: { code: string; sub: string; color: string }[] = [
 ];
 
 export function ExamConstellation() {
+  const t = useTranslations("landing");
   const ref = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(false);
 
@@ -49,7 +51,11 @@ export function ExamConstellation() {
         aria-hidden
         className="absolute left-0 right-0 top-1/2 hidden -translate-y-1/2 border-t border-dashed border-[#DED8CF] xl:block"
       />
-      <ul className="relative flex flex-wrap items-start justify-center gap-x-6 gap-y-6 sm:gap-x-8 md:gap-x-10 md:gap-y-8 xl:flex-nowrap xl:justify-between max-md:!flex-nowrap max-md:justify-start max-md:overflow-x-auto max-md:no-scrollbar max-md:snap-x max-md:snap-mandatory max-md:gap-x-7 max-md:px-8 max-md:-mx-4 max-md:pb-2 max-md:scroll-px-8">
+      <ul
+        aria-label={t("exams.eyebrow")}
+        tabIndex={0}
+        className="relative flex flex-wrap items-start justify-center gap-x-6 gap-y-6 outline-none focus-visible:ring-2 focus-visible:ring-[#5D7052]/50 focus-visible:ring-offset-4 sm:gap-x-8 md:gap-x-10 md:gap-y-8 xl:flex-nowrap xl:justify-between max-md:!flex-nowrap max-md:justify-start max-md:overflow-x-auto max-md:no-scrollbar max-md:snap-x max-md:snap-mandatory max-md:gap-x-7 max-md:px-8 max-md:-mx-4 max-md:pb-2 max-md:scroll-px-8"
+      >
         {EXAMS.map((exam, i) => (
           <li
             key={exam.code}

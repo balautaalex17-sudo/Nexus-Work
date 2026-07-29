@@ -27,10 +27,9 @@ function PromptWithGap({ prompt, gapLabel }: { prompt: string; gapLabel: string 
   return (
     <>
       {prompt.slice(0, gapIndex)}
-      <span
-        className="mx-1 inline-block min-w-[64px] border-b-2 border-[#DED8CF] align-middle"
-        aria-label={gapLabel}
-      />
+      <span className="mx-1 inline-block min-w-[64px] border-b-2 border-[#DED8CF] align-middle">
+        <span className="sr-only">{gapLabel}</span>
+      </span>
       {prompt.slice(gapIndex + GAP_TOKEN.length)}
     </>
   );

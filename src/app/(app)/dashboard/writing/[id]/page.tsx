@@ -15,7 +15,6 @@ import {
   writingRubricSpec,
 } from "@/lib/exercises/writingRubric";
 import {
-  WRITING_GENRE_LABEL,
   type WritingPartId,
   writingExamSpec,
   writingWordTarget,
