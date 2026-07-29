@@ -2,45 +2,21 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
 import PlayIcon from "@hugeicons/core-free-icons/PlayIcon";
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import type { CSSProperties } from "react";
-import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Section";
 import { BlobField } from "@/components/ui/BlobField";
-import { NavPill } from "@/components/ui/NavPill";
 import { LiveMarkDemo } from "@/components/landing/LiveMarkDemo";
+import { DeferredLandingTail } from "@/components/landing/DeferredLandingTail";
+import { ExamConstellation } from "@/components/landing/ExamConstellation";
 import { HeroOrbs } from "@/components/landing/HeroOrbs";
+import { JourneyShowcase } from "@/components/landing/JourneyShowcase";
+import { LandingNav } from "@/components/landing/LandingNav";
 import { ScopeChips } from "@/components/landing/ScopeChips";
-import { FreshMarquee } from "@/components/landing/FreshMarquee";
-import { StickyCta } from "@/components/landing/StickyCta";
 import { ScrollProgress } from "@/components/landing/ScrollProgress";
 import { ScrollTop } from "@/components/landing/ScrollTop";
 import { Reveal } from "@/components/landing/Reveal";
-import { CountUp } from "@/components/landing/CountUp";
-
-// Below-fold landing sections: chunk-split via next/dynamic (still
-// server-rendered — no `ssr: false`) so their JS doesn't sit in the landing's
-// first-load bundle and inflate hydration TBT. Above-fold/tiny pieces stay
-// static imports.
-const LearnShowcase = dynamic(() =>
-  import("@/components/landing/learn-demo/LearnShowcase").then((m) => m.LearnShowcase)
-);
-const JourneyShowcase = dynamic(() =>
-  import("@/components/landing/JourneyShowcase").then((m) => m.JourneyShowcase)
-);
-const SpeakingShowcase = dynamic(() =>
-  import("@/components/landing/SpeakingShowcase").then((m) => m.SpeakingShowcase)
-);
-const FaqAccordion = dynamic(() =>
-  import("@/components/landing/FaqAccordion").then((m) => m.FaqAccordion)
-);
-const ExamConstellation = dynamic(() =>
-  import("@/components/landing/ExamConstellation").then((m) => m.ExamConstellation)
-);
-import { createClient } from "@/lib/supabase/server";
-import { loadDemoArticles } from "@/lib/landing/demoBank";
 
 // The public landing page (logged-out). An animated, proof-led explainer in the
 // warm-paper "Watch it teach you" style: a self-marking Live Mark demo (with
@@ -50,29 +26,12 @@ import { loadDemoArticles } from "@/lib/landing/demoBank";
 // transform/opacity only, and degrades under prefers-reduced-motion. No
 // fabricated metrics. Logged-in users are redirected to /dashboard below.
 
-// value + color are static facts; label/sub are localized (via the `key`).
-const STATS: { value: number | string; suffix?: string; key: string; color: string }[] = [
-  { value: 10, key: "exams", color: "#5D7052" },
-  { value: 4, key: "languages", color: "#8F5E35" },
-  { value: 4, key: "skills", color: "#183F73" },
-  { value: "A1–C2", key: "levels", color: "#5D7052" },
-];
-
 function ArrowIcon() {
   return <HugeiconsIcon icon={ArrowRight01Icon} size={18} strokeWidth={2} aria-hidden />;
 }
 
 export default async function LandingPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (user) redirect("/dashboard");
-
   const t = await getTranslations("landing");
-  // Real stories for the Learn demo, straight from the shared article bank
-  // (pure cache read; null → the demo falls back to its preset stories).
-  const demoArticles = await loadDemoArticles();
 
   return (
     <main className="app-page relative">
@@ -95,23 +54,10 @@ export default async function LandingPage() {
       </div>
       <ScrollTop />
       <ScrollProgress />
-      <NavPill
-        links={[{ href: "/", label: t("nav.home") }]}
-        rightSlot={
-          <>
-            <Link
-              href="/login"
-              className="border-b-0 whitespace-nowrap px-1 max-lg:py-3 text-[11px] min-[360px]:text-xs sm:px-3 sm:text-sm font-bold text-[#2C2C24]/80 hover:text-[#5D7052]"
-            >
-              {t("nav.logIn")}
-            </Link>
-            <Link href="/signup">
-              <Button size="sm" className="max-sm:!px-3 max-sm:!text-[11px] min-[360px]:max-sm:!text-xs">
-                {t("nav.signUp")}
-              </Button>
-            </Link>
-          </>
-        }
+      <LandingNav
+        homeLabel={t("nav.home")}
+        loginLabel={t("nav.logIn")}
+        signupLabel={t("nav.signUp")}
       />
 
       {/* ───────────────── Hero ───────────────── */}
@@ -132,7 +78,7 @@ export default async function LandingPage() {
               viewport beside the full demo card, at FULL readable type size (no
               zoom). Base/tablet spacing is untouched: below lg the hero stacks
               and scrolls, so it stays comfortably loose. */}
-          <div className="reveal-flat hero-left-fit min-w-0" style={{ "--reveal-delay": "0.05s" } as CSSProperties}>
+          <div className="hero-left-fit min-w-0">
             <h1 className="mb-6 max-lg:mb-4 font-display text-4xl font-bold leading-[1.06] tracking-tight text-[#2C2C24] md:text-5xl lg:mb-4 lg:text-6xl">
               {t.rich("hero.headline", {
                 accent: (chunks) => <span className="text-[#5D7052]">{chunks}</span>,
@@ -144,7 +90,7 @@ export default async function LandingPage() {
               <ScopeChips />
             </div>
             <div className="flex flex-wrap items-center gap-4 max-sm:gap-3">
-              <Link href="/signup" className="max-sm:w-full">
+              <Link href="/signup" prefetch={false} className="max-sm:w-full">
                 <Button size="lg" className="max-sm:w-full">
                   {t("hero.startPractising")}
                   <ArrowIcon />
@@ -200,7 +146,11 @@ export default async function LandingPage() {
 
             <p className="hidden lg:block mt-7 text-[13px] text-[#6E6A5B] lg:mt-5">
               {t("hero.alreadyPractising")}{" "}
-              <Link href="/login" className="font-semibold text-[#5D7052] hover:text-[#486040]">
+              <Link
+                href="/login"
+                prefetch={false}
+                className="font-semibold text-[#5D7052] hover:text-[#486040]"
+              >
                 {t("nav.logIn")}
               </Link>
             </p>
@@ -257,7 +207,11 @@ export default async function LandingPage() {
 
             <p className="mt-6 text-[13px] text-[#6E6A5B]">
               {t("hero.alreadyPractising")}{" "}
-              <Link href="/login" className="font-semibold text-[#5D7052] hover:text-[#486040]">
+              <Link
+                href="/login"
+                prefetch={false}
+                className="font-semibold text-[#5D7052] hover:text-[#486040]"
+              >
                 {t("nav.logIn")}
               </Link>
             </p>
@@ -288,126 +242,7 @@ export default async function LandingPage() {
         <JourneyShowcase />
       </Section>
 
-      {/* ───────────────── Speaking that speaks back ───────────────── */}
-      <Section maxWidth="2xl" tone="stone" spacing="default">
-        <Reveal className="mb-10 md:mb-14">
-          <p className="eyebrow mb-3 md:mb-4">{t("speaking.eyebrow")}</p>
-          <h2 className="max-w-2xl font-display text-3xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
-            {t("speaking.heading")}
-          </h2>
-        </Reveal>
-        <Reveal delay={0.1}>
-          <SpeakingShowcase />
-        </Reveal>
-      </Section>
-
-      {/* ───────────────── Learn showcase (interactive demo) ───────────────── */}
-      {/* maxWidth 3xl (screen-2xl): the demo band runs wider than the rest of
-          the page — the interactive app window is this section's whole point.
-          No id/scroll-mt-24 here — "See how it works" now anchors to the
-          Journey section above, which is the actual step-by-step exam loop.
-          This section is the "there's more than pass/fail" reveal, placed
-          right before the differentiator band. */}
-      <Section maxWidth="3xl" spacing="sm">
-        <LearnShowcase initialLive={demoArticles} />
-      </Section>
-
-      {/* ───────────────── Differentiator band ───────────────── */}
-      <Section maxWidth="xl" tone="moss" spacing="lg">
-        <Reveal className="text-center">
-          <p className="mx-auto max-w-3xl font-display text-xl font-semibold leading-snug tracking-tight md:text-[1.75rem]">
-            {t("differentiator.text")}
-          </p>
-        </Reveal>
-      </Section>
-
-      {/* ───────────────── Fresh every time (marquee) ───────────────── */}
-      <Section maxWidth="3xl" spacing="sm">
-        <Reveal className="mb-6 text-center">
-          <p className="eyebrow">{t("marquee.eyebrow")}</p>
-        </Reveal>
-        <FreshMarquee />
-      </Section>
-
-      {/* ───────────────── Scope stats ───────────────── */}
-      <Section maxWidth="xl" spacing="default">
-        <Reveal>
-          <div className="grid grid-cols-2 gap-6 rounded-[2rem] border border-[#E6DCCD] bg-[#FEFEFA] px-6 py-10 md:grid-cols-4 md:gap-8 md:px-12 md:py-12">
-            {STATS.map((stat) => (
-              <div key={stat.key} className="text-center">
-                <p className="font-display text-3xl font-bold md:text-4xl" style={{ color: stat.color }}>
-                  {typeof stat.value === "number" ? <CountUp value={stat.value} suffix={stat.suffix} /> : stat.value}
-                </p>
-                <p className="mt-2 text-sm font-bold text-[#2C2C24]">{t(`stats.${stat.key}.label`)}</p>
-                <p className="text-xs text-[#6E6A5B]">{t(`stats.${stat.key}.sub`)}</p>
-              </div>
-            ))}
-          </div>
-        </Reveal>
-      </Section>
-
-      {/* ───────────────── FAQ ───────────────── */}
-      <Section maxWidth="xl" spacing="default">
-        <Reveal className="mb-10 text-center md:mb-14">
-          <p className="eyebrow mb-3 md:mb-4">{t("faq.eyebrow")}</p>
-          <h2 className="mx-auto max-w-2xl font-display text-3xl font-bold tracking-tight text-[#2C2C24] md:text-4xl">
-            {t("faq.heading")}
-          </h2>
-        </Reveal>
-        <Reveal delay={0.08}>
-          <FaqAccordion />
-        </Reveal>
-      </Section>
-
-      {/* ───────────────── Close (conversion) ───────────────── */}
-      <Section maxWidth="2xl" spacing="lg" className="overflow-hidden">
-        <BlobField
-          animate
-          blobs={[
-            { shape: 4, color: "#5D7052", size: 460, top: "-120px", right: "-120px", opacity: 0.16 },
-            { shape: 1, color: "#8F5E35", size: 360, bottom: "-160px", left: "-100px", opacity: 0.16 },
-          ]}
-        />
-        <Reveal className="text-center">
-          <p className="eyebrow mb-3 md:mb-4">{t("cta.eyebrow")}</p>
-          <h2 className="mx-auto mb-5 max-w-2xl font-display text-3xl font-bold tracking-tight text-[#2C2C24] md:mb-6 md:text-4xl">
-            {t.rich("cta.heading", {
-              br: () => <br />,
-              accent: (chunks) => <span className="text-[#5D7052]">{chunks}</span>,
-            })}
-          </h2>
-          <p className="lede mx-auto mb-8 max-w-xl md:mb-10">{t("cta.lede")}</p>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <Link href="/signup">
-              <Button size="lg">
-                {t("cta.startFirstPaper")}
-                <ArrowIcon />
-              </Button>
-            </Link>
-            <Link href="/login">
-              <Button variant="ghost" size="lg">
-                {t("cta.haveAccount")}
-              </Button>
-            </Link>
-          </div>
-        </Reveal>
-        <Reveal delay={0.12} className="mt-14">
-          <p className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-display text-[15px] font-semibold tracking-wide text-[#BBB4A6]">
-            {["KET", "PET", "FCE", "CAE", "CPE", "IELTS", "TOEFL", "DELE", "DELF", "Goethe"].map((code) => (
-              <span key={code}>{code}</span>
-            ))}
-          </p>
-        </Reveal>
-      </Section>
-
-      <footer className="px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 border-t border-dashed border-[#DED8CF] py-10 text-xs text-[#676256]">
-          <span className="font-display text-base italic text-[#2C2C24]">Nexas Work</span>
-          <span>{t("footer.tagline")}</span>
-        </div>
-      </footer>
-
-      <StickyCta />
+      <DeferredLandingTail />
     </main>
   );
 }
