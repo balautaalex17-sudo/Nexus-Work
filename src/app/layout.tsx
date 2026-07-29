@@ -15,12 +15,14 @@ const fraunces = Fraunces({
   subsets: ["latin"],
   style: ["normal", "italic"],
   variable: "--font-display",
+  display: "optional",
   preload: false,
 });
 
 const nunito = Nunito({
   subsets: ["latin"],
   variable: "--font-sans",
+  display: "optional",
   preload: false,
 });
 
