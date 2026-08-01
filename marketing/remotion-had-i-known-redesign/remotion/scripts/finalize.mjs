@@ -2,22 +2,13 @@ import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 
-const input = resolve("renders/had-i-known-nexas-product-master.mp4");
-const output = resolve("renders/had-i-known-nexas-product-final.mp4");
+const input = resolve("renders/had-i-known-nexas-real-ui-master.mp4");
+const output = resolve("renders/had-i-known-nexas-real-ui-final.mp4");
 const target = "I=-16:TP=-1.5:LRA=11";
 
 const analysis = spawnSync(
   "ffmpeg",
-  [
-    "-hide_banner",
-    "-i",
-    input,
-    "-af",
-    `loudnorm=${target}:print_format=json`,
-    "-f",
-    "null",
-    "-",
-  ],
+  ["-hide_banner", "-i", input, "-af", `loudnorm=${target}:print_format=json`, "-f", "null", "-"],
   { encoding: "utf8" },
 );
 
@@ -85,7 +76,7 @@ const encode = spawnSync(
     "-ar",
     "48000",
     "-t",
-    "15.000",
+    "9.000",
     "-movflags",
     "+faststart",
     output,

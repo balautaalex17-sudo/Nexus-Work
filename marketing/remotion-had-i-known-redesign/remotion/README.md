@@ -1,31 +1,25 @@
-# Nexas Work: Had I Known Product TikTok
+# Nexas Work: Had I Known
 
-A 15-second, 1080 x 1920 Remotion composition showing how one C1 mistake becomes exact Nexas practice.
+A 9-second, 1080 x 1920 Remotion edit built around authentic Nexas exercise and Mistakes screens.
 
-## Creative system
+## What Remotion controls
 
-The real Nexas interface is the visual environment. Remotion owns all text, timing, interactions, captions, UI states, camera movement, effects, and branding. No AI-generated desk, student, hand, paper animation, fake app screen, or generated transition appears in the rendered master.
+- editorial hook text and captions
+- crops and product-camera movement
+- deterministic UI-state cuts
+- pointer interactions
+- sparse sound design
 
-Reusable components in `src/components/`:
-
-- `HookText`
-- `GrammarCard`
-- `MistakeReveal`
-- `NexasInsight`
-- `ProgressLoop`
-- `ProductFrame`
-- `CaptionTrack`
-- `AudioDesign`
+The app itself is not recreated. No generated background, person, hand, device, fake UI, or Higgsfield asset appears in the master.
 
 ## Timeline
 
 | Time | Beat |
 | --- | --- |
-| 0.00-2.00 | Loss-aversion hook and challenge entry |
-| 2.00-4.93 | Viewer choice and realistic pointer selection |
-| 4.93-6.53 | Lost point and Nexas mistake detection |
-| 6.53-11.47 | Weak skill, pattern, explanation, recommendation |
-| 11.47-15.00 | Generated practice and improvement loop |
+| 0.00-1.50 | Real exercise plus relatable hook |
+| 1.50-4.00 | Viewer challenge and answer selection |
+| 4.00-6.00 | Authentic wrong/correct result state |
+| 6.00-9.00 | Saved mistake and real similar-practice action |
 
 ## Commands
 
@@ -37,6 +31,4 @@ npm run render
 npm run finalize
 ```
 
-`npm run render` creates `renders/had-i-known-nexas-product-master.mp4`. `npm run finalize` normalizes audio and creates `renders/had-i-known-nexas-product-final.mp4`.
-
-The complete storyboard, Higgsfield boundary, motion architecture, retention reasoning, and applied critique loops are in [REDESIGN_PLAN.md](../REDESIGN_PLAN.md).
+The final file is `renders/had-i-known-nexas-real-ui-final.mp4`. See [the redesign plan](../REDESIGN_PLAN.md) for the storyboard and retention rationale.
