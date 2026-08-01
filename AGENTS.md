@@ -607,6 +607,7 @@ The exercise type is a discriminated union — adding one touches a known set of
 - Prefer one clean file rewrite over many small edits.
 - Don't repeatedly retry failing commands without changing strategy. If a command fails twice, stop and explain the likely issue.
 - Summarize findings before making big changes.
+- Keep standalone tool workspaces outside the root TypeScript project scope; exclude their directory in the root `tsconfig.json` so Vercel does not type-check packages whose nested dependencies it does not install.
 
 ## Never do
 
