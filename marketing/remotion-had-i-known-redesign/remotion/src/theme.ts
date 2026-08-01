@@ -1,18 +1,43 @@
 export const colors = {
-  paper: "#F4F1E8",
-  ink: "#17352B",
-  green: "#24513F",
-  greenMuted: "#526A5D",
-  orange: "#A6532A",
-  orangeSoft: "#D8A17E",
-  rule: "#C9CEC6",
-  white: "#FFFEFA",
+  paper: "#FDFCF8",
+  surface: "#FFFEFA",
+  ink: "#2C2C24",
+  inkSoft: "#676256",
+  green: "#5D7052",
+  greenDark: "#486040",
+  greenSoft: "#E9EEE6",
+  clay: "#8F5E35",
+  claySoft: "#E6DCCD",
+  red: "#A85448",
+  redSoft: "#F2E2DE",
+  rule: "#DED8CF",
+  charcoal: "#34332E",
 } as const;
 
-export const layout = {
-  left: 110,
+export const timeline = {
+  hookEnd: 54,
+  challengeStart: 42,
+  challengeEnd: 144,
+  revealStart: 144,
+  revealEnd: 198,
+  ruleStart: 198,
+  ruleEnd: 324,
+  nexasStart: 324,
+  loopStart: 420,
+  end: 441,
+} as const;
+
+export const paper = {
+  left: 104,
+  right: 976,
+  top: 328,
+  bottom: 1748,
+  width: 872,
+} as const;
+
+export const safe = {
+  left: 96,
   right: 900,
-  clauseY: 568,
-  secondLineY: 700,
-  optionY: [875, 1035, 1195],
+  top: 150,
+  bottom: 1510,
 } as const;

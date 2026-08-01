@@ -2,8 +2,8 @@ import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 
-const input = resolve("renders/had-i-known-remotion-redesign.mp4");
-const output = resolve("renders/had-i-known-remotion-redesign-final.mp4");
+const input = resolve("renders/had-i-known-tiktok-viral-master.mp4");
+const output = resolve("renders/had-i-known-tiktok-viral-final.mp4");
 const target = "I=-16:TP=-1.5:LRA=11";
 
 const analysis = spawnSync(
@@ -85,7 +85,7 @@ const encode = spawnSync(
     "-ar",
     "48000",
     "-t",
-    "10.000",
+    "14.700",
     "-movflags",
     "+faststart",
     output,

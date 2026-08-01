@@ -1,195 +1,260 @@
-import { interpolate, useCurrentFrame } from "remotion";
-import { editorialProgress } from "../animation";
-import { SERIF, SANS } from "../fonts";
-import { colors, layout } from "../theme";
+import { Highlight, Underline } from "@remotion/rough-notation";
+import { Easing, interpolate, useCurrentFrame } from "remotion";
+import { HAND, SERIF, SANS } from "../fonts";
+import { colors } from "../theme";
 
-const tokenPosition = (
-  frame: number,
-  source: number,
-  target: number,
-  arc: number,
-) => {
-  const forward = editorialProgress(frame, 136, 166);
-  const reverse = editorialProgress(frame, 282, 299);
-  const state = frame < 282 ? forward : 1 - reverse;
-  return {
-    x: interpolate(state, [0, 1], [source, target]),
-    y: layout.clauseY - Math.sin(state * Math.PI) * arc,
-    state,
-  };
+type RuleTransformationProps = {
+  invertedClause: string;
+  expandedClause: string;
+  resultFormula: string;
 };
 
-const RuleLine: React.FC<{
-  label: string;
-  prefix: string;
-  suffix: string;
+const Token: React.FC<{
+  text: string;
+  left: number;
   top: number;
   opacity: number;
-}> = ({ label, prefix, suffix, top, opacity }) => (
+  color?: string;
+  rotate?: string;
+}> = ({ text, left, top, opacity, color = colors.ink, rotate = "0deg" }) => (
   <div
     style={{
       position: "absolute",
       top,
-      left: 150,
-      width: 780,
+      left,
+      minWidth: 74,
+      padding: "12px 16px 10px",
+      border: `1.5px solid ${colors.rule}`,
+      borderRadius: 6,
+      backgroundColor: "rgba(255,254,250,0.95)",
+      boxShadow: "0 7px 14px rgba(44,44,36,0.07)",
+      color,
+      fontFamily: SERIF,
+      fontSize: 54,
+      fontWeight: 700,
+      lineHeight: 1,
       textAlign: "center",
       opacity,
+      rotate,
+      translate: "-50% 0",
     }}
   >
-    <div
-      style={{
-        color: colors.orange,
-        fontFamily: SANS,
-        fontSize: 24,
-        fontWeight: 800,
-        letterSpacing: 4.4,
-        marginBottom: 18,
-      }}
-    >
-      {label}
-    </div>
-    <div
-      style={{
-        color: colors.ink,
-        fontFamily: SERIF,
-        fontSize: 56,
-        fontWeight: 500,
-        lineHeight: 1,
-      }}
-    >
-      <span style={{ color: colors.green, fontWeight: 700 }}>{prefix}</span>
-      {suffix}
-    </div>
+    {text}
   </div>
 );
 
-export const RuleTransformation: React.FC = () => {
+export const RuleTransformation: React.FC<RuleTransformationProps> = ({
+  invertedClause,
+  expandedClause,
+  resultFormula,
+}) => {
   const frame = useCurrentFrame();
-  const had = tokenPosition(frame, 170, 540, 30);
-  const subject = tokenPosition(frame, 278, 440, -12);
-  const known = tokenPosition(frame, 392, 690, 12);
-  const lowercaseOpacity = interpolate(had.state, [0.22, 0.78], [0, 1], {
+  const opacity = interpolate(frame, [190, 202, 312, 326], [0, 1, 1, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.bezier(0.23, 1, 0.32, 1),
+  });
+  const rearrange = interpolate(frame, [211, 240], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.bezier(0.23, 1, 0.32, 1),
+  });
+  const sourceOpacity = interpolate(frame, [207, 228], [1, 0.14], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const detailIn = editorialProgress(frame, 158, 178);
-  const detailOut = interpolate(frame, [276, 282], [1, 0], {
+  const formulaIn = interpolate(frame, [240, 256], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-  });
-  const detailOpacity = detailIn * detailOut;
-  const lineWidth = interpolate(frame, [160, 180], [0, 560], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
+    easing: Easing.bezier(0.23, 1, 0.32, 1),
   });
 
   return (
-    <>
+    <div style={{ opacity, translate: "0px 48px" }}>
       <div
         style={{
           position: "absolute",
-          top: had.y,
-          left: had.x,
-          color: colors.orange,
-          fontFamily: SERIF,
-          fontSize: 60,
-          fontWeight: 700,
-          lineHeight: 1,
-          translate: "-50% -50%",
-          whiteSpace: "nowrap",
+          top: 444,
+          left: 154,
+          color: colors.clay,
+          fontFamily: SANS,
+          fontSize: 20,
+          fontWeight: 900,
+          letterSpacing: 3.4,
         }}
       >
-        <span style={{ opacity: 1 - lowercaseOpacity }}>Had</span>
-        <span
-          style={{
-            position: "absolute",
-            inset: 0,
-            opacity: lowercaseOpacity,
-          }}
+        THE HIDDEN IF-CLAUSE
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          top: 486,
+          left: 152,
+          width: 776,
+          color: colors.ink,
+          fontFamily: SERIF,
+          fontSize: 49,
+          fontWeight: 650,
+          lineHeight: 1.08,
+        }}
+      >
+        <Highlight
+          color="rgba(230, 220, 205, 0.86)"
+          progress={interpolate(frame, [198, 214], [0, 1], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          })}
         >
-          had
-        </span>
-      </div>
-      <div
-        style={{
-          position: "absolute",
-          top: subject.y,
-          left: subject.x,
-          color: colors.ink,
-          fontFamily: SERIF,
-          fontSize: 60,
-          fontWeight: 500,
-          lineHeight: 1,
-          translate: "-50% -50%",
-        }}
-      >
-        I
-      </div>
-      <div
-        style={{
-          position: "absolute",
-          top: known.y,
-          left: known.x,
-          color: colors.ink,
-          fontFamily: SERIF,
-          fontSize: 60,
-          fontWeight: 500,
-          lineHeight: 1,
-          translate: "-50% -50%",
-          whiteSpace: "nowrap",
-        }}
-      >
-        known
+          <span>{invertedClause}</span>
+        </Highlight>{" "}
+        hides the condition.
       </div>
 
       <div
         style={{
           position: "absolute",
-          top: 706,
+          top: 592,
+          left: 154,
+          color: colors.inkSoft,
+          fontFamily: SANS,
+          fontSize: 17,
+          fontWeight: 900,
+          letterSpacing: 2.8,
+          opacity: sourceOpacity,
+        }}
+      >
+        {invertedClause.toUpperCase()}
+      </div>
+
+      <Token
+        text="If"
+        left={interpolate(rearrange, [0, 1], [105, 226])}
+        top={interpolate(rearrange, [0, 1], [736, 738])}
+        opacity={rearrange}
+        color={colors.clay}
+        rotate="-1.5deg"
+      />
+      <Token
+        text={frame < 224 ? "Had" : "had"}
+        left={interpolate(rearrange, [0, 1], [258, 510])}
+        top={interpolate(rearrange, [0, 1], [638, 738])}
+        opacity={1}
+        color={colors.clay}
+        rotate="1deg"
+      />
+      <Token
+        text="I"
+        left={interpolate(rearrange, [0, 1], [430, 368])}
+        top={interpolate(rearrange, [0, 1], [638, 738])}
+        opacity={1}
+      />
+      <Token
+        text="known"
+        left={interpolate(rearrange, [0, 1], [650, 702])}
+        top={interpolate(rearrange, [0, 1], [638, 738])}
+        opacity={1}
+        rotate="-0.8deg"
+      />
+
+      <div
+        style={{
+          position: "absolute",
+          top: 846,
           left: 0,
           width: "100%",
-          color: colors.greenMuted,
-          fontFamily: SANS,
-          fontSize: 28,
-          fontWeight: 800,
-          letterSpacing: 4.6,
+          color: colors.greenDark,
+          fontFamily: HAND,
+          fontSize: 33,
+          fontWeight: 700,
           textAlign: "center",
-          opacity: detailOpacity,
+          opacity: rearrange,
         }}
       >
-        THIRD CONDITIONAL
+        {invertedClause} = {expandedClause}
       </div>
+
       <div
         style={{
           position: "absolute",
-          top: 770,
-          left: 260,
-          width: lineWidth,
-          height: 4,
-          borderRadius: 20,
-          backgroundColor: colors.orangeSoft,
-          opacity: detailOut,
+          top: 934,
+          left: 142,
+          width: 796,
+          minHeight: 208,
+          padding: "28px 34px",
+          backgroundColor: "rgba(233, 238, 230, 0.94)",
+          borderLeft: `8px solid ${colors.green}`,
+          clipPath: "polygon(0 3%, 99% 0, 100% 96%, 1% 100%)",
+          opacity: formulaIn,
+          translate: interpolate(frame, [240, 256], ["0px 24px", "0px 0px"], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+            easing: Easing.bezier(0.23, 1, 0.32, 1),
+          }),
         }}
-      />
+      >
+        <div
+          style={{
+            color: colors.greenDark,
+            fontFamily: SANS,
+            fontSize: 18,
+            fontWeight: 900,
+            letterSpacing: 3.3,
+          }}
+        >
+          PAST RESULT
+        </div>
+        <div
+          style={{
+            marginTop: 16,
+            color: colors.ink,
+            fontFamily: SERIF,
+            fontSize: 62,
+            fontWeight: 700,
+            lineHeight: 1,
+          }}
+        >
+          <Underline
+            color={colors.green}
+            progress={interpolate(frame, [253, 276], [0, 1], {
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
+            })}
+            strokeWidth={5}
+          >
+            <span>{resultFormula}</span>
+          </Underline>
+        </div>
+        <div
+          style={{
+            marginTop: 21,
+            color: colors.inkSoft,
+            fontFamily: SANS,
+            fontSize: 22,
+            fontWeight: 700,
+          }}
+        >
+          Past condition → past result. That is why B wins.
+        </div>
+      </div>
 
-      <RuleLine
-        label="CONDITION"
-        prefix="Had"
-        suffix=" + subject + V3"
-        top={830}
-        opacity={
-          editorialProgress(frame, 170, 184) * detailOut
-        }
-      />
-      <RuleLine
-        label="RESULT"
-        prefix="would have"
-        suffix=" + V3"
-        top={1035}
-        opacity={
-          editorialProgress(frame, 180, 194) * detailOut
-        }
-      />
-    </>
+      <div
+        style={{
+          position: "absolute",
+          top: 1184,
+          left: 612,
+          color: colors.clay,
+          fontFamily: HAND,
+          fontSize: 34,
+          fontWeight: 700,
+          rotate: "-3deg",
+          opacity: interpolate(frame, [272, 288], [0, 1], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          }),
+        }}
+      >
+        save this pair ↗
+      </div>
+    </div>
   );
 };

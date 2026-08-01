@@ -2,9 +2,9 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
 const sampleRate = 48_000;
-const duration = 10;
+const duration = 14.7;
 const channels = 2;
-const frameCount = sampleRate * duration;
+const frameCount = Math.round(sampleRate * duration);
 const left = new Float64Array(frameCount);
 const right = new Float64Array(frameCount);
 
@@ -47,37 +47,80 @@ const addPaper = ({ start, length, level, pan = 0 }) => {
   }
 };
 
-const addClick = (start, pan) => {
-  addTone({ start, length: 0.09, frequency: 980, level: 0.055, decay: 38, pan });
-  addTone({ start, length: 0.07, frequency: 490, level: 0.026, decay: 34, pan });
+const addClick = (start, pan = 0, level = 0.042) => {
+  addTone({ start, length: 0.08, frequency: 920, level, decay: 38, pan });
+  addTone({
+    start,
+    length: 0.07,
+    frequency: 460,
+    level: level * 0.5,
+    decay: 32,
+    pan,
+  });
 };
 
-addPaper({ start: 0.1, length: 0.22, level: 0.026, pan: -0.08 });
-addTone({ start: 0.11, length: 0.16, frequency: 170, level: 0.035, decay: 26 });
+addPaper({ start: 0.03, length: 0.28, level: 0.028, pan: -0.08 });
+addTone({ start: 0.04, length: 0.2, frequency: 148, level: 0.04, decay: 24 });
 
-addClick(1.02, -0.18);
-addClick(1.22, 0);
-addClick(1.42, 0.18);
+addClick(1.38, -0.18);
+addClick(1.58, 0);
+addClick(1.78, 0.18);
+addTone({ start: 2.78, length: 0.3, frequency: 122, level: 0.012, decay: 5 });
+addTone({ start: 3.76, length: 0.3, frequency: 138, level: 0.014, decay: 5 });
+addClick(4.43, 0.08, 0.05);
 
-addClick(1.62, -0.04);
-addClick(2.32, 0.04);
-addTone({ start: 1.62, length: 0.5, frequency: 118, level: 0.012, decay: 4.8 });
-addTone({ start: 2.32, length: 0.5, frequency: 132, level: 0.014, decay: 4.8 });
+addTone({ start: 4.8, length: 0.34, frequency: 138, level: 0.09, decay: 12 });
+addTone({ start: 4.81, length: 0.25, frequency: 620, level: 0.035, decay: 15 });
+addPaper({ start: 4.82, length: 0.52, level: 0.018, pan: -0.12 });
+addPaper({ start: 5.28, length: 0.48, level: 0.011, pan: 0.12 });
 
-addTone({ start: 3.0, length: 0.36, frequency: 154, level: 0.075, decay: 12 });
-addTone({ start: 3.01, length: 0.3, frequency: 616, level: 0.032, decay: 15 });
-addPaper({ start: 3.05, length: 0.55, level: 0.012, pan: 0.08 });
+addPaper({ start: 6.62, length: 0.3, level: 0.009, pan: -0.16 });
+addPaper({ start: 7.04, length: 0.26, level: 0.008, pan: 0.02 });
+addPaper({ start: 7.46, length: 0.28, level: 0.008, pan: 0.16 });
+addTone({
+  start: 8.56,
+  length: 0.54,
+  frequency: 392,
+  level: 0.022,
+  decay: 5.5,
+  pan: -0.08,
+});
+addTone({
+  start: 8.6,
+  length: 0.5,
+  frequency: 587,
+  level: 0.018,
+  decay: 5.8,
+  pan: 0.08,
+});
+addTone({ start: 9.18, length: 0.5, frequency: 523, level: 0.017, decay: 7 });
+addPaper({ start: 10.12, length: 0.72, level: 0.01, pan: 0.04 });
+addTone({ start: 10.18, length: 0.52, frequency: 164, level: 0.014, decay: 7 });
 
-addPaper({ start: 4.58, length: 0.42, level: 0.01, pan: -0.12 });
-addTone({ start: 4.6, length: 0.28, frequency: 330, level: 0.022, decay: 10, pan: -0.1 });
-addPaper({ start: 5.08, length: 0.34, level: 0.009, pan: 0.14 });
-addTone({ start: 5.1, length: 0.3, frequency: 440, level: 0.021, decay: 9, pan: 0.12 });
-
-addTone({ start: 6.24, length: 0.7, frequency: 392, level: 0.026, decay: 5.5, pan: -0.08 });
-addTone({ start: 6.28, length: 0.66, frequency: 587, level: 0.021, decay: 5.8, pan: 0.08 });
-addTone({ start: 7.24, length: 0.5, frequency: 523, level: 0.014, decay: 7 });
-addTone({ start: 8.14, length: 0.42, frequency: 349, level: 0.009, decay: 7.5 });
-addPaper({ start: 9.22, length: 0.38, level: 0.0065, pan: 0.05 });
+addPaper({ start: 10.76, length: 0.42, level: 0.012, pan: 0.05 });
+addTone({ start: 10.78, length: 0.5, frequency: 176, level: 0.02, decay: 7 });
+addClick(11.04, -0.18, 0.035);
+addClick(11.44, -0.09, 0.035);
+addClick(11.84, 0, 0.035);
+addClick(12.24, 0.09, 0.035);
+addClick(12.64, 0.18, 0.035);
+addTone({
+  start: 13.02,
+  length: 0.7,
+  frequency: 392,
+  level: 0.022,
+  decay: 5.2,
+  pan: -0.08,
+});
+addTone({
+  start: 13.08,
+  length: 0.64,
+  frequency: 523,
+  level: 0.018,
+  decay: 5.5,
+  pan: 0.08,
+});
+addPaper({ start: 14.12, length: 0.34, level: 0.008, pan: 0.03 });
 
 let peak = 0;
 for (let index = 0; index < frameCount; index++) {
@@ -104,7 +147,9 @@ output.writeUInt32LE(dataSize, 40);
 
 let offset = 44;
 for (let index = 0; index < frameCount; index++) {
-  const fade = index > frameCount - sampleRate ? (frameCount - index) / sampleRate : 1;
+  const fadeStart = frameCount - Math.round(sampleRate * 0.34);
+  const fade =
+    index > fadeStart ? (frameCount - index) / (frameCount - fadeStart) : 1;
   const leftSample = Math.max(-1, Math.min(1, left[index] * gain * fade));
   const rightSample = Math.max(-1, Math.min(1, right[index] * gain * fade));
   output.writeInt16LE(Math.round(leftSample * 32767), offset);

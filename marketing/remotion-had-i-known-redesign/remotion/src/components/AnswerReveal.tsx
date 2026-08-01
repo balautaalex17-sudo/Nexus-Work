@@ -1,47 +1,48 @@
+import { Underline } from "@remotion/rough-notation";
 import {
+  Easing,
   interpolate,
   interpolateColors,
   spring,
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { SERIF, SANS } from "../fonts";
+import { HAND, SERIF, SANS } from "../fonts";
 import { colors } from "../theme";
 
-export const AnswerReveal: React.FC = () => {
+type AnswerRevealProps = {
+  answer: string;
+  correctLabel: string;
+};
+
+export const AnswerReveal: React.FC<AnswerRevealProps> = ({
+  answer,
+  correctLabel,
+}) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const entrance = spring({
-    frame: Math.max(0, frame - 36),
-    fps,
-    durationInFrames: 12,
-    config: { damping: 23, stiffness: 180, mass: 0.65 },
+  const entrance = interpolate(frame, [44, 58], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.bezier(0.23, 1, 0.32, 1),
   });
-  const movement = spring({
-    frame: Math.max(0, frame - 94),
+  const move = spring({
+    frame: Math.max(0, frame - 151),
     fps,
-    durationInFrames: 18,
-    config: { damping: 24, stiffness: 150, mass: 0.72 },
+    durationInFrames: 24,
+    config: { damping: 24, stiffness: 145, mass: 0.72 },
   });
-  const exitOpacity = interpolate(frame, [132, 142], [1, 0], {
+  const exit = interpolate(frame, [187, 199], [1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const x = interpolate(movement, [0, 1], [540, 430]);
-  const y = interpolate(movement, [0, 1], [1035, 700]);
-  const fontSize = interpolate(movement, [0, 1], [50, 52]);
-  const fontWeight = interpolate(movement, [0, 1], [500, 700]);
-  const phraseColor = interpolateColors(
-    movement,
-    [0, 1],
-    [colors.ink, colors.green],
-  );
-  const proofOpacity =
-    interpolate(frame, [109, 117], [0, 1], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-    }) * exitOpacity;
-  const underline = interpolate(frame, [107, 117], [0, 1], {
+  const stamp = spring({
+    frame: Math.max(0, frame - 144),
+    fps,
+    durationInFrames: 12,
+    config: { damping: 17, stiffness: 230, mass: 0.5 },
+  });
+  const revealOpacity = interpolate(frame, [154, 162, 187, 196], [0, 1, 1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -51,67 +52,93 @@ export const AnswerReveal: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          top: y,
-          left: x,
-          color: phraseColor,
+          top: interpolate(move, [0, 1], [1082, 804]),
+          left: interpolate(move, [0, 1], [580, 452]),
+          color: interpolateColors(
+            move,
+            [0, 1],
+            [colors.ink, colors.greenDark],
+          ),
           fontFamily: SERIF,
-          fontSize,
-          fontWeight,
+          fontSize: interpolate(move, [0, 1], [43, 50]),
+          fontWeight: 700,
           lineHeight: 1,
-          translate: "-50% -50%",
           whiteSpace: "nowrap",
-          opacity: entrance * exitOpacity,
+          opacity: entrance * exit,
+          translate: "-50% 0",
         }}
       >
-        would have studied
+        <Underline
+          color={colors.green}
+          progress={interpolate(frame, [164, 177], [0, 1], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          })}
+          strokeWidth={4}
+        >
+          <span>{answer}</span>
+        </Underline>
       </div>
 
       <div
         style={{
           position: "absolute",
-          top: 744,
-          left: 188,
-          width: 485 * underline,
-          height: 5,
-          borderRadius: 20,
-          backgroundColor: colors.orange,
-          opacity: proofOpacity,
-        }}
-      />
-
-      <div
-        style={{
-          position: "absolute",
-          top: 822,
-          left: 0,
-          width: "100%",
-          color: colors.green,
+          top: 880,
+          right: 154,
+          width: 156,
+          height: 92,
+          display: "grid",
+          placeItems: "center",
+          border: `6px double ${colors.red}`,
+          borderRadius: 10,
+          color: colors.red,
           fontFamily: SANS,
-          fontSize: 23,
-          fontWeight: 800,
-          letterSpacing: 4,
-          textAlign: "center",
-          opacity: proofOpacity,
+          fontSize: 44,
+          fontWeight: 900,
+          letterSpacing: 1,
+          rotate: "-8deg",
+          scale: stamp,
+          opacity: interpolate(frame, [144, 149, 185, 196], [0, 1, 1, 0], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          }),
+          backgroundColor: "rgba(253,252,248,0.7)",
         }}
       >
-        B · CORRECT
+        0 / 1
       </div>
 
       <div
         style={{
           position: "absolute",
-          top: 875,
-          left: 0,
-          width: "100%",
-          color: colors.ink,
-          fontFamily: SERIF,
-          fontSize: 42,
-          fontWeight: 500,
-          textAlign: "center",
-          opacity: proofOpacity,
+          top: 906,
+          left: 156,
+          color: colors.red,
+          fontFamily: HAND,
+          fontSize: 38,
+          fontWeight: 700,
+          lineHeight: 1,
+          rotate: "-3deg",
+          opacity: revealOpacity,
         }}
       >
-        Did you choose B?
+        I picked A. Wrong tense.
+      </div>
+
+      <div
+        style={{
+          position: "absolute",
+          top: 878,
+          left: 216,
+          color: colors.greenDark,
+          fontFamily: SANS,
+          fontSize: 20,
+          fontWeight: 900,
+          letterSpacing: 3,
+          opacity: revealOpacity,
+        }}
+      >
+        {correctLabel} · CORRECT
       </div>
     </>
   );

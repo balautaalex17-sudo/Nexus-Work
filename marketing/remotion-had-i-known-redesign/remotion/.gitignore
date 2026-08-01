@@ -3,6 +3,7 @@ node_modules
 renders
 analysis
 dist
+build
 .DS_Store
 .env
 
