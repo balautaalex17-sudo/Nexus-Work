@@ -9,9 +9,7 @@
     "@remotion/captions": "4.0.503",
     "@remotion/cli": "4.0.503",
     "@remotion/fonts": "4.0.503",
-    "@remotion/google-fonts": "4.0.503",
     "@remotion/media": "4.0.503",
-    "@remotion/rough-notation": "4.0.503",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "remotion": "4.0.503",
@@ -29,7 +27,7 @@
     "dev": "remotion studio --no-open",
     "build": "remotion bundle",
     "sfx": "node scripts/generate-sfx.mjs",
-    "render": "remotion render src/index.ts HadIKnownTikTokViral renders/had-i-known-tiktok-viral-master.mp4 --codec=h264 --video-bitrate=8M --max-rate=12M --buffer-size=16M --x264-preset=slow --audio-codec=aac --audio-bitrate=192k",
+    "render": "remotion render src/index.ts HadIKnownNexasProduct renders/had-i-known-nexas-product-master.mp4 --codec=h264 --video-bitrate=8M --max-rate=12M --buffer-size=16M --x264-preset=slow --audio-codec=aac --audio-bitrate=192k",
     "finalize": "node scripts/finalize.mjs",
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc"

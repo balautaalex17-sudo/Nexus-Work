@@ -6,27 +6,26 @@ import { grammarShortSchema, hadIKnownDefaults } from "./videoData";
 export const RemotionRoot: React.FC = () => {
   return (
     <Composition
-      id="HadIKnownTikTokViral"
+      id="HadIKnownNexasProduct"
       component={HadIKnownVideo}
-      durationInFrames={441}
+      durationInFrames={450}
       fps={30}
       width={1080}
       height={1920}
       schema={grammarShortSchema}
       defaultProps={{
         level: hadIKnownDefaults.level,
-        hook: hadIKnownDefaults.hook,
-        questionLead: hadIKnownDefaults.questionLead,
-        questionTail: hadIKnownDefaults.questionTail,
+        hookLead: hadIKnownDefaults.hookLead,
+        hookPayoff: hadIKnownDefaults.hookPayoff,
+        question: hadIKnownDefaults.question,
         options: hadIKnownDefaults.options,
         studentPick: hadIKnownDefaults.studentPick,
         correctPick: hadIKnownDefaults.correctPick,
-        invertedClause: hadIKnownDefaults.invertedClause,
-        expandedClause: hadIKnownDefaults.expandedClause,
-        resultFormula: hadIKnownDefaults.resultFormula,
-        analysis: hadIKnownDefaults.analysis,
+        mistake: hadIKnownDefaults.mistake,
         weakSkill: hadIKnownDefaults.weakSkill,
-        nextPracticeCount: hadIKnownDefaults.nextPracticeCount,
+        pattern: hadIKnownDefaults.pattern,
+        explanation: hadIKnownDefaults.explanation,
+        recommendation: hadIKnownDefaults.recommendation,
       }}
     />
   );

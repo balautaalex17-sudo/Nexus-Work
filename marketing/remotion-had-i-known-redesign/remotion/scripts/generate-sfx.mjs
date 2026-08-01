@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
 const sampleRate = 48_000;
-const duration = 14.7;
+const duration = 15;
 const channels = 2;
 const frameCount = Math.round(sampleRate * duration);
 const left = new Float64Array(frameCount);
@@ -10,13 +10,21 @@ const right = new Float64Array(frameCount);
 
 const panGains = (pan) => [Math.sqrt((1 - pan) / 2), Math.sqrt((1 + pan) / 2)];
 
-const addTone = ({ start, length, frequency, level, decay = 18, pan = 0 }) => {
+const addTone = ({
+  start,
+  length,
+  frequency,
+  level,
+  decay = 18,
+  pan = 0,
+}) => {
   const first = Math.round(start * sampleRate);
   const count = Math.min(Math.round(length * sampleRate), frameCount - first);
   const [leftGain, rightGain] = panGains(pan);
+
   for (let index = 0; index < count; index++) {
     const time = index / sampleRate;
-    const attack = Math.min(1, time / 0.004);
+    const attack = Math.min(1, time / 0.006);
     const envelope = attack * Math.exp(-decay * time);
     const value = Math.sin(2 * Math.PI * frequency * time) * envelope * level;
     left[first + index] += value * leftGain;
@@ -24,108 +32,69 @@ const addTone = ({ start, length, frequency, level, decay = 18, pan = 0 }) => {
   }
 };
 
-let seed = 20260801;
-const random = () => {
-  seed = (seed * 1664525 + 1013904223) >>> 0;
-  return seed / 4294967296;
-};
-
-const addPaper = ({ start, length, level, pan = 0 }) => {
-  const first = Math.round(start * sampleRate);
-  const count = Math.min(Math.round(length * sampleRate), frameCount - first);
-  const [leftGain, rightGain] = panGains(pan);
-  let previous = 0;
-  for (let index = 0; index < count; index++) {
-    const phase = index / Math.max(1, count - 1);
-    const raw = random() * 2 - 1;
-    const highPassed = raw - previous * 0.84;
-    previous = raw;
-    const envelope = Math.sin(Math.PI * phase) ** 1.35;
-    const value = highPassed * envelope * level;
-    left[first + index] += value * leftGain;
-    right[first + index] += value * rightGain;
-  }
-};
-
-const addClick = (start, pan = 0, level = 0.042) => {
-  addTone({ start, length: 0.08, frequency: 920, level, decay: 38, pan });
+const addUiClick = (start, pan = 0, level = 0.038) => {
+  addTone({ start, length: 0.09, frequency: 880, level, decay: 40, pan });
   addTone({
     start,
-    length: 0.07,
-    frequency: 460,
-    level: level * 0.5,
-    decay: 32,
+    length: 0.08,
+    frequency: 440,
+    level: level * 0.46,
+    decay: 34,
     pan,
   });
 };
 
-addPaper({ start: 0.03, length: 0.28, level: 0.028, pan: -0.08 });
-addTone({ start: 0.04, length: 0.2, frequency: 148, level: 0.04, decay: 24 });
+const addSignal = (start, low, high, level = 0.026) => {
+  addTone({ start, length: 0.42, frequency: low, level, decay: 8, pan: -0.08 });
+  addTone({
+    start: start + 0.06,
+    length: 0.38,
+    frequency: high,
+    level: level * 0.78,
+    decay: 8.5,
+    pan: 0.08,
+  });
+};
 
-addClick(1.38, -0.18);
-addClick(1.58, 0);
-addClick(1.78, 0.18);
-addTone({ start: 2.78, length: 0.3, frequency: 122, level: 0.012, decay: 5 });
-addTone({ start: 3.76, length: 0.3, frequency: 138, level: 0.014, decay: 5 });
-addClick(4.43, 0.08, 0.05);
+// A quiet, restrained product bed. It adds momentum without sounding cinematic.
+for (let second = 0; second < duration; second += 0.5) {
+  addTone({
+    start: second,
+    length: 0.24,
+    frequency: second % 2 === 0 ? 74 : 82,
+    level: 0.0048,
+    decay: 11,
+  });
+}
 
-addTone({ start: 4.8, length: 0.34, frequency: 138, level: 0.09, decay: 12 });
-addTone({ start: 4.81, length: 0.25, frequency: 620, level: 0.035, decay: 15 });
-addPaper({ start: 4.82, length: 0.52, level: 0.018, pan: -0.12 });
-addPaper({ start: 5.28, length: 0.48, level: 0.011, pan: 0.12 });
+addSignal(0.04, 164, 246, 0.021);
+addUiClick(2.02, -0.16, 0.025);
+addUiClick(2.24, 0, 0.025);
+addUiClick(2.46, 0.16, 0.025);
+addUiClick(4.16, 0.08, 0.052);
 
-addPaper({ start: 6.62, length: 0.3, level: 0.009, pan: -0.16 });
-addPaper({ start: 7.04, length: 0.26, level: 0.008, pan: 0.02 });
-addPaper({ start: 7.46, length: 0.28, level: 0.008, pan: 0.16 });
-addTone({
-  start: 8.56,
-  length: 0.54,
-  frequency: 392,
-  level: 0.022,
-  decay: 5.5,
-  pan: -0.08,
-});
-addTone({
-  start: 8.6,
-  length: 0.5,
-  frequency: 587,
-  level: 0.018,
-  decay: 5.8,
-  pan: 0.08,
-});
-addTone({ start: 9.18, length: 0.5, frequency: 523, level: 0.017, decay: 7 });
-addPaper({ start: 10.12, length: 0.72, level: 0.01, pan: 0.04 });
-addTone({ start: 10.18, length: 0.52, frequency: 164, level: 0.014, decay: 7 });
+addTone({ start: 4.94, length: 0.42, frequency: 132, level: 0.075, decay: 12 });
+addTone({ start: 4.96, length: 0.25, frequency: 600, level: 0.026, decay: 17 });
+addSignal(5.42, 220, 330, 0.025);
 
-addPaper({ start: 10.76, length: 0.42, level: 0.012, pan: 0.05 });
-addTone({ start: 10.78, length: 0.5, frequency: 176, level: 0.02, decay: 7 });
-addClick(11.04, -0.18, 0.035);
-addClick(11.44, -0.09, 0.035);
-addClick(11.84, 0, 0.035);
-addClick(12.24, 0.09, 0.035);
-addClick(12.64, 0.18, 0.035);
-addTone({
-  start: 13.02,
-  length: 0.7,
-  frequency: 392,
-  level: 0.022,
-  decay: 5.2,
-  pan: -0.08,
-});
-addTone({
-  start: 13.08,
-  length: 0.64,
-  frequency: 523,
-  level: 0.018,
-  decay: 5.5,
-  pan: 0.08,
-});
-addPaper({ start: 14.12, length: 0.34, level: 0.008, pan: 0.03 });
+addUiClick(7.06, -0.15, 0.031);
+addUiClick(7.96, -0.05, 0.031);
+addUiClick(9.02, 0.05, 0.031);
+addUiClick(10.15, 0.15, 0.031);
+addSignal(10.56, 392, 523, 0.021);
+
+addSignal(11.72, 196, 294, 0.025);
+addUiClick(12.24, -0.16, 0.029);
+addUiClick(12.64, 0, 0.029);
+addUiClick(13.04, 0.16, 0.029);
+addSignal(13.28, 392, 587, 0.025);
+addSignal(14.22, 523, 784, 0.022);
 
 let peak = 0;
 for (let index = 0; index < frameCount; index++) {
   peak = Math.max(peak, Math.abs(left[index]), Math.abs(right[index]));
 }
+
 const gain = peak > 0 ? 0.72 / peak : 1;
 const bytesPerSample = 2;
 const dataSize = frameCount * channels * bytesPerSample;

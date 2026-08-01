@@ -1,33 +1,31 @@
-# Nexas Work: “Had I Known” Viral TikTok
+# Nexas Work: Had I Known Product TikTok
 
-A 14.7-second, 1080 × 1920 Remotion composition that turns one C1 exam mistake into a personalized Nexas practice loop.
+A 15-second, 1080 x 1920 Remotion composition showing how one C1 mistake becomes exact Nexas practice.
 
-## How it is built
+## Creative system
 
-`HadIKnownVideo.tsx` keeps one real study desk alive for the full timeline. Higgsfield supplies only the physical desk and hand motion. Remotion supplies all text, answers, annotations, captions, product UI, sound timing, and branding.
+The real Nexas interface is the visual environment. Remotion owns all text, timing, interactions, captions, UI states, camera movement, effects, and branding. No AI-generated desk, student, hand, paper animation, fake app screen, or generated transition appears in the rendered master.
 
-The requested reusable parts live in `src/components/`:
+Reusable components in `src/components/`:
 
-- `Hook`
-- `GrammarQuestion`
-- `AnswerOption`
-- `Countdown`
-- `AnswerReveal`
-- `RuleTransformation`
-- `CTA` with the full Mistake → Analysis → Weak skill → Next practice → Progress chain
-- `LoopTransition`
+- `HookText`
+- `GrammarCard`
+- `MistakeReveal`
+- `NexasInsight`
+- `ProgressLoop`
+- `ProductFrame`
+- `CaptionTrack`
 - `AudioDesign`
 
 ## Timeline
 
-| Time        | Beat                                                 |
-| ----------- | ---------------------------------------------------- |
-| 0.00–1.80   | Loss-aversion hook and complete exam task            |
-| 1.80–4.80   | Three-option challenge with a real hesitant hand     |
-| 4.80–6.60   | 0/1 reveal and answer B completing the sentence      |
-| 6.60–10.80  | `Had I known` → `If I had known` and the result rule |
-| 10.80–14.00 | Nexas personal mistake analysis and next practice    |
-| 13.87–14.70 | Pixel-identical reconstruction of the first frame    |
+| Time | Beat |
+| --- | --- |
+| 0.00-2.00 | Loss-aversion hook and challenge entry |
+| 2.00-4.93 | Viewer choice and realistic pointer selection |
+| 4.93-6.53 | Lost point and Nexas mistake detection |
+| 6.53-11.47 | Weak skill, pattern, explanation, recommendation |
+| 11.47-15.00 | Generated practice and improvement loop |
 
 ## Commands
 
@@ -39,6 +37,6 @@ npm run render
 npm run finalize
 ```
 
-`npm run render` creates the high-bitrate Remotion master. `npm run finalize` targets -16 LUFS and -1.5 dBTP, trims the container to 14.7 seconds, and writes `renders/had-i-known-tiktok-viral-final.mp4`.
+`npm run render` creates `renders/had-i-known-nexas-product-master.mp4`. `npm run finalize` normalizes audio and creates `renders/had-i-known-nexas-product-final.mp4`.
 
-The complete storyboard, prompts, animation architecture, retention reasoning, and critique loops are in [REDESIGN_PLAN.md](REDESIGN_PLAN.md).
+The complete storyboard, Higgsfield boundary, motion architecture, retention reasoning, and applied critique loops are in [REDESIGN_PLAN.md](../REDESIGN_PLAN.md).
