@@ -48,9 +48,9 @@ export const PayoffScene: React.FC = () => {
           transform: `translateY(${(1 - brandIn) * 16}px)`,
         }}
       >
-        Nexas Work helps you
+        That&apos;s how Nexas Work
         <br />
-        <span style={{ color: colors.green }}>learn this way.</span>
+        <span style={{ color: colors.green }}>teaches.</span>
       </Interactive.Div>
 
       <PaperPanel

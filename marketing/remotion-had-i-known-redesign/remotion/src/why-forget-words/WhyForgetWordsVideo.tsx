@@ -10,32 +10,33 @@ import { SolutionScene } from "./scenes/SolutionScene";
 
 const totalFrames = 298;
 
-// Eliza voice ID: ut2XM2wJyIZLTtW6lFzZ. The trim points sit inside natural
-// sentence pauses, keeping the original ElevenLabs delivery at 1.00x speed.
+// Eliza voice ID: ut2XM2wJyIZLTtW6lFzZ. Generated at 0.93x speed with lower
+// stability and moderate style. Every cut stays inside a natural pause.
 const voiceoverSections = [
-  { name: "Hook voiceover", from: 0, trimBefore: 0, trimAfter: 40 },
-  { name: "Question voiceover", from: 42, trimBefore: 40, trimAfter: 73 },
-  { name: "Explanation voiceover", from: 84, trimBefore: 73, trimAfter: 114 },
-  { name: "Context voiceover", from: 174, trimBefore: 114, trimAfter: 179 },
-  { name: "Nexas payoff voiceover", from: 239, trimBefore: 179, trimAfter: 238 },
+  { name: "Hook voiceover", from: 0, trimBefore: 3, trimAfter: 58 },
+  { name: "Question voiceover", from: 55, trimBefore: 72, trimAfter: 107 },
+  { name: "Explanation voiceover", from: 90, trimBefore: 133, trimAfter: 186 },
+  { name: "Isolated-words voiceover", from: 159, trimBefore: 186, trimAfter: 236 },
+  { name: "Context voiceover", from: 204, trimBefore: 236, trimAfter: 264 },
+  { name: "Nexas payoff voiceover", from: 239, trimBefore: 264, trimAfter: 323 },
 ] as const;
 
 export const WhyForgetWordsVideo: React.FC = () => (
   <AbsoluteFill style={{ backgroundColor: colors.canvas }}>
     <TransitionSeries>
-      <TransitionSeries.Sequence durationInFrames={42} name="Hook: thousands of words">
+      <TransitionSeries.Sequence durationInFrames={55} name="Hook: thousands of words">
         <HookScene />
       </TransitionSeries.Sequence>
-      <TransitionSeries.Sequence durationInFrames={42} name="Tension: connections disappear">
+      <TransitionSeries.Sequence durationInFrames={35} name="Tension: connections disappear">
         <ProblemScene />
       </TransitionSeries.Sequence>
-      <TransitionSeries.Sequence durationInFrames={90} name="Explanation: memory needs connections">
+      <TransitionSeries.Sequence durationInFrames={82} name="Explanation: memory needs connections">
         <ExplanationScene />
       </TransitionSeries.Sequence>
-      <TransitionSeries.Sequence durationInFrames={72} name="Example: abandon in context">
+      <TransitionSeries.Sequence durationInFrames={67} name="Example: abandon in context">
         <SolutionScene />
       </TransitionSeries.Sequence>
-      <TransitionSeries.Sequence durationInFrames={52} name="Payoff: Nexas Work next step">
+      <TransitionSeries.Sequence durationInFrames={59} name="Payoff: Nexas Work next step">
         <PayoffScene />
       </TransitionSeries.Sequence>
     </TransitionSeries>
@@ -62,7 +63,7 @@ export const WhyForgetWordsVideo: React.FC = () => (
           src={staticFile("audio/forget-words-eliza-voiceover.mp3")}
           trimBefore={trimBefore}
           trimAfter={trimAfter}
-          volume={1.35}
+          volume={1.55}
         />
       </Sequence>
     ))}

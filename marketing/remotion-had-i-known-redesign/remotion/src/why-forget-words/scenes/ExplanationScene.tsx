@@ -15,12 +15,12 @@ export const ExplanationScene: React.FC = () => {
   const headlineIn = progress(frame, 0, 9);
   const panelsIn = progress(frame, 7, 20);
   const linksIn = progress(frame, 34, 61);
-  const transition = progress(frame, 70, 89);
+  const transition = progress(frame, 62, 81);
 
   return (
     <SceneShell name="Explanation scene">
       <Interactive.Div
-        name="Memory needs connections headline"
+        name="Your brain needs connections headline"
         style={{
           position: "absolute",
           left: 78,
@@ -43,7 +43,7 @@ export const ExplanationScene: React.FC = () => {
             letterSpacing: -4.4,
           }}
         >
-          Memory needs
+          Your brain needs
         </div>
         <div
           style={{

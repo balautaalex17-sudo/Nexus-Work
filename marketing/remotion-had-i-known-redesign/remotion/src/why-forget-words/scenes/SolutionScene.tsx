@@ -17,7 +17,7 @@ const paths = [
 export const SolutionScene: React.FC = () => {
   const frame = useCurrentFrame();
   const headlineIn = progress(frame, 0, 9);
-  const exit = progress(frame, 62, 71);
+  const exit = progress(frame, 58, 66);
 
   return (
     <SceneShell name="Context example scene">

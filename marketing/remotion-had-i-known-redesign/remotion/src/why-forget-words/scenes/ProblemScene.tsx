@@ -32,7 +32,7 @@ export const ProblemScene: React.FC = () => {
             letterSpacing: -1.8,
           }}
         >
-          So why
+          And you still
         </div>
         <div
           style={{
