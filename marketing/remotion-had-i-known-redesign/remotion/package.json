@@ -10,6 +10,7 @@
     "@remotion/cli": "4.0.503",
     "@remotion/fonts": "4.0.503",
     "@remotion/media": "4.0.503",
+    "@remotion/transitions": "4.0.503",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "remotion": "4.0.503",
@@ -27,7 +28,9 @@
     "dev": "remotion studio --no-open",
     "build": "remotion bundle",
     "sfx": "node scripts/generate-sfx.mjs",
+    "sfx:forget-words": "node scripts/generate-forget-words-audio.mjs",
     "render": "remotion render src/index.ts HadIKnownNexasProduct renders/had-i-known-nexas-real-ui-master.mp4 --codec=h264 --video-bitrate=8M --max-rate=12M --buffer-size=16M --x264-preset=slow --audio-codec=aac --audio-bitrate=192k",
+    "render:forget-words": "remotion render src/index.ts WhyYouForgetEnglishWords renders/why-you-forget-english-words.mp4 --codec=h264 --video-bitrate=10M --max-rate=14M --buffer-size=20M --x264-preset=slow --audio-codec=aac --audio-bitrate=192k",
     "finalize": "node scripts/finalize.mjs",
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc"
