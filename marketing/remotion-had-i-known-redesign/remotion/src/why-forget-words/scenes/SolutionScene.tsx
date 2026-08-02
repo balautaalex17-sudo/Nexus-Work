@@ -1,186 +1,161 @@
-import { Easing, Interactive, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { SERIF } from "../../fonts";
-import { SceneShell, clamp } from "../shared";
+import { Interactive, interpolate, useCurrentFrame } from "remotion";
+import { colors } from "../../theme";
+import { SceneShell, ease, progress } from "../shared";
 
-const PhraseCard: React.FC<{
-  text: string;
-  left: number;
-  top: number;
-  delay: number;
-  frame: number;
-}> = ({ text, left, top, delay, frame }) => {
-  const { fps } = useVideoConfig();
-  const progress = spring({ frame: Math.max(0, frame - delay), fps, config: { damping: 16, mass: 0.55, stiffness: 185 } });
+const phraseCards = [
+  { text: "abandon a plan", left: 70, top: 660, width: 400, delay: 6 },
+  { text: "abandoned building", left: 610, top: 660, width: 400, delay: 20 },
+  { text: "abandon hope", left: 340, top: 1300, width: 400, delay: 34 },
+] as const;
 
-  return (
-    <Interactive.Div
-      name={`${text} context phrase`}
-      style={{
-        position: "absolute",
-        left,
-        top,
-        width: 360,
-        minHeight: 116,
-        padding: "30px 28px",
-        borderRadius: 24,
-        border: "2px solid rgba(34,197,94,0.56)",
-        backgroundColor: "rgba(17,24,39,0.96)",
-        color: "#F8FAFC",
-        boxShadow: "0 20px 60px rgba(0,0,0,0.3), 0 0 32px rgba(34,197,94,0.13)",
-        textAlign: "center",
-        fontSize: 35,
-        lineHeight: 1.05,
-        fontWeight: 850,
-        opacity: progress,
-        scale: 0.78 + progress * 0.22,
-        translate: `0px ${(1 - progress) * 44}px`,
-      }}
-    >
-      {text}
-    </Interactive.Div>
-  );
-};
+const paths = [
+  "M540 895 C390 850 300 795 270 720",
+  "M540 895 C690 850 780 795 810 720",
+  "M540 895 C540 1075 540 1200 540 1360",
+] as const;
 
 export const SolutionScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const coreProgress = spring({ frame: Math.max(0, frame - 2), fps, config: { damping: 17, stiffness: 175 } });
-  const lineProgress = clamp((frame - 9) / 28);
+  const headlineIn = progress(frame, 0, 9);
+  const exit = progress(frame, 62, 71);
 
   return (
-    <SceneShell name="Solution scene">
+    <SceneShell name="Context example scene">
       <Interactive.Div
-        name="Context equals memory headline"
+        name="Context headline"
         style={{
           position: "absolute",
-          left: 80,
-          right: 80,
-          top: 172,
-          textAlign: "center",
-          opacity: interpolate(frame, [0, 6, 51, 59], [0.78, 1, 1, 0.42], {
+          left: 78,
+          right: 78,
+          top: 210,
+          opacity: headlineIn * (1 - exit * 0.75),
+          transform: `translateY(${interpolate(headlineIn, [0, 1], [18, 0], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
-          }),
-          translate: interpolate(frame, [0, 11, 49, 59], ["0px 18px", "0px 0px", "0px 0px", "0px -34px"], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-            easing: Easing.bezier(0.16, 1, 0.3, 1),
-          }),
+            easing: ease,
+          })}px)`,
         }}
       >
-        <div style={{ color: "#F8FAFC", fontFamily: SERIF, fontSize: 132, lineHeight: 0.95, fontWeight: 700, letterSpacing: -5 }}>
-          Context
+        <div
+          style={{
+            color: colors.ink,
+            fontSize: 82,
+            lineHeight: 0.98,
+            fontWeight: 700,
+            letterSpacing: -4,
+          }}
+        >
+          Not isolated words.
         </div>
         <div
           style={{
-            marginTop: 8,
-            color: "#22C55E",
-            fontFamily: SERIF,
-            fontSize: 124,
-            lineHeight: 0.95,
+            marginTop: 9,
+            color: colors.green,
+            fontSize: 118,
+            lineHeight: 0.94,
             fontWeight: 700,
-            letterSpacing: -5,
-            textShadow: "0 0 46px rgba(34,197,94,0.24)",
+            letterSpacing: -6,
           }}
         >
-          <span style={{ color: "#60A5FA", fontFamily: "inherit", fontWeight: 500 }}>=</span> memory
+          Context.
         </div>
       </Interactive.Div>
 
+      <svg
+        width="1080"
+        height="1920"
+        viewBox="0 0 1080 1920"
+        style={{ position: "absolute", left: 0, top: 0, opacity: 1 - exit * 0.65 }}
+      >
+        {paths.map((path, index) => {
+          const lineIn = progress(frame, phraseCards[index].delay, phraseCards[index].delay + 16);
+          return (
+            <path
+              key={path}
+              d={path}
+              fill="none"
+              stroke={colors.green}
+              strokeWidth="5"
+              strokeLinecap="round"
+              pathLength="1"
+              strokeDasharray="1"
+              strokeDashoffset={1 - lineIn}
+              opacity={0.82}
+            />
+          );
+        })}
+      </svg>
+
+      {phraseCards.map((card, index) => {
+        const cardIn = progress(frame, card.delay + 6, card.delay + 19);
+        const centerLeft = 540 - card.width / 2;
+        const centerTop = 832 + (126 - 108) / 2;
+        const currentLeft = interpolate(cardIn, [0, 1], [centerLeft, card.left], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+          easing: ease,
+        });
+        const currentTop = interpolate(cardIn, [0, 1], [centerTop, card.top], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+          easing: ease,
+        });
+
+        return (
+          <Interactive.Div
+            key={card.text}
+            name={`${card.text} phrase card`}
+            style={{
+              position: "absolute",
+              left: currentLeft,
+              top: currentTop,
+              width: card.width,
+              height: 108,
+              borderRadius: 26,
+              border: `2px solid ${colors.green}`,
+              backgroundColor: colors.surface,
+              color: colors.ink,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              boxShadow: "0 18px 38px rgba(93, 112, 82, 0.13)",
+              fontSize: index === 1 ? 39 : 42,
+              lineHeight: 1,
+              fontWeight: 700,
+              letterSpacing: -0.8,
+              opacity: cardIn * (1 - exit * 0.7),
+              transform: `scale(${0.9 + cardIn * 0.1})`,
+            }}
+          >
+            {card.text}
+          </Interactive.Div>
+        );
+      })}
+
       <Interactive.Div
-        name="Connected context map"
+        name="Central abandon word"
         style={{
           position: "absolute",
-          left: 0,
-          top: 548,
-          width: 1080,
-          height: 1060,
-          opacity: interpolate(frame, [0, 5, 52, 59], [0.74, 1, 1, 0.3], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
-          scale: interpolate(frame, [0, 12, 52, 59], [0.9, 1, 1, 0.92], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-            easing: Easing.bezier(0.16, 1, 0.3, 1),
-            output: "perceptual-scale",
-          }),
+          left: 350,
+          top: 832,
+          width: 380,
+          height: 126,
+          borderRadius: 30,
+          backgroundColor: colors.green,
+          color: colors.white,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          boxShadow: "0 20px 44px rgba(93, 112, 82, 0.24)",
+          fontSize: 52,
+          lineHeight: 1,
+          fontWeight: 700,
+          opacity: 1 - exit * 0.72,
+          transform: `scale(${1 - exit * 0.04})`,
+          zIndex: 10,
         }}
       >
-        <svg width="1080" height="1060" viewBox="0 0 1080 1060" style={{ position: "absolute", inset: 0 }}>
-          <defs>
-            <filter id="solutionGlow" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="8" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-          {[
-            [540, 520, 260, 220],
-            [540, 520, 820, 220],
-            [540, 520, 540, 850],
-          ].map(([x1, y1, x2, y2], index) => (
-            <line
-              key={index}
-              x1={x1}
-              y1={y1}
-              x2={x2}
-              y2={y2}
-              stroke={index === 1 ? "#60A5FA" : "#22C55E"}
-              strokeWidth="6"
-              strokeLinecap="round"
-              strokeDasharray="1"
-              strokeDashoffset={1 - lineProgress}
-              pathLength="1"
-              opacity={0.82}
-              filter="url(#solutionGlow)"
-            />
-          ))}
-          {Array.from({ length: 3 }).map((_, index) => (
-            <circle
-              key={index}
-              cx="540"
-              cy="520"
-              r={100 + index * 42 + Math.sin(frame / 7) * 8}
-              fill="none"
-              stroke="#22C55E"
-              strokeWidth="3"
-              opacity={0.2 - index * 0.05}
-            />
-          ))}
-        </svg>
-
-        <Interactive.Div
-          name="Central word"
-          style={{
-            position: "absolute",
-            left: 348,
-            top: 446,
-            width: 384,
-            height: 148,
-            borderRadius: 32,
-            border: "3px solid #22C55E",
-            backgroundColor: "#111827",
-            color: "#F8FAFC",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            boxShadow: "0 0 66px rgba(34,197,94,0.26), inset 0 0 0 1px rgba(255,255,255,0.06)",
-            fontSize: 62,
-            fontWeight: 950,
-            letterSpacing: 5,
-            opacity: coreProgress,
-            scale: 0.72 + coreProgress * 0.28 + Math.sin(frame / 8) * 0.01,
-          }}
-        >
-          BREAK
-        </Interactive.Div>
-
-        <PhraseCard text="break a habit" left={80} top={148} delay={6} frame={frame} />
-        <PhraseCard text="coffee break" left={640} top={148} delay={14} frame={frame} />
-        <PhraseCard text="break the news" left={360} top={800} delay={22} frame={frame} />
+        abandon
       </Interactive.Div>
     </SceneShell>
   );

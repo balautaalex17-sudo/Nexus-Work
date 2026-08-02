@@ -1,209 +1,187 @@
-import { Easing, Interactive, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { SceneShell, clamp } from "../shared";
+import { Interactive, interpolate, useCurrentFrame } from "remotion";
+import { SERIF } from "../../fonts";
+import { colors } from "../../theme";
+import { BrandLockup, Eyebrow, PaperPanel, SceneShell, ease, progress } from "../shared";
 
-const CheckIcon: React.FC = () => (
-  <div
-    style={{
-      width: 46,
-      height: 46,
-      borderRadius: 15,
-      backgroundColor: "rgba(34,197,94,0.16)",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      color: "#22C55E",
-      fontSize: 28,
-      fontWeight: 950,
-    }}
-  >
-    ✓
-  </div>
+const CheckMark: React.FC = () => (
+  <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
+    <path d="M7 15.5L12.3 21L23 9" stroke={colors.green} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
 );
 
 export const PayoffScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const cardIn = spring({ frame, fps, config: { damping: 18, mass: 0.8, stiffness: 150 } });
-  const fill = clamp((frame - 12) / 20);
+  const brandIn = progress(frame, 0, 7);
+  const cardIn = progress(frame, 0, 10);
+  const contentIn = progress(frame, 3, 15);
+  const progressFill = interpolate(progress(frame, 9, 28), [0, 1], [0, 76], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: ease,
+  });
 
   return (
-    <SceneShell name="Brand payoff scene">
+    <SceneShell name="Nexas Work payoff scene" showBrand={false}>
+      <BrandLockup
+        prominent
+        centered
+        style={{
+          opacity: brandIn,
+          transform: `translateX(-50%) translateY(${(1 - brandIn) * 12}px)`,
+        }}
+      />
+
       <Interactive.Div
-        name="Brand payoff headline"
+        name="Nexas Work payoff headline"
         style={{
           position: "absolute",
-          left: 90,
-          right: 90,
-          top: 174,
+          left: 92,
+          right: 92,
+          top: 210,
           textAlign: "center",
-          opacity: interpolate(frame, [0, 7], [0.72, 1], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-            easing: Easing.bezier(0.16, 1, 0.3, 1),
-          }),
-          translate: interpolate(frame, [0, 11], ["0px 24px", "0px 0px"], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-            easing: Easing.bezier(0.16, 1, 0.3, 1),
-          }),
+          color: colors.ink,
+          fontSize: 63,
+          lineHeight: 1.04,
+          fontWeight: 700,
+          letterSpacing: -2.8,
+          opacity: brandIn,
+          transform: `translateY(${(1 - brandIn) * 16}px)`,
         }}
       >
-        <div style={{ color: "#F8FAFC", fontSize: 64, lineHeight: 1.08, fontWeight: 850, letterSpacing: -2.2 }}>
-          Nexas Work helps you
-        </div>
-        <div
-          style={{
-            marginTop: 8,
-            color: "#22C55E",
-            fontSize: 76,
-            lineHeight: 1,
-            fontWeight: 950,
-            letterSpacing: -3.5,
-            textShadow: "0 0 38px rgba(34,197,94,0.2)",
-          }}
-        >
-          learn that way.
-        </div>
+        Nexas Work helps you
+        <br />
+        <span style={{ color: colors.green }}>learn this way.</span>
       </Interactive.Div>
 
-      <Interactive.Div
-        name="Nexas learning dashboard card"
+      <PaperPanel
+        name="Nexas next-step product card"
         style={{
-          position: "absolute",
-          left: 90,
-          top: 490,
-          width: 900,
-          height: 900,
-          borderRadius: 42,
-          border: "1px solid rgba(148,163,184,0.24)",
-          backgroundColor: "rgba(17,24,39,0.97)",
-          boxShadow: "0 42px 110px rgba(0,0,0,0.42), 0 0 52px rgba(34,197,94,0.08), inset 0 1px 0 rgba(255,255,255,0.07)",
-          overflow: "hidden",
+          left: 88,
+          top: 522,
+          width: 904,
+          height: 920,
           opacity: cardIn,
-          scale: 0.9 + cardIn * 0.1,
-          translate: `0px ${(1 - cardIn) * 86}px`,
+          transform: `translateY(${interpolate(cardIn, [0, 1], [46, 0], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+            easing: ease,
+          })}px) scale(${0.985 + cardIn * 0.015})`,
         }}
       >
-        <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 8, backgroundColor: "#22C55E" }} />
+        <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 9, backgroundColor: colors.green }} />
 
-        <div style={{ padding: "58px 62px 0" }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <div>
-              <div style={{ color: "#94A3B8", fontSize: 20, fontWeight: 900, letterSpacing: 3.5 }}>TODAY'S MEMORY MAP</div>
-              <div style={{ marginTop: 11, color: "#F8FAFC", fontSize: 52, lineHeight: 1, fontWeight: 900, letterSpacing: -1.8 }}>
-                Words in context
-              </div>
-            </div>
-            <div
-              style={{
-                width: 104,
-                height: 104,
-                borderRadius: 999,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                background: `conic-gradient(#22C55E ${fill * 78}%, rgba(148,163,184,0.16) 0)`,
-              }}
-            >
+        <div style={{ padding: "62px 62px 56px 70px", opacity: contentIn }}>
+          <Eyebrow>Today&apos;s next step</Eyebrow>
+          <div
+            style={{
+              marginTop: 20,
+              maxWidth: 720,
+              color: colors.ink,
+              fontFamily: SERIF,
+              fontSize: 65,
+              lineHeight: 1.02,
+              fontWeight: 700,
+              letterSpacing: -2.5,
+            }}
+          >
+            Use “abandon”
+            <br />
+            in context
+          </div>
+
+          <div style={{ marginTop: 48, display: "flex", gap: 16 }}>
+            {["abandon a plan", "abandoned building", "abandon hope"].map((phrase, index) => (
               <div
+                key={phrase}
                 style={{
-                  width: 78,
-                  height: 78,
-                  borderRadius: 999,
+                  flex: 1,
+                  minHeight: 106,
+                  padding: "18px 14px",
+                  borderRadius: 21,
+                  border: `1px solid ${colors.line}`,
+                  backgroundColor: index === 0 ? colors.greenSoft : colors.canvas,
+                  color: colors.ink,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  backgroundColor: "#111827",
-                  color: "#F8FAFC",
-                  fontSize: 27,
-                  fontWeight: 900,
+                  textAlign: "center",
+                  fontSize: 28,
+                  lineHeight: 1.12,
+                  fontWeight: 700,
                 }}
               >
-                {Math.round(fill * 78)}%
+                {phrase}
               </div>
+            ))}
+          </div>
+
+          <div style={{ marginTop: 48 }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <div style={{ color: colors.inkSoft, fontSize: 29, lineHeight: 1, fontWeight: 700 }}>Weekly progress</div>
+              <div style={{ color: colors.green, fontSize: 29, lineHeight: 1, fontWeight: 700 }}>76%</div>
+            </div>
+            <div style={{ marginTop: 18, height: 13, borderRadius: 999, backgroundColor: colors.line, overflow: "hidden" }}>
+              <div style={{ width: `${progressFill}%`, height: "100%", borderRadius: 999, backgroundColor: colors.green }} />
             </div>
           </div>
 
-          <div style={{ marginTop: 48, height: 12, borderRadius: 999, backgroundColor: "rgba(148,163,184,0.14)", overflow: "hidden" }}>
-            <div style={{ width: `${fill * 78}%`, height: "100%", borderRadius: 999, backgroundColor: "#22C55E", boxShadow: "0 0 22px rgba(34,197,94,0.42)" }} />
-          </div>
-
-          <div style={{ marginTop: 50, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
-            <div
-              style={{
-                minHeight: 178,
-                padding: "30px 28px",
-                borderRadius: 28,
-                border: "1px solid rgba(34,197,94,0.24)",
-                backgroundColor: "rgba(34,197,94,0.08)",
-              }}
-            >
-              <div style={{ color: "#22C55E", fontSize: 48, fontWeight: 950 }}>7</div>
-              <div style={{ marginTop: 7, color: "#CBD5E1", fontSize: 25, lineHeight: 1.2, fontWeight: 750 }}>words connected</div>
-            </div>
-            <div
-              style={{
-                minHeight: 178,
-                padding: "30px 28px",
-                borderRadius: 28,
-                border: "1px solid rgba(96,165,250,0.24)",
-                backgroundColor: "rgba(96,165,250,0.07)",
-              }}
-            >
-              <div style={{ color: "#60A5FA", fontSize: 48, fontWeight: 950 }}>2</div>
-              <div style={{ marginTop: 7, color: "#CBD5E1", fontSize: 25, lineHeight: 1.2, fontWeight: 750 }}>mistakes ready</div>
-            </div>
+          <div style={{ marginTop: 44, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 18 }}>
+            {[
+              { value: "3", label: "connections built", tone: colors.green },
+              { value: "2", label: "mistakes ready", tone: colors.clay },
+            ].map((metric) => (
+              <div
+                key={metric.label}
+                style={{
+                  minHeight: 138,
+                  padding: "26px 28px",
+                  borderRadius: 24,
+                  border: `1px solid ${colors.line}`,
+                  backgroundColor: colors.canvas,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 20,
+                }}
+              >
+                <div style={{ color: metric.tone, fontSize: 49, lineHeight: 1, fontWeight: 700 }}>{metric.value}</div>
+                <div style={{ color: colors.inkSoft, fontSize: 28, lineHeight: 1.15, fontWeight: 700 }}>{metric.label}</div>
+              </div>
+            ))}
           </div>
 
           <div
             style={{
-              marginTop: 26,
-              padding: "30px 30px",
-              borderRadius: 28,
-              border: "1px solid rgba(148,163,184,0.16)",
-              backgroundColor: "rgba(15,23,42,0.74)",
+              marginTop: 32,
+              minHeight: 112,
+              padding: "0 32px",
+              borderRadius: 25,
+              backgroundColor: colors.green,
+              color: colors.white,
               display: "flex",
               alignItems: "center",
-              gap: 22,
+              justifyContent: "space-between",
+              fontSize: 36,
+              lineHeight: 1,
+              fontWeight: 700,
             }}
           >
-            <CheckIcon />
-            <div style={{ flex: 1 }}>
-              <div style={{ color: "#94A3B8", fontSize: 18, fontWeight: 900, letterSpacing: 2.5 }}>NEXT STEP</div>
-              <div style={{ marginTop: 8, color: "#F8FAFC", fontSize: 31, lineHeight: 1, fontWeight: 850 }}>Review “break” in 3 phrases</div>
+            <span>Continue practice</span>
+            <div
+              style={{
+                width: 48,
+                height: 48,
+                borderRadius: 16,
+                backgroundColor: colors.white,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <CheckMark />
             </div>
-          </div>
-
-          <div
-            style={{
-              marginTop: 34,
-              height: 104,
-              borderRadius: 26,
-              backgroundColor: "#22C55E",
-              color: "#07130B",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 18,
-              boxShadow: "0 22px 54px rgba(34,197,94,0.2)",
-              fontSize: 32,
-              fontWeight: 950,
-              letterSpacing: -0.5,
-              scale: interpolate(frame, [17, 26, 33, 44], [0.96, 1.025, 1, 1], {
-                extrapolateLeft: "clamp",
-                extrapolateRight: "clamp",
-                easing: Easing.bezier(0.16, 1, 0.3, 1),
-              }),
-            }}
-          >
-            Continue in context <span style={{ fontSize: 42, lineHeight: 1 }}>→</span>
-          </div>
-
-          <div style={{ marginTop: 34, textAlign: "center", color: "#94A3B8", fontSize: 22, lineHeight: 1.3, fontWeight: 700 }}>
-            Stop memorising lists. Build usable language.
           </div>
         </div>
-      </Interactive.Div>
+      </PaperPanel>
     </SceneShell>
   );
 };
