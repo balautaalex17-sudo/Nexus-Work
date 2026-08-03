@@ -35,6 +35,7 @@
     "render:forget-words": "remotion render src/index.ts WhyYouForgetEnglishWords renders/why-you-forget-english-words.mp4 --codec=h264 --video-bitrate=10M --max-rate=14M --buffer-size=20M --x264-preset=slow --audio-codec=aac --audio-bitrate=192k",
     "render:agree": "remotion render src/index.ts WhyIAmAgreeIsWrong renders/why-i-am-agree-is-wrong.mp4 --port=3400 --codec=h264 --video-bitrate=10M --max-rate=14M --buffer-size=20M --x264-preset=slow --audio-codec=aac --audio-bitrate=192k",
     "render:only-then": "remotion render src/index.ts OnlyThenInversion renders/only-then-inversion.mp4 --port=3402 --codec=h264 --video-bitrate=10M --max-rate=14M --buffer-size=20M --x264-preset=slow --audio-codec=aac --audio-bitrate=192k",
+    "render:only-then-cover": "remotion still src/index.ts OnlyThenInversionCover renders/only-then-inversion-cover.png --port=3403 --image-format=png",
     "finalize": "node scripts/finalize.mjs",
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc"

@@ -1,10 +1,11 @@
 import "./index.css";
-import { Composition } from "remotion";
+import { Composition, Still } from "remotion";
 import { HadIKnownVideo } from "./HadIKnownVideo";
 import { grammarShortSchema, hadIKnownDefaults } from "./videoData";
 import { WhyForgetWordsVideo } from "./why-forget-words/WhyForgetWordsVideo";
 import { IAmAgreeVideo } from "./i-am-agree/IAmAgreeVideo";
 import { OnlyThenVideo } from "./only-then/OnlyThenVideo";
+import { OnlyThenCover } from "./only-then/OnlyThenCover";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -52,6 +53,12 @@ export const RemotionRoot: React.FC = () => (
       width={1080}
       height={1920}
       defaultProps={{ showPlatformOverlay: false }}
+    />
+    <Still
+      id="OnlyThenInversionCover"
+      component={OnlyThenCover}
+      width={1080}
+      height={1920}
     />
     <Composition
       id="OnlyThenInversionPlatformReview"
