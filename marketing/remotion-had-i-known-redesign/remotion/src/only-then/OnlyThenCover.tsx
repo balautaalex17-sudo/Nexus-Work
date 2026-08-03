@@ -7,6 +7,9 @@ import {
   WorkshopBackdrop,
 } from "../i-am-agree/WorkshopAssets";
 
+const CENTER_SHIFT_X = 80;
+const CANVAS_CENTER_X = 540;
+
 const SentenceBlock: React.FC<{
   name: string;
   label: string;
@@ -49,14 +52,18 @@ const SentenceBlock: React.FC<{
 
 export const OnlyThenCover: React.FC = () => (
   <AbsoluteFill style={{ overflow: "hidden" }}>
-    <WorkshopBackdrop frame={64} endProgress={0} />
-    <OfficialLogoLockup left={120} top={232} />
+    <WorkshopBackdrop
+      frame={64}
+      endProgress={0}
+      horizontalOffset={CENTER_SHIFT_X}
+    />
+    <OfficialLogoLockup left={CANVAS_CENTER_X} top={232} centered />
 
     <Interactive.Div
       name="C1 word-order badge"
       style={{
         position: "absolute",
-        left: 120,
+        left: CANVAS_CENTER_X,
         top: 310,
         height: 54,
         padding: "0 24px",
@@ -70,6 +77,7 @@ export const OnlyThenCover: React.FC = () => (
         fontSize: 24,
         fontWeight: 900,
         letterSpacing: 2.4,
+        translate: "-50% 0",
       }}
     >
       C1 · WORD ORDER
@@ -79,7 +87,7 @@ export const OnlyThenCover: React.FC = () => (
       name="Cover headline"
       style={{
         position: "absolute",
-        left: 120,
+        left: 120 + CENTER_SHIFT_X,
         top: 385,
         width: 680,
         color: colors.ink,
@@ -88,6 +96,7 @@ export const OnlyThenCover: React.FC = () => (
         lineHeight: 0.98,
         fontWeight: 700,
         letterSpacing: -4.8,
+        textAlign: "center",
       }}
     >
       Can you fix <span style={{ color: colors.red }}>this?</span>
@@ -97,7 +106,7 @@ export const OnlyThenCover: React.FC = () => (
       name="Cover curiosity line"
       style={{
         position: "absolute",
-        left: 120,
+        left: 120 + CENTER_SHIFT_X,
         top: 500,
         width: 680,
         color: colors.inkSoft,
@@ -106,6 +115,7 @@ export const OnlyThenCover: React.FC = () => (
         lineHeight: 1.15,
         fontWeight: 800,
         letterSpacing: -0.6,
+        textAlign: "center",
       }}
     >
       It sounds advanced. It’s still wrong.
@@ -115,7 +125,7 @@ export const OnlyThenCover: React.FC = () => (
       name="Grammar challenge panel"
       style={{
         position: "absolute",
-        left: 90,
+        left: 90 + CENTER_SHIFT_X,
         top: 620,
         width: 720,
         height: 650,
@@ -214,13 +224,19 @@ export const OnlyThenCover: React.FC = () => (
       </Interactive.Div>
     </Interactive.Div>
 
-    <GuideCharacter frame={64} opacity={1} endProgress={0} />
+    <GuideCharacter
+      frame={64}
+      left={630 + CENTER_SHIFT_X}
+      opacity={1}
+      endProgress={0}
+    />
 
     <Interactive.Div
       name="Bottom series label"
       style={{
         position: "absolute",
-        left: 120,
+        left: 120 + CENTER_SHIFT_X,
+        width: 680,
         top: 1370,
         color: colors.greenHover,
         fontFamily: SANS,
@@ -228,6 +244,7 @@ export const OnlyThenCover: React.FC = () => (
         lineHeight: 1,
         fontWeight: 900,
         letterSpacing: 3.6,
+        textAlign: "center",
       }}
     >
       NEXAS WORK · C1 GRAMMAR

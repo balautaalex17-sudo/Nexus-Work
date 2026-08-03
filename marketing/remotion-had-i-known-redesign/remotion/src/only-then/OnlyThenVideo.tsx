@@ -24,6 +24,9 @@ export type OnlyThenVideoProps = {
   showPlatformOverlay?: boolean;
 };
 
+const CENTER_SHIFT_X = 80;
+const CANVAS_CENTER_X = 540;
+
 const GrammarModule: React.FC<{
   name: string;
   label: string;
@@ -375,15 +378,24 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({ showPlatformOverla
         overflow: "hidden",
       }}
     >
-      <WorkshopBackdrop frame={frame} endProgress={endProgress} />
-      <OfficialLogoLockup left={120} top={238} opacity={1 - endProgress} />
+      <WorkshopBackdrop
+        frame={frame}
+        endProgress={endProgress}
+        horizontalOffset={CENTER_SHIFT_X}
+      />
+      <OfficialLogoLockup
+        left={CANVAS_CENTER_X}
+        top={238}
+        centered
+        opacity={1 - endProgress}
+      />
 
       <LessonText
         name="Advanced grammar hook"
         top={334}
         opacity={hookOpacity}
         size={68}
-        style={{ left: 120, width: 680 }}
+        style={{ left: 120 + CENTER_SHIFT_X, width: 680, textAlign: "center" }}
       >
         Looks advanced?
       </LessonText>
@@ -392,7 +404,7 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({ showPlatformOverla
         top={332}
         opacity={problemOpacity}
         size={62}
-        style={{ left: 120, width: 680 }}
+        style={{ left: 120 + CENTER_SHIFT_X, width: 680, textAlign: "center" }}
       >
         <span style={{ color: colors.red }}>Inversion</span> required.
       </LessonText>
@@ -401,7 +413,7 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({ showPlatformOverla
         top={318}
         opacity={explanationOpacity}
         size={55}
-        style={{ left: 112, width: 696 }}
+        style={{ left: 112 + CENTER_SHIFT_X, width: 696, textAlign: "center" }}
       >
         Add <span style={{ color: colors.green }}>&ldquo;did&rdquo;</span> before the subject.
       </LessonText>
@@ -410,7 +422,7 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({ showPlatformOverla
         top={330}
         opacity={baseVerbTextOpacity}
         size={61}
-        style={{ left: 120, width: 680 }}
+        style={{ left: 120 + CENTER_SHIFT_X, width: 680, textAlign: "center" }}
       >
         Base verb, <span style={{ color: colors.red }}>not past.</span>
       </LessonText>
@@ -419,7 +431,7 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({ showPlatformOverla
         name="Correct state label"
         style={{
           position: "absolute",
-          left: 120,
+          left: CANVAS_CENTER_X,
           top: 344,
           height: 64,
           padding: "0 28px",
@@ -434,6 +446,7 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({ showPlatformOverla
           fontSize: 30,
           fontWeight: 900,
           opacity: correctOpacity,
+          translate: "-50% 0",
           zIndex: 55,
         }}
       >
@@ -461,6 +474,7 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({ showPlatformOverla
           position: "absolute",
           inset: 0,
           opacity: workshopOpacity,
+          translate: `${CENTER_SHIFT_X}px 0px`,
           scale: move(frame, [0, 38, 262], [0.985, 1.006, 1.006], workshopEaseInOut),
           transformOrigin: "450px 820px",
         }}
@@ -581,7 +595,7 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({ showPlatformOverla
         <div
           style={{
             position: "absolute",
-            left: 120,
+            left: 120 + CENTER_SHIFT_X,
             top: 368,
             width: 680,
             textAlign: "center",
@@ -601,7 +615,7 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({ showPlatformOverla
         <div
           style={{
             position: "absolute",
-            left: 150,
+            left: 150 + CENTER_SHIFT_X,
             top: 600,
             width: 620,
             textAlign: "center",
@@ -619,7 +633,7 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({ showPlatformOverla
         <div
           style={{
             position: "absolute",
-            left: 174,
+            left: 174 + CENTER_SHIFT_X,
             top: 722,
             width: 570,
             height: 28,
@@ -642,8 +656,19 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({ showPlatformOverla
             }}
           />
         </div>
-        <OfficialLogoLockup left={247} top={842} prominent opacity={finalLogoOpacity} />
-        <GuideCharacter frame={221} opacity={finalLogoOpacity} endProgress={0} />
+        <OfficialLogoLockup
+          left={CANVAS_CENTER_X}
+          top={842}
+          prominent
+          centered
+          opacity={finalLogoOpacity}
+        />
+        <GuideCharacter
+          frame={221}
+          left={630 + CENTER_SHIFT_X}
+          opacity={finalLogoOpacity}
+          endProgress={0}
+        />
       </Interactive.Div>
 
       <Sequence from={5} layout="none">

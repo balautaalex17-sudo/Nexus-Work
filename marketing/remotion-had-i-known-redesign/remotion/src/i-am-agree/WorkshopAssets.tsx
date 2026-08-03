@@ -36,7 +36,8 @@ export const OfficialLogoLockup: React.FC<{
   top: number;
   prominent?: boolean;
   opacity?: number;
-}> = ({ left, top, prominent = false, opacity = 1 }) => (
+  centered?: boolean;
+}> = ({ left, top, prominent = false, opacity = 1, centered = false }) => (
   <Interactive.Div
     name={prominent ? "Official Nexas Work end logo" : "Official Nexas Work corner logo"}
     style={{
@@ -47,6 +48,7 @@ export const OfficialLogoLockup: React.FC<{
       alignItems: "center",
       gap: prominent ? 22 : 12,
       opacity,
+      translate: centered ? "-50% 0" : undefined,
       zIndex: 60,
     }}
   >
@@ -124,10 +126,11 @@ const Gear: React.FC<{
   </Interactive.Div>
 );
 
-export const WorkshopBackdrop: React.FC<{ frame: number; endProgress: number }> = ({
-  frame,
-  endProgress,
-}) => (
+export const WorkshopBackdrop: React.FC<{
+  frame: number;
+  endProgress: number;
+  horizontalOffset?: number;
+}> = ({ frame, endProgress, horizontalOffset = 0 }) => (
   <>
     <Interactive.Div
       name="Warm paper background"
@@ -141,7 +144,7 @@ export const WorkshopBackdrop: React.FC<{ frame: number; endProgress: number }> 
       name="Workshop middle-ground panel"
       style={{
         position: "absolute",
-        left: 58,
+        left: 58 + horizontalOffset,
         top: 300,
         width: 800,
         height: 1120,
@@ -156,7 +159,7 @@ export const WorkshopBackdrop: React.FC<{ frame: number; endProgress: number }> 
       name="Workshop green floor"
       style={{
         position: "absolute",
-        left: -120,
+        left: -120 + horizontalOffset,
         top: 1290,
         width: 1080,
         height: 520,
@@ -169,7 +172,7 @@ export const WorkshopBackdrop: React.FC<{ frame: number; endProgress: number }> 
       name="Overhead rail"
       style={{
         position: "absolute",
-        left: 90,
+        left: 90 + horizontalOffset,
         top: 470,
         width: 720,
         height: 18,
@@ -213,7 +216,12 @@ export const WorkshopBackdrop: React.FC<{ frame: number; endProgress: number }> 
       width="1080"
       height="1920"
       viewBox="0 0 1080 1920"
-      style={{ position: "absolute", inset: 0, opacity: 0.28 - endProgress * 0.2 }}
+      style={{
+        position: "absolute",
+        inset: 0,
+        opacity: 0.28 - endProgress * 0.2,
+        translate: `${horizontalOffset}px 0px`,
+      }}
     >
       <path
         d="M78 1210 C170 1120 170 1020 96 944"
