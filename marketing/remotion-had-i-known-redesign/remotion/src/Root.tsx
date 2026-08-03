@@ -3,6 +3,7 @@ import { Composition } from "remotion";
 import { HadIKnownVideo } from "./HadIKnownVideo";
 import { grammarShortSchema, hadIKnownDefaults } from "./videoData";
 import { WhyForgetWordsVideo } from "./why-forget-words/WhyForgetWordsVideo";
+import { IAmAgreeVideo } from "./i-am-agree/IAmAgreeVideo";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -23,6 +24,24 @@ export const RemotionRoot: React.FC = () => (
       fps={30}
       width={1080}
       height={1920}
+    />
+    <Composition
+      id="WhyIAmAgreeIsWrong"
+      component={IAmAgreeVideo}
+      durationInFrames={291}
+      fps={30}
+      width={1080}
+      height={1920}
+      defaultProps={{ showPlatformOverlay: false }}
+    />
+    <Composition
+      id="WhyIAmAgreeIsWrongPlatformReview"
+      component={IAmAgreeVideo}
+      durationInFrames={291}
+      fps={30}
+      width={1080}
+      height={1920}
+      defaultProps={{ showPlatformOverlay: true }}
     />
   </>
 );
