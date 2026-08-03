@@ -2,6 +2,7 @@ import { Audio } from "@remotion/media";
 import {
   AbsoluteFill,
   Interactive,
+  Sequence,
   staticFile,
   useCurrentFrame,
 } from "remotion";
@@ -621,15 +622,17 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({ showPlatformOverla
         <GuideCharacter frame={221} opacity={finalLogoOpacity} endProgress={0} />
       </Interactive.Div>
 
-      <Audio
-        name="Slower expressive Eliza narration"
-        src={staticFile("audio/only-then-eliza-voiceover.mp3")}
-        volume={1.05}
-      />
+      <Sequence from={5} layout="none">
+        <Audio
+          name="Slower, clearer Eliza narration"
+          src={staticFile("audio/only-then-eliza-voiceover.mp3")}
+          volume={1.12}
+        />
+      </Sequence>
       <Audio
         name="Advanced sentence-workshop sound design"
         src={staticFile("audio/only-then-sound-design.wav")}
-        volume={0.6}
+        volume={0.52}
       />
 
       {showPlatformOverlay ? <PlatformReviewOverlay /> : null}
