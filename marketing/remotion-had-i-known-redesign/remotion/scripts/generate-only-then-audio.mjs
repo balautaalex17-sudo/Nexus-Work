@@ -86,9 +86,9 @@ for (let index = 0; index < frameCount; index++) {
 }
 
 // The incorrect sentence assembles immediately.
-addPlacement(0.08, -0.4, 1.05);
-addPlacement(0.23, -0.06, 0.9);
-addPlacement(0.46, 0.34, 1.1);
+addPlacement(0.08, -0.4, 0.42);
+addPlacement(0.23, -0.06, 0.34);
+addPlacement(0.46, 0.34, 0.44);
 
 // Scanner sweep, then a restrained word-order rejection.
 addTone({ start: 1.27, length: 0.72, frequency: 480, endFrequency: 940, level: 0.04, decay: 1.35, pan: 0.08 });
