@@ -30,9 +30,11 @@
     "sfx": "node scripts/generate-sfx.mjs",
     "sfx:forget-words": "node scripts/generate-forget-words-audio.mjs",
     "sfx:agree": "node scripts/generate-agree-audio.mjs",
+    "sfx:only-then": "node scripts/generate-only-then-audio.mjs",
     "render": "remotion render src/index.ts HadIKnownNexasProduct renders/had-i-known-nexas-real-ui-master.mp4 --codec=h264 --video-bitrate=8M --max-rate=12M --buffer-size=16M --x264-preset=slow --audio-codec=aac --audio-bitrate=192k",
     "render:forget-words": "remotion render src/index.ts WhyYouForgetEnglishWords renders/why-you-forget-english-words.mp4 --codec=h264 --video-bitrate=10M --max-rate=14M --buffer-size=20M --x264-preset=slow --audio-codec=aac --audio-bitrate=192k",
     "render:agree": "remotion render src/index.ts WhyIAmAgreeIsWrong renders/why-i-am-agree-is-wrong.mp4 --port=3400 --codec=h264 --video-bitrate=10M --max-rate=14M --buffer-size=20M --x264-preset=slow --audio-codec=aac --audio-bitrate=192k",
+    "render:only-then": "remotion render src/index.ts OnlyThenInversion renders/only-then-inversion.mp4 --port=3402 --codec=h264 --video-bitrate=10M --max-rate=14M --buffer-size=20M --x264-preset=slow --audio-codec=aac --audio-bitrate=192k",
     "finalize": "node scripts/finalize.mjs",
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc"
