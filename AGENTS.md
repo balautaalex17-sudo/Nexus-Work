@@ -267,6 +267,8 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Lessons learned
 
+- **Short Remotion exports need both frame-count and container-duration checks (2026-08-03).** A 291-frame composition at 30 fps is exactly 9.7 seconds visually, but AAC encoder padding can make the first mux slightly longer. Preserve all 291 video frames, trim only the padded container tail to 9.700 seconds, then verify duration, frame count, resolution, frame rate, and audio stream before delivery.
+
 - **Local recording replay needs the URL scheme in CSP, not only the asset host (2026-07-26).** A `MediaRecorder` answer can transcribe successfully while its replay button appears dead because the browser blocks the local `blob:` URL. For user-recorded audio, `media-src` must allow both the durable CDN host and `blob:`; reproduce in the browser and read the console because server and unit tests cannot see a CSP rejection.
 
 - **Speech model routing must use voiced span, not audio-container duration (2026-07-24).** A seven-to-eight-second answer can become a fourteen-second WebM after startup calibration and a generous trailing-silence window, incorrectly selecting the long-answer model even though the recording was preserved correctly. Carry first-to-last detected voice time separately: use voiced span for STT model choice and density checks, keep full duration for safety caps, and still cross-check long containers so uncertain endings reach transcript review.

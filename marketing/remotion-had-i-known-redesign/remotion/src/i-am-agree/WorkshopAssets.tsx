@@ -585,21 +585,33 @@ export const Scanner: React.FC<{ frame: number; active: number; stopped: number;
   </Interactive.Div>
 );
 
-export const GuideCharacter: React.FC<{ frame: number; opacity: number; endProgress: number }> = ({
+export const GuideCharacter: React.FC<{
+  frame: number;
+  opacity: number;
+  endProgress: number;
+  left?: number;
+  top?: number;
+  errorWindow?: readonly number[];
+  confirmationWindow?: readonly number[];
+}> = ({
   frame,
   opacity,
   endProgress,
+  left = 630,
+  top = 1002,
+  errorWindow = [57, 66, 88, 97],
+  confirmationWindow = [191, 204, 229, 240],
 }) => {
-  const errorReaction = move(frame, [57, 66, 88, 97], [0, 1, 1, 0], workshopEaseInOut);
-  const confirmation = move(frame, [191, 204, 229, 240], [0, 1, 1, 0], workshopEaseInOut);
+  const errorReaction = move(frame, errorWindow, [0, 1, 1, 0], workshopEaseInOut);
+  const confirmation = move(frame, confirmationWindow, [0, 1, 1, 0], workshopEaseInOut);
 
   return (
     <Interactive.Div
       name="Original Nexas workshop guide"
       style={{
         position: "absolute",
-        left: 630,
-        top: 1002,
+        left,
+        top,
         width: 170,
         height: 315,
         opacity: opacity * (1 - endProgress * 0.72),
