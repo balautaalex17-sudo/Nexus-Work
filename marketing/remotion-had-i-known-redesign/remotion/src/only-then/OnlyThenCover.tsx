@@ -50,14 +50,14 @@ const SentenceBlock: React.FC<{
 export const OnlyThenCover: React.FC = () => (
   <AbsoluteFill style={{ overflow: "hidden" }}>
     <WorkshopBackdrop frame={64} endProgress={0} />
-    <OfficialLogoLockup left={82} top={92} />
+    <OfficialLogoLockup left={120} top={232} />
 
     <Interactive.Div
       name="C1 word-order badge"
       style={{
         position: "absolute",
-        left: 82,
-        top: 252,
+        left: 120,
+        top: 310,
         height: 54,
         padding: "0 24px",
         borderRadius: 999,
@@ -79,13 +79,13 @@ export const OnlyThenCover: React.FC = () => (
       name="Cover headline"
       style={{
         position: "absolute",
-        left: 82,
-        top: 334,
-        width: 850,
+        left: 120,
+        top: 385,
+        width: 680,
         color: colors.ink,
         fontFamily: SERIF,
-        fontSize: 112,
-        lineHeight: 0.94,
+        fontSize: 84,
+        lineHeight: 0.98,
         fontWeight: 700,
         letterSpacing: -4.8,
       }}
@@ -97,9 +97,9 @@ export const OnlyThenCover: React.FC = () => (
       name="Cover curiosity line"
       style={{
         position: "absolute",
-        left: 86,
-        top: 494,
-        width: 760,
+        left: 120,
+        top: 500,
+        width: 680,
         color: colors.inkSoft,
         fontFamily: SANS,
         fontSize: 40,
@@ -115,10 +115,10 @@ export const OnlyThenCover: React.FC = () => (
       name="Grammar challenge panel"
       style={{
         position: "absolute",
-        left: 64,
-        top: 616,
-        width: 888,
-        height: 690,
+        left: 90,
+        top: 620,
+        width: 720,
+        height: 650,
         borderRadius: 52,
         border: `3px solid ${colors.line}`,
         backgroundColor: "rgba(255,254,250,0.96)",
@@ -130,8 +130,8 @@ export const OnlyThenCover: React.FC = () => (
         name="Order error label"
         style={{
           position: "absolute",
-          left: 42,
-          top: 42,
+          left: 34,
+          top: 38,
           height: 48,
           padding: "0 20px",
           borderRadius: 15,
@@ -153,27 +153,27 @@ export const OnlyThenCover: React.FC = () => (
         name="Challenge sentence"
         style={{
           position: "absolute",
-          left: 40,
-          top: 158,
-          width: 808,
+          left: 32,
+          top: 150,
+          width: 656,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          gap: 18,
+          gap: 14,
         }}
       >
-        <SentenceBlock name="Only then block" label="ONLY THEN" width={260} />
-        <SentenceBlock name="Subject block" label="I" width={90} />
-        <SentenceBlock name="Understood block" label="UNDERSTOOD" width={300} tone="green" />
+        <SentenceBlock name="Only then block" label="ONLY THEN" width={220} />
+        <SentenceBlock name="Subject block" label="I" width={74} />
+        <SentenceBlock name="Understood block" label="UNDERSTOOD" width={250} tone="green" />
       </Interactive.Div>
 
       <Interactive.Div
         name="Sentence assembly rail"
         style={{
           position: "absolute",
-          left: 46,
-          top: 330,
-          width: 796,
+          left: 36,
+          top: 320,
+          width: 648,
           height: 38,
           borderRadius: 999,
           border: `3px solid ${colors.ink}`,
@@ -186,7 +186,7 @@ export const OnlyThenCover: React.FC = () => (
             position: "absolute",
             left: 22,
             top: 12,
-            width: 752,
+            width: 604,
             height: 7,
             borderRadius: 999,
             backgroundColor: colors.red,
@@ -199,8 +199,8 @@ export const OnlyThenCover: React.FC = () => (
         name="Cover promise"
         style={{
           position: "absolute",
-          left: 42,
-          bottom: 46,
+          left: 36,
+          bottom: 44,
           width: 490,
           color: colors.ink,
           fontFamily: SERIF,
@@ -220,8 +220,8 @@ export const OnlyThenCover: React.FC = () => (
       name="Bottom series label"
       style={{
         position: "absolute",
-        left: 84,
-        top: 1454,
+        left: 120,
+        top: 1370,
         color: colors.greenHover,
         fontFamily: SANS,
         fontSize: 30,

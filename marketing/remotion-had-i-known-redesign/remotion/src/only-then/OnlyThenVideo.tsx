@@ -376,18 +376,42 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({ showPlatformOverla
       }}
     >
       <WorkshopBackdrop frame={frame} endProgress={endProgress} />
-      <OfficialLogoLockup left={96} top={220} opacity={1 - endProgress} />
+      <OfficialLogoLockup left={120} top={238} opacity={1 - endProgress} />
 
-      <LessonText name="Advanced grammar hook" top={334} opacity={hookOpacity} size={68}>
+      <LessonText
+        name="Advanced grammar hook"
+        top={334}
+        opacity={hookOpacity}
+        size={68}
+        style={{ left: 120, width: 680 }}
+      >
         Looks advanced?
       </LessonText>
-      <LessonText name="Inversion problem" top={332} opacity={problemOpacity} size={62}>
+      <LessonText
+        name="Inversion problem"
+        top={332}
+        opacity={problemOpacity}
+        size={62}
+        style={{ left: 120, width: 680 }}
+      >
         <span style={{ color: colors.red }}>Inversion</span> required.
       </LessonText>
-      <LessonText name="Auxiliary explanation" top={318} opacity={explanationOpacity} size={55}>
+      <LessonText
+        name="Auxiliary explanation"
+        top={318}
+        opacity={explanationOpacity}
+        size={55}
+        style={{ left: 112, width: 696 }}
+      >
         Add <span style={{ color: colors.green }}>&ldquo;did&rdquo;</span> before the subject.
       </LessonText>
-      <LessonText name="Base verb reminder" top={330} opacity={baseVerbTextOpacity} size={61}>
+      <LessonText
+        name="Base verb reminder"
+        top={330}
+        opacity={baseVerbTextOpacity}
+        size={61}
+        style={{ left: 120, width: 680 }}
+      >
         Base verb, <span style={{ color: colors.red }}>not past.</span>
       </LessonText>
 
@@ -395,7 +419,7 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({ showPlatformOverla
         name="Correct state label"
         style={{
           position: "absolute",
-          left: 96,
+          left: 120,
           top: 344,
           height: 64,
           padding: "0 28px",
