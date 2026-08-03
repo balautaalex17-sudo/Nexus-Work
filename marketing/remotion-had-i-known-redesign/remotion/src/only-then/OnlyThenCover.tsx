@@ -2,13 +2,12 @@ import { AbsoluteFill, Interactive } from "remotion";
 import { SANS, SERIF } from "../fonts";
 import { colors } from "../theme";
 import {
-  GuideCharacter,
   OfficialLogoLockup,
   WorkshopBackdrop,
 } from "../i-am-agree/WorkshopAssets";
 
-const CENTER_SHIFT_X = 80;
 const CANVAS_CENTER_X = 540;
+const CONTENT_LEFT = 200;
 
 const SentenceBlock: React.FC<{
   name: string;
@@ -55,7 +54,7 @@ export const OnlyThenCover: React.FC = () => (
     <WorkshopBackdrop
       frame={64}
       endProgress={0}
-      horizontalOffset={CENTER_SHIFT_X}
+      centered
     />
     <OfficialLogoLockup left={CANVAS_CENTER_X} top={232} centered />
 
@@ -87,7 +86,7 @@ export const OnlyThenCover: React.FC = () => (
       name="Cover headline"
       style={{
         position: "absolute",
-        left: 120 + CENTER_SHIFT_X,
+        left: CONTENT_LEFT,
         top: 385,
         width: 680,
         color: colors.ink,
@@ -106,7 +105,7 @@ export const OnlyThenCover: React.FC = () => (
       name="Cover curiosity line"
       style={{
         position: "absolute",
-        left: 120 + CENTER_SHIFT_X,
+        left: CONTENT_LEFT,
         top: 500,
         width: 680,
         color: colors.inkSoft,
@@ -125,7 +124,7 @@ export const OnlyThenCover: React.FC = () => (
       name="Grammar challenge panel"
       style={{
         position: "absolute",
-        left: 90 + CENTER_SHIFT_X,
+        left: 180,
         top: 620,
         width: 720,
         height: 650,
@@ -209,33 +208,27 @@ export const OnlyThenCover: React.FC = () => (
         name="Cover promise"
         style={{
           position: "absolute",
-          left: 36,
+          left: 0,
           bottom: 44,
-          width: 490,
+          width: 720,
           color: colors.ink,
           fontFamily: SERIF,
           fontSize: 50,
           lineHeight: 1.02,
           fontWeight: 700,
           letterSpacing: -1.8,
+          textAlign: "center",
         }}
       >
         Fix it in 10 seconds.
       </Interactive.Div>
     </Interactive.Div>
 
-    <GuideCharacter
-      frame={64}
-      left={630 + CENTER_SHIFT_X}
-      opacity={1}
-      endProgress={0}
-    />
-
     <Interactive.Div
       name="Bottom series label"
       style={{
         position: "absolute",
-        left: 120 + CENTER_SHIFT_X,
+        left: CONTENT_LEFT,
         width: 680,
         top: 1370,
         color: colors.greenHover,

@@ -129,8 +129,8 @@ const Gear: React.FC<{
 export const WorkshopBackdrop: React.FC<{
   frame: number;
   endProgress: number;
-  horizontalOffset?: number;
-}> = ({ frame, endProgress, horizontalOffset = 0 }) => (
+  centered?: boolean;
+}> = ({ frame, endProgress, centered = false }) => (
   <>
     <Interactive.Div
       name="Warm paper background"
@@ -144,7 +144,7 @@ export const WorkshopBackdrop: React.FC<{
       name="Workshop middle-ground panel"
       style={{
         position: "absolute",
-        left: 58 + horizontalOffset,
+        left: centered ? 140 : 58,
         top: 300,
         width: 800,
         height: 1120,
@@ -159,7 +159,7 @@ export const WorkshopBackdrop: React.FC<{
       name="Workshop green floor"
       style={{
         position: "absolute",
-        left: -120 + horizontalOffset,
+        left: centered ? 0 : -120,
         top: 1290,
         width: 1080,
         height: 520,
@@ -172,7 +172,7 @@ export const WorkshopBackdrop: React.FC<{
       name="Overhead rail"
       style={{
         position: "absolute",
-        left: 90 + horizontalOffset,
+        left: centered ? 180 : 90,
         top: 470,
         width: 720,
         height: 18,
@@ -193,7 +193,7 @@ export const WorkshopBackdrop: React.FC<{
         borderLeft: `18px solid ${colors.accent ?? "#E6DCCD"}`,
         borderBottom: `18px solid ${colors.accent ?? "#E6DCCD"}`,
         borderRadius: "0 0 0 90px",
-        opacity: 0.48 - endProgress * 0.34,
+        opacity: centered ? 0 : 0.48 - endProgress * 0.34,
       }}
     />
     <Gear
@@ -202,7 +202,7 @@ export const WorkshopBackdrop: React.FC<{
       top={550}
       size={250}
       rotation={move(frame, [0, 290], [0, 22], workshopEaseInOut)}
-      opacity={0.42 - endProgress * 0.32}
+      opacity={centered ? 0 : 0.42 - endProgress * 0.32}
     />
     <Gear
       name="Small counter gear"
@@ -210,7 +210,7 @@ export const WorkshopBackdrop: React.FC<{
       top={920}
       size={136}
       rotation={move(frame, [0, 290], [16, -18], workshopEaseInOut)}
-      opacity={0.3 - endProgress * 0.23}
+      opacity={centered ? 0 : 0.3 - endProgress * 0.23}
     />
     <svg
       width="1080"
@@ -219,8 +219,7 @@ export const WorkshopBackdrop: React.FC<{
       style={{
         position: "absolute",
         inset: 0,
-        opacity: 0.28 - endProgress * 0.2,
-        translate: `${horizontalOffset}px 0px`,
+        opacity: centered ? 0 : 0.28 - endProgress * 0.2,
       }}
     >
       <path
