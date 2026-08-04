@@ -69,5 +69,14 @@ export const RemotionRoot: React.FC = () => (
       height={1920}
       defaultProps={{ showPlatformOverlay: true }}
     />
+    <Composition
+      id="OnlyThenInversionLayoutReview"
+      component={OnlyThenVideo}
+      durationInFrames={293}
+      fps={30}
+      width={1080}
+      height={1920}
+      defaultProps={{ showPlatformOverlay: false, showLayoutGuides: true }}
+    />
   </>
 );

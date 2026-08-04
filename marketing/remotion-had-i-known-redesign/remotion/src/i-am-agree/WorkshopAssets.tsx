@@ -1,11 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import {
-  Easing,
-  Img,
-  Interactive,
-  interpolate,
-  staticFile,
-} from "remotion";
+import { Easing, Img, Interactive, interpolate, staticFile } from "remotion";
 import { SANS, SERIF } from "../fonts";
 import { colors } from "../theme";
 
@@ -39,7 +33,11 @@ export const OfficialLogoLockup: React.FC<{
   centered?: boolean;
 }> = ({ left, top, prominent = false, opacity = 1, centered = false }) => (
   <Interactive.Div
-    name={prominent ? "Official Nexas Work end logo" : "Official Nexas Work corner logo"}
+    name={
+      prominent
+        ? "Official Nexas Work end logo"
+        : "Official Nexas Work corner logo"
+    }
     style={{
       position: "absolute",
       left,
@@ -130,7 +128,8 @@ export const WorkshopBackdrop: React.FC<{
   frame: number;
   endProgress: number;
   centered?: boolean;
-}> = ({ frame, endProgress, centered = false }) => (
+  teachingShiftY?: number;
+}> = ({ frame, endProgress, centered = false, teachingShiftY = 0 }) => (
   <>
     <Interactive.Div
       name="Warm paper background"
@@ -144,11 +143,11 @@ export const WorkshopBackdrop: React.FC<{
       name="Workshop middle-ground panel"
       style={{
         position: "absolute",
-        left: centered ? 140 : 58,
-        top: 300,
-        width: 800,
-        height: 1120,
-        borderRadius: 54,
+        left: centered ? 120 : 58,
+        top: centered ? 230 : 300,
+        width: centered ? 840 : 800,
+        height: centered ? 1200 : 1120,
+        borderRadius: centered ? 48 : 54,
         border: `1px solid ${colors.line}`,
         backgroundColor: "rgba(255, 254, 250, 0.78)",
         boxShadow: "0 28px 80px rgba(44, 44, 36, 0.08)",
@@ -160,9 +159,9 @@ export const WorkshopBackdrop: React.FC<{
       style={{
         position: "absolute",
         left: centered ? 0 : -120,
-        top: 1290,
+        top: centered ? 1700 : 1290,
         width: 1080,
-        height: 520,
+        height: centered ? 220 : 520,
         borderRadius: "52% 52% 0 0",
         backgroundColor: "#EDF1E9",
         opacity: 0.82 - endProgress * 0.52,
@@ -172,13 +171,13 @@ export const WorkshopBackdrop: React.FC<{
       name="Overhead rail"
       style={{
         position: "absolute",
-        left: centered ? 180 : 90,
-        top: 470,
-        width: 720,
-        height: 18,
+        left: centered ? 190 : 90,
+        top: centered ? 564 + teachingShiftY : 470,
+        width: centered ? 700 : 720,
+        height: centered ? 14 : 18,
         borderRadius: 999,
         backgroundColor: colors.accent ?? "#E6DCCD",
-        boxShadow: `inset 0 -4px 0 ${colors.line}`,
+        boxShadow: centered ? "none" : `inset 0 -4px 0 ${colors.line}`,
         opacity: 0.72 - endProgress * 0.52,
       }}
     />
@@ -244,15 +243,17 @@ export const SentenceTrack: React.FC<{
   frame: number;
   success: number;
   opacity: number;
-}> = ({ frame, success, opacity }) => (
+  top?: number;
+  prominent?: boolean;
+}> = ({ frame, success, opacity, top = 942, prominent = false }) => (
   <Interactive.Div
     name="Sentence assembly track"
     style={{
       position: "absolute",
-      left: 108,
-      top: 820,
-      width: 690,
-      height: 118,
+      left: 190,
+      top,
+      width: 700,
+      height: prominent ? 116 : 104,
       opacity,
     }}
   >
@@ -261,21 +262,21 @@ export const SentenceTrack: React.FC<{
         position: "absolute",
         left: 0,
         right: 0,
-        top: 24,
-        height: 46,
-        borderRadius: 18,
+        top: 20,
+        height: prominent ? 40 : 36,
+        borderRadius: prominent ? 18 : 16,
         border: `3px solid ${colors.ink}`,
         backgroundColor: colors.muted ?? "#F0EBE5",
-        boxShadow: "inset 0 8px 0 rgba(255,255,255,0.56), 0 14px 24px rgba(44,44,36,0.08)",
+        boxShadow: "0 10px 22px rgba(44,44,36,0.08)",
       }}
     />
     <div
       style={{
         position: "absolute",
-        left: 24,
-        top: 44,
-        width: 642,
-        height: 8,
+        left: 20,
+        top: prominent ? 37 : 35,
+        width: 660,
+        height: 6,
         borderRadius: 999,
         backgroundColor: colors.line,
         overflow: "hidden",
@@ -288,21 +289,20 @@ export const SentenceTrack: React.FC<{
           backgroundColor: colors.green,
           transformOrigin: "left center",
           scale: `${success} 1`,
-          boxShadow: "0 0 18px rgba(93, 112, 82, 0.48)",
         }}
       />
     </div>
-    {[70, 250, 450, 620].map((left, index) => (
+    {[78, 260, 468, 646].map((left, index) => (
       <div
         key={left}
         style={{
           position: "absolute",
           left,
-          top: 78,
-          width: 26,
-          height: 26,
+          top: prominent ? 80 : 72,
+          width: prominent ? 24 : 22,
+          height: prominent ? 24 : 22,
           borderRadius: "50%",
-          border: `4px solid ${success > index / 4 ? colors.green : colors.inkSoft}`,
+          border: `3px solid ${success > index / 4 ? colors.green : colors.inkSoft}`,
           backgroundColor: colors.surface,
           rotate: `${move(frame, [0, 290], [0, 80 + index * 12], workshopEaseInOut)}deg`,
         }}
@@ -327,8 +327,12 @@ export const StateSlot: React.FC<{
       height: 118,
       borderRadius: 26,
       border: `3px dashed ${rejected > 0.05 ? colors.red : colors.clay}`,
-      backgroundColor: rejected > 0.05 ? "rgba(168, 84, 72, 0.08)" : "rgba(230, 220, 205, 0.42)",
-      boxShadow: rejected > 0.05 ? "0 0 0 10px rgba(168, 84, 72, 0.06)" : "none",
+      backgroundColor:
+        rejected > 0.05
+          ? "rgba(168, 84, 72, 0.08)"
+          : "rgba(230, 220, 205, 0.42)",
+      boxShadow:
+        rejected > 0.05 ? "0 0 0 10px rgba(168, 84, 72, 0.06)" : "none",
       clipPath: `inset(0 ${100 - open * 100}% 0 0 round 26px)`,
       opacity,
       overflow: "hidden",
@@ -428,7 +432,10 @@ export const SentenceModule: React.FC<{
         top: 14,
         height: 9,
         borderRadius: 999,
-        backgroundColor: label === "AGREE" ? "rgba(255,255,255,0.26)" : colors.accent ?? "#E6DCCD",
+        backgroundColor:
+          label === "AGREE"
+            ? "rgba(255,255,255,0.26)"
+            : (colors.accent ?? "#E6DCCD"),
       }}
     />
     <div
@@ -493,12 +500,12 @@ export const SentenceModule: React.FC<{
   </Interactive.Div>
 );
 
-export const Scanner: React.FC<{ frame: number; active: number; stopped: number; opacity: number }> = ({
-  frame,
-  active,
-  stopped,
-  opacity,
-}) => (
+export const Scanner: React.FC<{
+  frame: number;
+  active: number;
+  stopped: number;
+  opacity: number;
+}> = ({ frame, active, stopped, opacity }) => (
   <Interactive.Div
     name="Grammar scanner mechanism"
     style={{
@@ -511,7 +518,12 @@ export const Scanner: React.FC<{ frame: number; active: number; stopped: number;
       zIndex: 22,
     }}
   >
-    <svg width="620" height="262" viewBox="0 0 620 262" style={{ position: "absolute", inset: 0 }}>
+    <svg
+      width="620"
+      height="262"
+      viewBox="0 0 620 262"
+      style={{ position: "absolute", inset: 0 }}
+    >
       <path
         d="M26 250 V94 C26 36 74 18 126 18 H494 C546 18 594 36 594 94 V250"
         fill="none"
@@ -547,7 +559,10 @@ export const Scanner: React.FC<{ frame: number; active: number; stopped: number;
           height: 30,
           borderRadius: 10,
           backgroundColor: stopped > 0.1 ? colors.red : colors.clay,
-          boxShadow: stopped > 0.1 ? "0 0 0 8px rgba(168,84,72,0.09)" : "0 0 18px rgba(143,94,53,0.28)",
+          boxShadow:
+            stopped > 0.1
+              ? "0 0 0 8px rgba(168,84,72,0.09)"
+              : "0 0 18px rgba(143,94,53,0.28)",
           opacity: active,
         }}
       />
@@ -561,7 +576,10 @@ export const Scanner: React.FC<{ frame: number; active: number; stopped: number;
         height: 150,
         borderRadius: 999,
         backgroundColor: stopped > 0.1 ? colors.red : colors.clay,
-        boxShadow: stopped > 0.1 ? "0 0 16px rgba(168,84,72,0.32)" : "0 0 16px rgba(143,94,53,0.28)",
+        boxShadow:
+          stopped > 0.1
+            ? "0 0 16px rgba(168,84,72,0.32)"
+            : "0 0 16px rgba(143,94,53,0.28)",
         opacity: active * 0.74,
       }}
     />
@@ -609,8 +627,18 @@ export const GuideCharacter: React.FC<{
   errorWindow = [57, 66, 88, 97],
   confirmationWindow = [191, 204, 229, 240],
 }) => {
-  const errorReaction = move(frame, errorWindow, [0, 1, 1, 0], workshopEaseInOut);
-  const confirmation = move(frame, confirmationWindow, [0, 1, 1, 0], workshopEaseInOut);
+  const errorReaction = move(
+    frame,
+    errorWindow,
+    [0, 1, 1, 0],
+    workshopEaseInOut,
+  );
+  const confirmation = move(
+    frame,
+    confirmationWindow,
+    [0, 1, 1, 0],
+    workshopEaseInOut,
+  );
 
   return (
     <Interactive.Div
@@ -653,8 +681,28 @@ export const GuideCharacter: React.FC<{
             backgroundColor: colors.ink,
           }}
         />
-        <div style={{ position: "absolute", left: 26, top: 55, width: 8, height: 8, borderRadius: "50%", backgroundColor: colors.ink }} />
-        <div style={{ position: "absolute", right: 26, top: 55, width: 8, height: 8, borderRadius: "50%", backgroundColor: colors.ink }} />
+        <div
+          style={{
+            position: "absolute",
+            left: 26,
+            top: 55,
+            width: 8,
+            height: 8,
+            borderRadius: "50%",
+            backgroundColor: colors.ink,
+          }}
+        />
+        <div
+          style={{
+            position: "absolute",
+            right: 26,
+            top: 55,
+            width: 8,
+            height: 8,
+            borderRadius: "50%",
+            backgroundColor: colors.ink,
+          }}
+        />
         <div
           style={{
             position: "absolute",
@@ -745,8 +793,28 @@ export const GuideCharacter: React.FC<{
           }}
         />
       </Interactive.Div>
-      <div style={{ position: "absolute", left: 38, bottom: 0, width: 44, height: 42, borderRadius: "12px 12px 4px 4px", backgroundColor: colors.ink }} />
-      <div style={{ position: "absolute", right: 10, bottom: 0, width: 44, height: 42, borderRadius: "12px 12px 4px 4px", backgroundColor: colors.ink }} />
+      <div
+        style={{
+          position: "absolute",
+          left: 38,
+          bottom: 0,
+          width: 44,
+          height: 42,
+          borderRadius: "12px 12px 4px 4px",
+          backgroundColor: colors.ink,
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          right: 10,
+          bottom: 0,
+          width: 44,
+          height: 42,
+          borderRadius: "12px 12px 4px 4px",
+          backgroundColor: colors.ink,
+        }}
+      />
     </Interactive.Div>
   );
 };
@@ -760,7 +828,16 @@ export const LessonText: React.FC<{
   size?: number;
   supporting?: boolean;
   style?: CSSProperties;
-}> = ({ children, name, top, opacity, color = colors.ink, size = 70, supporting = false, style }) => (
+}> = ({
+  children,
+  name,
+  top,
+  opacity,
+  color = colors.ink,
+  size = 70,
+  supporting = false,
+  style,
+}) => (
   <Interactive.Div
     name={name}
     style={{
@@ -783,8 +860,23 @@ export const LessonText: React.FC<{
   </Interactive.Div>
 );
 
-const RailButton: React.FC<{ top: number; glyph: string }> = ({ top, glyph }) => (
-  <div style={{ position: "absolute", right: 32, top, width: 86, textAlign: "center", color: "white", fontFamily: SANS, fontSize: 19, fontWeight: 800 }}>
+const RailButton: React.FC<{ top: number; glyph: string }> = ({
+  top,
+  glyph,
+}) => (
+  <div
+    style={{
+      position: "absolute",
+      right: 32,
+      top,
+      width: 86,
+      textAlign: "center",
+      color: "white",
+      fontFamily: SANS,
+      fontSize: 19,
+      fontWeight: 800,
+    }}
+  >
     <div
       style={{
         width: 64,
@@ -826,9 +918,41 @@ export const PlatformReviewOverlay: React.FC = () => (
         background: "linear-gradient(180deg, rgba(0,0,0,0.64), rgba(0,0,0,0))",
       }}
     />
-    <div style={{ position: "absolute", left: 276, top: 76, color: "rgba(255,255,255,0.72)", fontSize: 26, fontWeight: 800 }}>Following</div>
-    <div style={{ position: "absolute", left: 500, top: 76, color: "white", fontSize: 28, fontWeight: 900 }}>For You</div>
-    <div style={{ position: "absolute", left: 497, top: 118, width: 92, height: 4, borderRadius: 999, backgroundColor: "white" }} />
+    <div
+      style={{
+        position: "absolute",
+        left: 276,
+        top: 76,
+        color: "rgba(255,255,255,0.72)",
+        fontSize: 26,
+        fontWeight: 800,
+      }}
+    >
+      Following
+    </div>
+    <div
+      style={{
+        position: "absolute",
+        left: 500,
+        top: 76,
+        color: "white",
+        fontSize: 28,
+        fontWeight: 900,
+      }}
+    >
+      For You
+    </div>
+    <div
+      style={{
+        position: "absolute",
+        left: 497,
+        top: 118,
+        width: 92,
+        height: 4,
+        borderRadius: 999,
+        backgroundColor: "white",
+      }}
+    />
     <RailButton top={720} glyph="♥" />
     <RailButton top={850} glyph="●" />
     <RailButton top={980} glyph="↗" />
@@ -843,10 +967,54 @@ export const PlatformReviewOverlay: React.FC = () => (
         background: "linear-gradient(0deg, rgba(0,0,0,0.82), rgba(0,0,0,0))",
       }}
     />
-    <div style={{ position: "absolute", left: 34, bottom: 258, color: "white", fontSize: 25, fontWeight: 900 }}>@nexaswork</div>
-    <div style={{ position: "absolute", left: 34, bottom: 206, width: 680, color: "white", fontSize: 22, lineHeight: 1.3 }}>One grammar rule, shown clearly. #learnenglish</div>
-    <div style={{ position: "absolute", left: 34, bottom: 146, color: "white", fontSize: 21, fontWeight: 800 }}>♫ original sound · Nexas Work</div>
-    <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 104, borderTop: "1px solid rgba(255,255,255,0.2)", backgroundColor: "rgba(0,0,0,0.92)" }} />
+    <div
+      style={{
+        position: "absolute",
+        left: 34,
+        bottom: 258,
+        color: "white",
+        fontSize: 25,
+        fontWeight: 900,
+      }}
+    >
+      @nexaswork
+    </div>
+    <div
+      style={{
+        position: "absolute",
+        left: 34,
+        bottom: 206,
+        width: 680,
+        color: "white",
+        fontSize: 22,
+        lineHeight: 1.3,
+      }}
+    >
+      One grammar rule, shown clearly. #learnenglish
+    </div>
+    <div
+      style={{
+        position: "absolute",
+        left: 34,
+        bottom: 146,
+        color: "white",
+        fontSize: 21,
+        fontWeight: 800,
+      }}
+    >
+      ♫ original sound · Nexas Work
+    </div>
+    <div
+      style={{
+        position: "absolute",
+        left: 0,
+        right: 0,
+        bottom: 0,
+        height: 104,
+        borderTop: "1px solid rgba(255,255,255,0.2)",
+        backgroundColor: "rgba(0,0,0,0.92)",
+      }}
+    />
     <div
       style={{
         position: "absolute",
