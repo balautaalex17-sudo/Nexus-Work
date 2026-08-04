@@ -26,6 +26,32 @@ export type OnlyThenVideoProps = {
 };
 
 const CANVAS_CENTER_X = 540;
+const SENTENCE_OPTICAL_CENTER_X = 526;
+const SENTENCE_GAP = 22;
+const OPENER_WIDTH = 230;
+const AUXILIARY_WIDTH = 108;
+const SUBJECT_WIDTH = 76;
+const VERB_WIDTH = 264;
+
+const correctedOpenerLeft =
+  SENTENCE_OPTICAL_CENTER_X -
+  (OPENER_WIDTH +
+    AUXILIARY_WIDTH +
+    SUBJECT_WIDTH +
+    VERB_WIDTH +
+    SENTENCE_GAP * 3) /
+    2;
+const correctedAuxiliaryLeft =
+  correctedOpenerLeft + OPENER_WIDTH + SENTENCE_GAP;
+const correctedSubjectLeft =
+  correctedAuxiliaryLeft + AUXILIARY_WIDTH + SENTENCE_GAP;
+const correctedVerbLeft = correctedSubjectLeft + SUBJECT_WIDTH + SENTENCE_GAP;
+
+const originalOpenerLeft =
+  SENTENCE_OPTICAL_CENTER_X -
+  (OPENER_WIDTH + SUBJECT_WIDTH + VERB_WIDTH + SENTENCE_GAP * 2) / 2;
+const originalSubjectLeft = originalOpenerLeft + OPENER_WIDTH + SENTENCE_GAP;
+const originalVerbLeft = originalSubjectLeft + SUBJECT_WIDTH + SENTENCE_GAP;
 
 const GrammarModule: React.FC<{
   name: string;
@@ -61,6 +87,7 @@ const GrammarModule: React.FC<{
   alternateProgress = 0,
 }) => {
   const isGreen = tone === "green";
+  const isNarrowRole = role === "AUXILIARY" || role === "SUBJECT";
 
   return (
     <Interactive.Div
@@ -121,11 +148,13 @@ const GrammarModule: React.FC<{
           style={{
             position: "absolute",
             left: "50%",
-            top: -68,
-            minWidth: 122,
-            height: 52,
-            padding: "0 16px",
-            borderRadius: 14,
+            top: -60,
+            width: isNarrowRole ? width : undefined,
+            minWidth: isNarrowRole ? 0 : 100,
+            height: 44,
+            boxSizing: "border-box",
+            padding: isNarrowRole ? "0 4px" : "0 12px",
+            borderRadius: 12,
             border: `2px solid ${colors.clay}`,
             backgroundColor: colors.surface,
             color: colors.clay,
@@ -133,9 +162,9 @@ const GrammarModule: React.FC<{
             alignItems: "center",
             justifyContent: "center",
             fontFamily: SANS,
-            fontSize: 20,
+            fontSize: isNarrowRole ? 15 : 16,
             fontWeight: 900,
-            letterSpacing: 1.8,
+            letterSpacing: isNarrowRole ? 0.6 : 1.2,
             opacity: roleOpacity,
             translate: "-50% 0",
             whiteSpace: "nowrap",
@@ -379,9 +408,24 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({
   const baseVerbFocus =
     progress(frame, 232, 242) * (1 - progress(frame, 259, 268));
 
-  const openerLeft = move(frame, [0, 86, 102], [214, 214, 151], workshopEase);
-  const subjectLeft = move(frame, [0, 86, 102], [466, 466, 528], workshopEase);
-  const verbLeft = move(frame, [0, 86, 102], [559, 559, 621], workshopEase);
+  const openerLeft = move(
+    frame,
+    [0, 86, 102],
+    [originalOpenerLeft, originalOpenerLeft, correctedOpenerLeft],
+    workshopEase,
+  );
+  const subjectLeft = move(
+    frame,
+    [0, 86, 102],
+    [originalSubjectLeft, originalSubjectLeft, correctedSubjectLeft],
+    workshopEase,
+  );
+  const verbLeft = move(
+    frame,
+    [0, 86, 102],
+    [originalVerbLeft, originalVerbLeft, correctedVerbLeft],
+    workshopEase,
+  );
   const didTop = move(frame, [86, 102], [930, 770], workshopEase);
 
   const hookOpacity = progress(frame, -6, 2) * (1 - progress(frame, 34, 41));
@@ -532,7 +576,7 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({
           label="ONLY THEN"
           left={openerLeft}
           top={770}
-          width={235}
+          width={OPENER_WIDTH}
           appear={progress(frame, -6, 2)}
           tone="clay"
           fontSize={42}
@@ -546,9 +590,11 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({
           label="I"
           left={subjectLeft}
           top={770}
-          width={76}
+          width={SUBJECT_WIDTH}
           appear={progress(frame, -5, 3)}
           fontSize={72}
+          role="SUBJECT"
+          roleOpacity={progress(frame, 96, 104)}
         />
         <GrammarModule
           name="past-to-base verb module"
@@ -557,7 +603,7 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({
           alternateProgress={baseVerbProgress}
           left={verbLeft}
           top={770}
-          width={273}
+          width={VERB_WIDTH}
           appear={progress(frame, -4, 5)}
           tone="green"
           fontSize={36}
@@ -569,9 +615,9 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({
         <GrammarModule
           name="inserted auxiliary DID module"
           label="DID"
-          left={403}
+          left={correctedAuxiliaryLeft}
           top={didTop}
-          width={108}
+          width={AUXILIARY_WIDTH}
           appear={progress(frame, 86, 92)}
           tone="green"
           fontSize={53}
