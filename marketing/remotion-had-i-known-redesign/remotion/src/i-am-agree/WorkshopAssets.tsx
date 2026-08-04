@@ -29,9 +29,17 @@ export const OfficialLogoLockup: React.FC<{
   left: number;
   top: number;
   prominent?: boolean;
+  large?: boolean;
   opacity?: number;
   centered?: boolean;
-}> = ({ left, top, prominent = false, opacity = 1, centered = false }) => (
+}> = ({
+  left,
+  top,
+  prominent = false,
+  large = false,
+  opacity = 1,
+  centered = false,
+}) => (
   <Interactive.Div
     name={
       prominent
@@ -44,7 +52,7 @@ export const OfficialLogoLockup: React.FC<{
       top,
       display: "flex",
       alignItems: "center",
-      gap: prominent ? 22 : 12,
+      gap: prominent ? 22 : large ? 15 : 12,
       opacity,
       translate: centered ? "-50% 0" : undefined,
       zIndex: 60,
@@ -54,8 +62,8 @@ export const OfficialLogoLockup: React.FC<{
       name="Official Nexas emblem asset"
       src={staticFile("brand/nexas-emblem.png")}
       style={{
-        width: prominent ? 92 : 42,
-        height: prominent ? 92 : 42,
+        width: prominent ? 92 : large ? 54 : 42,
+        height: prominent ? 92 : large ? 54 : 42,
         objectFit: "contain",
       }}
     />
@@ -63,10 +71,10 @@ export const OfficialLogoLockup: React.FC<{
       style={{
         color: colors.ink,
         fontFamily: SERIF,
-        fontSize: prominent ? 56 : 27,
+        fontSize: prominent ? 56 : large ? 35 : 27,
         lineHeight: 1,
         fontWeight: 700,
-        letterSpacing: prominent ? -1.8 : -0.7,
+        letterSpacing: prominent ? -1.8 : large ? -1.1 : -0.7,
         whiteSpace: "nowrap",
       }}
     >
@@ -143,11 +151,11 @@ export const WorkshopBackdrop: React.FC<{
       name="Workshop middle-ground panel"
       style={{
         position: "absolute",
-        left: centered ? 120 : 58,
-        top: centered ? 230 : 300,
-        width: centered ? 840 : 800,
-        height: centered ? 1200 : 1120,
-        borderRadius: centered ? 48 : 54,
+        left: centered ? 30 : 58,
+        top: centered ? 150 : 300,
+        width: centered ? 1020 : 800,
+        height: centered ? 1370 : 1120,
+        borderRadius: centered ? 60 : 54,
         border: `1px solid ${colors.line}`,
         backgroundColor: "rgba(255, 254, 250, 0.78)",
         boxShadow: "0 28px 80px rgba(44, 44, 36, 0.08)",
@@ -171,9 +179,9 @@ export const WorkshopBackdrop: React.FC<{
       name="Overhead rail"
       style={{
         position: "absolute",
-        left: centered ? 190 : 90,
-        top: centered ? 564 + teachingShiftY : 470,
-        width: centered ? 700 : 720,
+        left: centered ? 160 : 90,
+        top: centered ? 540 + teachingShiftY : 470,
+        width: centered ? 760 : 720,
         height: centered ? 14 : 18,
         borderRadius: 999,
         backgroundColor: colors.accent ?? "#E6DCCD",
@@ -245,14 +253,22 @@ export const SentenceTrack: React.FC<{
   opacity: number;
   top?: number;
   prominent?: boolean;
-}> = ({ frame, success, opacity, top = 942, prominent = false }) => (
+  wide?: boolean;
+}> = ({
+  frame,
+  success,
+  opacity,
+  top = 942,
+  prominent = false,
+  wide = false,
+}) => (
   <Interactive.Div
     name="Sentence assembly track"
     style={{
       position: "absolute",
-      left: 190,
+      left: wide ? 150 : 190,
       top,
-      width: 700,
+      width: wide ? 760 : 700,
       height: prominent ? 116 : 104,
       opacity,
     }}
@@ -275,7 +291,7 @@ export const SentenceTrack: React.FC<{
         position: "absolute",
         left: 20,
         top: prominent ? 37 : 35,
-        width: 660,
+        width: wide ? 720 : 660,
         height: 6,
         borderRadius: 999,
         backgroundColor: colors.line,
@@ -292,7 +308,7 @@ export const SentenceTrack: React.FC<{
         }}
       />
     </div>
-    {[78, 260, 468, 646].map((left, index) => (
+    {(wide ? [82, 276, 488, 700] : [78, 260, 468, 646]).map((left, index) => (
       <div
         key={left}
         style={{
@@ -1018,12 +1034,12 @@ export const PlatformReviewOverlay: React.FC = () => (
     <div
       style={{
         position: "absolute",
-        left: 90,
-        top: 210,
-        width: 720,
-        height: 1220,
+        left: 60,
+        top: 160,
+        width: 860,
+        height: 1290,
         border: "3px dashed rgba(93,112,82,0.72)",
-        borderRadius: 24,
+        borderRadius: 30,
       }}
     />
   </Interactive.Div>

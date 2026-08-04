@@ -70,8 +70,8 @@ const GrammarModule: React.FC<{
         left,
         top,
         width,
-        height: 128,
-        borderRadius: 26,
+        height: 154,
+        borderRadius: 30,
         border: `3px solid ${error > 0.1 ? colors.red : colors.ink}`,
         backgroundColor: isGreen
           ? colors.green
@@ -121,11 +121,11 @@ const GrammarModule: React.FC<{
           style={{
             position: "absolute",
             left: "50%",
-            top: -62,
-            minWidth: 112,
-            height: 46,
-            padding: "0 14px",
-            borderRadius: 12,
+            top: -68,
+            minWidth: 122,
+            height: 52,
+            padding: "0 16px",
+            borderRadius: 14,
             border: `2px solid ${colors.clay}`,
             backgroundColor: colors.surface,
             color: colors.clay,
@@ -133,7 +133,7 @@ const GrammarModule: React.FC<{
             alignItems: "center",
             justifyContent: "center",
             fontFamily: SANS,
-            fontSize: 18,
+            fontSize: 20,
             fontWeight: 900,
             letterSpacing: 1.8,
             opacity: roleOpacity,
@@ -158,22 +158,22 @@ const InversionScanner: React.FC<{
     name="Advanced word-order scanner"
     style={{
       position: "absolute",
-      left: 230,
-      top: 650,
-      width: 620,
-      height: 262,
+      left: 180,
+      top: 620,
+      width: 720,
+      height: 300,
       opacity,
       zIndex: 22,
     }}
   >
     <svg
-      width="620"
-      height="262"
-      viewBox="0 0 620 262"
+      width="720"
+      height="300"
+      viewBox="0 0 720 300"
       style={{ position: "absolute", inset: 0 }}
     >
       <path
-        d="M26 250 V94 C26 36 74 18 126 18 H494 C546 18 594 36 594 94 V250"
+        d="M26 286 V104 C26 40 82 18 142 18 H578 C638 18 694 40 694 104 V286"
         fill="none"
         stroke={colors.ink}
         strokeWidth="3"
@@ -183,9 +183,9 @@ const InversionScanner: React.FC<{
     <div
       style={{
         position: "absolute",
-        left: 58,
-        top: 70,
-        width: 504,
+        left: 66,
+        top: 78,
+        width: 588,
         height: 6,
         borderRadius: 999,
         backgroundColor: colors.line,
@@ -194,7 +194,7 @@ const InversionScanner: React.FC<{
       <div
         style={{
           position: "absolute",
-          left: move(frame, [40, 62], [0, 474], workshopEaseInOut),
+          left: move(frame, [40, 62], [0, 558], workshopEaseInOut),
           top: -9,
           width: 24,
           height: 24,
@@ -208,10 +208,10 @@ const InversionScanner: React.FC<{
     <div
       style={{
         position: "absolute",
-        left: move(frame, [40, 62], [70, 546], workshopEaseInOut),
-        top: 94,
+        left: move(frame, [40, 62], [80, 638], workshopEaseInOut),
+        top: 104,
         width: 3,
-        height: 150,
+        height: 170,
         borderRadius: 999,
         backgroundColor: stopped > 0.1 ? colors.red : colors.clay,
         opacity: active * 0.74,
@@ -220,10 +220,10 @@ const InversionScanner: React.FC<{
     <div
       style={{
         position: "absolute",
-        left: 135,
-        top: -16,
-        width: 350,
-        height: 50,
+        left: 160,
+        top: -18,
+        width: 400,
+        height: 56,
         borderRadius: 15,
         border: `2px solid ${stopped > 0.1 ? colors.red : colors.clay}`,
         backgroundColor: colors.surface,
@@ -232,7 +232,7 @@ const InversionScanner: React.FC<{
         alignItems: "center",
         justifyContent: "center",
         fontFamily: SANS,
-        fontSize: 21,
+        fontSize: 23,
         fontWeight: 900,
         letterSpacing: 1.5,
         opacity: active,
@@ -250,13 +250,13 @@ const RuleBlueprint: React.FC<{ opacity: number }> = ({ opacity }) => {
       name="C1 inversion blueprint"
       style={{
         position: "absolute",
-        left: 240,
-        top: 1130,
-        width: 600,
-        height: 140,
+        left: 190,
+        top: 1120,
+        width: 700,
+        height: 165,
         boxSizing: "border-box",
-        padding: "19px 24px",
-        borderRadius: 24,
+        padding: "22px 28px",
+        borderRadius: 28,
         border: `3px solid ${colors.line}`,
         backgroundColor: "rgba(255,254,250,0.88)",
         color: colors.inkSoft,
@@ -264,9 +264,9 @@ const RuleBlueprint: React.FC<{ opacity: number }> = ({ opacity }) => {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        gap: 14,
+        gap: 17,
         fontFamily: SANS,
-        fontSize: 28,
+        fontSize: 34,
         lineHeight: 1,
         fontWeight: 900,
         letterSpacing: 0.5,
@@ -310,23 +310,23 @@ const LayoutVerificationOverlay: React.FC<{
     <div
       style={{
         position: "absolute",
-        left: 120,
-        top: 230,
-        width: 840,
-        height: 1200,
+        left: 30,
+        top: 150,
+        width: 1020,
+        height: 1370,
         boxSizing: "border-box",
         border: `2px dashed ${colors.green}`,
-        borderRadius: 48,
+        borderRadius: 60,
         opacity: workshopOpacity * 0.82,
       }}
     />
     <div
       style={{
         position: "absolute",
-        left: 174,
-        top: 420 + teachingShiftY,
-        width: 732,
-        height: 686 + blueprintOpacity * 180,
+        left: 130,
+        top: 378 + teachingShiftY,
+        width: 790,
+        height: 744 + blueprintOpacity * 205,
         boxSizing: "border-box",
         border: `2px solid ${colors.clay}`,
         borderRadius: 18,
@@ -336,10 +336,10 @@ const LayoutVerificationOverlay: React.FC<{
     <div
       style={{
         position: "absolute",
-        left: 176,
-        top: 710 + teachingShiftY,
-        width: 728,
-        height: 246,
+        left: 130,
+        top: 690 + teachingShiftY,
+        width: 790,
+        height: 270,
         boxSizing: "border-box",
         border: `2px dashed ${colors.green}`,
         borderRadius: 18,
@@ -349,13 +349,13 @@ const LayoutVerificationOverlay: React.FC<{
     <div
       style={{
         position: "absolute",
-        left: 150,
-        top: 500,
-        width: 780,
-        height: 720,
+        left: 30,
+        top: 400,
+        width: 1020,
+        height: 920,
         boxSizing: "border-box",
         border: `2px solid ${colors.green}`,
-        borderRadius: 48,
+        borderRadius: 60,
         opacity: endProgress * 0.9,
       }}
     />
@@ -379,10 +379,10 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({
   const baseVerbFocus =
     progress(frame, 232, 242) * (1 - progress(frame, 259, 268));
 
-  const openerLeft = move(frame, [0, 86, 102], [247, 247, 192], workshopEase);
-  const subjectLeft = move(frame, [0, 86, 102], [472, 472, 528], workshopEase);
-  const verbLeft = move(frame, [0, 86, 102], [555, 555, 611], workshopEase);
-  const didTop = move(frame, [86, 102], [884, 790], workshopEase);
+  const openerLeft = move(frame, [0, 86, 102], [214, 214, 151], workshopEase);
+  const subjectLeft = move(frame, [0, 86, 102], [466, 466, 528], workshopEase);
+  const verbLeft = move(frame, [0, 86, 102], [559, 559, 621], workshopEase);
+  const didTop = move(frame, [86, 102], [930, 770], workshopEase);
 
   const hookOpacity = progress(frame, -6, 2) * (1 - progress(frame, 34, 41));
   const problemOpacity =
@@ -418,45 +418,46 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({
       />
       <OfficialLogoLockup
         left={CANVAS_CENTER_X}
-        top={330}
+        top={270}
+        large
         centered
         opacity={1 - endProgress}
       />
 
       <LessonText
         name="Advanced grammar hook"
-        top={438 + teachingShiftY}
+        top={396 + teachingShiftY}
         opacity={hookOpacity}
-        size={74}
-        style={{ left: 190, width: 700, textAlign: "center" }}
+        size={82}
+        style={{ left: 130, width: 820, textAlign: "center" }}
       >
         Looks advanced?
       </LessonText>
       <LessonText
         name="Inversion problem"
-        top={438 + teachingShiftY}
+        top={396 + teachingShiftY}
         opacity={problemOpacity}
-        size={68}
-        style={{ left: 190, width: 700, textAlign: "center" }}
+        size={76}
+        style={{ left: 130, width: 820, textAlign: "center" }}
       >
         <span style={{ color: colors.red }}>Inversion</span> required.
       </LessonText>
       <LessonText
         name="Auxiliary explanation"
-        top={438 + teachingShiftY}
+        top={396 + teachingShiftY}
         opacity={explanationOpacity}
-        size={58}
-        style={{ left: 180, width: 720, textAlign: "center" }}
+        size={64}
+        style={{ left: 120, width: 840, textAlign: "center" }}
       >
         Add <span style={{ color: colors.green }}>&ldquo;did&rdquo;</span>{" "}
         before the subject.
       </LessonText>
       <LessonText
         name="Base verb reminder"
-        top={438 + teachingShiftY}
+        top={396 + teachingShiftY}
         opacity={baseVerbTextOpacity}
-        size={66}
-        style={{ left: 190, width: 700, textAlign: "center" }}
+        size={74}
+        style={{ left: 130, width: 820, textAlign: "center" }}
       >
         Base verb, <span style={{ color: colors.red }}>not past.</span>
       </LessonText>
@@ -466,18 +467,18 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({
         style={{
           position: "absolute",
           left: CANVAS_CENTER_X,
-          top: 442 + teachingShiftY,
-          height: 70,
-          padding: "0 30px",
+          top: 402 + teachingShiftY,
+          height: 84,
+          padding: "0 36px",
           borderRadius: 999,
           border: `3px solid ${colors.green}`,
           backgroundColor: "#EDF1E9",
           color: colors.green,
           display: "flex",
           alignItems: "center",
-          gap: 13,
+          gap: 15,
           fontFamily: SANS,
-          fontSize: 32,
+          fontSize: 42,
           fontWeight: 900,
           opacity: correctOpacity,
           translate: "-50% 0",
@@ -486,15 +487,15 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({
       >
         <span
           style={{
-            width: 28,
-            height: 28,
+            width: 34,
+            height: 34,
             borderRadius: "50%",
             backgroundColor: colors.green,
             color: colors.white,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            fontSize: 19,
+            fontSize: 22,
           }}
         >
           ✓
@@ -521,19 +522,20 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({
           frame={frame}
           success={correction}
           opacity={progress(frame, -6, 4)}
-          top={974}
+          top={968}
           prominent
+          wide
         />
 
         <GrammarModule
           name="limiting opener module"
           label="ONLY THEN"
           left={openerLeft}
-          top={790}
-          width={210}
+          top={770}
+          width={235}
           appear={progress(frame, -6, 2)}
           tone="clay"
-          fontSize={36}
+          fontSize={42}
           role="OPENER"
           roleOpacity={
             progress(frame, 45, 58) * (1 - progress(frame, 225, 238))
@@ -543,10 +545,10 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({
           name="subject I module"
           label="I"
           left={subjectLeft}
-          top={790}
-          width={68}
+          top={770}
+          width={76}
           appear={progress(frame, -5, 3)}
-          fontSize={60}
+          fontSize={72}
         />
         <GrammarModule
           name="past-to-base verb module"
@@ -554,11 +556,11 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({
           alternateLabel="UNDERSTAND"
           alternateProgress={baseVerbProgress}
           left={verbLeft}
-          top={790}
-          width={250}
+          top={770}
+          width={273}
           appear={progress(frame, -4, 5)}
           tone="green"
-          fontSize={32}
+          fontSize={36}
           error={scannerStopped}
           role="BASE VERB"
           roleOpacity={Math.max(progress(frame, 108, 126), baseVerbFocus)}
@@ -567,12 +569,12 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({
         <GrammarModule
           name="inserted auxiliary DID module"
           label="DID"
-          left={417}
+          left={403}
           top={didTop}
-          width={96}
+          width={108}
           appear={progress(frame, 86, 92)}
           tone="green"
-          fontSize={46}
+          fontSize={53}
           rotate={move(frame, [86, 102], [-2, 0], workshopEase)}
           scale={0.98 + inversionMove * 0.02}
           role="AUXILIARY"
@@ -596,11 +598,11 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({
           name="Centered final teaching card"
           style={{
             position: "absolute",
-            left: 150,
-            top: 500,
-            width: 780,
-            height: 720,
-            borderRadius: 48,
+            left: 30,
+            top: 400,
+            width: 1020,
+            height: 920,
+            borderRadius: 60,
             border: `1px solid ${colors.line}`,
             backgroundColor: "rgba(255,254,250,0.88)",
             boxShadow: "0 28px 80px rgba(44,44,36,0.08)",
@@ -611,13 +613,13 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({
           <div
             style={{
               position: "absolute",
-              left: 60,
-              top: 76,
-              width: 660,
+              left: 100,
+              top: 90,
+              width: 820,
               textAlign: "center",
               color: colors.ink,
               fontFamily: SERIF,
-              fontSize: 74,
+              fontSize: 86,
               lineHeight: 1.06,
               fontWeight: 700,
               letterSpacing: -3,
@@ -629,13 +631,13 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({
           <div
             style={{
               position: "absolute",
-              left: 60,
-              top: 286,
-              width: 660,
+              left: 110,
+              top: 360,
+              width: 800,
               textAlign: "center",
               color: colors.inkSoft,
               fontFamily: SANS,
-              fontSize: 36,
+              fontSize: 44,
               lineHeight: 1.2,
               fontWeight: 800,
               letterSpacing: -0.7,
@@ -646,11 +648,11 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({
           <div
             style={{
               position: "absolute",
-              left: 95,
-              top: 402,
-              width: 590,
-              height: 28,
-              borderRadius: 12,
+              left: 140,
+              top: 500,
+              width: 740,
+              height: 34,
+              borderRadius: 14,
               border: `3px solid ${colors.ink}`,
               backgroundColor: colors.muted,
             }}
@@ -660,8 +662,8 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({
                 position: "absolute",
                 left: 17,
                 right: 17,
-                top: 8,
-                height: 6,
+                top: 10,
+                height: 8,
                 borderRadius: 999,
                 backgroundColor: colors.green,
                 boxShadow: "0 0 18px rgba(93,112,82,0.38)",
@@ -669,8 +671,8 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({
             />
           </div>
           <OfficialLogoLockup
-            left={390}
-            top={500}
+            left={510}
+            top={650}
             prominent
             centered
             opacity={finalLogoOpacity}
