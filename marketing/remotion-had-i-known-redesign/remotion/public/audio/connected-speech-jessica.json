@@ -1,0 +1,86 @@
+{
+  "provider": "ElevenLabs API",
+  "voiceId": "cgSgspJ2msm6clMCkdW9",
+  "voiceName": "Jessica - Playful, Bright, Warm",
+  "model": "eleven_multilingual_v2",
+  "text": "I should’ve told you earlier.",
+  "requestText": "I should've told you earlier.",
+  "isolatedText": "should’ve told",
+  "settings": {
+    "speed": 1.08,
+    "stability": 0.38,
+    "similarity": 0.78,
+    "styleExaggeration": 0.18,
+    "speakerBoost": true
+  },
+  "outputFormat": "MP3 44.1 kHz 128kbps",
+  "playbackRate": 1,
+  "durationSeconds": 1.179,
+  "targetStartSeconds": 0.185,
+  "targetEndSeconds": 0.714,
+  "targetDurationSeconds": 0.5289999999999999,
+  "connectionGapSeconds": 0.020000000000000018,
+  "recognition": {
+    "model": "scribe_v2",
+    "transcript": "I should have told you earlier",
+    "languageCode": "eng",
+    "languageProbability": 1
+  },
+  "alignmentLoss": 0.24948919230494007,
+  "wordRanges": [
+    {
+      "text": "I",
+      "start": 0.199,
+      "end": 0.219,
+      "loss": 3.0625
+    },
+    {
+      "text": " ",
+      "start": 0.219,
+      "end": 0.22,
+      "loss": 0.00927734375
+    },
+    {
+      "text": "should've",
+      "start": 0.22,
+      "end": 0.419,
+      "loss": 0.38951026068793404
+    },
+    {
+      "text": " ",
+      "start": 0.419,
+      "end": 0.439,
+      "loss": 0.0004863739013671875
+    },
+    {
+      "text": "told",
+      "start": 0.439,
+      "end": 0.639,
+      "loss": 0.008815765380859375
+    },
+    {
+      "text": " ",
+      "start": 0.639,
+      "end": 0.659,
+      "loss": 0.0014190673828125
+    },
+    {
+      "text": "you",
+      "start": 0.659,
+      "end": 0.759,
+      "loss": 0.01731109619140625
+    },
+    {
+      "text": " ",
+      "start": 0.759,
+      "end": 0.76,
+      "loss": 0.00482177734375
+    },
+    {
+      "text": "earlier.",
+      "start": 0.76,
+      "end": 1.179,
+      "loss": 0.07048666477203369
+    }
+  ]
+}

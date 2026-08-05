@@ -13,6 +13,11 @@ import {
   EditorialWritingUpgradeVideo,
 } from "./editorial-writing-upgrade/EditorialWritingUpgradeVideo";
 import { editorialWritingUpgradeSchema } from "./editorial-writing-upgrade/content";
+import {
+  ConnectedSpeechThumbnail,
+  ConnectedSpeechVideo,
+} from "./connected-speech/ConnectedSpeechVideo";
+import { connectedSpeechSchema } from "./connected-speech/content";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -173,6 +178,66 @@ export const RemotionRoot: React.FC = () => (
     <Still
       id="NexasEditorialWritingUpgradeThumbnail"
       component={EditorialWritingUpgradeThumbnail}
+      width={1080}
+      height={1920}
+    />
+    <Composition
+      id="NexasConnectedSpeechChallenge"
+      component={ConnectedSpeechVideo}
+      durationInFrames={300}
+      fps={30}
+      width={1080}
+      height={1920}
+      schema={connectedSpeechSchema}
+      defaultProps={{
+        writtenSentence: "I should have told you earlier.",
+        spokenSentence: "I should’ve told you earlier.",
+        optionALead: "I ",
+        optionAFocus: "should tell",
+        optionATail: " you earlier.",
+        optionBLead: "I ",
+        optionBFocus: "should have told",
+        optionBTail: " you earlier.",
+        fragments: ["I", "compressed", "told", "you", "earlier"],
+        grammarFirst: "SHOULD",
+        grammarSecond: "HAVE",
+        contraction: "SHOULD’VE",
+        followingWord: "TOLD",
+        fullAudioFile: "audio/connected-speech-jessica-full.mp3",
+        targetAudioFile: "audio/connected-speech-jessica-target.wav",
+        showSafeArea: false,
+      }}
+    />
+    <Composition
+      id="NexasConnectedSpeechChallengeSafeArea"
+      component={ConnectedSpeechVideo}
+      durationInFrames={300}
+      fps={30}
+      width={1080}
+      height={1920}
+      schema={connectedSpeechSchema}
+      defaultProps={{
+        writtenSentence: "I should have told you earlier.",
+        spokenSentence: "I should’ve told you earlier.",
+        optionALead: "I ",
+        optionAFocus: "should tell",
+        optionATail: " you earlier.",
+        optionBLead: "I ",
+        optionBFocus: "should have told",
+        optionBTail: " you earlier.",
+        fragments: ["I", "compressed", "told", "you", "earlier"],
+        grammarFirst: "SHOULD",
+        grammarSecond: "HAVE",
+        contraction: "SHOULD’VE",
+        followingWord: "TOLD",
+        fullAudioFile: "audio/connected-speech-jessica-full.mp3",
+        targetAudioFile: "audio/connected-speech-jessica-target.wav",
+        showSafeArea: true,
+      }}
+    />
+    <Still
+      id="NexasConnectedSpeechChallengeThumbnail"
+      component={ConnectedSpeechThumbnail}
       width={1080}
       height={1920}
     />

@@ -267,6 +267,8 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Lessons learned
 
+- **Sparse short-form mixes can make loudness normalization peak-limited (2026-08-05).** A 10-second voice-led edit with long quiet holds could not reach -18 LUFS while respecting -2 dBTP; FFmpeg silently changed the requested two-pass linear normalization to dynamic normalization and settled near -20 LUFS. Inspect the reported normalization type and true peak, target the achievable speech-safe level, and validate the already-created file instead of retrying the same normalizer.
+
 - **Short Remotion exports need both frame-count and container-duration checks (2026-08-03).** A 291-frame composition at 30 fps is exactly 9.7 seconds visually, but AAC encoder padding can make the first mux slightly longer. Preserve all 291 video frames, trim only the padded container tail to 9.700 seconds, then verify duration, frame count, resolution, frame rate, and audio stream before delivery.
 
 - **Local recording replay needs the URL scheme in CSP, not only the asset host (2026-07-26).** A `MediaRecorder` answer can transcribe successfully while its replay button appears dead because the browser blocks the local `blob:` URL. For user-recorded audio, `media-src` must allow both the durable CDN host and `blob:`; reproduce in the browser and read the console because server and unit tests cannot see a CSP rejection.
