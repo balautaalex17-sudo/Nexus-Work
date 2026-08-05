@@ -205,6 +205,11 @@ export const RemotionRoot: React.FC = () => (
         followingWord: "TOLD",
         fullAudioFile: "audio/connected-speech-jessica-full.mp3",
         targetAudioFile: "audio/connected-speech-jessica-target.wav",
+        voiceoverAudioFiles: {
+          listen: "audio/connected-speech-jessica-vo-listen.mp3",
+          choice: "audio/connected-speech-jessica-vo-choice.mp3",
+          explanation: "audio/connected-speech-jessica-vo-explanation.mp3",
+        },
         showSafeArea: false,
       }}
     />
@@ -232,6 +237,11 @@ export const RemotionRoot: React.FC = () => (
         followingWord: "TOLD",
         fullAudioFile: "audio/connected-speech-jessica-full.mp3",
         targetAudioFile: "audio/connected-speech-jessica-target.wav",
+        voiceoverAudioFiles: {
+          listen: "audio/connected-speech-jessica-vo-listen.mp3",
+          choice: "audio/connected-speech-jessica-vo-choice.mp3",
+          explanation: "audio/connected-speech-jessica-vo-explanation.mp3",
+        },
         showSafeArea: true,
       }}
     />

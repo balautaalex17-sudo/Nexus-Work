@@ -1,0 +1,38 @@
+{
+  "provider": "ElevenLabs API",
+  "voiceId": "cgSgspJ2msm6clMCkdW9",
+  "voiceName": "Jessica - Playful, Bright, Warm",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.42,
+    "similarity_boost": 0.78,
+    "style": 0.12,
+    "use_speaker_boost": true,
+    "speed": 1.1
+  },
+  "outputFormat": "MP3 44.1 kHz 128kbps",
+  "playbackRate": 1,
+  "clips": [
+    {
+      "id": "listen",
+      "text": "Listen.",
+      "file": "audio/connected-speech-jessica-vo-listen.mp3",
+      "durationSeconds": 0.650159,
+      "maxDurationSeconds": 0.73
+    },
+    {
+      "id": "choice",
+      "text": "A or B?",
+      "file": "audio/connected-speech-jessica-vo-choice.mp3",
+      "durationSeconds": 0.835918,
+      "maxDurationSeconds": 1
+    },
+    {
+      "id": "explanation",
+      "text": "B. Should have becomes should've.",
+      "file": "audio/connected-speech-jessica-vo-explanation.mp3",
+      "durationSeconds": 2.647075,
+      "maxDurationSeconds": 2.7
+    }
+  ]
+}
