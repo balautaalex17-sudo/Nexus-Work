@@ -99,6 +99,19 @@ export const ChoiceScene: React.FC = () => {
         }}
       >
         A <span style={{ color: colors.inkSoft, fontFamily: SANS, fontSize: 50 }}>OR</span> B?
+        <div
+          style={{
+            marginTop: 28,
+            color: colors.inkSoft,
+            fontFamily: SANS,
+            fontSize: 30,
+            lineHeight: 1.15,
+            fontWeight: 800,
+            letterSpacing: 0.2,
+          }}
+        >
+          Pause the video to choose.
+        </div>
       </Interactive.Div>
     </AbsoluteFill>
   );
