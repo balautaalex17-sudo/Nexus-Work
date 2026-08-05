@@ -45,6 +45,8 @@ export const LanguageBlock: React.FC<{
   eyebrow?: string;
   arrow?: boolean;
   fontSize?: number;
+  eyebrowFontSize?: number;
+  contentPadding?: string;
   align?: "left" | "center";
 }> = ({
   name,
@@ -55,6 +57,8 @@ export const LanguageBlock: React.FC<{
   eyebrow,
   arrow = true,
   fontSize = 38,
+  eyebrowFontSize = 19,
+  contentPadding,
   align = "left",
 }) => {
   const selected = palette[tone];
@@ -78,7 +82,7 @@ export const LanguageBlock: React.FC<{
         style={{
           position: "absolute",
           inset: 3,
-          padding: arrow ? "22px 30px 20px 22px" : "22px 24px",
+          padding: contentPadding ?? (arrow ? "22px 30px 20px 22px" : "22px 24px"),
           backgroundColor: selected.fill,
           color: selected.text,
           clipPath: shape,
@@ -100,7 +104,7 @@ export const LanguageBlock: React.FC<{
             style={{
               marginBottom: 12,
               color: selected.eyebrow,
-              fontSize: 19,
+              fontSize: eyebrowFontSize,
               lineHeight: 1,
               fontWeight: 900,
               letterSpacing: 1.6,

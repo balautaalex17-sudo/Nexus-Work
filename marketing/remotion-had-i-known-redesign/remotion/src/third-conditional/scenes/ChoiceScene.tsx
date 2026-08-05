@@ -9,7 +9,7 @@ const settle = Easing.bezier(0.22, 1, 0.36, 1);
 
 export const ChoiceScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const exitOpacity = interpolate(frame, [48, 58], [1, 0], {
+  const exitOpacity = interpolate(frame, [78, 90], [1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -21,10 +21,10 @@ export const ChoiceScene: React.FC = () => {
         style={{
           position: "absolute",
           left: layout.contentLeft,
-          top: 410,
+          top: 388,
           width: layout.contentWidth,
           opacity: exitOpacity,
-          translate: interpolate(frame, [48, 58], ["0px 0px", "0px -24px"], {
+          translate: interpolate(frame, [78, 90], ["0px 0px", "0px -24px"], {
             easing: settle,
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
@@ -48,7 +48,7 @@ export const ChoiceScene: React.FC = () => {
             extrapolateRight: "clamp",
           })}
         />
-        <div style={{ height: 106 }} />
+        <div style={{ height: 72 }} />
         <ParallelSentenceTrack
           option="B"
           condition={thirdConditionalContent.correctCondition}
@@ -73,12 +73,12 @@ export const ChoiceScene: React.FC = () => {
         style={{
           position: "absolute",
           left: layout.contentLeft,
-          top: 1200,
+          top: 1100,
           width: layout.contentWidth,
           color: colors.ink,
           textAlign: "center",
           fontFamily: SERIF,
-          fontSize: 74,
+          fontSize: 88,
           lineHeight: 1,
           fontWeight: 700,
           letterSpacing: -2,
@@ -87,7 +87,7 @@ export const ChoiceScene: React.FC = () => {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             }) *
-            interpolate(frame, [46, 54], [1, 0], {
+            interpolate(frame, [74, 84], [1, 0], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             }),
@@ -98,7 +98,7 @@ export const ChoiceScene: React.FC = () => {
           }),
         }}
       >
-        A <span style={{ color: colors.inkSoft, fontFamily: SANS, fontSize: 44 }}>OR</span> B?
+        A <span style={{ color: colors.inkSoft, fontFamily: SANS, fontSize: 50 }}>OR</span> B?
       </Interactive.Div>
     </AbsoluteFill>
   );

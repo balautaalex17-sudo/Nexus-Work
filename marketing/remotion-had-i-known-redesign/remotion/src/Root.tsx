@@ -115,7 +115,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition
       id="NexasThirdConditionalTimeline"
       component={ThirdConditionalVideo}
-      durationInFrames={396}
+      durationInFrames={432}
       fps={30}
       width={1080}
       height={1920}
@@ -124,7 +124,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition
       id="NexasThirdConditionalTimelineSafeArea"
       component={ThirdConditionalVideo}
-      durationInFrames={396}
+      durationInFrames={432}
       fps={30}
       width={1080}
       height={1920}

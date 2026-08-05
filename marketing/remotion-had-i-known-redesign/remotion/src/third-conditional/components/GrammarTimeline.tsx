@@ -47,13 +47,15 @@ export const ParallelSentenceTrack: React.FC<{
     <div style={{ position: "absolute", left: 0, top: 0 }}>
       <LanguageBlock
         name={`Option ${option} condition block`}
-        width={layout.blockWidth}
+        width={layout.choiceBlockWidth}
         height={layout.choiceBlockHeight}
         eyebrow={`${option} · PAST CONDITION`}
-        fontSize={31}
+        eyebrowFontSize={21}
+        contentPadding="22px 15px 20px 12px"
+        fontSize={33}
         align="center"
       >
-        <div style={{ fontSize: 26, marginBottom: 8, color: colors.inkSoft }}>
+        <div style={{ fontSize: 32, marginBottom: 10, color: colors.inkSoft }}>
           If I
         </div>
         <div style={{ whiteSpace: "nowrap" }}>
@@ -72,14 +74,15 @@ export const ParallelSentenceTrack: React.FC<{
         </div>
       </LanguageBlock>
     </div>
-    <div style={{ position: "absolute", left: layout.resultLeft, top: 0 }}>
+    <div style={{ position: "absolute", left: layout.choiceResultLeft, top: 0 }}>
       <LanguageBlock
         name={`Option ${option} stable result block`}
-        width={layout.blockWidth}
+        width={layout.choiceBlockWidth}
         height={layout.choiceBlockHeight}
         eyebrow="PAST RESULT"
+        eyebrowFontSize={21}
         arrow={false}
-        fontSize={35}
+        fontSize={41}
         align="center"
       >
         <div>{resultLineOne}</div>

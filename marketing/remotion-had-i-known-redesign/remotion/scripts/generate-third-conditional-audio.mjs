@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
 const sampleRate = 48_000;
-const duration = 13.2;
+const duration = 14.4;
 const channels = 2;
 const frameCount = Math.round(sampleRate * duration);
 const left = new Float64Array(frameCount);
@@ -89,24 +89,24 @@ addClick(2.08, 520, 0.022, -0.05);
 addClick(2.66, 520, 0.02, 0.05);
 
 // The wrong block reaches the condition slot, jams, then leaves.
-addSlide(3.34, 0.72, -0.08, false);
-addPaper({ start: 4.25, length: 0.11, level: 0.09, decay: 34, pan: -0.12, seedOffset: 61 });
-addTone({ start: 4.25, length: 0.34, frequency: 106, endFrequency: 82, level: 0.085, decay: 16, pan: -0.1 });
-addPaper({ start: 5.02, length: 0.56, level: 0.038, decay: 4.8, pan: -0.18, seedOffset: 71 });
+addSlide(4.34, 0.72, -0.08, false);
+addPaper({ start: 5.25, length: 0.11, level: 0.09, decay: 34, pan: -0.12, seedOffset: 61 });
+addTone({ start: 5.25, length: 0.34, frequency: 106, endFrequency: 82, level: 0.085, decay: 16, pan: -0.1 });
+addPaper({ start: 6.02, length: 0.56, level: 0.038, decay: 4.8, pan: -0.18, seedOffset: 71 });
 
 // The correction travels horizontally and locks the cause to the result.
-addSlide(5.28, 0.82, -0.16, true);
-addClick(6.12, 214, 0.095, 0);
-addTone({ start: 6.145, length: 0.42, frequency: 428, level: 0.044, decay: 8, pan: -0.08 });
-addTone({ start: 6.17, length: 0.38, frequency: 642, level: 0.03, decay: 8.5, pan: 0.08 });
-addClick(6.58, 590, 0.034, 0.04);
+addSlide(6.28, 0.82, -0.16, true);
+addClick(7.12, 214, 0.095, 0);
+addTone({ start: 7.145, length: 0.42, frequency: 428, level: 0.044, decay: 8, pan: -0.08 });
+addTone({ start: 7.17, length: 0.38, frequency: 642, level: 0.03, decay: 8.5, pan: 0.08 });
+addClick(7.58, 590, 0.034, 0.04);
 
 // Formula bands unfold, then the final paper frame settles.
-addSlide(8.08, 0.62, -0.2, true);
-addSlide(9.02, 0.68, 0.2, false);
-addClick(9.48, 360, 0.025, 0);
-addPaper({ start: 11.42, length: 0.64, level: 0.026, decay: 5, pan: 0, seedOffset: 101 });
-addTone({ start: 11.46, length: 0.56, frequency: 246, endFrequency: 292, level: 0.02, decay: 6.2, pan: 0 });
+addSlide(9.28, 0.62, -0.2, true);
+addSlide(10.22, 0.68, 0.2, false);
+addClick(10.68, 360, 0.025, 0);
+addPaper({ start: 12.62, length: 0.64, level: 0.026, decay: 5, pan: 0, seedOffset: 101 });
+addTone({ start: 12.66, length: 0.56, frequency: 246, endFrequency: 292, level: 0.02, decay: 6.2, pan: 0 });
 
 let peak = 0;
 for (let index = 0; index < frameCount; index++) {

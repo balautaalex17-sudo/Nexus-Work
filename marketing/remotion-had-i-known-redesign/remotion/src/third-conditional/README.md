@@ -1,8 +1,8 @@
 # Nexas Work third conditional short
 
-`ThirdConditionalVideo.tsx` is the 13.2-second, 1080 x 1920 composition. It uses six overlapping Remotion sequences so the sentence tracks transform into the test mechanism, answer, rule, and final takeaway without generic slideshow cuts.
+`ThirdConditionalVideo.tsx` is the 14.4-second, 1080 x 1920 composition. It uses six overlapping Remotion sequences so the sentence tracks transform into the test mechanism, answer, rule, and final takeaway without generic slideshow cuts.
 
-The narration uses one continuous, unsped Eliza take. Its exact script and settings live beside the MP3 in `public/audio/third-conditional-eliza-voiceover.json`; `scripts/verify-third-conditional-voiceover.mjs` checks the cached take before every export, so normal renders do not spend more TTS credits.
+The narration uses one unsped Eliza take, split at its silent A-or-B decision boundary to create a longer participation hold. Its exact script and settings live beside the MP3 in `public/audio/third-conditional-eliza-voiceover.json`; `scripts/verify-third-conditional-voiceover.mjs` checks the cached take before every export, so normal renders do not spend more TTS credits.
 
 ## Replace the exercise
 

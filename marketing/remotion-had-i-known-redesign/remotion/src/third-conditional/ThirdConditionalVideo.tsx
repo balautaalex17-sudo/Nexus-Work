@@ -26,31 +26,45 @@ export const ThirdConditionalVideo: React.FC<ThirdConditionalVideoProps> = ({
     <Sequence name="Scene 1 - hook" durationInFrames={60}>
       <HookScene />
     </Sequence>
-    <Sequence name="Scene 2 - choose A or B" from={42} durationInFrames={70}>
+    <Sequence name="Scene 2 - choose A or B" from={42} durationInFrames={94}>
       <ChoiceScene />
     </Sequence>
-    <Sequence name="Scene 3 - test the structures" from={96} durationInFrames={118}>
+    <Sequence name="Scene 3 - test the structures" from={126} durationInFrames={118}>
       <TestScene />
     </Sequence>
-    <Sequence name="Scene 4 - reveal B" from={195} durationInFrames={73}>
+    <Sequence name="Scene 4 - reveal B" from={231} durationInFrames={73}>
       <RevealScene />
     </Sequence>
-    <Sequence name="Scene 5 - explain the pattern" from={240} durationInFrames={104}>
+    <Sequence name="Scene 5 - explain the pattern" from={276} durationInFrames={104}>
       <PatternScene />
     </Sequence>
-    <Sequence name="Scene 6 - final takeaway" from={344} durationInFrames={52}>
+    <Sequence name="Scene 6 - final takeaway" from={380} durationInFrames={52}>
       <TakeawayScene />
     </Sequence>
 
     <Sequence
-      name="Natural Eliza narration"
+      name="Eliza question and decision pause"
       from={12}
-      durationInFrames={312}
+      durationInFrames={97}
       layout="none"
     >
       <Audio
-        name="Eliza narration at native slow pace"
+        name="Eliza question at native slow pace"
         src={staticFile("audio/third-conditional-eliza-voiceover.mp3")}
+        trimAfter={97}
+        volume={1.08}
+      />
+    </Sequence>
+    <Sequence
+      name="Eliza explanation after decision hold"
+      from={140}
+      durationInFrames={215}
+      layout="none"
+    >
+      <Audio
+        name="Eliza explanation at native slow pace"
+        src={staticFile("audio/third-conditional-eliza-voiceover.mp3")}
+        trimBefore={97}
         volume={1.08}
       />
     </Sequence>
@@ -58,7 +72,7 @@ export const ThirdConditionalVideo: React.FC<ThirdConditionalVideoProps> = ({
       name="Restrained paper timeline sound design"
       src={staticFile("audio/third-conditional-paper-timeline.wav")}
       volume={(frame) =>
-        interpolate(frame, [0, 9, 330, 348, 390, 395], [0.24, 0.3, 0.3, 0.38, 0.38, 0], {
+        interpolate(frame, [0, 9, 366, 384, 426, 431], [0.24, 0.3, 0.3, 0.38, 0.38, 0], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         })

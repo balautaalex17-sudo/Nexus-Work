@@ -5,6 +5,8 @@ export const thirdConditionalLayout = {
   blockWidth: 296,
   blockGap: 48,
   resultLeft: 344,
-  choiceBlockHeight: 196,
+  choiceBlockWidth: 308,
+  choiceResultLeft: 332,
+  choiceBlockHeight: 244,
   testBlockHeight: 216,
 } as const;
