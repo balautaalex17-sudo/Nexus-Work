@@ -19,6 +19,12 @@ Keep the replacement phrases similar in length, then render the review compositi
 
 Keep essential words inside the centered x=220–860 column. If a future phrase is longer, rebalance it across the two editorial baselines before reducing the type size.
 
+## Narration
+
+The composition uses the cached Eliza recording at `public/audio/writing-upgrade-eliza-voiceover.mp3`. Its exact script and ElevenLabs settings are stored beside it in `writing-upgrade-eliza-voiceover.json`.
+
+One native recording is trimmed into five silent-boundary sections in `EditorialWritingUpgradeVideo.tsx`. When replacing the example, generate a new recording first, inspect its pauses, then update those frame boundaries so each phrase lands on the matching edit without changing playback speed.
+
 ## Preview and export
 
 ```bash

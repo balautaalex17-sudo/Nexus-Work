@@ -1,0 +1,25 @@
+{
+  "provider": "ElevenLabs manual export",
+  "voiceId": "ut2XM2wJyIZLTtW6lFzZ",
+  "voiceName": "Eliza - Conversational Podcast Host",
+  "model": "Eleven Multilingual v2",
+  "script": "Correct, but weak for C1. Drop the filler. Use “serious.” Upgrade “is” to “poses.” Pollution poses a serious problem.",
+  "settings": {
+    "speed": 1,
+    "downloadedFileSpeedCode": 1.11,
+    "stability": 0.45,
+    "similarity": 0.75,
+    "styleExaggeration": 0.34,
+    "speakerBoost": true,
+    "outputFormat": "MP3 44.1 kHz 128kbps"
+  },
+  "playbackRate": 1,
+  "durationSeconds": 7.888938,
+  "timelineFrames": {
+    "hook": [0, 54],
+    "removeFiller": [56, 79],
+    "preciseWord": [79, 117],
+    "preciseVerb": [118, 176],
+    "finalSentence": [176, 231]
+  }
+}
