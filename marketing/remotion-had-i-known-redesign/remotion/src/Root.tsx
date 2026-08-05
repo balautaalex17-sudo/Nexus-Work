@@ -6,6 +6,7 @@ import { WhyForgetWordsVideo } from "./why-forget-words/WhyForgetWordsVideo";
 import { IAmAgreeVideo } from "./i-am-agree/IAmAgreeVideo";
 import { OnlyThenVideo } from "./only-then/OnlyThenVideo";
 import { OnlyThenCover } from "./only-then/OnlyThenCover";
+import { MakeAMistakeVideo } from "./make-a-mistake/MakeAMistakeVideo";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -73,6 +74,33 @@ export const RemotionRoot: React.FC = () => (
       id="OnlyThenInversionLayoutReview"
       component={OnlyThenVideo}
       durationInFrames={293}
+      fps={30}
+      width={1080}
+      height={1920}
+      defaultProps={{ showPlatformOverlay: false, showLayoutGuides: true }}
+    />
+    <Composition
+      id="MakeAMistakeCollocation"
+      component={MakeAMistakeVideo}
+      durationInFrames={291}
+      fps={30}
+      width={1080}
+      height={1920}
+      defaultProps={{ showPlatformOverlay: false, showLayoutGuides: false }}
+    />
+    <Composition
+      id="MakeAMistakeCollocationPlatformReview"
+      component={MakeAMistakeVideo}
+      durationInFrames={291}
+      fps={30}
+      width={1080}
+      height={1920}
+      defaultProps={{ showPlatformOverlay: true, showLayoutGuides: false }}
+    />
+    <Composition
+      id="MakeAMistakeCollocationLayoutReview"
+      component={MakeAMistakeVideo}
+      durationInFrames={291}
       fps={30}
       width={1080}
       height={1920}

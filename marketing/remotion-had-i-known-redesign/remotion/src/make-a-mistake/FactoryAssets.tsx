@@ -23,14 +23,14 @@ export const CollocationFactory: React.FC<{
       name="Collocation factory work surface"
       style={{
         position: "absolute",
-        left: 78,
-        top: 548,
-        width: 748,
-        height: 600,
-        borderRadius: 42,
-        border: `2px solid ${colors.line}`,
-        backgroundColor: "rgba(255,254,250,0.58)",
-        boxShadow: "inset 0 10px 0 rgba(255,255,255,0.42)",
+        left: 30,
+        top: 490,
+        width: 1020,
+        height: 930,
+        borderRadius: 60,
+        border: `1px solid ${colors.line}`,
+        backgroundColor: "rgba(255,254,250,0.88)",
+        boxShadow: "0 28px 80px rgba(44,44,36,0.08)",
         opacity: 1 - endProgress * 0.7,
       }}
     />
@@ -503,8 +503,8 @@ export const LearnerCharacter: React.FC<{
     frame={frame}
     opacity={opacity}
     endProgress={endProgress}
-    left={638}
-    top={1042}
+    left={590}
+    top={1020}
     errorWindow={[96, 104, 122, 132]}
     confirmationWindow={[158, 170, 202, 212]}
   />
@@ -522,9 +522,10 @@ export const FactoryLessonText: React.FC<{
     name={name}
     style={{
       position: "absolute",
-      left: 96,
+      left: 130,
       top,
-      width: 700,
+      width: 820,
+      textAlign: "center",
       color: colors.ink,
       fontFamily: supporting ? SANS : SERIF,
       fontSize: size,
@@ -540,11 +541,10 @@ export const FactoryLessonText: React.FC<{
 );
 
 export const BrandEndFrame: React.FC<{
-  frame: number;
   opacity: number;
   textOpacity: number;
   logoOpacity: number;
-}> = ({ frame, opacity, textOpacity, logoOpacity }) => (
+}> = ({ opacity, textOpacity, logoOpacity }) => (
   <Interactive.Div
     name="Connected factory branded end frame"
     style={{
@@ -558,13 +558,28 @@ export const BrandEndFrame: React.FC<{
     <div
       style={{
         position: "absolute",
-        left: 112,
-        top: 380,
-        width: 696,
+        left: 30,
+        top: 400,
+        width: 1020,
+        height: 920,
+        borderRadius: 60,
+        border: `1px solid ${colors.line}`,
+        backgroundColor: "rgba(255,254,250,0.88)",
+        boxShadow: "0 28px 80px rgba(44,44,36,0.08)",
+        opacity: textOpacity,
+        translate: `0px ${(1 - textOpacity) * 15}px`,
+      }}
+    />
+    <div
+      style={{
+        position: "absolute",
+        left: 130,
+        top: 490,
+        width: 820,
         textAlign: "center",
         color: colors.ink,
         fontFamily: SERIF,
-        fontSize: 78,
+        fontSize: 86,
         lineHeight: 1.04,
         fontWeight: 700,
         letterSpacing: -3.1,
@@ -578,13 +593,13 @@ export const BrandEndFrame: React.FC<{
     <div
       style={{
         position: "absolute",
-        left: 150,
-        top: 548,
-        width: 620,
+        left: 140,
+        top: 730,
+        width: 800,
         textAlign: "center",
         color: colors.inkSoft,
         fontFamily: SANS,
-        fontSize: 39,
+        fontSize: 44,
         lineHeight: 1.2,
         fontWeight: 800,
         letterSpacing: -0.8,
@@ -596,9 +611,9 @@ export const BrandEndFrame: React.FC<{
     <div
       style={{
         position: "absolute",
-        left: 182,
-        top: 698,
-        width: 556,
+        left: 170,
+        top: 890,
+        width: 740,
         height: 34,
         borderRadius: 17,
         border: `3px solid ${colors.ink}`,
@@ -611,7 +626,7 @@ export const BrandEndFrame: React.FC<{
           position: "absolute",
           left: 17,
           top: 10,
-          width: 470,
+          width: 654,
           height: 7,
           borderRadius: 999,
           backgroundColor: colors.green,
@@ -630,15 +645,12 @@ export const BrandEndFrame: React.FC<{
         }}
       />
     </div>
-    <OfficialLogoLockup left={247} top={822} prominent opacity={logoOpacity} />
-    <GuideCharacter
-      frame={frame}
+    <OfficialLogoLockup
+      left={540}
+      top={1040}
+      prominent
+      centered
       opacity={logoOpacity}
-      endProgress={0}
-      left={638}
-      top={1042}
-      errorWindow={[0, 1, 2, 3]}
-      confirmationWindow={[257, 264, 291, 292]}
     />
   </Interactive.Div>
 );
@@ -646,5 +658,71 @@ export const BrandEndFrame: React.FC<{
 export const PlatformSafeAreaOverlay: React.FC<{ show: boolean }> = ({
   show,
 }) => (show ? <PlatformReviewOverlay /> : null);
+
+export const FactoryLayoutVerificationOverlay: React.FC<{
+  endProgress: number;
+  factoryOpacity: number;
+}> = ({ endProgress, factoryOpacity }) => (
+  <Interactive.Div
+    name="Temporary collocation layout verification guides"
+    style={{
+      position: "absolute",
+      inset: 0,
+      zIndex: 90,
+      pointerEvents: "none",
+    }}
+  >
+    <div
+      style={{
+        position: "absolute",
+        left: 539,
+        top: 0,
+        width: 2,
+        height: 1920,
+        backgroundColor: colors.clay,
+        opacity: 0.72,
+      }}
+    />
+    <div
+      style={{
+        position: "absolute",
+        left: 30,
+        top: 210,
+        width: 1020,
+        height: 1220,
+        boxSizing: "border-box",
+        border: `2px dashed ${colors.green}`,
+        borderRadius: 60,
+        opacity: factoryOpacity * 0.82,
+      }}
+    />
+    <div
+      style={{
+        position: "absolute",
+        left: 130,
+        top: 310,
+        width: 820,
+        height: 1110,
+        boxSizing: "border-box",
+        border: `2px solid ${colors.clay}`,
+        borderRadius: 24,
+        opacity: factoryOpacity * 0.82,
+      }}
+    />
+    <div
+      style={{
+        position: "absolute",
+        left: 30,
+        top: 400,
+        width: 1020,
+        height: 920,
+        boxSizing: "border-box",
+        border: `2px solid ${colors.green}`,
+        borderRadius: 60,
+        opacity: endProgress * 0.9,
+      }}
+    />
+  </Interactive.Div>
+);
 
 export { OfficialLogoLockup, move, progress, workshopEaseInOut };
