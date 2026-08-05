@@ -9,7 +9,7 @@ const settle = Easing.bezier(0.22, 1, 0.36, 1);
 
 export const ChoiceScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const exitOpacity = interpolate(frame, [60, 66], [1, 0], {
+  const exitOpacity = interpolate(frame, [48, 58], [1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -24,7 +24,7 @@ export const ChoiceScene: React.FC = () => {
           top: 410,
           width: layout.contentWidth,
           opacity: exitOpacity,
-          translate: interpolate(frame, [60, 66], ["0px 0px", "0px -24px"], {
+          translate: interpolate(frame, [48, 58], ["0px 0px", "0px -24px"], {
             easing: settle,
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
@@ -38,11 +38,11 @@ export const ChoiceScene: React.FC = () => {
           conditionTint="rgba(168,84,72,0.10)"
           resultLineOne={`${thirdConditionalContent.resultSubject} ${thirdConditionalContent.resultAuxiliary}`}
           resultLineTwo={`${thirdConditionalContent.resultParticiple}.`}
-          opacity={interpolate(frame, [0, 9], [0, 1], {
+          opacity={interpolate(frame, [0, 12], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           })}
-          offsetX={interpolate(frame, [0, 13], [-48, 0], {
+          offsetX={interpolate(frame, [0, 18], [-48, 0], {
             easing: settle,
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
@@ -56,11 +56,11 @@ export const ChoiceScene: React.FC = () => {
           conditionTint="rgba(93,112,82,0.12)"
           resultLineOne={`${thirdConditionalContent.resultSubject} ${thirdConditionalContent.resultAuxiliary}`}
           resultLineTwo={`${thirdConditionalContent.resultParticiple}.`}
-          opacity={interpolate(frame, [6, 15], [0, 1], {
+          opacity={interpolate(frame, [8, 20], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           })}
-          offsetX={interpolate(frame, [6, 19], [48, 0], {
+          offsetX={interpolate(frame, [8, 26], [48, 0], {
             easing: settle,
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
@@ -83,15 +83,15 @@ export const ChoiceScene: React.FC = () => {
           fontWeight: 700,
           letterSpacing: -2,
           opacity:
-            interpolate(frame, [44, 48], [0, 1], {
+            interpolate(frame, [18, 26], [0, 1], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             }) *
-            interpolate(frame, [58, 64], [1, 0], {
+            interpolate(frame, [46, 54], [1, 0], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             }),
-          translate: interpolate(frame, [44, 49], ["0px 12px", "0px 0px"], {
+          translate: interpolate(frame, [18, 28], ["0px 12px", "0px 0px"], {
             easing: settle,
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",

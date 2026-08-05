@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
 const sampleRate = 48_000;
-const duration = 9.9;
+const duration = 13.2;
 const channels = 2;
 const frameCount = Math.round(sampleRate * duration);
 const left = new Float64Array(frameCount);
@@ -79,34 +79,34 @@ for (let index = 0; index < frameCount; index++) {
 }
 
 // Hook registration and sentence-track arrivals.
-addSlide(0.02, 0.48, -0.24, true);
-addClick(0.68, 248, 0.035, -0.08);
-addSlide(1.02, 0.5, -0.2, true);
-addSlide(1.34, 0.52, 0.22, false);
+addSlide(0.02, 0.68, -0.24, true);
+addClick(0.82, 248, 0.035, -0.08);
+addSlide(1.42, 0.68, -0.2, true);
+addSlide(1.78, 0.72, 0.22, false);
 
 // A short, restrained participation window.
-addClick(2.62, 520, 0.022, -0.05);
-addClick(3.14, 520, 0.02, 0.05);
+addClick(2.08, 520, 0.022, -0.05);
+addClick(2.66, 520, 0.02, 0.05);
 
 // The wrong block reaches the condition slot, jams, then leaves.
-addSlide(3.48, 0.48, -0.08, false);
-addPaper({ start: 4.04, length: 0.11, level: 0.09, decay: 34, pan: -0.12, seedOffset: 61 });
-addTone({ start: 4.04, length: 0.3, frequency: 106, endFrequency: 82, level: 0.085, decay: 16, pan: -0.1 });
-addPaper({ start: 4.48, length: 0.42, level: 0.038, decay: 4.8, pan: -0.18, seedOffset: 71 });
+addSlide(3.34, 0.72, -0.08, false);
+addPaper({ start: 4.25, length: 0.11, level: 0.09, decay: 34, pan: -0.12, seedOffset: 61 });
+addTone({ start: 4.25, length: 0.34, frequency: 106, endFrequency: 82, level: 0.085, decay: 16, pan: -0.1 });
+addPaper({ start: 5.02, length: 0.56, level: 0.038, decay: 4.8, pan: -0.18, seedOffset: 71 });
 
 // The correction travels horizontally and locks the cause to the result.
-addSlide(4.72, 0.62, -0.16, true);
-addClick(5.38, 214, 0.095, 0);
-addTone({ start: 5.405, length: 0.36, frequency: 428, level: 0.044, decay: 8, pan: -0.08 });
-addTone({ start: 5.43, length: 0.32, frequency: 642, level: 0.03, decay: 8.5, pan: 0.08 });
-addClick(6.02, 590, 0.034, 0.04);
+addSlide(5.28, 0.82, -0.16, true);
+addClick(6.12, 214, 0.095, 0);
+addTone({ start: 6.145, length: 0.42, frequency: 428, level: 0.044, decay: 8, pan: -0.08 });
+addTone({ start: 6.17, length: 0.38, frequency: 642, level: 0.03, decay: 8.5, pan: 0.08 });
+addClick(6.58, 590, 0.034, 0.04);
 
 // Formula bands unfold, then the final paper frame settles.
-addSlide(7.22, 0.42, -0.2, true);
-addSlide(7.76, 0.44, 0.2, false);
-addClick(8.22, 360, 0.025, 0);
-addPaper({ start: 9.02, length: 0.46, level: 0.026, decay: 5, pan: 0, seedOffset: 101 });
-addTone({ start: 9.05, length: 0.42, frequency: 246, endFrequency: 292, level: 0.02, decay: 6.2, pan: 0 });
+addSlide(8.08, 0.62, -0.2, true);
+addSlide(9.02, 0.68, 0.2, false);
+addClick(9.48, 360, 0.025, 0);
+addPaper({ start: 11.42, length: 0.64, level: 0.026, decay: 5, pan: 0, seedOffset: 101 });
+addTone({ start: 11.46, length: 0.56, frequency: 246, endFrequency: 292, level: 0.02, decay: 6.2, pan: 0 });
 
 let peak = 0;
 for (let index = 0; index < frameCount; index++) {

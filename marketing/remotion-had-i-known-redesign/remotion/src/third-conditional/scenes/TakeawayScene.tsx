@@ -23,11 +23,11 @@ export const TakeawayScene: React.FC = () => {
           fontWeight: 700,
           letterSpacing: -2.6,
           textAlign: "center",
-          opacity: interpolate(frame, [0, 7], [0.45, 1], {
+          opacity: interpolate(frame, [0, 16], [0.35, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
-          translate: interpolate(frame, [0, 9], ["0px 14px", "0px 0px"], {
+          translate: interpolate(frame, [0, 18], ["0px 14px", "0px 0px"], {
             easing: Easing.bezier(0.22, 1, 0.36, 1),
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
@@ -47,7 +47,7 @@ export const TakeawayScene: React.FC = () => {
         top={1045}
         large
         centered
-        opacity={interpolate(frame, [4, 12], [0, 1], {
+        opacity={interpolate(frame, [8, 24], [0, 1], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         })}

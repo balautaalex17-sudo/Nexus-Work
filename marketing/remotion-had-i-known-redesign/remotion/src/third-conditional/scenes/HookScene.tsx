@@ -23,13 +23,13 @@ export const HookScene: React.FC = () => {
           fontWeight: 700,
           letterSpacing: -2.8,
           textAlign: "center",
-          opacity: interpolate(frame, [29, 38], [1, 0], {
+          opacity: interpolate(frame, [36, 48], [1, 0], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
           translate: interpolate(
             frame,
-            [0, 8, 29, 38],
+            [0, 15, 36, 48],
             ["0px 10px", "0px 0px", "0px 0px", "0px -34px"],
             {
               easing: settle,
@@ -48,7 +48,7 @@ export const HookScene: React.FC = () => {
             fontSize: 63,
             lineHeight: 0.98,
             whiteSpace: "nowrap",
-            translate: interpolate(frame, [0, 10], ["0px 34px", "0px 0px"], {
+            translate: interpolate(frame, [4, 20], ["0px 34px", "0px 0px"], {
               easing: settle,
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
@@ -62,7 +62,7 @@ export const HookScene: React.FC = () => {
               display: "inline-block",
               color: colors.clay,
               fontSize: 52,
-              translate: interpolate(frame, [0, 12, 20], ["0px 10px", "0px 0px", "0px 0px"], {
+              translate: interpolate(frame, [7, 16, 23], ["0px 18px", "0px -5px", "0px 0px"], {
                 easing: settle,
                 extrapolateLeft: "clamp",
                 extrapolateRight: "clamp",
@@ -74,7 +74,7 @@ export const HookScene: React.FC = () => {
         </div>
         <div
           style={{
-            width: interpolate(frame, [0, 15], [0, 560], {
+            width: interpolate(frame, [5, 25], [0, 560], {
               easing: settle,
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",

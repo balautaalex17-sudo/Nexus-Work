@@ -12,15 +12,15 @@ const mechanical = Easing.bezier(0.4, 0, 0.2, 1);
 export const TestScene: React.FC = () => {
   const frame = useCurrentFrame();
   const timelineOpacity =
-    interpolate(frame, [0, 8], [0, 1], {
+    interpolate(frame, [0, 12], [0, 1], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
     }) *
-    interpolate(frame, [66, 71], [1, 0], {
+    interpolate(frame, [93, 104], [1, 0], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
     });
-  const connectionProgress = interpolate(frame, [56, 65], [0, 1], {
+  const connectionProgress = interpolate(frame, [84, 102], [0, 1], {
     easing: settle,
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -59,20 +59,20 @@ export const TestScene: React.FC = () => {
             position: "absolute",
             inset: 0,
             opacity:
-              interpolate(frame, [3, 8], [0, 1], {
+              interpolate(frame, [3, 10], [0, 1], {
                 extrapolateLeft: "clamp",
                 extrapolateRight: "clamp",
               }) *
-              interpolate(frame, [34, 39], [1, 0], {
+              interpolate(frame, [55, 67], [1, 0], {
                 extrapolateLeft: "clamp",
                 extrapolateRight: "clamp",
               }),
-            translate: `${interpolate(frame, [14, 20, 34, 39, 44], [0, 12, 12, -110, -330], {
-              easing: [mechanical, Easing.linear, mechanical, settle],
+            translate: `${interpolate(frame, [3, 22, 32, 52, 67], [-180, 0, 12, 12, -30], {
+              easing: [settle, mechanical, Easing.linear, mechanical],
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
-            })}px ${interpolate(frame, [3, 14], [-300, 0], {
-              easing: settle,
+            })}px ${interpolate(frame, [3, 52, 67], [0, 0, 150], {
+              easing: mechanical,
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             })}px`,
@@ -82,8 +82,8 @@ export const TestScene: React.FC = () => {
             name="Would have known condition candidate"
             width={layout.blockWidth}
             height={layout.testBlockHeight}
-            tone={frame >= 18 ? "error" : "neutral"}
-            eyebrow={frame >= 18 ? "DOESN'T ALIGN" : "CONDITION?"}
+            tone={frame >= 30 ? "error" : "neutral"}
+            eyebrow={frame >= 30 ? "DOESN'T ALIGN" : "CONDITION?"}
             fontSize={36}
             align="center"
           >
@@ -96,11 +96,11 @@ export const TestScene: React.FC = () => {
           style={{
             position: "absolute",
             inset: 0,
-            opacity: interpolate(frame, [41, 46], [0, 1], {
+            opacity: interpolate(frame, [62, 72], [0, 1], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             }),
-            translate: interpolate(frame, [41, 56], ["-330px 0px", "0px 0px"], {
+            translate: interpolate(frame, [62, 86], ["-210px 0px", "0px 0px"], {
               easing: settle,
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
@@ -132,11 +132,11 @@ export const TestScene: React.FC = () => {
           borderRadius: 999,
           backgroundColor: colors.red,
           opacity:
-            interpolate(frame, [18, 21], [0, 0.78], {
+            interpolate(frame, [29, 35], [0, 0.78], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             }) *
-            interpolate(frame, [33, 39], [1, 0], {
+            interpolate(frame, [53, 65], [1, 0], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             }),

@@ -9,11 +9,11 @@ const settle = Easing.bezier(0.22, 1, 0.36, 1);
 export const RevealScene: React.FC = () => {
   const frame = useCurrentFrame();
   const sceneOpacity =
-    interpolate(frame, [0, 6], [0, 1], {
+    interpolate(frame, [0, 10], [0, 1], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
     }) *
-    interpolate(frame, [27, 34], [1, 0], {
+    interpolate(frame, [40, 50], [1, 0], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
     });
@@ -35,7 +35,7 @@ export const RevealScene: React.FC = () => {
           letterSpacing: 0.5,
           textAlign: "center",
           opacity: sceneOpacity,
-          translate: interpolate(frame, [0, 8], ["0px -10px", "0px 0px"], {
+          translate: interpolate(frame, [0, 14], ["0px -10px", "0px 0px"], {
             easing: settle,
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
@@ -60,7 +60,7 @@ export const RevealScene: React.FC = () => {
           letterSpacing: -1.7,
           textAlign: "center",
           opacity: sceneOpacity,
-          translate: interpolate(frame, [0, 10, 27, 34], ["0px 32px", "0px 0px", "0px 0px", "0px -28px"], {
+          translate: interpolate(frame, [0, 18, 40, 50], ["0px 32px", "0px 0px", "0px 0px", "0px -28px"], {
             easing: settle,
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
@@ -114,7 +114,7 @@ export const RevealScene: React.FC = () => {
           strokeLinecap="round"
           pathLength="1"
           strokeDasharray="1"
-          strokeDashoffset={1 - interpolate(frame, [15, 27], [0, 1], {
+          strokeDashoffset={1 - interpolate(frame, [18, 38], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           })}
@@ -126,7 +126,7 @@ export const RevealScene: React.FC = () => {
           strokeWidth="5"
           strokeLinecap="round"
           strokeLinejoin="round"
-          opacity={interpolate(frame, [24, 28], [0, 1], {
+          opacity={interpolate(frame, [34, 42], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           })}

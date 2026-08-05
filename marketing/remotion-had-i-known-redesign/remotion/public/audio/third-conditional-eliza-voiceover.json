@@ -5,7 +5,8 @@
   "model": "Eleven Multilingual v2",
   "script": "Which one sounds translated? A or B? Here, ‘would have known’ doesn’t fit. Use ‘had known.’ Past condition. Past result.",
   "settings": {
-    "speed": 0.92,
+    "speed": 0.82,
+    "downloadedFileSpeedCode": 0.85,
     "stability": 0.45,
     "similarity": 0.75,
     "styleExaggeration": 0.34,
@@ -13,5 +14,5 @@
     "outputFormat": "MP3 44.1 kHz 128kbps"
   },
   "playbackRate": 1,
-  "durationSeconds": 8.542
+  "durationSeconds": 10.344
 }

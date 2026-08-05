@@ -30,9 +30,9 @@ if (probe.status !== 0) {
 }
 
 const duration = Number(probe.stdout.trim());
-if (!Number.isFinite(duration) || duration < 7 || duration > 9.2) {
+if (!Number.isFinite(duration) || duration < 9.5 || duration > 11.2) {
   throw new Error(
-    `Eliza voiceover duration must stay between 7.0 and 9.2 seconds; received ${duration}.`,
+    `Eliza voiceover duration must stay between 9.5 and 11.2 seconds; received ${duration}.`,
   );
 }
 

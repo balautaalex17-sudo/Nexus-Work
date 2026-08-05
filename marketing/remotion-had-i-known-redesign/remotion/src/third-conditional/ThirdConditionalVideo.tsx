@@ -23,33 +23,33 @@ export const ThirdConditionalVideo: React.FC<ThirdConditionalVideoProps> = ({
   >
     <PaperBackground />
 
-    <Sequence name="Scene 1 - hook" durationInFrames={39}>
+    <Sequence name="Scene 1 - hook" durationInFrames={60}>
       <HookScene />
     </Sequence>
-    <Sequence name="Scene 2 - choose A or B" from={33} durationInFrames={79}>
+    <Sequence name="Scene 2 - choose A or B" from={42} durationInFrames={70}>
       <ChoiceScene />
     </Sequence>
-    <Sequence name="Scene 3 - test the structures" from={99} durationInFrames={79}>
+    <Sequence name="Scene 3 - test the structures" from={96} durationInFrames={118}>
       <TestScene />
     </Sequence>
-    <Sequence name="Scene 4 - reveal B" from={168} durationInFrames={46}>
+    <Sequence name="Scene 4 - reveal B" from={195} durationInFrames={73}>
       <RevealScene />
     </Sequence>
-    <Sequence name="Scene 5 - explain the pattern" from={202} durationInFrames={75}>
+    <Sequence name="Scene 5 - explain the pattern" from={240} durationInFrames={104}>
       <PatternScene />
     </Sequence>
-    <Sequence name="Scene 6 - final takeaway" from={270} durationInFrames={27}>
+    <Sequence name="Scene 6 - final takeaway" from={344} durationInFrames={52}>
       <TakeawayScene />
     </Sequence>
 
     <Sequence
       name="Natural Eliza narration"
-      from={2}
-      durationInFrames={257}
+      from={12}
+      durationInFrames={312}
       layout="none"
     >
       <Audio
-        name="Eliza narration at original pace"
+        name="Eliza narration at native slow pace"
         src={staticFile("audio/third-conditional-eliza-voiceover.mp3")}
         volume={1.08}
       />
@@ -58,7 +58,7 @@ export const ThirdConditionalVideo: React.FC<ThirdConditionalVideoProps> = ({
       name="Restrained paper timeline sound design"
       src={staticFile("audio/third-conditional-paper-timeline.wav")}
       volume={(frame) =>
-        interpolate(frame, [0, 6, 250, 264, 292, 296], [0.26, 0.32, 0.32, 0.42, 0.42, 0], {
+        interpolate(frame, [0, 9, 330, 348, 390, 395], [0.24, 0.3, 0.3, 0.38, 0.38, 0], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         })

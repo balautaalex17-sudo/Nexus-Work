@@ -9,7 +9,7 @@ const settle = Easing.bezier(0.22, 1, 0.36, 1);
 
 export const PatternScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const exitOpacity = interpolate(frame, [61, 68], [1, 0], {
+  const exitOpacity = interpolate(frame, [88, 103], [1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -31,7 +31,7 @@ export const PatternScene: React.FC = () => {
           letterSpacing: 2.8,
           textAlign: "center",
           opacity:
-            interpolate(frame, [2, 8], [0, 1], {
+            interpolate(frame, [2, 12], [0, 1], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             }) * exitOpacity,
@@ -48,11 +48,11 @@ export const PatternScene: React.FC = () => {
           top: 455,
           width: layout.contentWidth,
           opacity:
-            interpolate(frame, [2, 8], [0, 1], {
+            interpolate(frame, [2, 12], [0, 1], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             }) * exitOpacity,
-          translate: interpolate(frame, [0, 14, 61, 68], ["0px -28px", "0px 0px", "0px 0px", "0px -20px"], {
+          translate: interpolate(frame, [0, 20, 88, 103], ["0px -28px", "0px 0px", "0px 0px", "0px -20px"], {
             easing: settle,
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
@@ -93,7 +93,7 @@ export const PatternScene: React.FC = () => {
           strokeLinecap="round"
           pathLength="1"
           strokeDasharray="1"
-          strokeDashoffset={1 - interpolate(frame, [20, 31], [0, 1], {
+          strokeDashoffset={1 - interpolate(frame, [23, 41], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           })}
@@ -105,7 +105,7 @@ export const PatternScene: React.FC = () => {
           strokeWidth="5"
           strokeLinecap="round"
           strokeLinejoin="round"
-          opacity={interpolate(frame, [28, 32], [0, 1], {
+          opacity={interpolate(frame, [37, 45], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           })}
@@ -120,11 +120,11 @@ export const PatternScene: React.FC = () => {
           top: 865,
           width: layout.contentWidth,
           opacity:
-            interpolate(frame, [12, 20], [0, 1], {
+            interpolate(frame, [30, 42], [0, 1], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             }) * exitOpacity,
-          translate: interpolate(frame, [10, 24, 61, 68], ["0px 28px", "0px 0px", "0px 0px", "0px 20px"], {
+          translate: interpolate(frame, [28, 48, 88, 103], ["0px 28px", "0px 0px", "0px 0px", "0px 20px"], {
             easing: settle,
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",

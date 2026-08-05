@@ -74,7 +74,7 @@ const encode = spawnSync(
     "-ar",
     "48000",
     "-t",
-    "9.900",
+    "13.200",
     "-movflags",
     "+faststart",
     output,
@@ -115,8 +115,8 @@ if (
   video.width !== 1080 ||
   video.height !== 1920 ||
   video.r_frame_rate !== "30/1" ||
-  Number(video.nb_frames) !== 297 ||
-  Math.abs(duration - 9.9) > 0.011
+  Number(video.nb_frames) !== 396 ||
+  Math.abs(duration - 13.2) > 0.011
 ) {
   throw new Error(`Final export failed validation: ${probe.stdout}`);
 }
