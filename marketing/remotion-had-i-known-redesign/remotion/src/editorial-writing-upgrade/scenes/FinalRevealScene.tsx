@@ -12,8 +12,8 @@ export const FinalRevealScene: React.FC<EditorialWritingUpgradeProps> = (
   props,
 ) => {
   const frame = useCurrentFrame();
-  const reveal = editorialProgress(frame, 3, 17);
-  const exit = editorialProgress(frame, 44, 52);
+  const reveal = editorialProgress(frame, 4, 32);
+  const exit = editorialProgress(frame, 58, 66);
 
   return (
     <div style={{ position: "absolute", inset: 0, opacity: 1 - exit }}>

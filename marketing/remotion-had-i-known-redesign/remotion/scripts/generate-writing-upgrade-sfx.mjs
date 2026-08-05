@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
 const sampleRate = 48_000;
-const duration = 9.8;
+const duration = 12.4;
 const channels = 2;
 const frameCount = Math.round(sampleRate * duration);
 const left = new Float64Array(frameCount);
@@ -128,14 +128,14 @@ for (const [frequency, level, pan] of [
 
 // Hook punctuation and the weak-sentence blocks arriving.
 addConfirmation(0.08, 0.055);
-addPaper({ start: 1.18, length: 0.42, level: 0.035, pan: -0.12 });
-addClick(1.38, 0.038, -0.2);
-addClick(1.55, 0.032, 0.18);
+addPaper({ start: 2.02, length: 0.42, level: 0.035, pan: -0.12 });
+addClick(2.22, 0.038, -0.2);
+addClick(2.39, 0.032, 0.18);
 
 // Controlled filler removal and the sentence closing its gap.
-addPaper({ start: 3.02, length: 0.54, level: 0.064, pan: -0.28 });
+addPaper({ start: 3.82, length: 0.54, level: 0.064, pan: -0.28 });
 addTone({
-  start: 3.12,
+  start: 3.92,
   length: 0.46,
   frequency: 245,
   endFrequency: 170,
@@ -143,18 +143,18 @@ addTone({
   decay: 5,
   pan: -0.18,
 });
-addClick(3.78, 0.042, 0.04);
+addClick(4.72, 0.042, 0.04);
 
 // Vague wording inflates, compresses, then lands as “serious”.
 addPaper({
-  start: 4.48,
+  start: 5.28,
   length: 0.48,
   level: 0.041,
   pan: 0.12,
   brightness: 0.07,
 });
 addTone({
-  start: 4.52,
+  start: 5.32,
   length: 0.42,
   frequency: 122,
   endFrequency: 154,
@@ -162,18 +162,18 @@ addTone({
   pan: 0.08,
 });
 addTone({
-  start: 5.04,
+  start: 6.02,
   length: 0.28,
   frequency: 210,
   endFrequency: 105,
   level: 0.036,
   decay: 5,
 });
-addClick(5.48, 0.075, 0.12);
+addClick(6.4, 0.075, 0.12);
 
 // The thin “is” bridge gives way to the stronger verb.
 addTone({
-  start: 5.88,
+  start: 6.62,
   length: 0.36,
   frequency: 132,
   endFrequency: 116,
@@ -181,21 +181,21 @@ addTone({
   decay: 5,
   pan: -0.05,
 });
-addConfirmation(6.42, 0.09);
+addConfirmation(8.18, 0.09);
 
 // Final reconstruction and page-settle at the takeaway.
-addClick(7.08, 0.05, -0.1);
-addClick(7.18, 0.047, 0.1);
+addClick(8.84, 0.05, -0.1);
+addClick(8.97, 0.047, 0.1);
 addTone({
-  start: 7.22,
+  start: 9.04,
   length: 0.55,
   frequency: 262,
   endFrequency: 393,
   level: 0.018,
   decay: 4,
 });
-addPaper({ start: 8.61, length: 0.46, level: 0.035, pan: 0.02 });
-addConfirmation(9.08, 0.047);
+addPaper({ start: 10.92, length: 0.46, level: 0.035, pan: 0.02 });
+addConfirmation(11.48, 0.047);
 
 const bytesPerSample = 2;
 const dataSize = frameCount * channels * bytesPerSample;

@@ -138,7 +138,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition
       id="NexasEditorialWritingUpgrade"
       component={EditorialWritingUpgradeVideo}
-      durationInFrames={294}
+      durationInFrames={372}
       fps={30}
       width={1080}
       height={1920}
@@ -158,7 +158,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition
       id="NexasEditorialWritingUpgradeSafeArea"
       component={EditorialWritingUpgradeVideo}
-      durationInFrames={294}
+      durationInFrames={372}
       fps={30}
       width={1080}
       height={1920}

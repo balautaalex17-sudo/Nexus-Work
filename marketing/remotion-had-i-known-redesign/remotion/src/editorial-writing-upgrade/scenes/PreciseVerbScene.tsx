@@ -17,8 +17,8 @@ export const PreciseVerbScene: React.FC<EditorialWritingUpgradeProps> = ({
   preciseModifier,
 }) => {
   const frame = useCurrentFrame();
-  const strain = editorialProgress(frame, 0, 9);
-  const replace = editorialProgress(frame, 10, 27);
+  const strain = editorialProgress(frame, 0, 14);
+  const replace = editorialProgress(frame, 14, 49);
 
   return (
     <>
@@ -28,14 +28,14 @@ export const PreciseVerbScene: React.FC<EditorialWritingUpgradeProps> = ({
         color={colors.inkSoft}
         opacity={
           editorialProgress(frame, 0, 5) *
-          (1 - editorialProgress(frame, 7, 13))
+          (1 - editorialProgress(frame, 12, 22))
         }
       />
       <SceneLabel
         text="PRECISE VERB"
         top={560}
         color={colors.greenHover}
-        opacity={editorialProgress(frame, 13, 21)}
+        opacity={editorialProgress(frame, 25, 40)}
       />
       <EditorialBaseline
         top={895}

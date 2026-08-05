@@ -13,8 +13,17 @@
     "speakerBoost": true,
     "outputFormat": "MP3 44.1 kHz 128kbps"
   },
-  "playbackRate": 1,
+  "playbackRate": 0.95,
   "durationSeconds": 7.888938,
+  "compositionDurationSeconds": 12.4,
+  "compositionDurationFrames": 372,
+  "timelineStartsFrames": {
+    "hook": 0,
+    "removeFiller": 114,
+    "preciseWord": 153,
+    "preciseVerb": 198,
+    "finalSentence": 261
+  },
   "timelineFrames": {
     "hook": [0, 54],
     "removeFiller": [56, 79],

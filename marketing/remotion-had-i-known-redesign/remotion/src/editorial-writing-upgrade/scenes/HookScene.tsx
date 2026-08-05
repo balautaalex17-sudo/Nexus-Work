@@ -29,7 +29,7 @@ export const HookScene: React.FC<{ readonly thumbnailMode?: boolean }> = ({
       });
   const exit = thumbnailMode
     ? 0
-    : interpolate(frame, [30, 35], [0, 1], {
+    : interpolate(frame, [54, 60], [0, 1], {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
       });
