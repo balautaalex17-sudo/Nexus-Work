@@ -8,7 +8,7 @@
     "similarity_boost": 0.8,
     "style": 0.36,
     "use_speaker_boost": true,
-    "speed": 0.93
+    "speed": 0.84
   },
   "outputFormat": "MP3 44.1 kHz 128kbps",
   "playbackRate": 1,
@@ -17,28 +17,28 @@
       "id": "listen",
       "text": "Ready?",
       "file": "audio/connected-speech-jessica-vo-listen.mp3",
-      "durationSeconds": 0.696599,
+      "durationSeconds": 0.789478,
       "maxDurationSeconds": 0.83
     },
     {
       "id": "choice",
       "text": "A, or B?",
       "file": "audio/connected-speech-jessica-vo-choice.mp3",
-      "durationSeconds": 1.160998,
+      "durationSeconds": 1.300317,
       "maxDurationSeconds": 1.5
     },
     {
       "id": "decode",
       "text": "Hear it?",
       "file": "audio/connected-speech-jessica-vo-decode.mp3",
-      "durationSeconds": 0.743039,
+      "durationSeconds": 0.882358,
       "maxDurationSeconds": 1
     },
     {
       "id": "explanation",
       "text": "B! Should have... should've.",
       "file": "audio/connected-speech-jessica-vo-explanation.mp3",
-      "durationSeconds": 2.275556,
+      "durationSeconds": 2.600635,
       "maxDurationSeconds": 2.8
     }
   ]

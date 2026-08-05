@@ -18,7 +18,7 @@ const voiceSettings = {
   similarity_boost: 0.8,
   style: 0.36,
   use_speaker_boost: true,
-  speed: 0.93,
+  speed: 0.84,
 };
 const clips = [
   {
