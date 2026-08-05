@@ -208,6 +208,7 @@ export const RemotionRoot: React.FC = () => (
         voiceoverAudioFiles: {
           listen: "audio/connected-speech-jessica-vo-listen.mp3",
           choice: "audio/connected-speech-jessica-vo-choice.mp3",
+          decode: "audio/connected-speech-jessica-vo-decode.mp3",
           explanation: "audio/connected-speech-jessica-vo-explanation.mp3",
         },
         showSafeArea: false,
@@ -240,6 +241,7 @@ export const RemotionRoot: React.FC = () => (
         voiceoverAudioFiles: {
           listen: "audio/connected-speech-jessica-vo-listen.mp3",
           choice: "audio/connected-speech-jessica-vo-choice.mp3",
+          decode: "audio/connected-speech-jessica-vo-decode.mp3",
           explanation: "audio/connected-speech-jessica-vo-explanation.mp3",
         },
         showSafeArea: true,

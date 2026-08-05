@@ -267,6 +267,8 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Lessons learned
 
+- **Slower short-form TTS needs shorter copy, not stretched playback (2026-08-05).** Lower the native generation speed, reduce stability, and add purposeful punctuation for pitch variation, then shorten the cue until it fits its protected window. Verify isolated letter names with STT: an expressive `A...` became `uh`, while `A, or B?` kept the slower rising intonation and remained intelligible.
+
 - **Short-form voice generation should resume per cue (2026-08-05).** Generate and validate each scene clip independently, then reuse clips that already passed after a later cue fails; otherwise shortening one overlong line repays every successful TTS call. Keep protected listening, decision, and final reading holds silent instead of forcing narration into every visible scene.
 
 - **Sparse short-form mixes can make loudness normalization peak-limited (2026-08-05).** A 10-second voice-led edit with long quiet holds could not reach -18 LUFS while respecting -2 dBTP; FFmpeg silently changed the requested two-pass linear normalization to dynamic normalization and settled near -20 LUFS. Inspect the reported normalization type and true peak, target the achievable speech-safe level, and validate the already-created file instead of retrying the same normalizer.

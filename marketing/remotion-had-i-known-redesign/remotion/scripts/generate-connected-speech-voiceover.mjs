@@ -14,30 +14,36 @@ const voiceId = "cgSgspJ2msm6clMCkdW9";
 const voiceName = "Jessica - Playful, Bright, Warm";
 const modelId = "eleven_multilingual_v2";
 const voiceSettings = {
-  stability: 0.42,
-  similarity_boost: 0.78,
-  style: 0.12,
+  stability: 0.28,
+  similarity_boost: 0.8,
+  style: 0.36,
   use_speaker_boost: true,
-  speed: 1.1,
+  speed: 0.93,
 };
 const clips = [
   {
     id: "listen",
-    text: "Listen.",
+    text: "Ready?",
     file: "connected-speech-jessica-vo-listen.mp3",
-    maxDurationSeconds: 0.73,
+    maxDurationSeconds: 0.83,
   },
   {
     id: "choice",
-    text: "A or B?",
+    text: "A, or B?",
     file: "connected-speech-jessica-vo-choice.mp3",
+    maxDurationSeconds: 1.5,
+  },
+  {
+    id: "decode",
+    text: "Hear it?",
+    file: "connected-speech-jessica-vo-decode.mp3",
     maxDurationSeconds: 1,
   },
   {
     id: "explanation",
-    text: "B. Should have becomes should've.",
+    text: "B! Should have... should've.",
     file: "connected-speech-jessica-vo-explanation.mp3",
-    maxDurationSeconds: 2.7,
+    maxDurationSeconds: 2.8,
   },
 ];
 
@@ -102,7 +108,7 @@ for (const [index, clip] of clips.entries()) {
           text: clip.text,
           model_id: modelId,
           voice_settings: voiceSettings,
-          seed: 2026080504 + index,
+          seed: 2026080517 + index,
         }),
       },
     );

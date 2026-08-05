@@ -25,6 +25,7 @@ export const connectedSpeechSchema = z.object({
   voiceoverAudioFiles: z.object({
     listen: z.string(),
     choice: z.string(),
+    decode: z.string(),
     explanation: z.string(),
   }),
   showSafeArea: z.boolean(),

@@ -123,44 +123,56 @@ export const ConnectedSpeechVideo: React.FC<ConnectedSpeechProps> = (props) => (
     </Sequence>
     <Sequence
       name="Voice-over - Listening cue"
-      from={8}
-      durationInFrames={22}
+      from={5}
+      durationInFrames={25}
       layout="none"
     >
       <Audio
-        name="Jessica saying Listen"
+        name="Jessica asking Ready"
         src={staticFile(props.voiceoverAudioFiles.listen)}
-        volume={1.35}
+        volume={1}
       />
     </Sequence>
     <Sequence
       name="Voice-over - Choice cue"
-      from={82}
-      durationInFrames={30}
+      from={80}
+      durationInFrames={45}
       layout="none"
     >
       <Audio
         name="Jessica asking A or B"
         src={staticFile(props.voiceoverAudioFiles.choice)}
-        volume={0.98}
+        volume={1}
+      />
+    </Sequence>
+    <Sequence
+      name="Voice-over - Decode cue"
+      from={156}
+      durationInFrames={30}
+      layout="none"
+    >
+      <Audio
+        name="Jessica asking Hear it"
+        src={staticFile(props.voiceoverAudioFiles.decode)}
+        volume={1}
       />
     </Sequence>
     <Sequence
       name="Voice-over - Answer explanation"
       from={186}
-      durationInFrames={81}
+      durationInFrames={84}
       layout="none"
     >
       <Audio
         name="Jessica explaining the connected form"
         src={staticFile(props.voiceoverAudioFiles.explanation)}
-        volume={1.28}
+        volume={1}
       />
     </Sequence>
     <Audio
       name="Restrained connected speech sound design"
       src={staticFile("audio/connected-speech-sound-design.wav")}
-      volume={0.36}
+      volume={0.32}
     />
 
     {props.showSafeArea ? <SafeAreaOverlay /> : null}
