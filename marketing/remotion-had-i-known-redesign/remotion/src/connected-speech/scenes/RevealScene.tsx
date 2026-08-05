@@ -17,7 +17,7 @@ export const RevealScene: React.FC<RevealSceneProps> = (props) => {
   const frame = useCurrentFrame();
   const incorrect = editorialProgress(frame, 0, 4) * 0.62;
   const correct = editorialProgress(frame, 3, 10);
-  const exit = editorialProgress(frame, 35, 39);
+  const exit = editorialProgress(frame, 54, 60);
 
   return (
     <Interactive.Div

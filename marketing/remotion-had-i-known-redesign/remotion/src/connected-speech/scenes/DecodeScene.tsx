@@ -24,7 +24,7 @@ export const DecodeScene: React.FC<DecodeSceneProps> = ({
   const heard = editorialProgress(frame, 0, 6);
   const heardExit = editorialProgress(frame, 15, 22);
   const label = editorialProgress(frame, 38, 47);
-  const exit = editorialProgress(frame, 50, 54);
+  const exit = editorialProgress(frame, 69, 75);
 
   return (
     <Interactive.Div

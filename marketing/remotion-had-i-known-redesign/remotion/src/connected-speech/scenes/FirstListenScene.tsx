@@ -14,7 +14,7 @@ export const FirstListenScene: React.FC<FirstListenSceneProps> = ({
   fragments,
 }) => {
   const frame = useCurrentFrame();
-  const exit = editorialProgress(frame, 39, 45);
+  const exit = editorialProgress(frame, 54, 60);
 
   return (
     <Interactive.Div

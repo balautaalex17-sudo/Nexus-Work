@@ -18,7 +18,7 @@ export const ChoiceScene: React.FC<ChoiceSceneProps> = (props) => {
   const optionA = editorialProgress(frame, 0, 8);
   const optionB = editorialProgress(frame, 7, 15);
   const prompt = editorialProgress(frame, 18, 27);
-  const exit = editorialProgress(frame, 51, 57);
+  const exit = editorialProgress(frame, 84, 90);
 
   return (
     <Interactive.Div

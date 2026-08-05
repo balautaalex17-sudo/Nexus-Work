@@ -9,7 +9,7 @@ export const PrincipleScene: React.FC = () => {
   const secondLine = editorialProgress(frame, 7, 15);
   const transformation = editorialProgress(frame, 18, 27);
   const compression = editorialProgress(frame, 25, 36);
-  const exit = editorialProgress(frame, 41, 45);
+  const exit = editorialProgress(frame, 69, 75);
 
   return (
     <Interactive.Div

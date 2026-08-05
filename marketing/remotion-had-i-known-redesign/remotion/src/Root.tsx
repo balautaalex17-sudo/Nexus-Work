@@ -187,7 +187,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition
       id="NexasConnectedSpeechChallenge"
       component={ConnectedSpeechVideo}
-      durationInFrames={300}
+      durationInFrames={450}
       fps={30}
       width={1080}
       height={1920}
@@ -220,7 +220,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition
       id="NexasConnectedSpeechChallengeSafeArea"
       component={ConnectedSpeechVideo}
-      durationInFrames={300}
+      durationInFrames={450}
       fps={30}
       width={1080}
       height={1920}

@@ -70,7 +70,7 @@ const encode = spawnSync(
     "-ar",
     "48000",
     "-t",
-    "10.000",
+    "15.000",
     "-movflags",
     "+faststart",
     output,
@@ -113,8 +113,8 @@ if (
   video.height !== 1920 ||
   video.pix_fmt !== "yuv420p" ||
   video.r_frame_rate !== "30/1" ||
-  Number(video.nb_frames) !== 300 ||
-  Math.abs(duration - 10) > 0.011
+  Number(video.nb_frames) !== 450 ||
+  Math.abs(duration - 15) > 0.011
 ) {
   throw new Error(`Final connected-speech export failed validation: ${probe.stdout}`);
 }

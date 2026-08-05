@@ -17,7 +17,7 @@ export const HookScene: React.FC<HookSceneProps> = ({
   const settle = thumbnailMode ? 1 : editorialProgress(frame, 0, 7);
   const waveform = thumbnailMode ? 1 : editorialProgress(frame, 2, 8);
   const label = thumbnailMode ? 1 : editorialProgress(frame, 7, 13);
-  const exit = thumbnailMode ? 0 : editorialProgress(frame, 25, 30);
+  const exit = thumbnailMode ? 0 : editorialProgress(frame, 40, 45);
 
   return (
     <Interactive.Div

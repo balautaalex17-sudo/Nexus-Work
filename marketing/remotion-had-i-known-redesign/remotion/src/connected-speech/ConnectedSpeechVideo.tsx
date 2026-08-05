@@ -20,15 +20,15 @@ export const ConnectedSpeechVideo: React.FC<ConnectedSpeechProps> = (props) => (
 
     <Sequence
       name="Scene 1 - Immediate listening hook"
-      durationInFrames={30}
+      durationInFrames={45}
       premountFor={15}
     >
       <HookScene audioFile={props.fullAudioFile} />
     </Sequence>
     <Sequence
       name="Scene 2 - First audio attempt"
-      from={30}
-      durationInFrames={45}
+      from={45}
+      durationInFrames={60}
       premountFor={15}
     >
       <FirstListenScene
@@ -38,8 +38,8 @@ export const ConnectedSpeechVideo: React.FC<ConnectedSpeechProps> = (props) => (
     </Sequence>
     <Sequence
       name="Scene 3 - Choose the transcript"
-      from={75}
-      durationInFrames={57}
+      from={105}
+      durationInFrames={90}
       premountFor={15}
     >
       <ChoiceScene
@@ -53,8 +53,8 @@ export const ConnectedSpeechVideo: React.FC<ConnectedSpeechProps> = (props) => (
     </Sequence>
     <Sequence
       name="Scene 4 - Replay and decode"
-      from={132}
-      durationInFrames={54}
+      from={195}
+      durationInFrames={75}
       premountFor={15}
     >
       <DecodeScene
@@ -67,8 +67,8 @@ export const ConnectedSpeechVideo: React.FC<ConnectedSpeechProps> = (props) => (
     </Sequence>
     <Sequence
       name="Scene 5 - Correct interpretation"
-      from={186}
-      durationInFrames={39}
+      from={270}
+      durationInFrames={60}
       premountFor={15}
     >
       <RevealScene
@@ -82,16 +82,16 @@ export const ConnectedSpeechVideo: React.FC<ConnectedSpeechProps> = (props) => (
     </Sequence>
     <Sequence
       name="Scene 6 - Listening principle"
-      from={225}
-      durationInFrames={45}
+      from={330}
+      durationInFrames={75}
       premountFor={15}
     >
       <PrincipleScene />
     </Sequence>
     <Sequence
       name="Scene 7 - Final takeaway"
-      from={270}
-      durationInFrames={30}
+      from={405}
+      durationInFrames={45}
       premountFor={15}
     >
       <TakeawayScene />
@@ -99,7 +99,7 @@ export const ConnectedSpeechVideo: React.FC<ConnectedSpeechProps> = (props) => (
 
     <Sequence
       name="Natural full phrase"
-      from={30}
+      from={45}
       durationInFrames={42}
       layout="none"
     >
@@ -111,7 +111,7 @@ export const ConnectedSpeechVideo: React.FC<ConnectedSpeechProps> = (props) => (
     </Sequence>
     <Sequence
       name="Isolated connected phrase replay"
-      from={136}
+      from={201}
       durationInFrames={18}
       layout="none"
     >
@@ -135,7 +135,7 @@ export const ConnectedSpeechVideo: React.FC<ConnectedSpeechProps> = (props) => (
     </Sequence>
     <Sequence
       name="Voice-over - Choice cue"
-      from={80}
+      from={132}
       durationInFrames={45}
       layout="none"
     >
@@ -147,7 +147,7 @@ export const ConnectedSpeechVideo: React.FC<ConnectedSpeechProps> = (props) => (
     </Sequence>
     <Sequence
       name="Voice-over - Decode cue"
-      from={156}
+      from={230}
       durationInFrames={30}
       layout="none"
     >
@@ -159,7 +159,7 @@ export const ConnectedSpeechVideo: React.FC<ConnectedSpeechProps> = (props) => (
     </Sequence>
     <Sequence
       name="Voice-over - Answer explanation"
-      from={186}
+      from={270}
       durationInFrames={84}
       layout="none"
     >

@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
 const sampleRate = 48_000;
-const duration = 10;
+const duration = 15;
 const channels = 2;
 const frameCount = Math.round(sampleRate * duration);
 const left = new Float64Array(frameCount);
@@ -136,17 +136,17 @@ addTone({
   level: 0.012,
   decay: 7,
 });
-addPaper({ start: 2.52, length: 0.38, level: 0.028, pan: -0.16 });
-addPaper({ start: 2.7, length: 0.38, level: 0.026, pan: 0.16 });
-addClick(4.42, 0.044, -0.05);
-addCompression(5.12);
-addClick(5.72, 0.052, 0.06);
-addClick(6.22, 0.04, -0.12);
-addConfirmation(6.4, 0.062);
-addPaper({ start: 7.53, length: 0.34, level: 0.022, pan: 0.02 });
-addClick(8.22, 0.028, 0);
-addPaper({ start: 9.02, length: 0.42, level: 0.026, pan: 0 });
-addConfirmation(9.23, 0.033);
+addPaper({ start: 3.52, length: 0.38, level: 0.028, pan: -0.16 });
+addPaper({ start: 3.7, length: 0.38, level: 0.026, pan: 0.16 });
+addClick(6.52, 0.044, -0.05);
+addCompression(7.22);
+addClick(7.9, 0.052, 0.06);
+addClick(8.82, 0.04, -0.12);
+addConfirmation(9.02, 0.062);
+addPaper({ start: 11.03, length: 0.34, level: 0.022, pan: 0.02 });
+addClick(12.22, 0.028, 0);
+addPaper({ start: 13.52, length: 0.42, level: 0.026, pan: 0 });
+addConfirmation(13.73, 0.033);
 
 const bytesPerSample = 2;
 const dataSize = frameCount * channels * bytesPerSample;
