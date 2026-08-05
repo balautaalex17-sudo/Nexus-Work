@@ -36,6 +36,7 @@
     "sfx:third-conditional": "node scripts/generate-third-conditional-audio.mjs",
     "sfx:connected-speech": "node scripts/generate-connected-speech-sfx.mjs",
     "sfx:recognition-recall": "node scripts/generate-recognition-recall-audio.mjs",
+    "voiceover:recognition-recall": "node scripts/generate-recognition-recall-voiceover.mjs",
     "voice:connected-speech": "node scripts/generate-connected-speech-voice.mjs",
     "voiceover:connected-speech": "node scripts/generate-connected-speech-voiceover.mjs",
     "verify:connected-speech-voice": "node scripts/verify-connected-speech-voice.mjs",
@@ -58,7 +59,7 @@
     "render:recognition-recall": "remotion render src/index.ts NexasRecognitionRecallArchive renders/nexas-recognition-recall-master.mp4 --codec=h264 --video-bitrate=10M --max-rate=14M --buffer-size=20M --x264-preset=slow --audio-codec=aac --audio-bitrate=192k --concurrency=1 --delay-render-timeout=120000",
     "finalize:recognition-recall": "node scripts/finalize-recognition-recall.mjs",
     "thumbnail:recognition-recall": "remotion still src/index.ts NexasRecognitionRecallThumbnail renders/nexas-recognition-recall-thumbnail.png --image-format=png",
-    "deliver:recognition-recall": "npm run sfx:recognition-recall && npm run lint && npm run render:recognition-recall && npm run finalize:recognition-recall && npm run thumbnail:recognition-recall",
+    "deliver:recognition-recall": "npm run voiceover:recognition-recall && npm run sfx:recognition-recall && npm run lint && npm run render:recognition-recall && npm run finalize:recognition-recall && npm run thumbnail:recognition-recall",
     "finalize": "node scripts/finalize.mjs",
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc"

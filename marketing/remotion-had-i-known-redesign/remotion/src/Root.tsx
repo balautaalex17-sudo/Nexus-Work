@@ -20,7 +20,10 @@ import {
 import { connectedSpeechSchema } from "./connected-speech/content";
 import { RecognitionRecallVideo } from "./recognition-recall/RecognitionRecallVideo";
 import { RecognitionRecallThumbnail } from "./recognition-recall/RecognitionRecallThumbnail";
-import { recognitionRecallSchema } from "./recognition-recall/content";
+import {
+  recognitionRecallSchema,
+  recognitionRecallTotalFrames,
+} from "./recognition-recall/content";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -259,7 +262,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition
       id="NexasRecognitionRecallArchive"
       component={RecognitionRecallVideo}
-      durationInFrames={306}
+      durationInFrames={recognitionRecallTotalFrames}
       fps={30}
       width={1080}
       height={1920}
@@ -281,7 +284,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition
       id="NexasRecognitionRecallArchiveSafeArea"
       component={RecognitionRecallVideo}
-      durationInFrames={306}
+      durationInFrames={recognitionRecallTotalFrames}
       fps={30}
       width={1080}
       height={1920}

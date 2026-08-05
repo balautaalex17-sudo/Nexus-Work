@@ -17,7 +17,7 @@ export const ExposureScene: React.FC<RecognitionRecallProps> = ({
   const frame = useCurrentFrame();
   const contentIn = sceneProgress(frame, 0, 7);
   const ambiguityIn = sceneProgress(frame, 7, 17);
-  const placement = sceneProgress(frame, 24, 38);
+  const placement = sceneProgress(frame, 54, 67);
 
   return (
     <PaperCanvas name="First exposure: visible definition">
@@ -125,7 +125,9 @@ export const ExposureScene: React.FC<RecognitionRecallProps> = ({
 
       <MemoryArchive
         top={1260}
-        drawerOpen={sceneProgress(frame, 20, 27) * (1 - sceneProgress(frame, 34, 39))}
+        drawerOpen={
+          sceneProgress(frame, 49, 56) * (1 - sceneProgress(frame, 64, 70))
+        }
       />
     </PaperCanvas>
   );

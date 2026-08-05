@@ -1,0 +1,84 @@
+{
+  "provider": "ElevenLabs API",
+  "voiceId": "cgSgspJ2msm6clMCkdW9",
+  "voiceName": "Jessica - Playful, Bright, Warm",
+  "model": "eleven_multilingual_v2",
+  "script": "Why can you recognise a word... but not produce it? Equivocal means unclear. Seeing it is recognition. Producing it is recall. Recognition is not recall. Build the path: unclear... avoiding a definite answer... equivocal response. Use it. Retrieve it. Revisit it.",
+  "settings": {
+    "stability": 0.38,
+    "similarity_boost": 0.75,
+    "style": 0.34,
+    "use_speaker_boost": true,
+    "speed": 0.82
+  },
+  "outputFormat": "MP3 44.1 kHz 128kbps",
+  "playbackRate": 1,
+  "durationSeconds": 23.684354,
+  "detectedSilences": [
+    {
+      "startSeconds": 1.453969,
+      "endSeconds": 1.971021,
+      "durationSeconds": 0.517
+    },
+    {
+      "startSeconds": 2.778396,
+      "endSeconds": 3.683198,
+      "durationSeconds": 0.905
+    },
+    {
+      "startSeconds": 5.361224,
+      "endSeconds": 6.033026,
+      "durationSeconds": 0.672
+    },
+    {
+      "startSeconds": 7.461802,
+      "endSeconds": 8.405802,
+      "durationSeconds": 0.944
+    },
+    {
+      "startSeconds": 9.978917,
+      "endSeconds": 10.643417,
+      "durationSeconds": 0.665
+    },
+    {
+      "startSeconds": 12.298135,
+      "endSeconds": 13.192547,
+      "durationSeconds": 0.894
+    },
+    {
+      "startSeconds": 14.030542,
+      "endSeconds": 14.618552,
+      "durationSeconds": 0.588
+    },
+    {
+      "startSeconds": 15.242604,
+      "endSeconds": 15.966635,
+      "durationSeconds": 0.724
+    },
+    {
+      "startSeconds": 17.480094,
+      "endSeconds": 18.364776,
+      "durationSeconds": 0.885
+    },
+    {
+      "startSeconds": 19.594479,
+      "endSeconds": 20.377083,
+      "durationSeconds": 0.783
+    },
+    {
+      "startSeconds": 20.807802,
+      "endSeconds": 21.53575,
+      "durationSeconds": 0.728
+    },
+    {
+      "startSeconds": 22.106786,
+      "endSeconds": 22.806734,
+      "durationSeconds": 0.7
+    },
+    {
+      "startSeconds": 23.43038,
+      "endSeconds": 23.7,
+      "durationSeconds": 0.27
+    }
+  ]
+}

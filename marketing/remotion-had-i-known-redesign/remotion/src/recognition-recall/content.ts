@@ -15,14 +15,14 @@ export type RecognitionRecallProps = z.infer<
 >;
 
 export const recognitionRecallDurations = {
-  hook: 36,
-  exposure: 39,
-  recognition: 36,
-  failure: 42,
-  distinction: 33,
-  retrieval: 54,
-  context: 30,
-  takeaway: 36,
+  hook: 100,
+  exposure: 70,
+  recognition: 60,
+  failure: 66,
+  distinction: 66,
+  retrieval: 184,
+  context: 57,
+  takeaway: 96,
 } as const;
 
 export const recognitionRecallTotalFrames = Object.values(

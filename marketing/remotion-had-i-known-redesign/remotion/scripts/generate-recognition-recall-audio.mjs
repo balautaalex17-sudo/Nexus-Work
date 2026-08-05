@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
 const sampleRate = 48_000;
-const duration = 10.2;
+const duration = 23.3;
 const channels = 2;
 const frameCount = Math.round(sampleRate * duration);
 const left = new Float64Array(frameCount);
@@ -133,50 +133,50 @@ for (let index = 0; index < frameCount; index++) {
 }
 
 // Hook card arrives, then disappears into storage.
-addPaperSlide(0.02, 0.44, 0.22, true);
-addPaperSlide(0.57, 0.52, -0.12, false);
-addSoftClick(1.08, -0.06, false);
+addPaperSlide(0.02, 0.56, 0.22, true);
+addPaperSlide(2.22, 0.64, -0.12, false);
+addSoftClick(3.02, -0.06, false);
 
 // Exposure, the ambiguous fork, and archive placement.
-addPaperSlide(1.24, 0.34, 0, true);
-addSoftClick(1.67, -0.15, true);
-addSoftClick(1.72, 0.15, true);
-addPaperSlide(2.17, 0.36, -0.04, false);
-addSoftClick(2.43, 0, false);
+addPaperSlide(3.38, 0.42, 0, true);
+addSoftClick(4.15, -0.15, true);
+addSoftClick(4.22, 0.15, true);
+addPaperSlide(5.02, 0.46, -0.04, false);
+addSoftClick(5.48, 0, false);
 
 // Recognition is easy while the drawer and card remain open.
-addPaperSlide(2.58, 0.3, 0.05, true);
-addSoftClick(3.18, 0, false);
+addPaperSlide(5.75, 0.4, 0.05, true);
+addSoftClick(6.72, 0, false);
 
 // Recall begins, searches, then stalls without a comedic failure sting.
-addSoftClick(3.88, -0.04, true);
-addPaperSlide(4.08, 0.56, -0.1, true);
-addSoftClick(4.79, 0, true);
+addSoftClick(7.8, -0.04, true);
+addPaperSlide(8.42, 0.68, -0.1, true);
+addSoftClick(9.58, 0, true);
 
 // Comparison beat.
-addSoftClick(5.2, -0.18, false);
-addSoftClick(5.55, 0.18, true);
+addSoftClick(10.02, -0.18, false);
+addSoftClick(11.14, 0.18, true);
 
 // Three retrieval cues build one continuous route.
-addSoftClick(6.43, -0.22, false);
-addSoftClick(6.84, 0.2, false);
-addSoftClick(7.22, -0.14, false);
-addPaperSlide(7.46, 0.5, 0.05, true);
-addConfirmation(7.86);
+addSoftClick(13.5, -0.22, false);
+addSoftClick(14.5, 0.2, false);
+addSoftClick(16.4, -0.14, false);
+addPaperSlide(17.1, 0.62, 0.05, true);
+addConfirmation(17.62);
 
 // A second context creates a new branch, then the archive settles.
-addPaperSlide(8.12, 0.48, 0.16, true);
-addSoftClick(8.66, 0.12, false);
+addPaperSlide(18.26, 0.56, 0.16, true);
+addSoftClick(18.86, 0.12, false);
 addTone({
-  start: 9.08,
-  length: 0.7,
+  start: 21.12,
+  length: 0.82,
   frequency: 220,
   endFrequency: 278,
   level: 0.024,
   decay: 4.4,
 });
-addPaperSlide(9.62, 0.4, 0, false);
-addSoftClick(10.02, 0, false);
+addPaperSlide(22.26, 0.5, 0, false);
+addSoftClick(22.92, 0, false);
 
 let peak = 0;
 for (let index = 0; index < frameCount; index++) {

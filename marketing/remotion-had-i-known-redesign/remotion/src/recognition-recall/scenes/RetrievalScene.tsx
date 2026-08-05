@@ -23,10 +23,10 @@ export const RetrievalScene: React.FC<RecognitionRecallProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const sentenceIn = sceneProgress(frame, 0, 7);
-  const pathIn = sceneProgress(frame, 3, 28);
-  const wordIn = sceneProgress(frame, 23, 29);
-  const travel = sceneProgress(frame, 27, 43);
-  const completed = sceneProgress(frame, 40, 45);
+  const pathIn = sceneProgress(frame, 7, 157);
+  const wordIn = sceneProgress(frame, 140, 149);
+  const travel = sceneProgress(frame, 146, 171);
+  const completed = sceneProgress(frame, 168, 176);
 
   return (
     <PaperCanvas name="Active retrieval: path completed">
@@ -87,7 +87,7 @@ export const RetrievalScene: React.FC<RecognitionRecallProps> = ({
         top={1172}
         width={286}
         active
-        opacity={sceneProgress(frame, 4, 10)}
+        opacity={sceneProgress(frame, 39, 48)}
       >
         {retrievalCues[0]}
       </CueCard>
@@ -96,7 +96,7 @@ export const RetrievalScene: React.FC<RecognitionRecallProps> = ({
         top={968}
         width={290}
         active
-        opacity={sceneProgress(frame, 10, 16)}
+        opacity={sceneProgress(frame, 70, 80)}
       >
         {retrievalCues[1]}
       </CueCard>
@@ -105,7 +105,7 @@ export const RetrievalScene: React.FC<RecognitionRecallProps> = ({
         top={760}
         width={360}
         active
-        opacity={sceneProgress(frame, 16, 22)}
+        opacity={sceneProgress(frame, 128, 139)}
       >
         {retrievalCues[2]}
       </CueCard>

@@ -4,7 +4,9 @@ import { dirname, resolve } from "node:path";
 
 const input = resolve("renders/nexas-recognition-recall-master.mp4");
 const output = resolve("renders/nexas-recognition-recall-final.mp4");
-const loudnessTarget = "I=-21:TP=-2:LRA=9";
+const durationSeconds = 23.3;
+const expectedFrames = 699;
+const loudnessTarget = "I=-20:TP=-2:LRA=9";
 
 const analysis = spawnSync(
   "ffmpeg",
@@ -70,7 +72,7 @@ const encode = spawnSync(
     "-ar",
     "48000",
     "-t",
-    "10.200",
+    durationSeconds.toFixed(3),
     "-movflags",
     "+faststart",
     output,
@@ -113,8 +115,8 @@ if (
   video.height !== 1920 ||
   video.pix_fmt !== "yuv420p" ||
   video.r_frame_rate !== "30/1" ||
-  Number(video.nb_frames) !== 306 ||
-  Math.abs(outputDuration - 10.2) > 0.011
+  Number(video.nb_frames) !== expectedFrames ||
+  Math.abs(outputDuration - durationSeconds) > 0.011
 ) {
   throw new Error(`Recognition-recall export failed validation: ${probe.stdout}`);
 }
@@ -149,7 +151,7 @@ const integratedLoudness = Number(finalLevels.input_i);
 const truePeak = Number(finalLevels.input_tp);
 
 if (
-  Math.abs(integratedLoudness - -21) > 0.8 ||
+  Math.abs(integratedLoudness - -20) > 0.8 ||
   !Number.isFinite(truePeak) ||
   truePeak > -1.5
 ) {
