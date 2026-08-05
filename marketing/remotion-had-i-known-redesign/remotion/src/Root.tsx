@@ -18,6 +18,9 @@ import {
   ConnectedSpeechVideo,
 } from "./connected-speech/ConnectedSpeechVideo";
 import { connectedSpeechSchema } from "./connected-speech/content";
+import { RecognitionRecallVideo } from "./recognition-recall/RecognitionRecallVideo";
+import { RecognitionRecallThumbnail } from "./recognition-recall/RecognitionRecallThumbnail";
+import { recognitionRecallSchema } from "./recognition-recall/content";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -252,6 +255,57 @@ export const RemotionRoot: React.FC = () => (
       component={ConnectedSpeechThumbnail}
       width={1080}
       height={1920}
+    />
+    <Composition
+      id="NexasRecognitionRecallArchive"
+      component={RecognitionRecallVideo}
+      durationInFrames={306}
+      fps={30}
+      width={1080}
+      height={1920}
+      schema={recognitionRecallSchema}
+      defaultProps={{
+        word: "EQUIVOCAL",
+        definition: "unclear or open to more than one interpretation",
+        primarySentenceLead: "Her response was deliberately",
+        secondarySentenceLead: "The spokesperson gave an",
+        secondaryCollocation: "equivocal answer",
+        retrievalCues: [
+          "unclear",
+          "avoiding a definite answer",
+          "equivocal response",
+        ],
+        showSafeArea: false,
+      }}
+    />
+    <Composition
+      id="NexasRecognitionRecallArchiveSafeArea"
+      component={RecognitionRecallVideo}
+      durationInFrames={306}
+      fps={30}
+      width={1080}
+      height={1920}
+      schema={recognitionRecallSchema}
+      defaultProps={{
+        word: "EQUIVOCAL",
+        definition: "unclear or open to more than one interpretation",
+        primarySentenceLead: "Her response was deliberately",
+        secondarySentenceLead: "The spokesperson gave an",
+        secondaryCollocation: "equivocal answer",
+        retrievalCues: [
+          "unclear",
+          "avoiding a definite answer",
+          "equivocal response",
+        ],
+        showSafeArea: true,
+      }}
+    />
+    <Still
+      id="NexasRecognitionRecallThumbnail"
+      component={RecognitionRecallThumbnail}
+      width={1080}
+      height={1920}
+      defaultProps={{ word: "EQUIVOCAL" }}
     />
   </>
 );

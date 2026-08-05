@@ -267,6 +267,8 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Lessons learned
 
+- **Full-frame freeze detection can misclassify small but meaningful motion (2026-08-05).** A `-45 dB` threshold called moving archive cards and path strokes frozen because they occupied little of the 1080 × 1920 canvas. Pair encoded-video contact sheets with a stricter `-60 dB` freeze check so subtle explanatory motion is not confused with a genuinely static hold.
+
 - **Slower short-form TTS needs shorter copy, not stretched playback (2026-08-05).** Lower the native generation speed, reduce stability, and add purposeful punctuation for pitch variation, then shorten the cue until it fits its protected window. Verify isolated letter names with STT: an expressive `A...` became `uh`, while `A, or B?` kept the slower rising intonation and remained intelligible.
 
 - **Short-form voice generation should resume per cue (2026-08-05).** Generate and validate each scene clip independently, then reuse clips that already passed after a later cue fails; otherwise shortening one overlong line repays every successful TTS call. Keep protected listening, decision, and final reading holds silent instead of forcing narration into every visible scene.
