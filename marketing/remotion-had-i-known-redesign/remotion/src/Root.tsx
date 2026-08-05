@@ -8,6 +8,11 @@ import { OnlyThenVideo } from "./only-then/OnlyThenVideo";
 import { OnlyThenCover } from "./only-then/OnlyThenCover";
 import { MakeAMistakeVideo } from "./make-a-mistake/MakeAMistakeVideo";
 import { ThirdConditionalVideo } from "./third-conditional/ThirdConditionalVideo";
+import {
+  EditorialWritingUpgradeThumbnail,
+  EditorialWritingUpgradeVideo,
+} from "./editorial-writing-upgrade/EditorialWritingUpgradeVideo";
+import { editorialWritingUpgradeSchema } from "./editorial-writing-upgrade/content";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -124,6 +129,52 @@ export const RemotionRoot: React.FC = () => (
       width={1080}
       height={1920}
       defaultProps={{ showSafeArea: true }}
+    />
+    <Composition
+      id="NexasEditorialWritingUpgrade"
+      component={EditorialWritingUpgradeVideo}
+      durationInFrames={294}
+      fps={30}
+      width={1080}
+      height={1920}
+      schema={editorialWritingUpgradeSchema}
+      defaultProps={{
+        filler: "I think",
+        subject: "pollution",
+        weakVerb: "is",
+        article: "a",
+        vagueModifier: "very big",
+        noun: "problem",
+        preciseVerb: "poses",
+        preciseModifier: "serious",
+        showSafeArea: false,
+      }}
+    />
+    <Composition
+      id="NexasEditorialWritingUpgradeSafeArea"
+      component={EditorialWritingUpgradeVideo}
+      durationInFrames={294}
+      fps={30}
+      width={1080}
+      height={1920}
+      schema={editorialWritingUpgradeSchema}
+      defaultProps={{
+        filler: "I think",
+        subject: "pollution",
+        weakVerb: "is",
+        article: "a",
+        vagueModifier: "very big",
+        noun: "problem",
+        preciseVerb: "poses",
+        preciseModifier: "serious",
+        showSafeArea: true,
+      }}
+    />
+    <Still
+      id="NexasEditorialWritingUpgradeThumbnail"
+      component={EditorialWritingUpgradeThumbnail}
+      width={1080}
+      height={1920}
     />
   </>
 );
