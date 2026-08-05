@@ -1,5 +1,5 @@
 import { Audio } from "@remotion/media";
-import { AbsoluteFill, Sequence, staticFile } from "remotion";
+import { AbsoluteFill, interpolate, Sequence, staticFile } from "remotion";
 import { colors } from "../theme";
 import { PaperBackground } from "./components/PaperBackground";
 import { SafeAreaOverlay } from "./components/SafeAreaOverlay";
@@ -29,23 +29,40 @@ export const ThirdConditionalVideo: React.FC<ThirdConditionalVideoProps> = ({
     <Sequence name="Scene 2 - choose A or B" from={33} durationInFrames={79}>
       <ChoiceScene />
     </Sequence>
-    <Sequence name="Scene 3 - test the structures" from={100} durationInFrames={79}>
+    <Sequence name="Scene 3 - test the structures" from={99} durationInFrames={79}>
       <TestScene />
     </Sequence>
-    <Sequence name="Scene 4 - reveal B" from={171} durationInFrames={50}>
+    <Sequence name="Scene 4 - reveal B" from={168} durationInFrames={46}>
       <RevealScene />
     </Sequence>
-    <Sequence name="Scene 5 - explain the pattern" from={219} durationInFrames={58}>
+    <Sequence name="Scene 5 - explain the pattern" from={202} durationInFrames={75}>
       <PatternScene />
     </Sequence>
     <Sequence name="Scene 6 - final takeaway" from={270} durationInFrames={27}>
       <TakeawayScene />
     </Sequence>
 
+    <Sequence
+      name="Natural Eliza narration"
+      from={2}
+      durationInFrames={257}
+      layout="none"
+    >
+      <Audio
+        name="Eliza narration at original pace"
+        src={staticFile("audio/third-conditional-eliza-voiceover.mp3")}
+        volume={1.08}
+      />
+    </Sequence>
     <Audio
       name="Restrained paper timeline sound design"
       src={staticFile("audio/third-conditional-paper-timeline.wav")}
-      volume={0.62}
+      volume={(frame) =>
+        interpolate(frame, [0, 6, 250, 264, 292, 296], [0.26, 0.32, 0.32, 0.42, 0.42, 0], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })
+      }
     />
     <SafeAreaOverlay show={showSafeArea} />
   </AbsoluteFill>

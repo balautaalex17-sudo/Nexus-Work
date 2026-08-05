@@ -9,7 +9,7 @@ const settle = Easing.bezier(0.22, 1, 0.36, 1);
 
 export const PatternScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const exitOpacity = interpolate(frame, [48, 54], [1, 0], {
+  const exitOpacity = interpolate(frame, [61, 68], [1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -52,7 +52,7 @@ export const PatternScene: React.FC = () => {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             }) * exitOpacity,
-          translate: interpolate(frame, [0, 14, 48, 54], ["0px -28px", "0px 0px", "0px 0px", "0px -20px"], {
+          translate: interpolate(frame, [0, 14, 61, 68], ["0px -28px", "0px 0px", "0px 0px", "0px -20px"], {
             easing: settle,
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
@@ -124,7 +124,7 @@ export const PatternScene: React.FC = () => {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             }) * exitOpacity,
-          translate: interpolate(frame, [10, 24, 48, 54], ["0px 28px", "0px 0px", "0px 0px", "0px 20px"], {
+          translate: interpolate(frame, [10, 24, 61, 68], ["0px 28px", "0px 0px", "0px 0px", "0px 20px"], {
             easing: settle,
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",

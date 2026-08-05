@@ -33,6 +33,7 @@
     "sfx:only-then": "node scripts/generate-only-then-audio.mjs",
     "sfx:collocation": "node scripts/generate-collocation-sound.mjs",
     "sfx:third-conditional": "node scripts/generate-third-conditional-audio.mjs",
+    "voice:third-conditional": "node scripts/verify-third-conditional-voiceover.mjs",
     "render": "remotion render src/index.ts HadIKnownNexasProduct renders/had-i-known-nexas-real-ui-master.mp4 --codec=h264 --video-bitrate=8M --max-rate=12M --buffer-size=16M --x264-preset=slow --audio-codec=aac --audio-bitrate=192k",
     "render:forget-words": "remotion render src/index.ts WhyYouForgetEnglishWords renders/why-you-forget-english-words.mp4 --codec=h264 --video-bitrate=10M --max-rate=14M --buffer-size=20M --x264-preset=slow --audio-codec=aac --audio-bitrate=192k",
     "render:agree": "remotion render src/index.ts WhyIAmAgreeIsWrong renders/why-i-am-agree-is-wrong.mp4 --port=3400 --codec=h264 --video-bitrate=10M --max-rate=14M --buffer-size=20M --x264-preset=slow --audio-codec=aac --audio-bitrate=192k",
@@ -42,7 +43,7 @@
     "render:third-conditional": "remotion render src/index.ts NexasThirdConditionalTimeline renders/nexas-third-conditional-master.mp4 --port=3405 --codec=h264 --video-bitrate=10M --max-rate=14M --buffer-size=20M --x264-preset=slow --audio-codec=aac --audio-bitrate=192k",
     "finalize:third-conditional": "node scripts/finalize-third-conditional.mjs",
     "thumbnail:third-conditional": "remotion still src/index.ts NexasThirdConditionalTimeline renders/nexas-third-conditional-first-frame.png --frame=0 --image-format=png --port=3406",
-    "deliver:third-conditional": "npm run sfx:third-conditional && npm run lint && npm run render:third-conditional && npm run finalize:third-conditional && npm run thumbnail:third-conditional",
+    "deliver:third-conditional": "npm run voice:third-conditional && npm run sfx:third-conditional && npm run lint && npm run render:third-conditional && npm run finalize:third-conditional && npm run thumbnail:third-conditional",
     "finalize": "node scripts/finalize.mjs",
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc"

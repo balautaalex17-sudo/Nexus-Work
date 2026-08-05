@@ -9,7 +9,7 @@ const settle = Easing.bezier(0.22, 1, 0.36, 1);
 
 export const ChoiceScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const exitOpacity = interpolate(frame, [66, 75], [1, 0], {
+  const exitOpacity = interpolate(frame, [60, 66], [1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -24,7 +24,7 @@ export const ChoiceScene: React.FC = () => {
           top: 410,
           width: layout.contentWidth,
           opacity: exitOpacity,
-          translate: interpolate(frame, [66, 75], ["0px 0px", "0px -24px"], {
+          translate: interpolate(frame, [60, 66], ["0px 0px", "0px -24px"], {
             easing: settle,
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
@@ -87,7 +87,7 @@ export const ChoiceScene: React.FC = () => {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             }) *
-            interpolate(frame, [65, 70], [1, 0], {
+            interpolate(frame, [58, 64], [1, 0], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             }),

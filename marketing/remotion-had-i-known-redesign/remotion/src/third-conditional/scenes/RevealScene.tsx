@@ -13,7 +13,7 @@ export const RevealScene: React.FC = () => {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
     }) *
-    interpolate(frame, [40, 48], [1, 0], {
+    interpolate(frame, [27, 34], [1, 0], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
     });
@@ -60,7 +60,7 @@ export const RevealScene: React.FC = () => {
           letterSpacing: -1.7,
           textAlign: "center",
           opacity: sceneOpacity,
-          translate: interpolate(frame, [0, 10, 40, 48], ["0px 32px", "0px 0px", "0px 0px", "0px -28px"], {
+          translate: interpolate(frame, [0, 10, 27, 34], ["0px 32px", "0px 0px", "0px 0px", "0px -28px"], {
             easing: settle,
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
