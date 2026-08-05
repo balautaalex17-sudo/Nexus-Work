@@ -1,0 +1,20 @@
+{
+  "provider": "ElevenLabs manual web export",
+  "voiceId": "mX9kx5zm1mLVBH0XEPrz",
+  "voiceName": "Anaya - Well-Spoken & Inviting - British",
+  "model": "eleven_multilingual_v2",
+  "text": "Which one fits?\n\nDo a mistake... or make a mistake?\n\nNot do. We say: make a mistake.\n\nWords have partners.\n\nLearn them in context.",
+  "settings": {
+    "speed": 0.9,
+    "stability": 0.42,
+    "similarityBoost": 0.82,
+    "styleExaggeration": 0.32,
+    "speakerBoost": true
+  },
+  "outputFormat": "MP3 44.1 kHz 128kbps",
+  "durationSeconds": 11.180375,
+  "playbackRate": 1,
+  "splitFrame": 126,
+  "explanationStartFrame": 165,
+  "decisionPauseAddedSeconds": 1.3
+}

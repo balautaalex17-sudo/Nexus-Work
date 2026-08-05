@@ -165,7 +165,7 @@ export const ConveyorTrack: React.FC<{
         top={top}
         rotation={move(
           frame,
-          [0, 290],
+          [0, 404],
           [0, 130 + index * 13],
           workshopEaseInOut,
         )}
@@ -505,8 +505,8 @@ export const LearnerCharacter: React.FC<{
     endProgress={endProgress}
     left={590}
     top={1020}
-    errorWindow={[96, 104, 122, 132]}
-    confirmationWindow={[158, 170, 202, 212]}
+    errorWindow={[168, 177, 196, 207]}
+    confirmationWindow={[222, 235, 276, 288]}
   />
 );
 
@@ -606,7 +606,7 @@ export const BrandEndFrame: React.FC<{
         opacity: textOpacity,
       }}
     >
-      Learn words in context.
+      Learn them in context.
     </div>
     <div
       style={{

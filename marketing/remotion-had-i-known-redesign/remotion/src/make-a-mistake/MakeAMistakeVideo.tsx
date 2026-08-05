@@ -2,6 +2,7 @@ import { Audio } from "@remotion/media";
 import {
   AbsoluteFill,
   Interactive,
+  Sequence,
   staticFile,
   useCurrentFrame,
 } from "remotion";
@@ -31,51 +32,54 @@ export type MakeAMistakeVideoProps = {
   showLayoutGuides?: boolean;
 };
 
+const VOICE_SPLIT_FRAME = 126;
+const EXPLANATION_START_FRAME = 165;
+
 export const MakeAMistakeVideo: React.FC<MakeAMistakeVideoProps> = ({
   showPlatformOverlay = false,
   showLayoutGuides = false,
 }) => {
   const frame = useCurrentFrame();
 
-  const endProgress = progress(frame, 255, 264);
+  const endProgress = progress(frame, 316, 330);
   const factoryOpacity = 1 - endProgress;
-  const choiceProgress = progress(frame, 36, 82);
+  const choiceProgress = progress(frame, 38, 151);
   const errorProgress =
-    progress(frame, 99, 106) * (1 - progress(frame, 121, 130));
-  const successProgress = progress(frame, 156, 168);
-  const currentProgress = progress(frame, 168, 193);
+    progress(frame, 174, 181) * (1 - progress(frame, 194, 204));
+  const successProgress = progress(frame, 225, 238);
+  const currentProgress = progress(frame, 238, 264);
 
   const phraseLeft = move(
     frame,
-    [0, 15, 83, 102, 111, 122, 137, 158, 166],
+    [0, 18, 160, 176, 184, 195, 210, 230, 241],
     [80, 330, 330, 314, 306, 330, 330, 314, 314],
     workshopEaseInOut,
   );
   const phraseTop = move(
     frame,
-    [0, 19, 83, 102, 122, 137, 158],
+    [0, 22, 160, 176, 195, 210, 230],
     [775, 775, 775, 650, 650, 775, 900],
     workshopEaseInOut,
   );
   const phraseRotate = move(
     frame,
-    [0, 19, 101, 109, 122, 158, 166],
+    [0, 22, 175, 183, 195, 230, 241],
     [-2.4, 0, 0, -1.6, 0, -0.7, 0],
     workshopEaseInOut,
   );
 
-  const hookOpacity = progress(frame, -5, 3) * (1 - progress(frame, 30, 38));
-  const choiceOpacity = progress(frame, 33, 40) * (1 - progress(frame, 78, 86));
+  const hookOpacity = progress(frame, -5, 3) * (1 - progress(frame, 34, 43));
+  const choiceOpacity = progress(frame, 34, 44) * (1 - progress(frame, 158, 168));
   const errorTextOpacity =
-    progress(frame, 91, 100) * (1 - progress(frame, 128, 138));
+    progress(frame, 169, 178) * (1 - progress(frame, 201, 211));
   const successTextOpacity =
-    progress(frame, 141, 151) * (1 - progress(frame, 204, 214));
+    progress(frame, 211, 221) * (1 - progress(frame, 264, 275));
   const ruleOpacity =
-    progress(frame, 211, 220) * (1 - progress(frame, 248, 257));
+    progress(frame, 270, 280) * (1 - progress(frame, 312, 322));
   const labelOpacity =
-    progress(frame, 220, 229) * (1 - progress(frame, 249, 257));
-  const finalTextOpacity = progress(frame, 256, 264);
-  const finalLogoOpacity = progress(frame, 257, 264);
+    progress(frame, 281, 290) * (1 - progress(frame, 313, 322));
+  const finalTextOpacity = progress(frame, 320, 332);
+  const finalLogoOpacity = progress(frame, 326, 338);
 
   return (
     <AbsoluteFill
@@ -169,7 +173,7 @@ export const MakeAMistakeVideo: React.FC<MakeAMistakeVideoProps> = ({
             translate: "140px 0px",
             scale: move(
               frame,
-              [0, 36, 255],
+              [0, 44, 316],
               [1.08, 1.1, 1.1],
               workshopEaseInOut,
             ),
@@ -195,7 +199,7 @@ export const MakeAMistakeVideo: React.FC<MakeAMistakeVideoProps> = ({
             appear={progress(frame, -7, 1)}
             error={errorProgress}
             success={0}
-            dimmed={progress(frame, 139, 157)}
+            dimmed={progress(frame, 205, 224)}
           />
           <VerbModule
             label="MAKE"
@@ -237,8 +241,34 @@ export const MakeAMistakeVideo: React.FC<MakeAMistakeVideoProps> = ({
       <Audio
         name="Restrained collocation factory sound design"
         src={staticFile("audio/collocation-factory-sound-design.wav")}
-        volume={0.54}
+        volume={0.34}
       />
+
+      <Sequence
+        name="Anaya question and viewer decision"
+        durationInFrames={VOICE_SPLIT_FRAME}
+        layout="none"
+      >
+        <Audio
+          name="Anaya asks which collocation fits"
+          src={staticFile("audio/collocation-anaya-voiceover.mp3")}
+          trimAfter={VOICE_SPLIT_FRAME}
+          volume={1.9}
+        />
+      </Sequence>
+      <Sequence
+        name="Anaya correction and takeaway"
+        from={EXPLANATION_START_FRAME}
+        durationInFrames={213}
+        layout="none"
+      >
+        <Audio
+          name="Anaya explains the correct collocation"
+          src={staticFile("audio/collocation-anaya-voiceover.mp3")}
+          trimBefore={VOICE_SPLIT_FRAME}
+          volume={1.9}
+        />
+      </Sequence>
 
       <PlatformSafeAreaOverlay show={showPlatformOverlay} />
       {showLayoutGuides ? (

@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
 const sampleRate = 48_000;
-const duration = 9.7;
+const duration = 13.5;
 const channels = 2;
 const frameCount = Math.round(sampleRate * duration);
 const left = new Float64Array(frameCount);
@@ -126,14 +126,14 @@ addTone({
   pan: -0.1,
 });
 addDecisionTick(1.28, -0.08);
-addDecisionTick(1.95, 0.08);
-addDecisionTick(2.58, 0);
+addDecisionTick(2.68, 0.08);
+addDecisionTick(4.82, 0);
 
 // The square DO connector reaches the round socket and is rejected once.
-addMechanicalTravel(2.82, 0.55, -0.08, false);
-addNoise({ start: 3.52, length: 0.08, level: 0.092, decay: 36, pan: -0.12 });
+addMechanicalTravel(5.42, 0.55, -0.08, false);
+addNoise({ start: 6.08, length: 0.08, level: 0.092, decay: 36, pan: -0.12 });
 addTone({
-  start: 3.53,
+  start: 6.09,
   length: 0.24,
   frequency: 116,
   endFrequency: 92,
@@ -141,13 +141,13 @@ addTone({
   decay: 18,
   pan: -0.1,
 });
-addMechanicalTravel(4.02, 0.45, 0, true);
+addMechanicalTravel(6.58, 0.45, 0, true);
 
 // The same phrase follows the lower route and locks into MAKE.
-addMechanicalTravel(4.64, 0.7, 0.12, false);
-addLock(5.54);
+addMechanicalTravel(7.12, 0.7, 0.12, false);
+addLock(8.18);
 addTone({
-  start: 5.68,
+  start: 8.32,
   length: 0.54,
   frequency: 392,
   level: 0.043,
@@ -155,7 +155,7 @@ addTone({
   pan: -0.08,
 });
 addTone({
-  start: 5.73,
+  start: 8.37,
   length: 0.5,
   frequency: 587,
   level: 0.032,
@@ -163,7 +163,7 @@ addTone({
   pan: 0.08,
 });
 addTone({
-  start: 5.78,
+  start: 8.42,
   length: 0.46,
   frequency: 784,
   level: 0.02,
@@ -172,9 +172,9 @@ addTone({
 });
 
 // Explanation marker and soft brand settle, both deliberately secondary.
-addDecisionTick(7.16, 0);
+addDecisionTick(9.14, 0);
 addTone({
-  start: 8.55,
+  start: 10.66,
   length: 0.46,
   frequency: 246,
   endFrequency: 294,
@@ -183,7 +183,7 @@ addTone({
   pan: 0,
 });
 addTone({
-  start: 8.61,
+  start: 10.72,
   length: 0.4,
   frequency: 493,
   level: 0.016,
