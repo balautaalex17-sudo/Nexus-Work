@@ -7,6 +7,7 @@ import { IAmAgreeVideo } from "./i-am-agree/IAmAgreeVideo";
 import { OnlyThenVideo } from "./only-then/OnlyThenVideo";
 import { OnlyThenCover } from "./only-then/OnlyThenCover";
 import { MakeAMistakeVideo } from "./make-a-mistake/MakeAMistakeVideo";
+import { ThirdConditionalVideo } from "./third-conditional/ThirdConditionalVideo";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -105,6 +106,24 @@ export const RemotionRoot: React.FC = () => (
       width={1080}
       height={1920}
       defaultProps={{ showPlatformOverlay: false, showLayoutGuides: true }}
+    />
+    <Composition
+      id="NexasThirdConditionalTimeline"
+      component={ThirdConditionalVideo}
+      durationInFrames={297}
+      fps={30}
+      width={1080}
+      height={1920}
+      defaultProps={{ showSafeArea: false }}
+    />
+    <Composition
+      id="NexasThirdConditionalTimelineSafeArea"
+      component={ThirdConditionalVideo}
+      durationInFrames={297}
+      fps={30}
+      width={1080}
+      height={1920}
+      defaultProps={{ showSafeArea: true }}
     />
   </>
 );
