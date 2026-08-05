@@ -88,6 +88,11 @@ const GrammarModule: React.FC<{
 }) => {
   const isGreen = tone === "green";
   const isNarrowRole = role === "AUXILIARY" || role === "SUBJECT";
+  const alternateIsVisible = Boolean(
+    alternateLabel && alternateProgress >= 0.5,
+  );
+  const primaryExitProgress = Math.min(alternateProgress * 2, 1);
+  const alternateEntryProgress = Math.max((alternateProgress - 0.5) * 2, 0);
 
   return (
     <Interactive.Div
@@ -117,26 +122,41 @@ const GrammarModule: React.FC<{
         style={{
           position: "absolute",
           inset: 0,
+          boxSizing: "border-box",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
+          padding: "0 12px",
+          borderRadius: 27,
+          overflow: "hidden",
           fontFamily: name.includes("subject I") ? SERIF : SANS,
           fontSize,
           lineHeight: 1,
           fontWeight: 900,
-          letterSpacing: name.includes("opener") ? 0.6 : 0,
+          letterSpacing: name.includes("opener") ? 0.2 : 0,
+          textAlign: "center",
           whiteSpace: "nowrap",
         }}
       >
-        <span style={{ position: "absolute", opacity: 1 - alternateProgress }}>
+        <span
+          style={{
+            position: "absolute",
+            opacity: alternateIsVisible ? 0 : 1,
+            translate: alternateLabel
+              ? `0px ${-primaryExitProgress * 8}px`
+              : undefined,
+            scale: alternateLabel ? 1 - primaryExitProgress * 0.04 : 1,
+          }}
+        >
           {label}
         </span>
         {alternateLabel ? (
           <span
             style={{
               position: "absolute",
-              opacity: alternateProgress,
-              translate: `0px ${(1 - alternateProgress) * 10}px`,
+              opacity: alternateIsVisible ? 1 : 0,
+              translate: `0px ${(1 - alternateEntryProgress) * 8}px`,
+              scale: 0.96 + alternateEntryProgress * 0.04,
             }}
           >
             {alternateLabel}
@@ -579,7 +599,7 @@ export const OnlyThenVideo: React.FC<OnlyThenVideoProps> = ({
           width={OPENER_WIDTH}
           appear={progress(frame, -6, 2)}
           tone="clay"
-          fontSize={42}
+          fontSize={38}
           role="OPENER"
           roleOpacity={
             progress(frame, 45, 58) * (1 - progress(frame, 225, 238))
