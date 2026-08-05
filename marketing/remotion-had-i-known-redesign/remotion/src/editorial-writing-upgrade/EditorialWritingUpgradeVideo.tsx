@@ -11,14 +11,14 @@ import { RemoveFillerScene } from "./scenes/RemoveFillerScene";
 import { TakeawayScene } from "./scenes/TakeawayScene";
 import { WeakSentenceScene } from "./scenes/WeakSentenceScene";
 
-const NARRATION_PLAYBACK_RATE = 0.95;
+const NARRATION_PLAYBACK_RATE = 0.98;
 
 const voiceoverSections = [
   { name: "Hook narration", from: 0, trimBefore: 0, trimAfter: 54 },
-  { name: "Remove filler narration", from: 114, trimBefore: 56, trimAfter: 79 },
-  { name: "Precise word narration", from: 153, trimBefore: 79, trimAfter: 117 },
-  { name: "Precise verb narration", from: 198, trimBefore: 118, trimAfter: 176 },
-  { name: "Final sentence narration", from: 261, trimBefore: 176, trimAfter: 231 },
+  { name: "Remove filler narration", from: 102, trimBefore: 56, trimAfter: 79 },
+  { name: "Precise word narration", from: 141, trimBefore: 79, trimAfter: 117 },
+  { name: "Precise verb narration", from: 183, trimBefore: 118, trimAfter: 176 },
+  { name: "Final sentence narration", from: 243, trimBefore: 176, trimAfter: 231 },
 ] as const;
 
 export const EditorialWritingUpgradeVideo: React.FC<
@@ -29,22 +29,22 @@ export const EditorialWritingUpgradeVideo: React.FC<
 
     <Sequence
       name="Scene 1 - Immediate hook"
-      durationInFrames={60}
+      durationInFrames={56}
       premountFor={15}
     >
       <HookScene />
     </Sequence>
     <Sequence
       name="Scene 2 - Weak sentence"
-      from={60}
-      durationInFrames={54}
+      from={56}
+      durationInFrames={46}
       premountFor={15}
     >
       <WeakSentenceScene {...props} />
     </Sequence>
     <Sequence
       name="Scene 3 - Remove filler"
-      from={114}
+      from={102}
       durationInFrames={39}
       premountFor={15}
     >
@@ -52,32 +52,32 @@ export const EditorialWritingUpgradeVideo: React.FC<
     </Sequence>
     <Sequence
       name="Scene 4 - Replace vague wording"
-      from={153}
-      durationInFrames={45}
+      from={141}
+      durationInFrames={42}
       premountFor={15}
     >
       <PreciseWordsScene {...props} />
     </Sequence>
     <Sequence
       name="Scene 5 - Upgrade the verb"
-      from={198}
-      durationInFrames={63}
+      from={183}
+      durationInFrames={60}
       premountFor={15}
     >
       <PreciseVerbScene {...props} />
     </Sequence>
     <Sequence
       name="Scene 6 - Before and after"
-      from={261}
-      durationInFrames={66}
+      from={243}
+      durationInFrames={58}
       premountFor={15}
     >
       <FinalRevealScene {...props} />
     </Sequence>
     <Sequence
       name="Scene 7 - Takeaway"
-      from={327}
-      durationInFrames={45}
+      from={301}
+      durationInFrames={35}
       premountFor={15}
     >
       <TakeawayScene />

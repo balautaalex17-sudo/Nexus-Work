@@ -1,6 +1,6 @@
 # Nexas editorial writing upgrade
 
-This composition turns a weak but grammatical sentence into a more precise C1-style sentence. It uses a 372-frame timeline at 30 fps, so the final video is 12.4 seconds long.
+This composition turns a weak but grammatical sentence into a more precise C1-style sentence. It uses a 336-frame timeline at 30 fps, so the final video is 11.2 seconds long.
 
 ## Replace the example
 
@@ -23,7 +23,7 @@ Keep essential words inside the centered x=220–860 column. If a future phrase 
 
 The composition uses the cached Eliza recording at `public/audio/writing-upgrade-eliza-voiceover.mp3`. Its exact script and ElevenLabs settings are stored beside it in `writing-upgrade-eliza-voiceover.json`.
 
-One recording is trimmed into five silent-boundary sections in `EditorialWritingUpgradeVideo.tsx`, then played at 95% speed. The edit leaves a reading pause after the hook and keeps every later phrase on its matching correction screen. When replacing the example, generate a new recording first, inspect its pauses, then update both the trim boundaries and scene starts before changing the playback rate.
+One recording is trimmed into five silent-boundary sections in `EditorialWritingUpgradeVideo.tsx`, then played at 98% speed. The edit leaves a short reading pause after the hook and keeps every later phrase on its matching correction screen. When replacing the example, generate a new recording first, inspect its pauses, then update both the trim boundaries and scene starts before changing the playback rate.
 
 ## Preview and export
 
