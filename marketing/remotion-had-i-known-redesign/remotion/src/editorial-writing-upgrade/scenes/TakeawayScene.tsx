@@ -30,9 +30,17 @@ export const TakeawayScene: React.FC = () => {
           translate: `0px ${(1 - enter) * 24}px`,
         }}
       >
-        Remove filler.
-        <br />
-        Choose precise words.
+        <span style={{ display: "block" }}>Remove filler.</span>
+        <span
+          style={{
+            display: "block",
+            fontSize: 60,
+            letterSpacing: -2.4,
+            whiteSpace: "nowrap",
+          }}
+        >
+          Choose precise words.
+        </span>
       </Interactive.Div>
 
       <Interactive.Div
