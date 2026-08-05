@@ -71,14 +71,14 @@ export const LanguageBlock: React.FC<{
         height,
         backgroundColor: selected.border,
         clipPath: shape,
-        filter: "drop-shadow(0 14px 18px rgba(44,44,36,0.10))",
+        filter: "drop-shadow(0 9px 13px rgba(44,44,36,0.075))",
       }}
     >
       <div
         style={{
           position: "absolute",
           inset: 3,
-          padding: arrow ? "20px 38px 18px 24px" : "20px 24px",
+          padding: arrow ? "22px 30px 20px 22px" : "22px 24px",
           backgroundColor: selected.fill,
           color: selected.text,
           clipPath: shape,
@@ -98,12 +98,13 @@ export const LanguageBlock: React.FC<{
         {eyebrow ? (
           <div
             style={{
-              marginBottom: 13,
+              marginBottom: 12,
               color: selected.eyebrow,
-              fontSize: 20,
+              fontSize: 19,
               lineHeight: 1,
               fontWeight: 900,
-              letterSpacing: 2.2,
+              letterSpacing: 1.6,
+              whiteSpace: "nowrap",
             }}
           >
             {eyebrow}

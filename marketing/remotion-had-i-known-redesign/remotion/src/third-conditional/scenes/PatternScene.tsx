@@ -3,6 +3,9 @@ import { SANS } from "../../fonts";
 import { colors } from "../../theme";
 import { LanguageBlock } from "../components/LanguageBlock";
 import { thirdConditionalContent } from "../content";
+import { thirdConditionalLayout as layout } from "../layout";
+
+const settle = Easing.bezier(0.22, 1, 0.36, 1);
 
 export const PatternScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -17,12 +20,12 @@ export const PatternScene: React.FC = () => {
         name="Pattern heading"
         style={{
           position: "absolute",
-          left: 110,
-          top: 320,
-          width: 720,
+          left: layout.contentLeft,
+          top: 305,
+          width: layout.contentWidth,
           color: colors.inkSoft,
           fontFamily: SANS,
-          fontSize: 24,
+          fontSize: 26,
           lineHeight: 1,
           fontWeight: 900,
           letterSpacing: 2.8,
@@ -41,16 +44,16 @@ export const PatternScene: React.FC = () => {
         name="Past condition formula"
         style={{
           position: "absolute",
-          left: 110,
-          top: 470,
-          width: 720,
+          left: layout.contentLeft,
+          top: 455,
+          width: layout.contentWidth,
           opacity:
             interpolate(frame, [2, 8], [0, 1], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             }) * exitOpacity,
-          translate: interpolate(frame, [0, 11, 16, 48, 54], ["-760px 0px", "18px 0px", "0px 0px", "0px 0px", "-760px 0px"], {
-            easing: Easing.bezier(0.22, 1, 0.36, 1),
+          translate: interpolate(frame, [0, 14, 48, 54], ["0px -28px", "0px 0px", "0px 0px", "0px -20px"], {
+            easing: settle,
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
@@ -58,12 +61,13 @@ export const PatternScene: React.FC = () => {
       >
         <LanguageBlock
           name="Past condition formula band"
-          width={720}
-          height={205}
+          width={layout.contentWidth}
+          height={230}
           tone="sage"
           eyebrow="PAST CONDITION"
           arrow={false}
-          fontSize={40}
+          fontSize={38}
+          align="center"
         >
           <div style={{ whiteSpace: "nowrap" }}>
             {thirdConditionalContent.conditionFormulaLead}{" "}
@@ -82,7 +86,7 @@ export const PatternScene: React.FC = () => {
         style={{ position: "absolute", inset: 0, opacity: exitOpacity }}
       >
         <path
-          d="M470 700 V842"
+          d={`M${layout.centerX} 700 V842`}
           fill="none"
           stroke={colors.green}
           strokeWidth="5"
@@ -95,7 +99,7 @@ export const PatternScene: React.FC = () => {
           })}
         />
         <path
-          d="M457 827 L470 844 L483 827"
+          d={`M${layout.centerX - 13} 827 L${layout.centerX} 844 L${layout.centerX + 13} 827`}
           fill="none"
           stroke={colors.green}
           strokeWidth="5"
@@ -112,16 +116,16 @@ export const PatternScene: React.FC = () => {
         name="Past result formula"
         style={{
           position: "absolute",
-          left: 110,
+          left: layout.contentLeft,
           top: 865,
-          width: 720,
+          width: layout.contentWidth,
           opacity:
             interpolate(frame, [12, 20], [0, 1], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             }) * exitOpacity,
-          translate: interpolate(frame, [10, 22, 27, 48, 54], ["760px 0px", "-18px 0px", "0px 0px", "0px 0px", "760px 0px"], {
-            easing: Easing.bezier(0.22, 1, 0.36, 1),
+          translate: interpolate(frame, [10, 24, 48, 54], ["0px 28px", "0px 0px", "0px 0px", "0px 20px"], {
+            easing: settle,
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
@@ -129,12 +133,13 @@ export const PatternScene: React.FC = () => {
       >
         <LanguageBlock
           name="Past result formula band"
-          width={720}
-          height={205}
+          width={layout.contentWidth}
+          height={230}
           tone="forest"
           eyebrow="PAST RESULT"
           arrow={false}
-          fontSize={39}
+          fontSize={37}
+          align="center"
         >
           <div style={{ whiteSpace: "nowrap" }}>
             {thirdConditionalContent.resultFormulaLead}{" "}

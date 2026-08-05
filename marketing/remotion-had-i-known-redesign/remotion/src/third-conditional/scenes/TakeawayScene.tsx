@@ -1,7 +1,8 @@
 import { AbsoluteFill, Easing, Interactive, interpolate, useCurrentFrame } from "remotion";
 import { SERIF } from "../../fonts";
-import { colors } from "../../theme";
 import { OfficialLogoLockup } from "../../i-am-agree/WorkshopAssets";
+import { colors } from "../../theme";
+import { thirdConditionalLayout as layout } from "../layout";
 
 export const TakeawayScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -12,21 +13,21 @@ export const TakeawayScene: React.FC = () => {
         name="Past condition past result takeaway"
         style={{
           position: "absolute",
-          left: 110,
+          left: layout.contentLeft,
           top: 560,
-          width: 720,
+          width: layout.contentWidth,
           color: colors.ink,
           fontFamily: SERIF,
-          fontSize: 80,
+          fontSize: 86,
           lineHeight: 1.16,
           fontWeight: 700,
-          letterSpacing: -2.8,
+          letterSpacing: -2.6,
           textAlign: "center",
           opacity: interpolate(frame, [0, 7], [0.45, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
-          translate: interpolate(frame, [0, 9], ["0px 22px", "0px 0px"], {
+          translate: interpolate(frame, [0, 9], ["0px 14px", "0px 0px"], {
             easing: Easing.bezier(0.22, 1, 0.36, 1),
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
@@ -42,7 +43,7 @@ export const TakeawayScene: React.FC = () => {
       </Interactive.Div>
 
       <OfficialLogoLockup
-        left={470}
+        left={layout.centerX}
         top={1045}
         large
         centered

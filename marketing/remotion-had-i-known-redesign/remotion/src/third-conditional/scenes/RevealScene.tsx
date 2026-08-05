@@ -2,6 +2,9 @@ import { AbsoluteFill, Easing, Interactive, interpolate, useCurrentFrame } from 
 import { SANS } from "../../fonts";
 import { colors } from "../../theme";
 import { thirdConditionalContent } from "../content";
+import { thirdConditionalLayout as layout } from "../layout";
+
+const settle = Easing.bezier(0.22, 1, 0.36, 1);
 
 export const RevealScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -21,19 +24,19 @@ export const RevealScene: React.FC = () => {
         name="Correct option B marker"
         style={{
           position: "absolute",
-          left: 110,
+          left: layout.contentLeft,
           top: 392,
-          width: 720,
+          width: layout.contentWidth,
           color: colors.green,
           fontFamily: SANS,
-          fontSize: 50,
+          fontSize: 56,
           lineHeight: 1,
           fontWeight: 900,
           letterSpacing: 0.5,
           textAlign: "center",
           opacity: sceneOpacity,
-          translate: interpolate(frame, [0, 8], ["-18px 0px", "0px 0px"], {
-            easing: Easing.bezier(0.22, 1, 0.36, 1),
+          translate: interpolate(frame, [0, 8], ["0px -10px", "0px 0px"], {
+            easing: settle,
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
@@ -46,19 +49,19 @@ export const RevealScene: React.FC = () => {
         name="Completed third conditional sentence"
         style={{
           position: "absolute",
-          left: 110,
+          left: layout.contentLeft,
           top: 590,
-          width: 720,
+          width: layout.contentWidth,
           color: colors.ink,
           fontFamily: SANS,
-          fontSize: 62,
+          fontSize: 64,
           lineHeight: 1.18,
           fontWeight: 800,
-          letterSpacing: -1.9,
+          letterSpacing: -1.7,
           textAlign: "center",
           opacity: sceneOpacity,
-          translate: interpolate(frame, [0, 10, 40, 48], ["0px 74px", "0px 0px", "0px 0px", "0px -86px"], {
-            easing: Easing.bezier(0.22, 1, 0.36, 1),
+          translate: interpolate(frame, [0, 10, 40, 48], ["0px 32px", "0px 0px", "0px 0px", "0px -28px"], {
+            easing: settle,
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
@@ -79,7 +82,7 @@ export const RevealScene: React.FC = () => {
           </span>
           ,
         </div>
-        <div style={{ marginTop: 66, whiteSpace: "nowrap" }}>
+        <div style={{ marginTop: 62, whiteSpace: "nowrap" }}>
           {thirdConditionalContent.resultSubject}{" "}
           <span
             style={{
@@ -104,7 +107,7 @@ export const RevealScene: React.FC = () => {
         style={{ position: "absolute", inset: 0, opacity: sceneOpacity }}
       >
         <path
-          d="M470 684 V730"
+          d={`M${layout.centerX} 684 V730`}
           fill="none"
           stroke={colors.green}
           strokeWidth="5"
@@ -117,7 +120,7 @@ export const RevealScene: React.FC = () => {
           })}
         />
         <path
-          d="M458 716 L470 732 L482 716"
+          d={`M${layout.centerX - 12} 716 L${layout.centerX} 732 L${layout.centerX + 12} 716`}
           fill="none"
           stroke={colors.green}
           strokeWidth="5"

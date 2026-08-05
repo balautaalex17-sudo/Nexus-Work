@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Interactive } from "remotion";
 import { SANS } from "../../fonts";
 import { colors } from "../../theme";
+import { thirdConditionalLayout as layout } from "../layout";
 import { LanguageBlock } from "./LanguageBlock";
 
 export const ParallelSentenceTrack: React.FC<{
@@ -27,8 +28,8 @@ export const ParallelSentenceTrack: React.FC<{
     name={`Option ${option} sentence timeline`}
     style={{
       position: "relative",
-      width: 760,
-      height: 184,
+      width: layout.contentWidth,
+      height: layout.choiceBlockHeight,
       opacity,
       translate: `${offsetX}px 0px`,
     }}
@@ -36,37 +37,23 @@ export const ParallelSentenceTrack: React.FC<{
     <div
       style={{
         position: "absolute",
-        left: 40,
-        right: 8,
-        top: 88,
+        left: 0,
+        right: 0,
+        top: layout.choiceBlockHeight / 2,
         height: 3,
         backgroundColor: colors.line,
       }}
     />
-    <div
-      style={{
-        position: "absolute",
-        left: 0,
-        top: 61,
-        width: 36,
-        color: colors.inkSoft,
-        fontFamily: SANS,
-        fontSize: 28,
-        lineHeight: 1,
-        fontWeight: 900,
-      }}
-    >
-      {option}
-    </div>
-    <div style={{ position: "absolute", left: 52, top: 0 }}>
+    <div style={{ position: "absolute", left: 0, top: 0 }}>
       <LanguageBlock
         name={`Option ${option} condition block`}
-        width={328}
-        height={176}
-        eyebrow="PAST CONDITION"
-        fontSize={35}
+        width={layout.blockWidth}
+        height={layout.choiceBlockHeight}
+        eyebrow={`${option} · PAST CONDITION`}
+        fontSize={31}
+        align="center"
       >
-        <div style={{ fontSize: 26, marginBottom: 7, color: colors.inkSoft }}>
+        <div style={{ fontSize: 26, marginBottom: 8, color: colors.inkSoft }}>
           If I
         </div>
         <div style={{ whiteSpace: "nowrap" }}>
@@ -85,14 +72,15 @@ export const ParallelSentenceTrack: React.FC<{
         </div>
       </LanguageBlock>
     </div>
-    <div style={{ position: "absolute", left: 424, top: 0 }}>
+    <div style={{ position: "absolute", left: layout.resultLeft, top: 0 }}>
       <LanguageBlock
         name={`Option ${option} stable result block`}
-        width={328}
-        height={176}
+        width={layout.blockWidth}
+        height={layout.choiceBlockHeight}
         eyebrow="PAST RESULT"
         arrow={false}
-        fontSize={34}
+        fontSize={35}
+        align="center"
       >
         <div>{resultLineOne}</div>
         <div>{resultLineTwo}</div>
@@ -111,24 +99,25 @@ export const GrammarTimeline: React.FC<{
     name="Past condition to past result timeline"
     style={{
       position: "absolute",
-      left: 90,
+      left: layout.contentLeft,
       top: 560,
-      width: 760,
+      width: layout.contentWidth,
       height: 430,
       opacity,
-      translate: `0px ${Math.max(0, 1 - opacity) * 26}px`,
     }}
   >
     <div
       style={{
         position: "absolute",
-        left: 20,
+        left: 0,
         top: 0,
+        width: layout.blockWidth,
         color: colors.inkSoft,
         fontFamily: SANS,
-        fontSize: 23,
+        fontSize: 22,
         fontWeight: 900,
-        letterSpacing: 2.2,
+        letterSpacing: 2,
+        textAlign: "center",
       }}
     >
       PAST CONDITION
@@ -136,13 +125,15 @@ export const GrammarTimeline: React.FC<{
     <div
       style={{
         position: "absolute",
-        left: 410,
+        left: layout.resultLeft,
         top: 0,
+        width: layout.blockWidth,
         color: connectionProgress > 0.4 ? colors.green : colors.inkSoft,
         fontFamily: SANS,
-        fontSize: 23,
+        fontSize: 22,
         fontWeight: 900,
-        letterSpacing: 2.2,
+        letterSpacing: 2,
+        textAlign: "center",
       }}
     >
       PAST RESULT
@@ -151,10 +142,10 @@ export const GrammarTimeline: React.FC<{
     <div
       style={{
         position: "absolute",
-        left: 20,
+        left: 0,
         top: 55,
-        width: 330,
-        height: 190,
+        width: layout.blockWidth,
+        height: layout.testBlockHeight,
         clipPath:
           "polygon(0 0, calc(100% - 24px) 0, 100% 50%, calc(100% - 24px) 100%, 0 100%)",
         outline: `2px dashed ${colors.line}`,
@@ -164,15 +155,15 @@ export const GrammarTimeline: React.FC<{
     >
       {children}
     </div>
-    <div style={{ position: "absolute", left: 410, top: 55 }}>
+    <div style={{ position: "absolute", left: layout.resultLeft, top: 55 }}>
       <LanguageBlock
         name="Stable past result block"
-        width={330}
-        height={190}
+        width={layout.blockWidth}
+        height={layout.testBlockHeight}
         tone={connectionProgress > 0.72 ? "forest" : "neutral"}
         eyebrow="RESULT"
         arrow={false}
-        fontSize={37}
+        fontSize={36}
         align="center"
       >
         {resultText}
@@ -180,20 +171,20 @@ export const GrammarTimeline: React.FC<{
     </div>
 
     <svg
-      width="760"
+      width={layout.contentWidth}
       height="430"
-      viewBox="0 0 760 430"
+      viewBox={`0 0 ${layout.contentWidth} 430`}
       style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
     >
       <path
-        d="M48 312 H712"
+        d="M28 342 H612"
         fill="none"
         stroke={colors.line}
         strokeWidth="4"
         strokeLinecap="round"
       />
       <path
-        d="M48 312 H712"
+        d="M28 342 H612"
         fill="none"
         stroke={colors.green}
         strokeWidth="7"
@@ -203,7 +194,7 @@ export const GrammarTimeline: React.FC<{
         strokeDashoffset={1 - connectionProgress}
       />
       <path
-        d="M345 150 H402"
+        d="M292 163 H342"
         fill="none"
         stroke={connectionProgress > 0.2 ? colors.green : colors.line}
         strokeWidth="5"
@@ -213,7 +204,7 @@ export const GrammarTimeline: React.FC<{
         strokeDashoffset={1 - connectionProgress}
       />
       <path
-        d="M393 140 L404 150 L393 160"
+        d="M332 153 L344 163 L332 173"
         fill="none"
         stroke={connectionProgress > 0.2 ? colors.green : colors.line}
         strokeWidth="5"
@@ -221,18 +212,18 @@ export const GrammarTimeline: React.FC<{
         strokeLinejoin="round"
         opacity={connectionProgress}
       />
-      {[76, 250, 468, 686].map((left, index) => (
+      {[44, 212, 428, 596].map((left, index) => (
         <g key={left}>
           <circle
             cx={left}
-            cy="312"
+            cy="342"
             r="12"
             fill={colors.surface}
             stroke={connectionProgress > index / 4 ? colors.green : colors.inkSoft}
             strokeWidth="3"
           />
           <path
-            d={`M${left} 304 V320`}
+            d={`M${left} 334 V350`}
             stroke={connectionProgress > index / 4 ? colors.green : colors.line}
             strokeWidth="3"
             strokeLinecap="round"

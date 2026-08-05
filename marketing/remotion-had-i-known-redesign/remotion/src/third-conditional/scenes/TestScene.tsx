@@ -4,6 +4,10 @@ import { colors } from "../../theme";
 import { GrammarTimeline } from "../components/GrammarTimeline";
 import { LanguageBlock } from "../components/LanguageBlock";
 import { upperConditionResult } from "../content";
+import { thirdConditionalLayout as layout } from "../layout";
+
+const settle = Easing.bezier(0.22, 1, 0.36, 1);
+const mechanical = Easing.bezier(0.4, 0, 0.2, 1);
 
 export const TestScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -16,8 +20,8 @@ export const TestScene: React.FC = () => {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
     });
-  const connectionProgress = interpolate(frame, [57, 65], [0, 1], {
-    easing: Easing.bezier(0.22, 1, 0.36, 1),
+  const connectionProgress = interpolate(frame, [56, 65], [0, 1], {
+    easing: settle,
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -28,12 +32,12 @@ export const TestScene: React.FC = () => {
         name="Timeline test heading"
         style={{
           position: "absolute",
-          left: 110,
-          top: 330,
-          width: 720,
+          left: layout.contentLeft,
+          top: 315,
+          width: layout.contentWidth,
           color: colors.inkSoft,
           fontFamily: SANS,
-          fontSize: 25,
+          fontSize: 28,
           lineHeight: 1,
           fontWeight: 900,
           letterSpacing: 2.8,
@@ -59,30 +63,27 @@ export const TestScene: React.FC = () => {
                 extrapolateLeft: "clamp",
                 extrapolateRight: "clamp",
               }) *
-              interpolate(frame, [35, 45], [1, 0], {
+              interpolate(frame, [34, 39], [1, 0], {
                 extrapolateLeft: "clamp",
                 extrapolateRight: "clamp",
               }),
-            translate: `${interpolate(frame, [17, 20, 23, 26, 30], [0, -11, 8, -5, 0], {
+            translate: `${interpolate(frame, [14, 20, 34, 39, 44], [0, 12, 12, -110, -330], {
+              easing: [mechanical, Easing.linear, mechanical, settle],
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
-            })}px ${interpolate(frame, [3, 13, 17, 34, 46], [-330, 12, -14, -14, 370], {
-              easing: Easing.bezier(0.65, 0, 0.35, 1),
+            })}px ${interpolate(frame, [3, 14], [-300, 0], {
+              easing: settle,
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             })}px`,
-            rotate: `${interpolate(frame, [3, 13, 20, 31, 46], [-2, 1.2, -1.5, -1.5, 7], {
-              extrapolateLeft: "clamp",
-              extrapolateRight: "clamp",
-            })}deg`,
           }}
         >
           <LanguageBlock
             name="Would have known condition candidate"
-            width={330}
-            height={190}
+            width={layout.blockWidth}
+            height={layout.testBlockHeight}
             tone={frame >= 18 ? "error" : "neutral"}
-            eyebrow={frame >= 18 ? "MISALIGNED" : "CONDITION?"}
+            eyebrow={frame >= 18 ? "DOESN'T ALIGN" : "CONDITION?"}
             fontSize={36}
             align="center"
           >
@@ -99,25 +100,20 @@ export const TestScene: React.FC = () => {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             }),
-            translate: interpolate(
-              frame,
-              [41, 50, 57, 62],
-              ["-430px 0px", "-74px 0px", "13px 0px", "0px 0px"],
-              {
-                easing: Easing.bezier(0.22, 1, 0.36, 1),
-                extrapolateLeft: "clamp",
-                extrapolateRight: "clamp",
-              },
-            ),
+            translate: interpolate(frame, [41, 56], ["-330px 0px", "0px 0px"], {
+              easing: settle,
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
+            }),
           }}
         >
           <LanguageBlock
             name="Had known condition block"
-            width={330}
-            height={190}
+            width={layout.blockWidth}
+            height={layout.testBlockHeight}
             tone="sage"
             eyebrow="PAST PERFECT"
-            fontSize={42}
+            fontSize={44}
             align="center"
           >
             {upperConditionResult.correct}
@@ -129,10 +125,10 @@ export const TestScene: React.FC = () => {
         name="Restrained jam registration mark"
         style={{
           position: "absolute",
-          left: 432,
-          top: 805,
-          width: 5,
-          height: 92,
+          left: layout.contentLeft + layout.blockWidth + 8,
+          top: 709,
+          width: 4,
+          height: 30,
           borderRadius: 999,
           backgroundColor: colors.red,
           opacity:
@@ -144,7 +140,6 @@ export const TestScene: React.FC = () => {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             }),
-          rotate: "4deg",
         }}
       />
     </AbsoluteFill>
