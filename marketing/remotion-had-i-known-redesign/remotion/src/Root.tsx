@@ -30,6 +30,12 @@ import {
   redXFeedbackSchema,
   redXFeedbackTotalFrames,
 } from "./red-x-feedback/content";
+import { EconomicEconomicalVideo } from "./economic-economical/EconomicEconomicalVideo";
+import { EconomicEconomicalThumbnail } from "./economic-economical/EconomicEconomicalThumbnail";
+import {
+  confusingWordContrastSchema,
+  confusingWordTotalFrames,
+} from "./economic-economical/content";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -359,6 +365,79 @@ export const RemotionRoot: React.FC = () => (
         correctAnswer: "replaced",
         patternLabel: "Collocations",
         nextSkillLabel: "Lexical collocation / Synonyms",
+        showSafeArea: false,
+      }}
+    />
+    <Composition
+      id="NexasEconomicEconomicalContrast"
+      component={EconomicEconomicalVideo}
+      durationInFrames={confusingWordTotalFrames}
+      fps={30}
+      width={1080}
+      height={1920}
+      schema={confusingWordContrastSchema}
+      defaultProps={{
+        firstWord: "ECONOMIC",
+        secondWord: "ECONOMICAL",
+        sharedStem: "ECONOMIC",
+        contrastingEnding: "AL",
+        firstDefinition: "related to the economy",
+        secondDefinition: "not wasteful",
+        secondDetail: "cheaper or more efficient to use",
+        firstSentenceLead: "The country faces serious",
+        firstSentenceTail: "problems.",
+        secondSentenceLead: "This car is",
+        secondSentenceTail: "to run.",
+        firstMeaningLabel: "related to the economy",
+        secondMeaningLabel: "uses fewer resources",
+        showSafeArea: false,
+      }}
+    />
+    <Composition
+      id="NexasEconomicEconomicalContrastSafeArea"
+      component={EconomicEconomicalVideo}
+      durationInFrames={confusingWordTotalFrames}
+      fps={30}
+      width={1080}
+      height={1920}
+      schema={confusingWordContrastSchema}
+      defaultProps={{
+        firstWord: "ECONOMIC",
+        secondWord: "ECONOMICAL",
+        sharedStem: "ECONOMIC",
+        contrastingEnding: "AL",
+        firstDefinition: "related to the economy",
+        secondDefinition: "not wasteful",
+        secondDetail: "cheaper or more efficient to use",
+        firstSentenceLead: "The country faces serious",
+        firstSentenceTail: "problems.",
+        secondSentenceLead: "This car is",
+        secondSentenceTail: "to run.",
+        firstMeaningLabel: "related to the economy",
+        secondMeaningLabel: "uses fewer resources",
+        showSafeArea: true,
+      }}
+    />
+    <Still
+      id="NexasEconomicEconomicalThumbnail"
+      component={EconomicEconomicalThumbnail}
+      width={1080}
+      height={1920}
+      schema={confusingWordContrastSchema}
+      defaultProps={{
+        firstWord: "ECONOMIC",
+        secondWord: "ECONOMICAL",
+        sharedStem: "ECONOMIC",
+        contrastingEnding: "AL",
+        firstDefinition: "related to the economy",
+        secondDefinition: "not wasteful",
+        secondDetail: "cheaper or more efficient to use",
+        firstSentenceLead: "The country faces serious",
+        firstSentenceTail: "problems.",
+        secondSentenceLead: "This car is",
+        secondSentenceTail: "to run.",
+        firstMeaningLabel: "related to the economy",
+        secondMeaningLabel: "uses fewer resources",
         showSafeArea: false,
       }}
     />
