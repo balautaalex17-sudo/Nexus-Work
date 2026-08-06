@@ -56,6 +56,18 @@ export const ThirdConditionalVideo: React.FC<ThirdConditionalVideoProps> = ({
       />
     </Sequence>
     <Sequence
+      name="Eliza pause-to-choose cue"
+      from={90}
+      durationInFrames={46}
+      layout="none"
+    >
+      <Audio
+        name="Eliza says pause to choose"
+        src={staticFile("audio/third-conditional-eliza-pause.mp3")}
+        volume={1.08}
+      />
+    </Sequence>
+    <Sequence
       name="Eliza explanation after decision hold"
       from={140}
       durationInFrames={215}

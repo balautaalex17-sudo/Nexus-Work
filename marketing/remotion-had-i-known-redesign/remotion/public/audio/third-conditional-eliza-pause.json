@@ -1,0 +1,18 @@
+{
+  "provider": "ElevenLabs manual export",
+  "voiceId": "ut2XM2wJyIZLTtW6lFzZ",
+  "voiceName": "Eliza - Conversational Podcast Host",
+  "model": "Eleven Multilingual v2",
+  "script": "Pause to choose.",
+  "settings": {
+    "speed": 0.82,
+    "downloadedFileSpeedCode": 0.81,
+    "stability": 0.45,
+    "similarity": 0.75,
+    "styleExaggeration": 0.34,
+    "speakerBoost": true,
+    "outputFormat": "MP3 44.1 kHz 128kbps"
+  },
+  "playbackRate": 1,
+  "durationSeconds": 1.515063
+}
