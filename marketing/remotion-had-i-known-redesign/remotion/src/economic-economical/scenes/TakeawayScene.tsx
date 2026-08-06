@@ -14,10 +14,10 @@ export const TakeawayScene: React.FC<ConfusingWordContrastProps> = ({
   secondWord,
 }) => {
   const frame = useCurrentFrame();
-  const firstLine = comparisonProgress(frame, 0, 8);
-  const secondLine = comparisonProgress(frame, 6, 15);
-  const rule = comparisonProgress(frame, 13, 21);
-  const logo = comparisonProgress(frame, 18, 26);
+  const firstLine = comparisonProgress(frame, 0, 10);
+  const secondLine = comparisonProgress(frame, 8, 20);
+  const rule = comparisonProgress(frame, 20, 31);
+  const logo = comparisonProgress(frame, 26, 38);
 
   return (
     <ComparisonCanvas name="08 Final economical and economic takeaway">

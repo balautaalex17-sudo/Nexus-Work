@@ -17,9 +17,9 @@ export const SimilarityScene: React.FC<ConfusingWordContrastProps> = ({
   contrastingEnding,
 }) => {
   const frame = useCurrentFrame();
-  const split = comparisonProgress(frame, 0, 13);
-  const ending = comparisonProgress(frame, 12, 22);
-  const statement = comparisonProgress(frame, 22, 32);
+  const split = comparisonProgress(frame, 0, 17);
+  const ending = comparisonProgress(frame, 16, 30);
+  const statement = comparisonProgress(frame, 28, 42);
   const maxLength = Math.max(firstWord.length, secondWord.length);
 
   return (

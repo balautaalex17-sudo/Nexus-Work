@@ -14,6 +14,7 @@ export const confusingWordContrastSchema = z.object({
   secondSentenceTail: z.string().min(1),
   firstMeaningLabel: z.string().min(1),
   secondMeaningLabel: z.string().min(1),
+  voiceoverFile: z.string().min(1),
   showSafeArea: z.boolean(),
 });
 
@@ -22,14 +23,20 @@ export type ConfusingWordContrastProps = z.infer<
 >;
 
 export const confusingWordDurations = {
-  hook: 33,
-  similarity: 39,
-  firstTest: 42,
-  firstMeaning: 36,
-  secondTest: 45,
-  secondMeaning: 33,
-  comparison: 42,
-  takeaway: 30,
+  hook: 69,
+  similarity: 51,
+  firstTest: 104,
+  firstMeaning: 42,
+  secondTest: 124,
+  secondMeaning: 42,
+  comparison: 156,
+  takeaway: 60,
+} as const;
+
+export const confusingWordVoiceoverCues = {
+  opening: { from: 9, trimBefore: 0, trimAfter: 215 },
+  economical: { from: 287, trimBefore: 215, trimAfter: 315 },
+  comparison: { from: 435, trimBefore: 315, trimAfter: 464 },
 } as const;
 
 export const confusingWordTotalFrames = Object.values(

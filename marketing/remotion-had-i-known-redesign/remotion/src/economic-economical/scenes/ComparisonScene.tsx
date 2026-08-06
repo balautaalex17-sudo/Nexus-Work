@@ -19,10 +19,12 @@ export const ComparisonScene: React.FC<ConfusingWordContrastProps> = ({
   contrastingEnding,
 }) => {
   const frame = useCurrentFrame();
-  const cards = comparisonProgress(frame, 0, 9);
-  const symbols = comparisonProgress(frame, 7, 21);
-  const labels = comparisonProgress(frame, 17, 27);
-  const formula = comparisonProgress(frame, 21, 29);
+  const cards = comparisonProgress(frame, 0, 18);
+  const economicSymbol = comparisonProgress(frame, 12, 43);
+  const economicalSymbol = comparisonProgress(frame, 74, 105);
+  const economicLabel = comparisonProgress(frame, 28, 55);
+  const economicalLabel = comparisonProgress(frame, 88, 116);
+  const formula = comparisonProgress(frame, 120, 140);
   const maxLength = Math.max(firstWord.length, secondWord.length);
 
   return (
@@ -53,8 +55,18 @@ export const ComparisonScene: React.FC<ConfusingWordContrastProps> = ({
         name="Economical final comparison card"
       />
 
-      <EconomySymbol progress={symbols} left={120} top={530} scale={0.58} />
-      <EfficiencyGauge progress={symbols} left={460} top={530} scale={0.58} />
+      <EconomySymbol
+        progress={economicSymbol}
+        left={120}
+        top={530}
+        scale={0.58}
+      />
+      <EfficiencyGauge
+        progress={economicalSymbol}
+        left={460}
+        top={530}
+        scale={0.58}
+      />
 
       <div
         style={{
@@ -69,7 +81,7 @@ export const ComparisonScene: React.FC<ConfusingWordContrastProps> = ({
           fontWeight: 700,
           letterSpacing: -1.8,
           textAlign: "center",
-          opacity: labels,
+          opacity: economicLabel,
         }}
       >
         the economy
@@ -87,7 +99,7 @@ export const ComparisonScene: React.FC<ConfusingWordContrastProps> = ({
           fontWeight: 700,
           letterSpacing: -1.8,
           textAlign: "center",
-          opacity: labels,
+          opacity: economicalLabel,
         }}
       >
         saving resources

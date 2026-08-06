@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
 const sampleRate = 48_000;
-const duration = 10;
+const duration = 21.6;
 const channels = 2;
 const frameCount = Math.round(sampleRate * duration);
 const left = new Float64Array(frameCount);
@@ -141,29 +141,31 @@ for (let index = 0; index < frameCount; index++) {
 // Shared letters align, then the two cards separate.
 addCardSlide(0.02, -0.08, true);
 addCardSlide(0.08, 0.08, false);
-addCardSlide(1.1, -0.22, false);
-addCardSlide(1.12, 0.22, true);
-addPlacement(1.82, 0.2);
+addCardSlide(2.3, -0.22, false);
+addCardSlide(2.34, 0.22, true);
+addPlacement(3.26, 0.2);
 
 // First sentence: economical fails, economic fits, then the graph resolves.
-addCardSlide(2.47, 0.2, false);
-addFailedFit(2.83, 0.18);
-addCardSlide(3.12, -0.18, true);
-addPlacement(3.46, -0.08);
-addSemanticSweep(3.9, "up");
+addCardSlide(4.1, 0.2, false);
+addFailedFit(4.5, 0.18);
+addCardSlide(5.13, -0.18, true);
+addPlacement(5.87, -0.08);
+addSemanticSweep(7.74, "up");
 
 // Second sentence: economic fails, economical fits, then resource use falls.
-addCardSlide(5.04, -0.2, false);
-addFailedFit(5.42, -0.16);
-addCardSlide(5.78, 0.18, true);
-addPlacement(6.1, 0.08);
-addSemanticSweep(6.56, "down");
+addCardSlide(8.97, -0.2, false);
+addFailedFit(9.34, -0.16);
+addCardSlide(9.9, 0.18, true);
+addPlacement(10.83, 0.08);
+addSemanticSweep(13.24, "down");
 
 // Comparison and suffix snap, followed by a quiet editorial settle.
-addCardSlide(7.62, -0.2, true);
-addCardSlide(7.65, 0.2, true);
-addPlacement(8.48, 0.12);
-addCardSlide(9.02, 0, false);
+addCardSlide(14.42, -0.2, true);
+addCardSlide(14.46, 0.2, true);
+addSemanticSweep(14.96, "up");
+addSemanticSweep(17.02, "down");
+addPlacement(18.48, 0.12);
+addCardSlide(19.64, 0, false);
 
 let peak = 0;
 for (let index = 0; index < frameCount; index++) {

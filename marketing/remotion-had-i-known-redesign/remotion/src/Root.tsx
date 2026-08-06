@@ -390,6 +390,7 @@ export const RemotionRoot: React.FC = () => (
         secondSentenceTail: "to run.",
         firstMeaningLabel: "related to the economy",
         secondMeaningLabel: "uses fewer resources",
+        voiceoverFile: "audio/economic-economical-jessica-voiceover.wav",
         showSafeArea: false,
       }}
     />
@@ -415,6 +416,7 @@ export const RemotionRoot: React.FC = () => (
         secondSentenceTail: "to run.",
         firstMeaningLabel: "related to the economy",
         secondMeaningLabel: "uses fewer resources",
+        voiceoverFile: "audio/economic-economical-jessica-voiceover.wav",
         showSafeArea: true,
       }}
     />
@@ -438,6 +440,7 @@ export const RemotionRoot: React.FC = () => (
         secondSentenceTail: "to run.",
         firstMeaningLabel: "related to the economy",
         secondMeaningLabel: "uses fewer resources",
+        voiceoverFile: "audio/economic-economical-jessica-voiceover.wav",
         showSafeArea: false,
       }}
     />

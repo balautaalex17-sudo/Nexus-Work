@@ -4,9 +4,9 @@ import { dirname, resolve } from "node:path";
 
 const input = resolve("renders/nexas-economic-economical-master.mp4");
 const output = resolve("renders/nexas-economic-economical-final.mp4");
-const durationSeconds = 10;
-const expectedFrames = 300;
-const loudnessTarget = "I=-24:TP=-3:LRA=7";
+const durationSeconds = 21.6;
+const expectedFrames = 648;
+const loudnessTarget = "I=-18:TP=-2.2:LRA=7";
 
 const analysis = spawnSync(
   "ffmpeg",
@@ -149,9 +149,9 @@ const integratedLoudness = Number(finalLevels.input_i);
 const truePeak = Number(finalLevels.input_tp);
 
 if (
-  Math.abs(integratedLoudness - -24) > 0.8 ||
+  Math.abs(integratedLoudness - -18) > 0.8 ||
   !Number.isFinite(truePeak) ||
-  truePeak > -2.5
+  truePeak > -1.9
 ) {
   throw new Error(
     `Confusing-word loudness failed validation: ${finalLoudnessMatch[0]}`,

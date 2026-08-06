@@ -1,8 +1,9 @@
 import { Audio } from "@remotion/media";
-import { AbsoluteFill, Series, staticFile } from "remotion";
+import { AbsoluteFill, Sequence, Series, staticFile } from "remotion";
 import { colors } from "../theme";
 import {
   confusingWordDurations,
+  confusingWordVoiceoverCues,
   type ConfusingWordContrastProps,
 } from "./content";
 import { ComparisonScene } from "./scenes/ComparisonScene";
@@ -15,9 +16,32 @@ import { SimilarityScene } from "./scenes/SimilarityScene";
 import { TakeawayScene } from "./scenes/TakeawayScene";
 import { SafeAreaOverlay } from "../recognition-recall/components/EditorialSystem";
 
-export const EconomicEconomicalVideo: React.FC<
-  ConfusingWordContrastProps
-> = (props) => (
+const VoiceoverCue: React.FC<{
+  file: string;
+  from: number;
+  trimBefore: number;
+  trimAfter: number;
+  name: string;
+}> = ({ file, from, trimBefore, trimAfter, name }) => (
+  <Sequence
+    from={from}
+    durationInFrames={trimAfter - trimBefore}
+    name={name}
+    layout="none"
+  >
+    <Audio
+      src={staticFile(file)}
+      trimBefore={trimBefore}
+      trimAfter={trimAfter}
+      playbackRate={1}
+      volume={1}
+    />
+  </Sequence>
+);
+
+export const EconomicEconomicalVideo: React.FC<ConfusingWordContrastProps> = (
+  props,
+) => (
   <AbsoluteFill style={{ backgroundColor: colors.canvas }}>
     <Series>
       <Series.Sequence
@@ -73,7 +97,22 @@ export const EconomicEconomicalVideo: React.FC<
     <Audio
       name="Restrained confusing-word sound design"
       src={staticFile("audio/economic-economical-sound-design.wav")}
-      volume={0.42}
+      volume={0.18}
+    />
+    <VoiceoverCue
+      file={props.voiceoverFile}
+      {...confusingWordVoiceoverCues.opening}
+      name="Jessica: hook through economic meaning"
+    />
+    <VoiceoverCue
+      file={props.voiceoverFile}
+      {...confusingWordVoiceoverCues.economical}
+      name="Jessica: economical meaning"
+    />
+    <VoiceoverCue
+      file={props.voiceoverFile}
+      {...confusingWordVoiceoverCues.comparison}
+      name="Jessica: final contrast"
     />
     <SafeAreaOverlay show={props.showSafeArea} />
   </AbsoluteFill>

@@ -1,11 +1,9 @@
-import { interpolate, useCurrentFrame } from "remotion";
+import { Easing, interpolate, useCurrentFrame } from "remotion";
 import type { ConfusingWordContrastProps } from "../content";
 import {
   ComparisonCanvas,
   ConfusingWordCard,
   EditorialHeadline,
-  comparisonEase,
-  comparisonProgress,
 } from "../components/ComparisonSystem";
 
 export const HookScene: React.FC<ConfusingWordContrastProps> = ({
@@ -14,7 +12,11 @@ export const HookScene: React.FC<ConfusingWordContrastProps> = ({
   sharedStem,
 }) => {
   const frame = useCurrentFrame();
-  const separate = comparisonProgress(frame, 0, 25);
+  const separate = interpolate(frame, [0, 56], [0, 1], {
+    easing: Easing.bezier(0.45, 0, 0.55, 1),
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
   const cardOpacity = 1;
   const maxLength = Math.max(firstWord.length, secondWord.length);
 
@@ -40,9 +42,7 @@ export const HookScene: React.FC<ConfusingWordContrastProps> = ({
         style={{
           left: 220,
           top: 805,
-          translate: `0px ${interpolate(separate, [0, 1], [-8, -91], {
-            easing: comparisonEase,
-          })}px`,
+          translate: `0px ${interpolate(separate, [0, 1], [-8, -91])}px`,
           rotate: `${interpolate(separate, [0, 1], [-0.35, -0.8])}deg`,
           backgroundColor: "rgba(255,254,250,0.72)",
           zIndex: 20,
@@ -58,9 +58,7 @@ export const HookScene: React.FC<ConfusingWordContrastProps> = ({
         style={{
           left: 220,
           top: 805,
-          translate: `0px ${interpolate(separate, [0, 1], [8, 91], {
-            easing: comparisonEase,
-          })}px`,
+          translate: `0px ${interpolate(separate, [0, 1], [8, 91])}px`,
           rotate: `${interpolate(separate, [0, 1], [0.35, 0.8])}deg`,
           backgroundColor: "rgba(255,254,250,0.72)",
           zIndex: 19,

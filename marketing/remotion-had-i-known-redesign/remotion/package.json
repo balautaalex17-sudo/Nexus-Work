@@ -38,6 +38,8 @@
     "sfx:recognition-recall": "node scripts/generate-recognition-recall-audio.mjs",
     "sfx:red-x-feedback": "node scripts/generate-red-x-feedback-audio.mjs",
     "sfx:economic-economical": "node scripts/generate-economic-economical-audio.mjs",
+    "voiceover:economic-economical": "node scripts/generate-economic-economical-voiceover.mjs",
+    "verify:economic-economical-voiceover": "node scripts/verify-economic-economical-voiceover.mjs",
     "voiceover:recognition-recall": "node scripts/generate-recognition-recall-voiceover.mjs",
     "voice:connected-speech": "node scripts/generate-connected-speech-voice.mjs",
     "voiceover:connected-speech": "node scripts/generate-connected-speech-voiceover.mjs",
@@ -69,7 +71,7 @@
     "render:economic-economical": "remotion render src/index.ts NexasEconomicEconomicalContrast renders/nexas-economic-economical-master.mp4 --codec=h264 --video-bitrate=10M --max-rate=14M --buffer-size=20M --x264-preset=slow --audio-codec=aac --audio-bitrate=192k --concurrency=1 --delay-render-timeout=120000",
     "finalize:economic-economical": "node scripts/finalize-economic-economical.mjs",
     "thumbnail:economic-economical": "remotion still src/index.ts NexasEconomicEconomicalThumbnail renders/nexas-economic-economical-thumbnail.png --image-format=png --concurrency=1 --delay-render-timeout=120000",
-    "deliver:economic-economical": "npm run sfx:economic-economical && npm run lint && npm run render:economic-economical && npm run finalize:economic-economical && npm run thumbnail:economic-economical",
+    "deliver:economic-economical": "npm run voiceover:economic-economical && npm run verify:economic-economical-voiceover && npm run sfx:economic-economical && npm run lint && npm run render:economic-economical && npm run finalize:economic-economical && npm run thumbnail:economic-economical",
     "finalize": "node scripts/finalize.mjs",
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc"

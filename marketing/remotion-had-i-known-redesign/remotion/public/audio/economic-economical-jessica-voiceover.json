@@ -1,0 +1,40 @@
+{
+  "provider": "ElevenLabs API",
+  "voiceId": "cgSgspJ2msm6clMCkdW9",
+  "voiceName": "Jessica - Playful, Bright, Warm",
+  "model": "eleven_multilingual_v2",
+  "script": "These words are not the same. Economic... or economical? Economic relates to the economy. Economical means using resources carefully. Economic: the economy. Economical: efficiency.",
+  "sourceScript": "These words are not the same. Economic... or economical? Economic relates to the economy: economic problems. Economical means using resources carefully: an economical car. Economic: the economy. Economical: efficiency.",
+  "settings": {
+    "stability": 0.42,
+    "similarity_boost": 0.82,
+    "style": 0.3,
+    "use_speaker_boost": true,
+    "speed": 0.82
+  },
+  "outputFormat": "WAV 48 kHz mono PCM",
+  "playbackRate": 1,
+  "sourceDurationSeconds": 23.684354,
+  "durationSeconds": 15.465,
+  "silenceTreatment": {
+    "threshold": "-34dB",
+    "minimumSilenceSeconds": 0.12,
+    "retainedSilenceSeconds": 0.32
+  },
+  "editedSourceSegmentsSeconds": [
+    [0, 7.169],
+    [8.877, 12.215],
+    [14.082, 19.04]
+  ],
+  "detectedSilences": [
+    { "startSeconds": 1.571599, "endSeconds": 2.008469, "durationSeconds": 0.437 },
+    { "startSeconds": 2.802318, "endSeconds": 3.111302, "durationSeconds": 0.309 },
+    { "startSeconds": 4.243911, "endSeconds": 4.675974, "durationSeconds": 0.432 },
+    { "startSeconds": 6.743516, "endSeconds": 7.168698, "durationSeconds": 0.425 },
+    { "startSeconds": 10.084495, "endSeconds": 10.506969, "durationSeconds": 0.422 },
+    { "startSeconds": 11.231354, "endSeconds": 11.54263, "durationSeconds": 0.311 },
+    { "startSeconds": 12.500724, "endSeconds": 12.921849, "durationSeconds": 0.421 },
+    { "startSeconds": 13.784297, "endSeconds": 14.217583, "durationSeconds": 0.433 },
+    { "startSeconds": 15.088661, "endSeconds": 15.465, "durationSeconds": 0.376 }
+  ]
+}

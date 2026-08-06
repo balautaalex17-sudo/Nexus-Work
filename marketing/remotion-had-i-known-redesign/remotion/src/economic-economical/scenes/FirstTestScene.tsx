@@ -18,13 +18,13 @@ export const FirstTestScene: React.FC<ConfusingWordContrastProps> = ({
   firstMeaningLabel,
 }) => {
   const frame = useCurrentFrame();
-  const wrongEnter = comparisonProgress(frame, 3, 11);
-  const wrongReturn = comparisonProgress(frame, 17, 23);
+  const wrongEnter = comparisonProgress(frame, 3, 16);
+  const wrongReturn = comparisonProgress(frame, 26, 38);
   const failure =
-    comparisonProgress(frame, 10, 13) *
-    (1 - comparisonProgress(frame, 18, 22));
-  const correctEnter = comparisonProgress(frame, 22, 31);
-  const answer = comparisonProgress(frame, 30, 34);
+    comparisonProgress(frame, 14, 19) *
+    (1 - comparisonProgress(frame, 28, 36));
+  const correctEnter = comparisonProgress(frame, 34, 57);
+  const answer = comparisonProgress(frame, 55, 65);
   const maxLength = Math.max(firstWord.length, secondWord.length);
 
   return (
@@ -75,7 +75,7 @@ export const FirstTestScene: React.FC<ConfusingWordContrastProps> = ({
       <FailedMeaningConnection opacity={failure} top={730} />
       <MeaningLabel
         tone="economic"
-        opacity={comparisonProgress(frame, 33, 38)}
+        opacity={comparisonProgress(frame, 63, 75)}
         top={1160}
       >
         {firstMeaningLabel.toUpperCase()}

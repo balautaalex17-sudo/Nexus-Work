@@ -17,9 +17,9 @@ export const FirstMeaningScene: React.FC<ConfusingWordContrastProps> = ({
   firstDefinition,
 }) => {
   const frame = useCurrentFrame();
-  const enter = comparisonProgress(frame, 0, 8);
-  const system = comparisonProgress(frame, 7, 24);
-  const definition = comparisonProgress(frame, 12, 20);
+  const enter = comparisonProgress(frame, 0, 10);
+  const system = comparisonProgress(frame, 9, 31);
+  const definition = comparisonProgress(frame, 12, 23);
   const maxLength = Math.max(firstWord.length, secondWord.length);
 
   return (

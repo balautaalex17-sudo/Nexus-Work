@@ -18,10 +18,10 @@ export const SecondMeaningScene: React.FC<ConfusingWordContrastProps> = ({
   secondDetail,
 }) => {
   const frame = useCurrentFrame();
-  const enter = comparisonProgress(frame, 0, 7);
-  const gauge = comparisonProgress(frame, 5, 20);
-  const definition = comparisonProgress(frame, 10, 17);
-  const detail = comparisonProgress(frame, 18, 25);
+  const enter = comparisonProgress(frame, 0, 9);
+  const gauge = comparisonProgress(frame, 7, 27);
+  const definition = comparisonProgress(frame, 12, 23);
+  const detail = comparisonProgress(frame, 22, 34);
   const maxLength = Math.max(firstWord.length, secondWord.length);
 
   return (
