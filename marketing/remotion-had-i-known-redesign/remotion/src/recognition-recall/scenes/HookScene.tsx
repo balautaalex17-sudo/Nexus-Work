@@ -13,7 +13,7 @@ import {
 export const HookScene: React.FC<RecognitionRecallProps> = ({ word }) => {
   const frame = useCurrentFrame();
   const arrival = sceneProgress(frame, 0, 7);
-  const archiveTravel = sceneProgress(frame, 55, 90);
+  const archiveTravel = sceneProgress(frame, 68, 100);
 
   return (
     <PaperCanvas name="Hook: learned but inaccessible">
@@ -72,7 +72,7 @@ export const HookScene: React.FC<RecognitionRecallProps> = ({ word }) => {
       <MemoryArchive
         top={1240}
         drawerOpen={
-          sceneProgress(frame, 47, 57) * (1 - sceneProgress(frame, 84, 95))
+          sceneProgress(frame, 60, 70) * (1 - sceneProgress(frame, 96, 106))
         }
         accent={archiveTravel > 0.7 ? colors.inkSoft : colors.green}
       />

@@ -12,10 +12,10 @@ import {
 
 export const TakeawayScene: React.FC<{ word: string }> = ({ word }) => {
   const frame = useCurrentFrame();
-  const titleIn = sceneProgress(frame, 0, 8);
-  const stepsIn = sceneProgress(frame, 7, 16);
-  const brandIn = sceneProgress(frame, 14, 24);
-  const settle = sceneProgress(frame, 20, 32);
+  const titleIn = sceneProgress(frame, 0, 10);
+  const stepsIn = sceneProgress(frame, 8, 20);
+  const brandIn = sceneProgress(frame, 18, 34);
+  const settle = sceneProgress(frame, 36, 74);
 
   return (
     <PaperCanvas name="Final takeaway: recognition is not recall">
@@ -80,8 +80,10 @@ export const TakeawayScene: React.FC<{ word: string }> = ({ word }) => {
       />
       <MemoryArchive
         top={1380}
-        drawerOpen={sceneProgress(frame, 12, 22) * (1 - sceneProgress(frame, 27, 35))}
-        opacity={sceneProgress(frame, 10, 20)}
+        drawerOpen={
+          sceneProgress(frame, 26, 38) * (1 - sceneProgress(frame, 68, 80))
+        }
+        opacity={sceneProgress(frame, 22, 36)}
         label="ACCESS BUILT THROUGH RETRIEVAL"
       />
     </PaperCanvas>

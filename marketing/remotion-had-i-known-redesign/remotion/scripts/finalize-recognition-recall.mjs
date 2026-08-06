@@ -4,8 +4,8 @@ import { dirname, resolve } from "node:path";
 
 const input = resolve("renders/nexas-recognition-recall-master.mp4");
 const output = resolve("renders/nexas-recognition-recall-final.mp4");
-const durationSeconds = 23.3;
-const expectedFrames = 699;
+const durationSeconds = 25.6;
+const expectedFrames = 768;
 const loudnessTarget = "I=-20:TP=-2:LRA=9";
 
 const analysis = spawnSync(

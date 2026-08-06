@@ -22,18 +22,18 @@ import { RetrievalScene } from "./scenes/RetrievalScene";
 import { TakeawayScene } from "./scenes/TakeawayScene";
 
 const voiceoverSections = [
-  { name: "Hook narration", from: 6, trimBefore: 0, trimAfter: 88 },
-  { name: "Definition narration", from: 104, trimBefore: 109, trimAfter: 164 },
-  { name: "Recognition narration", from: 174, trimBefore: 180, trimAfter: 228 },
-  { name: "Recall narration", from: 234, trimBefore: 250, trimAfter: 304 },
-  { name: "Distinction narration", from: 300, trimBefore: 317, trimAfter: 374 },
-  { name: "Retrieval setup narration", from: 366, trimBefore: 393, trimAfter: 423 },
-  { name: "Unclear cue narration", from: 405, trimBefore: 438, trimAfter: 459 },
-  { name: "Definite-answer cue narration", from: 435, trimBefore: 479, trimAfter: 527 },
-  { name: "Equivocal-response cue narration", from: 492, trimBefore: 549, trimAfter: 592 },
-  { name: "Use-it narration", from: 550, trimBefore: 609, trimAfter: 627 },
-  { name: "Retrieve-it narration", from: 607, trimBefore: 644, trimAfter: 667 },
-  { name: "Revisit-it narration", from: 639, trimBefore: 681, trimAfter: 706 },
+  { name: "Hook narration", from: 8, trimBefore: 0, trimAfter: 88 },
+  { name: "Definition narration", from: 114, trimBefore: 109, trimAfter: 164 },
+  { name: "Recognition narration", from: 192, trimBefore: 180, trimAfter: 228 },
+  { name: "Recall narration", from: 260, trimBefore: 250, trimAfter: 304 },
+  { name: "Distinction narration", from: 334, trimBefore: 317, trimAfter: 374 },
+  { name: "Retrieval setup narration", from: 408, trimBefore: 393, trimAfter: 423 },
+  { name: "Unclear cue narration", from: 450, trimBefore: 438, trimAfter: 459 },
+  { name: "Definite-answer cue narration", from: 486, trimBefore: 479, trimAfter: 527 },
+  { name: "Equivocal-response cue narration", from: 548, trimBefore: 549, trimAfter: 592 },
+  { name: "Use-it narration", from: 604, trimBefore: 609, trimAfter: 627 },
+  { name: "Retrieve-it narration", from: 669, trimBefore: 644, trimAfter: 667 },
+  { name: "Revisit-it narration", from: 708, trimBefore: 681, trimAfter: 706 },
 ] as const;
 
 export const RecognitionRecallVideo: React.FC<RecognitionRecallProps> = (
@@ -95,7 +95,7 @@ export const RecognitionRecallVideo: React.FC<RecognitionRecallProps> = (
       name="Recognition and recall paper archive sound design"
       src={staticFile("audio/recognition-recall-sound-design.wav")}
       volume={(frame) =>
-        interpolate(frame, [0, 12, 686, 698], [0, 0.3, 0.3, 0], {
+        interpolate(frame, [0, 14, 754, 767], [0, 0.18, 0.18, 0], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         })
