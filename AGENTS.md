@@ -267,6 +267,8 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Lessons learned
 
+- **Real-UI video overlays must be validated after camera transforms (2026-08-06).** A focus bracket that is correct in screenshot coordinates can drift onto blank space once the image is zoomed and panned. Inspect representative rendered frames, align overlays in composition coordinates, crop away unrelated or untranslated UI, and keep only the screenshot height that contains evidence.
+
 - **Verify background reductions after final loudness normalization (2026-08-06).** Lowering the Remotion sound-design gain from `0.32` to `0.18` measured 5.2 dB quieter in the same voice-free segment of the finalized export (`-44.6` to `-49.8 dB`). Compare equivalent speech-free windows after finalization because whole-mix normalization can change absolute levels.
 
 - **Full-frame freeze detection can misclassify small but meaningful motion (2026-08-05).** A `-45 dB` threshold called moving archive cards and path strokes frozen because they occupied little of the 1080 × 1920 canvas. Pair encoded-video contact sheets with a stricter `-60 dB` freeze check so subtle explanatory motion is not confused with a genuinely static hold.

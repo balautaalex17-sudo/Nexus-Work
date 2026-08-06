@@ -24,6 +24,12 @@ import {
   recognitionRecallSchema,
   recognitionRecallTotalFrames,
 } from "./recognition-recall/content";
+import { RedXFeedbackVideo } from "./red-x-feedback/RedXFeedbackVideo";
+import { RedXFeedbackThumbnail } from "./red-x-feedback/RedXFeedbackThumbnail";
+import {
+  redXFeedbackSchema,
+  redXFeedbackTotalFrames,
+} from "./red-x-feedback/content";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -309,6 +315,52 @@ export const RemotionRoot: React.FC = () => (
       width={1080}
       height={1920}
       defaultProps={{ word: "EQUIVOCAL" }}
+    />
+    <Composition
+      id="NexasRedXFeedback"
+      component={RedXFeedbackVideo}
+      durationInFrames={redXFeedbackTotalFrames}
+      fps={30}
+      width={1080}
+      height={1920}
+      schema={redXFeedbackSchema}
+      defaultProps={{
+        wrongAnswer: "matched",
+        correctAnswer: "replaced",
+        patternLabel: "Collocations",
+        nextSkillLabel: "Lexical collocation / Synonyms",
+        showSafeArea: false,
+      }}
+    />
+    <Composition
+      id="NexasRedXFeedbackSafeArea"
+      component={RedXFeedbackVideo}
+      durationInFrames={redXFeedbackTotalFrames}
+      fps={30}
+      width={1080}
+      height={1920}
+      schema={redXFeedbackSchema}
+      defaultProps={{
+        wrongAnswer: "matched",
+        correctAnswer: "replaced",
+        patternLabel: "Collocations",
+        nextSkillLabel: "Lexical collocation / Synonyms",
+        showSafeArea: true,
+      }}
+    />
+    <Still
+      id="NexasRedXFeedbackThumbnail"
+      component={RedXFeedbackThumbnail}
+      width={1080}
+      height={1920}
+      schema={redXFeedbackSchema}
+      defaultProps={{
+        wrongAnswer: "matched",
+        correctAnswer: "replaced",
+        patternLabel: "Collocations",
+        nextSkillLabel: "Lexical collocation / Synonyms",
+        showSafeArea: false,
+      }}
     />
   </>
 );
