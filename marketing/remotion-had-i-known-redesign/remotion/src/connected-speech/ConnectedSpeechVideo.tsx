@@ -172,7 +172,7 @@ export const ConnectedSpeechVideo: React.FC<ConnectedSpeechProps> = (props) => (
     <Audio
       name="Restrained connected speech sound design"
       src={staticFile("audio/connected-speech-sound-design.wav")}
-      volume={0.32}
+      volume={0.18}
     />
 
     {props.showSafeArea ? <SafeAreaOverlay /> : null}
