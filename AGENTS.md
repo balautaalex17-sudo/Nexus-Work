@@ -195,6 +195,12 @@ Vercel account: Nexus (`nexuswork`, `team_EHpyc3l1lFc3onfRiBCuYjyC`). Project: `
 
 ### Auto-update + self-improvement
 
+For every Nexas public-facing content task (video, carousel, cover, caption,
+product demo, or jury media), read `media/learning.md` before planning. At the
+end, follow its auto-update contract: add only genuinely new Nexas-only content
+learning, or explicitly report that no update was needed. Keep software and
+unrelated-project lessons out of that file.
+
 After every completed task, automatically: append new findings to `## Lessons learned`, `## Token-saving rules`, or `## Never do` as appropriate. Confirm at the end with `"AGENTS.md updated — added: [what was added]"` or `"AGENTS.md — no updates this session."` Don't ask for permission. Ask: "Did I waste steps?" "Could I have done this faster?" "Did I do something I should never repeat?" — capture answers in the right section.
 
 ## Architecture
