@@ -32,7 +32,7 @@ export const ComparisonScene: React.FC<NeedntHaveProps> = ({
         tone="happened"
         top={310}
         opacity={opacity}
-        progress={sceneProgress(frame, 2, 12)}
+        progress={sceneProgress(frame, 4, 32)}
       />
       <MeaningCard
         phrase={didntNeedSentence}
@@ -41,7 +41,7 @@ export const ComparisonScene: React.FC<NeedntHaveProps> = ({
         tone="unspecified"
         top={820}
         opacity={opacity}
-        progress={sceneProgress(frame, 9, 20)}
+        progress={sceneProgress(frame, 45, 75)}
       />
       <div
         style={{
@@ -56,7 +56,7 @@ export const ComparisonScene: React.FC<NeedntHaveProps> = ({
           fontWeight: 700,
           letterSpacing: -1.4,
           textAlign: "center",
-          opacity: opacity * sceneProgress(frame, 18, 27),
+          opacity: opacity * sceneProgress(frame, 112, 140),
         }}
       >
         The difference is the action.

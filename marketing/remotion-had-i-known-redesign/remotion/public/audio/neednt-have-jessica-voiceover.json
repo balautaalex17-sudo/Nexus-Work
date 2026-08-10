@@ -1,0 +1,65 @@
+{
+  "provider": "ElevenLabs API",
+  "voiceId": "cgSgspJ2msm6clMCkdW9",
+  "voiceName": "Jessica - Playful, Bright, Warm",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.38,
+    "similarity_boost": 0.8,
+    "style": 0.32,
+    "use_speaker_boost": true,
+    "speed": 0.78
+  },
+  "outputFormat": "MP3 44.1 kHz 128kbps",
+  "playbackRate": 1,
+  "clips": [
+    {
+      "id": "hook",
+      "text": "These look almost the same. They aren't.",
+      "file": "audio/neednt-have-jessica-vo-hook.mp3",
+      "durationSeconds": 3.111474
+    },
+    {
+      "id": "setup",
+      "text": "Dinner was already covered.",
+      "file": "audio/neednt-have-jessica-vo-setup.mp3",
+      "durationSeconds": 2.043356
+    },
+    {
+      "id": "needntHave",
+      "text": "You needn't have bought any food. You bought it, but it was unnecessary.",
+      "file": "audio/neednt-have-jessica-vo-neednt-have.mp3",
+      "durationSeconds": 5.15483
+    },
+    {
+      "id": "didntNeedTo",
+      "text": "You didn't need to buy any food. There was no need. The action is not specified.",
+      "file": "audio/neednt-have-jessica-vo-didnt-need-to.mp3",
+      "durationSeconds": 6.083628
+    },
+    {
+      "id": "comparison",
+      "text": "Same necessity. Different information about the action.",
+      "file": "audio/neednt-have-jessica-vo-comparison.mp3",
+      "durationSeconds": 4.551111
+    },
+    {
+      "id": "quickCheckQuestion",
+      "text": "Which one proves food was bought?",
+      "file": "audio/neednt-have-jessica-vo-check-question.mp3",
+      "durationSeconds": 2.414875
+    },
+    {
+      "id": "quickCheckAnswer",
+      "text": "A. Needn't have bought.",
+      "file": "audio/neednt-have-jessica-vo-check-answer.mp3",
+      "durationSeconds": 1.625397
+    },
+    {
+      "id": "takeaway",
+      "text": "Needn't have: it happened. Didn't need to: we don't know.",
+      "file": "audio/neednt-have-jessica-vo-takeaway.mp3",
+      "durationSeconds": 6.919546
+    }
+  ]
+}

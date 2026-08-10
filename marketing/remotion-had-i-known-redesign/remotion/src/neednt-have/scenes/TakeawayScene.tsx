@@ -12,7 +12,7 @@ export const TakeawayScene: React.FC = () => {
   const frame = useCurrentFrame();
   const duration = needntHaveDurations.takeaway;
   const opacity = sceneOpacity(frame, duration, true);
-  const settle = sceneProgress(frame, 0, 10);
+  const settle = sceneProgress(frame, 0, 20);
 
   return (
     <GrammarCanvas
@@ -63,7 +63,7 @@ export const TakeawayScene: React.FC = () => {
           fontWeight: 700,
           letterSpacing: -2.4,
           textAlign: "center",
-          opacity: opacity * sceneProgress(frame, 4, 13),
+          opacity: opacity * sceneProgress(frame, 45, 75),
         }}
       >
         <span style={{ color: grammarColors.greyInk }}>DIDN’T NEED TO</span>
@@ -81,7 +81,7 @@ export const TakeawayScene: React.FC = () => {
           lineHeight: 1.24,
           fontWeight: 700,
           textAlign: "center",
-          opacity: opacity * sceneProgress(frame, 10, 19),
+          opacity: opacity * sceneProgress(frame, 145, 175),
         }}
       >
         Both are grammatical.

@@ -12,7 +12,7 @@ import {
 export const HookScene: React.FC = () => {
   const frame = useCurrentFrame();
   const duration = needntHaveDurations.hook;
-  const inequality = sceneProgress(frame, 16, 28);
+  const inequality = sceneProgress(frame, 52, 78);
   const opacity = sceneOpacity(frame, duration, true);
 
   return (
@@ -22,7 +22,7 @@ export const HookScene: React.FC = () => {
         top={300}
         fontSize={94}
         opacity={opacity}
-        style={{ translate: `0px ${(1 - sceneProgress(frame, 0, 9)) * 12}px` }}
+        style={{ translate: `0px ${(1 - sceneProgress(frame, 0, 18)) * 12}px` }}
       >
         THESE LOOK
         <br />

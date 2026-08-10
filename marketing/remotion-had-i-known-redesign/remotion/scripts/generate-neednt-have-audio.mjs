@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
 const sampleRate = 48_000;
-const duration = 10.2;
+const duration = 41;
 const channels = 2;
 const sampleCount = Math.round(sampleRate * duration);
 const left = new Float64Array(sampleCount);
@@ -134,37 +134,37 @@ for (let index = 0; index < sampleCount; index++) {
 }
 
 paperMove(0.02, -0.08);
-cleanClick(0.72, 0.1);
-paperMove(1.2, -0.12);
-cleanClick(1.67, 0.08);
-paperMove(2.3, 0.14);
-cleanClick(2.83, 0.2);
+cleanClick(1.72, 0.1);
+paperMove(3.6, -0.12);
+cleanClick(4.38, 0.08);
+paperMove(6.5, 0.14);
+cleanClick(7.55, 0.2);
 addTone({
-  start: 3.35,
+  start: 10.42,
   length: 0.55,
   frequency: 238,
   endFrequency: 348,
   level: 0.022,
   decay: 6,
 });
-softReset(4.3);
-paperMove(4.8, -0.12);
-cleanClick(5.45, 0.12);
+softReset(12.6);
+paperMove(13.6, -0.12);
+cleanClick(14.72, 0.12);
 addTone({
-  start: 6.14,
+  start: 18.18,
   length: 0.42,
   frequency: 174,
   endFrequency: 154,
   level: 0.015,
   decay: 6,
 });
-comparisonSnap(6.82, -0.2);
-comparisonSnap(7.15, 0.2);
-paperMove(8.2, 0);
-cleanClick(8.66, -0.12);
-comparisonSnap(9.0, 0);
+comparisonSnap(20.82, -0.2);
+comparisonSnap(22.18, 0.2);
+paperMove(26.4, 0);
+cleanClick(30.94, -0.12);
+comparisonSnap(33.2, 0);
 addTone({
-  start: 9.36,
+  start: 35.1,
   length: 0.72,
   frequency: 214,
   endFrequency: 284,

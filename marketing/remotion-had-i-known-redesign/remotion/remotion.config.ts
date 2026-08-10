@@ -11,4 +11,4 @@ Config.setRspack(true);
 Config.setVideoImageFormat("png");
 Config.setOverwriteOutput(true);
 Config.setConcurrency(4);
-Config.setDelayRenderTimeoutInMilliseconds(120_000);
+Config.setDelayRenderTimeoutInMilliseconds(300_000);

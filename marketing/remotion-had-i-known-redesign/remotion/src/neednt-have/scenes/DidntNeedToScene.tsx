@@ -17,7 +17,7 @@ export const DidntNeedToScene: React.FC<NeedntHaveProps> = ({
   const frame = useCurrentFrame();
   const duration = needntHaveDurations.didntNeedTo;
   const opacity = sceneOpacity(frame, duration);
-  const boardProgress = sceneProgress(frame, 5, 24);
+  const boardProgress = sceneProgress(frame, 12, 82);
 
   return (
     <GrammarCanvas
@@ -53,7 +53,7 @@ export const DidntNeedToScene: React.FC<NeedntHaveProps> = ({
           lineHeight: 1.22,
           fontWeight: 800,
           textAlign: "center",
-          opacity: opacity * sceneProgress(frame, 24, 36),
+          opacity: opacity * sceneProgress(frame, 122, 152),
         }}
       >
         No necessity. The action is not specified.

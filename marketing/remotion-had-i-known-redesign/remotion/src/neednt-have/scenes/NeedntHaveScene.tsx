@@ -17,7 +17,7 @@ export const NeedntHaveScene: React.FC<NeedntHaveProps> = ({
   const frame = useCurrentFrame();
   const duration = needntHaveDurations.needntHave;
   const opacity = sceneOpacity(frame, duration);
-  const boardProgress = sceneProgress(frame, 6, 25);
+  const boardProgress = sceneProgress(frame, 12, 78);
 
   return (
     <GrammarCanvas name="Needn't have: action happened" section="MEANING 01">
@@ -50,7 +50,7 @@ export const NeedntHaveScene: React.FC<NeedntHaveProps> = ({
           lineHeight: 1.22,
           fontWeight: 800,
           textAlign: "center",
-          opacity: opacity * sceneProgress(frame, 24, 36),
+          opacity: opacity * sceneProgress(frame, 100, 130),
         }}
       >
         It happened. It wasn’t necessary.

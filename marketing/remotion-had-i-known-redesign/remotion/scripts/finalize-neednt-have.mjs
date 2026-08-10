@@ -4,9 +4,9 @@ import { dirname, resolve } from "node:path";
 
 const input = resolve("renders/nexas-neednt-have-master.mp4");
 const output = resolve("renders/nexas-neednt-have-final.mp4");
-const durationSeconds = 10.2;
-const expectedFrames = 306;
-const loudnessTarget = "I=-24:TP=-3:LRA=5";
+const durationSeconds = 41;
+const expectedFrames = 1230;
+const loudnessTarget = "I=-18:TP=-2.2:LRA=7";
 
 const analysis = spawnSync(
   "ffmpeg",
@@ -150,9 +150,9 @@ const finalLevels = JSON.parse(finalLoudnessMatch[0]);
 const integratedLoudness = Number(finalLevels.input_i);
 const truePeak = Number(finalLevels.input_tp);
 if (
-  Math.abs(integratedLoudness - -24) > 1 ||
+  Math.abs(integratedLoudness - -18) > 0.8 ||
   !Number.isFinite(truePeak) ||
-  truePeak > -2.7
+  truePeak > -1.9
 ) {
   throw new Error(
     `Needn't-have loudness failed validation: ${finalLoudnessMatch[0]}`,
