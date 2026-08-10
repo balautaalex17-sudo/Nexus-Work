@@ -14,7 +14,8 @@ export const QuickCheckScene: React.FC = () => {
   const frame = useCurrentFrame();
   const duration = needntHaveDurations.quickCheck;
   const opacity = sceneOpacity(frame, duration, true);
-  const answer = sceneProgress(frame, 87, 96);
+  const pausePrompt = sceneProgress(frame, 70, 78);
+  const answer = sceneProgress(frame, 201, 210);
 
   return (
     <GrammarCanvas
@@ -46,6 +47,24 @@ export const QuickCheckScene: React.FC = () => {
         top={890}
         opacity={opacity}
       />
+      <div
+        style={{
+          position: "absolute",
+          left: 220,
+          top: 1255,
+          width: 640,
+          color: grammarColors.greyInk,
+          fontFamily: "Nunito Nexas",
+          fontSize: 34,
+          lineHeight: 1.2,
+          fontWeight: 800,
+          letterSpacing: 1.2,
+          textAlign: "center",
+          opacity: opacity * pausePrompt * (1 - answer),
+        }}
+      >
+        PAUSE AND CHOOSE
+      </div>
       <div
         style={{
           position: "absolute",

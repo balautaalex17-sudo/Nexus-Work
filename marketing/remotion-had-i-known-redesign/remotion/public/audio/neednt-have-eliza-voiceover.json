@@ -1,20 +1,30 @@
 {
-  "provider": "ElevenLabs manual web export",
+  "provider": "ElevenLabs manual web exports, assembled with FFmpeg",
   "voiceId": "ut2XM2wJyIZLTtW6lFzZ",
   "voiceName": "Eliza - Conversational Podcast Host",
   "model": "eleven_multilingual_v2",
-  "script": "They look alike. They aren't. Dinner was already covered. You needn't have bought food. You bought it unnecessarily. You didn't need to buy food. Whether you did is unstated. One confirms the action. The other doesn't. Which one proves food was bought? A. Needn't have bought. Needn't have: it happened. Didn't need to: unknown.",
+  "script": "They look alike. They aren't. Dinner was already covered. You needn't have bought food. You bought it unnecessarily. You didn't need to buy food. Whether you did is unstated. One confirms the action. The other doesn't. Which one proves food was bought? Pause and choose. A. Needn't have bought. Needn't have: it happened. Didn't need to: unknown.",
+  "sourceScripts": {
+    "base": "They look alike. They aren't. Dinner was already covered. You needn't have bought food. You bought it unnecessarily. You didn't need to buy food. Whether you did is unstated. One confirms the action. The other doesn't. Which one proves food was bought? A. Needn't have bought. Needn't have: it happened. Didn't need to: unknown.",
+    "pauseCue": "Pause and choose."
+  },
   "settings": {
-    "speed": 1,
-    "downloadedFileSpeedCode": 0.97,
+    "speed": 0.97,
     "stability": 0.45,
     "similarityBoost": 0.75,
     "styleExaggeration": 0.34,
     "speakerBoost": true
   },
+  "edit": {
+    "prefixEndSeconds": 17.15,
+    "cueTrimStartSeconds": 0.05,
+    "cueTrimEndSeconds": 1.08,
+    "decisionSilenceSeconds": 2.97,
+    "suffixStartSeconds": 17.35
+  },
   "outputFormat": "MP3 44.1 kHz 128kbps",
   "playbackRate": 1,
-  "durationSeconds": 22.700375,
-  "compositionDurationSeconds": 23.2,
-  "compositionDurationFrames": 696
+  "durationSeconds": 26.489229,
+  "compositionDurationSeconds": 27,
+  "compositionDurationFrames": 810
 }

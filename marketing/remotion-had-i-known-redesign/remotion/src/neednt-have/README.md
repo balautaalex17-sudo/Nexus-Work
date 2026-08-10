@@ -1,6 +1,6 @@
 # Needn’t have vs didn’t need to
 
-A 23.2-second, 1080 × 1920 editorial grammar explainer at 30 fps. The measured Eliza narration is generated at speed `1.00` and always plays at native `1.00x` playback.
+A 27-second, 1080 × 1920 editorial grammar explainer at 30 fps. The measured Eliza narration uses speed `0.97`, plays at native `1.00x`, and includes a spoken participation cue plus a real decision hold.
 
 ## Educational contract
 
@@ -13,7 +13,7 @@ A 23.2-second, 1080 × 1920 editorial grammar explainer at 30 fps. The measured 
 1. Edit the sentences and context in `content.ts`.
 2. Reuse `NecessityActionBoard` for any contrast built from a necessity state plus an action state.
 3. Update the eight scene files only when the teaching sequence changes.
-4. Update the continuous Eliza script in `scripts/generate-neednt-have-voiceover.mjs`, export the approved take, then verify it before changing the scene windows.
+4. Export the approved Eliza base and pause cue, then use `scripts/generate-neednt-have-voiceover.mjs` to assemble and verify the timed narration before changing scene windows.
 5. Move sound cues in `scripts/generate-neednt-have-audio.mjs` if scene timing changes.
 6. Run `npm run deliver:neednt-have` for the final video and thumbnail.
 

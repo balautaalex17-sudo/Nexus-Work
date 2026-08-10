@@ -25,7 +25,7 @@ export const needntHaveDurations = {
   reset: 11,
   didntNeedTo: 126,
   comparison: 100,
-  quickCheck: 135,
+  quickCheck: 249,
   takeaway: 121,
 } as const;
 

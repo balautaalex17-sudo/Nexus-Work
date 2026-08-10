@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
 const sampleRate = 48_000;
-const duration = 23.2;
+const duration = 27;
 const channels = 2;
 const sampleCount = Math.round(sampleRate * duration);
 const left = new Float64Array(sampleCount);
@@ -161,10 +161,10 @@ addTone({
 comparisonSnap(11.43, -0.2);
 comparisonSnap(12.65, 0.2);
 paperMove(14.67, 0);
-cleanClick(17.57, -0.12);
-comparisonSnap(19.17, 0);
+cleanClick(21.53, -0.12);
+comparisonSnap(22.97, 0);
 addTone({
-  start: 20.8,
+  start: 24.6,
   length: 0.72,
   frequency: 214,
   endFrequency: 284,

@@ -32,16 +32,17 @@ const normalize = (value) =>
     .replace(/\bdoes not\b/gu, "doesnt");
 
 if (!existsSync(audioPath) || !existsSync(metadataPath)) {
-  throw new Error("The cached Eliza voice-over and metadata are required.");
+  throw new Error("The assembled Eliza voice-over and metadata are required.");
 }
 
 const metadata = JSON.parse(readFileSync(metadataPath, "utf8"));
 if (
   metadata.voiceId !== "ut2XM2wJyIZLTtW6lFzZ" ||
   metadata.model !== "eleven_multilingual_v2" ||
-  metadata.settings?.speed !== 1 ||
+  metadata.settings?.speed !== 0.97 ||
+  metadata.sourceScripts?.pauseCue !== "Pause and choose." ||
   metadata.playbackRate !== 1 ||
-  metadata.compositionDurationFrames !== 696
+  metadata.compositionDurationFrames !== 810
 ) {
   throw new Error("Needn't-have voice-over does not match the approved Eliza profile.");
 }
@@ -71,8 +72,8 @@ if (
   stream?.sample_rate !== "44100" ||
   stream?.channels !== 1 ||
   Math.abs(durationSeconds - metadata.durationSeconds) > 0.02 ||
-  durationSeconds < 20 ||
-  durationSeconds > 25
+  durationSeconds < 26.45 ||
+  durationSeconds > 26.6
 ) {
   throw new Error(`Eliza voice-over failed media validation: ${probe.stdout}`);
 }
@@ -93,6 +94,7 @@ form.append("model_id", "scribe_v2");
 form.append("language_code", "eng");
 form.append("tag_audio_events", "false");
 form.append("diarize", "false");
+form.append("timestamps_granularity", "word");
 
 const response = await fetch("https://api.elevenlabs.io/v1/speech-to-text", {
   method: "POST",
@@ -112,9 +114,38 @@ if (normalize(recognition.text ?? "") !== normalize(metadata.script)) {
   );
 }
 
+const words = (recognition.words ?? []).filter((word) => word.type === "word");
+const pauseWordIndex = words.findIndex((word) => normalize(word.text) === "pause");
+const chooseWord = words
+  .slice(pauseWordIndex + 1)
+  .find((word) => normalize(word.text) === "choose");
+const answerWord = words
+  .slice(pauseWordIndex + 1)
+  .find((word) => normalize(word.text) === "a");
+const decisionHoldSeconds = Number(answerWord?.start) - Number(chooseWord?.end);
+
+if (
+  pauseWordIndex < 0 ||
+  !chooseWord ||
+  !answerWord ||
+  !Number.isFinite(decisionHoldSeconds) ||
+  decisionHoldSeconds < 3.1 ||
+  decisionHoldSeconds > 3.6
+) {
+  throw new Error(
+    `The spoken participation cue or decision hold is invalid: ${JSON.stringify({
+      pauseWordIndex,
+      chooseWord,
+      answerWord,
+      decisionHoldSeconds,
+    })}`,
+  );
+}
+
 console.log(
   JSON.stringify({
     durationSeconds,
+    decisionHoldSeconds,
     recognized: recognition.text,
     voice: metadata.voiceName,
   }),
