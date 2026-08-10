@@ -14,7 +14,7 @@ export const QuickCheckScene: React.FC = () => {
   const frame = useCurrentFrame();
   const duration = needntHaveDurations.quickCheck;
   const opacity = sceneOpacity(frame, duration, true);
-  const answer = sceneProgress(frame, 136, 148);
+  const answer = sceneProgress(frame, 87, 96);
 
   return (
     <GrammarCanvas

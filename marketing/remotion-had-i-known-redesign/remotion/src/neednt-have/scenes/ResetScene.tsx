@@ -10,7 +10,7 @@ import {
 export const ResetScene: React.FC = () => {
   const frame = useCurrentFrame();
   const duration = needntHaveDurations.reset;
-  const swap = sceneProgress(frame, 4, 24);
+  const swap = sceneProgress(frame, 1, 10);
   const opacity = sceneOpacity(frame, duration, true);
 
   return (

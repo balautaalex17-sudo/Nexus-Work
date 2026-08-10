@@ -4,8 +4,8 @@ import { dirname, resolve } from "node:path";
 
 const input = resolve("renders/nexas-neednt-have-master.mp4");
 const output = resolve("renders/nexas-neednt-have-final.mp4");
-const durationSeconds = 41;
-const expectedFrames = 1230;
+const durationSeconds = 23.2;
+const expectedFrames = 696;
 const loudnessTarget = "I=-18:TP=-2.2:LRA=7";
 
 const analysis = spawnSync(

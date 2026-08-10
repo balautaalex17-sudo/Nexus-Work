@@ -14,7 +14,7 @@ export const SetupScene: React.FC<NeedntHaveProps> = ({ contextLine }) => {
   const frame = useCurrentFrame();
   const duration = needntHaveDurations.setup;
   const opacity = sceneOpacity(frame, duration);
-  const draw = sceneProgress(frame, 6, 52);
+  const draw = sceneProgress(frame, 4, 29);
 
   return (
     <GrammarCanvas
@@ -54,7 +54,7 @@ export const SetupScene: React.FC<NeedntHaveProps> = ({ contextLine }) => {
           lineHeight: 1.2,
           fontWeight: 700,
           textAlign: "center",
-          opacity: opacity * sceneProgress(frame, 30, 50),
+          opacity: opacity * sceneProgress(frame, 21, 32),
         }}
       >
         Buying more food was unnecessary.
