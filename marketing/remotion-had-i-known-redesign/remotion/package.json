@@ -38,6 +38,7 @@
     "sfx:recognition-recall": "node scripts/generate-recognition-recall-audio.mjs",
     "sfx:red-x-feedback": "node scripts/generate-red-x-feedback-audio.mjs",
     "sfx:economic-economical": "node scripts/generate-economic-economical-audio.mjs",
+    "sfx:neednt-have": "node scripts/generate-neednt-have-audio.mjs",
     "voiceover:economic-economical": "node scripts/generate-economic-economical-voiceover.mjs",
     "verify:economic-economical-voiceover": "node scripts/verify-economic-economical-voiceover.mjs",
     "voiceover:recognition-recall": "node scripts/generate-recognition-recall-voiceover.mjs",
@@ -72,6 +73,10 @@
     "finalize:economic-economical": "node scripts/finalize-economic-economical.mjs",
     "thumbnail:economic-economical": "remotion still src/index.ts NexasEconomicEconomicalThumbnail renders/nexas-economic-economical-thumbnail.png --image-format=png --concurrency=1 --delay-render-timeout=120000",
     "deliver:economic-economical": "npm run voiceover:economic-economical && npm run verify:economic-economical-voiceover && npm run sfx:economic-economical && npm run lint && npm run render:economic-economical && npm run finalize:economic-economical && npm run thumbnail:economic-economical",
+    "render:neednt-have": "remotion render src/index.ts NexasNeedntHaveMeaningContrast renders/nexas-neednt-have-master.mp4 --codec=h264 --video-bitrate=10M --max-rate=14M --buffer-size=20M --x264-preset=slow --audio-codec=aac --audio-bitrate=192k --concurrency=1 --delay-render-timeout=120000",
+    "finalize:neednt-have": "node scripts/finalize-neednt-have.mjs",
+    "thumbnail:neednt-have": "remotion still src/index.ts NexasNeedntHaveMeaningContrastThumbnail renders/nexas-neednt-have-thumbnail.png --image-format=png --concurrency=1 --delay-render-timeout=120000",
+    "deliver:neednt-have": "npm run sfx:neednt-have && npm run lint && npm run render:neednt-have && npm run finalize:neednt-have && npm run thumbnail:neednt-have",
     "finalize": "node scripts/finalize.mjs",
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc"

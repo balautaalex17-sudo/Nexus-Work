@@ -36,6 +36,13 @@ import {
   confusingWordContrastSchema,
   confusingWordTotalFrames,
 } from "./economic-economical/content";
+import { NeedntHaveVideo } from "./neednt-have/NeedntHaveVideo";
+import { NeedntHaveThumbnail } from "./neednt-have/NeedntHaveThumbnail";
+import {
+  needntHaveDefaults,
+  needntHaveSchema,
+  needntHaveTotalFrames,
+} from "./neednt-have/content";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -443,6 +450,32 @@ export const RemotionRoot: React.FC = () => (
         voiceoverFile: "audio/economic-economical-jessica-voiceover.wav",
         showSafeArea: false,
       }}
+    />
+    <Composition
+      id="NexasNeedntHaveMeaningContrast"
+      component={NeedntHaveVideo}
+      durationInFrames={needntHaveTotalFrames}
+      fps={30}
+      width={1080}
+      height={1920}
+      schema={needntHaveSchema}
+      defaultProps={needntHaveDefaults}
+    />
+    <Composition
+      id="NexasNeedntHaveMeaningContrastSafeArea"
+      component={NeedntHaveVideo}
+      durationInFrames={needntHaveTotalFrames}
+      fps={30}
+      width={1080}
+      height={1920}
+      schema={needntHaveSchema}
+      defaultProps={{ ...needntHaveDefaults, showSafeArea: true }}
+    />
+    <Still
+      id="NexasNeedntHaveMeaningContrastThumbnail"
+      component={NeedntHaveThumbnail}
+      width={1080}
+      height={1920}
     />
   </>
 );
