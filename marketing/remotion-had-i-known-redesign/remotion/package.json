@@ -79,6 +79,7 @@
     "finalize:neednt-have": "node scripts/finalize-neednt-have.mjs",
     "thumbnail:neednt-have": "remotion still src/index.ts NexasNeedntHaveMeaningContrastThumbnail renders/nexas-neednt-have-thumbnail.png --image-format=png --concurrency=1 --delay-render-timeout=120000",
     "deliver:neednt-have": "npm run voiceover:neednt-have && npm run verify:neednt-have-voiceover && npm run sfx:neednt-have && npm run lint && npm run render:neednt-have && npm run finalize:neednt-have && npm run thumbnail:neednt-have",
+    "render:carousel-07": "node scripts/render-carousel-07.mjs",
     "finalize": "node scripts/finalize.mjs",
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc"

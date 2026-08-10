@@ -43,6 +43,7 @@ import {
   needntHaveSchema,
   needntHaveTotalFrames,
 } from "./neednt-have/content";
+import { AdvancedEnglishCarousel } from "./advanced-english-carousel/AdvancedEnglishCarousel";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -476,6 +477,48 @@ export const RemotionRoot: React.FC = () => (
       component={NeedntHaveThumbnail}
       width={1080}
       height={1920}
+    />
+    <Still
+      id="NexasAdvancedEnglishCarousel07Cover"
+      component={AdvancedEnglishCarousel}
+      width={1080}
+      height={1080}
+      defaultProps={{ slide: 1 }}
+    />
+    <Still
+      id="NexasAdvancedEnglishCarousel07Question1"
+      component={AdvancedEnglishCarousel}
+      width={1080}
+      height={1080}
+      defaultProps={{ slide: 2 }}
+    />
+    <Still
+      id="NexasAdvancedEnglishCarousel07Question2"
+      component={AdvancedEnglishCarousel}
+      width={1080}
+      height={1080}
+      defaultProps={{ slide: 3 }}
+    />
+    <Still
+      id="NexasAdvancedEnglishCarousel07Question3"
+      component={AdvancedEnglishCarousel}
+      width={1080}
+      height={1080}
+      defaultProps={{ slide: 4 }}
+    />
+    <Still
+      id="NexasAdvancedEnglishCarousel07Answers"
+      component={AdvancedEnglishCarousel}
+      width={1080}
+      height={1080}
+      defaultProps={{ slide: 5 }}
+    />
+    <Still
+      id="NexasAdvancedEnglishCarousel07Score"
+      component={AdvancedEnglishCarousel}
+      width={1080}
+      height={1080}
+      defaultProps={{ slide: 6 }}
     />
   </>
 );
