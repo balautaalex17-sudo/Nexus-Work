@@ -18,36 +18,36 @@
     "jury:check": "npm run lint && npx tsc --noEmit && npm test && npm run i18n:check && npm run placement:check && npm run theory:check && npm run build"
   },
   "dependencies": {
-    "@hugeicons/core-free-icons": "^4.2.2",
-    "@hugeicons/react": "^1.1.9",
-    "@supabase/ssr": "^0.10.3",
+    "@hugeicons/core-free-icons": "^4.3.0",
+    "@hugeicons/react": "^1.1.10",
+    "@supabase/ssr": "^0.12.5",
     "@supabase/supabase-js": "^2.105.4",
     "@vercel/speed-insights": "^2.0.0",
     "next": "15.5.22",
-    "next-intl": "^4.13.0",
-    "react": "^19.2.6",
-    "react-dom": "^19.2.6",
+    "next-intl": "^4.14.2",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
     "react-joyride": "^3.2.0",
     "web-push": "^3.6.7",
-    "workflow": "4.6.2",
-    "zod": "^4.4.3"
+    "workflow": "4.8.5",
+    "zod": "^4.5.4"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.12.1",
-    "@playwright/test": "^1.62.0",
+    "@axe-core/playwright": "^4.13.0",
+    "@playwright/test": "^1.62.1",
     "@types/node": "^25.8.0",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.5",
     "@types/web-push": "^3.6.4",
-    "autoprefixer": "^10.5.0",
+    "autoprefixer": "^10.5.4",
     "axe-core": "^4.12.1",
     "eslint": "^9.39.4",
     "eslint-config-next": "15.5.22",
-    "postcss": "^8.5.14",
-    "supabase": "^2.100.1",
+    "postcss": "^8.5.26",
+    "supabase": "^2.116.0",
     "tailwindcss": "^3.4.19",
     "typescript": "^5.9.3",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.11"
   },
   "overrides": {
     "next": {
