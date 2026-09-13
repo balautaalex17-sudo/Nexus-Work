@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Your Nexas Work email address was changed</title>
+  <style>@media screen and (max-width:480px) { .email-shell { padding:24px 12px !important; } .email-card { padding:28px 22px !important; border-radius:22px !important; } .email-title { font-size:30px !important; } }</style>
+  </head>
+  <body style="margin:0; padding:0; background:#FDFCF8; color:#2C2C24; font-family:Nunito, Arial, Helvetica, sans-serif;">
+    <div style="display:none; max-height:0; overflow:hidden; opacity:0;">
+      The email address for your Nexas Work account has changed.
+    </div>
+
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%; background:#FDFCF8; table-layout:fixed;">
+      <tr>
+        <td align="center" class="email-shell" style="padding:34px 14px;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%; max-width:600px; table-layout:fixed;">
+            <tr>
+              <td style="padding:0 8px 18px;">
+                <table role="presentation" cellspacing="0" cellpadding="0">
+                  <tr>
+                    <td style="width:42px; height:42px; border-radius:999px; background:#5D7052; color:#FFFFFF; text-align:center; font-family:Georgia, 'Times New Roman', serif; font-weight:700; font-size:18px;">
+                      N
+                    </td>
+                    <td style="padding-left:12px; font-family:Georgia, 'Times New Roman', serif; font-size:25px; font-style:italic; font-weight:700; color:#2C2C24;">
+                      Nexas Work
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr>
+              <td class="email-card" style="background:#FEFEFA; border:1px solid #DED8CF; border-radius:30px; padding:40px 34px; box-shadow:0 18px 45px rgba(93,112,82,0.14);">
+                <div style="display:inline-block; margin:0 0 18px; padding:7px 14px; border-radius:999px; background:#EEEFE7; color:#5D7052; font-size:12px; font-weight:800; letter-spacing:1.8px; text-transform:uppercase;">
+                  Account security
+                </div>
+
+                <h1 class="email-title" style="margin:0 0 14px; color:#2C2C24; font-family:Georgia, 'Times New Roman', serif; font-size:38px; line-height:1.1; font-weight:700; letter-spacing:-0.02em;">
+                  Your email address is updated.
+                </h1>
+
+                <p style="margin:0 0 28px; color:#66665B; font-size:17px; line-height:1.65; overflow-wrap:anywhere;">
+                  Your Nexas Work account email was changed from <strong>{{ .OldEmail }}</strong> to <strong>{{ .Email }}</strong>. Use the updated email address the next time you sign in.
+                </p>
+
+                <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 28px;">
+                  <tr>
+                    <td style="border-radius:999px; background:#5D7052;">
+                      <a href="{{ .SiteURL }}/login" style="display:inline-block; padding:15px 28px; color:#FFFFFF; font-size:16px; font-weight:800; text-decoration:none; border-radius:999px;">
+                        Open Nexas Work
+                      </a>
+                    </td>
+                  </tr>
+                </table>
+
+                <div style="border-top:1px dashed #DED8CF; padding-top:18px;">
+                  <p style="margin:0 0 8px; color:#66665B; font-size:14px; line-height:1.6; overflow-wrap:anywhere;">
+                    Account: <strong style="color:#4A4A40;">{{ .Email }}</strong>.<br>If you did not make this change, use any session where you are still signed in to change your password. If you are locked out, contact the Nexas Work administrator.
+                  </p>
+
+                  <p style="margin:0; color:#66665B; font-size:13px; line-height:1.6;">
+                    If the button does not open, paste this link into your browser:<br>
+                    <a href="{{ .SiteURL }}/login" style="color:#5D7052; font-weight:800; word-break:break-all; overflow-wrap:anywhere; text-decoration:none;">
+                      {{ .SiteURL }}/login
+                    </a>
+                  </p>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td style="padding:18px 8px 0; color:#66665B; font-size:12px; line-height:1.5;">
+                This is a security notification about your Nexas Work account.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -610,6 +610,8 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Never do
 
+- Auth email HTML in `supabase/templates` must also be installed in the hosted Supabase email settings; a Vercel deploy does not activate templates or custom SMTP. Keep account links on the canonical Site URL and verify the sender domain before enabling delivery.
+
 - Drop the selected exam when opening daily review. Carry it in the review URL and scope both history and placement mistakes before applying the queue cap; old links must resolve the saved exam instead of mixing languages.
 - Assume a screenshot's circles identify a layout defect when they also highlight conflicting content. Check the visible content mismatch before changing positioning.
 

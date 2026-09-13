@@ -1,0 +1,45 @@
+{
+  "displayName": "Nexas Work",
+  "domain": "mail.nexaswork.com",
+  "auth": "accounts@mail.nexaswork.com",
+  "updates": "updates@mail.nexaswork.com",
+  "smtp": {
+    "host": "smtp.resend.com",
+    "port": 465,
+    "username": "resend"
+  },
+  "templates": [
+    {
+      "file": "confirm-signup.html",
+      "subject": "Confirm your Nexas Work account"
+    },
+    {
+      "file": "recovery.html",
+      "subject": "Reset your Nexas Work password"
+    },
+    {
+      "file": "magic-link.html",
+      "subject": "Your Nexas Work sign-in link"
+    },
+    {
+      "file": "invite.html",
+      "subject": "You are invited to Nexas Work"
+    },
+    {
+      "file": "email-change.html",
+      "subject": "Confirm your email change for Nexas Work"
+    },
+    {
+      "file": "reauthentication.html",
+      "subject": "Your Nexas Work verification code"
+    },
+    {
+      "file": "password-changed.html",
+      "subject": "Your Nexas Work password was changed"
+    },
+    {
+      "file": "email-changed.html",
+      "subject": "Your Nexas Work email address was changed"
+    }
+  ]
+}
