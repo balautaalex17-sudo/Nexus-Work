@@ -147,6 +147,11 @@ export async function chatCompletion({
   if (!apiKey) {
     throw new OpenRouterError(`${keyName} is not configured.`);
   }
+  // Validate before fetch: invalid header values can be included verbatim in
+  // the runtime's TypeError, exposing a mistakenly pasted secret in logs.
+  if (!/^[A-Za-z0-9._-]+$/.test(apiKey)) {
+    throw new OpenRouterError(`${keyName} is invalid. Paste only the API key, without spaces or markup.`);
+  }
 
   const queuedAt = Date.now();
   return withAiSlot(async () => {

@@ -173,6 +173,23 @@ describe("chatCompletion terminal provider failures", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["GEMINI_API_KEY", GENERATION_MODEL, "<!doctype html>\n<p>private-email-content</p>"],
+    ["GEMINI_API_KEY", GENERATION_MODEL, "private-key\r\nextra-header"],
+    ["OPENROUTER_API_KEY", "anthropic/claude-haiku-4.5", "private-key with-space"],
+  ])("rejects malformed %s without exposing its value or making a request", async (keyName, model, invalidKey) => {
+    vi.stubEnv(keyName, invalidKey);
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    const error = await chatCompletion({ prompt: "hello", model }).catch((value) => value);
+
+    expect(error).toBeInstanceOf(OpenRouterError);
+    expect(error.message).toBe(`${keyName} is invalid. Paste only the API key, without spaces or markup.`);
+    expect(String(error)).not.toContain("private-");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it.each([401, 403, 429, 500])("never uses a paid fallback after Google HTTP %s", async (status) => {
     const fetchMock = vi.fn(async () => new Response("secret-provider-detail", { status }));
     vi.stubGlobal("fetch", fetchMock);
