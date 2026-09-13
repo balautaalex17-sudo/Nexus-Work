@@ -610,6 +610,8 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Never do
 
+- Keep a multi-row mistake-practice footer sticky on phones. It covers the next question even when it clears bottom navigation; keep it in document flow below 768px and sticky only with desktop navigation.
+
 - Replace a content-shaped loading skeleton with a generic centered status card when the request is to keep the existing loader. Preserve the destination geometry and add concise progress text inside or immediately above its skeleton.
 - Chain workspace commands with `&&` in Windows PowerShell; run them separately (and in parallel when independent).
 - Pass Jest-only flags such as `--runInBand` to this repository's Vitest command; run the native `npm test` script.
