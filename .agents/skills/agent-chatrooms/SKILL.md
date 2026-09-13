@@ -1,7 +1,6 @@
 ---
 name: agent-chatrooms
-description: >
-  Spawn multiple agents into a shared conversation where they debate, disagree, and converge on a solution via a shared chat.json file. Use for architecture decisions, code review debates, design trade-offs, or any problem that benefits from adversarial reasoning. Triggers on "chatroom", "agent debate", "have agents discuss", "agent chatroom", "debate this", or /agent-chatrooms. Also triggers on phrases like "have 3 agents argue about", "multi-agent discussion", or "let them debate".
+description: "Run a shared multi-agent discussion when the user requests agent debate."
 allowed-tools: Read, Grep, Glob, Bash, Task, Write, Edit
 ---
 

@@ -21,6 +21,7 @@ const SHAPE_BY_KIND: Record<StudyActionKind, number> = {
 
 interface DoThisNextCardProps {
   action: StudyAction;
+  exam: StudyFocusInput["targetExam"];
   weakest: StudyFocusInput["weakest"];
   dueReviewCount: number;
   minutes: number | null;
@@ -29,6 +30,7 @@ interface DoThisNextCardProps {
 
 export async function DoThisNextCard({
   action,
+  exam,
   weakest,
   dueReviewCount,
   minutes,
@@ -74,7 +76,7 @@ export async function DoThisNextCard({
         </Link>
         {showPill ? (
           <Link
-            href="/dashboard/review"
+            href={`/dashboard/review?exam=${exam}`}
             className="inline-flex items-center border-b-0 rounded-full bg-[#8F5E35]/15 px-3 py-1.5 text-xs font-bold text-[#9A6A3D] transition-colors hover:bg-[#8F5E35]/25"
           >
             {t("dueReview", { count: dueReviewCount })}

@@ -2,19 +2,18 @@ import "server-only";
 import { CountedSemaphore, SemaphoreRejection } from "@/lib/security/semaphore";
 
 // Default evaluation model (grading, judging, classification). OpenRouter slug;
-// override per-env with OPENROUTER_MODEL. The `gemini/` namespace is historical:
-// calls go to OpenRouter, not the Gemini SDK.
+// override per-env with OPENROUTER_MODEL. Generation uses Google's API directly.
 export const MODEL_NAME = "anthropic/claude-haiku-4.5";
 
 // One text-generation model for exercises, listening/speaking seeds, articles,
-// retries, and revisions. `:nitro` tells OpenRouter to prefer the highest-
-// throughput provider. Judges and graders stay on their quality-focused models.
-export const DEFAULT_GENERATION_MODEL = "google/gemini-3.5-flash-lite:nitro";
+// retries, and revisions. Use a native Gemini model ID, without OpenRouter's
+// `google/` prefix or routing suffix. Judges and graders keep separate models.
+export const DEFAULT_GENERATION_MODEL = "gemini-3.8-flash";
 export const GENERATION_MODEL =
-  process.env.OPENROUTER_GENERATION_MODEL?.trim() || DEFAULT_GENERATION_MODEL;
+  process.env.GEMINI_GENERATION_MODEL?.trim() || DEFAULT_GENERATION_MODEL;
 
 // Retries keep the same model. The prompt becomes stricter on each retry, while
-// staying on Flash-Lite avoids a hidden slow-model fallback.
+// staying on Google's API avoids a hidden paid-provider fallback.
 export function generationModelFor(attempt: number): string {
   void attempt;
   return GENERATION_MODEL;
@@ -36,6 +35,7 @@ function isGemini35FlashLite(model: string): boolean {
 }
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
+const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
 
 export interface ChatRequest {
   prompt: string;
@@ -67,15 +67,15 @@ export class OpenRouterError extends Error {
 }
 
 export class OpenRouterTimeoutError extends OpenRouterError {
-  constructor(public readonly timeoutMs: number) {
-    super(`OpenRouter did not finish within ${Math.round(timeoutMs / 1000)} seconds.`, 504);
+  constructor(public readonly timeoutMs: number, provider = "OpenRouter") {
+    super(`${provider} did not finish within ${Math.round(timeoutMs / 1000)} seconds.`, 504);
     this.name = "OpenRouterTimeoutError";
   }
 }
 
 export class OpenRouterTruncatedError extends OpenRouterError {
-  constructor() {
-    super("OpenRouter stopped because the output-token limit was reached.", 422);
+  constructor(provider = "OpenRouter") {
+    super(`${provider} stopped because the output-token limit was reached.`, 422);
     this.name = "OpenRouterTruncatedError";
   }
 }
@@ -135,9 +135,22 @@ export async function chatCompletion({
   timeoutMs = 90_000,
   trace,
 }: ChatRequest): Promise<string> {
-  const apiKey = process.env.OPENROUTER_API_KEY;
+  // Keep the historical error classes so existing action recovery still works.
+  // A bad generation override must fail here, never route to a paid provider.
+  const directGemini = model === GENERATION_MODEL || model.startsWith("gemini-");
+  const provider = directGemini ? "Google Gemini" : "OpenRouter";
+  if (directGemini && !/^gemini-[a-z0-9.-]+$/.test(model)) {
+    throw new OpenRouterError("GEMINI_GENERATION_MODEL must be a native Gemini model ID.", 400);
+  }
+  const keyName = directGemini ? "GEMINI_API_KEY" : "OPENROUTER_API_KEY";
+  const apiKey = process.env[keyName]?.trim();
   if (!apiKey) {
-    throw new OpenRouterError("OPENROUTER_API_KEY is not configured.");
+    throw new OpenRouterError(`${keyName} is not configured.`);
+  }
+  // Validate before fetch: invalid header values can be included verbatim in
+  // the runtime's TypeError, exposing a mistakenly pasted secret in logs.
+  if (!/^[A-Za-z0-9._-]+$/.test(apiKey)) {
+    throw new OpenRouterError(`${keyName} is invalid. Paste only the API key, without spaces or markup.`);
   }
 
   const queuedAt = Date.now();
@@ -150,15 +163,21 @@ export async function chatCompletion({
     };
     if (json) body.response_format = { type: "json_object" };
 
-    // Gemini 3.5 Flash-Lite deprecates sampling controls. Keeping this check in
-    // the shared client prevents every generation caller from needing its own
-    // compatibility branch and avoids future provider-side 400 responses.
+    // Google's generation path uses the model's default sampling. OpenRouter's
+    // legacy Flash-Lite requests also omit their deprecated sampling controls.
     const flashLite = isGemini35FlashLite(model);
-    if (!flashLite && temperature !== undefined) body.temperature = temperature;
-    if (!flashLite && topP !== undefined) body.top_p = topP;
+    if (!directGemini && !flashLite && temperature !== undefined) body.temperature = temperature;
+    if (!directGemini && !flashLite && topP !== undefined) body.top_p = topP;
 
-    const effectiveReasoningEffort = reasoningEffort ?? (flashLite ? "minimal" : undefined);
-    if (effectiveReasoningEffort) {
+    const effectiveReasoningEffort = reasoningEffort ?? (directGemini || flashLite ? "minimal" : undefined);
+    if (directGemini) {
+      // 3.8 rejects Flash-Lite's `minimal` level. Keep callers' low-latency
+      // intent using its lowest supported level instead of returning HTTP 400.
+      const needsLowMinimum = model === "gemini-3.8-flash" || model === "gemini-flash-latest";
+      body.reasoning_effort = needsLowMinimum && effectiveReasoningEffort === "minimal"
+        ? "low"
+        : effectiveReasoningEffort;
+    } else if (effectiveReasoningEffort) {
       body.reasoning = { effort: effectiveReasoningEffort, exclude: true };
     }
 
@@ -167,6 +186,7 @@ export async function chatCompletion({
       console.info("[ai-stage]", {
         ...trace,
         event: "model_request",
+        provider,
         model,
         promptChars: prompt.length,
         maxTokens: maxTokens ?? DEFAULT_MAX_TOKENS,
@@ -186,19 +206,18 @@ export async function chatCompletion({
 
     let response: Response;
     try {
-      response = await fetch(OPENROUTER_URL, {
+      response = await fetch(directGemini ? GEMINI_URL : OPENROUTER_URL, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${apiKey}`,
           "Content-Type": "application/json",
-          "HTTP-Referer": referer,
-          "X-Title": "Nexas Work",
+          ...(!directGemini ? { "HTTP-Referer": referer, "X-Title": "Nexas Work" } : {}),
         },
         body: JSON.stringify(body),
         signal: controller.signal,
       });
     } catch (error) {
-      if (timedOut) throw new OpenRouterTimeoutError(timeoutMs);
+      if (timedOut) throw new OpenRouterTimeoutError(timeoutMs, provider);
       throw error;
     } finally {
       clearTimeout(timeout);
@@ -206,6 +225,16 @@ export async function chatCompletion({
     }
 
     if (!response.ok) {
+      if (directGemini) {
+        // Do not surface provider payloads that may echo credentials or prompts.
+        // No automatic retry or OpenRouter fallback spends money on this path.
+        throw new OpenRouterError(
+          response.status === 429
+            ? "Google Gemini's request limit has been reached. Please try again later."
+            : `Google Gemini could not complete the request (HTTP ${response.status}).`,
+          response.status,
+        );
+      }
       const errorBody = await response.text();
       throw new OpenRouterError(
         `OpenRouter ${response.status}: ${errorBody.slice(0, 500)}`,
@@ -224,15 +253,16 @@ export async function chatCompletion({
     const text = choice?.message?.content;
     const truncated = choice?.finish_reason === "length" || choice?.native_finish_reason === "length";
     if (truncated && !(allowTruncated && typeof text === "string" && text.length > 0)) {
-      throw new OpenRouterTruncatedError();
+      throw new OpenRouterTruncatedError(provider);
     }
     if (typeof text !== "string" || text.length === 0) {
-      throw new OpenRouterError("OpenRouter returned no content.");
+      throw new OpenRouterError(`${provider} returned no content.`);
     }
     if (trace) {
       console.info("[ai-stage]", {
         ...trace,
         event: "model_response",
+        provider,
         model,
         responseChars: text.length,
         finishReason: choice?.finish_reason ?? choice?.native_finish_reason ?? null,

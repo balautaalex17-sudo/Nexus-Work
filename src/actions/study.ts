@@ -2,9 +2,9 @@
 
 import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
-import { getDiagnostics, type Diagnostics } from "@/actions/diagnostics";
+import { getDiagnostics, resolveViewedExam, type Diagnostics } from "@/actions/diagnostics";
 import { getMistakeLog, type MistakeRow } from "@/actions/history";
-import { exerciseSchema, type Exam } from "@/lib/exercises/types";
+import { examSchema, exerciseSchema, type Exam } from "@/lib/exercises/types";
 import { describeExerciseItem } from "@/lib/exercises/itemDetails";
 import { normalizeMistakeLog, updateMistakePatternLog } from "@/lib/exercises/mistakeLog";
 import {
@@ -196,9 +196,11 @@ export async function getStudyFocus(examOverride?: Exam): Promise<StudyFocusResu
   };
 }
 
-/** Mistakes due for review today, oldest-first, capped (the draining queue). */
-export async function getReviewQueue(): Promise<MistakeRow[]> {
-  const mistakes = await getMistakeLog();
+/** Review one exam only, applying the scope before the daily queue cap. */
+export async function getReviewQueue(examOverride?: Exam): Promise<MistakeRow[]> {
+  const parsed = examSchema.safeParse(examOverride);
+  const exam = await resolveViewedExam(parsed.success ? parsed.data : undefined);
+  const mistakes = await getMistakeLog(200, exam);
   return selectReviewQueue(mistakes);
 }
 

@@ -40,7 +40,7 @@ export function rankStudyActions(input: StudyFocusInput, t: Translate): StudyAct
       kind: "review",
       title: t("studyActions.review.title"),
       blurb: t("studyActions.review.blurb", { count: input.dueReviewCount }),
-      href: "/dashboard/review",
+      href: `/dashboard/review?exam=${input.targetExam}`,
       cta: t("studyActions.review.cta"),
     });
   }
