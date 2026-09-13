@@ -160,7 +160,7 @@ export async function getCommittedPlan(): Promise<CommittedPlanResult> {
   const exam = plan.exam as Exam;
   const [diag, mistakes, placement, locale] = await Promise.all([
     getDiagnostics(exam),
-    getMistakeLog(),
+    getMistakeLog(200, exam),
     readPlacementResult(exam),
     getLocale(),
   ]);

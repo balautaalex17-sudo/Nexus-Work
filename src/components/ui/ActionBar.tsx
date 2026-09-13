@@ -40,7 +40,7 @@ interface ActionBarProps {
   primary?: ActionBarPrimary;
   /** Optional progress row: left label, filled bar, optional right-hand extra. */
   progress?: { label: ReactNode; percent: number; extra?: ReactNode };
-  /** Card footer: in document flow on phones, sticky from the desktop nav breakpoint. */
+  /** Render as a sticky bottom footer with the frosted card chrome. */
   sticky?: boolean;
   className?: string;
 }
@@ -97,7 +97,7 @@ export function ActionBar({ nav, secondary, primary, progress, sticky, className
     <div
       className={cn(
         sticky &&
-          "mt-8 rounded-[2rem] border border-[#DED8CF] bg-[#FFFCF4]/95 p-3 shadow-soft backdrop-blur md:sticky md:bottom-4 md:z-30",
+          "sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 mt-8 rounded-[2rem] border border-[#DED8CF] bg-[#FFFCF4]/95 p-3 shadow-soft backdrop-blur md:bottom-4",
         className,
       )}
     >

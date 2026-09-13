@@ -89,6 +89,7 @@ export default async function DashboardPage({
         <div className="grid gap-5">
           <DoThisNextCard
             action={action}
+            exam={viewedExam}
             weakest={focus.weakest}
             dueReviewCount={focus.dueReviewCount}
             minutes={focus.weakestMinutes}

@@ -14,10 +14,10 @@ import type { CommittedPlanView, PlanTask, PlanTaskKind } from "@/lib/study/plan
 // tick ∪ real history); here a tick toggles the EXPLICIT completion optimistically.
 // Each row links to the real route for that task. Supersedes the orphaned DailyTriage.
 
-function hrefFor(task: PlanTask): string {
+function hrefFor(task: PlanTask, exam: CommittedPlanView["exam"]): string {
   switch (task.target.type) {
     case "review":
-      return "/dashboard/review";
+      return `/dashboard/review?exam=${exam}`;
     case "drill":
       return `/practice/${task.target.exam}/${task.target.part}`;
     case "theory":
@@ -107,7 +107,7 @@ export function PlanTodayTasks({ view, today }: { view: CommittedPlanView; today
                     </p>
                   </div>
                 </div>
-                <Link href={hrefFor(task)} className="mt-5 block sm:ml-[3.75rem] sm:inline-block md:mt-0 md:ml-0 md:shrink-0">
+                <Link href={hrefFor(task, view.exam)} className="mt-5 block sm:ml-[3.75rem] sm:inline-block md:mt-0 md:ml-0 md:shrink-0">
                   <Button className="w-full sm:w-auto" size="sm">
                     {t(`task.${task.kind}.cta`)}
                     <HugeiconsIcon icon={ArrowRight01Icon} size={17} strokeWidth={2} aria-hidden />
@@ -151,7 +151,7 @@ export function PlanTodayTasks({ view, today }: { view: CommittedPlanView; today
                 {t("estMinutes", { count: task.estMinutes })}
                 </span>
                 <Link
-                  href={hrefFor(task)}
+                  href={hrefFor(task, view.exam)}
                   className="inline-flex min-h-11 items-center gap-1 px-2 text-sm font-bold text-[#5D7052]"
                 >
                   {t(`task.${task.kind}.cta`)}

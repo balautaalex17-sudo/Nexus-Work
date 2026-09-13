@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { getReviewQueue } from "@/actions/study";
+import { resolveViewedExam } from "@/actions/diagnostics";
+import { examSchema } from "@/lib/exercises/types";
 import { SimilarMistakePracticeSession } from "@/components/SimilarMistakePracticeSession";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -10,8 +12,15 @@ import { Section } from "@/components/ui/Section";
 // item marks it reviewed-for-today (similarPractice.lastPracticedAt), so it
 // drops out of the queue and the list drains. Distinct from /dashboard/mistakes,
 // which is the full browse/manage hub.
-export default async function ReviewPage() {
-  const queue = await getReviewQueue();
+export default async function ReviewPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ exam?: string | string[] }>;
+}) {
+  const params = await searchParams;
+  const parsed = examSchema.safeParse(params.exam);
+  const exam = await resolveViewedExam(parsed.success ? parsed.data : undefined);
+  const queue = await getReviewQueue(exam);
   const t = await getTranslations("dashboard.review");
 
   if (queue.length === 0) {
@@ -42,6 +51,7 @@ export default async function ReviewPage() {
       </h1>
       <p className="lede mb-8 max-w-2xl">{t("lede")}</p>
       <SimilarMistakePracticeSession
+        key={exam}
         mistakes={queue}
         title={t("sessionTitle")}
         description={t("sessionDescription", { count: queue.length })}

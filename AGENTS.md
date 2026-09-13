@@ -610,7 +610,8 @@ The exercise type is a discriminated union — adding one touches a known set of
 
 ## Never do
 
-- Keep a multi-row mistake-practice footer sticky on phones. It covers the next question even when it clears bottom navigation; keep it in document flow below 768px and sticky only with desktop navigation.
+- Drop the selected exam when opening daily review. Carry it in the review URL and scope both history and placement mistakes before applying the queue cap; old links must resolve the saved exam instead of mixing languages.
+- Assume a screenshot's circles identify a layout defect when they also highlight conflicting content. Check the visible content mismatch before changing positioning.
 
 - Replace a content-shaped loading skeleton with a generic centered status card when the request is to keep the existing loader. Preserve the destination geometry and add concise progress text inside or immediately above its skeleton.
 - Chain workspace commands with `&&` in Windows PowerShell; run them separately (and in parallel when independent).
