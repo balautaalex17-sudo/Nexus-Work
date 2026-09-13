@@ -1,7 +1,6 @@
 ---
 name: stochastic-multi-agent-consensus
-description: >
-  Spawn N agents with the same prompt (slight framing variations) to independently analyze a problem, then aggregate results by consensus. Use for decision-making, ranking options, strategic analysis, or any problem where you want to filter hallucinations and surface high-variance ideas. Triggers on "consensus", "poll agents", "stochastic consensus", "spawn N agents to analyze", "multi-agent vote", or /stochastic-multi-agent-consensus. Also triggers on phrases like "what do 10 agents think", "get multiple opinions", or "poll on [topic]".
+description: "Compare independent agent analyses when the user requests multi-agent consensus."
 allowed-tools: Read, Grep, Glob, Bash, Task, Write, Edit
 ---
 

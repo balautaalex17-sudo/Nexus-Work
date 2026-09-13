@@ -1,7 +1,6 @@
 ---
 name: prompt-contracts
-description: >
-  Define success, constraints, output format, AND explicit failure conditions in a single structured contract. The agent treats it as a spec, not a suggestion. Triggers on "prompt contract", "write a contract", "define success criteria", "failure conditions", "spec this out", or /prompt-contracts. Also triggers on phrases like "what does done look like", "define the contract", "structured spec", or "goal constraints format failure".
+description: "Write a structured task specification with success criteria, constraints, outputs, and failure conditions."
 allowed-tools: Read, Grep, Glob, Bash, Task, Write, Edit, AskUserQuestion
 ---
 

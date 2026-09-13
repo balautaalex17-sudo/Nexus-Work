@@ -1,7 +1,6 @@
 ---
 name: video-to-action
-description: >
-  Use Gemini as a video analysis passthrough to extract actionable steps from YouTube videos, tutorials, and demos. Codex queries Gemini about video content and converts it into executable instructions. Triggers on "watch this video", "learn from this video", "extract steps from video", "video to action", "analyze this YouTube", or /video-to-action. Also triggers on phrases like "what does this tutorial show", "turn this video into steps", or "learn from this tutorial".
+description: "Extract actionable steps from a YouTube tutorial using the configured Gemini video-analysis workflow."
 allowed-tools: Read, Grep, Glob, Bash, Task, Write, Edit
 ---
 
