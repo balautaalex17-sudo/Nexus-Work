@@ -1,5 +1,7 @@
 # Nexas Work
 
+🏆 **Premiat la Olimpiada Națională de Creație și Inovație Digitală** (awarded at the Romanian National Olympiad of Digital Creation and Innovation).
+
 AI exam-prep and language-acquisition platform. Built for InfoEducatie 2026 by Alex (solo, 18, RO).
 
 **Live:** [nexaswork.com](https://nexaswork.com)
